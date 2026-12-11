@@ -8,13 +8,15 @@
 //   PUT /api/v1/ops/app-state  ops.app-state.put, the operator switches:
 //       {state, reason, message?}. The reason is required and kept only in
 //       the log; every switch is one appended row of the log (the database
-//       decides who: identity.platform_operator) and the log event
-//       operator.app_state_changed, never awaited and without the reason.
+//       decides who: identity.platform_operator) and runs through the
+//       operator trail (SIG-OPERATER-TRAG): one admin.action record with the
+//       outcome, without the reason, and no switch when that record cannot
+//       be made.
 // The two operator routes are operator paths: step 8 of the pipeline lets
 // only a listed operator with a confirmed second factor reach them, and the
 // origin layer checks the PUT before. An answer outside the contract, or a
 // throw, is 503 and the throw is reported.
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { IncomingMessage } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
 
@@ -31,7 +33,7 @@ import {
   type AppStateStore,
   type WithActor,
 } from "../../database/index.ts";
-import type { ActionRecorder, LogWriter } from "../../log/index.ts";
+import type { ActionRecorder } from "../../log/index.ts";
 import { deviceLabel, liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -42,6 +44,7 @@ import {
   requestIdOf,
   sendJson,
   sendProblem,
+  type OperatorTrail,
   type Route,
 } from "../index.ts";
 
@@ -67,8 +70,8 @@ export type AppStateRoutesOptions = {
   readonly store: AppStateStore;
   /** Session activity for an accepted switch (session/recordActivity). */
   readonly recordActivity?: (token: string) => Promise<unknown>;
-  /** The log service; without it the switch answers but logs nothing. */
-  readonly log?: LogWriter;
+  /** The operator trail every switch runs through (SIG-OPERATER-TRAG). */
+  readonly trail: OperatorTrail;
   /**
    * KONZ-ZAPIS-SRV: the action record of the operator console
    * (public.action_record); without it nothing is recorded there.
@@ -76,8 +79,6 @@ export type AppStateRoutesOptions = {
   readonly record?: ActionRecorder;
   /** For tests: a monotonic clock in milliseconds, performance.now by default. */
   readonly monotonic?: () => number;
-  /** For tests: the clock of the log record. */
-  readonly now?: () => Date;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -155,7 +156,6 @@ function cachedRead(store: AppStateStore, monotonic: () => number) {
 export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
   const { store } = options;
   const monotonic = options.monotonic ?? (() => performance.now());
-  const now = options.now ?? (() => new Date());
   const timeoutMs = options.timeoutMs ?? BODY_TIMEOUT_MS;
   const cache = cachedRead(store, monotonic);
 
@@ -232,7 +232,19 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
         return sendProblem(response, 422, "invalid_input");
       }
       try {
-        const result = await store.switch(token, input.state, input.reason, message);
+        const traced = await options.trail(
+          token,
+          response,
+          { accountKind: "operator", action: "change_app_state" },
+          () => store.switch(token, input.state, input.reason, message),
+          (switched) => switched.status === "ok",
+        );
+        if ("refused" in traced) {
+          return traced.refused === 401
+            ? sendProblem(response, 401, "unauthenticated")
+            : sendProblem(response, 503, "unavailable");
+        }
+        const result = traced.ran;
         if (result.status !== "ok") {
           const [status, code] = refusalOf(result.status);
           return sendProblem(response, status, code);
@@ -245,7 +257,6 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
           if (options.recordActivity !== undefined) {
             void options.recordActivity(token).catch(() => undefined);
           }
-          logSwitch(options.log, response, now, result.change);
           // The switch as one action record: the operator, the row of the log.
           options.record?.({
             actorKind: "account",
@@ -276,35 +287,10 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
   return [read, log, write];
 }
 
-/** operator.app_state_changed: the state, the row of the log and who; never the reason or the message. */
-function logSwitch(
-  log: LogWriter | undefined,
-  response: ServerResponse,
-  now: () => Date,
-  change: AppStateLogRow,
-): void {
-  if (log === undefined) return;
-  const record = {
-    time: now().toISOString(),
-    event: "operator.app_state_changed",
-    requestId: requestIdOf(response),
-    accountKind: "operator",
-    fields: {
-      state: change.state,
-      changeId: change.changeId,
-      userId: change.actorId,
-      institutionId: change.actorInstitutionId,
-    },
-  };
-  void Promise.resolve()
-    .then(() => log(record))
-    .catch(() => undefined);
-}
-
 /** The three routes over main's application withActor; server/server.ts mounts them. */
 export function createAppStateRoutesFor(
   main: { withActor: WithActor },
-  options: Omit<AppStateRoutesOptions, "store" | "recordActivity"> = {},
+  options: Omit<AppStateRoutesOptions, "store" | "recordActivity">,
 ): Route[] {
   return createAppStateRoutes({
     ...options,

@@ -153,6 +153,7 @@ import {
   REFUSING_SIGNER,
   routesOf,
   STORAGE_NOT_CONFIGURED,
+  type OperatorTrail,
 } from "../../server/http/index.ts";
 
 // The operations of DAN-803 (c.6905207008, tables of PR1 to PR6), frozen: the
@@ -424,6 +425,7 @@ const FROZEN: readonly string[] = [
 // route id its factory gives. A call with another writer, or one commented
 // out, is not a mount.
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
+const NO_TRAIL: OperatorTrail = () => Promise.reject(new Error("no trail"));
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
@@ -471,9 +473,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter })",
+    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
     ids: ["settings.values.put"],
-    routes: () => [createSettingsValuesPutRoute({ writer: NO_WRITER }).contract.id],
+    routes: () => [
+      createSettingsValuesPutRoute({ writer: NO_WRITER, trail: NO_TRAIL }).contract.id,
+    ],
   },
   {
     call: "createSettingsReadRoutes(databases.main)",
@@ -691,9 +695,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
-    call: "...createAppStateRoutesFor(databases.main, consoleLog)",
+    call: "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
     ids: ["platform.app-state.get", "ops.app-state.get", "ops.app-state.put"],
-    routes: () => createAppStateRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+    routes: () => createAppStateRoutesFor(NO_ACTOR, { trail: NO_TRAIL }).map((r) => r.contract.id),
   },
   {
     call: "createOpsEventsRouteFor(databases.logsReader, databases.main)",
@@ -1899,12 +1903,14 @@ describe("routes the entry point mounts itself", () => {
   });
 
   it("a call commented out, removed or given another writer is not a mount", () => {
-    const call = "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter })";
+    const call =
+      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })";
     for (const entry of [
       `// ${call},`,
       `/* ${call}, */`,
       "",
-      "createSettingsValuesPutRoute({ writer: fakeWriter }),",
+      "createSettingsValuesPutRoute({ writer: fakeWriter, trail: operatorTrail }),",
+      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),",
       "createSettingsValuesPutRoute(),",
     ]) {
       expect(entryMounted(entry)).toEqual([]);

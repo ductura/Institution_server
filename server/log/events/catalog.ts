@@ -21,8 +21,13 @@ export const LOG_ACCOUNT_KINDS = Object.freeze([
   "network_engineer",
 ] as const);
 
-/** Who a record is about: an account kind, or `anonymous` when no account is signed in. */
-export const LOG_ACTORS = Object.freeze([...LOG_ACCOUNT_KINDS, "anonymous"] as const);
+/**
+ * Who a record is about: an account kind, `anonymous` when no account is signed
+ * in, or `operator`, an account on the server's operator list acting on an
+ * operator path (SIG-OPERATER-TRAG). `operator` is no account kind of
+ * server/roles, so only the events that name it accept it.
+ */
+export const LOG_ACTORS = Object.freeze([...LOG_ACCOUNT_KINDS, "anonymous", "operator"] as const);
 export type LogActor = (typeof LOG_ACTORS)[number];
 
 /** server/roles ACTIONS, in the same order. */
@@ -74,6 +79,18 @@ export const ADMIN_LOG_ACTIONS = Object.freeze([
   "archive_course",
 ] as const);
 
+/**
+ * Actions an operator may take on the operator paths (SIG-OPERATER-TRAG): a
+ * closed list apart from ADMIN_LOG_ACTIONS, so an operator record can never
+ * carry an administrator's action, nor an administrator's record one of these.
+ */
+export const OPERATOR_LOG_ACTIONS = Object.freeze([
+  "acknowledge_alarm",
+  "open_incident",
+  "update_incident",
+  "change_app_state",
+] as const);
+
 /** One field of an event. There is deliberately no kind for a free string. */
 export type FieldSpec =
   | { readonly kind: "code"; readonly values: readonly string[] }
@@ -97,6 +114,12 @@ export type FieldSpec =
 export type EventSpec = {
   readonly actors: readonly LogActor[];
   readonly fields: Readonly<Record<string, FieldSpec>>;
+  /**
+   * Per actor, a narrower spec of some fields: a record of that actor is checked
+   * against it in place of `fields` for those names. The names and kinds stay
+   * the ones of `fields`; only the values narrow.
+   */
+  readonly byActor?: Readonly<Partial<Record<LogActor, Readonly<Record<string, FieldSpec>>>>>;
 };
 
 const code = (...values: string[]): FieldSpec => ({ kind: "code", values });
@@ -110,7 +133,9 @@ const IP: FieldSpec = { kind: "ip" };
 const DURATION_MS = int(0, 86_400_000);
 const COUNT = int(0, Number.MAX_SAFE_INTEGER);
 
-const ANYONE: readonly LogActor[] = LOG_ACTORS;
+// Every account kind and `anonymous`, never `operator`: an operator is named
+// only by the events that list it.
+const ANYONE: readonly LogActor[] = [...LOG_ACCOUNT_KINDS, "anonymous"];
 const SIGNED_IN: readonly LogActor[] = LOG_ACCOUNT_KINDS;
 const ANONYMOUS: readonly LogActor[] = ["anonymous"];
 const ADMINS: readonly LogActor[] = ["institution_admin", "app_admin", "network_engineer"];
@@ -237,10 +262,16 @@ export const EVENT_CATALOG = {
   },
   "external.call_slow": { actors: ANYONE, fields: { service: SERVICE, durationMs: DURATION_MS } },
   // Actions of account kinds 3–5.
+  // SIG-OPERATER-TRAG: the operator too, with only the operator's own actions.
   "admin.action": {
-    actors: ADMINS,
+    actors: [...ADMINS, "operator"],
+    // Pairs, not object keys, so the snake_case kinds stay values (naming-convention).
+    byActor: Object.fromEntries([
+      ...ADMINS.map((actor) => [actor, { action: code(...ADMIN_LOG_ACTIONS) }] as const),
+      ["operator", { action: code(...OPERATOR_LOG_ACTIONS) }] as const,
+    ]),
     fields: {
-      action: code(...ADMIN_LOG_ACTIONS),
+      action: code(...ADMIN_LOG_ACTIONS, ...OPERATOR_LOG_ACTIONS),
       outcome: code("succeeded", "failed"),
       institutionId: ID,
       // The operator's account (a UUID, never a name, e-mail or address); kinds
@@ -656,10 +687,16 @@ function checkRecord(input: unknown, options: unknown): CatalogResult {
   }
   // No prototype, so a polluted Object.prototype setter cannot catch a value.
   const checked = Object.create(null) as Record<string, string | number | boolean>;
+  // The actor's narrower specs, own keys only: the actor already passed the list.
+  const narrower =
+    spec.byActor !== undefined && Object.hasOwn(spec.byActor, accountKind)
+      ? spec.byActor[accountKind]
+      : undefined;
   for (const name of names) {
     if (!fields.has(name)) return refuse("MISSING_FIELD");
     const value = fields.get(name);
-    const fieldSpec = spec.fields[name];
+    const fieldSpec =
+      narrower !== undefined && Object.hasOwn(narrower, name) ? narrower[name] : spec.fields[name];
     if (fieldSpec === undefined || !fieldOk(fieldSpec, value, routes)) {
       return refuse("BAD_FIELD_VALUE");
     }

@@ -4,7 +4,12 @@
 // the body under the contract's limit (413, 408, 400), strict JSON (400),
 // then the service, which refuses what the contract or catalogue does not
 // take (422) before the port. Origin is pipeline step 7. The port's adapter
-// and the mounting follow in 826-2.
+// and the mounting follow in 826-2. A write of the institution or system
+// level runs through the operator trail (SIG-OPERATER-TRAG): one admin.action
+// record with the outcome, and no write when that record cannot be made. The
+// record names the account kind the level is for (institution_admin,
+// app_admin): the database lets only that kind write it, so a refused write
+// of another account is a failed record with that account's id.
 import { ROUTES } from "../contracts/index.ts";
 import type { SettingsWriteOutcome, SettingsWriter } from "../database/index.ts";
 import { createSettingsService } from "../roles/index.ts";
@@ -12,6 +17,7 @@ import { sessionTokenFromCookie } from "../session/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
 import { readBodyWithLimit } from "./mutation-request.ts";
+import type { OperatorTrail } from "./operator-trail.ts";
 import { sendProblem } from "./problem.ts";
 import { parseJson } from "./request-json.ts";
 import { requestIdOf } from "./request-id.ts";
@@ -28,6 +34,8 @@ export const SETTINGS_PUT_TIMEOUT_MS = 5_000;
 
 export type SettingsValuesPutOptions = {
   readonly writer: SettingsWriter;
+  /** The trail of the institution, network_security and system levels (SIG-OPERATER-TRAG). */
+  readonly trail: OperatorTrail;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -39,6 +47,31 @@ const REFUSALS: ReadonlyMap<string, readonly [number, string]> = new Map([
   ["bound_crossed", [409, "bound_crossed"]],
   ["invalid", [422, "invalid_input"]],
 ]);
+
+/** The trail of a level the trail covers: who the record names and the action. */
+const TRAILED_LEVELS: ReadonlyMap<
+  unknown,
+  { readonly accountKind: "institution_admin" | "app_admin"; readonly action: string }
+> = new Map([
+  ["institution", { accountKind: "institution_admin", action: "change_institution_settings" }],
+  // OP-PRAVA-POSTAVKE: the institution administrator writes this level.
+  [
+    "network_security",
+    { accountKind: "institution_admin", action: "change_network_security_settings" },
+  ],
+  ["system", { accountKind: "app_admin", action: "change_system_settings" }],
+]);
+
+/** Outcomes the database gives only after its role check of the level passed. */
+const PROVEN: ReadonlySet<string> = new Set(["saved", "bound_crossed"]);
+
+/** The level of a plain JSON object body, own data only; anything else is undefined. */
+function levelOf(body: unknown): unknown {
+  if (typeof body !== "object" || body === null || Object.getPrototypeOf(body) !== Object.prototype)
+    return undefined;
+  const descriptor = Object.getOwnPropertyDescriptor(body, "level");
+  return descriptor !== undefined && "value" in descriptor ? descriptor.value : undefined;
+}
 
 /** Content-Type exactly once, media type application/json. */
 function isJson(values: readonly string[] | undefined): boolean {
@@ -65,7 +98,30 @@ export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions):
       if (!parsed.ok) return sendProblem(response, 400, "invalid_json");
       let outcome: SettingsWriteOutcome;
       try {
-        const result = await service.put(token, parsed.value);
+        const level = TRAILED_LEVELS.get(levelOf(parsed.value));
+        const put = () => service.put(token, parsed.value);
+        let result: Awaited<ReturnType<typeof put>>;
+        if (level === undefined) {
+          result = await put();
+        } else {
+          const traced = await options.trail(
+            token,
+            response,
+            {
+              ...level,
+              recordWhen: (done: Awaited<ReturnType<typeof put>>) =>
+                done.ok && PROVEN.has(done.value.status),
+            },
+            put,
+            (done) => done.ok && done.value.status === "saved",
+          );
+          if ("refused" in traced) {
+            return traced.refused === 401
+              ? sendProblem(response, 401, "unauthorized")
+              : sendProblem(response, 503, "unavailable");
+          }
+          result = traced.ran;
+        }
         if (!result.ok) return sendProblem(response, 422, "invalid_input");
         outcome = result.value;
       } catch (error) {

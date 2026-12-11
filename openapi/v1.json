@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.298.0",
+    "version": "1.302.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -85664,7 +85664,7 @@
         "x-max-body-bytes": 4096,
         "responses": {
           "200": {
-            "description": "the switch as the log keeps it",
+            "description": "the switch as the log keeps it. Every switch the store is asked for, a 409 too, also leaves one admin.action record of the log service (SIG-OPERATER-TRAG) with its outcome, succeeded or failed, and without the reason; that record, not an event operator.app_state_changed, is what the log service keeps",
             "headers": {
               "cache-control": {
                 "schema": {
