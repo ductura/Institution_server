@@ -85,3 +85,5 @@ export {
   buildReplayTimeline,
   pasteAndDeletionCounts,
 } from "./projection/index.ts";
+// SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
+export * from "./mentor-workload/index.ts";

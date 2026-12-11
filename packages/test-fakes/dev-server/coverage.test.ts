@@ -3676,6 +3676,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
   },
+  "institution.mentor-workload.get": {
+    request: { path: "/api/v1/institution/mentor-workload", as: "administrator" },
+  },
   "institution.usage-metrics.get": {
     request: { path: "/api/v1/institution/usage-metrics", as: "administrator" },
   },
