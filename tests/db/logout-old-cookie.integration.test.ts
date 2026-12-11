@@ -2484,14 +2484,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
-  // NF-O-POTROSNJA-SRV: step 8 lets every account through here; the database
-  // checks the session before the slug, so the old cookie is 401 and a live
-  // session reads an unknown institution as 404.
+  // NF-O-POTROSNJA-SRV: step 8 lets every account through here, but the
+  // database itself checks the session and then the operator, and the actor
+  // is not one, so a live session is 403 and the old cookie still 401.
   "ops.institution-usage.get": {
     method: "GET",
     path: "/api/v1/ops/institutions/nema-je/usage",
     body: () => undefined,
-    live: 404,
+    live: 403,
   },
   // SRV-OP-SESIJE-UZIVO: step 8 lets every account through here, but the
   // database itself checks the operator (identity.platform_operator) and the
