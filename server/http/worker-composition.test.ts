@@ -26,6 +26,7 @@ import {
   WORKER_ANCHOR_PUBLISH_URL_VARIABLE,
   WORKER_ANCHOR_WITNESSES_VARIABLE,
   WORKER_DAILY_ROOT_ORIGIN_VARIABLE,
+  RETENTION_DATABASE_VARIABLE,
   WORKER_EVIDENCE_DOMAIN_VARIABLE,
   workerEnvironmentProblems,
 } from "./worker-composition.ts";
@@ -692,5 +693,97 @@ describe("the student data export of the worker process (PRAVO-IZVOZ-STUDENT)", 
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+  });
+});
+
+// PIL-PRIJAVA-PROBLEMA-SRV (Codex P1 on #1479): the problem reports' purge is
+// registered in the real worker process, over the retention login, and runs
+// once a day for the slot that starts at midnight UTC.
+describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () => {
+  function buildRetention(retentionDatabase: unknown, env: Record<string, string> = ENV) {
+    const { database, statements: workerStatements } = fakeDatabase();
+    const lines: { level: LogLevel; event: string; fields: Record<string, unknown> | undefined }[] =
+      [];
+    const process = createWorkerProcess(env, "/nonexistent", {
+      database: database as never,
+      evidence: {
+        signer: { sign: vi.fn() } as never,
+        payloads: new InMemoryEvidencePayloadStore() as never,
+      },
+      log: (level, event, fields) => lines.push({ level, event, fields }),
+      closeDatabase: async () => undefined,
+      ...(retentionDatabase === undefined ? {} : { retentionDatabase: retentionDatabase as never }),
+    });
+    return { process, lines, workerStatements };
+  }
+
+  function fakeRetention() {
+    const statements: Statement[] = [];
+    const pool = {
+      query: vi.fn(async (text: string, values: unknown[] = []) => {
+        statements.push({ text, values });
+        return { rows: [{ deleted: 2 }] };
+      }),
+      connect: vi.fn(async () => {
+        throw new Error("the worker never borrows a connection to purge");
+      }),
+    };
+    return { pool, statements };
+  }
+
+  it("registers purge_problem_reports and purges over the retention login, never the worker's", async () => {
+    const { pool, statements } = fakeRetention();
+    const { process, lines, workerStatements } = buildRetention(pool);
+    expect(process.retention.jobs).toEqual(["purge_problem_reports"]);
+    const runs = await process.retention.runPass();
+    expect(runs).toHaveLength(1);
+    const slot = new Date(runs![0]!.slot);
+    expect(slot.getTime() % 86_400_000).toBe(0);
+    expect(runs![0]).toMatchObject({ job: "purge_problem_reports", mode: "execute", count: 2 });
+    // The cut is the slot minus the 180 days of identity.problem_report_retention().
+    const cut = new Date(slot.getTime() - 180 * 86_400_000).toISOString();
+    expect(statements).toEqual([
+      { text: "SELECT identity.purge_problem_reports($1::timestamptz) AS deleted", values: [cut] },
+    ]);
+    expect(workerStatements.some((s) => s.text.includes("purge_problem_reports"))).toBe(false);
+    expect(lines.find((l) => l.event === "worker.retention.run")).toMatchObject({
+      level: "info",
+      fields: { job: "purge_problem_reports", count: 2 },
+    });
+    // A second pass of the same slot purges nothing more.
+    await process.retention.runPass();
+    expect(statements).toHaveLength(1);
+    await process.stop();
+  });
+
+  it("start runs the purge with the other workers and stop ends it", async () => {
+    const { pool, statements } = fakeRetention();
+    const { process } = buildRetention(pool);
+    process.start();
+    await vi.waitFor(() => expect(statements).toHaveLength(1));
+    await process.stop();
+    expect(await process.retention.runPass()).toBeNull();
+  });
+
+  it("without the retention login registers nothing, purges nothing and says so on start", async () => {
+    const { process, lines, workerStatements } = buildRetention(undefined, ENV);
+    expect(process.retention.jobs).toEqual([]);
+    process.start();
+    await process.stop();
+    expect(lines.find((l) => l.event === "worker.retention.not_configured")).toEqual({
+      level: "warn",
+      event: "worker.retention.not_configured",
+      fields: { jobs: ["purge_problem_reports"] },
+    });
+    expect(workerStatements.some((s) => s.text.includes("purge_problem_reports"))).toBe(false);
+  });
+
+  it("with RETENTION_DATABASE_URL set registers the job over the registry's retention pool", () => {
+    const { process } = buildRetention(undefined, {
+      ...ENV,
+      [RETENTION_DATABASE_VARIABLE]: "postgres://retention:izmisljeno@localhost:5432/ductura",
+    });
+    expect(RETENTION_DATABASE_VARIABLE).toBe("RETENTION_DATABASE_URL");
+    expect(process.retention.jobs).toEqual(["purge_problem_reports"]);
   });
 });

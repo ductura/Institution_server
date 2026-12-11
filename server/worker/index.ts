@@ -6,3 +6,4 @@ export * from "./submission-verdict/index.ts";
 export * from "./reconstruction/index.ts";
 export * from "./chain-check/index.ts";
 export * from "./daily-root/index.ts";
+export * from "./retention/index.ts";

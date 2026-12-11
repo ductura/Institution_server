@@ -13,12 +13,12 @@ Odluka vlasnika 11. 12. 2026. („Upiši sve”, provjera sa stvarnim korisnicim
 - Uz ono što pošiljatelj upiše i zatvoreni tehnički kontekst (put stranice, verzija klijenta, preglednik, stanje spremanja, vrijeme) prijava od sada nosi i **ulogu** pošiljatelja u trenutku slanja (`institution_admin`, `network_engineer`, `teacher`, `mentor`, `student` ili `other`) i **verziju API-ja** poslužitelja. Ulogu određuje baza iz sesije, nikad tijelo zahtjeva; verziju šalje web proces u istoj transakciji (`app.problem_report_api_version`). Uloga nikad ne imenuje osobu. Prijave poslane prije ove migracije imaju u oba polja `null`.
 - Sadržaj rada, tekst iz editora ni dokazi nikad ne ulaze u prijavu: osim opisa svako je polje iz zatvorenog skupa ili sidrenog uzorka (pgTAP `122`).
 - **Rok čuvanja: 180 dana od slanja.** Nakon toga `identity.purge_problem_reports(p_before)` briše prijavu zajedno s tragom stanja; izvršava je samo `ductus_retention`, a rez mlađi od 180 dana baza odbija (`ZD422`). Trag stanja ostaje nepromjenjiv: izmjena i pražnjenje se odbijaju, a brisanje retka samo kad je njegova prijava starija od roka (pgTAP `340`).
-- Posao `purge_problem_reports` (`purge-problem-reports.ts`) jednom dnevno briše prijave poslane prije početka termina umanjenog za 180 dana; na popisu je `EXECUTE_ALLOWED` rasporeda (`server/database/queue/schedule`), pa stvarno briše. Registrira ga ulazna točka workera (`registerPurgeProblemReports`), kao i ostale poslove zadržavanja.
+- Posao `purge_problem_reports` (`purge-problem-reports.ts`) jednom dnevno briše prijave poslane prije početka termina umanjenog za 180 dana; na popisu je `EXECUTE_ALLOWED` rasporeda (`server/database/queue/schedule`). U stvarnom procesu radnika registrira ga sastavljač `server/http/worker-composition.ts` (`registerPurgeProblemReports` nad portom `createProblemReportRetention` iz `server/database`, prijava `RETENTION_DATABASE_URL`, član samo `ductus_retention`), a izvodi radnik zadržavanja `server/worker/retention` jednom za svaki dnevni termin. Bez te prijave posao se ne registrira i radnik pri pokretanju piše `worker.retention.not_configured`.
 - Bez vanjskih servisa i bez e-pošte.
 
 ## Tko ga zove
 
-Samo `http` (servis); posao zadržavanja registrira ulazna točka workera.
+Samo `http`: servis ruta, a posao zadržavanja sastavljač radnika (`server/http/worker-composition.ts`).
 
 ## Koje podatke dira
 
