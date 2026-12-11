@@ -3,7 +3,7 @@
 // gives the ids and saves what is added.
 import { MAX_DOCUMENT_SOURCES } from "../document/index.ts";
 import { withId } from "./build.ts";
-import { findDuplicate, type Duplicate, type KnownSource } from "./duplicates.ts";
+import { createDuplicateIndex, type Duplicate, type KnownSource } from "./duplicates.ts";
 import { parseBibtex } from "./bibtex.ts";
 import { parseCslJson } from "./csl.ts";
 import { parseRis } from "./ris.ts";
@@ -48,22 +48,24 @@ export function planImport(input: {
 }): ImportPlan {
   const parsed = parse(input.format, input.text, input.today);
   if (!parsed.ok) return parsed;
-  const known: KnownSource[] = [...input.existing];
+  const seen = createDuplicateIndex(input.existing);
+  let count = input.existing.length;
   const added: { index: number; record: DocumentSource; entry: ImportedEntry }[] = [];
   const duplicates: (Duplicate & { index: number })[] = [];
   const rejected: EntryRejection[] = [...parsed.rejected];
   for (const { index, entry } of parsed.entries) {
-    const same = findDuplicate({ doi: entry.doi, title: entry.draft.title }, known);
+    const same = seen.find({ doi: entry.doi, title: entry.draft.title });
     if (same !== null) {
       duplicates.push({ index, ...same });
       continue;
     }
-    if (known.length >= MAX_DOCUMENT_SOURCES) {
+    if (count >= MAX_DOCUMENT_SOURCES) {
       rejected.push({ index, reason: "list_full" });
       continue;
     }
     const record = withId(entry.draft, input.newId());
-    known.push({ id: record.id, doi: entry.doi, title: record.title });
+    seen.add({ id: record.id, doi: entry.doi, title: record.title });
+    count += 1;
     added.push({ index, record, entry });
   }
   rejected.sort((a, b) => a.index - b.index);

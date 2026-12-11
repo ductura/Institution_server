@@ -18,7 +18,7 @@ const LINE = /^([A-Z][A-Z0-9])  - ?(.*)$/u;
 function scan(source: string): RisRecord[] {
   const records: RisRecord[] = [];
   let current: RisRecord | null = null;
-  for (const line of source.replace(/^﻿/u, "").split(/\r\n|\r|\n/u)) {
+  for (const line of source.replace(/^\uFEFF/u, "").split(/\r\n|\r|\n/u)) {
     const match = LINE.exec(line);
     if (match === null) {
       // A continuation of the previous value.

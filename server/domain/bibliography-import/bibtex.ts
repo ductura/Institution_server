@@ -121,7 +121,7 @@ function wholeBraced(name: string): string | null {
   return null;
 }
 
-/** "A and B and {Organization}" to authors; a braced name that has no comma is an organization. */
+/** "A and B and {Organization}" to authors; a name in one group of braces is an organization. */
 function names(value: string | undefined): { people: Neutral["authors"]; persons: SourcePerson[] } {
   const people: Neutral["authors"] = [];
   const persons: SourcePerson[] = [];
@@ -151,7 +151,8 @@ function names(value: string | undefined): { people: Neutral["authors"]; persons
     const trimmed = part.trim();
     if (trimmed === "") continue;
     const inner = wholeBraced(trimmed);
-    const organization = inner !== null && !inner.includes(",");
+    // One group of braces holds one name whole, a comma in it included: it is an organization.
+    const organization = inner !== null;
     const author = authorOf(trimmed, organization, true);
     if (author === null) continue;
     people.push(author);

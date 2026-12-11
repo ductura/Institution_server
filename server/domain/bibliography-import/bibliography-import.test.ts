@@ -582,7 +582,8 @@ describe("what review found", () => {
     expect(ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.draft.authors).toEqual([
       { kind: "organization", name: "Udruga Izmišljena" },
       { kind: "person", family: "Drugi", given: "Prvi" },
-      { kind: "person", family: "Treci", given: "A" },
+      // One brace group holds the whole name, a comma included (the writer writes an organization so).
+      { kind: "organization", name: "Treci, A" },
     ]);
   });
 
@@ -646,3 +647,63 @@ describe("a hostile file costs time in proportion to its size", () => {
     });
   });
 });
+
+describe("review of the second round", () => {
+  it("many entries against a full list are checked in a fraction of a second", () => {
+    const long = "x".repeat(900);
+    const existing = Array.from({ length: 250 }, (_, i) => ({
+      id: `s${i}`,
+      doi: null,
+      title: `${long} ${i}`,
+    }));
+    const text = JSON.stringify(
+      Array.from({ length: 250 }, (_, i) => ({
+        type: "book",
+        title: `${long} nov ${i}`,
+        author: [{ family: "A", given: "B" }],
+      })),
+    );
+    const began = Date.now();
+    const plan = planImport({
+      format: "csl-json",
+      text,
+      today: TODAY,
+      existing,
+      newId: () => `00000000-0000-4000-8000-${String(++idCounter).padStart(12, "0")}`,
+    });
+    expect(Date.now() - began).toBeLessThan(1500);
+    expect(plan).toMatchObject({ ok: true });
+  });
+
+  it("an organization whose name holds a comma stays one organization in BibTeX and CSL JSON", () => {
+    const name = "Ministarstvo znanosti, obrazovanja i sporta";
+    const source = {
+      record: {
+        id: "00000000-0000-4000-8000-00000000000a",
+        type: "web",
+        authors: [{ kind: "organization", name }],
+        year: 2024,
+        title: "Stranica",
+        url: "https://izvor.example.invalid/x",
+        accessed: "2026-11-02",
+      },
+      doi: null,
+      isbn: null,
+      undated: false,
+    } as unknown as ExportableSource;
+    for (const format of ["bibtex", "csl-json"] as const) {
+      const back = ok(parseBibliography(format, serializeBibliography(format, [source]), TODAY));
+      expect(back.entries[0]?.entry.draft.authors, format).toEqual([
+        { kind: "organization", name },
+      ]);
+    }
+  });
+
+  it("RIS has no mark for an organization: a name with a comma is read as a person (format boundary)", () => {
+    const ris = "TY  - BOOK\nAU  - Ministarstvo, znanosti\nTI  - T\nER  - \n";
+    expect(ok(parseBibliography("ris", ris, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "person", family: "Ministarstvo", given: "znanosti" },
+    ]);
+  });
+});
+let idCounter = 0;

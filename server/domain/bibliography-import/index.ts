@@ -6,7 +6,12 @@ import type { ExportableSource, ImportFormat, ParsedFile } from "./types.ts";
 
 export { NO_PLACE, NO_PUBLISHER, withId } from "./build.ts";
 export { planImport, type ImportPlan } from "./plan.ts";
-export { findDuplicate, type Duplicate, type KnownSource } from "./duplicates.ts";
+export {
+  createDuplicateIndex,
+  findDuplicate,
+  type Duplicate,
+  type KnownSource,
+} from "./duplicates.ts";
 export { normalizeDoi, normalizeIsbn, titleKey } from "./text.ts";
 export {
   IMPORT_FORMATS,

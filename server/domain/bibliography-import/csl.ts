@@ -107,7 +107,7 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
 export function parseCslJson(source: string, today: string): ParsedFile {
   let json: Json;
   try {
-    json = JSON.parse(source.replace(/^﻿/u, ""));
+    json = JSON.parse(source.replace(/^\uFEFF/u, ""));
   } catch {
     return { ok: false, reason: "unreadable" };
   }
