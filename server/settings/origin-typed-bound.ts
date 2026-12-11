@@ -2,9 +2,9 @@
 // client declares as typed, from the environment. Two variables, set together:
 // ORIGIN_TYPED_BOUND, whole code points per second of the server's own clock,
 // and ORIGIN_TYPED_RESERVE, whole code points always allowed on top. Both unset
-// turn the check off: the ranges are recorded as declared and marked
-// unverifiable, and the server logs that once at startup (by the variable names
-// only). Only one of them set is a startup problem, never a silent default.
+// turn the check off: the ranges are recorded as declared, without the check
+// and with no mark of it, and the server logs that once at startup (by the
+// variable names only). Only one of them set is a startup problem, never a silent default.
 // The values are set by the operator and never written in the repository, a
 // log or a test (every value in the tests is invented). Only an own data
 // property counts: an inherited key is as if unset, and a getter is refused
@@ -71,6 +71,6 @@ export function originTypedBoundUnsetLine(env: Env): string | null {
   if (ownValue(env, BOUND) !== undefined || ownValue(env, RESERVE) !== undefined) return null;
   return JSON.stringify({
     event: "origin.typed_bound_unset",
-    warning: `${BOUND} and ${RESERVE} are not set: typed ranges are recorded as declared and marked unverifiable`,
+    warning: `${BOUND} and ${RESERVE} are not set: typed ranges are recorded as declared, without the check`,
   });
 }
