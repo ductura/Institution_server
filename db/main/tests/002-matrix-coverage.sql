@@ -303,7 +303,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'seminar_group_member', '030-institution-access-matrix.sql'),
     ('institution', 'seminar_group_teacher', '030-institution-access-matrix.sql'),
     ('institution', 'source_note', '030-institution-access-matrix.sql'),
-    ('institution', 'source_annotation', '030-institution-access-matrix.sql'),     -- SRV-PDF-CITAC
+    ('institution', 'source_annotation', '030-institution-access-matrix.sql'),
     ('institution', 'source_proof', '030-institution-access-matrix.sql'),
     ('institution', 'source_proof_request', '030-institution-access-matrix.sql'),
     ('institution', 'submission_withdrawal_setting', '030-institution-access-matrix.sql'),
