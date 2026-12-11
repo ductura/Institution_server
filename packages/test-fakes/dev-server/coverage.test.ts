@@ -1864,6 +1864,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.course-announcements.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/announcements`, as: "student" },
   },
+  "student.course-syllabus.get": {
+    request: { path: `/api/v1/student/courses/${IDS.course}/syllabus`, as: "student" },
+  },
+  "teacher.course-syllabus.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/syllabus`, as: "nastavnik" },
+  },
+  "teacher.course-syllabus.put": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/syllabus`,
+      method: "PUT",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        summary: "Izmišljeni sažetak.",
+        outcomes: ["Izmišljeni ishod."],
+        units: [{ title: "Uvod", week: 1, hours: 2, description: null }],
+        gradingNote: null,
+      },
+    },
+  },
   "student.course.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}`, as: "student" },
   },
