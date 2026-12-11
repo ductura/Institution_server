@@ -22,8 +22,8 @@ SET LOCAL ROLE ductus_identity;
 
 ALTER TABLE collaboration.work_grade ADD COLUMN points numeric(5, 1);
 ALTER TABLE collaboration.work_grade ADD COLUMN max_points numeric(5, 1);
--- squawk-ignore constraint-missing-not-valid
 ALTER TABLE collaboration.work_grade
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_grade_points_check CHECK (
     (points IS NULL AND max_points IS NULL)
     OR (max_points > 0 AND max_points <= 1000 AND points >= 0 AND points <= max_points)
