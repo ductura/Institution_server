@@ -39,6 +39,7 @@ import {
   createSessionsLiveRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -662,6 +663,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ],
   },
   {
+    call: "...createActionLogRoutesFor(databases.main, databases.logsReader, consoleLog)",
+    ids: [
+      "ops.action-log.get",
+      "institution.action-log.get",
+      "teacher.course-action-log.get",
+      "student.action-log.get",
+    ],
+    routes: () =>
+      createActionLogRoutesFor(NO_ACTOR, {
+        actionLog: () => Promise.reject(new Error("no database")),
+      }).map((r) => r.contract.id),
+  },
+  {
     call: "createOpsStatusRouteFor(databases.main, {",
     ids: ["ops.status.get"],
     routes: () => [
@@ -1126,6 +1140,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.assessment-publication.post",
       "teacher.assessment-publications.post",
       "student.assessment-publication.get",
+      "teacher.work-grade.get",
+      "teacher.work-grade.put",
+      "student.work-grade.get",
     ],
     routes: () => createWorkRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1519,6 +1536,10 @@ describe("routes the entry point mounts itself", () => {
       "ops.app-state.get",
       "ops.app-state.put",
       "ops.events.get",
+      "ops.action-log.get",
+      "institution.action-log.get",
+      "teacher.course-action-log.get",
+      "student.action-log.get",
       "ops.status.get",
       "institution.retention.get",
       "work.access.get",
@@ -1677,6 +1698,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.assessment-publication.post",
       "teacher.assessment-publications.post",
       "student.assessment-publication.get",
+      "teacher.work-grade.get",
+      "teacher.work-grade.put",
+      "student.work-grade.get",
       "institution.work-template.get",
       "institution.work-template.put",
       "teacher.assignment-template.put",

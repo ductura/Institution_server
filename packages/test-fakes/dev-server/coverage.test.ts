@@ -3608,6 +3608,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "ops.action-log.get": {
+    request: {
+      path: "/api/v1/ops/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "administrator",
+    },
+  },
+  "institution.action-log.get": {
+    request: {
+      path: "/api/v1/institution/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "administrator",
+    },
+  },
+  "teacher.course-action-log.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z`,
+      as: "nastavnik",
+    },
+  },
+  "student.action-log.get": {
+    request: {
+      path: "/api/v1/student/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "student",
+    },
+  },
   "institution.retention.get": {
     request: { path: "/api/v1/institution/retention", as: "administrator" },
   },
@@ -3721,6 +3745,24 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assessment-publication.get": {
     request: { path: `/api/v1/works/${IDS.document}/assessment-publication`, as: "student" },
+  },
+  "teacher.work-grade.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },
+  },
+  "teacher.work-grade.put": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/grade`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { grade: "4", reason: null, publish: false },
+    },
+  },
+  "student.work-grade.get": {
+    request: { path: `/api/v1/works/${IDS.document}/grade`, as: "student" },
   },
   "teacher.mentorship.get": {
     request: { path: `/api/v1/teacher/mentorships/${IDS.mentorship}`, as: "nastavnik" },
