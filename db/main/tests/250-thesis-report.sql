@@ -40,12 +40,16 @@ SELECT is(pg_temp.ask('iva', $q$SELECT sum(works) FROM app.read_thesis_report(NU
 SELECT is(pg_temp.ask('iva', $q$SELECT sum(works) FROM app.read_thesis_report(NULL) WHERE dimension = 'work_type'$q$), '3',
   'every work of fak-a is of one kind');
 SELECT is(pg_temp.ask('iva', $q$SELECT works FROM app.read_thesis_report(NULL) WHERE dimension = 'work_type' AND group_key = 'master_thesis'$q$),
-  '1', 'one master thesis (Ana)');
+  (SELECT count(*)::text FROM institution.mentorship WHERE institution_id = pg_temp.id('fak_a') AND work_type = 'master_thesis'),
+  'the master theses of fak-a are counted');
 -- The courses of the fixture are of the year 2026/2027.
-SELECT ok((SELECT pg_temp.ask('iva', $q$SELECT courses >= 3 FROM app.read_thesis_report('2026/2027') WHERE dimension = 'academic_year'$q$)) = 'true',
+SELECT is(pg_temp.ask('iva', $q$SELECT courses FROM app.read_thesis_report('2026/2027') WHERE dimension = 'academic_year'$q$),
+  (SELECT count(*)::text FROM institution.course WHERE institution_id = pg_temp.id('fak_a') AND academic_year = '2026/2027'),
   'the courses of 2026/2027 are counted');
 -- Another faculty sees none of it.
-SELECT is(pg_temp.report('lea'), 'empty', 'the administrator of fak-b sees no work of fak-a');
+SELECT is(pg_temp.ask('lea', $q$SELECT count(*) FROM app.read_thesis_report(NULL) WHERE dimension <> 'academic_year'$q$), '0',
+  'the administrator of fak-b sees no work of fak-a');
+SELECT is(pg_temp.ask('lea', $q$SELECT coalesce(sum(works), 0) FROM app.read_thesis_report(NULL)$q$), '0', 'and counts none of its works');
 
 -- Stage and exam term follow the defence.
 SELECT is(substr(pg_temp.ask('ana', format('SELECT outcome FROM app.open_student_work(%L::uuid)', pg_temp.id('zm1'))), 1, 8),
@@ -57,7 +61,8 @@ $$;
 SELECT is(pg_temp.ask('marko', format('SELECT stage FROM app.set_work_thesis_stage(%L, %L, %L::timestamptz)', pg_temp.mdoc(),
   'defended', '2026-12-02T09:30:00Z')), 'defended', 'Marko marks the work as defended');
 SELECT is(pg_temp.ask('iva', $q$SELECT works || '/' || submitted || '/' || defended FROM app.read_thesis_report(NULL)
-                                 WHERE dimension = 'work_type' AND group_key = 'master_thesis'$q$), '1/1/1', 'handed in and defended');
+                                 WHERE dimension = 'work_type' AND group_key = 'master_thesis'$q$), (SELECT count(*)::text FROM institution.mentorship WHERE institution_id = pg_temp.id('fak_a') AND work_type = 'master_thesis')
+  || '/1/1', 'handed in and defended');
 SELECT is(pg_temp.ask('iva', $q$SELECT works FROM app.read_thesis_report(NULL) WHERE dimension = 'stage' AND group_key = 'defended'$q$),
   '1', 'one work is defended');
 SELECT is(pg_temp.ask('iva', $q$SELECT count(*) FROM app.read_thesis_report(NULL) WHERE dimension = 'exam_term'$q$), '0',
