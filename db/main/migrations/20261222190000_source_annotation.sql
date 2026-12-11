@@ -25,7 +25,8 @@
 --
 -- Removing a source removes its annotations first (no foreign key cascades):
 -- delete_work_source and delete_teacher_work_source are replaced with the
--- bodies of 20261213100500 plus that one statement.
+-- bodies of 20261213100500 plus that statement, after a lock of the source
+-- row taken in the same order as institution.source_annotations.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
@@ -192,6 +193,13 @@ BEGIN
   IF institution.work_source_access(p_assignment_id, v_user) IS DISTINCT FROM 'student' THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
+  -- The parent first, in the order of source_annotations: a concurrent new
+  -- annotation either commits before the deletes below see the table or finds
+  -- the source gone (ZD403), never a foreign key error on the source.
+  PERFORM 1 FROM institution.work_source w
+   WHERE w.assignment_id = p_assignment_id AND w.student_id = v_user AND w.id = p_source_id
+     AND w.requirement IS NULL
+     FOR UPDATE;
   -- The requests, annotations, notes and proofs of the source, only when the source itself is removed below.
   DELETE FROM institution.source_proof_request s
    USING institution.work_source w
@@ -236,6 +244,11 @@ BEGIN
   IF institution.work_source_access(p_assignment_id, p_student_id) IS DISTINCT FROM 'reader' THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
+  -- The parent first, as in delete_work_source above.
+  PERFORM 1 FROM institution.work_source w
+   WHERE w.assignment_id = p_assignment_id AND w.student_id = p_student_id AND w.id = p_source_id
+     AND w.requirement IS NOT NULL
+     FOR UPDATE;
   -- The requests, annotations, notes and proofs of the source, only when the source itself is removed below.
   DELETE FROM institution.source_proof_request s
    USING institution.work_source w

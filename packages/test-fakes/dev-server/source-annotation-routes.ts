@@ -53,6 +53,8 @@ export const SOURCE_ANNOTATION_HANDLERS = {
     if (key === undefined) return { error: "not_found" };
     const annotations = state.sourceAnnotations.get(key) ?? [];
     const { annotationId, ...fields } = body;
+    // As the production check: a change names both ends of the range or none.
+    if ("textStart" in fields !== "textEnd" in fields) return { error: "invalid_input" };
     const index = annotations.findIndex((a) => a.id === annotationId);
     const previous = annotations[index];
     if (previous === undefined) return { error: "not_found" };
