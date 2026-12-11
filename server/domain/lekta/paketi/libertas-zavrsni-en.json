@@ -1,0 +1,107 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "libertas",
+  "profil": "libertas-zavrsni-en",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/libertas/drafts/libertas-zavrsni-en.json",
+      "sha256": "b8bf06308001b6b6649d69043b26c530c4356db8825799355d9db068ab780a35"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+      "sha256": "1b8c091a324dcd8befc501a94d3c565cd819cd80665a7c288d69c40989d9d94e",
+      "sourceId": "libertas-pravilnik-zavrsni-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "libertas-zavrsni-en--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "clanak o oblikovanju zavrsnog rada"
+      },
+      "ruleId": "libertas-zavrsni-en--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad pise se na racunalu na papiru velicine A4. Velicina slova je font 12, s proredom 1,5, a stil u kojem se pise je Times New Roman.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "clanak o oblikovanju zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-zavrsni-en--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "clanak o oblikovanju zavrsnog rada"
+      },
+      "ruleId": "libertas-zavrsni-en--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad pise se na racunalu na papiru velicine A4. Velicina slova je font 12, s proredom 1,5, a stil u kojem se pise je Times New Roman.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "clanak o oblikovanju zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-zavrsni-en--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "clanak o oblikovanju zavrsnog rada"
+      },
+      "ruleId": "libertas-zavrsni-en--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad pise se na racunalu na papiru velicine A4. Velicina slova je font 12, s proredom 1,5, a stil u kojem se pise je Times New Roman.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "clanak o oblikovanju zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-zavrsni-en--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-zavrsni-2024.pdf",
+        "lokator": "clanak o oblikovanju zavrsnog rada"
+      },
+      "ruleId": "libertas-zavrsni-en--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad pise se na racunalu na papiru velicine A4. Velicina slova je font 12, s proredom 1,5, a stil u kojem se pise je Times New Roman.",
+      "sourceId": "libertas-pravilnik-zavrsni-2024",
+      "sourcePage": "clanak o oblikovanju zavrsnog rada",
+      "scored": true
+    }
+  ]
+}

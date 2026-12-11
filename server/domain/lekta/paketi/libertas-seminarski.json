@@ -1,0 +1,109 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "libertas",
+  "profil": "libertas-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/libertas/drafts/libertas-seminarski.json",
+      "sha256": "d522681bec4394808bfeb1345d1220d9388146e9b55fff87e987e00bbb2e55ea"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+      "sha256": "21db8e08439680e7ad51dd69676f166f104e243344680a10df5e44c73555803e",
+      "sourceId": "libertas-pravilnik-seminarski-2016"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "libertas-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "libertas-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored je 1,5, veličina slova je font 12, a stil u kojem se piše je Times New Roman.",
+      "sourceId": "libertas-pravilnik-seminarski-2016",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "libertas-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "libertas-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored je 1,5, veličina slova je font 12, a stil u kojem se piše je Times New Roman.",
+      "sourceId": "libertas-pravilnik-seminarski-2016",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "libertas-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "libertas-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored je 1,5, veličina slova je font 12, a stil u kojem se piše je Times New Roman.",
+      "sourceId": "libertas-pravilnik-seminarski-2016",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "libertas-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "target": 15
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-seminarski-2016.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "libertas-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporučljiv opseg seminarskoga rada je 15 stranica veličine A4 pisanih na računalu.",
+      "sourceId": "libertas-pravilnik-seminarski-2016",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    }
+  ]
+}

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "kif",
   "profil": "kif-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "kif-doctoral",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/kif/drafts/kif-doktorski.json",
       "sha256": "cb1f7c45d64dc1a104edd96a281bc5149e2421e15f0648d71109129bdae748d2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "mef",
   "profil": "mef-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "mef-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/mef/drafts/mef.json",
       "sha256": "e58259ab65b5951d441c6975c94a87f8df7b439a45be218b2494e94497e4a41f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",

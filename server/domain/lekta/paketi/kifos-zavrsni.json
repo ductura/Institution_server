@@ -1,0 +1,241 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "kifos",
+  "profil": "kifos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": "kifos-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/kifos/drafts/kifos-zavrsni.json",
+      "sha256": "b333b0de94f0bcb897cef7fe280400e0d0d4d1598adb02398b395aa469045480"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+      "sha256": "990e30dedf4c88dd47cde5ca6d139d9d0dd75ac1358ae75bbcba6d5fae36c6c7",
+      "sourceId": "kifos-upute-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "kifos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman, veličine 12 točaka uz prored 1,5.",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman, veličine 12 točaka uz prored 1,5.",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati fontom Times New Roman, veličine 12 točaka uz prored 1,5.",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm).",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.54,
+        "right": 2.54,
+        "bottom": 2.54,
+        "left": 2.54
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve rubnice trebaju biti veličine 25,4 mm.",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane s pomoću automatske funkcije umetanja brojeva u donjem desnom uglu u zaglavlju. Numeracija stranica počinje na stranici uvoda.",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Formalno uređenje teksta treba biti sukladno APA standardima (engl. Publication Manual of the American Psychological Association, Seventh Edition, 2019).",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 15,
+        "max": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog rada ograničen je na 15 do 30 stranica, a diplomski na 30 do 50 stranica (broje se i označavaju redni brojevi stranica od početka Uvoda sve do kraja rada). U opseg rada se ne uključuje sažetak, sadržaj, popis literature ni prilozi.",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "sazetak", "ključne riječi", "kljucne rijeci", "abstract"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "sadrzaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak", "zakljucak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature", "reference"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "kifos-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni/diplomski sastoji se od sljedećih cjelina: sažetka i ključnih riječi, sadržaja, uvoda, glavnog dijela i zaključka te popisa literature (prilozi po potrebi).",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    }
+  ]
+}
