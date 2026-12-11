@@ -15,6 +15,7 @@ import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/
 import type { ActionLogQuery } from "./action-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
+import type { RetentionPool } from "./problem-report-retention.ts";
 
 export {
   ACTION_LOG_NAMES_MAX,
@@ -1141,6 +1142,24 @@ export const institutionProvisioning: InstitutionProvisioning = {
 export function workerDatabase(): Pick<pg.Pool, "query"> {
   return registry.pool("worker");
 }
+
+/**
+ * The pool of the retention login (RETENTION_DATABASE_URL, a member of
+ * ductus_retention only; PIL-PRIJAVA-PROBLEMA-SRV): only the worker
+ * composition reaches it, and only when the variable is set. Asked on every
+ * call, so that after closePools nothing reaches the pool.
+ */
+export function retentionDatabase(): RetentionPool {
+  return registry.pool("retention");
+}
+export {
+  createProblemReportRetention,
+  ProblemReportRetentionError,
+  PURGE_PROBLEM_REPORTS_SQL,
+  type ProblemReportRetention,
+  type ProblemReportRetentionCode,
+  type RetentionPool,
+} from "./problem-report-retention.ts";
 
 /**
  * The metric_sample port of the metrics collector over the logs database

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { API_VERSION } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -43,13 +44,19 @@ function send(body: string, headers: Record<string, string> = {}) {
 
 describe("POST /api/v1/problem-reports", () => {
   it("passes just the report to the shared RPC and returns only its reference", async () => {
+    query.mockResolvedValueOnce({ rows: [{ apiVersion: API_VERSION }] });
     query.mockResolvedValueOnce({ rows: [{ reference: "PR-AABBCCDDEE" }] });
     query.mockResolvedValueOnce({ rows: [{ touched: true }] });
     const description = "🧪".repeat(2000);
     const answer = await send(JSON.stringify({ ...REPORT, description }));
     expect(answer.status).toBe(201);
     expect(await answer.json()).toEqual({ reference: "PR-AABBCCDDEE" });
+    // PIL-PRIJAVA-PROBLEMA-SRV: the server's API version first, in the same transaction.
     expect(query.mock.calls[0]).toEqual([
+      expect.stringContaining("app.problem_report_api_version"),
+      [API_VERSION],
+    ]);
+    expect(query.mock.calls[1]).toEqual([
       expect.stringContaining("identity.submit_problem_report("),
       ["technical", description, null, "1.4.0", "other", null, null],
     ]);

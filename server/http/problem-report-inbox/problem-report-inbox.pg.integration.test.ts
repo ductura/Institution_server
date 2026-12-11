@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 
 import { createTestDatabase, exclusive, settled } from "../../../test-support/database/index.ts";
+import { API_VERSION } from "../../contracts/index.ts";
 import type { WithActor } from "../../database/index.ts";
 
 import {
@@ -148,6 +149,10 @@ it("routes each report to its readers, keeps the state and logs the administrato
         statusChangedAt: null,
         statusChangedByRole: null,
         statusChangedByMe: false,
+        // PIL-PRIJAVA-PROBLEMA-SRV (20261222160000): the role from Ana's session
+        // and the API version the mounted route sent, never a person.
+        reporterRole: "student",
+        apiVersion: API_VERSION,
       });
       expect(JSON.stringify(teacher.body)).not.toContain(ids.get("ana"));
       expect(reports((await call(MARKO, "GET", "/api/v1/problem-reports")).body)).toEqual([]);
