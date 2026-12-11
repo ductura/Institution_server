@@ -1,6 +1,6 @@
 # Ugovor: prilozi istraživanja (research-attachments-v1)
 
-SRV-PRILOZI-ISTR (Ductus#2071, Graditelj c.7627669847). Prilozi istraživanja uz rad: skup podataka, upitnik ili kod na kojem rad počiva, s opisom, zapisom za popis literature i uključivanjem u paket predaje. API 1.297.0, aditivno uz `openapi/v1.json`. Migracija `20261222230000_research_attachment.sql`.
+SRV-PRILOZI-ISTR (Ductus#2071, Graditelj c.7627669847). Prilozi istraživanja uz rad: skup podataka, upitnik ili kod na kojem rad počiva, s opisom, zapisom za popis literature i uključivanjem u paket predaje. API 1.298.0, aditivno uz `openapi/v1.json`. Migracija `20261222230000_research_attachment.sql`.
 
 ## Rute
 
