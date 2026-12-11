@@ -19,6 +19,13 @@ export {
   type AssessmentPublicationRecord,
   type AssessmentRefusal,
 } from "./assessment.ts";
+export {
+  createWorkGrade,
+  type StudentWorkGrade,
+  type TeacherWorkGrade,
+  type WorkGradeInput,
+  type WorkGradeRefusal,
+} from "./grade.ts";
 
 export type WorkRubricLevel = 0 | 1 | 2;
 

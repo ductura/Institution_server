@@ -1,0 +1,283 @@
+// NF-N-OCJENA-SRV: the three working grade routes over HTTP against the migrated PostgreSQL. Only
+// a teacher of a submitted graded work sets the grade; every other teacher, co-mentor,
+// administrator and student is the same 403 on the write and the same 404 on the reads. The
+// student reads nothing before the first publication and never an unpublished draft; a change
+// needs a reason; a publication needs the published justification. Every answer says the grade is
+// not official (ISVU). The grade is never computed from the rubric marks.
+import { readFileSync } from "node:fs";
+
+import { expect, it } from "vitest";
+
+import { createTestDatabase, exclusive, settled } from "../../../test-support/database/index.ts";
+import type { WithActor } from "../../database/index.ts";
+import { createDatabases, createLayers, startServer } from "../index.ts";
+
+import { createWorkRubricRoutesFor } from "./index.ts";
+
+const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
+const ORIGIN = "https://ductura.example.invalid";
+// Tokens of db/main/tests/fixtures/institution.inc: one letter per person, by id.
+const TEACHER = "A".repeat(43); // vesna, teacher of K1
+const OTHER_TEACHER = "B".repeat(43); // marko, teacher of K2
+const ADMIN = "C".repeat(43); // iva, administrator
+const OWNER = "D".repeat(43); // ana, student of K1, owner of doc-a
+const OTHER_STUDENT = "E".repeat(43); // dora, student of K1
+const CO_MENTOR = "F".repeat(43); // boris, co-mentor of doc-a by work grant, student of K2
+const OTHER_INSTITUTION = "I".repeat(43); // petra
+type Entry = Record<string, unknown> & { readonly id: string };
+type TeacherBody = {
+  readonly official: false;
+  readonly current: Entry | null;
+  readonly shown: Entry | null;
+  readonly history: readonly Entry[];
+};
+
+it("keeps a working grade with its history and shows the student only what was published", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  let running: Awaited<ReturnType<typeof startServer>> | undefined;
+  try {
+    await db.exec(
+      readFileSync(new URL("institution.inc", FIXTURES), "utf8").replace(
+        /^CREATE EXTENSION IF NOT EXISTS pgtap;\r?\n/mu,
+        "",
+      ),
+    );
+    await db.exec(
+      readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
+        /^\\ir institution\.inc\r?\n/mu,
+        "",
+      ),
+    );
+    const vesna = (await db.query<{ id: string }>("SELECT pg_temp.id('vesna') AS id")).rows[0]!.id;
+
+    let gradeQueries = 0;
+    const withActor: WithActor = (token, run) =>
+      exclusive(db, async () => {
+        await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
+        await db.exec("SET LOCAL ROLE ductus_app");
+        try {
+          return await run({
+            async query<Row>(text: string, values?: readonly unknown[]) {
+              if (text.includes("collaboration.put_work_grade")) gradeQueries++;
+              const { rows } = await db.query<Row>(text, [...(values ?? [])]);
+              return { rows, rowCount: rows.length };
+            },
+          });
+        } finally {
+          await db.exec("RESET ROLE");
+          await db.query("SELECT set_config('app.session_token', '', true)");
+        }
+      });
+
+    running = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      databases: createDatabases(),
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      routes: createWorkRubricRoutesFor({ withActor }),
+    });
+    const base = `http://127.0.0.1:${running.port}/api/v1`;
+    const send = (method: string, path: string, token: string, payload: unknown) =>
+      fetch(`${base}${path}`, {
+        method,
+        headers: {
+          cookie: `__Host-ductus_session=${token}`,
+          origin: ORIGIN,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+    const put = (token: string, payload: unknown, documentId = "doc-a") =>
+      send("PUT", `/teacher/works/${documentId}/grade`, token, payload);
+    const get = (path: string, token: string) =>
+      fetch(`${base}${path}`, { headers: { cookie: `__Host-ductus_session=${token}` } });
+    const history = (token: string, documentId = "doc-a") =>
+      get(`/teacher/works/${documentId}/grade`, token);
+    const read = (token: string, documentId = "doc-a") => get(`/works/${documentId}/grade`, token);
+
+    // A rubric mark on the work: it never becomes a grade.
+    expect(
+      (await send("PUT", "/teacher/works/doc-a/rubric/topic", TEACHER, { level: 2, note: null }))
+        .status,
+    ).toBe(200);
+
+    // Before submission and before any grade.
+    expect(await (await history(TEACHER)).json()).toEqual({
+      official: false,
+      current: null,
+      shown: null,
+      history: [],
+    });
+    expect(await (await read(OWNER)).json()).toEqual({ official: false, grade: null, history: [] });
+    expect((await put(TEACHER, { grade: "4", reason: null, publish: false })).status).toBe(409);
+
+    await db.exec(`
+      SET CONSTRAINTS ALL DEFERRED;
+      SET LOCAL ROLE ductus_evidence;
+      INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+      VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), pg_temp.h('g'));
+      INSERT INTO evidence.submission_request (
+        id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id,
+        revision, content_hash, requested_at
+      )
+      VALUES ('00000000-0000-4000-8000-000000337e01', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-a',
+              'doc-a', pg_temp.id('ana'), 1, pg_temp.h('g'), now() - interval '1 hour');
+      SET CONSTRAINTS ALL IMMEDIATE;
+      RESET ROLE;
+      INSERT INTO pg_temp.ref VALUES ('z1-due', (SELECT due_at::text FROM institution.assignment_version
+        WHERE assignment_id = pg_temp.id('z1') AND version_no = 2));
+      SET LOCAL ROLE ductus_evidence;
+      INSERT INTO evidence.submission (
+        submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision,
+        artifact_hash, requested_at, due_at, recorded_at
+      )
+      SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision,
+             q.content_hash, q.requested_at, (SELECT val::timestamptz FROM pg_temp.ref WHERE name = 'z1-due'),
+             q.requested_at + interval '2 seconds'
+        FROM evidence.submission_request q WHERE q.id = '00000000-0000-4000-8000-000000337e01';
+      RESET ROLE;
+      INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+      VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('boris'), 'student');
+      SET LOCAL ROLE ductus_identity;
+      INSERT INTO institution.work_grant (institution_id, assignment_id, student_id, grantee_id, kind, actions,
+                                          valid_from, valid_to, granted_by)
+      VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('boris'), 'co_mentor',
+              '{read_text,comment}', now() - interval '1 day', now() + interval '1 day', pg_temp.id('vesna'));
+      RESET ROLE;
+    `);
+    const submissions = async () =>
+      (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM evidence.submission")).rows[0]
+        ?.n;
+    const submissionsBefore = await submissions();
+
+    // Refusals: one 403 on the write and one 404 on the reads, the administrator included.
+    for (const token of [
+      OTHER_TEACHER,
+      ADMIN,
+      OWNER,
+      OTHER_STUDENT,
+      CO_MENTOR,
+      OTHER_INSTITUTION,
+    ]) {
+      const refused = await put(token, { grade: "4", reason: null, publish: false });
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toMatchObject({ code: "forbidden" });
+      expect((await history(token)).status).toBe(404);
+    }
+    for (const token of [OTHER_TEACHER, ADMIN, OTHER_STUDENT, CO_MENTOR, OTHER_INSTITUTION]) {
+      expect((await read(token)).status).toBe(404);
+    }
+    expect(
+      (await put(TEACHER, { grade: "4", reason: null, publish: false }, "doc-missing")).status,
+    ).toBe(403);
+    expect(
+      (await put(TEACHER, { grade: "4", reason: null, publish: false }, " doc-a")).status,
+    ).toBe(404);
+    expect((await history(TEACHER, "doc-missing")).status).toBe(404);
+    expect((await read(OWNER, "doc-missing")).status).toBe(404);
+    expect((await put("X".repeat(43), { grade: "4", reason: null, publish: false })).status).toBe(
+      401,
+    );
+    expect((await read("X".repeat(43))).status).toBe(401);
+    for (const bad of [
+      { grade: 4, reason: null, publish: false },
+      { grade: "6", reason: null, publish: false },
+      { grade: "4.5", reason: null, publish: false },
+      { grade: "pass", reason: null, publish: false },
+      { grade: "4", reason: null, publish: false, points: 87 },
+      { grade: "4", reason: null },
+      { grade: "4", reason: "   ", publish: false },
+    ]) {
+      expect((await put(TEACHER, bad)).status).toBe(422);
+    }
+    const beforeInvalid = gradeQueries;
+    expect((await put(TEACHER, { grade: "4", reason: "\u0000", publish: false })).status).toBe(422);
+    expect(gradeQueries).toBe(beforeInvalid);
+    expect((await (await history(TEACHER)).json()) as TeacherBody).toMatchObject({ history: [] });
+
+    // A first draft grade; the student sees nothing.
+    const first = await put(TEACHER, { grade: "4", reason: null, publish: false });
+    expect(first.status).toBe(200);
+    expect(first.headers.get("cache-control")).toBe("no-store");
+    const firstBody = (await first.json()) as TeacherBody;
+    const draft = {
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/u),
+      grade: "4",
+      previousGrade: null,
+      reason: null,
+      published: false,
+      justificationId: null,
+      authorId: vesna,
+      recordedAt: expect.any(String),
+    };
+    expect(firstBody).toEqual({ official: false, current: draft, shown: null, history: [draft] });
+    expect(await (await put(TEACHER, { grade: "4", reason: null, publish: false })).json()).toEqual(
+      firstBody,
+    );
+    expect(await (await read(OWNER)).json()).toEqual({ official: false, grade: null, history: [] });
+
+    // A change needs a reason; a publication needs the published justification.
+    expect((await put(TEACHER, { grade: "3", reason: null, publish: false })).status).toBe(422);
+    const noJustification = await put(TEACHER, {
+      grade: "3",
+      reason: "Izmišljeni razlog.",
+      publish: true,
+    });
+    expect(noJustification.status).toBe(409);
+    const justification = await send(
+      "POST",
+      "/teacher/works/doc-a/assessment-publication",
+      TEACHER,
+      {
+        rubricVersion: 0,
+        selectedLevels: [],
+        feedback: "Izmišljeno obrazloženje.",
+      },
+    );
+    expect(justification.status).toBe(200);
+    const { id: justificationId } = (await justification.json()) as { id: string };
+    const published = (await (
+      await put(TEACHER, { grade: "3", reason: "Izmišljeni razlog.", publish: true })
+    ).json()) as TeacherBody;
+    expect(published.shown).toMatchObject({
+      grade: "3",
+      previousGrade: "4",
+      reason: "Izmišljeni razlog.",
+      published: true,
+      justificationId,
+    });
+    expect(published.history).toHaveLength(2);
+
+    // A later draft stays with the teacher.
+    const later = (await (
+      await put(TEACHER, { grade: "5", reason: "Izmišljeni ponovni pregled.", publish: false })
+    ).json()) as TeacherBody;
+    expect(later.current).toMatchObject({ grade: "5", previousGrade: "3", published: false });
+    expect(later.shown?.id).toBe(published.shown?.id);
+
+    const ownerRead = await read(OWNER);
+    expect(ownerRead.status).toBe(200);
+    expect(ownerRead.headers.get("cache-control")).toBe("no-store");
+    const shown = {
+      id: published.shown?.id,
+      grade: "3",
+      previousGrade: null,
+      reason: "Izmišljeni razlog.",
+      justificationId,
+      publishedAt: published.shown?.recordedAt,
+    };
+    expect(await ownerRead.json()).toEqual({ official: false, grade: shown, history: [shown] });
+    expect(JSON.stringify(await (await read(OWNER)).json())).not.toMatch(/ponovni|authorId/iu);
+
+    // The grade was never computed from the rubric mark, and no submission changed.
+    expect(
+      (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM collaboration.work_grade"))
+        .rows[0]?.n,
+    ).toBe(3);
+    expect(await submissions()).toBe(submissionsBefore);
+  } finally {
+    await running?.close();
+    await settled(db);
+    await db.close();
+  }
+});
