@@ -281,6 +281,20 @@ export type Operations = {
     success: { status: 200; body: { "replayFormat": "ductus-evidence-replay-v1"; "segmentCount": number; "head": { "segmentHash": string; "segmentCount": number } | null; "from": number; "next": number | null; "startDocument": string | null; "segments": (string)[]; "resumeDocuments": { [key: string]: string }; "resolutions"?: { [key: string]: { "kind": "keep_local"; "conflictBaseRevision": number } }; "sessions"?: ({ "number": number; "firstIndex": number; "lastIndex": number; "startedAt": string; "endedAt": string })[] }; headers: {  } };
     errorCode: "forbidden" | "upgrade_required" | "unsupported_media_type" | "unauthenticated" | "too_large" | "timeout" | "bad_request" | "invalid" | "not_found" | "record_changed" | "unavailable";
   };
+  "gdocs.connect.post": {
+    params: undefined;
+    query: undefined;
+    body: { "returnPath": string };
+    success: { status: 200; body: { "authorizationUrl": string; "expiresAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "gdocs_disabled" | "unavailable";
+  };
+  "gdocs.status.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "enabled": boolean; "connected": boolean }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
   "infrastructure.metrics.get": {
     params: undefined;
     query: { "range"?: "5m" | "15m" | "1h" };
@@ -3528,6 +3542,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "work.gdocs-export.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "versionId"?: string };
+    success: { status: 200; body: { "fileId": string; "documentUrl": string; "revision": number }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "cloud_not_connected" | "gdocs_disabled" | "unavailable";
   };
   "work.imports.confirm.post": {
     params: { "documentId": string; "importId": string };

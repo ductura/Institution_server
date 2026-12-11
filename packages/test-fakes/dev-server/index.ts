@@ -39,6 +39,7 @@ import { NOTIFICATION_ARCHIVE_HANDLERS } from "./notification-archive-routes.ts"
 import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
+import { GDOCS_HANDLERS } from "./gdocs-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
@@ -215,6 +216,7 @@ export const DEV_HANDLERS: Handlers = {
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,
+  ...GDOCS_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,

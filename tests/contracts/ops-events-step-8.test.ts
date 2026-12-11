@@ -85,6 +85,8 @@ import {
   createImportRoutesFor,
   createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
+  createCloudSessionStore,
+  createGdocsRoutesFor,
   createInputRhythmRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createInstitutionBrandingRoutesFor,
@@ -706,6 +708,20 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
         STAND_IN,
         {},
         { fetch: () => Promise.reject(new Error("no provider")), appOrigin: null },
+      ),
+  ],
+  // SRV-GDOCS: Google Docs status, consent and export; the switch is off.
+  [
+    "createGdocsRoutesFor",
+    () =>
+      createGdocsRoutesFor(
+        STAND_IN,
+        {},
+        {
+          fetch: () => Promise.reject(new Error("no provider")),
+          appOrigin: null,
+          store: createCloudSessionStore(),
+        },
       ),
   ],
   ["createConsultationRecordRoutesFor", () => createConsultationRecordRoutesFor(STAND_IN)],

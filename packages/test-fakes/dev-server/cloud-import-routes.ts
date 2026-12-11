@@ -45,6 +45,11 @@ function refFits(provider: string, fileRef: string): boolean {
   return (provider === "microsoft") === fileRef.includes(":");
 }
 
+/** Whether the fake state is connected to a provider (SRV-GDOCS shares the connection). */
+export function fakeCloudConnected(state: State, provider: string): boolean {
+  return connectedOf(state).has(provider);
+}
+
 /** Opens the connection to a provider, as the callback does. */
 export function fakeCloudConnect(state: State, provider: string): void {
   connectedOf(state).add(provider);

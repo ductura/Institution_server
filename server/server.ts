@@ -211,6 +211,8 @@ import {
   createImportRoutesFor,
   createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
+  createCloudSessionStore,
+  createGdocsRoutesFor,
   cloudImportProblems,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -465,6 +467,8 @@ async function main(): Promise<void> {
   );
   // One signer and one storage per process, shared by commit and replay.
   const evidenceDeps = evidenceIngestDependencies(process.env, process.cwd());
+  // F4-PM2-R21-SRV and SRV-GDOCS: one in-memory store of the session-bound cloud connections.
+  const cloudSessions = createCloudSessionStore();
   // EVID-ZIG-PREDAJE: one time stamping of submission receipts for both majors of the route.
   const submissionDeps = {
     ...evidenceDeps,
@@ -618,7 +622,17 @@ async function main(): Promise<void> {
       ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
       // and Google Drive; off (503) until the OAuth clients are in the environment.
-      ...createCloudImportRoutesFor(databases.main, process.env, { fetch, appOrigin: APP_ORIGIN }),
+      ...createCloudImportRoutesFor(databases.main, process.env, {
+        fetch,
+        appOrigin: APP_ORIGIN,
+        store: cloudSessions,
+      }),
+      // SRV-GDOCS: Google Docs status, consent and export; off (503) behind GDOCS_ENABLED.
+      ...createGdocsRoutesFor(databases.main, process.env, {
+        fetch,
+        appOrigin: APP_ORIGIN,
+        store: cloudSessions,
+      }),
       ...createConsultationRecordRoutesFor(databases.main),
       // SRV-1315: amendments and disputes of process summary events of a work.
       ...createEventDisputeRoutesFor(databases.main),
