@@ -633,6 +633,33 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.admin-year-opening-preview.post:body": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['academicYear'] === 'string') &&
+      local0.test(value['academicYear']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "institution.admin-year-openings.post:body": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['academicYear'] === 'string') &&
+      local0.test(value['academicYear']) &&
+      Array.isArray(value['sourceCourseIds']) &&
+      value['sourceCourseIds'].length <= 1000 &&
+      value['sourceCourseIds'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local1.test(value)))) { return false }; return true; })(value['sourceCourseIds']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "institution.assignment-late-submission.put:params": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

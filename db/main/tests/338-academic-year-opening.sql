@@ -1,34 +1,35 @@
--- NF-A-NOVA-GODINA-SRV (Ductus#2064): an administrator opens an academic year.
--- The draft carries the courses of the year before (name, holder, groups, AI
--- policy) and the institution's settings and templates; confirming creates the
--- courses. Nothing about students or works is copied, an existing course of
--- the same year and name is not duplicated, and both steps are idempotent.
+-- NF-A-NOVA-GODINA-SRV (Ductus#2064, c.7606102037): the overview of opening
+-- an academic year, institution.admin_year_opening_preview. It only reads:
+-- the courses of the year before (name, holder, groups, AI policy) with what
+-- confirming would do, and the institution's settings and templates, which
+-- carry over unchanged. Nothing about students or works is read; a course the
+-- new year already has is not offered for creation again. Confirming creates
+-- the courses through institution.admin_create_course and
+-- create_seminar_group (server/database/admin-courses.ts); part 6 does the
+-- same here and checks the overview afterwards.
 -- Every person and course below is invented (fixtures/institution.inc).
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(49);
+SELECT plan(31);
 
 -- The rows of an answer as "name:action" in order.
 CREATE FUNCTION pg_temp.rows_of(p_answer text) RETURNS text
 LANGUAGE sql AS $$
   SELECT CASE WHEN p_answer LIKE '{%' THEN (
-    SELECT string_agg((x ->> 'name') || ':' || (x ->> 'action'), ',' ORDER BY ord)
+    SELECT coalesce(string_agg((x ->> 'name') || ':' || (x ->> 'action'), ',' ORDER BY ord), '')
       FROM jsonb_array_elements(p_answer::jsonb -> 'courses') WITH ORDINALITY AS t (x, ord))
   ELSE p_answer END
 $$;
-CREATE FUNCTION pg_temp.prepare(p_actor text, p_year text) RETURNS text
+CREATE FUNCTION pg_temp.preview(p_actor text, p_year text) RETURNS text
 LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, format('SELECT institution.admin_prepare_year_opening(%L)::text', p_year))
+  SELECT pg_temp.ask(p_actor, format('SELECT institution.admin_year_opening_preview(%L)::text', p_year))
 $$;
-CREATE FUNCTION pg_temp.confirm(p_actor text, p_id text, p_revision integer) RETURNS text
+CREATE FUNCTION pg_temp.state() RETURNS text
 LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, format('SELECT institution.admin_confirm_year_opening(%L, %s)::text', p_id, p_revision))
+  SELECT concat_ws(' ', (SELECT count(*) FROM institution.course), (SELECT count(*) FROM institution.course_member),
+                   (SELECT count(*) FROM institution.course_holder), (SELECT count(*) FROM institution.seminar_group))
 $$;
-CREATE FUNCTION pg_temp.courses(p_year text) RETURNS bigint
-LANGUAGE sql AS $$ SELECT count(*) FROM institution.course WHERE academic_year = p_year $$;
-CREATE TEMP TABLE answer (name text PRIMARY KEY, body jsonb NOT NULL);
-GRANT SELECT ON answer TO PUBLIC;
 
 -- The year before: K1 (Vesna, two groups with a student in one), a second
 -- course whose name reads the same as K1, K2 (Marko; the new year has it
@@ -54,34 +55,33 @@ INSERT INTO audit.teacher_course_event (institution_id, course_id, kind, target_
 VALUES (pg_temp.id('fak_a'), '00000000-0000-4000-8000-0000000000d7', 'opened', NULL, pg_temp.id('marko'), now()),
        (pg_temp.id('fak_a'), '00000000-0000-4000-8000-0000000000d7', 'merged', pg_temp.id('k2'), pg_temp.id('iva'), now());
 INSERT INTO institution.milestone_template_version (institution_id, version, require_final_stage_approval, milestones, created_by)
-VALUES (pg_temp.id('fak_a'), 1, false, '[]', pg_temp.id('iva'));
+VALUES (pg_temp.id('fak_a'), 1, false, '[]', pg_temp.id('iva')),
+       (pg_temp.id('fak_a'), 2, true, '[]', pg_temp.id('iva')),
+       (pg_temp.id('fak_b'), 1, false, '[]', pg_temp.id('lea'));
+CREATE TEMP TABLE before AS SELECT pg_temp.state() AS s;
 
--- 0. Catalogue: owner, forced RLS, only the owner's policy, no privilege for the web role.
+-- 0. The function: SECURITY DEFINER of the identity role, EXECUTE only for the web role.
 SELECT row_eq(
-  format($$ SELECT relowner::regrole::text, relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = %L::regclass $$, t),
-  ROW('ductus_identity'::text, true, true), t || ': owned by the identity role, RLS enabled and forced')
-FROM unnest(ARRAY['institution.year_opening', 'institution.year_opening_course']) AS t;
-SELECT ok(NOT EXISTS (
-  SELECT 1 FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) AS p
-  CROSS JOIN unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence']) AS r
-  CROSS JOIN unnest(ARRAY['institution.year_opening', 'institution.year_opening_course']) AS t
-  WHERE has_table_privilege(r, t, p)
-), 'no other role reads or writes the openings directly');
-SELECT is(pg_temp.ask('iva', 'SELECT count(*)::text FROM institution.year_opening'),
-  '42501: permission denied for table year_opening', 'the web role cannot read an opening directly');
+  $$ SELECT p.proowner::regrole::text, p.prosecdef FROM pg_proc p
+      WHERE p.oid = 'institution.admin_year_opening_preview(text)'::regprocedure $$,
+  ROW('ductus_identity'::text, true), 'owned by the identity role, SECURITY DEFINER');
+SELECT ok(NOT has_function_privilege('public', 'institution.admin_year_opening_preview(text)', 'EXECUTE')
+          AND has_function_privilege('ductus_app', 'institution.admin_year_opening_preview(text)', 'EXECUTE'),
+  'EXECUTE for the web role, not for PUBLIC');
 
 -- 1. Only a confirmed administrator.
-SELECT is(pg_temp.prepare(v.actor, '2027/2028'), v.answer, v.actor || ': ' || v.what)
+SELECT is(pg_temp.preview(v.actor, '2027/2028'), v.answer, v.actor || ': ' || v.what)
 FROM (VALUES
   (1, 'anon', 'ZD401: not authenticated', 'without a session is refused'),
   (2, 'expired', 'ZD401: not authenticated', 'an expired session is refused'),
   (3, 'vesna', 'ZD403: forbidden', 'a teacher is refused'),
   (4, 'nina', 'ZD403: forbidden', 'an unconfirmed teacher is refused'),
-  (5, 'ana', 'ZD403: forbidden', 'a student is refused')
+  (5, 'ana', 'ZD403: forbidden', 'a student is refused'),
+  (6, 'boris', 'ZD403: forbidden', 'a user without a role is refused')
 ) AS v (n, actor, answer, what) ORDER BY v.n;
 
 -- 2. Input.
-SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_prepare_year_opening(%s)::text', v.arg)),
+SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_year_opening_preview(%s)::text', v.arg)),
           'ZD422: invalid input', 'Iva: ' || v.what)
 FROM (VALUES
   (1, $$ '2027/2029' $$, 'a year of two years'),
@@ -89,111 +89,76 @@ FROM (VALUES
   (3, $$ NULL $$, 'no year'),
   (4, $$ '1999/2000' $$, 'a year before 2000')
 ) AS v (n, arg, what) ORDER BY v.n;
-SELECT is((SELECT count(*) FROM institution.year_opening), 0::bigint, 'the refused calls wrote nothing');
 
--- 3. The draft.
-INSERT INTO answer SELECT 'first', pg_temp.prepare('iva', '2027/2028')::jsonb;
+-- 3. The overview.
+CREATE TEMP TABLE answer (name text PRIMARY KEY, body jsonb NOT NULL);
+INSERT INTO answer SELECT 'first', pg_temp.preview('iva', '2027/2028')::jsonb;
 SELECT is(pg_temp.rows_of((SELECT body::text FROM answer WHERE name = 'first')),
   'K1:create,k1:same_name,K2:exists,K5:no_holder,K6:no_holder',
   'the courses of the year before, K7 merged away left out, each with its action');
-SELECT is((SELECT body ->> 'state' || ' ' || (body ->> 'revision') || ' ' || (body ->> 'sourceYear') || ' '
-                  || (body -> 'previousSettings')::text FROM answer WHERE name = 'first'),
-  'draft 1 2026/2027 null', 'a draft, revision 1, from 2026/2027, no earlier opening');
+SELECT is((SELECT body ->> 'academicYear' || ' ' || (body ->> 'sourceYear') FROM answer WHERE name = 'first'),
+  '2027/2028 2026/2027', 'the new year and the year before');
 SELECT is((SELECT body -> 'courses' -> 0 FROM answer WHERE name = 'first'),
   jsonb_build_object('sourceCourseId', pg_temp.id('k1'), 'name', 'K1', 'aiPolicy', 'partially_allowed',
                      'holderId', pg_temp.id('vesna'), 'groups', '["Grupa A", "Grupa B"]'::jsonb,
                      'action', 'create', 'courseId', NULL),
-  'K1 carries its name, AI policy, holder and the names of its groups');
+  'K1 carries its name, AI policy, holder and the names of its groups, and nothing about students');
 SELECT is((SELECT body -> 'courses' -> 2 ->> 'courseId' FROM answer WHERE name = 'first'),
   '00000000-0000-4000-8000-0000000000f2', 'K2 names the course the new year already has');
-SELECT is((SELECT body -> 'settings' ->> 'milestoneTemplate' FROM answer WHERE name = 'first'), '1',
-  'the draft holds the latest milestone template version');
-SELECT is((SELECT count(*) FROM institution.course_member m JOIN institution.course c ON c.id = m.course_id
-            WHERE c.academic_year = '2027/2028'), 0::bigint, 'preparing creates no course and no member');
+SELECT is((SELECT (body -> 'courses' -> 3 ->> 'holderId') || ' ' || (body -> 'courses' -> 4 -> 'holderId')::text
+             FROM answer WHERE name = 'first'),
+  pg_temp.id('nina')::text || ' null', 'K5 names Nina, who is no teacher; K6 has no holder');
+SELECT is((SELECT body -> 'settings' FROM answer WHERE name = 'first'),
+  '{"facultyRules": [], "milestoneTemplate": 2, "workTemplates": []}'::jsonb,
+  'the institution''s latest milestone template version, not another institution''s');
+SELECT is(pg_temp.state(), (SELECT s FROM before), 'the overview writes nothing');
+SELECT is(pg_temp.preview('iva', '2027/2028')::jsonb, (SELECT body FROM answer WHERE name = 'first'),
+  'the same overview again');
 
--- 4. Preparing again with nothing changed is the same draft.
-SELECT is(pg_temp.prepare('iva', '2027/2028')::jsonb, (SELECT body FROM answer WHERE name = 'first'),
-  'the same draft again, nothing written');
-SELECT is((SELECT count(*) FROM institution.year_opening), 1::bigint, 'one opening only');
+-- 4. Another institution sees only its own; a year without courses is empty.
+SELECT is(pg_temp.rows_of(pg_temp.preview('lea', '2027/2028')), 'K3:no_holder',
+  'Lea sees only her institution''s course');
+SELECT is((pg_temp.preview('lea', '2027/2028')::jsonb -> 'settings' ->> 'milestoneTemplate'), '1',
+  'and her institution''s template');
+SELECT is(pg_temp.rows_of(pg_temp.preview('iva', '2030/2031')), '', 'a year before without courses is empty');
 
--- 5. Another institution.
-SELECT is(pg_temp.rows_of(pg_temp.prepare('lea', '2027/2028')), 'K3:no_holder',
-  'Lea''s draft has only her institution''s course');
-SELECT is(pg_temp.confirm('lea', (SELECT body ->> 'openingId' FROM answer WHERE name = 'first'), 1),
-  'ZD404: not found', 'Lea cannot confirm Iva''s opening');
-SELECT is(pg_temp.confirm('iva', pg_temp.id('nobody')::text, 1), 'ZD404: not found', 'an unknown opening');
-SELECT is(pg_temp.confirm('vesna', (SELECT body ->> 'openingId' FROM answer WHERE name = 'first'), 1),
-  'ZD403: forbidden', 'a teacher cannot confirm');
+-- 5. The holder's role decides at the moment of the overview.
+UPDATE institution.institution_role SET revoked_at = now()
+ WHERE user_id = pg_temp.id('vesna') AND role = 'teacher';
+SELECT is(pg_temp.rows_of(pg_temp.preview('iva', '2027/2028')),
+  'K1:no_holder,k1:same_name,K2:exists,K5:no_holder,K6:no_holder', 'a revoked holder is no_holder');
+UPDATE institution.institution_role SET revoked_at = NULL
+ WHERE user_id = pg_temp.id('vesna') AND role = 'teacher';
 
--- 6. A change since: K6 gets a holder, so the draft is replaced.
-INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by)
-VALUES ('00000000-0000-4000-8000-0000000000d6', pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('iva'));
-INSERT INTO answer SELECT 'second', pg_temp.prepare('iva', '2027/2028')::jsonb;
-SELECT is((SELECT (body ->> 'revision') || ' ' || pg_temp.rows_of(body::text) FROM answer WHERE name = 'second'),
-  '2 K1:create,k1:same_name,K2:exists,K5:no_holder,K6:create', 'revision 2 and K6 is created');
-SELECT is((SELECT body ->> 'openingId' FROM answer WHERE name = 'second'),
-          (SELECT body ->> 'openingId' FROM answer WHERE name = 'first'), 'the same opening');
+-- 6. Confirming as the route does, in one transaction: the overview (its locks),
+-- then admin_create_course and create_seminar_group for K1.
+SELECT is(pg_temp.ask('iva', format($$
+  SELECT (SELECT jsonb_array_length(p -> 'courses') FROM institution.admin_year_opening_preview('2027/2028') p)
+         || ':' || (SELECT count(*) FROM (
+              SELECT institution.create_seminar_group(c.id, g)
+                FROM (SELECT institution.admin_create_course('K1', '2027/2028', 'partially_allowed', %L) AS id) c,
+                     unnest(ARRAY['Grupa A', 'Grupa B']) AS g) made) $$, pg_temp.id('vesna'))),
+  '5:2', 'K1 and its two groups are created by the existing functions');
+CREATE TEMP TABLE made AS SELECT id FROM institution.course WHERE name = 'K1' AND academic_year = '2027/2028';
+SELECT is((SELECT count(*) FROM made), 1::bigint, 'one K1 in the new year');
+SELECT bag_eq($$ SELECT m.user_id, m.role FROM institution.course_member m WHERE m.course_id = (SELECT id FROM made) $$,
+  format($$ VALUES (%L::uuid, 'teacher') $$, pg_temp.id('vesna')),
+  'its only member is its holder: no student is copied');
+SELECT is((SELECT count(*) FROM institution.seminar_group_member m WHERE m.course_id = (SELECT id FROM made))
+          + (SELECT count(*) FROM institution.assignment a WHERE a.course_id = (SELECT id FROM made))
+          + (SELECT count(*) FROM institution.course_enrollment_code e WHERE e.course_id = (SELECT id FROM made)),
+  0::bigint, 'no group member, assignment or enrolment code');
+INSERT INTO answer SELECT 'after', pg_temp.preview('iva', '2027/2028')::jsonb;
+SELECT is(pg_temp.rows_of((SELECT body::text FROM answer WHERE name = 'after')),
+  'K1:exists,k1:exists,K2:exists,K5:no_holder,K6:no_holder',
+  'afterwards K1 and its namesake are exists, so confirming again creates nothing');
+SELECT is((SELECT body -> 'courses' -> 0 ->> 'courseId' FROM answer WHERE name = 'after'),
+  (SELECT id::text FROM made), 'K1 names the course just made');
 
--- 7. Confirming.
-SELECT is(pg_temp.confirm('iva', (SELECT body ->> 'openingId' FROM answer WHERE name = 'first'), 1),
-  'ZD409: conflict', 'a revision replaced since is not confirmed');
-SELECT is(pg_temp.courses('2027/2028'), 1::bigint, 'nothing was created');
-INSERT INTO answer SELECT 'confirmed', pg_temp.confirm('iva', (SELECT body ->> 'openingId' FROM answer WHERE name = 'second'), 2)::jsonb;
-SELECT is((SELECT body ->> 'state' FROM answer WHERE name = 'confirmed'), 'confirmed', 'confirmed');
-SELECT ok((SELECT body ->> 'confirmedAt' ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$' FROM answer WHERE name = 'confirmed'),
-  'confirmedAt is an instant');
-SELECT is(pg_temp.courses('2027/2028'), 3::bigint, 'K1 and K6 were created, K2 not again');
-CREATE TEMP TABLE made AS
-  SELECT (x ->> 'courseId')::uuid AS id, x ->> 'name' AS name
-    FROM answer, jsonb_array_elements(body -> 'courses') AS x
-   WHERE answer.name = 'confirmed' AND x ->> 'action' = 'create';
-SELECT bag_eq($$ SELECT c.name, c.academic_year, c.ai_policy, c.created_by FROM institution.course c JOIN made USING (id) $$,
-  format($$ VALUES ('K1', '2027/2028', 'partially_allowed', %L::uuid), ('K6', '2027/2028', 'encouraged', %L::uuid) $$,
-         pg_temp.id('iva'), pg_temp.id('iva')),
-  'the new courses: name and AI policy of the old, created by the administrator');
-SELECT bag_eq($$ SELECT made.name, m.user_id, m.role FROM institution.course_member m JOIN made ON made.id = m.course_id $$,
-  format($$ VALUES ('K1', %L::uuid, 'teacher'), ('K6', %L::uuid, 'teacher') $$, pg_temp.id('vesna'), pg_temp.id('marko')),
-  'the only member of each is its holder, as a teacher: no student is copied');
-SELECT bag_eq($$ SELECT made.name, h.user_id, h.assigned_by FROM institution.course_holder h JOIN made ON made.id = h.course_id $$,
-  format($$ VALUES ('K1', %L::uuid, %L::uuid), ('K6', %L::uuid, %L::uuid) $$,
-         pg_temp.id('vesna'), pg_temp.id('iva'), pg_temp.id('marko'), pg_temp.id('iva')),
-  'each holder assigned by the administrator');
-SELECT bag_eq($$ SELECT made.name AS course, g.name FROM institution.seminar_group g JOIN made ON made.id = g.course_id $$,
-  $$ VALUES ('K1', 'Grupa A'), ('K1', 'Grupa B') $$, 'K1''s groups, by name');
-SELECT is((SELECT count(*) FROM institution.seminar_group_member m JOIN made ON made.id = m.course_id)
-          + (SELECT count(*) FROM institution.seminar_group_teacher t JOIN made ON made.id = t.course_id)
-          + (SELECT count(*) FROM institution.assignment a JOIN made ON made.id = a.course_id)
-          + (SELECT count(*) FROM institution.course_enrollment_code e JOIN made ON made.id = e.course_id),
-  0::bigint, 'no group member, group teacher, assignment or enrolment code is copied');
-
--- 8. Idempotent once confirmed.
-SELECT is(pg_temp.confirm('iva', (SELECT body ->> 'openingId' FROM answer WHERE name = 'second'), 2)::jsonb,
-  (SELECT body FROM answer WHERE name = 'confirmed'), 'confirming again answers the same');
-SELECT is(pg_temp.confirm('iva', (SELECT body ->> 'openingId' FROM answer WHERE name = 'second'), 3),
-  'ZD409: conflict', 'another revision of a confirmed opening is a conflict');
-SELECT is(pg_temp.prepare('iva', '2027/2028')::jsonb, (SELECT body FROM answer WHERE name = 'confirmed'),
-  'preparing a confirmed year answers it unchanged');
-SELECT is(pg_temp.courses('2027/2028'), 3::bigint, 'and creates nothing');
-SELECT throws_ok($$ UPDATE institution.year_opening SET revision = 9 $$, 'ZD409', 'year opening is immutable',
-  'a confirmed opening never changes');
-SELECT throws_ok($$ DELETE FROM institution.year_opening_course $$, 'ZD409', 'confirmed year opening is immutable',
-  'nor do its rows');
-
--- 9. The next year starts from the new one and compares with its settings.
-INSERT INTO answer SELECT 'next', pg_temp.prepare('iva', '2028/2029')::jsonb;
-SELECT is((SELECT pg_temp.rows_of(body::text) FROM answer WHERE name = 'next'), 'K1:create,K2:no_holder,K6:create',
-  'the next year lists the new year''s courses (K2 there has no holder)');
-SELECT is((SELECT body -> 'previousSettings' FROM answer WHERE name = 'next'),
-  (SELECT body -> 'settings' FROM answer WHERE name = 'confirmed'), 'compared with the settings of 2027/2028');
-
--- 10. A course of the same name made since the draft: confirming refuses, nothing is written.
-INSERT INTO institution.course (institution_id, name, academic_year, ai_policy, created_by)
-VALUES (pg_temp.id('fak_a'), 'k6', '2028/2029', 'encouraged', pg_temp.id('marko'));
-SELECT is(pg_temp.confirm('iva', (SELECT body ->> 'openingId' FROM answer WHERE name = 'next'), 1),
-  'ZD409: conflict', 'a course of the same name made since: prepare again');
-SELECT is(pg_temp.courses('2028/2029'), 1::bigint, 'nothing was created');
-SELECT is(pg_temp.rows_of(pg_temp.prepare('iva', '2028/2029')), 'K1:create,K2:no_holder,K6:exists',
-  'prepared again, K6 is not duplicated');
+-- 7. A teacher's opening of the same name is offered the new course, not a second one.
+SELECT is(pg_temp.ask('marko', $$ SELECT outcome || ' ' || course_name
+                                    FROM institution.teacher_open_course('k1', '2027/2028', 'encouraged') $$),
+  'existing K1', 'a teacher opening k1 in the new year is offered K1');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -29,6 +29,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
@@ -871,6 +872,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createAssignmentCopyRouteFor", () => [createAssignmentCopyRouteFor(STAND_IN)]],
   ["createCourseCopyRouteFor", () => [createCourseCopyRouteFor(STAND_IN)]],
   ["createCourseOpeningRoutesFor", () => createCourseOpeningRoutesFor(STAND_IN)],
+  ["createYearOpeningRoutesFor", () => createYearOpeningRoutesFor(STAND_IN)],
   ["createMerlinRosterRoutesFor", () => createMerlinRosterRoutesFor(STAND_IN)],
   ["createMerlinPackageRoutesFor", () => createMerlinPackageRoutesFor(STAND_IN)],
   [

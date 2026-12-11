@@ -4258,6 +4258,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { resolution: "kept", targetCourseId: null },
     },
   },
+  "institution.admin-year-opening-preview.post": {
+    request: {
+      path: "/api/v1/institution/admin/year-openings/preview",
+      as: "administrator",
+      body: { academicYear: "2027/2028" },
+    },
+  },
+  "institution.admin-year-openings.post": {
+    request: {
+      path: "/api/v1/institution/admin/year-openings",
+      as: "administrator",
+      body: { academicYear: "2027/2028", sourceCourseIds: [IDS.course] },
+    },
+  },
   "teacher.course-assignments-copy.post": {
     request: {
       path: `/api/v1/teacher/courses/${IDS.course}/assignments-copy`,

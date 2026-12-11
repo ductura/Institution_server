@@ -439,6 +439,13 @@ export {
   CourseOpeningResolutionInput,
   courseOpeningRoutes,
   teacherCourseOpeningsPost,
+  adminYearOpeningPreviewPost,
+  adminYearOpeningsPost,
+  YEAR_OPENING_MAX_COURSES,
+  YEAR_OPENING_MAX_GROUPS,
+  YearOpeningInput,
+  YearOpeningPreview,
+  YearOpeningPreviewInput,
 } from "./course-openings.ts";
 export {
   InstitutionConfigInput,

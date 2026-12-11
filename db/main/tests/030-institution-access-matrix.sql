@@ -228,7 +228,6 @@ SELECT bag_eq(
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal',
-        'year_opening', 'year_opening_course',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'work_attachment', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
@@ -383,9 +382,6 @@ SELECT bag_eq(
     -- SRV-ED-ROK-FAKULTETA: no ductus_app policy; only definers read and write (314).
     'faculty_exam_term: faculty_exam_term_owner ALL to ductus_identity',
     'faculty_exam_term_proposal: faculty_exam_term_proposal_owner ALL to ductus_identity',
-    -- NF-A-NOVA-GODINA-SRV (Ductus#2064): opening an academic year; no ductus_app policy, only the two definers (322).
-    'year_opening: year_opening_owner ALL to ductus_identity',
-    'year_opening_course: year_opening_course_owner ALL to ductus_identity',
     'origin_threshold: origin_threshold_owner ALL to ductus_identity',
     'work_language_override: work_language_override_owner ALL to ductus_identity',
     'work_language_override: work_language_override_read SELECT to ductus_app',
@@ -514,8 +510,6 @@ SELECT bag_eq(
         'faculty_exam_term: faculty_exam_term_parent 7 O',
         'faculty_exam_term_proposal: faculty_exam_term_proposal_immutable 27 O',
         'faculty_exam_term_proposal: faculty_exam_term_proposal_no_truncate 34 O',
-        'year_opening: year_opening_immutable 27 O', 'year_opening: year_opening_no_truncate 34 O',
-        'year_opening_course: year_opening_course_immutable 27 O', 'year_opening_course: year_opening_course_no_truncate 34 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
         'institution_role: institution_role_keeps_admin 17 O',
         'notice_acknowledgment: notice_acknowledgment_fingerprint_immutable 19 O',
@@ -754,16 +748,8 @@ SELECT bag_eq(
     'teacher_open_course(p_name text, p_academic_year text, p_ai_policy text) definer app',
     'admin_teacher_courses() definer app',
     'admin_resolve_teacher_course(p_course_id uuid, p_resolution text, p_target_course_id uuid) definer app',
-    -- NF-A-NOVA-GODINA-SRV (Ductus#2064): an administrator opens the next academic year in two steps.
-    'reject_year_opening_change()',
-    'reject_year_opening_course_change()',
-    'year_opening_instant(p_at timestamp with time zone)',
-    'year_opening_settings(p_institution_id uuid)',
-    'year_opening_rows(p_opening_id uuid)',
-    'year_opening_json(p_opening_id uuid)',
-    'year_opening_existing(p_institution_id uuid, p_year text, p_key text)',
-    'admin_prepare_year_opening(p_academic_year text) definer app',
-    'admin_confirm_year_opening(p_opening_id uuid, p_revision integer) definer app',
+    -- NF-A-NOVA-GODINA-SRV (Ductus#2064, c.7606102037): the one read of opening an academic year.
+    'admin_year_opening_preview(p_academic_year text) definer app',
     'work_source_record_valid(p_id uuid, p_record jsonb)',
     'source_notes(p_document_id text, p_source_id uuid, p_method text, p_note_id uuid, p_fields jsonb) definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
@@ -4412,7 +4398,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- 306-teacher-open-course.sql
   ('institution.admin_resolve_teacher_course(uuid,text,uuid)'), ('institution.admin_teacher_courses()'),
   ('institution.teacher_open_course(text,text,text)'),
-  ('institution.admin_prepare_year_opening(text)'), ('institution.admin_confirm_year_opening(uuid,integer)'),
+  -- 338-academic-year-opening.sql
+  ('institution.admin_year_opening_preview(text)'),
   ('institution.approve_mentorship_request(uuid)'), ('institution.assign_group_student(uuid,uuid)'),
   ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
   ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),

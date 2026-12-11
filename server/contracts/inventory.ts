@@ -1885,6 +1885,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7293943910",
   },
+  // NF-A-NOVA-GODINA-SRV: the opening of an academic year, previewed and confirmed.
+  "app/api/institution/admin/year-openings/preview/route.ts": {
+    methods: ["POST"],
+    source: "NF-A-NOVA-GODINA-SRV",
+  },
+  "app/api/institution/admin/year-openings/route.ts": {
+    methods: ["POST"],
+    source: "NF-A-NOVA-GODINA-SRV",
+  },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
     methods: ["GET"],

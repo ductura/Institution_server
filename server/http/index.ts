@@ -157,6 +157,12 @@ export {
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
 export {
+  createAdminYearOpeningPreviewRoute,
+  createAdminYearOpeningsRoute,
+  createYearOpeningRoutes,
+  createYearOpeningRoutesFor,
+} from "./year-openings/index.ts";
+export {
   createStatusExportRoutesFor,
   createTeacherSubmissionDetailRouteFor,
 } from "./teacher-submissions/index.ts";
