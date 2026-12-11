@@ -26,6 +26,7 @@ import { SETTINGS_HANDLERS } from "./settings-routes.ts";
 import { STUDENT_HANDLERS } from "./student-routes.ts";
 import { STUDENT_WORK_HANDLERS } from "./student-work-routes.ts";
 import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
+import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
 import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
@@ -168,6 +169,7 @@ export const DEV_HANDLERS: Handlers = {
   ...STUDENT_HANDLERS,
   ...STUDENT_WORK_HANDLERS,
   ...SOURCE_NOTE_HANDLERS,
+  ...SOURCE_ANNOTATION_HANDLERS,
   ...TEACHER_HANDLERS,
   ...SETTINGS_HANDLERS,
   ...EVIDENCE_HANDLERS,
