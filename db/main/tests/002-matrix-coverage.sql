@@ -95,6 +95,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'assistant_tool_setting_event', '173-assistant-tools.sql'),
     ('audit', 'course_handover', '123-course-handover.sql'),
     ('audit', 'course_member_event', '083-audit-course-member-event.sql'),
+    ('audit', 'deadline_request_event', '343-deadline-extension-request.sql'),
     ('audit', 'declaration_question_event', '232-declaration-question.sql'),
     ('audit', 'declaration_required_event', '228-declaration-required.sql'),
     ('audit', 'enrollment_code_event', '082-audit-enrollment-code-event.sql'),
@@ -369,7 +370,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 273, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 274, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
