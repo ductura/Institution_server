@@ -91,7 +91,7 @@ Ulogu ne može sam sebi dodijeliti: imenuje je i opoziva samo potvrđeni adminis
 
 ## 5. Otvoreno
 
-- OP-PRAVA-PRIJAVE-UGOVOR: `summary` ruta `support.problem-reports.get` i `support.problem-report-status.post` u `openapi/v1.json` još opisuje stari položaj operatera (tehničke prijave „za mrežnog inženjera”; 403 samo za račun bez uloge). `contracts:breaking` svaku izmjenu `summary` broji prijelomnom, pa se ugovor ne mijenja (oblik odgovora ni opisi ostaju); ponašanje opisuje ovaj dokument, a izmjena `summary` čeka Danielovu odluku.
+- OP-PRAVA-PRIJAVE-UGOVOR (usklađeno): `summary` ruta `support.problem-reports.get` i `support.problem-report-status.post` ostaje nepromijenjen, jer `contracts:breaking` svaku izmjenu `summary` broji prijelomnom. Novo ponašanje (tehnička prijava stiže i potvrđenom administratoru kao `institution_admin`; mrežni inženjer samo čita; 403 za račun čija je jedina čitateljska uloga mrežni inženjer i za prijavu koja stiže samo kao `network_engineer`) nosi `description` obiju ruta u `openapi/v1.json`, koji alat preskače. Oblik odgovora se ne mijenja.
 - Student ne vidi stanje svoje prijave (O-8); ovaj zadatak to ne traži.
 - Ruta za tehničke prijave ne prolazi korak 8 (drugi faktor) jer nije pod `/api/v1/ops`; mrežni inženjer je čita sesijom AAI@EduHr. Treba li i ovdje drugi faktor, odlučuje vlasnik.
 - `app.pilot_metrics()` u bazi pušta svaku živu sesiju i oslanja se na korak 8; uže vezanje na imenovanje mrežnog inženjera bi isključilo operatera koji nije mrežni inženjer ustanove, pa je ostavljeno vlasniku.

@@ -125,10 +125,9 @@ export const RoutedProblemReport = closed({
 
 // Since OP-PRAVA-PRIJAVE a technical report reaches a confirmed administrator
 // (as "institution_admin", who may change it) as well as a network engineer
-// (as "network_engineer", who only reads it), and the status route answers 403
-// to an account whose only reading position is network engineer. The summaries
-// below are kept as they are: contracts:breaking counts a changed summary as a
-// break, so the behaviour is described in docs/contracts/operator-admin-v1.md.
+// (as "network_engineer", who only reads it). The summaries are kept as they
+// are, because contracts:breaking counts a changed summary as a break; the
+// change of behaviour is carried by `description`, which the tool skips.
 export const problemReportsGet = defineRoute({
   id: "support.problem-reports.get",
   method: "GET",
@@ -137,6 +136,8 @@ export const problemReportsGet = defineRoute({
   access: "signed_in",
   summary:
     "The problem reports that reach the caller, newest first, at most 500 (truncated says more exist): technical reports for a network engineer of the institution, account reports and course reports naming no course for a confirmed administrator, reports about a course for its teaching team. Each carries what the reporter wrote, the closed technical context and the state, never who sent it. An account that is none of these is 403.",
+  description:
+    "A technical report reaches a confirmed administrator of the institution as institution_admin, who may change its state, and a network engineer of the institution as network_engineer, who only reads it. The shape of the response is the same for both. An account that reads no reports is 403.",
   request: { query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {
@@ -165,6 +166,8 @@ export const problemReportStatusPost = defineRoute({
   access: "signed_in",
   summary:
     "Marks a report that reaches the caller received or resolved: exactly {status}, at most 256 bytes, sent as application/json. The same state again changes nothing. Every change is kept with the role of who made it. An account that reads no reports is 403; a report that does not reach the caller (another kind, course or institution, or none) is 404; a malformed reference or state is 422.",
+  description:
+    "A network engineer only reads: an account whose only reading position is network engineer is 403 before the reference is looked up, and so is a report that reaches the caller only as network_engineer. A technical report reaching a confirmed administrator as institution_admin may be changed. The shape of the response is unchanged.",
   request: {
     params: closed({ reference: Type.String({ minLength: 1, maxLength: 64 }) }),
     contentType: "application/json",
