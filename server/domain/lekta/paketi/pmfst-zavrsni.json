@@ -1,0 +1,155 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmfst",
+  "profil": "pmfst-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pmfst-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmfst/drafts/pmfst-zavrsni.json",
+      "sha256": "c39500e0100a66c321704a625a265d6a348aecbddeb01e33253ce528796ebd88"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+      "sha256": "cb10791e4870d567ac32565c5ec4a0b2c600f538b34064ae1a3fcdc1e6d5a8a1",
+      "sourceId": "pmfst-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmfst-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Upute, Format"
+      },
+      "ruleId": "pmfst-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Upute, Format",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Upute, Format"
+      },
+      "ruleId": "pmfst-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Upute, Format",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Upute, Format"
+      },
+      "ruleId": "pmfst-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Upute, Format",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Upute, Format"
+      },
+      "ruleId": "pmfst-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Upute, Format",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Upute, Format"
+      },
+      "ruleId": "pmfst-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format: A4 (210x297 mm), tekst s 1,5 proredom, veličina slova 12 pt, pisano u Times New Roman, poravnanje teksta s marginama sa svih strana od 2.5 cm.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Upute, Format",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (20-40 str.)",
+      "vrijednost": {
+        "min": 20,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Upute, opseg"
+      },
+      "ruleId": "pmfst-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (20-40 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Minimalan broj stranica od uvoda do kraja literature je 20, a maksimalan broj je 40 stranica.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Upute, opseg",
+      "scored": true
+    }
+  ]
+}

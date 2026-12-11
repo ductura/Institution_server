@@ -1,0 +1,175 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "rrif",
+  "profil": "rrif-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "rrif",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/rrif/drafts/rrif-zavrsni.json",
+      "sha256": "bcb59d7ef76e416e4e5861a64dc742667eb180f35bc3630e9d822036329ef793"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+      "sha256": "c09e329fb42dcac3f135c625e472a6ded506c62fa5b73f85a3d46abeb1e5088f",
+      "sourceId": "rrif-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "rrif-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
+      },
+      "ruleId": "rrif-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se u Microsoft Word Windows programu. Opseg rada je najmanje 30, a najviše 50 tiskanih stranica A4 formata, jednostrano. Rad treba biti napisan u skladu s jezičnim i pravopisnim pravilima. Rad treba biti pisan u odlomcima (pasusima), razmak između odlomaka treba postaviti na 12 pt, a tekst obostrano poravnati. Veličina proreda: 1.5.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (30-50 str.)",
+      "vrijednost": {
+        "min": 30,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
+      },
+      "ruleId": "rrif-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (30-50 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Završni rad piše se u Microsoft Word Windows programu. Opseg rada je najmanje 30, a najviše 50 tiskanih stranica A4 formata, jednostrano. Rad treba biti napisan u skladu s jezičnim i pravopisnim pravilima. Rad treba biti pisan u odlomcima (pasusima), razmak između odlomaka treba postaviti na 12 pt, a tekst obostrano poravnati. Veličina proreda: 1.5.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
+      },
+      "ruleId": "rrif-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se u Microsoft Word Windows programu. Opseg rada je najmanje 30, a najviše 50 tiskanih stranica A4 formata, jednostrano. Rad treba biti napisan u skladu s jezičnim i pravopisnim pravilima. Rad treba biti pisan u odlomcima (pasusima), razmak između odlomaka treba postaviti na 12 pt, a tekst obostrano poravnati. Veličina proreda: 1.5.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)"
+      },
+      "ruleId": "rrif-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad piše se u Microsoft Word Windows programu. Opseg rada je najmanje 30, a najviše 50 tiskanih stranica A4 formata, jednostrano. Rad treba biti napisan u skladu s jezičnim i pravopisnim pravilima. Rad treba biti pisan u odlomcima (pasusima), razmak između odlomaka treba postaviti na 12 pt, a tekst obostrano poravnati. Veličina proreda: 1.5.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4 Oblikovanje zavrsnog rada (str. 9)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4.3 Font teksta (str. 10)"
+      },
+      "ruleId": "rrif-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font teksta treba biti Times New Roman, veličine 12. Veličina slova za pisanje fusnota treba biti 10.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4.3 Font teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4.3 Font teksta (str. 10)"
+      },
+      "ruleId": "rrif-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font teksta treba biti Times New Roman, veličine 12. Veličina slova za pisanje fusnota treba biti 10.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4.3 Font teksta (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "tč. 3.4.4 Margine (str. 10)"
+      },
+      "ruleId": "rrif-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine su 3 cm sa lijeve i 2,5 cm sa desne strane, margine gore i dolje 2,5 cm.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "tč. 3.4.4 Margine (str. 10)",
+      "scored": true
+    }
+  ]
+}
