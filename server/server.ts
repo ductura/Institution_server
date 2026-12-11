@@ -80,6 +80,7 @@ import {
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
@@ -711,6 +712,7 @@ async function main(): Promise<void> {
       // SRV-V16-POPIS-FAKULTET: the theses of the faculty for the registrar, read only.
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and
       // storage as commit; the time is the database's, never the client's.
       // EVID-ZIG-PREDAJE: each receipt is then time stamped (RFC 3161) in the background.

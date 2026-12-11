@@ -1558,6 +1558,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/Institution_server#471",
   },
+  // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/student/research-attachments/[attachmentId]/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/research-attachments/[attachmentId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/research-attachments/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // SRV-1105 (Ductus#2051, wave 11): the shared record of a consultation and its additions; Ductus has no such route.
   "app/api/works/[documentId]/milestones/route.ts": {
     methods: ["GET"],

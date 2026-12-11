@@ -118,6 +118,7 @@ import {
   collaborationSuggestionsRoutes,
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
+  researchAttachmentRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
@@ -608,6 +609,14 @@ export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, s
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
 export {
+  researchAttachmentGet,
+  researchAttachmentRoutes,
+  studentResearchAttachmentPut,
+  studentResearchAttachmentsGet,
+  studentResearchAttachmentsPost,
+  teacherResearchAttachmentsGet,
+} from "./routes/index.ts";
+export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
   CLIENT_ERROR_VALUES,
@@ -808,6 +817,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...collaborationSuggestionsRoutes,
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
+  ...researchAttachmentRoutes,
 ];
 
 /**

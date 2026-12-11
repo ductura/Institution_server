@@ -27,6 +27,7 @@ export * from "./export-snapshot/index.ts";
 export * from "./provenance-share/index.ts";
 // SRV-V19-DNEVNIK-RUTE: the digest and the input checks of the practice journal.
 export * from "./practice-journal/index.ts";
+export * from "./research-attachments/index.ts";
 // SRV-V19-GRUPA-RUTE: order of team members and assembly of the contribution.
 export * from "./work-team/index.ts";
 // SRV-LEKTA-REFERENCA: the verdict on whether a reference exists in a public catalogue.

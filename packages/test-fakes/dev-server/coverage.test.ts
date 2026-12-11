@@ -605,6 +605,25 @@ const ADD_ATTACHMENT: Step = {
   body: { imageBase64: PNG_BASE64 },
 };
 
+const ADD_RESEARCH_ATTACHMENT: Step = {
+  path: `${STUDENT_ASSIGNMENT}/research-attachments`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    kind: "dataset",
+    fileName: "anketa.csv",
+    contentBase64: Buffer.from("godina,odgovor\n1,da\n").toString("base64"),
+    title: "Izmišljeni skup podataka o anketi",
+    authors: ["Horvat, A."],
+    year: 2026,
+    versionLabel: "1.0",
+    description: null,
+    license: null,
+    includeInSubmission: true,
+  },
+};
+const RESEARCH_ATTACHMENT = "/api/v1/research-attachments/00000000-0000-4000-8000-b00000000001";
+
 const SUBMIT: Step = {
   path: "/api/v1/submission",
   as: "student",
@@ -2107,6 +2126,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${STUDENT_ASSIGNMENT}/text-check-config`, as: "student" },
   },
   "work.attachments.post": { request: ADD_ATTACHMENT },
+  // SRV-PRILOZI-ISTR: the research attachments of a work.
+  "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
+  "student.research-attachments.get": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: { path: `${STUDENT_ASSIGNMENT}/research-attachments`, as: "student" },
+  },
+  "student.research-attachment.put": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: {
+      path: "/api/v1/student/research-attachments/00000000-0000-4000-8000-b00000000001",
+      as: "student",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 1,
+        title: "Izmišljeni skup podataka o anketi",
+        authors: ["Horvat, A."],
+        year: 2026,
+        versionLabel: "1.1",
+        description: null,
+        license: null,
+        includeInSubmission: true,
+      },
+    },
+  },
+  "work.research-attachment.get": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: { path: RESEARCH_ATTACHMENT, as: "student" },
+  },
+  "teacher.research-attachments.get": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/research-attachments`,
+      as: "nastavnik",
+    },
+  },
   "work.attachments.get": {
     before: [ADD_ATTACHMENT],
     request: {

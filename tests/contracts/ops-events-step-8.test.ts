@@ -41,6 +41,7 @@ import {
   createInterviewQuestionSuggestionRoutesFor,
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
   createClientErrorRoute,
@@ -765,6 +766,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createThesisCommitteeRoutesFor", () => createThesisCommitteeRoutesFor(STAND_IN)],
   ["createThesisOverviewRoutesFor", () => createThesisOverviewRoutesFor(STAND_IN)],
   ["createAttachmentRoutesFor", () => createAttachmentRoutesFor(STAND_IN, {}, process.cwd())],
+  [
+    "createResearchAttachmentRoutesFor",
+    () => createResearchAttachmentRoutesFor(STAND_IN, {}, process.cwd()),
+  ],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
   ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],
