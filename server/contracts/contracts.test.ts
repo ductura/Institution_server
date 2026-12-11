@@ -529,6 +529,7 @@ describe("route inventory", () => {
       "work.mentor-consent.put: app/api/works/[documentId]/mentor-consent/route.ts is not in the inventory",
       "work.thesis-stage.get: app/api/works/[documentId]/thesis-stage/route.ts is not in the inventory",
       "work.thesis-stage.put: app/api/works/[documentId]/thesis-stage/route.ts is not in the inventory",
+      "work.repository-package.get: app/api/works/[documentId]/repository-package/route.ts is not in the inventory",
       "work.thesis-topic.get: app/api/works/[documentId]/thesis-topic/route.ts is not in the inventory",
       "work.thesis-topic.put: app/api/works/[documentId]/thesis-topic/route.ts is not in the inventory",
       "work.thesis-topic-decision.post: app/api/works/[documentId]/thesis-topic/decision/route.ts is not in the inventory",

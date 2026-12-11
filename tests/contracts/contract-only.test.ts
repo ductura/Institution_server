@@ -20,6 +20,7 @@ import {
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createPublicVerificationRoutesFor,
@@ -420,6 +421,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
     ids: ["work.export-pdf.get"],
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
+    // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+    call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
+    ids: ["work.repository-package.get"],
+    routes: () => [createRepositoryPackageRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
@@ -1472,6 +1479,7 @@ describe("routes the entry point mounts itself", () => {
   it("server.ts mounts the settings PUT, the interface language and WebAuthn over the main database", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
+      "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
