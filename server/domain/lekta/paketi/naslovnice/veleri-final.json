@@ -1,6 +1,6 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "veleri-final",
@@ -74,8 +74,12 @@
     {
       "datoteka": "data/title-pages/templates.json",
       "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/veleri/veleri.pdf",
+      "sha256": "bcd508baf14574b8955a1d06dc4179f79bfa509903b543e30ccad6894a0959fb",
+      "sourceId": "veleri-upute-formalni-izgled"
     }
   ],
-  "nedostajuciIzvori": ["veleri-upute-formalni-izgled"],
   "lokator": "veleri-final"
 }

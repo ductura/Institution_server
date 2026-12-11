@@ -1,6 +1,6 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "riteh-graduate",
@@ -96,8 +96,12 @@
     {
       "datoteka": "data/title-pages/templates.json",
       "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/riteh/riteh.pdf",
+      "sha256": "017dda8a9896c3a7e61d4d44b00c9a209640e79eb5716742590b3a6167f8f2db",
+      "sourceId": "riteh-upute-radovi-2025"
     }
   ],
-  "nedostajuciIzvori": ["riteh-upute-radovi-2025"],
   "lokator": "riteh-graduate"
 }
