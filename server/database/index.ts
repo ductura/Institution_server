@@ -1463,3 +1463,13 @@ export {
   runAnalysis,
   type AnalysisRunOutcome,
 } from "../domain/index.ts";
+// SRV-GDOCS: the pure rules of the export to Google Docs, for the HTTP adapter (http may not import domain).
+export {
+  GDOCS_ENABLED,
+  GDOCS_UPLOAD_URL,
+  gdocsExportName,
+  gdocsUploadBody,
+  gdocsUploadOutcome,
+  MAX_GDOCS_UPLOAD_BYTES,
+  type GdocsUploadOutcome,
+} from "../domain/index.ts";

@@ -650,6 +650,8 @@ export {
   type CloudImportDeps,
   type CloudSessionStore,
 } from "./cloud-import/index.ts";
+// SRV-GDOCS: import from and export to Google Docs, off behind GDOCS_ENABLED.
+export { createGdocsRoutes, createGdocsRoutesFor, type GdocsDeps } from "./gdocs/index.ts";
 export {
   createStudentSubmissionRoutes,
   createStudentSubmissionRoutesFor,
