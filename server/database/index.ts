@@ -867,6 +867,13 @@ export {
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
 export {
+  type CourseSyllabusPort,
+  type CourseSyllabusResult,
+  createCourseSyllabusPort,
+  type Syllabus,
+  type SyllabusInput,
+} from "./course-syllabus/index.ts";
+export {
   type CourseWeek,
   type CourseWeekInput,
   type CourseWeekMaterialFile,
