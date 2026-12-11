@@ -13,23 +13,21 @@
 -- * N and the recorded revisions before it form a run: N belongs to it when
 --   it is less than reserve / bound seconds after the latest recorded
 --   revision, and an earlier revision belongs to the run of the one after it
---   when they are less than reserve / bound seconds apart, or when the later
---   one's own check passed only against an earlier baseline (replayed) or
---   failed (inconsistent). The baseline is the recorded revision before the
+--   when they are less than reserve / bound seconds apart. The run comes from
+--   the times of the saved revisions alone; no result of a check is stored.
+--   The baseline is the recorded revision before the
 --   start of the run (the start itself when there is none, the latest
 --   recorded revision when N is alone). N must be consistent with the
 --   baseline, so revisions sent close together share one reserve, and work
 --   done offline and sent at once still passes.
--- * N is marked consistent when it is also consistent with the recorded
---   revision just before it, replayed when only with the baseline.
 -- * When N is not consistent with the baseline, the ranges of N declared
---   typed are stored as unknown_input and N is marked inconsistent. Earlier
+--   typed are stored as unknown_input. Earlier
 --   revisions never change; the answer to the client stays the same.
 -- * Without an earlier recorded revision the baseline is the earliest saved
 --   revision of the work, with nothing typed, so a changed client that records
 --   only its last revision is checked over the whole time of the work.
--- * Only when the server has no bound (both settings unset) are the ranges
---   stored as declared and N marked unverifiable.
+-- * When the server has no bound (both settings unset) the ranges are
+--   stored as declared.
 --
 -- The time comes from the server clock only: D-316 (Ductus docs/DECISIONS.md),
 -- an exception to PRODUCT §5 rule 4. The result is only the kind unknown_input,
@@ -38,8 +36,9 @@
 --
 -- The bound and the reserve come from the server's settings
 -- (server/settings/origin-typed-bound.ts) and are parameters, never stored.
--- Nothing is stored per student and nothing is a speed: the mark is one of
--- four words on the ranges of a revision, and no reader returns it.
+-- Nothing new is stored: no column, no result of the check, nothing per
+-- student and nothing a speed. The only trace is the existing kind
+-- unknown_input on the ranges of a revision.
 --
 -- New signatures: app.origin_segments_add and app.work_origin_segments_record
 -- each take the bound and the reserve. The old signatures are dropped, so no
@@ -48,9 +47,6 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_identity, ductus_evidence;
 
 SET LOCAL ROLE ductus_evidence;
-
-ALTER TABLE evidence.origin_segment ADD COLUMN typed_check text
-  CHECK (typed_check IN ('consistent', 'replayed', 'inconsistent', 'unverifiable'));
 
 -- squawk-ignore ban-drop-function
 DROP FUNCTION app.origin_segments_add(text, bigint, uuid, uuid, jsonb);
@@ -73,14 +69,11 @@ DECLARE
   v_change_kind text;
   v_at timestamptz;
   v_typed numeric;
-  v_check text;
+  v_unknown boolean := false;
   v_row record;
   v_first boolean := true;
   v_head_at timestamptz;
   v_head_max bigint;
-  v_linked boolean;
-  v_direct boolean;
-  v_gap numeric;
 BEGIN
   SELECT a.institution_id INTO v_institution FROM app.current_actor() a;
   IF v_institution IS NULL THEN
@@ -109,21 +102,19 @@ BEGIN
    WHERE jsonb_typeof(e) = 'object' AND e ->> 'kind' = 'typed'
      AND jsonb_typeof(e -> 'start') = 'number' AND jsonb_typeof(e -> 'end') = 'number';
 
-  IF p_bound IS NULL THEN
-    v_check := 'unverifiable';
-  ELSE
+  IF p_bound IS NOT NULL THEN
     -- The recorded revisions before this one, latest first, each with its
-    -- time, its mark, the highest stored typed total up to it, and the time
-    -- of the recorded revision before it.
+    -- time, the highest stored typed total up to it, and the time of the
+    -- recorded revision before it.
     FOR v_row IN
-      SELECT x.revision, x.created_at, x.typed_check, x.running_max,
+      SELECT x.revision, x.created_at, x.running_max,
              lead(x.created_at) OVER (ORDER BY x.revision DESC) AS previous_at,
              lead(x.running_max) OVER (ORDER BY x.revision DESC) AS previous_max
         FROM (
-          SELECT y.revision, y.created_at, y.typed_check,
+          SELECT y.revision, y.created_at,
                  max(y.typed_total) OVER (ORDER BY y.revision) AS running_max
             FROM (
-              SELECT s.revision, r.created_at, max(s.typed_check) AS typed_check,
+              SELECT s.revision, r.created_at,
                      coalesce(sum(s.end_at - s.start_at) FILTER (WHERE s.kind = 'typed'), 0) AS typed_total
                 FROM evidence.origin_segment s
                 JOIN evidence.document_revision r
@@ -134,8 +125,6 @@ BEGIN
     LOOP
       IF v_first THEN
         v_first := false;
-        v_direct := v_typed - v_row.running_max
-                    <= p_bound * greatest(0, extract(epoch FROM v_at - v_row.created_at)) + p_reserve;
         -- N far from the latest recorded revision: the latest is the baseline.
         v_head_at := v_row.created_at;
         v_head_max := v_row.running_max;
@@ -146,10 +135,7 @@ BEGIN
       v_head_at := coalesce(v_row.previous_at, v_row.created_at);
       v_head_max := coalesce(v_row.previous_max, v_row.running_max);
       EXIT WHEN v_row.previous_at IS NULL;
-      v_gap := extract(epoch FROM v_row.created_at - v_row.previous_at);
-      -- Ranges recorded before this check have no mark.
-      v_linked := coalesce(v_row.typed_check IN ('replayed', 'inconsistent'), false) OR v_gap * p_bound < p_reserve;
-      EXIT WHEN NOT v_linked;
+      EXIT WHEN extract(epoch FROM v_row.created_at - v_row.previous_at) * p_bound >= p_reserve;
     END LOOP;
     IF v_first THEN
       -- No recorded revision before N: the baseline is the earliest saved
@@ -158,15 +144,8 @@ BEGIN
       SELECT min(r.created_at) INTO v_head_at FROM evidence.document_revision r
        WHERE r.document_id = p_document_id AND r.institution_id = v_institution;
       v_head_max := 0;
-      v_direct := true;
     END IF;
-    IF v_typed - v_head_max > p_bound * greatest(0, extract(epoch FROM v_at - v_head_at)) + p_reserve THEN
-      v_check := 'inconsistent';
-    ELSIF v_direct THEN
-      v_check := 'consistent';
-    ELSE
-      v_check := 'replayed';
-    END IF;
+    v_unknown := v_typed - v_head_max > p_bound * greatest(0, extract(epoch FROM v_at - v_head_at)) + p_reserve;
   END IF;
 
   FOR v_element, v_ord IN SELECT e, o FROM jsonb_array_elements(p_segments) WITH ORDINALITY AS t (e, o) LOOP
@@ -210,14 +189,14 @@ BEGIN
         RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
       END IF;
     END IF;
-    -- A typed range of an inconsistent revision is stored as unknown input.
-    IF v_check = 'inconsistent' AND v_kind = 'typed' THEN
+    -- A typed range of a revision the bound cannot explain is stored as unknown input.
+    IF v_unknown AND v_kind = 'typed' THEN
       v_kind := 'unknown_input';
     END IF;
     INSERT INTO evidence.origin_segment
-      (document_id, institution_id, revision, ord, block_id, start_at, end_at, kind, change_id, segment_ref, typed_check)
+      (document_id, institution_id, revision, ord, block_id, start_at, end_at, kind, change_id, segment_ref)
     VALUES (p_document_id, v_institution, p_revision, v_ord::integer, lower(v_block), v_start::integer,
-            v_end::integer, v_kind, v_change, v_ref, v_check);
+            v_end::integer, v_kind, v_change, v_ref);
   END LOOP;
   -- Ranges of one block do not overlap.
   IF EXISTS (
@@ -265,8 +244,8 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA app FROM ductus_identity, ductus_evidence;
 
 -- migrate:down
--- Forward only, as 20261221810000: a database with a marked range cannot go
--- back. A local database is made again with db:up instead.
+-- Forward only, as 20261221810000: ranges stored as unknown_input by the check
+-- cannot go back. A local database is made again with db:up instead.
 DO $$
 BEGIN
   RAISE EXCEPTION 'ED-NEMOGUC-UNOS-SRV (20261222190000) does not go down; recreate the local database';

@@ -70,8 +70,8 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE') AND NOT h
 SELECT bag_eq(
   $$ SELECT column_name::text FROM information_schema.columns WHERE table_schema = 'evidence' AND table_name = 'origin_segment' $$,
   ARRAY['document_id', 'institution_id', 'revision', 'ord', 'block_id', 'start_at', 'end_at', 'kind', 'change_id',
-        'segment_ref', 'recorded_at', 'typed_check'],
-  'a range has a place, a kind, its bookkeeping and the mark of the typed check; no column could hold a text, a key or a measure');
+        'segment_ref', 'recorded_at'],
+  'a range has a place, a kind and its bookkeeping; no column could hold a text, a key or a measure');
 
 -- 2. Nothing recorded: no revision, no ranges, for the owner and a reader.
 SELECT is(pg_temp.read('ana'), '-', 'Ana reads no ranges while none is recorded');
