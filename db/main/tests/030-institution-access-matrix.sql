@@ -1565,7 +1565,7 @@ FROM (VALUES
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- KONZ-CITANJE-SRV: the scope of the reads of the action record
--- (20261222010000). Only the web role executes the two RPCs; each view is
+-- (20261222030000). Only the web role executes the two RPCs; each view is
 -- decided by the caller's own relation (administrator, operator, teacher of
 -- the course, the account itself). The rest is in 336-action-log-scope.sql.
 SELECT is_empty(
@@ -4326,10 +4326,14 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
+  -- NF-N-OBRAZ-SRV: actor-level cases are in 336-assessment-publication.sql.
+  ('collaboration.publish_assessment(text,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_drafts(uuid,integer,jsonb)'),
   ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
   ('collaboration.publish_live_state(text,uuid,text)'),
   ('collaboration.publish_teacher_direct_edit(text,text,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
+  ('collaboration.read_assessment_publication(text)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
   ('collaboration.read_live_state(text,text)'),

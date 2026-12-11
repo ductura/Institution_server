@@ -3,7 +3,7 @@ import type { WithActor } from "../index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record (public.action_record of
 // the logs database). Two steps, two databases:
 //
-// 1. scope: app.action_log_scope (main 20261222010000) over withActor says,
+// 1. scope: app.action_log_scope (main 20261222030000) over withActor says,
 //    from the caller's own relations only, whom the caller reads as and over
 //    which accounts and subjects; an error of the database is the answer.
 // 2. rows: public.scoped_action_records (logs 20261118110000) on the reader

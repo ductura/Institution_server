@@ -3,7 +3,7 @@
 -- the operator's whole-log read, each over what the main database says the
 -- reader may see. The logs database knows no account, institution, course or
 -- work: the server asks the main database for the scope of the caller first
--- (app.action_log_scope, main 20261222010000, from the caller's own relations
+-- (app.action_log_scope, main 20261222030000, from the caller's own relations
 -- only) and passes it here. What a view shows of a row, and which rows it
 -- never shows, is decided here, so pgTAP holds it (060, 080):
 --

@@ -1,5 +1,5 @@
 -- KONZ-CITANJE-SRV (Ductus#2064): the scope of the reads of the action record
--- (20261222010000). app.action_log_scope gives, from the caller's own
+-- (20261222030000). app.action_log_scope gives, from the caller's own
 -- relations only (Constitution C-23), whom the caller reads as and over which
 -- accounts and subjects; the logs database then filters the rows
 -- (db/logs/tests/080-action-record-scoped-read.sql). Acceptance: (1) only the

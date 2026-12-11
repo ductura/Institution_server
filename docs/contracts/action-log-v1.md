@@ -1,6 +1,6 @@
 # Ugovor: čitanje dnevnika radnji (action-log-v1)
 
-KONZ-CITANJE-SRV (Ductus#2064, nalog c.7602262170). Čitanje zapisa radnji operaterske konzole (`public.action_record` u bazi zapisa, KONZ-ZAPIS-SRV, #1415). API 1.281.0.
+KONZ-CITANJE-SRV (Ductus#2064, nalog c.7602262170). Čitanje zapisa radnji operaterske konzole (`public.action_record` u bazi zapisa, KONZ-ZAPIS-SRV, #1415). API 1.282.0.
 
 ## Rute
 
