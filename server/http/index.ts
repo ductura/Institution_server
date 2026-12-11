@@ -91,8 +91,18 @@ export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
+export {
+  createOpsAlarmBoardRoutes,
+  createOpsAlarmBoardRoutesFor,
+} from "./ops-alarm-board/index.ts";
+export {
+  createInfrastructureHostSampler,
+  createInfrastructureMetricsRoute,
+  createInfrastructureMetricsRouteFor,
+} from "./infrastructure-metrics/index.ts";
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
+export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,
@@ -146,6 +156,12 @@ export {
   createCourseOpeningRoutesFor,
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
+export {
+  createAdminYearOpeningPreviewRoute,
+  createAdminYearOpeningsRoute,
+  createYearOpeningRoutes,
+  createYearOpeningRoutesFor,
+} from "./year-openings/index.ts";
 export {
   createStatusExportRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -411,6 +427,7 @@ export {
   type WorkerProcess,
 } from "./worker-composition.ts";
 export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";
@@ -485,6 +502,10 @@ export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.t
 export { createStudentMyAssignmentsRouteFor } from "./student-my-assignments.ts";
 export { createStudentCoursePageRoute, createStudentCoursePageRouteFor } from "./student/index.ts";
 export {
+  createCourseAnnouncementsRoutes,
+  createCourseAnnouncementsRoutesFor,
+} from "./course-announcements/index.ts";
+export {
   createCourseWeeklyPlanRoutes,
   createCourseWeeklyPlanRoutesFor,
 } from "./course-weekly-plan/index.ts";
@@ -554,6 +575,11 @@ export {
 } from "./student-access-log.ts";
 export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
 export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+// NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+export {
+  createRepositoryPackageRoute,
+  createRepositoryPackageRouteFor,
+} from "./work-export/index.ts";
 export {
   createWorkExportSlidesRoute,
   createWorkExportSlidesRouteFor,

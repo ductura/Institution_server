@@ -4,7 +4,11 @@
 // a throw). Who may is the RPC's (ZD403 for anyone who is not an
 // administrator); the caller comes only from the session. One call is one
 // withActor transaction: the course, then (F4 wave 2 #9, 1.9) its groups.
-import { call, type Refused, single, type Unavailable } from "./institution-courses.ts";
+// NF-A-NOVA-GODINA-SRV (Ductus#2064, c.7606102037) adds opening an academic
+// year: the preview (institution.admin_year_opening_preview, 20261222100000,
+// which only reads) and the confirmation, which creates the chosen courses
+// with the existing admin_create_course and create_seminar_group.
+import { call, codeOf, type Refused, single, type Unavailable } from "./institution-courses.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 /** ZD401, ZD403, ZD409 (the same course with another policy or holder), ZD422 by name. */
@@ -26,8 +30,57 @@ export type AdminCourseInput = {
   readonly groups: readonly string[];
 };
 
+/** One row of the preview of opening a year (institution.admin_year_opening_preview). */
+export type YearOpeningRow = {
+  readonly sourceCourseId: string;
+  readonly name: string;
+  readonly aiPolicy: string;
+  readonly holderId: string | null;
+  readonly groups: readonly string[];
+  readonly action: "create" | "exists" | "same_name" | "no_holder";
+  readonly courseId: string | null;
+};
+
+/**
+ * NF-A-NOVA-GODINA-SRV: the preview as the database answers it (one jsonb object). Its rows are
+ * read here, because confirming acts on them; the HTTP edge checks the whole against the contract.
+ */
+export type YearOpeningPreview = Readonly<Record<string, unknown>> & {
+  readonly courses: readonly YearOpeningRow[];
+};
+
+/** ZD401, ZD403 and ZD422 by name. */
+export type YearOpeningPreviewOutcome =
+  | { readonly status: "ok"; readonly preview: YearOpeningPreview }
+  | Refused<"unauthenticated" | "forbidden" | "invalid">
+  | Unavailable;
+
+/** Each chosen course of the year before with its course in the new year, in preview order. */
+export type YearOpeningOutcome =
+  | {
+      readonly status: "opened";
+      readonly courses: readonly { readonly sourceCourseId: string; readonly courseId: string }[];
+    }
+  | Refused<"unauthenticated" | "forbidden" | "not_found" | "conflict" | "invalid">
+  | Unavailable;
+
 export type AdminCourses = {
   createCourse(token: string, course: AdminCourseInput): Promise<AdminCourseOutcome>;
+};
+
+/** The two steps of opening an academic year, on the same port as createCourse. */
+export type AdminYearOpenings = {
+  /** The overview of opening the year in the caller's institution; writes nothing. */
+  previewYearOpening(token: string, academicYear: string): Promise<YearOpeningPreviewOutcome>;
+  /**
+   * Confirms the chosen rows of the preview (lowercase, distinct ids) in one transaction: the
+   * preview again, then admin_create_course and create_seminar_group for each row to create.
+   */
+  openYear(
+    token: string,
+    academicYear: string,
+    sourceCourseIds: readonly string[],
+  ): Promise<YearOpeningOutcome>;
 };
 
 const CREATE_SQL =
@@ -80,7 +133,99 @@ async function makeGroups(
   return true;
 }
 
-export function createAdminCourses(withActor: WithActor): AdminCourses {
+const PREVIEW_SQL = "SELECT institution.admin_year_opening_preview($1::text) AS preview";
+const YEAR_REFUSED = new Map([
+  ["ZD401", "unauthenticated"],
+  ["ZD403", "forbidden"],
+  ["ZD404", "not_found"],
+  ["ZD409", "conflict"],
+  ["ZD422", "invalid"],
+] as const);
+const ACTIONS: ReadonlySet<string> = new Set(["create", "exists", "same_name", "no_holder"]);
+// Thrown inside a transaction for an answer of the wrong form; known only by identity.
+const YEAR_MALFORMED: unique symbol = Symbol("year opening malformed");
+const refusal = (code: string) => Object.assign(new Error(code), { code });
+
+const isText = (value: unknown): value is string => typeof value === "string";
+const isUuidOrNull = (value: unknown) => value === null || (isText(value) && UUID.test(value));
+
+function isRow(value: unknown): value is YearOpeningRow {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return (
+    isText(row["sourceCourseId"]) &&
+    UUID.test(row["sourceCourseId"]) &&
+    isText(row["name"]) &&
+    isText(row["aiPolicy"]) &&
+    isUuidOrNull(row["holderId"]) &&
+    Array.isArray(row["groups"]) &&
+    row["groups"].every(isText) &&
+    isText(row["action"]) &&
+    ACTIONS.has(row["action"]) &&
+    isUuidOrNull(row["courseId"]) &&
+    (row["action"] !== "exists" || row["courseId"] !== null) &&
+    (row["action"] !== "create" || row["holderId"] !== null)
+  );
+}
+
+/** The one preview object of a row whose courses are rows, or null for another form. */
+function readPreview(rows: unknown): YearOpeningPreview | null {
+  const preview = single(rows, "preview");
+  if (preview === null || typeof preview !== "object" || Array.isArray(preview)) return null;
+  const courses = (preview as Record<string, unknown>)["courses"];
+  return Array.isArray(courses) && courses.every(isRow) ? (preview as YearOpeningPreview) : null;
+}
+
+type YearRefusal = Refused<"unauthenticated" | "forbidden" | "not_found" | "conflict" | "invalid">;
+
+function yearFailure(thrown: unknown): YearRefusal | Unavailable {
+  if (thrown === YEAR_MALFORMED) return { status: "unavailable", reason: "year_opening_malformed" };
+  const code = codeOf(thrown);
+  const status = typeof code === "string" ? YEAR_REFUSED.get(code as "ZD401") : undefined;
+  return status === undefined ? { status: "unavailable", reason: "database_error" } : { status };
+}
+
+/**
+ * Confirms in `tx`: the preview again (its advisory locks make two confirmations of the same
+ * year take turns), every chosen id a row of it (else ZD404) and of action create or exists
+ * (else ZD409), both checked before the first write; then each row to create is made by
+ * admin_create_course and its groups (makeGroups), each existing one answered with its course.
+ * Any later refusal rolls the whole back.
+ */
+async function confirmYear(
+  tx: ActorTransaction,
+  academicYear: string,
+  sourceCourseIds: readonly string[],
+): Promise<{ sourceCourseId: string; courseId: string }[]> {
+  const preview = readPreview((await tx.query(PREVIEW_SQL, [academicYear])).rows);
+  if (preview === null) throw YEAR_MALFORMED;
+  const chosen = new Set(sourceCourseIds);
+  const known = new Set(preview.courses.map((row) => row.sourceCourseId.toLowerCase()));
+  if (sourceCourseIds.some((id) => !known.has(id))) throw refusal("ZD404");
+  const rows = preview.courses.filter((row) => chosen.has(row.sourceCourseId.toLowerCase()));
+  // Every chosen row is checked before the first write.
+  if (rows.some((row) => row.action !== "create" && row.action !== "exists")) {
+    throw refusal("ZD409");
+  }
+  const pairs: { sourceCourseId: string; courseId: string }[] = [];
+  for (const row of rows) {
+    const sourceCourseId = row.sourceCourseId.toLowerCase();
+    if (row.action === "exists") {
+      pairs.push({ sourceCourseId, courseId: row.courseId!.toLowerCase() });
+      continue;
+    }
+    const id = single(
+      (await tx.query(CREATE_SQL, [row.name, academicYear, row.aiPolicy, row.holderId])).rows,
+      "id",
+    );
+    if (typeof id !== "string" || !UUID.test(id)) throw YEAR_MALFORMED;
+    if (!(await makeGroups(tx, id, row.groups, []))) throw YEAR_MALFORMED;
+    pairs.push({ sourceCourseId, courseId: id.toLowerCase() });
+  }
+  return pairs;
+}
+
+export function createAdminCourses(withActor: WithActor): AdminCourses & AdminYearOpenings {
   return {
     async createCourse(token, { name, academicYear, aiPolicy, holderId, groups }) {
       const made: Group[] = [];
@@ -99,6 +244,34 @@ export function createAdminCourses(withActor: WithActor): AdminCourses {
         groups.length === 0 ? undefined : (tx, id) => makeGroups(tx, id, groups, made),
       );
       return "value" in outcome ? { status: "created", id: outcome.value, groups: made } : outcome;
+    },
+    async previewYearOpening(token, academicYear) {
+      try {
+        const preview = await withActor(token, async (tx) => {
+          const found = readPreview((await tx.query(PREVIEW_SQL, [academicYear])).rows);
+          if (found === null) throw YEAR_MALFORMED;
+          return found;
+        });
+        return { status: "ok", preview };
+      } catch (thrown) {
+        const failure = yearFailure(thrown);
+        // ZD404 and ZD409 are not the preview's; anything but its refusals is a fault.
+        if (failure.status === "unavailable") return failure;
+        const { status } = failure;
+        return status === "not_found" || status === "conflict"
+          ? { status: "unavailable", reason: "database_error" }
+          : { status };
+      }
+    },
+    async openYear(token, academicYear, sourceCourseIds) {
+      try {
+        const courses = await withActor(token, (tx) =>
+          confirmYear(tx, academicYear, sourceCourseIds),
+        );
+        return { status: "opened", courses };
+      } catch (thrown) {
+        return yearFailure(thrown);
+      }
     },
   };
 }

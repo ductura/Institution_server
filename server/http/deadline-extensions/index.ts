@@ -20,6 +20,7 @@ import {
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
+  NO_TEACHING_RECORD,
   parseJson,
   readBodyWithLimit,
   refuse,
@@ -28,6 +29,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  type TeachingRecord,
 } from "../index.ts";
 
 import { createDeadlineRequestRoutes } from "./requests.ts";
@@ -79,7 +81,7 @@ function listRoute(port: DeadlineExtensions): Route {
   };
 }
 
-function addRoute(port: DeadlineExtensions): Route {
+function addRoute(port: DeadlineExtensions, recordTeaching: TeachingRecord): Route {
   const { contract, body } = contractOf("teacher.deadline-extension.post");
   const input = contract.request.body!;
   return {
@@ -124,7 +126,18 @@ function addRoute(port: DeadlineExtensions): Route {
           extension: result.extension,
           existingSubmissionsUnchanged: result.existingSubmissionsUnchanged,
         };
-        if (Value.Check(body, answer)) return sendJson(response, 201, answer);
+        if (Value.Check(body, answer)) {
+          sendJson(response, 201, answer);
+          // KONZ-NASTAVA-SRV: the due date of the assignment moved for one or all students.
+          recordTeaching(
+            token,
+            response,
+            "deadline_changed",
+            "assignment",
+            assignmentId.toLowerCase(),
+          );
+          return;
+        }
         reportServerError(
           "route",
           new Error("answer outside the contract"),
@@ -186,7 +199,7 @@ function readLateRoute(
   };
 }
 
-function grantLateRoute(port: DeadlineExtensions): Route {
+function grantLateRoute(port: DeadlineExtensions, recordTeaching: TeachingRecord): Route {
   const { contract, body } = contractOf("teacher.late-exception.post");
   const input = contract.request.body!;
   return {
@@ -223,7 +236,18 @@ function grantLateRoute(port: DeadlineExtensions): Route {
             : sendProblem(response, 404, "not_found");
         }
         const answer = { exception: result.exception };
-        if (Value.Check(body, answer)) return sendJson(response, 201, answer);
+        if (Value.Check(body, answer)) {
+          sendJson(response, 201, answer);
+          // KONZ-NASTAVA-SRV: the due date of the assignment moved for one or all students.
+          recordTeaching(
+            token,
+            response,
+            "deadline_changed",
+            "assignment",
+            assignmentId.toLowerCase(),
+          );
+          return;
+        }
         reportServerError(
           "route",
           new Error("answer outside the contract"),
@@ -239,23 +263,29 @@ function grantLateRoute(port: DeadlineExtensions): Route {
 }
 
 /** The routes over one port: the extensions (list, record), then the late-submission exceptions (teacher list, record, student's own). */
-export function createDeadlineExtensionRoutes(port: DeadlineExtensions): Route[] {
+export function createDeadlineExtensionRoutes(
+  port: DeadlineExtensions,
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   return [
     listRoute(port),
-    addRoute(port),
+    addRoute(port, recordTeaching),
     readLateRoute("teacher.late-exceptions.get", (p, t, a) => p.listLateExceptions(t, a), port),
-    grantLateRoute(port),
+    grantLateRoute(port, recordTeaching),
     readLateRoute("student.late-exceptions.get", (p, t, a) => p.listOwnLateExceptions(t, a), port),
   ];
 }
 
 /** The routes over main's application withActor, the students' requests (NF-S-PRODULJ-SRV) included. */
-export function createDeadlineExtensionRoutesFor(main: { withActor: WithActor }): Route[] {
+export function createDeadlineExtensionRoutesFor(
+  main: { withActor: WithActor },
+  recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+): Route[] {
   return [
-    ...createDeadlineExtensionRoutes(createDeadlineExtensions(main.withActor)),
-    ...createDeadlineRequestRoutes(createDeadlineRequests(main.withActor)),
+    ...createDeadlineExtensionRoutes(createDeadlineExtensions(main.withActor), recordTeaching),
+    ...createDeadlineRequestRoutes(createDeadlineRequests(main.withActor), recordTeaching),
     // NF-N-SKUPNO-SRV: the extension for hand-picked students of the assignment (scope some).
-    createDeadlineExtensionSomeRoute(createDeadlineExtensionsSome(main.withActor)),
+    createDeadlineExtensionSomeRoute(createDeadlineExtensionsSome(main.withActor), recordTeaching),
   ];
 }
 

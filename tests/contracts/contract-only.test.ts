@@ -20,6 +20,7 @@ import {
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createRepositoryPackageRouteFor,
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createPublicVerificationRoutesFor,
@@ -39,6 +40,7 @@ import {
   createSessionsLiveRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -62,6 +64,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
@@ -102,6 +105,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createCourseWeeklyPlanRoutesFor,
+  createCourseAnnouncementsRoutesFor,
   createWorkMilestonesRoutesFor,
   createMilestoneTemplateRoutesFor,
   createAssignmentRubricRoutesFor,
@@ -419,6 +423,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
   },
   {
+    // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+    call: "createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
+    ids: ["work.repository-package.get"],
+    routes: () => [createRepositoryPackageRouteFor(NO_ACTOR, undefined).contract.id],
+  },
+  {
     call: "createStudentAssignmentWorkRouteFor(databases.main)",
     ids: ["student.assignment-work.get"],
     routes: () => [createStudentAssignmentWorkRouteFor(NO_ACTOR).contract.id],
@@ -497,7 +507,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-14: a course's new assignment and an assignment's next version.
-    call: "createInstitutionAssignmentRoutesFor(databases.main)",
+    call: "createInstitutionAssignmentRoutesFor(databases.main, recordTeaching)",
     ids: ["institution.course-assignments.post", "institution.assignment-versions.post"],
     routes: () => createInstitutionAssignmentRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -661,6 +671,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ],
   },
   {
+    call: "...createActionLogRoutesFor(databases.main, databases.logsReader, consoleLog)",
+    ids: [
+      "ops.action-log.get",
+      "institution.action-log.get",
+      "teacher.course-action-log.get",
+      "student.action-log.get",
+    ],
+    routes: () =>
+      createActionLogRoutesFor(NO_ACTOR, {
+        actionLog: () => Promise.reject(new Error("no database")),
+      }).map((r) => r.contract.id),
+  },
+  {
     call: "createOpsStatusRouteFor(databases.main, {",
     ids: ["ops.status.get"],
     routes: () => [
@@ -692,7 +715,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-1108: the deadline extensions of an assignment over the main database.
-    call: "...createDeadlineExtensionRoutesFor(databases.main)",
+    call: "...createDeadlineExtensionRoutesFor(databases.main, recordTeaching)",
     ids: [
       "teacher.deadline-extensions.get",
       "teacher.deadline-extension.post",
@@ -759,13 +782,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-1904 (P-D4): copying an assignment over the main database.
-    call: "createAssignmentCopyRouteFor(databases.main)",
+    call: "createAssignmentCopyRouteFor(databases.main, recordTeaching)",
     ids: ["teacher.assignment-copy.post"],
     routes: () => [createAssignmentCopyRouteFor(NO_ACTOR).contract.id],
   },
   {
     // FUN-KOPIJA-SRV: copying the assignments of a course over the main database.
-    call: "createCourseCopyRouteFor(databases.main)",
+    call: "createCourseCopyRouteFor(databases.main, recordTeaching)",
     ids: ["teacher.course-assignments-copy.post"],
     routes: () => [createCourseCopyRouteFor(NO_ACTOR).contract.id],
   },
@@ -778,6 +801,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.admin-course-opening-resolution.post",
     ],
     routes: () => createCourseOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
+    call: "...createYearOpeningRoutesFor(databases.main)",
+    ids: ["institution.admin-year-opening-preview.post", "institution.admin-year-openings.post"],
+    routes: () => createYearOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
@@ -1008,6 +1037,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.messages-and-slots.list.get",
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
+      "notifications.course-announcements.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1045,6 +1075,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       createCourseWeeklyPlanRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
   },
   {
+    call: "...createCourseAnnouncementsRoutesFor(databases.main)",
+    ids: [
+      "teacher.course-announcements.post",
+      "teacher.course-announcements.get",
+      "student.course-announcements.get",
+    ],
+    routes: () =>
+      createCourseAnnouncementsRoutesFor(NO_ACTOR as never).map((route) => route.contract.id),
+  },
+  {
     call: "...createWorkMilestonesRoutesFor(databases.main)",
     ids: [
       "work.milestones.get",
@@ -1070,7 +1110,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createMilestoneTemplateRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createAssignmentRubricRoutesFor(databases.main)",
+    call: "...createAssignmentRubricRoutesFor(databases.main, recordTeaching)",
     ids: [
       "teacher.assignment-rubric.get",
       "teacher.assignment-rubric.put",
@@ -1079,7 +1119,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createAssignmentRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createAssignmentMilestonesRoutesFor(databases.main)",
+    call: "...createAssignmentMilestonesRoutesFor(databases.main, recordTeaching)",
     ids: ["teacher.assignment-milestones.get", "teacher.assignment-milestones.put"],
     routes: () => createAssignmentMilestonesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1104,13 +1144,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createQuestionnaireRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createWorkRubricRoutesFor(databases.main)",
+    call: "...createWorkRubricRoutesFor(databases.main, recordTeaching)",
     ids: [
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
+      "teacher.assessment-publication.post",
+      "teacher.assessment-publications.post",
+      "student.assessment-publication.get",
+      "teacher.work-grade.get",
+      "teacher.work-grade.put",
+      "student.work-grade.get",
     ],
     routes: () => createWorkRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1130,7 +1176,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "...createReturnForRevisionRoutesFor(databases.main)",
+    call: "...createReturnForRevisionRoutesFor(databases.main, recordTeaching)",
     // NF-N-SKUPNO-SRV: the return and the publishing of drafts on several works of one assignment.
     ids: [
       "work.return-for-revision.post",
@@ -1433,6 +1479,7 @@ describe("routes the entry point mounts itself", () => {
   it("server.ts mounts the settings PUT, the interface language and WebAuthn over the main database", () => {
     expect(entryMounted(ENTRY_TEXT)).toEqual([
       "work.export-pdf.get",
+      "work.repository-package.get",
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
@@ -1504,6 +1551,10 @@ describe("routes the entry point mounts itself", () => {
       "ops.app-state.get",
       "ops.app-state.put",
       "ops.events.get",
+      "ops.action-log.get",
+      "institution.action-log.get",
+      "teacher.course-action-log.get",
+      "student.action-log.get",
       "ops.status.get",
       "institution.retention.get",
       "work.access.get",
@@ -1540,6 +1591,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-openings.post",
       "institution.admin-course-openings.get",
       "institution.admin-course-opening-resolution.post",
+      "institution.admin-year-opening-preview.post",
+      "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",
@@ -1608,6 +1661,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.messages-and-slots.list.get",
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
+      "notifications.course-announcements.list.get",
       "notifications.read.post",
       "notifications.archive.post",
       "notifications.restore.post",
@@ -1624,6 +1678,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-week-materials.delete",
       "student.course-weekly-plan.get",
       "course.weekly-plan-material.get",
+      "teacher.course-announcements.post",
+      "teacher.course-announcements.get",
+      "student.course-announcements.get",
       "work.milestones.get",
       "work.milestones.patch",
       "work.milestones.delete",
@@ -1655,6 +1712,12 @@ describe("routes the entry point mounts itself", () => {
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
+      "teacher.assessment-publication.post",
+      "teacher.assessment-publications.post",
+      "student.assessment-publication.get",
+      "teacher.work-grade.get",
+      "teacher.work-grade.put",
+      "student.work-grade.get",
       "institution.work-template.get",
       "institution.work-template.put",
       "teacher.assignment-template.put",

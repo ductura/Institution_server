@@ -39,6 +39,7 @@ export {
   type SessionPrincipalWithInstitution,
 } from "./principal.ts";
 export { checkSession, type SessionCheck } from "./live-session.ts";
+export { DEVICE_LABEL_LABEL, deviceLabel } from "./device-label.ts";
 export {
   createSessionEvents,
   type SessionEvents,

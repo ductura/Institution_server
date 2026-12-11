@@ -42,6 +42,7 @@ import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
+import { YEAR_OPENINGS_HANDLERS } from "./year-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
 import { EVENT_EXPLANATION_HANDLERS } from "./event-explanation-routes.ts";
@@ -74,6 +75,7 @@ import { ADDIN_LINK_HANDLERS } from "./addin-link-routes.ts";
 import { COURSE_PAGE_HANDLERS } from "./course-page-routes.ts";
 import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-rules-routes.ts";
 import { COURSE_WEEKLY_PLAN_HANDLERS } from "./course-weekly-plan-routes.ts";
+import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -90,6 +92,8 @@ import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts"
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
+import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
+import { INFRASTRUCTURE_METRICS_HANDLERS } from "./infrastructure-metrics-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
@@ -106,6 +110,7 @@ import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
 import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
 import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
 import { VERSIONS_HANDLERS } from "./versions-routes.ts";
@@ -182,6 +187,7 @@ export const DEV_HANDLERS: Handlers = {
   ...THESIS_HANDLERS,
   ...THESIS_TOPIC_HANDLERS,
   ...THESIS_COMMITTEE_HANDLERS,
+  ...REPOSITORY_PACKAGE_HANDLERS,
   ...THESIS_OVERVIEW_HANDLERS,
   ...ASSISTANT_HANDLERS,
   ...STATEMENT_HANDLERS,
@@ -205,6 +211,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
+  ...YEAR_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
   ...EVENT_EXPLANATION_HANDLERS,
@@ -233,6 +240,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_PAGE_HANDLERS,
   ...TEACHER_COURSE_PASSING_RULES_HANDLERS,
   ...COURSE_WEEKLY_PLAN_HANDLERS,
+  ...COURSE_ANNOUNCEMENT_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
@@ -252,6 +260,8 @@ export const DEV_HANDLERS: Handlers = {
   ...SUPPORT_INBOX_HANDLERS,
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
+  ...OPS_ALARM_BOARD_HANDLERS,
+  ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,

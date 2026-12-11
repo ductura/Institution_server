@@ -109,6 +109,7 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
+  CourseAnnouncementNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
@@ -137,6 +138,19 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./course-weekly-plan.ts";
+// NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
+export {
+  COURSE_ANNOUNCEMENT_BODY_MAX,
+  COURSE_ANNOUNCEMENT_TITLE_MAX,
+  COURSE_ANNOUNCEMENTS_PAGE_SIZE,
+  CourseAnnouncement,
+  CourseAnnouncementInput,
+  CourseAnnouncementsPage,
+  courseAnnouncementsRoutes,
+  studentCourseAnnouncementsGet,
+  teacherCourseAnnouncementsGet,
+  teacherCourseAnnouncementsPost,
+} from "./course-announcements.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";
@@ -185,6 +199,7 @@ export {
   ThesisStageInput,
   WorkThesisFormInput,
   thesisRoutes,
+  thesisRepositoryRoutes,
 } from "./thesis.ts";
 export {
   THESIS_TOPIC_DECISIONS,
@@ -240,7 +255,17 @@ export { projectionRoutes } from "./projection.ts";
 export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
-export { opsEventsGet, opsRoutes } from "./ops.ts";
+export {
+  OPS_BOARD_PAGE,
+  opsAlarmAcknowledgmentsPost,
+  opsAlarmsGet,
+  opsEventsGet,
+  opsIncidentsGet,
+  opsIncidentsPost,
+  opsIncidentUpdatesPost,
+  opsRoutes,
+  serviceNoticesGet,
+} from "./ops.ts";
 export { opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
@@ -382,6 +407,21 @@ export {
   SessionsLiveCursor,
   sessionsLiveRoutes,
 } from "./sessions-live.ts";
+export {
+  ACTION_LOG_ACTIONS,
+  ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_SUBJECT_KINDS,
+  ACTION_LOG_SYSTEM_JOBS,
+  ACTION_LOG_WINDOW_DAYS,
+  ActionLogEntry,
+  ActionLogPage,
+  actionLogRoutes,
+  institutionActionLogGet,
+  opsActionLogGet,
+  studentActionLogGet,
+  teacherCourseActionLogGet,
+} from "./action-log.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
@@ -400,6 +440,13 @@ export {
   CourseOpeningResolutionInput,
   courseOpeningRoutes,
   teacherCourseOpeningsPost,
+  adminYearOpeningPreviewPost,
+  adminYearOpeningsPost,
+  YEAR_OPENING_MAX_COURSES,
+  YEAR_OPENING_MAX_GROUPS,
+  YearOpeningInput,
+  YearOpeningPreview,
+  YearOpeningPreviewInput,
 } from "./course-openings.ts";
 export {
   InstitutionConfigInput,
@@ -537,6 +584,22 @@ export {
   opsInfrastructurePermissionsPost,
   opsInfrastructureRevocationsPost,
 } from "./infrastructure-permission.ts";
+export {
+  INFRASTRUCTURE_CONNECTION_STATES,
+  INFRASTRUCTURE_DEFAULT_RANGE,
+  INFRASTRUCTURE_RANGE_MS,
+  INFRASTRUCTURE_RANGES,
+  INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
+  INFRASTRUCTURE_SERIES_MAX,
+  InfrastructureConnections,
+  InfrastructureHost,
+  InfrastructureMetrics,
+  InfrastructurePoint,
+  infrastructureMetricsGet,
+  infrastructureMetricsRoutes,
+  type InfrastructureConnectionState,
+  type InfrastructureRange,
+} from "./infrastructure-metrics.ts";
 export {
   PRACTICE_ENTRIES_MAX,
   PRACTICE_PLACEMENTS_MAX,

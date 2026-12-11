@@ -7,7 +7,8 @@
 -- login or access event without its session: refused), the refusals of
 -- UPDATE, DELETE and TRUNCATE for every role and a superuser, the chain (a
 -- changed row is reported by action_record_chain_verify) and the operator's
--- windowed read. Rows other runs left may be there: the rows of this file are
+-- windowed read. Section 8 is KONZ-UREDJAJ-SRV (20261118050000): the device
+-- label next to the session, its rule and its place in the digest. Rows other runs left may be there: the rows of this file are
 -- those after the last seq found.
 --
 -- The search path and the guard against planted functions are those of
@@ -68,7 +69,7 @@ $$;
 
 
 
-SELECT plan(73);
+SELECT plan(80);
 
 CREATE TABLE pg_temp.found_before AS SELECT coalesce(max(seq), 0) AS seq FROM public.action_record;
 GRANT SELECT ON pg_temp.found_before TO PUBLIC;
@@ -134,7 +135,8 @@ SELECT is(
    FROM pg_attribute a WHERE a.attrelid = 'public.action_record'::regclass AND a.attnum > 0 AND NOT a.attisdropped),
   'id bigint not null, at timestamp with time zone not null, actor_kind text not null, actor_id uuid, '
   || 'actor_role text, system_job text, action text not null, subject_kind text not null, subject_id text, '
-  || 'request_id uuid, session_id uuid, seq bigint not null, prev_hash bytea not null, hash bytea not null',
+  || 'request_id uuid, session_id uuid, seq bigint not null, prev_hash bytea not null, hash bytea not null, '
+  || 'device_label uuid',
   'action_record: who, what, to what, when and from where, as ids, codes and a time only, and the chain');
 SELECT is((SELECT string_agg(relowner::regrole::text, ',' ORDER BY relname) FROM pg_class
            WHERE oid IN ('public.action_record'::regclass, 'public.action_record_chain_head'::regclass)),
@@ -157,7 +159,7 @@ SELECT set_eq(
      WHERE a.attrelid = 'public.action_record'::regclass AND a.attnum > 0
        AND has_column_privilege('ductus_logs_writer', 'public.action_record'::regclass, a.attnum, 'INSERT') $$,
   ARRAY['actor_kind', 'actor_id', 'actor_role', 'system_job', 'action', 'subject_kind', 'subject_id',
-        'request_id', 'session_id'],
+        'request_id', 'session_id', 'device_label'],
   'the writer may INSERT only the columns of the record, never id, at or the chain');
 SELECT set_eq(
   $$ SELECT c.relname || '.' || t.tgname || ' ' || t.tgenabled::text || ' ' || t.tgtype::text
@@ -178,8 +180,10 @@ SELECT set_eq(
   ARRAY['action_record_refuse_change false false false false', 'action_record_digest false false false false',
         'action_record_body false false false false', 'action_record_chain false false false true',
         'action_record_chain_head_guard false false false false',
-        'action_record_chain_verify true false false true', 'operator_action_records true false false true'],
-  'only the reader executes, and only the two reads; the chain trigger and the reads run as the owner');
+        'action_record_chain_verify true false false true', 'operator_action_records true false false true',
+        -- KONZ-CITANJE-SRV (20261118110000): the scoped read, held in 080-action-record-scoped-read.sql.
+        'scoped_action_records true false false true'],
+  'only the reader executes, and only the three reads; the chain trigger and the reads run as the owner');
 
 -- 2. The writer appends; the database gives the time and the chain.
 SELECT is(pg_temp.try_as('ductus_logs_writer', $$
@@ -325,6 +329,40 @@ SELECT is((SELECT array_agg(v.problem) FROM public.action_record_chain_verify() 
   ARRAY['hash'], 'a changed subject breaks the digest of its row, and the verification says where');
 SELECT is((SELECT v.seq FROM public.action_record_chain_verify() v), (SELECT seq FROM pg_temp.found_before) + 1,
   'the verification names the changed row');
+
+-- 8. KONZ-UREDJAJ-SRV: the device label (20261118050000), issued by the server.
+SELECT ok(EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261118050000'),
+  'the device label migration is in the ledger');
+SELECT is(pg_temp.try_as('ductus_logs_writer', $$
+  INSERT INTO public.action_record (actor_kind, actor_id, actor_role, action, subject_kind, subject_id, request_id,
+                                    session_id, device_label)
+  VALUES ('account', '00000000-0000-4000-8000-0000000000a3', 'student', 'logout', 'session',
+          '00000000-0000-4000-8000-0000000000d3', '00000000-0000-4000-8000-0000000000c3',
+          '00000000-0000-4000-8000-0000000000d3', '00000000-0000-8000-8000-0000000000e3') $$),
+  'ok', 'the writer appends a logout with its session and the device label');
+CREATE TABLE pg_temp.labelled AS SELECT max(seq) AS seq FROM public.action_record;
+GRANT SELECT ON pg_temp.labelled TO PUBLIC;
+SELECT is((SELECT r.session_id::text || ' ' || r.device_label::text FROM public.operator_action_records(
+             clock_timestamp() - interval '1 hour', clock_timestamp() + interval '1 minute',
+             (SELECT seq FROM pg_temp.labelled) - 1) r),
+  '00000000-0000-4000-8000-0000000000d3 00000000-0000-8000-8000-0000000000e3',
+  'the operator reads the device next to the session, as the last column');
+SELECT ok(NOT EXISTS (SELECT 1 FROM public.action_record_chain_verify() v WHERE v.seq = (SELECT seq FROM pg_temp.labelled)),
+  'the labelled row verifies in the chain');
+SELECT is((SELECT array_agg(public.action_record_body(r) ? 'deviceLabel' ORDER BY r.seq) FROM public.action_record r
+           WHERE r.seq > (SELECT seq FROM pg_temp.found_before)),
+  ARRAY[false, false, false, true],
+  'the digest covers the label only where there is one, so rows written before it keep their digest');
+SELECT is(pg_temp.try_as('ductus_logs_writer', $$
+  INSERT INTO public.action_record (actor_kind, system_job, action, subject_kind, device_label)
+  VALUES ('system', 'backup', 'job_completed', 'none', '00000000-0000-8000-8000-0000000000e4') $$),
+  '23514', 'refused: a job of the system with a device label (only an account acts from a device)');
+ALTER TABLE public.action_record DISABLE TRIGGER action_record_no_change;
+UPDATE public.action_record SET device_label = '00000000-0000-8000-8000-0000000000e5'
+ WHERE seq = (SELECT seq FROM pg_temp.labelled);
+ALTER TABLE public.action_record ENABLE ALWAYS TRIGGER action_record_no_change;
+SELECT is((SELECT array_agg(v.problem) FROM public.action_record_chain_verify() v WHERE v.seq = (SELECT seq FROM pg_temp.labelled)),
+  ARRAY['hash'], 'a swapped device label breaks the digest of its row');
 
 SELECT * FROM finish();
 ROLLBACK;

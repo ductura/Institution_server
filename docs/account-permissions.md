@@ -8,6 +8,7 @@ Jedini izvor su vlasnikove odluke od 14. 11. 2026. u Ductusu (`main` 078c780, #2
 
 - [D-297](https://github.com/danielrisavi77-create/Ductus/blob/main/docs/DECISIONS.md): pet vrsta računa i tablica v2 iz priloga §3 ([#1836 c.6870060175](https://github.com/danielrisavi77-create/Ductus/issues/1836#issuecomment-6870060175)), uz izmjenu (1): admin aplikacije ne dodjeljuje uloge student i nastavnik;
 - D-298: razine postavki; D-299: brisanje radova; D-301: pravni tekstovi;
+- OP-PRAVA-POSTAVKE (Design Studio 11. 12. 2026., plan ductura/.github#176 `docs/plan/OPERATER-EKRANI.md`, „Odluka o ovlastima”; vlasnik potvrdio orkestratoru, Ductus#2064 c.7605638760): mrežne postavke (razina `network_security`) i IP pravila sprema admin ustanove, a mrežni inženjer ih samo čita (`settings.read_values`). Razina je za cijelu aplikaciju, pa je ćelija admina `all`;
 - [PRODUCT.md §3](https://github.com/danielrisavi77-create/Ductus/blob/main/docs/PRODUCT.md): uloge i pravilo C-23.
 
 Retke v2 „Ustanove i postavke” i „Brisanje radova” ova tablica rastavlja na radnje po razinama iz D-298 i slučajevima iz D-299 (potvrda ugovora, [#1836 c.6898747289](https://github.com/danielrisavi77-create/Ductus/issues/1836#issuecomment-6898747289), P3).
@@ -56,10 +57,10 @@ Matrica vrsta računa × radnja (S-1J-d, DAN-825) je `db/main/tests/135-account-
 | `change_course_settings`              | `none`  | `relation` | `own_institution`         | `none`    | `none`           | D-298 kolegij                                  |
 | `change_institution_settings`         | `none`  | `none`     | `own_institution`         | `none`    | `none`           | D-298 ustanova                                 |
 | `change_system_settings`              | `none`  | `none`     | `none`                    | `all`     | `none`           | D-298 sustav                                   |
-| `change_network_security_settings`    | `none`  | `none`     | `none`                    | `all`     | `all`            | D-298 mreža i sigurnost                        |
+| `change_network_security_settings`    | `none`  | `none`     | `all`                     | `all`     | `none`           | D-298 mreža i sigurnost, OP-PRAVA-POSTAVKE     |
 | `view_access_logs`                    | `none`  | `none`     | `own_institution_summary` | `all`     | `all`            | v2 „Zapisi prijava, sesija, prometa i grešaka” |
 | `view_system_metrics`                 | `none`  | `none`     | `none`                    | `all`     | `all`            | v2 „Metrika sustava”                           |
-| `manage_ip_rules`                     | `none`  | `none`     | `none`                    | `all`     | `all`            | v2 „IP pravila”                                |
+| `manage_ip_rules`                     | `none`  | `none`     | `all`                     | `all`     | `none`           | v2 „IP pravila”, OP-PRAVA-POSTAVKE             |
 | `export_logs`                         | `none`  | `none`     | `none`                    | `all`     | `all`            | v2 „Preuzimanje zapisa (CSV, JSON)”            |
 | `backup_and_restore`                  | `none`  | `none`     | `none`                    | `all`     | `all`            | v2 „Backup i vraćanje”                         |
 | `edit_general_legal_texts`            | `none`  | `none`     | `none`                    | `all`     | `none`           | D-301, PRODUCT §3                              |

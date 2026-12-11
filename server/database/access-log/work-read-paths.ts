@@ -131,6 +131,8 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // SRV-1312: the portable record reads the owner's own submitted text; no teacher, no log row.
     callers: [
       "server/database/portable-record/portable-record.ts",
+      // NF-S-REPOZITORIJ-SRV: the student owner's own submitted text for the repository package; no log row.
+      "server/database/repository-package/index.ts",
       "server/database/work-export/work-export.ts",
     ],
   },

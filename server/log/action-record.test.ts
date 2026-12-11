@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -9,6 +9,8 @@ import {
   ACTION_RECORD_SESSION_ACTIONS,
   ACTION_RECORD_SUBJECT_KINDS,
   ACTION_RECORD_SYSTEM_JOBS,
+  ACTION_RECORD_TEACHING_ACTIONS,
+  ACTION_RECORD_TEACHING_SUBJECT_KINDS,
   actionRecordStoreFor,
   checkActionRecord,
   createActionRecorder,
@@ -19,6 +21,8 @@ const ACCOUNT = "00000000-0000-4000-8000-0000000000a1";
 const SUBJECT = "00000000-0000-4000-8000-0000000000b1";
 const REQUEST = "00000000-0000-4000-8000-0000000000c1";
 const SESSION = "00000000-0000-4000-8000-0000000000d1";
+// The shape server/session deviceLabel gives: version 8, RFC 9562 variant.
+const DEVICE = "00000000-0000-8000-8000-0000000000e1";
 
 const operatorSwitch = {
   actorKind: "account",
@@ -46,13 +50,76 @@ const job = {
   subjectKind: "none",
 };
 
+const grade = {
+  actorKind: "account",
+  actorId: ACCOUNT,
+  actorRole: "teacher",
+  action: "grade_changed",
+  subjectKind: "work",
+  subjectId: SUBJECT,
+  requestId: REQUEST,
+};
+
 const REFUSED = { ok: false, error: { code: "ACTION_RECORD_REFUSED" } };
+
+describe("checkActionRecord: the actions of teaching (KONZ-NASTAVA-SRV)", () => {
+  it.each(
+    ACTION_RECORD_TEACHING_ACTIONS.flatMap((action) =>
+      ACTION_RECORD_TEACHING_SUBJECT_KINDS.map((subjectKind) => [action, subjectKind] as const),
+    ),
+  )("takes %s by a teacher on a %s", (action, subjectKind) => {
+    expect(checkActionRecord({ ...grade, action, subjectKind })).toEqual({
+      ok: true,
+      value: { ...grade, action, subjectKind, systemJob: null, sessionId: null, deviceLabel: null },
+    });
+  });
+
+  it.each([
+    ["a student", { ...grade, actorRole: "student" }],
+    ["an operator", { ...grade, actorRole: "operator" }],
+    ["an administrator of the institution", { ...grade, actorRole: "institution_admin" }],
+    [
+      "a job of the system",
+      {
+        actorKind: "system",
+        systemJob: "backup",
+        action: "grade_given",
+        subjectKind: "work",
+        subjectId: SUBJECT,
+      },
+    ],
+    ["a subject that is an account", { ...grade, subjectKind: "account" }],
+    ["a subject that is a session", { ...grade, subjectKind: "session" }],
+    ["no subject", { ...grade, subjectKind: "none", subjectId: null }],
+    ["no request", { ...grade, requestId: null }],
+    ["a grade as free text", { ...grade, action: "ocjena 5" }],
+    ["the grade itself as a key", { ...grade, level: 2 }],
+  ])("refuses a teaching action by or on %s", (_why, input) => {
+    expect(checkActionRecord(input)).toEqual(REFUSED);
+  });
+
+  it("adds assignment to the subject kinds and every teaching action to the actions", () => {
+    expect(
+      checkActionRecord({ ...operatorSwitch, subjectKind: "assignment", subjectId: SUBJECT }),
+    ).toMatchObject({ ok: true });
+    expect(ACTION_RECORD_SUBJECT_KINDS).toContain("assignment");
+    for (const action of ACTION_RECORD_TEACHING_ACTIONS) {
+      expect(ACTION_RECORD_ACTIONS).toContain(action);
+    }
+  });
+});
 
 describe("checkActionRecord", () => {
   it("takes an operator action, a login with its session and a job of the system", () => {
     expect(checkActionRecord(operatorSwitch)).toEqual({
       ok: true,
-      value: { ...operatorSwitch, subjectId: "7", systemJob: null, sessionId: null },
+      value: {
+        ...operatorSwitch,
+        subjectId: "7",
+        systemJob: null,
+        sessionId: null,
+        deviceLabel: null,
+      },
     });
     expect(checkActionRecord(login)).toMatchObject({ ok: true, value: { sessionId: SESSION } });
     expect(checkActionRecord(job)).toEqual({
@@ -64,7 +131,19 @@ describe("checkActionRecord", () => {
         subjectId: null,
         requestId: null,
         sessionId: null,
+        deviceLabel: null,
       },
+    });
+  });
+
+  it("takes the device label of an account action as the server issued it", () => {
+    expect(checkActionRecord({ ...operatorSwitch, deviceLabel: DEVICE })).toMatchObject({
+      ok: true,
+      value: { deviceLabel: DEVICE, sessionId: null },
+    });
+    expect(checkActionRecord({ ...login, deviceLabel: DEVICE })).toMatchObject({
+      ok: true,
+      value: { deviceLabel: DEVICE, sessionId: SESSION },
     });
   });
 
@@ -97,6 +176,15 @@ describe("checkActionRecord", () => {
     ["a job outside the list", { ...job, systemJob: "cleanup" }],
     ["a system job with an account", { ...job, actorId: ACCOUNT }],
     ["a system job with a session", { ...job, sessionId: SESSION }],
+    ["a system job with a device", { ...job, deviceLabel: DEVICE }],
+    ["a device label that is a random uuid (version 4)", { ...login, deviceLabel: SESSION }],
+    ["a device label in upper case", { ...login, deviceLabel: DEVICE.toUpperCase() }],
+    [
+      "a device label of the wrong variant",
+      { ...login, deviceLabel: DEVICE.replace("-8000-8", "-8000-c") },
+    ],
+    ["a device name from the client", { ...login, deviceLabel: "Anin laptop" }],
+    ["a device label as a number", { ...login, deviceLabel: 1 }],
     ["a system job doing an account action", { ...job, action: "log_read" }],
     ["a key outside the record (free text)", { ...operatorSwitch, note: "slobodan tekst" }],
     ["a password key", { ...login, password: "tajna" }],
@@ -131,17 +219,23 @@ describe("checkActionRecord", () => {
 });
 
 describe("the lists are the migration's", () => {
-  const migration = readFileSync(
-    new URL("../../db/logs/migrations/20261118040000_action_record.sql", import.meta.url),
-    "utf8",
-  ).split("-- migrate:down")[0]!;
-  /** The quoted codes of the first IN list of one named CHECK of the migration, in order. */
+  // The up part of every logs migration, oldest first: a later ALTER that
+  // drops and adds a CHECK again (20261118100000) holds its newest list.
+  const directory = new URL("../../db/logs/migrations/", import.meta.url);
+  const migrations = readdirSync(directory)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .map((name) => readFileSync(new URL(name, directory), "utf8").split("-- migrate:down")[0]!);
+  /** The quoted codes of the first IN list of the newest definition of one named CHECK, in order. */
   const codesOf = (constraint: string, column: string): string[] => {
-    const start = migration.indexOf(`CONSTRAINT ${constraint} CHECK (`);
-    expect(start).toBeGreaterThan(-1);
-    const list = migration.indexOf(`${column} IN (`, start);
+    const migration = migrations.findLast((text) =>
+      text.includes(`CONSTRAINT ${constraint} CHECK (`),
+    );
+    expect(migration).toBeDefined();
+    const start = migration!.indexOf(`CONSTRAINT ${constraint} CHECK (`);
+    const list = migration!.indexOf(`${column} IN (`, start);
     expect(list).toBeGreaterThan(start);
-    const body = migration.slice(list, migration.indexOf(")", list));
+    const body = migration!.slice(list, migration!.indexOf(")", list));
     return [...body.matchAll(/'([a-z_]+)'/gu)].map((m) => m[1]!);
   };
 
@@ -151,6 +245,8 @@ describe("the lists are the migration's", () => {
     ["action_record_action", "action", ACTION_RECORD_ACTIONS],
     ["action_record_subject_kind", "subject_kind", ACTION_RECORD_SUBJECT_KINDS],
     ["action_record_session", "action NOT", ACTION_RECORD_SESSION_ACTIONS],
+    ["action_record_teaching", "action NOT", ACTION_RECORD_TEACHING_ACTIONS],
+    ["action_record_teaching", "subject_kind", ACTION_RECORD_TEACHING_SUBJECT_KINDS],
   ])("%s holds the same codes", (constraint, column, list) => {
     expect(codesOf(constraint, column)).toEqual([...list]);
   });
@@ -167,7 +263,7 @@ describe("createActionRecorder", () => {
     await Promise.resolve();
     expect(append).toHaveBeenCalledTimes(1);
     expect(append.mock.calls[0]).toEqual([
-      { ...operatorSwitch, subjectId: "7", systemJob: null, sessionId: null },
+      { ...operatorSwitch, subjectId: "7", systemJob: null, sessionId: null, deviceLabel: null },
     ]);
   });
 
@@ -189,7 +285,7 @@ describe("createActionRecorder", () => {
 });
 
 describe("actionRecordStoreFor", () => {
-  it("inserts the nine columns of the writer as parameters, never as SQL text", () => {
+  it("inserts the ten columns of the writer as parameters, never as SQL text", () => {
     const query = vi.fn();
     actionRecordStoreFor({ query }).append({
       actorKind: "account",
@@ -201,11 +297,12 @@ describe("actionRecordStoreFor", () => {
       subjectId: SESSION,
       requestId: REQUEST,
       sessionId: SESSION,
+      deviceLabel: DEVICE,
     });
     expect(query).toHaveBeenCalledTimes(1);
     const [text, values] = query.mock.calls[0] as [string, unknown[]];
     expect(text).toMatch(
-      /^INSERT INTO public\.action_record \(actor_kind, actor_id, actor_role, system_job, action, subject_kind, subject_id, request_id, session_id\) VALUES \(\$1/u,
+      /^INSERT INTO public\.action_record \(actor_kind, actor_id, actor_role, system_job, action, subject_kind, subject_id, request_id, session_id, device_label\) VALUES \(\$1/u,
     );
     expect(text).not.toContain(ACCOUNT);
     expect(values).toEqual([
@@ -218,6 +315,7 @@ describe("actionRecordStoreFor", () => {
       SESSION,
       REQUEST,
       SESSION,
+      DEVICE,
     ]);
   });
 });

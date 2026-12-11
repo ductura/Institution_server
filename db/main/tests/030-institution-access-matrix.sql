@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7843);
+SELECT plan(8015);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -258,6 +258,8 @@ SELECT bag_eq(
         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
         -- NF-KOL-TJEDNI-SRV: the weekly plan of a course; cells in this file and 334-course-weekly-plan.sql.
         'course_week', 'course_week_material', 'course_week_assignment',
+        -- NF-N-OBJAVA-SRV: announcements of a course; cells in this file and 336-course-announcement.sql.
+        'course_announcement',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
@@ -450,6 +452,7 @@ SELECT bag_eq(
     'course_week: course_week_owner ALL to ductus_identity',
     'course_week_material: course_week_material_owner ALL to ductus_identity',
     'course_week_assignment: course_week_assignment_owner ALL to ductus_identity',
+    'course_announcement: course_announcement_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
@@ -553,6 +556,8 @@ SELECT bag_eq(
         'assignment_code_tests: assignment_code_tests_immutable 27 O', 'assignment_code_tests: assignment_code_tests_no_truncate 34 O',
         'roster_import: roster_import_fixed 27 O', 'roster_import: roster_import_no_truncate 34 O',
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
+        -- NF-N-OBJAVA-SRV: an announcement of a course is append-only.
+        'course_announcement: course_announcement_append_only 27 O', 'course_announcement: course_announcement_no_truncate 34 O',
         'assignment_group: assignment_group_same_course 23 O',
         'work_milestone: work_milestone_keeps_versions 11 O'],
   'triggers: immutable versions, fingerprints and bindings, the bindings derived on insert, mentorship validation, the inherited purpose catalogue, transactional notification, the institution of the parent and the operator''s administrators, all enabled'
@@ -743,6 +748,8 @@ SELECT bag_eq(
     'teacher_open_course(p_name text, p_academic_year text, p_ai_policy text) definer app',
     'admin_teacher_courses() definer app',
     'admin_resolve_teacher_course(p_course_id uuid, p_resolution text, p_target_course_id uuid) definer app',
+    -- NF-A-NOVA-GODINA-SRV (Ductus#2064, c.7606102037): the one read of opening an academic year.
+    'admin_year_opening_preview(p_academic_year text) definer app',
     'work_source_record_valid(p_id uuid, p_record jsonb)',
     'source_notes(p_document_id text, p_source_id uuid, p_method text, p_note_id uuid, p_fields jsonb) definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
@@ -840,6 +847,13 @@ SELECT bag_eq(
     'add_course_week_material(p_course_id uuid, p_week_number integer, p_kind text, p_title text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_link_url text) definer app',
     'remove_course_week_material(p_course_id uuid, p_material_id uuid) definer app',
     'read_course_week_material(p_course_id uuid, p_material_id uuid) definer app',
+    -- NF-N-OBJAVA-SRV: announcements of a course (336).
+    'is_announcement_text(p_text text)',
+    'reads_course_announcement(p_user_id uuid, p_announcement institution.course_announcement)',
+    'post_course_announcement(p_course_id uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
+    'teacher_course_announcements(p_course_id uuid, p_before uuid) definer app',
+    'student_course_announcements(p_course_id uuid, p_before uuid) definer app',
+    'list_course_announcement_notifications(p_before uuid) definer app',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -1552,6 +1566,31 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- KONZ-CITANJE-SRV: the scope of the reads of the action record
+-- (20261222030000). Only the web role executes the two RPCs; each view is
+-- decided by the caller's own relation (administrator, operator, teacher of
+-- the course, the account itself). The rest is in 336-action-log-scope.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.action_log_scope(text,uuid)', 'app.action_log_actor_names(uuid[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'KONZ-CITANJE-SRV: only ductus_app and the owner execute the scope of the action record'
+);
+SELECT is(pg_temp.ask(c.actor, format('SELECT s.viewer_role FROM app.action_log_scope(%L, %s) s', c.view, c.course)),
+  c.result, format('KONZ-CITANJE-SRV: %s reads the action record as %s: %s', c.actor, c.view, c.result))
+FROM (VALUES
+  ('iva', 'institution', 'NULL', 'institution_admin'), ('lea', 'institution', 'NULL', 'institution_admin'),
+  ('vesna', 'institution', 'NULL', 'ZD403: forbidden'), ('petra', 'operator', 'NULL', 'operator'),
+  ('iva', 'operator', 'NULL', 'ZD403: forbidden'), ('ana', 'course', '{k1}', 'ZD404: not found'),
+  ('tomo', 'own', 'NULL', 'own'), ('anon', 'own', 'NULL', 'ZD401: not authenticated'),
+  ('ana', 'all', 'NULL', 'ZD422: invalid input')
+) AS c (actor, view, course, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.action_log_actor_names(ARRAY[{ana}]::uuid[])'), c.result,
+  format('KONZ-CITANJE-SRV: %s asks the name of a student: %s', c.actor, c.result))
+FROM (VALUES ('ana', '0'), ('anon', 'ZD401: not authenticated')) AS c (actor, result);
 -- SRV-DOPUSTENJE-INFRA: the permission "infrastructure". Only the web role
 -- executes the five RPCs, the helpers are the owner's alone. No account of
 -- this file is an operator and none holds a grant, so every account with a
@@ -1582,6 +1621,38 @@ FROM (VALUES
   ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-ALARMI-SRV: the operator's board of alarms and incidents. Only the web
+-- role executes the seven RPCs, the helpers are the owner's alone. No account
+-- of this file is an operator, so every account with a session gets ZD403 from
+-- the six operator RPCs, without a session ZD401; the notices are read by any
+-- account with a session (none exist here). The operator, the journal and the
+-- notices of the own and the other institution are in 336-ops-alarm-board.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_ops_alarms(integer)', 'app.operator_ops_alarm_acknowledge(uuid)',
+       'app.operator_ops_incident_open(uuid,uuid,text,text,text)', 'app.operator_ops_incident_update(uuid,text,text,text)',
+       'app.operator_ops_incidents(integer)', 'app.operator_ops_journal(integer)', 'app.my_ops_notices()',
+       'identity.ops_incident_guard()', 'identity.ops_text_valid(text,integer)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-ALARMI-SRV: only ductus_app executes the seven RPCs, the helpers are private to their owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.my_ops_notices' THEN '0' ELSE 'ZD403: forbidden' END,
+  format('NF-O-ALARMI-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_ops_alarms', $$ SELECT count(*)::text FROM app.operator_ops_alarms(10) $$),
+  ('app.operator_ops_alarm_acknowledge', $$ SELECT count(*)::text FROM app.operator_ops_alarm_acknowledge({nobody}) $$),
+  ('app.operator_ops_incident_open', $$ SELECT count(*)::text FROM app.operator_ops_incident_open({fak_a}, NULL, 'investigating', 'n', NULL) $$),
+  ('app.operator_ops_incident_update', $$ SELECT count(*)::text FROM app.operator_ops_incident_update({nobody}, 'monitoring', 'n', NULL) $$),
+  ('app.operator_ops_incidents', $$ SELECT count(*)::text FROM app.operator_ops_incidents(10) $$),
+  ('app.operator_ops_journal', $$ SELECT count(*)::text FROM app.operator_ops_journal(10) $$),
+  ('app.my_ops_notices', $$ SELECT count(*)::text FROM app.my_ops_notices() $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. No account of this file holds
 -- a network engineer appointment, so only the confirmed administrators (Iva,
@@ -1595,7 +1666,7 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.network_tool_begin(text)', 'app.network_tool_finish(uuid,text,integer)',
-       'app.network_tool_runs(integer)']) f
+       'app.network_tool_runs(integer)', 'app.network_tool_caller()']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'MI-ALATI-SRV: only ductus_app and the owner execute the network tools'
 );
@@ -1635,6 +1706,25 @@ FROM (VALUES
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
                                     (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
   '1', 'MI-ALATI-SRV: the administrator finishes its own run');
+-- OP-PRAVA-ALATI: the caller's role for the tools, and a repair (cache_clear)
+-- is the administrator's alone; the engineer's refused repair is in
+-- 328-network-tools.sql.
+SELECT is(pg_temp.ask(c.actor, 'SELECT actor_role FROM app.network_tool_caller()'), c.result,
+  format('OP-PRAVA-ALATI: the tools role of %s: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('iva', 'institution_admin'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('lea', 'institution_admin'),
+  ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$), c.result,
+  format('OP-PRAVA-ALATI: %s starts a cache clear: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('iva', '1'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('lea', '1'),
+  ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-STANJE-APP: the application switch. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. Anyone reads the state, no
 -- session needed; only an operator (identity.platform_operator: Petra, made
@@ -2901,6 +2991,41 @@ FROM (VALUES
   ('vesna', 'k1', 'wm1', ''), ('vesna', 'k1', 'wm1', 'ZD404')
 ) AS c (actor, course, material, result);
 
+-- 1i2e. NF-N-OBJAVA-SRV: announcements of a course (institution.course_announcement) only through
+-- its definers. The holder or a teacher of the course itself posts to the whole course; a student of
+-- the course is ZD403, anyone without a relation to it (another's is the same as none) ZD404. The holder or the teaching team reads every
+-- announcement; an open student member reads the course's (and their group's); anyone else, the
+-- administrator included, is ZD404. The rest is in 336-course-announcement.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    $q$ SELECT (institution.post_course_announcement({%s}, NULL, 'Obavijest', 'Izmišljeni tekst.', NULL) IS NOT NULL)::text $q$,
+    c.course)), ':', 1),
+  c.result, format('NF-N-OBJAVA-SRV: %s posts to %s: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', 'true'), ('marko', 'k1', 'ZD404'), ('iva', 'k1', 'ZD404'), ('ana', 'k1', 'ZD403'),
+  ('dora', 'k1', 'ZD403'), ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'),
+  ('petra', 'k1', 'ZD404'), ('anon', 'k1', 'ZD401'), ('vesna', 'k3', 'ZD404'), ('vesna', 'nobody', 'ZD404'),
+  ('petra', 'k3', 'true')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT count(*)::text FROM institution.teacher_course_announcements({%s}, NULL)', c.course)), ':', 1),
+  c.result, format('NF-N-OBJAVA-SRV: %s reads the announcements of %s as a teacher: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('vesna', 'k1', '1'), ('marko', 'k1', 'ZD404'), ('iva', 'k1', 'ZD404'), ('ana', 'k1', 'ZD404'),
+  ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'), ('petra', 'k1', 'ZD404'),
+  ('anon', 'k1', 'ZD401'), ('petra', 'k3', '1'), ('vesna', 'nobody', 'ZD404')
+) AS c (actor, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, format(
+    'SELECT count(*)::text FROM institution.student_course_announcements({%s}, NULL)', c.course)), ':', 1),
+  c.result, format('NF-N-OBJAVA-SRV: %s reads the announcements of %s as a student: %s', c.actor, c.course, c.result))
+FROM (VALUES
+  ('ana', 'k1', '1'), ('dora', 'k1', '1'), ('vesna', 'k1', 'ZD404'), ('marko', 'k1', 'ZD404'),
+  ('iva', 'k1', 'ZD404'), ('boris', 'k1', 'ZD404'), ('nina', 'k1', 'ZD404'), ('tomo', 'k1', 'ZD404'),
+  ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD404'), ('tomo', 'k3', '1'), ('petra', 'k3', 'ZD404')
+) AS c (actor, course, result);
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -3342,13 +3467,13 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
                         'course_assistant_setting', 'notification_muted_kinds',
                         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
-                        'course_week', 'course_week_material', 'course_week_assignment'])
+                        'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -4076,6 +4201,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
   ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
   ('app.my_infrastructure_permission()'),
+  -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
+  -- 336-ops-alarm-board.sql; the refusals of every other account are above.
+  ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
+  ('app.operator_ops_incident_open(uuid,uuid,text,text,text)'), ('app.operator_ops_incident_update(uuid,text,text,text)'),
+  ('app.operator_ops_incidents(integer)'), ('app.operator_ops_journal(integer)'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
@@ -4217,10 +4347,17 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
+  -- NF-N-OBRAZ-SRV: actor-level cases are in 336-assessment-publication.sql.
+  ('collaboration.publish_assessment(text,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_drafts(uuid,integer,jsonb)'),
   ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
   ('collaboration.publish_live_state(text,uuid,text)'),
   ('collaboration.publish_teacher_direct_edit(text,text,text)'),
+  -- NF-N-OCJENA-SRV: actor-level cases are in 337-work-grade.sql.
+  ('collaboration.put_work_grade(text,text,text,boolean)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
+  ('collaboration.read_assessment_publication(text)'),
+  ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
   ('collaboration.read_live_state(text,text)'),
@@ -4261,6 +4398,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- 306-teacher-open-course.sql
   ('institution.admin_resolve_teacher_course(uuid,text,uuid)'), ('institution.admin_teacher_courses()'),
   ('institution.teacher_open_course(text,text,text)'),
+  -- 338-academic-year-opening.sql
+  ('institution.admin_year_opening_preview(text)'),
   ('institution.approve_mentorship_request(uuid)'), ('institution.assign_group_student(uuid,uuid)'),
   ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
   ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),
@@ -4291,6 +4430,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_questionnaire_notifications(uuid)'),
   -- NF-N-OBAV-SRV: every actor and case is in 331-notification-work-events.sql.
   ('institution.list_work_event_notifications(uuid)'),
+  -- NF-N-OBJAVA-SRV: every actor and case is in 336-course-announcement.sql.
+  ('institution.list_course_announcement_notifications(uuid)'),
   ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
   ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
   ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),

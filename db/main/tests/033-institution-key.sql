@@ -59,13 +59,15 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 -- (DAN-798, 130); and the nightly chain check, whose counts are about the
 -- whole evidence store, never one institution (EVID-ULOGE-BAZE); and the
 -- log of the application switch, one state for the whole system, which names
--- the operator's institution only as who acted (SRV-STANJE-APP).
+-- the operator's institution only as who acted (SRV-STANJE-APP); and the
+-- operator's journal of alarms and incidents, which is about the platform and
+-- names an institution only through its incident (NF-O-ALARMI-SRV, 336).
 SELECT bag_eq(
   $$ SELECT name FROM app_class WHERE NOT pg_temp.has_key(oid) $$,
   ARRAY['identity.institution', 'institution.enrollment_attempt', 'identity.logout_token_jti', 'identity.ops_alarm',
         'identity.ops_alarm_fault', 'identity.app_admin', 'identity.maintenance_window',
-        'evidence.chain_check', 'identity.app_state_change'],
-  'every application table carries institution_id, but for the nine listed'
+        'evidence.chain_check', 'identity.app_state_change', 'audit.ops_journal'],
+  'every application table carries institution_id, but for the ten listed'
 );
 SELECT is_empty(
   $$ SELECT f.conrelid::regclass || ' ' || f.conname

@@ -2,6 +2,8 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { MUTATION_GUARD } from "./shared.ts";
+
 // DAN-843-1b (S-1K.5-b, OPSEG Ductus#2028 c.6981773723): the operator's read
 // of the log chain, a contract without a handler (843-2). The source is the read of
 // S-1K.5-a, the function public.operator_log (db/logs/migrations,
@@ -23,9 +25,9 @@ const MONTH_DAY = [
 const DAY = `(?:${YEAR}-(?:${MONTH_DAY})|${LEAP_YEAR}-02-29)`;
 const CLOCK = "(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]";
 /** A UTC instant of the query: seconds, and up to three decimals. */
-const QueryInstant = Type.String({ pattern: `^${DAY}T${CLOCK}(?:\\.[0-9]{1,3})?Z${END}` });
+export const QueryInstant = Type.String({ pattern: `^${DAY}T${CLOCK}(?:\\.[0-9]{1,3})?Z${END}` });
 /** A UTC instant of the answer, as Date.toISOString gives it. */
-const Instant = Type.String({ pattern: `^${DAY}T${CLOCK}\\.[0-9]{3}Z${END}` });
+export const Instant = Type.String({ pattern: `^${DAY}T${CLOCK}\\.[0-9]{3}Z${END}` });
 /**
  * A decimal from 0 to `max` without a leading zero, as alternatives digit by
  * digit: every shorter number, then each digit of `max` lowered with any
@@ -43,9 +45,9 @@ function upTo(max: string): string {
   return `(?:0|[1-9][0-9]{0,${max.length - 2}}|${below.join("|")}|${max})`;
 }
 /** after: a seq to start after, 0 to 2^53-1 (Number.MAX_SAFE_INTEGER). */
-const AFTER = `^${upTo(String(Number.MAX_SAFE_INTEGER))}${END}`;
+export const AFTER = `^${upTo(String(Number.MAX_SAFE_INTEGER))}${END}`;
 /** A seq of log_entry (bigint, from 1) as far as a JSON number holds it exactly. */
-const Seq = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+export const Seq = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 /** A record kind, as the check log_entry_kind_shape. */
 const Kind = Type.String({
   maxLength: 64,
@@ -132,4 +134,304 @@ export const opsEventsGet = defineRoute({
   ],
 });
 
-export const opsRoutes = [opsEventsGet] as const;
+// NF-O-ALARMI-SRV (Ductus#2064; orchestrator 6. 12. 2026.): the operator's
+// board of alarms and incidents over identity.ops_alarm (migration
+// 20261221990000_ops_alarm_board.sql). An alarm is only a kind of the system
+// (availability, copies, errors) and its times, never a person's behaviour
+// (PRODUCT §5); an incident names at most an institution, and the operator only
+// by internal id. Every acknowledgment, opening and update is one row of the
+// operator's journal (audit.ops_journal). Institutions read only the public
+// message meant for them or for all, never a note (platform.service-notices.get).
+
+/** The most alarms, incidents or journal entries one answer carries. */
+export const OPS_BOARD_PAGE = 1000;
+/** The most notices an institution reads at once. */
+export const SERVICE_NOTICES_PAGE = 50;
+/** The longest note of the operator, in characters. */
+export const OPS_NOTE_MAX = 2000;
+/** The longest public message, in characters. */
+export const OPS_PUBLIC_MESSAGE_MAX = 500;
+/** ops_alarm's closed set of kinds (server/domain/ops/alarm.ts). */
+export const OPS_BOARD_ALARM_KINDS = [
+  "ready_database",
+  "ready_storage",
+  "ready_queue",
+  "ready_signing",
+] as const;
+export const OPS_INCIDENT_STATES = [
+  "investigating",
+  "identified",
+  "monitoring",
+  "resolved",
+] as const;
+/** An incident opens in any state but resolved. */
+export const OPS_INCIDENT_OPEN_STATES = ["investigating", "identified", "monitoring"] as const;
+export const OPS_JOURNAL_KINDS = [
+  "alarm_acknowledged",
+  "incident_opened",
+  "incident_updated",
+] as const;
+
+const literalsOf = <T extends string>(values: readonly T[]) =>
+  Type.Union(values.map((value) => Type.Literal(value)));
+const BoardUuid = Type.String({
+  pattern: `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}${END}`,
+});
+const NullableUuid = Type.Union([BoardUuid, Type.Null()]);
+const NullableInstant = Type.Union([Instant, Type.Null()]);
+/**
+ * The operator's own words: no control character but the line feed, and no
+ * whitespace at either end. The database checks the same and its length in
+ * characters; the contract counts UTF-16 units, so it is never looser.
+ */
+const operatorText = (max: number) =>
+  Type.String({
+    minLength: 1,
+    maxLength: max,
+    pattern:
+      "^[^\\s\\u0000-\\u001f\\u007f](?:[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?" +
+      END,
+  });
+const Note = operatorText(OPS_NOTE_MAX);
+const PublicMessage = operatorText(OPS_PUBLIC_MESSAGE_MAX);
+const IncidentState = literalsOf(OPS_INCIDENT_STATES);
+
+export const OpsBoardAlarm = closed({
+  alarmId: BoardUuid,
+  kind: literalsOf(OPS_BOARD_ALARM_KINDS),
+  category: literalsOf(["operational", "security"] as const),
+  firstRaisedAt: Instant,
+  lastRaisedAt: Instant,
+  raiseCount: Type.Integer({ minimum: 1, maximum: 2147483647 }),
+  /** null while the alarm is open. */
+  resolvedAt: NullableInstant,
+  acknowledgedAt: NullableInstant,
+  /** The internal id of the operator's account that acknowledged it. */
+  acknowledgedBy: NullableUuid,
+});
+
+export const OpsIncident = closed({
+  incidentId: BoardUuid,
+  /** null: the incident concerns every institution. */
+  institutionId: NullableUuid,
+  alarmId: NullableUuid,
+  state: IncidentState,
+  /** What the institutions read; null shows them nothing. */
+  publicMessage: Type.Union([PublicMessage, Type.Null()]),
+  openedAt: Instant,
+  updatedAt: Instant,
+  /** The time of the update that resolved it, otherwise null. */
+  resolvedAt: NullableInstant,
+});
+
+export const OpsJournalEntry = closed({
+  entryId: BoardUuid,
+  kind: literalsOf(OPS_JOURNAL_KINDS),
+  alarmId: NullableUuid,
+  incidentId: NullableUuid,
+  state: Type.Union([IncidentState, Type.Null()]),
+  note: Type.Union([Note, Type.Null()]),
+  publicMessage: Type.Union([PublicMessage, Type.Null()]),
+  /** The internal id of the operator's account that acted. */
+  operatorId: BoardUuid,
+  at: Instant,
+});
+
+const BOARD_DOOR =
+  "The pipeline decides who reaches it, before the route: 403 forbidden from a network outside the list (step 3), or for an account not on the operator list of the server or without a confirmed second factor (step 8); 401 unauthenticated without a live session. The database refuses any account without an operator row in force (403).";
+const NO_QUERY = Type.Object({}, { maxProperties: 0 });
+const BOARD_READ_ERRORS = [
+  error(401, "unauthenticated"),
+  error(403, "forbidden"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+];
+const boardWriteErrors = (...extra: ReturnType<typeof error>[]) => [
+  ...MUTATION_GUARD,
+  error(401, "unauthenticated"),
+  error(415, "unsupported_media_type"),
+  error(400, "invalid_json"),
+  error(422, "invalid_input"),
+  error(403, "forbidden"),
+  error(404, "not_found"),
+  ...extra,
+  error(503, "unavailable"),
+];
+const TEXT_RULES = `A note is 1 to ${OPS_NOTE_MAX} characters, a public message 1 to ${OPS_PUBLIC_MESSAGE_MAX} or null; neither starts or ends with whitespace or holds a control character but the line feed. Anything else, an unknown field or a missing one is 422.`;
+
+export const opsAlarmsGet = defineRoute({
+  id: "ops.alarms.get",
+  method: "GET",
+  path: "/api/v1/ops/alarms",
+  inventory: "app/api/ops/alarms/route.ts",
+  access: "operator",
+  summary: `The operator's list of the system's alarms: the open ones first, then the closed ones, newest first, at most 1000 (truncated says more exist), each with its kind, category, times, how often it was raised and who acknowledged it when. An alarm is only a kind of the system, never a person's behaviour. A query is 422. ${BOARD_DOOR}`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: "the alarms, possibly none",
+      body: closed({
+        alarms: Type.Array(OpsBoardAlarm, { maxItems: OPS_BOARD_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: BOARD_READ_ERRORS,
+});
+
+export const opsAlarmAcknowledgmentsPost = defineRoute({
+  id: "ops.alarm-acknowledgments.post",
+  method: "POST",
+  path: "/api/v1/ops/alarms/acknowledgments",
+  inventory: "app/api/ops/alarms/acknowledgments/route.ts",
+  access: "operator",
+  summary: `The operator acknowledges an alarm, open or closed. The body is exactly {"alarmId": "<id>"}, at most 128 bytes, sent as application/json; anything else is 422. An unknown alarm is 404. The acknowledgment is written once to the operator's journal with the operator's account (changed true); an alarm already acknowledged stays as it was and answers who acknowledged it when (changed false). The alarm itself does not change. ${BOARD_DOOR}`,
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 128,
+    body: closed({ alarmId: BoardUuid }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the acknowledgment, new or already there",
+      body: closed({
+        alarmId: BoardUuid,
+        acknowledgedAt: Instant,
+        acknowledgedBy: BoardUuid,
+        changed: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: boardWriteErrors(),
+});
+
+export const opsIncidentsGet = defineRoute({
+  id: "ops.incidents.get",
+  method: "GET",
+  path: "/api/v1/ops/incidents",
+  inventory: "app/api/ops/incidents/route.ts",
+  access: "operator",
+  summary: `The operator's incidents, newest first, and the operator's journal (every acknowledgment of an alarm, opening and update of an incident, with its state, note, public message and the operator's account), newest first; at most 1000 of each (truncated says more exist). A query is 422. ${BOARD_DOOR}`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: "the incidents and the journal, possibly empty",
+      body: closed({
+        incidents: Type.Array(OpsIncident, { maxItems: OPS_BOARD_PAGE }),
+        journal: Type.Array(OpsJournalEntry, { maxItems: OPS_BOARD_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: BOARD_READ_ERRORS,
+});
+
+export const opsIncidentsPost = defineRoute({
+  id: "ops.incidents.post",
+  method: "POST",
+  path: "/api/v1/ops/incidents",
+  inventory: "app/api/ops/incidents/route.ts",
+  access: "operator",
+  summary: `The operator opens an incident. The body is exactly {"institutionId", "alarmId", "state", "note", "publicMessage"}, at most 16384 bytes, sent as application/json: institutionId null for every institution or the id of one, alarmId null or the alarm it concerns, state investigating, identified or monitoring (an incident opens unresolved), the operator's note and the public message for the institutions. ${TEXT_RULES} An unknown institution or alarm is 404. The opening is written to the operator's journal with the note and the operator's account. ${BOARD_DOOR}`,
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 16384,
+    body: closed({
+      institutionId: NullableUuid,
+      alarmId: NullableUuid,
+      state: literalsOf(OPS_INCIDENT_OPEN_STATES),
+      note: Note,
+      publicMessage: Type.Union([PublicMessage, Type.Null()]),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the incident opened",
+      body: OpsIncident,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: boardWriteErrors(),
+});
+
+export const opsIncidentUpdatesPost = defineRoute({
+  id: "ops.incident-updates.post",
+  method: "POST",
+  path: "/api/v1/ops/incidents/updates",
+  inventory: "app/api/ops/incidents/updates/route.ts",
+  access: "operator",
+  summary: `The operator updates an incident: its new state, a note and the public message as it should now read (null takes it back). The body is exactly {"incidentId", "state", "note", "publicMessage"}, at most 16384 bytes, sent as application/json. ${TEXT_RULES} An unknown incident is 404; a resolved one is closed for good (409). The state resolved resolves it at the time of the update. The update is written to the operator's journal with the note and the operator's account. ${BOARD_DOOR}`,
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 16384,
+    body: closed({
+      incidentId: BoardUuid,
+      state: IncidentState,
+      note: Note,
+      publicMessage: Type.Union([PublicMessage, Type.Null()]),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the incident as updated",
+      body: OpsIncident,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: boardWriteErrors(error(409, "conflict")),
+});
+
+export const ServiceNotice = closed({
+  incidentId: BoardUuid,
+  /** true: meant for every institution; false: for the reader's own. */
+  everyone: Type.Boolean(),
+  state: IncidentState,
+  message: PublicMessage,
+  openedAt: Instant,
+  updatedAt: Instant,
+  resolvedAt: NullableInstant,
+});
+
+export const serviceNoticesGet = defineRoute({
+  id: "platform.service-notices.get",
+  method: "GET",
+  path: "/api/v1/service-notices",
+  inventory: "app/api/service-notices/route.ts",
+  access: "signed_in",
+  summary: `The platform's public messages for the caller's institution: those of incidents meant for every institution or for the caller's own, that are not resolved or were resolved within the last 7 days, newest first, at most ${SERVICE_NOTICES_PAGE}. Another institution's message is never there, nor the operator's note, the alarm or the operator. Any account with a live session reads its institution's; without one 401. A cross-site read is 403. A query is 422.`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: "the notices, possibly none",
+      body: closed({
+        notices: Type.Array(ServiceNotice, { maxItems: SERVICE_NOTICES_PAGE }),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const opsRoutes = [
+  opsEventsGet,
+  opsAlarmsGet,
+  opsAlarmAcknowledgmentsPost,
+  opsIncidentsGet,
+  opsIncidentsPost,
+  opsIncidentUpdatesPost,
+  serviceNoticesGet,
+] as const;

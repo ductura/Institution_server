@@ -2,7 +2,10 @@
 // workers, each of which registers and takes up one record of its own queue.
 // The database is a fake that answers by the RPC a statement names; nothing
 // here is a real person, document or key.
-import { generateKeyPairSync, sign as signEd25519 } from "node:crypto";
+import { createHash, generateKeyPairSync, sign as signEd25519 } from "node:crypto";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -31,6 +34,7 @@ const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
 const RECEIPT = "00000000-0000-4000-8000-0000000000b1";
 const SUBMISSION = "00000000-0000-4000-8000-0000000000c1";
+const EXPORT = "00000000-0000-4000-8000-0000000000e1";
 const ENV = {
   WORKER_DATABASE_URL: "postgres://worker:izmisljeno@localhost:5432/ductura",
   [WORKER_EVIDENCE_DOMAIN_VARIABLE]: DOMAIN,
@@ -64,6 +68,12 @@ function fakeDatabase() {
         if (text.includes("worker_submissions_to_reconstruct"))
           return [{ submissionId: SUBMISSION }];
         if (text.includes("worker_record_chain_check")) return [{ problems: "0" }];
+        // PRAVO-IZVOZ-STUDENT: one approved export of an invented person, with nothing in it.
+        if (text.includes("worker_student_data_exports_to_prepare"))
+          return [{ exportId: EXPORT, jobRef: "izmisljena-referenca" }];
+        if (text.includes("worker_mark_student_data_export_ready"))
+          return [{ expiresAt: new Date("2026-12-12T10:00:00.000Z") }];
+        if (text.includes("worker_expire_student_data_exports")) return [{ expired: 0 }];
         return [];
       };
       return { rows: rows() };
@@ -214,6 +224,8 @@ describe("createWorkerProcess", () => {
         "worker.receipt_signing.pass",
         "worker.reconstruction_checkpoints.pass",
         "worker.submission_verdict.pass",
+        // PRAVO-IZVOZ-STUDENT: the student data export worker is mounted and started.
+        "worker.student_data_export.not_configured",
       ])
         expect(lines.some((l) => l.event === event)).toBe(true);
     });
@@ -223,6 +235,7 @@ describe("createWorkerProcess", () => {
     expect(await process.signing.runPass()).toBeNull();
     expect(await process.reconstruction.runPass()).toBeNull();
     expect(await process.verdict.runPass()).toBeNull();
+    expect(await process.studentDataExport.runPass()).toBeNull();
   });
 
   it("writes no id, text or key into a log line", async () => {
@@ -609,5 +622,75 @@ describe("daily checkpoint worker of the process", () => {
     await process.dailyRoot.runPass();
     expect(anchorFetch).not.toHaveBeenCalled();
     await process.stop();
+  });
+});
+
+describe("the student data export of the worker process (PRAVO-IZVOZ-STUDENT)", () => {
+  const exportStatements = (statements: Statement[]) =>
+    statements.filter((s) => s.text.includes("student_data_export")).map((s) => s.text);
+
+  it("prepares nothing without a delivery channel, an origin and a package directory, and names them", async () => {
+    const { process, statements, lines } = build();
+    expect(await process.studentDataExport.runPass()).toMatchObject({
+      status: "not_configured",
+      ready: 0,
+      missing: ["delivery", "origin", "storage"],
+    });
+    const asked = exportStatements(statements);
+    expect(asked.some((text) => text.includes("worker_expire_student_data_exports"))).toBe(true);
+    expect(asked.some((text) => text.includes("to_prepare"))).toBe(false);
+    expect(asked.some((text) => text.includes("mark_student_data_export_ready"))).toBe(false);
+    expect(lines.at(-1)).toMatchObject({
+      level: "warn",
+      event: "worker.student_data_export.not_configured",
+    });
+  });
+
+  it("with all three, stores the package in the configured directory and delivers the link once", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "izvoz-radnik-"));
+    try {
+      const { database, statements } = fakeDatabase();
+      const lines: string[] = [];
+      const deliver = vi.fn(async () => undefined);
+      const process = createWorkerProcess(
+        { ...ENV, ...columns(["DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY", directory]) },
+        "/nonexistent",
+        {
+          database: database as never,
+          evidence: {
+            signer: { sign: vi.fn() } as never,
+            payloads: new InMemoryEvidencePayloadStore() as never,
+          },
+          log: (level, event, fields) => lines.push(JSON.stringify({ level, event, fields })),
+          closeDatabase: async () => undefined,
+          appOrigin: "https://ustanova.invalid",
+          deliverStudentDataExportLink: deliver,
+        },
+      );
+      expect(await process.studentDataExport.runPass()).toMatchObject({
+        status: "ran",
+        ready: 1,
+        failures: [],
+        missing: [],
+      });
+      expect(await readdir(directory)).toEqual([`${EXPORT}.zip`]);
+      expect(deliver).toHaveBeenCalledOnce();
+      const [link] = deliver.mock.calls[0] as unknown as [{ exportId: string; token: string }];
+      expect(link.exportId).toBe(EXPORT);
+      expect(link.token).toMatch(/^[A-Za-z0-9_-]{43}$/u);
+      // Only the token's SHA-256 reaches the database, never the token.
+      const marked = statements.find((s) => s.text.includes("mark_student_data_export_ready"))!;
+      expect(marked.values[0]).toBe(EXPORT);
+      expect(Buffer.from(marked.values[1] as Buffer).toString("hex")).toBe(
+        createHash("sha256").update(link.token, "utf8").digest("hex"),
+      );
+      expect(JSON.stringify(statements)).not.toContain(link.token);
+      const written = lines.join("\n");
+      for (const secret of [EXPORT, link.token, "izmisljena-referenca"])
+        expect(written).not.toContain(secret);
+      await process.stop();
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });

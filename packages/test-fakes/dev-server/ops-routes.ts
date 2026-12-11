@@ -8,9 +8,11 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
-import type { State } from "./state.ts";
+import { isOperatorAccount, teachesCourse, type State } from "./state.ts";
 
 const MIN_GROUP = 5;
+/** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
+const ACTION_LOG_WINDOW_MS = 31 * 24 * 60 * 60 * 1000;
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 /** The one invented institution of the fake. */
@@ -26,6 +28,13 @@ const SESSION_ROLE_ORDER = [
 const CURSOR_KEYS = ["afterIssuedAt", "afterSessionId"];
 const shown = (count: number): 0 | number | null =>
   count > 0 && count < MIN_GROUP ? null : count - (count % MIN_GROUP);
+
+const actionLogPage = (query: { from: string; to: string }) => {
+  const from = Date.parse(query.from);
+  const to = Date.parse(query.to);
+  if (!(from < to) || to - from > ACTION_LOG_WINDOW_MS) return { error: "invalid_input" as const };
+  return { status: 200 as const, body: { entries: [], next: null } };
+};
 
 // SRV-OP-SESIJE-UZIVO: the live sessions. Every signed-in session of the fake
 // is live, in one invented institution, issued at the fake's now; the
@@ -44,7 +53,7 @@ function sessionsLive({
   const site = header("sec-fetch-site");
   if (site !== undefined && site !== "same-origin") return "forbidden";
   if (account === null) return "unauthenticated";
-  if (!account.roles.includes("institution_admin")) return "forbidden";
+  if (!isOperatorAccount(account)) return "forbidden";
   const keys = Object.keys(query);
   if (!(keys.length === 0 || (keys.length === 2 && CURSOR_KEYS.every((key) => key in query)))) {
     return "invalid_input";
@@ -55,11 +64,13 @@ function sessionsLive({
     if (owner === undefined) return [];
     const role: (typeof SESSION_ROLE_ORDER)[number] = owner.roles.includes("institution_admin")
       ? "institution_admin"
-      : owner.roles.includes("teacher")
-        ? "teacher"
-        : owner.roles.includes("student")
-          ? "student"
-          : "none";
+      : owner.roles.includes("network_engineer")
+        ? "network_engineer"
+        : owner.roles.includes("teacher")
+          ? "teacher"
+          : owner.roles.includes("student")
+            ? "student"
+            : "none";
     return [
       {
         sessionId: `00000000-0000-4000-8000-5e55${String(i + 1).padStart(8, "0")}`,
@@ -131,7 +142,7 @@ export const OPS_HANDLERS: Handlers = {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     if (Object.keys((query as object | undefined) ?? {}).length > 0) {
       return { error: "invalid_input" };
     }
@@ -145,7 +156,7 @@ export const OPS_HANDLERS: Handlers = {
   },
   "ops.app-state.put": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     const message = body.message ?? null;
     if (
       !validText(body.reason, REASON_MIN, REASON_MAX) ||
@@ -172,7 +183,7 @@ export const OPS_HANDLERS: Handlers = {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     if (Object.keys(query).length > 0) return { error: "invalid_input" };
     const midnight = new Date(now);
     midnight.setUTCHours(0, 0, 0, 0);
@@ -202,11 +213,35 @@ export const OPS_HANDLERS: Handlers = {
   // the contract's bounds (from before to, at most 24 hours apart).
   "ops.events.get": ({ account, query }) => {
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     const from = Date.parse(query.from);
     const to = Date.parse(query.to);
     if (!(from < to) || to - from > WINDOW_MS) return { error: "invalid_input" };
     return { status: 200, body: { events: [], next: null } };
+  },
+  // KONZ-CITANJE-SRV (Ductus#2064): the reads of the action record. The fake
+  // keeps no record, so a valid window is an empty page; the window keeps the
+  // contract's bounds (from before to, at most 31 days apart). The
+  // administrator stands in for the operator on the operator path.
+  "ops.action-log.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthenticated" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    return actionLogPage(query);
+  },
+  "institution.action-log.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    return actionLogPage(query);
+  },
+  "teacher.course-action-log.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = state.courses.find((c) => c.id === params.courseId.toLowerCase());
+    if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
+    return actionLogPage(query);
+  },
+  "student.action-log.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    return actionLogPage(query);
   },
   // NF-O-VERZIJA-SRV: the build and its release; the fake is no build, so the
   // release is invented and the administrator stands in for the operator.
@@ -214,7 +249,7 @@ export const OPS_HANDLERS: Handlers = {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
     if (account === null) return { error: "unauthenticated" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
     if (Object.keys((query as object | undefined) ?? {}).length > 0) {
       return { error: "invalid_input" };
     }

@@ -1,0 +1,211 @@
+{
+  "route": "work.repository-package.get",
+  "vectors": [
+    {
+      "name": "pdfa-2u",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "standard": "dublin-core",
+          "metadata": {
+            "title": "Izmi\u0161ljena tema zavr\u0161nog rada",
+            "creator": "Ivana Izmi\u0161ljenovi\u0107",
+            "advisor": "Marko Izmi\u0161ljeni\u0107",
+            "committee": [
+              {
+                "name": {
+                  "givenName": "Marko",
+                  "familyName": "Izmi\u0161ljeni\u0107"
+                },
+                "role": "chair"
+              },
+              {
+                "name": null,
+                "role": "member"
+              }
+            ],
+            "date": "2026-12-01T09:00:00.000Z",
+            "type": "master_thesis",
+            "publisher": "Izmi\u0161ljeni fakultet",
+            "language": null,
+            "subject": [],
+            "description": "Izmi\u0161ljeni sa\u017eetak teme."
+          },
+          "licence": null,
+          "pdf": {
+            "filename": "rad.pdf",
+            "revision": 3,
+            "format": "pdfa-2u",
+            "pdfBase64": "JVBERi0xLjcK",
+            "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reportHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "gaps": ["keywords", "language", "licence"]
+        }
+      }
+    },
+    {
+      "name": "plain-pdf",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "standard": "dublin-core",
+          "metadata": {
+            "title": "Izmi\u0161ljena tema zavr\u0161nog rada",
+            "creator": "Ivana Izmi\u0161ljenovi\u0107",
+            "advisor": "Marko Izmi\u0161ljeni\u0107",
+            "committee": [
+              {
+                "name": {
+                  "givenName": "Marko",
+                  "familyName": "Izmi\u0161ljeni\u0107"
+                },
+                "role": "chair"
+              },
+              {
+                "name": null,
+                "role": "member"
+              }
+            ],
+            "date": "2026-12-01T09:00:00.000Z",
+            "type": "master_thesis",
+            "publisher": "Izmi\u0161ljeni fakultet",
+            "language": null,
+            "subject": [],
+            "description": "Izmi\u0161ljeni sa\u017eetak teme."
+          },
+          "licence": null,
+          "pdf": {
+            "filename": "rad.pdf",
+            "revision": 3,
+            "format": "pdf",
+            "pdfBase64": "JVBERi0xLjcK",
+            "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reportHash": null
+          },
+          "gaps": ["keywords", "language", "licence", "pdfa"]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000264001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-tudi"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000264002"
+        }
+      }
+    },
+    {
+      "name": "before-defense",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-000000264003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000264004"
+        }
+      }
+    }
+  ]
+}

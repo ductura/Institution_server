@@ -26,6 +26,7 @@ import {
   pilotMetricsGet,
   sessionsLiveRoutes,
   appStateRoutes,
+  actionLogRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -133,6 +134,7 @@ import {
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
   courseWeeklyPlanRoutes,
+  courseAnnouncementsRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -145,6 +147,7 @@ import {
   formatRulesRoutes,
   returnForRevisionRoutes,
   thesisRoutes,
+  thesisRepositoryRoutes,
   thesisTopicRoutes,
   thesisCommitteeRoutes,
   thesisOverviewRoutes,
@@ -152,6 +155,7 @@ import {
   addinLinkRoutes,
   networkToolsRoutes,
   infrastructurePermissionRoutes,
+  infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
   analysisRoutes,
@@ -188,6 +192,22 @@ export {
   networkToolsGet,
   RUNNABLE_NETWORK_TOOLS,
 } from "./routes/index.ts";
+// SRV-INFRA-METRIKE: the infrastructure view, for server/http/infrastructure-metrics.
+export {
+  INFRASTRUCTURE_CONNECTION_STATES,
+  INFRASTRUCTURE_DEFAULT_RANGE,
+  INFRASTRUCTURE_RANGE_MS,
+  INFRASTRUCTURE_RANGES,
+  INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
+  INFRASTRUCTURE_SERIES_MAX,
+  infrastructureMetricsGet,
+  type InfrastructureConnections,
+  type InfrastructureConnectionState,
+  type InfrastructureHost,
+  type InfrastructureMetrics,
+  type InfrastructurePoint,
+  type InfrastructureRange,
+} from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
   INFRASTRUCTURE_PERMISSION,
@@ -196,6 +216,16 @@ export {
   opsInfrastructurePermissionsGet,
   opsInfrastructurePermissionsPost,
   opsInfrastructureRevocationsPost,
+} from "./routes/index.ts";
+// NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
+export {
+  OPS_BOARD_PAGE,
+  opsAlarmAcknowledgmentsPost,
+  opsAlarmsGet,
+  opsIncidentsGet,
+  opsIncidentsPost,
+  opsIncidentUpdatesPost,
+  serviceNoticesGet,
 } from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
@@ -236,6 +266,19 @@ export {
   teacherCourseWeekMaterialPost,
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
+} from "./routes/index.ts";
+// NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
+export {
+  COURSE_ANNOUNCEMENT_BODY_MAX,
+  COURSE_ANNOUNCEMENT_TITLE_MAX,
+  COURSE_ANNOUNCEMENTS_PAGE_SIZE,
+  CourseAnnouncement,
+  CourseAnnouncementInput,
+  CourseAnnouncementsPage,
+  courseAnnouncementsRoutes,
+  studentCourseAnnouncementsGet,
+  teacherCourseAnnouncementsGet,
+  teacherCourseAnnouncementsPost,
 } from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
@@ -291,6 +334,21 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet, opsStatus } from "./routes/index.ts";
+// KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
+export {
+  ACTION_LOG_ACTIONS,
+  ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_SUBJECT_KINDS,
+  ACTION_LOG_SYSTEM_JOBS,
+  ACTION_LOG_WINDOW_DAYS,
+  ActionLogEntry,
+  ActionLogPage,
+  institutionActionLogGet,
+  opsActionLogGet,
+  studentActionLogGet,
+  teacherCourseActionLogGet,
+} from "./routes/index.ts";
 // SRV-STANJE-APP: the application switch, for server/http/stanje-app.
 export {
   APP_STATE_CACHE_MS,
@@ -369,6 +427,7 @@ export {
   ThesisStageInput,
   WorkThesisFormInput,
   thesisRoutes,
+  thesisRepositoryRoutes,
   ThesisTopicDecisionInput,
   ThesisTopicInput,
   thesisTopicRoutes,
@@ -448,6 +507,7 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
+  CourseAnnouncementNotificationsPage,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -489,6 +549,13 @@ export {
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   teacherCourseOpeningsPost,
+  adminYearOpeningPreviewPost,
+  adminYearOpeningsPost,
+  YEAR_OPENING_MAX_COURSES,
+  YEAR_OPENING_MAX_GROUPS,
+  YearOpeningInput,
+  YearOpeningPreview,
+  YearOpeningPreviewInput,
 } from "./routes/index.ts";
 export {
   ADMIN_ACTION_KINDS,
@@ -588,6 +655,7 @@ export const ROUTES: readonly RouteContract[] = [
   pilotMetricsGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
+  ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
@@ -658,6 +726,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
   ...courseWeeklyPlanRoutes,
+  ...courseAnnouncementsRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,
@@ -677,6 +746,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...formatRulesRoutes,
   ...returnForRevisionRoutes,
   ...thesisRoutes,
+  ...thesisRepositoryRoutes,
   ...thesisTopicRoutes,
   ...thesisCommitteeRoutes,
   ...thesisOverviewRoutes,
@@ -684,6 +754,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...addinLinkRoutes,
   ...networkToolsRoutes,
   ...infrastructurePermissionRoutes,
+  ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
   ...analysisRoutes,
