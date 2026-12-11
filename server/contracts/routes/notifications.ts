@@ -146,6 +146,27 @@ export const WorkEventNotificationsPage = closed({
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
 
+// NF-N-OBJAVA-SRV (Ductus#2064): the current students of a course (or of one seminar group) are told
+// that a teacher posted an announcement. Like the lists above, NOT a kind of notifications.list.get
+// (a wider enum breaks clients) and not in NOTIFICATION_KINDS or NOTIFICATION_KINDS_ALL: its own
+// list; notifications.list.get leaves these out and notifications.read.post marks them. Identifiers
+// only, no title and no text: read them with student.course-announcements.get.
+const CourseAnnouncementNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("course_announcement"),
+  /** The announcement; it carries no access to it. */
+  targetId: NotificationId,
+  /** The course of the announcement. */
+  courseId: NotificationId,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const CourseAnnouncementNotificationsPage = closed({
+  notifications: Type.Array(CourseAnnouncementNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+
 const unauthorized = error(401, "unauthorized");
 const notFound = error(404, "not_found");
 const unavailable = error(503, "unavailable");
@@ -257,6 +278,26 @@ export const notificationsWorkEventsGet = defineRoute({
       status: 200,
       description: "one page of notifications",
       body: WorkEventNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsCourseAnnouncementsGet = defineRoute({
+  id: "notifications.course-announcements.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/course-announcements",
+  inventory: "app/api/notifications/course-announcements/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that a teacher posted an announcement to their course or to their seminar group, newest first, each with the announcement and the course (identifiers only, no title and no text: read them with student.course-announcements.get). Only a current student of the course (or of the group the announcement is for) is told, never the author, and a student who has since left the course or the group no longer sees it. Only the one told sees a notification. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: CourseAnnouncementNotificationsPage,
       headers: ["cache-control"],
     },
   ],
@@ -487,6 +528,7 @@ export const notificationsRoutes = [
   notificationsMutedKindsGet,
   notificationsMutedKindsPut,
   notificationsWorkEventsGet,
+  notificationsCourseAnnouncementsGet,
   notificationsMutedKindsAllGet,
   notificationsMutedKindsAllPut,
 ] as const;

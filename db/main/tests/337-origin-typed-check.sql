@@ -1,4 +1,4 @@
--- ED-NEMOGUC-UNOS-SRV (20261221980000): the coarse bound on the ranges a client
+-- ED-NEMOGUC-UNOS-SRV (20261222050000): the coarse bound on the ranges a client
 -- declares as typed. The bound (10 code points a second) and the reserve (50)
 -- are invented for the test; real values are set by the operator and never
 -- stored. One work of Ana's, its saved revisions at chosen times of the server

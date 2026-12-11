@@ -42,6 +42,7 @@ import {
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
   createCourseWeeklyPlanRoutesFor,
+  createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentSubmissionRoutesFor,
@@ -121,10 +122,12 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createOpsAlarmBoardRoutesFor,
   createInfrastructureHostSampler,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -505,6 +508,7 @@ async function main(): Promise<void> {
       createStudentCoursePageRouteFor(databases.main),
       ...createTeacherCoursePassingRulesRoutesFor(databases.main),
       ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
+      ...createCourseAnnouncementsRoutesFor(databases.main),
       createStudentAssignmentsProgressRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
@@ -777,6 +781,10 @@ async function main(): Promise<void> {
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
       createOpsEventsRouteFor(databases.logsReader, databases.main),
+      // KONZ-CITANJE-SRV: the reads of the action record (operator, administrator,
+      // teacher of a course, an account about itself), on the same reader login;
+      // a read of another's entries is recorded as log_read.
+      ...createActionLogRoutesFor(databases.main, databases.logsReader, consoleLog),
       // NF-O-VERZIJA-SRV: the operator's read of the build and its release.
       createOpsStatusRouteFor(databases.main, {
         serverVersion: SERVER_VERSION,
@@ -803,6 +811,10 @@ async function main(): Promise<void> {
       // each change is also logged as operator.infrastructure_permission_changed
       // when the logs database is set. The holder's check is a signed-in route.
       ...createInfrastructurePermissionRoutesFor(databases.main, consoleLog),
+      // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
+      // step 8, each acknowledgment, opening and update in the database's
+      // journal; any signed-in account reads its institution's public messages.
+      ...createOpsAlarmBoardRoutesFor(databases.main),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.

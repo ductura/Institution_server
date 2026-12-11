@@ -245,6 +245,8 @@ const RUBRIC_ROUTE = "student.assignment-rubric.get";
 // working criteria remains a separately scoped read.
 const STUDENT_ROUTE = "student.working-criteria.get";
 const EXERCISE_PUBLICATION_ROUTE = "student.exercise-rubric-publication.get";
+// NF-N-OBRAZ-SRV: the published levels and justification of a graded work, read the same way.
+const ASSESSMENT_PUBLICATION_ROUTE = "student.assessment-publication.get";
 
 it("keeps criteria out of every other student-facing and export contract", () => {
   const found = ROUTES.filter(
@@ -252,18 +254,25 @@ it("keeps criteria out of every other student-facing and export contract", () =>
   )
     .filter((route) => route.id !== RUBRIC_ROUTE && route.id !== STUDENT_ROUTE)
     .filter((route) =>
-      /criteri|assessment|working/iu.test(JSON.stringify([route.responses, route.request])),
+      /criteri|assessment|working/iu.test(
+        // KONZ-CITANJE-SRV: the action log names the event `criteria_changed`
+        // (a code of its closed list of actions, KONZ-NASTAVA-SRV), never a
+        // criterion; only that exact code is left out of the search.
+        JSON.stringify([route.responses, route.request]).replaceAll('"criteria_changed"', ""),
+      ),
     )
     .map((route) => route.id);
-  expect(found).toEqual([EXERCISE_PUBLICATION_ROUTE]);
-  const publication = ROUTES.find((route) => route.id === EXERCISE_PUBLICATION_ROUTE);
-  expect(publication?.access).toBe("student_owner");
-  const body = JSON.stringify(publication?.responses.find(({ status }) => status === 200)?.body);
-  expect(body).toMatch(/"selectedLevels"/u);
-  expect(body).toMatch(/"feedback"/u);
-  expect(body).not.toMatch(
-    /"(?:assessment|marks|note|private[^"]*|working[^"]*|grade|score|points|rank|weight|total)":/iu,
-  );
+  expect(found).toEqual([EXERCISE_PUBLICATION_ROUTE, ASSESSMENT_PUBLICATION_ROUTE]);
+  for (const id of found) {
+    const publication = ROUTES.find((route) => route.id === id);
+    expect(publication?.access).toBe("student_owner");
+    const body = JSON.stringify(publication?.responses.find(({ status }) => status === 200)?.body);
+    expect(body).toMatch(/"selectedLevels"/u);
+    expect(body).toMatch(/"feedback"/u);
+    expect(body).not.toMatch(
+      /"(?:assessment|marks|note|private[^"]*|working[^"]*|grade|score|points|rank|weight|total)":/iu,
+    );
+  }
 });
 
 it("lets the student rubric carry no assessment, working note or mark", () => {

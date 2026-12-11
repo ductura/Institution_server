@@ -101,6 +101,7 @@ import {
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
   createCourseWeeklyPlanRoutesFor,
+  createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentNotesRoutesFor,
@@ -148,11 +149,13 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
@@ -681,6 +684,13 @@ const SESSION_ROUTES = {
   "notifications.work-events.list.get": {
     method: "GET",
     path: "/api/v1/notifications/work-events",
+    body: () => undefined,
+    live: 200,
+  },
+  // NF-N-OBJAVA-SRV: the student's list of announcement notices.
+  "notifications.course-announcements.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/course-announcements",
     body: () => undefined,
     live: 200,
   },
@@ -2267,6 +2277,26 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-N-OBJAVA-SRV: a live session that is no teacher or student of such a course gets 404 and
+  // posts nothing.
+  "teacher.course-announcements.post": {
+    method: "POST",
+    path: `/api/v1/teacher/courses/${randomUUID()}/announcements`,
+    body: () => ({ title: "Promjena termina", body: "Izmišljena obavijest o novom terminu." }),
+    live: 404,
+  },
+  "teacher.course-announcements.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/announcements`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.course-announcements.get": {
+    method: "GET",
+    path: `/api/v1/student/courses/${randomUUID()}/announcements`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.course-weekly-plan.get": {
     method: "GET",
     path: `/api/v1/student/courses/${randomUUID()}/weekly-plan`,
@@ -2491,6 +2521,34 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // KONZ-CITANJE-SRV: the scope is decided by the main database, which also
+  // knows the session, so the old cookie is each route's 401. The live
+  // actor is no operator and no administrator (403), the course is random
+  // (404), and the own view reads the empty logs stub (200).
+  "ops.action-log.get": {
+    method: "GET",
+    path: "/api/v1/ops/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.action-log.get": {
+    method: "GET",
+    path: "/api/v1/institution/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+    body: () => undefined,
+    live: 403,
+  },
+  "teacher.course-action-log.get": {
+    method: "GET",
+    path: `/api/v1/teacher/courses/${randomUUID()}/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.action-log.get": {
+    method: "GET",
+    path: "/api/v1/student/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+    body: () => undefined,
+    live: 200,
+  },
   // SRV-V15-HTTP: the stateless analysis, mounted switched on in this file; the
   // session is read and nothing else of the database, so the old cookie is 401.
   "analysis.catalogue.get": {
@@ -2571,6 +2629,47 @@ const SESSION_ROUTES = {
   "student.exercise-rubric-publication.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/rubric-publication",
+    body: () => undefined,
+    live: 404,
+  },
+  // NF-N-OBRAZ-SRV: a live session without a relation to the work is refused the same 403.
+  "teacher.assessment-publication.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/assessment-publication",
+    body: () => ({ rubricVersion: 0, selectedLevels: [], feedback: "Izmišljeno obrazloženje." }),
+    live: 403,
+  },
+  "teacher.assessment-publications.post": {
+    method: "POST",
+    path: "/api/v1/teacher/assignments/00000000-0000-4000-8000-0000000a5501/assessment-publications",
+    body: () => ({
+      rubricVersion: 0,
+      works: [{ documentId: "izmisljeni-rad-0001", feedback: "Izmišljeno obrazloženje." }],
+    }),
+    live: 403,
+  },
+  "student.assessment-publication.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/assessment-publication",
+    body: () => undefined,
+    live: 404,
+  },
+  // NF-N-OCJENA-SRV: without a relation to the work, the reads are 404 and the write 403.
+  "teacher.work-grade.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/grade",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-grade.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/grade",
+    body: () => ({ grade: "4", reason: null, publish: false }),
+    live: 403,
+  },
+  "student.work-grade.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/grade",
     body: () => undefined,
     live: 404,
   },
@@ -3067,6 +3166,47 @@ const SESSION_ROUTES = {
     path: "/api/v1/infrastructure/permission",
     body: () => undefined,
     live: 403,
+  },
+  // NF-O-ALARMI-SRV: a live session that is no operator lists, acknowledges,
+  // opens and updates nothing; its institution's notices it reads.
+  "ops.alarms.get": { method: "GET", path: "/api/v1/ops/alarms", body: () => undefined, live: 403 },
+  "ops.alarm-acknowledgments.post": {
+    path: "/api/v1/ops/alarms/acknowledgments",
+    body: () => ({ alarmId: "00000000-0000-4000-8000-00000000a1a1" }),
+    live: 403,
+  },
+  "ops.incidents.get": {
+    method: "GET",
+    path: "/api/v1/ops/incidents",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.incidents.post": {
+    path: "/api/v1/ops/incidents",
+    body: () => ({
+      institutionId: null,
+      alarmId: null,
+      state: "investigating",
+      note: "Izmišljena bilješka.",
+      publicMessage: null,
+    }),
+    live: 403,
+  },
+  "ops.incident-updates.post": {
+    path: "/api/v1/ops/incidents/updates",
+    body: () => ({
+      incidentId: "00000000-0000-4000-8000-00000000c1c1",
+      state: "monitoring",
+      note: "Izmišljena bilješka.",
+      publicMessage: null,
+    }),
+    live: 403,
+  },
+  "platform.service-notices.get": {
+    method: "GET",
+    path: "/api/v1/service-notices",
+    body: () => undefined,
+    live: 200,
   },
   // SRV-INFRA-METRIKE: without a grant in force the view is 403, like the holder's check.
   "infrastructure.metrics.get": {
@@ -3846,6 +3986,7 @@ const FACTORIES = [
   "createStudentCoursePageRouteFor",
   "createTeacherCoursePassingRulesRoutesFor",
   "createCourseWeeklyPlanRoutesFor",
+  "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentNotesRoutesFor",
@@ -3996,6 +4137,7 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
+  "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
@@ -4003,6 +4145,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
+  "createOpsAlarmBoardRoutesFor",
   "createInfrastructureMetricsRouteFor",
   "createAppStateRoutesFor",
   "createRetentionRouteFor",
@@ -4064,6 +4207,7 @@ const MOUNTED = [
   createStudentCoursePageRouteFor(databases.main),
   ...createTeacherCoursePassingRulesRoutesFor(databases.main),
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
+  ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
@@ -4218,6 +4362,8 @@ const MOUNTED = [
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
+  // KONZ-CITANJE-SRV: no logs reader login here either; an empty logs stub.
+  ...createActionLogRoutesFor(databases.main, { actionLog: async () => ({ rows: [] }) }),
   createOpsStatusRouteFor(databases.main, {
     serverVersion: "0.0.0",
     release: { tag: null, commit: null, builtAt: null },
@@ -4230,6 +4376,8 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  // NF-O-ALARMI-SRV: the session is asked of the real database.
+  ...createOpsAlarmBoardRoutesFor(databases.main),
   // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
   createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
@@ -4534,6 +4682,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
+        id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||

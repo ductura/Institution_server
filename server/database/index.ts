@@ -12,9 +12,25 @@ import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
+import type { ActionLogQuery } from "./action-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
 
+export {
+  ACTION_LOG_NAMES_MAX,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_VIEWS,
+  ACTION_LOG_WINDOW_MS,
+  createActionLogReader,
+  type ActionLogQuery,
+  type ActionLogReader,
+  type ActionLogRow,
+  type ActionLogScope,
+  type ActionLogScopeRead,
+  type ActionLogView,
+  type ActionLogWindow,
+  type ActorName,
+} from "./action-log/index.ts";
 export {
   createOperatorLogReader,
   OPERATOR_LOG_PAGE,
@@ -615,9 +631,14 @@ export {
   type StoredCodeTest,
 } from "./assignment-code-tests/index.ts";
 export {
+  createAssessmentPublication,
   createExerciseRubricPublication,
+  createWorkGrade,
   createWorkRubric,
+  type AssessmentDraftItem,
+  type AssessmentPublicationInput,
   type ExerciseRubricPublicationInput,
+  type WorkGradeInput,
   type WorkRubricLevel,
   type WorkRubricMark,
   type WorkRubricMarks,
@@ -819,6 +840,15 @@ export {
   createCoursePassingRulesPort,
   type PassingRulesInput,
 } from "./course-passing-rules/index.ts";
+export {
+  type CourseAnnouncementDraft,
+  type CourseAnnouncementPostResult,
+  type CourseAnnouncementRow,
+  type CourseAnnouncementsPageRead,
+  type CourseAnnouncementsPort,
+  type CourseAnnouncementsResult,
+  createCourseAnnouncementsPort,
+} from "./course-announcements/index.ts";
 export {
   type CourseWeek,
   type CourseWeekInput,
@@ -1116,6 +1146,13 @@ export const operatorLogReader: OperatorLogReader = createOperatorLogReader(
 );
 
 /**
+ * KONZ-CITANJE-SRV: the scoped reads of the action record
+ * (public.scoped_action_records) on the same reader pool, never the writer's.
+ */
+export const actionLogQuery: ActionLogQuery = async (text, values) =>
+  registry.pool("logsReader").query(text, [...values]);
+
+/**
  * The nightly chain check's read of the logs database (EVID-ULOGE-BAZE) over
  * LOGS_READER_DATABASE_URL, a login of ductus_logs_reader. Without the
  * variable, or after closePools, the check answers database_error.
@@ -1315,6 +1352,13 @@ export {
   type InfrastructurePermissionAction,
   type InfrastructurePermissions,
 } from "./infrastructure-permission/index.ts";
+// NF-O-ALARMI-SRV: the operator's board of alarms and incidents and the notices of an institution.
+export {
+  createOpsAlarmBoard,
+  OPS_BOARD_LIMIT,
+  type OpsAlarmBoard,
+  type OpsBoardRefusal,
+} from "./ops-alarm-board/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,

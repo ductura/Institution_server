@@ -26,6 +26,7 @@ import {
   pilotMetricsGet,
   sessionsLiveRoutes,
   appStateRoutes,
+  actionLogRoutes,
   retentionGet,
   accessLogRoutes,
   downloadsRoutes,
@@ -133,6 +134,7 @@ import {
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
   courseWeeklyPlanRoutes,
+  courseAnnouncementsRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -214,6 +216,16 @@ export {
   opsInfrastructurePermissionsPost,
   opsInfrastructureRevocationsPost,
 } from "./routes/index.ts";
+// NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
+export {
+  OPS_BOARD_PAGE,
+  opsAlarmAcknowledgmentsPost,
+  opsAlarmsGet,
+  opsIncidentsGet,
+  opsIncidentsPost,
+  opsIncidentUpdatesPost,
+  serviceNoticesGet,
+} from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
   ADDIN_RECORDS_LIST_MAX,
@@ -253,6 +265,19 @@ export {
   teacherCourseWeekMaterialPost,
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
+} from "./routes/index.ts";
+// NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
+export {
+  COURSE_ANNOUNCEMENT_BODY_MAX,
+  COURSE_ANNOUNCEMENT_TITLE_MAX,
+  COURSE_ANNOUNCEMENTS_PAGE_SIZE,
+  CourseAnnouncement,
+  CourseAnnouncementInput,
+  CourseAnnouncementsPage,
+  courseAnnouncementsRoutes,
+  studentCourseAnnouncementsGet,
+  teacherCourseAnnouncementsGet,
+  teacherCourseAnnouncementsPost,
 } from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
@@ -308,6 +333,21 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsEventsGet, opsStatus } from "./routes/index.ts";
+// KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
+export {
+  ACTION_LOG_ACTIONS,
+  ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_SUBJECT_KINDS,
+  ACTION_LOG_SYSTEM_JOBS,
+  ACTION_LOG_WINDOW_DAYS,
+  ActionLogEntry,
+  ActionLogPage,
+  institutionActionLogGet,
+  opsActionLogGet,
+  studentActionLogGet,
+  teacherCourseActionLogGet,
+} from "./routes/index.ts";
 // SRV-STANJE-APP: the application switch, for server/http/stanje-app.
 export {
   APP_STATE_CACHE_MS,
@@ -465,6 +505,7 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
+  CourseAnnouncementNotificationsPage,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -605,6 +646,7 @@ export const ROUTES: readonly RouteContract[] = [
   pilotMetricsGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
+  ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
@@ -675,6 +717,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
   ...courseWeeklyPlanRoutes,
+  ...courseAnnouncementsRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,

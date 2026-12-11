@@ -126,6 +126,7 @@ import {
   createPilotMetricsRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
+  createActionLogRoutesFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
@@ -133,6 +134,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createProblemReportRouteFor,
@@ -168,6 +170,7 @@ import {
   createStudentCoursePageRouteFor,
   createTeacherCoursePassingRulesRoutesFor,
   createCourseWeeklyPlanRoutesFor,
+  createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentDataExportRoutesFor,
@@ -612,6 +615,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createCourseWeeklyPlanRoutesFor",
     () => createCourseWeeklyPlanRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  ["createCourseAnnouncementsRoutesFor", () => createCourseAnnouncementsRoutesFor(STAND_IN)],
   [
     "createStudentAssignmentsProgressRouteFor",
     () => [createStudentAssignmentsProgressRouteFor(STAND_IN)],
@@ -807,6 +811,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createPilotMetricsRouteFor", () => [createPilotMetricsRouteFor(STAND_IN)]],
   ["createSessionsLiveRoutesFor", () => createSessionsLiveRoutesFor(STAND_IN)],
   ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
+  ["createActionLogRoutesFor", () => createActionLogRoutesFor(STAND_IN, STAND_IN)],
   [
     "createOpsStatusRouteFor",
     () => [
@@ -828,6 +833,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createInfrastructurePermissionRoutesFor",
     () => createInfrastructurePermissionRoutesFor(STAND_IN),
   ],
+  ["createOpsAlarmBoardRoutesFor", () => createOpsAlarmBoardRoutesFor(STAND_IN)],
   [
     "createInfrastructureMetricsRouteFor",
     () => [createInfrastructureMetricsRouteFor(STAND_IN, { health: () => STAND_IN })],

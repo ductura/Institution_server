@@ -58,9 +58,11 @@ SELECT is(
           || CASE WHEN has_function_privilege('public', p.oid, 'EXECUTE') THEN ' public' ELSE '' END, ' | ' ORDER BY p.proname)
    FROM pg_proc p
    WHERE p.proname LIKE '%ops\_alarm%'),
+  'operator_ops_alarm_acknowledge(p_alarm_id uuid) TABLE(alarm_id uuid, acknowledged_at timestamp with time zone, acknowledged_by uuid, changed boolean, operator_id uuid) v definer search_path="" app | '
+  'operator_ops_alarms(p_limit integer) TABLE(alarm_id uuid, kind text, category text, first_raised_at timestamp with time zone, last_raised_at timestamp with time zone, raise_count integer, resolved_at timestamp with time zone, acknowledged_at timestamp with time zone, acknowledged_by uuid) s definer search_path="" app | '
   'raise_ops_alarm(p_kind text, p_reporter uuid) void v definer search_path="",lock_timeout=2000ms app | '
   'resolve_ops_alarm(p_kind text, p_reporter uuid) boolean v definer search_path="",lock_timeout=2000ms app',
-  'two calls for ductus_app, each taking a kind and a reporter, and PUBLIC calls neither'
+  'two calls for ductus_app, each taking a kind and a reporter, and PUBLIC calls neither; since NF-O-ALARMI-SRV (336) the operator''s list and acknowledgment, which check the operator themselves'
 );
 SELECT is(
   (SELECT count(*)::int FROM pg_proc p

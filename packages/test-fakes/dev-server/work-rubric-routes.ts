@@ -2,6 +2,7 @@ import type { Operations } from "../../contracts/index.ts";
 
 import { latestRubricDefinition, latestRubricIds } from "./assignment-rubric-routes.ts";
 import type { Handlers } from "./server.ts";
+import { storedPassingRules } from "./teacher-course-passing-rules-routes.ts";
 import { taughtWork } from "./teacher-routes.ts";
 import { courseOfWork, teachesCourse, type State } from "./state.ts";
 
@@ -18,6 +19,139 @@ type Publication = NonNullable<
   Operations["student.exercise-rubric-publication.get"]["success"]["body"]["publication"]
 >;
 const publications = new WeakMap<object, Map<string, Publication>>();
+
+// NF-N-OBRAZ-SRV: publications of a graded work, oldest first; the last one is the latest. The
+// real rules are 20261222020000_assessment_publication.sql.
+type Assessment = NonNullable<
+  Operations["student.assessment-publication.get"]["success"]["body"]["publication"]
+>;
+const assessments = new WeakMap<object, Map<string, Assessment[]>>();
+
+const FEEDBACK_BIDI = /[\u202A-\u202E\u2066-\u2069]/u;
+function badFeedback(feedback: string | null): boolean {
+  return (
+    feedback !== null &&
+    (feedback.trim() === "" ||
+      feedback !== feedback.normalize("NFC") ||
+      /\p{Cc}/u.test(feedback.replace(/[\n\t]/gu, "")) ||
+      FEEDBACK_BIDI.test(feedback))
+  );
+}
+
+// NF-N-OCJENA-SRV: the working grade of a graded work, oldest entry first; never the official
+// grade (ISVU). The real rules are 20261222040000_work_grade.sql.
+type GradeEntry = Operations["teacher.work-grade.get"]["success"]["body"]["history"][number];
+const grades = new WeakMap<object, Map<string, GradeEntry[]>>();
+
+function teacherGrade(history: readonly GradeEntry[]) {
+  return {
+    official: false as const,
+    current: history.at(-1) ?? null,
+    shown: history.findLast(({ published }) => published) ?? null,
+    history: [...history],
+  };
+}
+
+/** The grades the course of the work allows: its passing rules' scale, or 1 to 5. */
+function gradeScale(state: State, documentId: string): readonly string[] {
+  const work = state.works.find((w) => w.documentId === documentId);
+  const course = work === undefined ? undefined : courseOfWork(state, work);
+  const scale = course === undefined ? null : storedPassingRules(state, course.id)?.gradeScale;
+  const named = (scale ?? []).flatMap((band) =>
+    band !== null && typeof band === "object" && "grade" in band && typeof band.grade === "string"
+      ? [band.grade]
+      : [],
+  );
+  return named.length > 0 ? named : ["1", "2", "3", "4", "5"];
+}
+
+/** A graded (not practice) work the account teaches, or undefined. */
+function gradedWork(state: State, account: Parameters<typeof taughtWork>[1], documentId: string) {
+  const work = state.works.find((w) => w.documentId === documentId);
+  const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
+  return work === undefined ||
+    assignment === undefined ||
+    assignment.content.isPractice === true ||
+    !taughtWork(state, account, documentId)
+    ? undefined
+    : work;
+}
+
+type AssessmentOutcome =
+  | { readonly error: "forbidden" | "conflict" | "invalid_input" }
+  | { readonly publication: Omit<Assessment, "criteria">; readonly created: boolean };
+
+/** One work of a graded, submitted assignment that the account teaches; appends a correction. */
+function publishAssessment(
+  state: State,
+  account: Parameters<typeof taughtWork>[1],
+  documentId: string,
+  rubricVersion: number,
+  levels: readonly { criterionId: string; level: 0 | 1 | 2 }[],
+  feedback: string | null,
+): AssessmentOutcome {
+  const work = state.works.find((w) => w.documentId === documentId);
+  const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
+  if (
+    work === undefined ||
+    assignment === undefined ||
+    assignment.content.isPractice === true ||
+    !taughtWork(state, account, documentId)
+  ) {
+    return { error: "forbidden" };
+  }
+  const { version, ids } = latestRubricIds(state, assignment.id);
+  const byId = new Map(levels.map(({ criterionId, level }) => [criterionId, level]));
+  if (
+    byId.size !== levels.length ||
+    [...byId.keys()].some((id) => !ids.includes(id)) ||
+    (byId.size === 0 && feedback === null) ||
+    badFeedback(feedback)
+  ) {
+    return { error: "invalid_input" };
+  }
+  if (work.state !== "submitted" || rubricVersion !== version) return { error: "conflict" };
+  const selectedLevels = ids.flatMap((criterionId) => {
+    const level = byId.get(criterionId);
+    return level === undefined ? [] : [{ criterionId, level }];
+  });
+  const rows = assessments.get(state.assignments) ?? new Map<string, Assessment[]>();
+  const chain = rows.get(documentId) ?? [];
+  const latest = chain.at(-1);
+  if (
+    latest !== undefined &&
+    latest.rubricVersion === version &&
+    latest.feedback === feedback &&
+    JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels)
+  ) {
+    const { id, rubricVersion: savedVersion, replaces, publishedAt } = latest;
+    return {
+      publication: {
+        id,
+        rubricVersion: savedVersion,
+        selectedLevels: latest.selectedLevels,
+        feedback: latest.feedback,
+        replaces,
+        publishedAt,
+      },
+      created: false,
+    };
+  }
+  const publication = {
+    id: crypto.randomUUID(),
+    rubricVersion: version,
+    selectedLevels,
+    feedback,
+    replaces: latest?.id ?? null,
+    publishedAt: new Date().toISOString(),
+  };
+  rows.set(documentId, [
+    ...chain,
+    { ...publication, criteria: latestRubricDefinition(state, assignment.id)?.criteria ?? null },
+  ]);
+  assessments.set(state.assignments, rows);
+  return { publication, created: true };
+}
 
 const keyOf = (accountId: string, documentId: string, version: number, criterionId: string) =>
   `${accountId}:${documentId}:${version}:${criterionId}`;
@@ -137,5 +271,153 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       status: 200,
       body: { publication: publications.get(state.assignments)?.get(params.documentId) ?? null },
     };
+  },
+  "teacher.assessment-publication.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const outcome = publishAssessment(
+      state,
+      account,
+      params.documentId,
+      body.rubricVersion,
+      body.selectedLevels,
+      body.feedback,
+    );
+    if ("error" in outcome) return { error: outcome.error };
+    return { status: 200, body: outcome.publication };
+  },
+  "teacher.assessment-publications.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const ids = body.works.map(({ documentId }) => documentId);
+    if (
+      new Set(ids).size !== ids.length ||
+      body.works.some(({ feedback }) => badFeedback(feedback))
+    )
+      return { error: "invalid_input" };
+    if (
+      body.works.some(
+        ({ documentId }) => assignmentOfWork(state, documentId) !== params.assignmentId,
+      )
+    )
+      return { error: "forbidden" };
+    // All or none: the drafts are checked before anything is stored.
+    const saved = assessments.get(state.assignments);
+    const before = saved === undefined ? undefined : new Map(saved);
+    const stored = marks.get(state.assignments);
+    const publications = [];
+    for (const { documentId, feedback } of body.works) {
+      const levels = latestRubricIds(state, params.assignmentId).ids.flatMap((criterionId) => {
+        const level = stored?.get(
+          keyOf(account.id, documentId, body.rubricVersion, criterionId),
+        )?.level;
+        return level === undefined || level === null ? [] : [{ criterionId, level }];
+      });
+      const outcome = publishAssessment(
+        state,
+        account,
+        documentId,
+        body.rubricVersion,
+        levels,
+        feedback,
+      );
+      if ("error" in outcome) {
+        if (before === undefined) assessments.delete(state.assignments);
+        else assessments.set(state.assignments, before);
+        return { error: outcome.error };
+      }
+      publications.push({ documentId, ...outcome });
+    }
+    return { status: 200, body: { publications } };
+  },
+  "student.assessment-publication.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(({ documentId }) => documentId === params.documentId);
+    const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
+    const course = work === undefined ? undefined : courseOfWork(state, work);
+    if (
+      work?.studentId !== account.id ||
+      assignment === undefined ||
+      assignment.content.isPractice === true ||
+      course?.studentIds.includes(account.id) !== true
+    )
+      return { error: "not_found" };
+    return {
+      status: 200,
+      body: {
+        publication: assessments.get(state.assignments)?.get(params.documentId)?.at(-1) ?? null,
+      },
+    };
+  },
+  "teacher.work-grade.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (gradedWork(state, account, params.documentId) === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      body: teacherGrade(grades.get(state.assignments)?.get(params.documentId) ?? []),
+    };
+  },
+  "teacher.work-grade.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = gradedWork(state, account, params.documentId);
+    if (work === undefined) return { error: "forbidden" };
+    if (badFeedback(body.reason) || !gradeScale(state, params.documentId).includes(body.grade)) {
+      return { error: "invalid_input" };
+    }
+    if (work.state !== "submitted") return { error: "conflict" };
+    const rows = grades.get(state.assignments) ?? new Map<string, GradeEntry[]>();
+    const history = rows.get(params.documentId) ?? [];
+    const latest = history.at(-1);
+    if (latest?.grade === body.grade && (!body.publish || latest.published)) {
+      return { status: 200, body: teacherGrade(history) };
+    }
+    const shown = history.findLast(({ published }) => published);
+    if (
+      body.reason === null &&
+      ((latest !== undefined && latest.grade !== body.grade) ||
+        (body.publish && shown !== undefined && shown.grade !== body.grade))
+    ) {
+      return { error: "invalid_input" };
+    }
+    const justification = assessments.get(state.assignments)?.get(params.documentId)?.at(-1);
+    if (history.length >= 100 || (body.publish && justification === undefined)) {
+      return { error: "conflict" };
+    }
+    const entry: GradeEntry = {
+      id: crypto.randomUUID(),
+      grade: body.grade,
+      previousGrade: latest?.grade ?? null,
+      reason: body.reason,
+      published: body.publish,
+      justificationId: body.publish ? justification!.id : null,
+      authorId: account.id,
+      recordedAt: new Date().toISOString(),
+    };
+    rows.set(params.documentId, [...history, entry]);
+    grades.set(state.assignments, rows);
+    return { status: 200, body: teacherGrade([...history, entry]) };
+  },
+  "student.work-grade.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(({ documentId }) => documentId === params.documentId);
+    const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
+    const course = work === undefined ? undefined : courseOfWork(state, work);
+    if (
+      work?.studentId !== account.id ||
+      assignment === undefined ||
+      assignment.content.isPractice === true ||
+      course?.studentIds.includes(account.id) !== true
+    )
+      return { error: "not_found" };
+    const published = (grades.get(state.assignments)?.get(params.documentId) ?? []).filter(
+      ({ published }) => published,
+    );
+    const history = published.map(({ id, grade, reason, justificationId, recordedAt }, index) => ({
+      id,
+      grade,
+      previousGrade: published[index - 1]?.grade ?? null,
+      reason,
+      justificationId: justificationId!,
+      publishedAt: recordedAt,
+    }));
+    return { status: 200, body: { official: false, grade: history.at(-1) ?? null, history } };
   },
 };

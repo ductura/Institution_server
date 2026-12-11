@@ -1002,6 +1002,28 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
+  // and incidents and the institutions' public messages; no Ductus route.
+  "app/api/ops/alarms/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/ops/alarms/acknowledgments/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/ops/incidents/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/ops/incidents/updates/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  "app/api/service-notices/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
   // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
   // the permission infrastructure; no Ductus route.
   "app/api/infrastructure/metrics/route.ts": {
@@ -1022,6 +1044,24 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/sessions/live/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7380363203",
+  },
+  // KONZ-CITANJE-SRV (Ductus#2064): the reads of the action record of the
+  // operator console, one per reader; no Ductus route.
+  "app/api/ops/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
+  "app/api/institution/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
+  "app/api/teacher/courses/[courseId]/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
+  },
+  "app/api/student/action-log/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
   },
   // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
   // switch, read by anyone and switched by an operator; no Ductus route.
@@ -1307,6 +1347,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592495000",
   },
+  // NF-N-OBJAVA-SRV (Ductus#2064): announcements of a teacher to a course or a seminar group; Ductus has no such routes.
+  "app/api/teacher/courses/[courseId]/announcements/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/student/courses/[courseId]/announcements/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/notifications/course-announcements/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
@@ -1513,6 +1566,26 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/rubric-publication/route.ts": {
     methods: ["GET"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
+  },
+  "app/api/teacher/works/[documentId]/assessment-publication/route.ts": {
+    methods: ["POST"],
+    source: "NF-N-OBRAZ-SRV",
+  },
+  "app/api/teacher/assignments/[assignmentId]/assessment-publications/route.ts": {
+    methods: ["POST"],
+    source: "NF-N-OBRAZ-SRV",
+  },
+  "app/api/works/[documentId]/assessment-publication/route.ts": {
+    methods: ["GET"],
+    source: "NF-N-OBRAZ-SRV",
+  },
+  "app/api/teacher/works/[documentId]/grade/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "NF-N-OCJENA-SRV",
+  },
+  "app/api/works/[documentId]/grade/route.ts": {
+    methods: ["GET"],
+    source: "NF-N-OCJENA-SRV",
   },
   // SRV-1521 (Ductus#2052, N-15 etape): the template of milestones and the plan of one work; Ductus has no such route.
   "app/api/institution/milestone-template/route.ts": {
