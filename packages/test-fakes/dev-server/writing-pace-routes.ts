@@ -5,7 +5,7 @@ import type { State } from "./state.ts";
 // assignment's course reads the scope and deadline of the assignment and, for a text, zero words
 // on each of the last 30 days (the fake keeps no word counts of versions); anyone else, an
 // unknown and a foreign assignment read the same 404. The real rules are
-// 20261222230000_writing_pace.sql and server/database/writing-pace.
+// 20261222240000_writing_pace.sql and server/database/writing-pace.
 
 const HISTORY_DAYS = 30;
 const DAY_MS = 86_400_000;

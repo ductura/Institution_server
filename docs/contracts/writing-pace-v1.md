@@ -35,7 +35,7 @@ SRV-TEMPO-PISANJA-RUTA (Ductus#2071; Daniel 11. 12. 2026. kroz Graditelja, c.762
 ## Pristup i podaci
 
 - Pristup iz odnosa (C-23): samo otvoreno studentsko članstvo kolegija zadatka, kao `student.assignments.get`. Čita se samo pozivateljev vlastiti rad; pozivatelja i ustanovu daje sesija, nikad zahtjev.
-- Baza: `institution.student_writing_pace(uuid)` i pomoćna `app.student_own_work_pace_points(uuid, date, date)` (migracija `20261222230000_writing_pace.sql`), obje STABLE SECURITY DEFINER bez pisanja; pgTAP `db/main/tests/343-writing-pace.sql`.
+- Baza: `institution.student_writing_pace(uuid)` i pomoćna `app.student_own_work_pace_points(uuid, date, date)` (migracija `20261222240000_writing_pace.sql`), obje STABLE SECURITY DEFINER bez pisanja; pgTAP `db/main/tests/343-writing-pace.sql`.
 - Tekst rada ne izlazi sa servera: baza daje samo dokument, reviziju, sažetak i dan; server tijela čita postojećim vlasničkim čitanjem kontrolnih točaka (`app.read_replay_checkpoints`, student ne piše zapis pristupa) i vraća samo brojeve.
 
 ## Granice (PRODUCT §5)
