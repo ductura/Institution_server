@@ -3,7 +3,8 @@
 // administrator and student is the same 403 on the write and the same 404 on the reads. The
 // student reads nothing before the first publication and never an unpublished draft; a change
 // needs a reason; a publication needs the published justification. Every answer says the grade is
-// not official (ISVU). The grade is never computed from the rubric marks.
+// not official (ISVU). The grade is never computed from the rubric marks. OCJ-BODOVI-SRV: points
+// next to the grade only as the teacher sends them, kept when the field is absent, bounded (422).
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -209,6 +210,8 @@ it("keeps a working grade with its history and shows the student only what was p
       justificationId: null,
       authorId: vesna,
       recordedAt: expect.any(String),
+      points: null,
+      previousPoints: null,
     };
     expect(firstBody).toEqual({ official: false, current: draft, shown: null, history: [draft] });
     expect(await (await put(TEACHER, { grade: "4", reason: null, publish: false })).json()).toEqual(
@@ -255,6 +258,63 @@ it("keeps a working grade with its history and shows the student only what was p
     expect(later.current).toMatchObject({ grade: "5", previousGrade: "3", published: false });
     expect(later.shown?.id).toBe(published.shown?.id);
 
+    // OCJ-BODOVI-SRV: points. Refused callers stay refused; bad points never reach the database.
+    expect(
+      (await put(ADMIN, { grade: "5", reason: null, publish: false, points: { value: 1, max: 2 } }))
+        .status,
+    ).toBe(403);
+    const beforeBadPoints = gradeQueries;
+    for (const points of [
+      { value: 12.55, max: 20 },
+      { value: 21, max: 20 },
+      { value: 1, max: 0 },
+      { value: 1, max: 1000.5 },
+      { value: -1, max: 20 },
+    ]) {
+      expect(
+        (await put(TEACHER, { grade: "5", reason: null, publish: false, points })).status,
+      ).toBe(422);
+    }
+    expect(gradeQueries).toBe(beforeBadPoints);
+    for (const points of [{ value: "1", max: 20 }, { value: 1 }, { value: 1, max: 2, sum: 3 }, 5]) {
+      expect(
+        (await put(TEACHER, { grade: "5", reason: null, publish: false, points })).status,
+      ).toBe(422);
+    }
+    const withPoints = (await (
+      await put(TEACHER, {
+        grade: "5",
+        reason: null,
+        publish: false,
+        points: { value: 12.5, max: 20 },
+      })
+    ).json()) as TeacherBody;
+    expect(withPoints.current).toMatchObject({
+      grade: "5",
+      previousGrade: "5",
+      reason: null,
+      published: false,
+      points: { value: 12.5, max: 20 },
+      previousPoints: null,
+    });
+    // Without the field the points stay: the same grade is a retry.
+    expect(
+      (await (
+        await put(TEACHER, { grade: "5", reason: null, publish: false })
+      ).json()) as TeacherBody,
+    ).toEqual(withPoints);
+    // A change of points needs a reason.
+    expect(
+      (
+        await put(TEACHER, {
+          grade: "5",
+          reason: null,
+          publish: false,
+          points: { value: 13, max: 20 },
+        })
+      ).status,
+    ).toBe(422);
+
     const ownerRead = await read(OWNER);
     expect(ownerRead.status).toBe(200);
     expect(ownerRead.headers.get("cache-control")).toBe("no-store");
@@ -265,15 +325,19 @@ it("keeps a working grade with its history and shows the student only what was p
       reason: "Izmišljeni razlog.",
       justificationId,
       publishedAt: published.shown?.recordedAt,
+      points: null,
+      previousPoints: null,
     };
     expect(await ownerRead.json()).toEqual({ official: false, grade: shown, history: [shown] });
-    expect(JSON.stringify(await (await read(OWNER)).json())).not.toMatch(/ponovni|authorId/iu);
+    expect(JSON.stringify(await (await read(OWNER)).json())).not.toMatch(
+      /ponovni|authorId|12\.5/iu,
+    );
 
     // The grade was never computed from the rubric mark, and no submission changed.
     expect(
       (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM collaboration.work_grade"))
         .rows[0]?.n,
-    ).toBe(3);
+    ).toBe(4);
     expect(await submissions()).toBe(submissionsBefore);
   } finally {
     await running?.close();
