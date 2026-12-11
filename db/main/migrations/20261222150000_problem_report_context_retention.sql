@@ -149,7 +149,10 @@ $$;
 
 -- The read gains the two context columns at its end; the body is that of
 -- 20261215100000 otherwise. The result type changes, so drop and create; the
--- grant is given again.
+-- grant is given again. A web process of the previous release names its
+-- fifteen columns in the select list (problem-report-inbox), which the new
+-- result still has, so it keeps working during the deploy.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION identity.routed_problem_reports();
 CREATE FUNCTION identity.routed_problem_reports()
 RETURNS TABLE (
