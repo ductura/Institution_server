@@ -1,6 +1,6 @@
 # Ugovor: izvješće za dekanat (thesis-report-v1)
 
-NF-A-IZVJESCE-DEKANAT-SRV (Ductus#2064). Zbrojevi po skupinama za administratora fakulteta. API 1.285.0, aditivno uz `openapi/v1.json`.
+NF-A-IZVJESCE-DEKANAT-SRV (Ductus#2064). Zbrojevi po skupinama za administratora fakulteta. API 1.286.0, aditivno uz `openapi/v1.json`.
 
 ## Rute
 
