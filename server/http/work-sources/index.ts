@@ -19,6 +19,7 @@ import {
 
 export { createWorkSourceBibliographyRoutesFor } from "./bibliography.ts";
 export { createWorkSourceCheckRouteFor } from "./check.ts";
+export { createWorkSourceExistenceRouteFor } from "./existence.ts";
 
 const LIST = ROUTES.find((route) => route.id === "student.work-sources.get")!;
 const SAVE = ROUTES.find((route) => route.id === "student.work-sources.put")!;

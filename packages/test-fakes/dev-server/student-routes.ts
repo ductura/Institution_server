@@ -464,6 +464,25 @@ export const STUDENT_HANDLERS: Handlers = {
       },
     };
   },
+  // SRV-LEKTA-REFERENCA-RUTA: the fake has no catalogue, so a source without an identifier is
+  // "found" under its own title; one with a DOI or ISBN is has_identifier, as on the server.
+  "student.work-sources.existence.post": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const source = state.workSources.find(
+      (s) =>
+        s.assignmentId === assignment.id && s.studentId === account.id && s.id === params.sourceId,
+    );
+    if (source === undefined) return { error: "not_found" };
+    const identified = source.doi !== null || source.isbn !== null;
+    return {
+      status: 200 as const,
+      body: identified
+        ? { sourceId: source.id, outcome: "has_identifier" as const }
+        : { sourceId: source.id, outcome: "found" as const, matchedTitle: source.record.title },
+    };
+  },
   // SRV-LIT-UVOZ: the same plan as the real route, kept in memory.
   "student.work-sources.import.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };

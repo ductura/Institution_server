@@ -230,6 +230,47 @@ export const studentWorkSourceCheckPost = defineRoute({
   errors: [...MUTATION_GUARD, ...READ_ERRORS, error(403, "forbidden"), error(503, "timeout")],
 });
 
+/**
+ * SRV-LEKTA-REFERENCA-RUTA: whether a source without a DOI or ISBN is in a public catalogue,
+ * searched by its title, family names and year (server/domain/sources). An outcome for a person
+ * to read, not a judgement: a miss is "not found", never "fabricated", there is no percentage,
+ * and the student sees what a teacher would see. It blocks nothing and grades nothing.
+ */
+export const ReferenceSearchOutcome = closed({
+  sourceId: SourceId,
+  /**
+   * found or probable (a catalogue record with a close title), not_found, not_indexed (a
+   * domestic source the catalogue mostly does not hold: check by hand), unchecked (the title is
+   * too short to search) or has_identifier (the source has a DOI or ISBN: use the check route;
+   * nothing was sent).
+   */
+  outcome: Type.Union([
+    Type.Literal("found"),
+    Type.Literal("probable"),
+    Type.Literal("not_found"),
+    Type.Literal("not_indexed"),
+    Type.Literal("unchecked"),
+    Type.Literal("has_identifier"),
+  ]),
+  /** The title of the closest catalogue record; only with found or probable. */
+  matchedTitle: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })),
+});
+
+export const studentWorkSourceExistencePost = defineRoute({
+  id: "student.work-sources.existence.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/sources/{sourceId}/existence",
+  inventory: "app/api/student/assignments/[assignmentId]/sources/[sourceId]/existence/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Searches a public catalogue (Crossref) for one source of the caller's work that has neither DOI nor ISBN, by the title, the family names of its authors and its year from the stored record: found, probable, not_found, not_indexed (a domestic source to check by hand), unchecked (a title too short to search) or has_identifier (no search: the source has a DOI or ISBN). Only that title, those names and that year leave the server, never the text of the work, its author or the publisher. Nothing is stored. A caller outside the local development gate (not a student of the demo faculty) answers 403. An inaccessible work, a source that is not there and a malformed id answer 404; a catalogue that does not answer is 503 (unavailable or timeout), and a second call within a second is 429 with Retry-After.",
+  request: { params: sourceParams },
+  responses: [
+    { status: 200, description: "the outcome for the source", body: ReferenceSearchOutcome },
+  ],
+  errors: [...MUTATION_GUARD, ...READ_ERRORS, error(403, "forbidden"), error(503, "timeout")],
+});
+
 // SRV-LIT-UVOZ: reading and writing the work's literature as a file of a reference manager
 // (Zotero, Mendeley): BibTeX, RIS or CSL JSON. No account of a reference manager and no API key:
 // the student sends the text of the file. The contracts take nothing from the server, so the closed
@@ -332,6 +373,7 @@ export const studentSourcesRoutes = [
   studentWorkSourcePut,
   studentWorkSourceDelete,
   studentWorkSourceCheckPost,
+  studentWorkSourceExistencePost,
   studentWorkSourcesImportPost,
   studentWorkSourcesExportGet,
 ] as const;

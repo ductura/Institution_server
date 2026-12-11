@@ -2130,6 +2130,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "student.work-sources.existence.post": {
+    before: [SAVE_SOURCE],
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/existence`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "student.work-sources.import.post": {
     request: {
       path: `${STUDENT_ASSIGNMENT}/bibliography`,

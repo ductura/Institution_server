@@ -87,3 +87,5 @@ export {
   buildReplayTimeline,
   pasteAndDeletionCounts,
 } from "./projection/index.ts";
+// SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.
+export * from "./writing-pace/index.ts";

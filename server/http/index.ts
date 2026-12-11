@@ -12,6 +12,7 @@ export { createStudentNotesRoutesFor } from "./student-notes.ts";
 export {
   createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
+  createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
 } from "./work-sources/index.ts";
 export { CROSSREF_GATE } from "./crossref-gate.ts";
