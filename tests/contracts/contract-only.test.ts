@@ -108,6 +108,7 @@ import {
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createWorkMilestonesRoutesFor,
@@ -131,6 +132,7 @@ import {
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentAssignmentsProgressRouteFor,
+  createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
@@ -151,6 +153,7 @@ import {
   REFUSING_SIGNER,
   routesOf,
   STORAGE_NOT_CONFIGURED,
+  type OperatorTrail,
 } from "../../server/http/index.ts";
 
 // The operations of DAN-803 (c.6905207008, tables of PR1 to PR6), frozen: the
@@ -422,6 +425,7 @@ const FROZEN: readonly string[] = [
 // route id its factory gives. A call with another writer, or one commented
 // out, is not a mount.
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
+const NO_TRAIL: OperatorTrail = () => Promise.reject(new Error("no trail"));
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
@@ -454,6 +458,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createStudentAssignmentsProgressRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createWritingPaceRouteFor(databases.main)",
+    ids: ["student.assignment-writing-pace.get"],
+    routes: () => [createWritingPaceRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createStudentEnrollmentsRouteFor(databases.main)",
     ids: ["student.enrollments.get"],
     routes: () => [createStudentEnrollmentsRouteFor(NO_ACTOR).contract.id],
@@ -464,9 +473,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter })",
+    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
     ids: ["settings.values.put"],
-    routes: () => [createSettingsValuesPutRoute({ writer: NO_WRITER }).contract.id],
+    routes: () => [
+      createSettingsValuesPutRoute({ writer: NO_WRITER, trail: NO_TRAIL }).contract.id,
+    ],
   },
   {
     call: "createSettingsReadRoutes(databases.main)",
@@ -684,9 +695,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
-    call: "...createAppStateRoutesFor(databases.main, consoleLog)",
+    call: "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
     ids: ["platform.app-state.get", "ops.app-state.get", "ops.app-state.put"],
-    routes: () => createAppStateRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+    routes: () => createAppStateRoutesFor(NO_ACTOR, { trail: NO_TRAIL }).map((r) => r.contract.id),
   },
   {
     call: "createOpsEventsRouteFor(databases.logsReader, databases.main)",
@@ -1090,6 +1101,20 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: ["work.attachments.post", "work.attachments.get"],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
+  },
+  {
+    call: "...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd())",
+    ids: [
+      "student.research-attachments.post",
+      "student.research-attachments.get",
+      "student.research-attachment.put",
+      "work.research-attachment.get",
+      "teacher.research-attachments.get",
+    ],
+    routes: () =>
+      createResearchAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map(
+        (route) => route.contract.id,
+      ),
   },
   {
     call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
@@ -1523,6 +1548,7 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
+      "student.assignment-writing-pace.get",
       "student.enrollments.get",
       "student.submission-notes.get",
       "student.submission-notes.post",
@@ -1716,6 +1742,11 @@ describe("routes the entry point mounts itself", () => {
       "notifications.muted-kinds-all.put",
       "work.attachments.post",
       "work.attachments.get",
+      "student.research-attachments.post",
+      "student.research-attachments.get",
+      "student.research-attachment.put",
+      "work.research-attachment.get",
+      "teacher.research-attachments.get",
       "teacher.course-weekly-plan.get",
       "teacher.course-week.put",
       "teacher.course-week-materials.post",
@@ -1872,12 +1903,14 @@ describe("routes the entry point mounts itself", () => {
   });
 
   it("a call commented out, removed or given another writer is not a mount", () => {
-    const call = "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter })";
+    const call =
+      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })";
     for (const entry of [
       `// ${call},`,
       `/* ${call}, */`,
       "",
-      "createSettingsValuesPutRoute({ writer: fakeWriter }),",
+      "createSettingsValuesPutRoute({ writer: fakeWriter, trail: operatorTrail }),",
+      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),",
       "createSettingsValuesPutRoute(),",
     ]) {
       expect(entryMounted(entry)).toEqual([]);

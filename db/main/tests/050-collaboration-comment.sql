@@ -126,6 +126,7 @@ SELECT bag_eq(
             ('collaboration.publish_assessment_drafts(uuid,integer,jsonb)'),
             ('collaboration.read_assessment_publication(text)'),
             ('collaboration.put_work_grade(text,text,text,boolean)'),
+            ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
             ('collaboration.read_work_grade_history(text)'),
             ('collaboration.read_work_grade(text)'),
             ('collaboration.list_consultation_confirmations(text)'),

@@ -263,6 +263,11 @@ export {
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {
+  citationCheckRoutes,
+  citationEnrichGet,
+  citationVerifyExistenceGet,
+} from "./citation-check.ts";
+export {
   publicVerificationCodePost,
   publicVerificationPost,
   publicVerificationRoutes,
@@ -348,6 +353,14 @@ export {
   studentQualSegmentsGet,
   studentQualSegmentsPost,
 } from "./qualitative-segments.ts";
+export {
+  researchAttachmentGet,
+  researchAttachmentRoutes,
+  studentResearchAttachmentPut,
+  studentResearchAttachmentsGet,
+  studentResearchAttachmentsPost,
+  teacherResearchAttachmentsGet,
+} from "./research-attachments.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
@@ -372,6 +385,12 @@ export {
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+export {
+  studentAssignmentWritingPaceGet,
+  WRITING_PACE_HISTORY_DAYS,
+  WritingPace,
+  writingPaceRoutes,
+} from "./writing-pace.ts";
 export {
   AssignmentMilestone,
   AssignmentMilestoneInput,
@@ -698,3 +717,5 @@ export {
   opsAppStatePut,
   PublicAppState,
 } from "./stanje-app.ts";
+// SRV-GDOCS: import from and export to Google Docs, off behind a switch.
+export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";

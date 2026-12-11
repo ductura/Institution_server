@@ -605,6 +605,25 @@ const ADD_ATTACHMENT: Step = {
   body: { imageBase64: PNG_BASE64 },
 };
 
+const ADD_RESEARCH_ATTACHMENT: Step = {
+  path: `${STUDENT_ASSIGNMENT}/research-attachments`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    kind: "dataset",
+    fileName: "anketa.csv",
+    contentBase64: Buffer.from("godina,odgovor\n1,da\n").toString("base64"),
+    title: "Izmišljeni skup podataka o anketi",
+    authors: ["Horvat, A."],
+    year: 2026,
+    versionLabel: "1.0",
+    description: null,
+    license: null,
+    includeInSubmission: true,
+  },
+};
+const RESEARCH_ATTACHMENT = "/api/v1/research-attachments/00000000-0000-4000-8000-b00000000001";
+
 const SUBMIT: Step = {
   path: "/api/v1/submission",
   as: "student",
@@ -1800,6 +1819,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "sources.search.post": {
     request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
   },
+  "citations.verify-existence.get": {
+    request: {
+      path: "/api/v1/citations/verify-existence",
+      as: "student",
+      query: "?doi=10.99999%2Fizmisljeni",
+    },
+  },
+  "citations.enrich.get": {
+    request: {
+      path: "/api/v1/citations/enrich",
+      as: "student",
+      query: "?doi=10.99999%2Fizmisljeni",
+    },
+  },
   "student.access-log.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/access-log`, as: "student" },
   },
@@ -2093,6 +2126,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${STUDENT_ASSIGNMENT}/text-check-config`, as: "student" },
   },
   "work.attachments.post": { request: ADD_ATTACHMENT },
+  // SRV-PRILOZI-ISTR: the research attachments of a work.
+  "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
+  "student.research-attachments.get": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: { path: `${STUDENT_ASSIGNMENT}/research-attachments`, as: "student" },
+  },
+  "student.research-attachment.put": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: {
+      path: "/api/v1/student/research-attachments/00000000-0000-4000-8000-b00000000001",
+      as: "student",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 1,
+        title: "Izmišljeni skup podataka o anketi",
+        authors: ["Horvat, A."],
+        year: 2026,
+        versionLabel: "1.1",
+        description: null,
+        license: null,
+        includeInSubmission: true,
+      },
+    },
+  },
+  "work.research-attachment.get": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: { path: RESEARCH_ATTACHMENT, as: "student" },
+  },
+  "teacher.research-attachments.get": {
+    before: [ADD_RESEARCH_ATTACHMENT],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/research-attachments`,
+      as: "nastavnik",
+    },
+  },
   "work.attachments.get": {
     before: [ADD_ATTACHMENT],
     request: {
@@ -2473,6 +2542,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
+  },
+  "student.assignment-writing-pace.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
   },
   "teacher.assignment-code-tests.get": {
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/code-tests`, as: "nastavnik" },
@@ -3391,6 +3463,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
     },
   },
+  // SRV-GDOCS: Google Docs is on in the fake; the export needs the Google connection and a saved version.
+  "gdocs.status.get": { request: { path: "/api/v1/gdocs", as: "student" } },
+  "gdocs.connect.post": {
+    request: {
+      path: "/api/v1/gdocs/connect",
+      as: "student",
+      headers: ORIGIN,
+      body: { returnPath: "/" },
+    },
+  },
+  "work.gdocs-export.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    prepare: (state) => fakeCloudConnect(state, "google"),
+    request: {
+      path: `/api/v1/works/${IDS.document}/gdocs-export`,
+      as: "student",
+      headers: ORIGIN,
+      body: {},
+    },
+  },
   "work.milestone-versions.cloud-source.get": {
     prepare: (state) => {
       registerFakeCloudMilestoneVersion(state, {
@@ -3914,7 +4006,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { grade: "4", reason: null, publish: false },
+      body: { grade: "4", reason: null, publish: false, points: { value: 17.5, max: 20 } },
     },
   },
   "student.work-grade.get": {

@@ -11,8 +11,10 @@ import {
   type EventKind,
   type FieldSpec,
   isEventKind,
+  ADMIN_LOG_ACTIONS,
   LOG_ACCOUNT_KINDS,
   LOG_ACTORS,
+  OPERATOR_LOG_ACTIONS,
 } from "./catalog.ts";
 
 // Invented values only: a made-up sentence stands for the text of a work.
@@ -115,10 +117,47 @@ describe("event catalog", () => {
     }
   });
 
-  it("lists anonymous as the only actor that is not an account kind", () => {
+  it("lists anonymous and operator as the only actors that are not account kinds", () => {
     expect(
       LOG_ACTORS.filter((actor) => !(LOG_ACCOUNT_KINDS as readonly string[]).includes(actor)),
-    ).toEqual(["anonymous"]);
+    ).toEqual(["anonymous", "operator"]);
+  });
+
+  // SIG-OPERATER-TRAG: the operator is an actor of admin.action only.
+  it("lets the operator act in admin.action and in no other event", () => {
+    expect(EVENT_KINDS.filter((kind) => SPECS[kind].actors.includes("operator"))).toEqual([
+      "admin.action",
+    ]);
+  });
+});
+
+describe("admin.action: the operator's actions are apart from the administrators'", () => {
+  const ADMINS = ["institution_admin", "app_admin", "network_engineer"] as const;
+  const action = (accountKind: string, name: string) =>
+    codeOf({
+      ...validRecord("admin.action"),
+      accountKind,
+      fields: { ...(validRecord("admin.action").fields as object), action: name },
+    });
+  const unknown = action("app_admin", "no_such_action");
+
+  it("keeps the two closed lists apart", () => {
+    expect(unknown).not.toBe("OK");
+    expect(
+      OPERATOR_LOG_ACTIONS.filter((name) => ADMIN_LOG_ACTIONS.includes(name as never)),
+    ).toEqual([]);
+  });
+
+  it("takes every operator action from the operator and refuses every admin action", () => {
+    for (const name of OPERATOR_LOG_ACTIONS) expect(action("operator", name)).toBe("OK");
+    for (const name of ADMIN_LOG_ACTIONS) expect(action("operator", name)).toBe(unknown);
+  });
+
+  it("refuses every operator action from every administrator", () => {
+    for (const kind of ADMINS) {
+      expect(action(kind, ADMIN_LOG_ACTIONS[0])).toBe("OK");
+      for (const name of OPERATOR_LOG_ACTIONS) expect(action(kind, name)).toBe(unknown);
+    }
   });
 });
 
@@ -192,7 +231,13 @@ describe("checkEvent: account kind", () => {
   it("accepts every actor an event lists and anonymous where allowed", () => {
     for (const kind of EVENT_KINDS) {
       for (const actor of SPECS[kind].actors) {
-        expect(codeOf({ ...validRecord(kind), accountKind: actor }), `${kind} ${actor}`).toBe("OK");
+        const record = validRecord(kind);
+        // The operator acts only from its own closed list (SIG-OPERATER-TRAG).
+        const fields =
+          actor === "operator"
+            ? { ...(record.fields as object), action: OPERATOR_LOG_ACTIONS[0] }
+            : record.fields;
+        expect(codeOf({ ...record, fields, accountKind: actor }), `${kind} ${actor}`).toBe("OK");
       }
     }
   });

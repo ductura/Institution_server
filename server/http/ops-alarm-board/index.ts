@@ -13,7 +13,10 @@
 // The handlers add the same-origin read, the body check and the mapping; an
 // answer outside the contract, or a throw, is 503 and the throw is reported.
 // Every acknowledgment, opening and update is already in the database's own
-// journal (audit.ops_journal), written in the same transaction.
+// journal (audit.ops_journal), written in the same transaction; each runs
+// through the operator trail too (SIG-OPERATER-TRAG), one admin.action record
+// of the log service with the outcome, and runs not at all when that record
+// cannot be made.
 import { Value } from "@sinclair/typebox/value";
 
 import {
@@ -40,6 +43,7 @@ import {
   requestIdOf,
   sendJson,
   sendProblem,
+  type OperatorTrail,
   type Route,
 } from "../index.ts";
 
@@ -56,6 +60,8 @@ type Response = Parameters<Route["handle"]>[1];
 
 export type OpsAlarmBoardOptions = {
   readonly store: OpsAlarmBoard;
+  /** The operator trail every write runs through (SIG-OPERATER-TRAG). */
+  readonly trail: OperatorTrail;
   /** For tests: how long a body may take. */
   readonly timeoutMs?: number;
 };
@@ -145,6 +151,7 @@ function writeRoute<Body>(
   contract:
     typeof opsAlarmAcknowledgmentsPost | typeof opsIncidentsPost | typeof opsIncidentUpdatesPost,
   options: OpsAlarmBoardOptions,
+  action: string,
   write: (token: string, body: Body) => Promise<{ status: "ok" } | OpsBoardRefusal>,
   bodyOf: (result: never) => unknown,
 ): Route {
@@ -169,7 +176,19 @@ function writeRoute<Body>(
       if (read === null) return;
       if (!Value.Check(input, read.value)) return sendProblem(response, 422, "invalid_input");
       try {
-        const result = await write(read.token, read.value as Body);
+        const traced = await options.trail(
+          read.token,
+          response,
+          { accountKind: "operator", action },
+          () => write(read.token, read.value as Body),
+          (result) => result.status === "ok",
+        );
+        if ("refused" in traced) {
+          return traced.refused === 401
+            ? sendProblem(response, 401, "unauthenticated")
+            : sendProblem(response, 503, "unavailable");
+        }
+        const result = traced.ran;
         if (result.status !== "ok") {
           const [status, code] = refusalOf(result.status, allowed);
           return sendProblem(response, status, code);
@@ -201,6 +220,7 @@ export function createOpsAlarmBoardRoutes(options: OpsAlarmBoardOptions): Route[
     writeRoute<{ alarmId: string }>(
       opsAlarmAcknowledgmentsPost,
       options,
+      "acknowledge_alarm",
       (token, body) => store.acknowledge(token, body.alarmId),
       (result: Extract<Awaited<ReturnType<OpsAlarmBoard["acknowledge"]>>, { status: "ok" }>) => ({
         alarmId: result.alarmId,
@@ -222,12 +242,14 @@ export function createOpsAlarmBoardRoutes(options: OpsAlarmBoardOptions): Route[
     writeRoute<Parameters<OpsAlarmBoard["open"]>[1]>(
       opsIncidentsPost,
       options,
+      "open_incident",
       (token, body) => store.open(token, body),
       (result: Incident) => result.incident,
     ),
     writeRoute<Parameters<OpsAlarmBoard["update"]>[1]>(
       opsIncidentUpdatesPost,
       options,
+      "update_incident",
       (token, body) => store.update(token, body),
       (result: Incident) => result.incident,
     ),
@@ -245,7 +267,7 @@ export function createOpsAlarmBoardRoutes(options: OpsAlarmBoardOptions): Route[
 /** The six routes over main's application withActor; server/server.ts mounts them. */
 export function createOpsAlarmBoardRoutesFor(
   main: { withActor: WithActor },
-  options: Omit<OpsAlarmBoardOptions, "store"> = {},
+  options: Omit<OpsAlarmBoardOptions, "store">,
 ): Route[] {
   return createOpsAlarmBoardRoutes({ ...options, store: createOpsAlarmBoard(main.withActor) });
 }
