@@ -7,6 +7,7 @@ import { connect } from "node:net";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { API_VERSION } from "../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../database/index.ts";
 
 import { createDatabases } from "./databases.ts";
@@ -32,6 +33,7 @@ const withActor = (async (token, fn) => {
   const tx = {
     async query(sql: string, values: readonly unknown[] = []) {
       seen.push({ token, sql, values });
+      if (sql.includes("set_config")) return { rows: [{ apiVersion: values[0] }], rowCount: 1 };
       if (sql.includes("submit_problem_report")) {
         if (refuseWith !== undefined)
           throw Object.assign(new Error("izmišljeno"), { code: refuseWith });
@@ -82,7 +84,12 @@ function send(headers: string[], body = BODY): Promise<number> {
 }
 const HEADERS = [`origin: ${ORIGIN}`, "sec-fetch-site: same-origin", `cookie: ${COOKIE}`];
 const JSON_TYPE = "content-type: application/json";
-const statements = () => seen.map((s) => s.sql.replace(/^SELECT identity\.(\w+).*$/su, "$1"));
+const statements = () =>
+  seen.map((s) =>
+    s.sql.includes("app.problem_report_api_version")
+      ? "api_version"
+      : s.sql.replace(/^SELECT identity\.(\w+).*$/su, "$1"),
+  );
 /** Waits as long as a touch that was started needs to arrive. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -100,9 +107,12 @@ describe("createProblemReportRouteFor(main)", () => {
     await start();
     expect(await send([...HEADERS, JSON_TYPE])).toBe(201);
     await touch;
-    expect(statements()).toEqual(["submit_problem_report", "touch_current_session"]);
-    expect(seen.map((s) => s.token)).toEqual([TOKEN, TOKEN]);
-    expect(seen[0]!.values).toEqual([
+    // PIL-PRIJAVA-PROBLEMA-SRV: the mounted route sends the server's API
+    // version in the report's transaction, before the RPC.
+    expect(statements()).toEqual(["api_version", "submit_problem_report", "touch_current_session"]);
+    expect(seen.map((s) => s.token)).toEqual([TOKEN, TOKEN, TOKEN]);
+    expect(seen[0]!.values).toEqual([API_VERSION]);
+    expect(seen[1]!.values).toEqual([
       "technical",
       "Izmišljeni opis: gumb ne reagira.",
       "/zadaci",
@@ -118,6 +128,6 @@ describe("createProblemReportRouteFor(main)", () => {
     await start();
     expect(await send([...HEADERS, JSON_TYPE])).toBe(429);
     await settle();
-    expect(statements()).toEqual(["submit_problem_report"]);
+    expect(statements()).toEqual(["api_version", "submit_problem_report"]);
   });
 });

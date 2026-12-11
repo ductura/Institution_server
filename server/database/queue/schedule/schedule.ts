@@ -25,10 +25,14 @@ export type ScheduledJobMode = "execute" | "dry-run";
  * Before D-30, the only jobs that may change data. Everything else is a dry run.
  * purge_orphan_work_data by the owner's decision of 24 Nov 2026 (SRV-MENTOR-3C):
  * it removes only rows of works whose document no longer exists.
+ * purge_problem_reports by the owner's decision of 11 Dec 2026
+ * (PIL-PRIJAVA-PROBLEMA-SRV: retention and deletion of problem reports are
+ * defined): a report goes 180 days after it was sent, with its state trail.
  */
 export const EXECUTE_ALLOWED: readonly string[] = Object.freeze([
   "purge_ended_sessions",
   "purge_orphan_work_data",
+  "purge_problem_reports",
 ]);
 
 /** The one field of a scheduled job's body: the id of its slot (slot.ts). */

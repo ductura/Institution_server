@@ -16,11 +16,20 @@ const SYNC_STATES = [
   ...["EDITING", "SAVING_LOCAL", "LOCAL_DURABLE", "SYNCING", "SYNCED", "CONFLICT", "ERROR"],
   "RECOVERY_REQUIRED",
 ] as const;
+// PIL-PRIJAVA-PROBLEMA-SRV (20261222160000): the reporter's role when sending,
+// never a person, and the server's API version; both null for a report sent
+// before they were recorded.
+const REPORTER_ROLES = [
+  ...["institution_admin", "network_engineer", "teacher", "mentor", "student"],
+  "other",
+] as const;
+const API_VERSION = /^(?:0|[1-9][0-9]{0,3})\.(?:0|[1-9][0-9]{0,3})\.(?:0|[1-9][0-9]{0,3})$/;
 const REFERENCE = /^PR-[0-9A-F]{10}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type ProblemReportStatus = (typeof STATUSES)[number];
 export type ProblemReportRoutedTo = (typeof ROUTED_TO)[number];
+export type ProblemReportReporterRole = (typeof REPORTER_ROLES)[number];
 
 export type RoutedProblemReportRow = {
   readonly reference: string;
@@ -37,6 +46,8 @@ export type RoutedProblemReportRow = {
   readonly statusChangedAt: string | null;
   readonly statusChangedByRole: ProblemReportRoutedTo | null;
   readonly statusChangedByMe: boolean;
+  readonly reporterRole: ProblemReportReporterRole | null;
+  readonly apiVersion: string | null;
 };
 
 type Refusal = {
@@ -104,7 +115,12 @@ function reportOf(row: Record<string, unknown>): RoutedProblemReportRow | undefi
     statusChangedAt === undefined ||
     !(row.statusChangedByRole === null || member(ROUTED_TO, row.statusChangedByRole)) ||
     (statusChangedAt === null) !== (row.statusChangedByRole === null) ||
-    typeof row.statusChangedByMe !== "boolean"
+    typeof row.statusChangedByMe !== "boolean" ||
+    !(row.reporterRole === null || member(REPORTER_ROLES, row.reporterRole)) ||
+    !(
+      row.apiVersion === null ||
+      (typeof row.apiVersion === "string" && API_VERSION.test(row.apiVersion))
+    )
   ) {
     return undefined;
   }
@@ -123,13 +139,16 @@ function reportOf(row: Record<string, unknown>): RoutedProblemReportRow | undefi
     statusChangedAt,
     statusChangedByRole: row.statusChangedByRole,
     statusChangedByMe: row.statusChangedByMe,
+    reporterRole: row.reporterRole,
+    apiVersion: row.apiVersion,
   };
 }
 
 const LIST_SQL = `SELECT reference, category, routed_to AS "routedTo", course_id AS "courseId", description, route,
        app_version AS "appVersion", browser_family AS "browserFamily", browser_major AS "browserMajor",
        sync_state AS "syncState", created_at AS "createdAt", status, status_changed_at AS "statusChangedAt",
-       status_changed_by_role AS "statusChangedByRole", status_changed_by_me AS "statusChangedByMe"
+       status_changed_by_role AS "statusChangedByRole", status_changed_by_me AS "statusChangedByMe",
+       reporter_role AS "reporterRole", api_version AS "apiVersion"
   FROM identity.routed_problem_reports() LIMIT $1`;
 const SET_SQL = 'SELECT identity.set_problem_report_status($1, $2) AS "changedAt"';
 

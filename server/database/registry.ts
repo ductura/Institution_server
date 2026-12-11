@@ -16,9 +16,10 @@ import pg from "pg";
 export type DatabaseName = "main" | "logs" | "legal";
 /**
  * A pool: one per database, `auth`, the second login to the main database,
- * and `worker`, the third (ductus_worker, only the worker process opens it).
+ * `worker`, the third (ductus_worker, only the worker process opens it), and
+ * `retention`, the fourth (ductus_retention, also only the worker process).
  */
-export type PoolName = DatabaseName | "auth" | "worker" | "logsReader";
+export type PoolName = DatabaseName | "auth" | "worker" | "logsReader" | "retention";
 
 /**
  * State of one database, in the words of CapabilityStatus in the API contract
@@ -52,6 +53,11 @@ export const POOLS: Readonly<Record<PoolName, PoolSpec>> = Object.freeze({
   // only role that may execute operator_log (DAN-843-2). Optional: without it
   // the operator's read answers 503 and never falls back to the writer.
   logsReader: { variable: "LOGS_READER_DATABASE_URL", max: 2 },
+  // The fourth login to the main database, a member of ductus_retention only:
+  // the retention functions (identity.purge_problem_reports) run under it in
+  // the worker process (PIL-PRIJAVA-PROBLEMA-SRV). Optional: without it the
+  // worker deletes nothing and says so; it never falls back to another login.
+  retention: { variable: "RETENTION_DATABASE_URL", max: 1 },
   legal: { variable: "LEGAL_DATABASE_URL", max: 2 },
 });
 const DATABASES: readonly DatabaseName[] = ["main", "logs", "legal"];
