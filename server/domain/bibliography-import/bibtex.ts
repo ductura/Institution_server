@@ -1,0 +1,282 @@
+// BibTeX (Zotero "BibTeX", Mendeley "BibTeX"): reading and writing. Pure: no I/O.
+import { finish } from "./build.ts";
+import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
+import { authorOf, cleanText, isoDateOf, pagesOf, unLatex, yearOf } from "./text.ts";
+import {
+  MAX_IMPORT_ENTRIES,
+  type EntryRejection,
+  type ExportableSource,
+  type ImportedEntry,
+  type Neutral,
+  type ParsedFile,
+} from "./types.ts";
+import type { SourcePerson } from "../document/index.ts";
+
+type RawEntry = { readonly type: string; readonly fields: Map<string, string> };
+
+/** The entries of a BibTeX file, or null when a brace or quote is left open. */
+function scan(source: string): RawEntry[] | null {
+  const entries: RawEntry[] = [];
+  let i = 0;
+  const n = source.length;
+  while (i < n) {
+    const at = source.indexOf("@", i);
+    if (at < 0) break;
+    i = at + 1;
+    const head = /^([A-Za-z]+)\s*([({])/u.exec(source.slice(i, i + 40));
+    if (head === null) continue;
+    const type = head[1]!.toLowerCase();
+    const close = head[2] === "(" ? ")" : "}";
+    i += head[0].length;
+    if (type === "comment" || type === "preamble" || type === "string") {
+      let depth = 1;
+      while (i < n && depth > 0) {
+        const c = source[i++];
+        if (c === "{" || c === "(") depth += 1;
+        else if (c === close || c === "}" || c === ")") depth -= 1;
+      }
+      if (depth > 0) return null;
+      continue;
+    }
+    // The citation key, up to the first comma.
+    const comma = source.indexOf(",", i);
+    if (comma < 0) return null;
+    i = comma + 1;
+    const fields = new Map<string, string>();
+    for (;;) {
+      while (i < n && /[\s,]/u.test(source[i]!)) i += 1;
+      if (i >= n) return null;
+      if (source[i] === close || source[i] === "}") {
+        i += 1;
+        break;
+      }
+      const name = /^[A-Za-z][A-Za-z0-9_:-]*/u.exec(source.slice(i, i + 60));
+      if (name === null) return null;
+      i += name[0].length;
+      while (i < n && /\s/u.test(source[i]!)) i += 1;
+      if (source[i] !== "=") return null;
+      i += 1;
+      let value = "";
+      for (;;) {
+        while (i < n && /\s/u.test(source[i]!)) i += 1;
+        const c = source[i];
+        if (c === "{") {
+          let depth = 1;
+          const start = ++i;
+          while (i < n && depth > 0) {
+            if (source[i] === "\\") i += 1;
+            else if (source[i] === "{") depth += 1;
+            else if (source[i] === "}") depth -= 1;
+            i += 1;
+          }
+          if (depth > 0) return null;
+          value += source.slice(start, i - 1);
+        } else if (c === '"') {
+          const start = ++i;
+          let depth = 0;
+          while (i < n && !(source[i] === '"' && depth === 0)) {
+            if (source[i] === "\\") i += 1;
+            else if (source[i] === "{") depth += 1;
+            else if (source[i] === "}") depth -= 1;
+            i += 1;
+          }
+          if (i >= n) return null;
+          value += source.slice(start, i);
+          i += 1;
+        } else {
+          const bare = /^[A-Za-z0-9_:.+/-]+/u.exec(source.slice(i, i + 80));
+          if (bare === null) return null;
+          i += bare[0].length;
+          // A macro ("jan") is not text; a number is.
+          if (/^[0-9]+$/u.test(bare[0])) value += bare[0];
+        }
+        while (i < n && /\s/u.test(source[i]!)) i += 1;
+        if (source[i] === "#") {
+          i += 1;
+          continue;
+        }
+        break;
+      }
+      fields.set(name[0].toLowerCase(), value);
+    }
+    entries.push({ type, fields });
+  }
+  return entries;
+}
+
+/** "A and B and {Organization}" to authors; a braced name that has no comma is an organization. */
+function names(value: string | undefined): { people: Neutral["authors"]; persons: SourcePerson[] } {
+  const people: Neutral["authors"] = [];
+  const persons: SourcePerson[] = [];
+  if (value === undefined) return { people, persons };
+  // Split on " and " at brace depth 0.
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  const tokens = value.split(/(\s+and\s+)/iu);
+  for (const token of tokens) {
+    if (/^\s+and\s+$/iu.test(token) && depth === 0) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    for (const c of token) depth += c === "{" ? 1 : c === "}" ? -1 : 0;
+    current += token;
+  }
+  parts.push(current);
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed === "") continue;
+    const braced = /^\{(.*)\}$/su.exec(trimmed);
+    const organization = braced !== null && !braced[1]!.includes(",") && !braced[1]!.includes("{");
+    const author = authorOf(trimmed, organization);
+    if (author === null) continue;
+    people.push(author);
+    if (author.kind === "person") persons.push(author);
+  }
+  return { people, persons };
+}
+
+const KIND: Readonly<Record<string, Neutral["kind"]>> = {
+  book: "book",
+  booklet: "book",
+  manual: "book",
+  proceedings: "book",
+  techreport: "book",
+  phdthesis: "book",
+  mastersthesis: "book",
+  thesis: "book",
+  report: "book",
+  article: "article",
+  incollection: "chapter",
+  inbook: "chapter",
+  inproceedings: "chapter",
+  conference: "chapter",
+  online: "web",
+  electronic: "web",
+  www: "web",
+  webpage: "web",
+  misc: "web",
+};
+
+function neutralOf(entry: RawEntry): Neutral {
+  const f = (name: string): string | undefined => {
+    const value = entry.fields.get(name);
+    return value === undefined ? undefined : cleanText(unLatex(value));
+  };
+  const raw = (name: string) => entry.fields.get(name);
+  const kind = KIND[entry.type] ?? null;
+  const { people } = names(raw("author"));
+  const { persons: editors } = names(raw("editor"));
+  const date = f("date") ?? f("year");
+  const container =
+    kind === "article" ? (f("journal") ?? f("journaltitle")) : (f("booktitle") ?? f("maintitle"));
+  const pages = f("pages");
+  const organization = f("organization") ?? f("institution");
+  return {
+    kind,
+    title: f("title"),
+    // A report or thesis written by an organization with no author field: no author, refused.
+    authors: people,
+    editors,
+    year: yearOf(date),
+    container,
+    volume: f("volume"),
+    issue: f("number") ?? f("issue"),
+    pages: pages === undefined ? undefined : pagesOf(pages),
+    publisher: f("publisher") ?? f("school") ?? organization,
+    place: f("address") ?? f("location"),
+    url: raw("url")?.replace(/\s+/gu, ""),
+    accessed: isoDateOf(f("urldate") ?? f("accessed")),
+    doi: raw("doi")?.replace(/\s+/gu, ""),
+    isbn: f("isbn"),
+  };
+}
+
+export function parseBibtex(source: string, today: string): ParsedFile {
+  const raw = scan(source);
+  if (raw === null) return { ok: false, reason: "unreadable" };
+  if (raw.length === 0) return { ok: false, reason: "empty" };
+  if (raw.length > MAX_IMPORT_ENTRIES) return { ok: false, reason: "too_many_entries" };
+  const entries: { index: number; entry: ImportedEntry }[] = [];
+  const rejected: EntryRejection[] = [];
+  raw.forEach((item, index) => {
+    const built = finish(neutralOf(item), today);
+    if (built.ok) entries.push({ index, entry: built.entry });
+    else rejected.push({ index, ...built.rejection });
+  });
+  return { ok: true, entries, rejected };
+}
+
+/** Braces and backslashes would change the meaning of the entry, so they are dropped. */
+const escapeBibtex = (value: string): string =>
+  value.replace(/[\\{}]/gu, "").replace(/([&%$#_])/gu, "\\$1");
+
+const personName = (p: SourcePerson) => `${p.family}, ${p.given}`;
+
+/** A citation key that is the same for the same list: family name, year, then a letter on a clash. */
+function keyOf(source: ExportableSource, used: Set<string>): string {
+  const first = source.record.authors[0];
+  const family =
+    first === undefined ? "source" : first.kind === "person" ? first.family : first.name;
+  const ascii = family
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[^A-Za-z0-9]+/gu, "");
+  const stem = `${ascii === "" ? "source" : ascii}${source.undated ? "" : source.record.year}`;
+  let key = stem;
+  for (let n = 0; used.has(key); n += 1)
+    key = `${stem}${"abcdefghijklmnopqrstuvwxyz"[n % 26]}${n >= 26 ? n : ""}`;
+  used.add(key);
+  return key;
+}
+
+export function toBibtex(sources: readonly ExportableSource[]): string {
+  const used = new Set<string>();
+  const out: string[] = [];
+  for (const source of sources) {
+    const r = source.record;
+    const fields: [string, string][] = [];
+    const type =
+      r.type === "article"
+        ? "article"
+        : r.type === "web"
+          ? "online"
+          : r.type === "book"
+            ? "book"
+            : "incollection";
+    fields.push(["author", escapeAuthors(r)]);
+    fields.push(["title", `{${escapeBibtex(r.title)}}`]);
+    if (!source.undated) fields.push(["year", String(r.year)]);
+    if (r.type === "article") {
+      fields.push(["journal", escapeBibtex(r.journal)]);
+      if (r.volume !== undefined) fields.push(["volume", escapeBibtex(r.volume)]);
+      if (r.issue !== undefined) fields.push(["number", escapeBibtex(r.issue)]);
+      if (r.pages !== undefined) fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
+    } else if (r.type === "book" || r.type === "chapter") {
+      if (r.type === "chapter") {
+        fields.push(["editor", r.editors.map((e) => escapeBibtex(personName(e))).join(" and ")]);
+        fields.push(["booktitle", escapeBibtex(r.bookTitle)]);
+        if (r.pages !== undefined)
+          fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
+      }
+      if (r.place !== NO_PLACE) fields.push(["address", escapeBibtex(r.place)]);
+      if (r.publisher !== NO_PUBLISHER) fields.push(["publisher", escapeBibtex(r.publisher)]);
+    } else {
+      fields.push(["url", r.url]);
+      fields.push(["urldate", r.accessed]);
+    }
+    if (source.doi !== null) fields.push(["doi", source.doi]);
+    if (source.isbn !== null) fields.push(["isbn", source.isbn]);
+    out.push(
+      `@${type}{${keyOf(source, used)},\n${fields.map(([k, v]) => `  ${k} = {${v}}`).join(",\n")}\n}\n`,
+    );
+  }
+  return out.join("\n");
+}
+
+function escapeAuthors(r: ExportableSource["record"]): string {
+  return r.authors
+    .map((a) => (a.kind === "person" ? escapeBibtex(personName(a)) : `{${escapeBibtex(a.name)}}`))
+    .join(" and ");
+}

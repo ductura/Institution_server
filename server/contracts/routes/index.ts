@@ -48,7 +48,13 @@ export {
   profilePresenceRoutes,
 } from "./profile-presence.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
-export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
+export {
+  BIBLIOGRAPHY_FORMATS,
+  BIBLIOGRAPHY_REJECTIONS,
+  BIBLIOGRAPHY_TEXT_MAX,
+  studentSourcesRoutes,
+  WorkSourceRecord,
+} from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";

@@ -31,6 +31,8 @@ export * from "./practice-journal/index.ts";
 export * from "./work-team/index.ts";
 // SRV-LEKTA-REFERENCA: the verdict on whether a reference exists in a public catalogue.
 export * from "./sources/index.ts";
+// SRV-LIT-UVOZ: import and export of a work's literature (BibTeX, RIS, CSL JSON), duplicates.
+export * from "./bibliography-import/index.ts";
 // SRV-V19-RECENZIJA-RUTE: the anonymous answers of the peer review.
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.

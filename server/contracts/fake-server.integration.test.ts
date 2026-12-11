@@ -257,7 +257,8 @@ describe("fake server over HTTP", () => {
     // NF-A-NOVA-GODINA-SRV: the year opening and its confirmation five each.
     // PROC-DRIVE-SRV: work.cloud-imports.milestone-versions.post five.
     // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1332);
+    // SRV-LIT-UVOZ: student.work-sources.import.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1337);
     expect(
       VECTORS.filter(
         (v) =>

@@ -493,7 +493,14 @@ export { sourceNotebookRoutes };
 export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
-export { SourceProof, WORKING_CRITERION_IDS, WorkSourceRecord } from "./routes/index.ts";
+export {
+  BIBLIOGRAPHY_FORMATS,
+  BIBLIOGRAPHY_REJECTIONS,
+  BIBLIOGRAPHY_TEXT_MAX,
+  SourceProof,
+  WORKING_CRITERION_IDS,
+  WorkSourceRecord,
+} from "./routes/index.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,

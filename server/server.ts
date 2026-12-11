@@ -74,6 +74,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
+  createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
@@ -512,6 +513,8 @@ async function main(): Promise<void> {
       createStudentEnrollmentsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
       ...createWorkSourceRoutesFor(databases.main),
+      // SRV-LIT-UVOZ: the literature of a work as BibTeX, RIS or CSL JSON.
+      ...createWorkSourceBibliographyRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
       createWorkSourceCheckRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
