@@ -414,7 +414,7 @@ export const workRepositoryPackageGet = defineRoute({
   inventory: "app/api/works/[documentId]/repository-package/route.ts",
   access: "student_owner",
   summary:
-    "The package for the repository of a defended thesis, for the student owner only: the saved text of the submitted version as PDF (PDF/A only when veraPDF confirms the bytes, otherwise a plain PDF and the gap pdfa) and the Dublin Core description of the work. Before the defense it is 409. The mentor, the administrator, another student and a work that is not a mentored thesis read 404. The package states nothing about who wrote the work and holds no provenance record. It is not a deposit: that is a separate step of the owner.",
+    "The package for the repository of a defended thesis, for the student owner only: the saved text of the submitted version as PDF (PDF/A only when veraPDF confirms the bytes, otherwise a plain PDF and the gap pdfa) and the Dublin Core description of the work. Before the defense, or while the newest saved text is not the submitted one, it is 409. The mentor, the administrator, another student and a work that is not a mentored thesis read 404. The package states nothing about who wrote the work and holds no provenance record. It is not a deposit: that is a separate step of the owner.",
   request: { params: work },
   responses: [
     {
