@@ -219,7 +219,11 @@ export {
 export {
   THESIS_OVERVIEW_DEFAULT_LIMIT,
   THESIS_OVERVIEW_MAX_LIMIT,
+  THESIS_REPORT_MIN_GROUP,
+  THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  institutionThesisReportCsvGet,
+  institutionThesisReportGet,
   thesisOverviewRoutes,
 } from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";

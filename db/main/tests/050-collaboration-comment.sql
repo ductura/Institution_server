@@ -115,6 +115,8 @@ SELECT bag_eq(
             ('collaboration.milestone_file_facts_enabled(text)'),
             ('collaboration.record_milestone_version_file_facts(text,uuid,text,text,integer,integer,text,text,integer,integer)'),
             ('collaboration.read_milestone_version_file_facts(text,uuid)'),
+            ('collaboration.prepare_cloud_milestone_version(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone)'),
+            ('collaboration.read_milestone_version_cloud_source(text,uuid)'),
             ('collaboration.list_work_rubric(text)'),
             ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
             ('collaboration.publish_exercise_rubric(text,integer,jsonb,text)'),
