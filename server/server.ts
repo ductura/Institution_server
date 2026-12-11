@@ -75,6 +75,7 @@ import {
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceCheckRouteFor,
+  createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
   createAttachmentRoutesFor,
@@ -514,6 +515,8 @@ async function main(): Promise<void> {
       ...createWorkSourceRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
       createWorkSourceCheckRouteFor(databases.main, process.env),
+      // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
+      createWorkSourceExistenceRouteFor(databases.main, process.env),
       ...createSourceNotebookRoutesFor(databases.main),
       ...createSourceProofRoutesFor(databases.main),
       createTextCheckConfigRoute(databases.main),
