@@ -129,3 +129,12 @@ export {
   type Logo,
   type LogoMediaType,
 } from "./branding/index.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  createCalendarLinks,
+  type CalendarFeedText,
+  type CalendarLinkCreated,
+  type CalendarLinks,
+  type CalendarLinkState,
+  type CalendarWords,
+} from "./calendar-feed.ts";

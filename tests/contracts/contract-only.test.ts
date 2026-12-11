@@ -134,6 +134,7 @@ import {
   createStudentAssignmentsProgressRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
+  createStudentMaterialsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
   createStudentNoticeRouteFor,
@@ -146,6 +147,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
@@ -466,6 +468,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createStudentEnrollmentsRouteFor(databases.main)",
     ids: ["student.enrollments.get"],
     routes: () => [createStudentEnrollmentsRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "createStudentMaterialsRouteFor(databases.main)",
+    ids: ["student.materials.list.get"],
+    routes: () => [createStudentMaterialsRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createStudentNotesRoutesFor(databases.main)",
@@ -1381,6 +1388,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createTeacherDeadlineCalendarRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+    call: "...createCalendarFeedRoutesFor(databases.main)",
+    ids: [
+      "student.calendar-feed.get",
+      "student.calendar-feed.post",
+      "student.calendar-feed.delete",
+      "public.calendar-feed.get",
+    ],
+    routes: () => createCalendarFeedRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
     call: "...createEvidenceLogRoutesFor(databases.main, evidenceDeps)",
     ids: ["evidence.log-inclusion.get", "evidence.log-consistency.get", "evidence.log-keys.get"],
@@ -1550,6 +1568,7 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-progress.get",
       "student.assignment-writing-pace.get",
       "student.enrollments.get",
+      "student.materials.list.get",
       "student.submission-notes.get",
       "student.submission-notes.post",
       "settings.values.put",
@@ -1834,6 +1853,10 @@ describe("routes the entry point mounts itself", () => {
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
+      "student.calendar-feed.get",
+      "student.calendar-feed.post",
+      "student.calendar-feed.delete",
+      "public.calendar-feed.get",
       "evidence.log-inclusion.get",
       "evidence.log-consistency.get",
       "evidence.log-keys.get",

@@ -376,6 +376,14 @@ export {
   type StudentEnrollmentsRead,
 } from "./student-enrollments.ts";
 export {
+  materialFileUrl,
+  readStudentMaterials,
+  STUDENT_MATERIALS_SQL,
+  type StudentCourseMaterials,
+  type StudentMaterial,
+  type StudentMaterialsRead,
+} from "./student-materials.ts";
+export {
   createMySubmissionStateReader,
   MY_SUBMISSION_STATE_DATABASE_ERROR,
   MY_SUBMISSION_STATE_ERRORS,
@@ -793,6 +801,13 @@ export {
   type UpcomingDeadlinesRead,
   type UpcomingDeadlinesReader,
 } from "./upcoming-deadlines.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  calendarFeedEventOf,
+  createCalendarFeedStore,
+  type CalendarFeedEvent,
+  type CalendarFeedStore,
+} from "./calendar-feed.ts";
 // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
 export {
   createDeadlineCalendarReader,

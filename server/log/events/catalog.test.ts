@@ -13,8 +13,10 @@ import {
   isEventKind,
   ADMIN_LOG_ACTIONS,
   LOG_ACCOUNT_KINDS,
+  LOG_ACTIONS,
   LOG_ACTORS,
   OPERATOR_LOG_ACTIONS,
+  INSTITUTION_ADMIN_LOG_ACTIONS,
 } from "./catalog.ts";
 
 // Invented values only: a made-up sentence stands for the text of a work.
@@ -158,6 +160,28 @@ describe("admin.action: the operator's actions are apart from the administrators
       expect(action(kind, ADMIN_LOG_ACTIONS[0])).toBe("OK");
       for (const name of OPERATOR_LOG_ACTIONS) expect(action(kind, name)).toBe(unknown);
     }
+  });
+  // SIG-ADMIN-TRAG: the institution administrator's own actions.
+  it("keeps the institution administrator's own actions apart from both lists", () => {
+    const own: readonly string[] = INSTITUTION_ADMIN_LOG_ACTIONS;
+    expect(own.filter((name) => (ADMIN_LOG_ACTIONS as readonly string[]).includes(name))).toEqual(
+      [],
+    );
+    expect(
+      own.filter((name) => (OPERATOR_LOG_ACTIONS as readonly string[]).includes(name)),
+    ).toEqual([]);
+    expect(own.filter((name) => (LOG_ACTIONS as readonly string[]).includes(name))).toEqual([]);
+  });
+
+  it("takes them from the institution administrator only", () => {
+    for (const name of INSTITUTION_ADMIN_LOG_ACTIONS) {
+      expect(action("institution_admin", name)).toBe("OK");
+      for (const kind of ["app_admin", "network_engineer", "operator", "teacher", "student"]) {
+        expect(action(kind, name)).not.toBe("OK");
+      }
+    }
+    // The administrator's other actions still pass.
+    for (const name of ADMIN_LOG_ACTIONS) expect(action("institution_admin", name)).toBe("OK");
   });
 });
 

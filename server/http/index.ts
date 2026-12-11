@@ -448,6 +448,7 @@ export {
   type OperatorTrailOptions,
   type TrailRefusal,
 } from "./operator-trail.ts";
+export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
@@ -540,6 +541,7 @@ export {
 } from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
+export { createStudentMaterialsRouteFor } from "./student-materials/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
 export {
   createRosterImportRoutes,
@@ -587,6 +589,12 @@ export {
   createTeacherDeadlineCalendarRoute,
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  CALENDAR_CONTENT_TYPE,
+  createCalendarFeedRoutes,
+  createCalendarFeedRoutesFor,
+} from "./calendar-feed.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export { createEvidenceLogRoutes, createEvidenceLogRoutesFor } from "./evidence-log.ts";
 export {
