@@ -208,6 +208,20 @@ describe("enrich", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps word boundaries in the cache key: 'Now here' and 'Nowhere' are separate entries", async () => {
+    const { check, fetcher, clock } = open([
+      Response.json({ message: { items: [] } }),
+      Response.json({ message: { items: [] } }),
+    ]);
+    await check.enrich({ title: "Now here" });
+    clock.t = 2000;
+    await check.enrich({ title: "Nowhere" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    clock.t = 4000;
+    await check.enrich({ title: "NOW  here!" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("returns the Crossref fields of a DOI with an exact score and its provenance", async () => {
     const { check } = open([Response.json({ message: WORK })]);
     expect(await check.enrich({ doi: "10.99999/izmisljeni" })).toEqual({

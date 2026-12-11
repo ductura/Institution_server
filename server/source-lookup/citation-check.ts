@@ -100,6 +100,16 @@ const fold = (value: unknown): string =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
+/** Like `fold`, but word boundaries survive as one space ("Now here" differs from "Nowhere"). */
+const foldWords = (value: unknown): string =>
+  (typeof value === "string" ? value : "")
+    .replace(/[\u0111\u0110]/gu, "d")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
 function bigrams(text: string): string[] {
   const out: string[] = [];
   for (let i = 0; i < text.length - 1; i++) out.push(text.slice(i, i + 2));
@@ -306,10 +316,10 @@ function recall<T>(cache: Map<string, Entry<T>>, key: string, at: number): T | u
 const cacheKey = (reference: CitationReference) =>
   JSON.stringify([
     normalizeDoi(reference.doi).toLowerCase(),
-    fold(reference.title),
-    fold(reference.authors),
-    fold(reference.year),
-    fold(reference.container),
+    foldWords(reference.title),
+    foldWords(reference.authors),
+    foldWords(reference.year),
+    foldWords(reference.container),
   ]);
 
 type Fetched = { status: "ok"; body: unknown } | { status: "missing" };
