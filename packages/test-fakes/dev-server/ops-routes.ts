@@ -8,9 +8,11 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
-import { isOperatorAccount, teachesCourse, type State } from "./state.ts";
+import { INSTITUTION, isOperatorAccount, teachesCourse, type State } from "./state.ts";
 
 const MIN_GROUP = 5;
+/** The days of the active accounts in institution.usage-metrics.get. */
+const USAGE_DAYS = 28;
 /** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
 const ACTION_LOG_WINDOW_MS = 31 * 24 * 60 * 60 * 1000;
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
@@ -26,6 +28,45 @@ const SESSION_ROLE_ORDER = [
   "none",
 ] as const;
 const CURSOR_KEYS = ["afterIssuedAt", "afterSessionId"];
+const ZAGREB = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Zagreb",
+  hourCycle: "h23",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+/** The Europe/Zagreb wall clock at `ms`: year, month (1-12), day, hour, minute, second. */
+function zagrebParts(ms: number): [number, number, number, number, number, number] {
+  const part = (parts: Intl.DateTimeFormatPart[], type: string) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const parts = ZAGREB.formatToParts(ms);
+  return [
+    part(parts, "year"),
+    part(parts, "month"),
+    part(parts, "day"),
+    part(parts, "hour"),
+    part(parts, "minute"),
+    part(parts, "second"),
+  ];
+}
+/** The offset of Europe/Zagreb from UTC at `ms`, in milliseconds (+1 h CET, +2 h CEST). */
+function zagrebOffset(ms: number): number {
+  const [y, mo, d, h, mi, s] = zagrebParts(ms);
+  return Date.UTC(y, mo - 1, d, h, mi, s) - (ms - (ms % 1000));
+}
+/**
+ * The instant of 00:00 in Europe/Zagreb on the given local date, as
+ * `date::timestamp AT TIME ZONE 'Europe/Zagreb'` gives it. A month past 12
+ * rolls into the next year. Zagreb never changes its offset at midnight, so
+ * the offset of the candidate instant is the right one.
+ */
+function zagrebMidnight(year: number, month: number, day: number): Date {
+  const wall = Date.UTC(year, month - 1, day);
+  return new Date(wall - zagrebOffset(wall - zagrebOffset(wall)));
+}
 const shown = (count: number): 0 | number | null =>
   count > 0 && count < MIN_GROUP ? null : count - (count % MIN_GROUP);
 
@@ -207,6 +248,54 @@ export const OPS_HANDLERS: Handlers = {
       },
     };
   },
+  // NF-O-POTROSNJA-SRV: the usage of the fake's one institution per month.
+  // Seats are counted from the invented accounts (no allowance is bought in
+  // the fake); the fake keeps no assistant ledger and no storage, so a month
+  // has no requests and the database size is a fixed invented number.
+  "ops.institution-usage.get": ({ state, account, header, params, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    // Like app.institution_usage: the month is a Zagreb calendar month and
+    // asOf is a Zagreb midnight (the start of today, or of the next month),
+    // given in UTC.
+    const [nowYear, nowMonth, nowDay] = zagrebParts(now.getTime());
+    const current = `${nowYear}-${String(nowMonth).padStart(2, "0")}`;
+    const month = query.month ?? current;
+    if (month > current) return { error: "invalid_input" };
+    if (params.institutionSlug !== INSTITUTION.slug) return { error: "not_found" };
+    const isCurrent = month === current;
+    const [year, monthNo] = month.split("-").map(Number) as [number, number];
+    const asOf = isCurrent
+      ? zagrebMidnight(nowYear, nowMonth, nowDay)
+      : zagrebMidnight(year, monthNo + 1, 1);
+    const roles = ["student", "teacher", "network_engineer", "institution_admin"] as const;
+    return {
+      status: 200,
+      body: {
+        month,
+        asOf: asOf.toISOString(),
+        seats: isCurrent
+          ? roles.map((role) => ({
+              role,
+              allowed: null,
+              occupied: state.accounts.filter((a) =>
+                role === "student"
+                  ? a.roles.length === 0 || a.roles.includes(role)
+                  : a.roles.includes(role),
+              ).length,
+            }))
+          : null,
+        assistant: { providers: [], refusedRequests: 0 },
+        storage: {
+          serverDatabaseBytes: isCurrent ? 52_428_800 : null,
+          objectBytes: null,
+          objectSource: "not_available",
+        },
+      },
+    };
+  },
   // DAN-843-1 (merged from main, F4-SYNC-SRV): the operator's read of the log.
   // The fake keeps no log chain, so a valid window is an empty page; the
   // administrator stands in for the operator as above, and the window keeps
@@ -268,6 +357,67 @@ export const OPS_HANDLERS: Handlers = {
   "ops.sessions-live.get": (ctx) => {
     const answer = sessionsLive(ctx);
     return typeof answer === "string" ? { error: answer } : { status: 200, body: answer };
+  },
+  // PIL-KORISTENJE-SRV: the administrator's usage numbers. Only an account with
+  // the institution_admin role reads (401 is unauthorized, as the other
+  // institution routes). The fake keeps no history of sessions, so every day
+  // is 0; the flows come from the invented works before the start of today
+  // (UTC here) and keep the real rule: 1 to 4 null, the rest rounded down.
+  "institution.usage-metrics.get": ({ state, account, header, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    const midnight = new Date(now);
+    midnight.setUTCHours(0, 0, 0, 0);
+    const active = Array.from({ length: USAGE_DAYS }, (_, i) => ({
+      day: new Date(midnight.getTime() - (USAGE_DAYS - i) * 86_400_000).toISOString().slice(0, 10),
+      byRole: SESSION_ROLE_ORDER.map((role) => ({ role, users: 0 })),
+    }));
+    const students = state.accounts.filter(
+      (candidate) => candidate.roles.length === 1 && candidate.roles[0] === "student",
+    );
+    const works = state.works.filter((work) => students.some((s) => s.id === work.studentId));
+    const owners = (keep: (work: (typeof works)[number]) => boolean) =>
+      new Set(works.filter(keep).map((work) => work.studentId)).size;
+    const submitted = (work: (typeof works)[number]) =>
+      work.state === "submitted" &&
+      work.submittedAt !== null &&
+      new Date(work.submittedAt) < midnight;
+    const flow = <T extends string>(steps: readonly T[], counts: readonly number[]) =>
+      steps.map((step, i) => ({
+        step,
+        reached: shown(counts[i]!),
+        stoppedAfter: i + 1 < counts.length ? shown(counts[i]! - counts[i + 1]!) : null,
+      }));
+    const opened = owners(() => true);
+    const wrote = owners((work) => work.revision > 0);
+    const handedIn = owners((work) => work.revision > 0 && submitted(work));
+    const submittedWorks = works.filter(submitted).length;
+    return {
+      status: 200,
+      body: {
+        asOf: midnight.toISOString(),
+        minimumGroup: MIN_GROUP,
+        active,
+        flows: {
+          student: flow(["signed_in", "opened_assignment", "writing", "submitted"] as const, [
+            students.length,
+            opened,
+            wrote,
+            handedIn,
+          ]),
+          // The fake records no review, feedback or grade.
+          teacher: flow(["submitted", "reviewed", "feedback", "graded"] as const, [
+            submittedWorks,
+            0,
+            0,
+            0,
+          ]),
+        },
+      },
+    };
   },
   // An institution route answers 401 as unauthorized, as institution.admin-actions.get.
   "institution.sessions-live.get": (ctx) => {

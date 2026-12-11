@@ -1655,6 +1655,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "institution.usage-metrics.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "institution.work-language.post:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -2214,6 +2220,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['userId'] === 'string') &&
       local0.test(value['userId']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "ops.institution-usage.get:params": (() => {
+  const local0 = /^[a-z0-9-]{2,32}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['institutionSlug'] === 'string') &&
+      local0.test(value['institutionSlug']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "ops.institution-usage.get:query": (() => {
+  const local0 = /^20[0-9]{2}-(?:0[1-9]|1[0-2])(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['month'] !== undefined ? ((typeof value['month'] === 'string') && local0.test(value['month'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['month'].includes(key))
     )
   }
   })(),

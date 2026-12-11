@@ -3626,6 +3626,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${FIRST_PROPOSAL}/reject`, as: "administrator", headers: ORIGIN },
   },
   "ops.pilot-metrics.get": { request: { path: "/api/v1/ops/pilot-metrics", as: "administrator" } },
+  "ops.institution-usage.get": {
+    request: { path: "/api/v1/ops/institutions/demo-fakultet/usage", as: "administrator" },
+  },
   "platform.app-state.get": { request: { path: "/api/v1/app-state" } },
   "ops.app-state.get": { request: { path: "/api/v1/ops/app-state", as: "administrator" } },
   "ops.app-state.put": {
@@ -3641,6 +3644,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
+  },
+  "institution.usage-metrics.get": {
+    request: { path: "/api/v1/institution/usage-metrics", as: "administrator" },
   },
   "ops.events.get": {
     request: {
