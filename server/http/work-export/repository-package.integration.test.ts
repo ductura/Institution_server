@@ -171,7 +171,7 @@ it("is 409 before the defense and reads nothing further", async () => {
   }
 });
 
-it("is 404 for another's work, a mentor and a faculty (no owner row), without reading the stage", async () => {
+it("is 404 for another's work, a mentor and a faculty (no owner row), after the stage read that gives 401 or 404 first", async () => {
   const { url, spy } = await serve([DEFENDED, []]);
   expect(await problem(await get(url()))).toEqual([404, "not_found"]);
   expect(spy).toHaveBeenCalledTimes(2);
@@ -219,4 +219,27 @@ it("takes the date of the stage when the defense kept none", async () => {
   ]);
   const body = (await (await get(url())).json()) as { metadata: { date: string } };
   expect(body.metadata.date).toBe(SAVED.toISOString());
+});
+
+it("is 409 when the defense is set but the newest saved text is not the submitted one", async () => {
+  const saved = [{ ...EXPORT[0], kind: "saved" }];
+  const { url } = await serve([DEFENDED, OWNER, TOPIC, COMMITTEE, saved]);
+  expect(await problem(await get(url()))).toEqual([409, "conflict"]);
+});
+
+it("does not take a topic that is only proposed or returned for the title or the abstract", async () => {
+  for (const state of ["proposed", "returned"]) {
+    const { url } = await serve([
+      DEFENDED,
+      OWNER,
+      [{ state, title: "Predložena tema", summary: "Predloženi sažetak." }],
+      COMMITTEE,
+      EXPORT,
+    ]);
+    const body = (await (await get(url())).json()) as {
+      metadata: { title: string; description: string };
+    };
+    expect(body.metadata.title).toBe("Završni rad");
+    expect(body.metadata.description).toBe("");
+  }
 });

@@ -16,7 +16,7 @@ export type RepositoryPackageSource =
       readonly institution: string;
       /** The title of the assignment version the work belongs to. */
       readonly workTitle: string;
-      /** The title the mentor approved, else the newest proposal's, else null. */
+      /** The title the mentor approved, else null. */
       readonly topicTitle: string | null;
       /** The summary of the topic application ("" when there is none). */
       readonly abstract: string;
@@ -26,7 +26,7 @@ export type RepositoryPackageSource =
         readonly role: "chair" | "member";
       }[];
       readonly revision: number;
-      readonly kind: "saved" | "submitted";
+      readonly kind: "submitted";
       /** The exact stored bytes of the text of the revision. */
       readonly body: string;
       readonly savedAt: string;
@@ -34,6 +34,8 @@ export type RepositoryPackageSource =
   | { readonly status: "not_found" }
   | { readonly status: "unauthenticated" }
   | { readonly status: "not_defended" }
+  /** The newest saved revision is not the one the student submitted (the mentor sets the stage on its own). */
+  | { readonly status: "not_submitted" }
   | { readonly status: "unavailable"; readonly reason: "rows_malformed" };
 
 export type RepositoryPackageReader = (
@@ -113,7 +115,8 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         const topics = await one(tx, TOPIC, documentId);
         const [topic] = topics;
         if (topics.length !== 1 || topic === undefined) return MALFORMED;
-        const hasTopic = topic.state === "approved" || topic.state === "proposed";
+        // Only a topic the mentor approved: a proposal or a returned one is not the title of the work.
+        const hasTopic = topic.state === "approved";
         const topicTitle = hasTopic && text(topic.title, 512) ? topic.title : null;
         const abstract = hasTopic && typeof topic.summary === "string" ? topic.summary : "";
         if (abstract.length > 1000) return MALFORMED;
@@ -155,6 +158,7 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
         ) {
           return MALFORMED;
         }
+        if (saved.kind !== "submitted") return { status: "not_submitted" };
         return {
           status: "found",
           student: me.student,

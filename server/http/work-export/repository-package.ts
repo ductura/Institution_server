@@ -60,7 +60,8 @@ export function createRepositoryPackageRoute(
         const source = await read(token, documentId);
         if (source.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (source.status === "not_found") return sendProblem(response, 404, "not_found");
-        if (source.status === "not_defended") return sendProblem(response, 409, "conflict");
+        if (source.status === "not_defended" || source.status === "not_submitted")
+          return sendProblem(response, 409, "conflict");
         if (source.status === "unavailable") return sendProblem(response, 503, "unavailable");
         if (convert === undefined) return sendProblem(response, 503, "unavailable");
         const snapshot = await freezePdfSource({
