@@ -2108,6 +2108,13 @@ export type Operations = {
     success: { status: 200; body: { "enabledCheckIds": (string)[]; "lektaProfileId": string | null; "citationStyle"?: "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote" }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.work-grade.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "official": false; "grade": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "justificationId": string; "publishedAt": string } | null; "history": ({ "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "justificationId": string; "publishedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.work-sources.check.post": {
     params: { "assignmentId": string; "sourceId": string };
     query: undefined;
@@ -2961,6 +2968,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean })[] }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "teacher.work-grade.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "official": false; "current": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string } | null; "shown": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string } | null; "history": ({ "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.work-grade.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "reason": string | null; "publish": boolean };
+    success: { status: 200; body: { "official": false; "current": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string } | null; "shown": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string } | null; "history": ({ "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "teacher.work-rubric-mark.put": {
     params: { "documentId": string; "criterionId": string };

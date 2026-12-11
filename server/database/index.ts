@@ -617,10 +617,12 @@ export {
 export {
   createAssessmentPublication,
   createExerciseRubricPublication,
+  createWorkGrade,
   createWorkRubric,
   type AssessmentDraftItem,
   type AssessmentPublicationInput,
   type ExerciseRubricPublicationInput,
+  type WorkGradeInput,
   type WorkRubricLevel,
   type WorkRubricMark,
   type WorkRubricMarks,

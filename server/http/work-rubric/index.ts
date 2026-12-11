@@ -10,10 +10,12 @@ import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createAssessmentPublication,
   createExerciseRubricPublication,
+  createWorkGrade,
   createWorkRubric,
   type AssessmentDraftItem,
   type AssessmentPublicationInput,
   type ExerciseRubricPublicationInput,
+  type WorkGradeInput,
   type WithActor,
   type WorkRubricLevel,
 } from "../../database/index.ts";
@@ -55,6 +57,12 @@ const bodyOf = (route: typeof LIST) => route.responses.find((r) => r.status === 
 const PUBLISH_ASSESSMENT_BODY = bodyOf(PUBLISH_ASSESSMENT);
 const PUBLISH_DRAFTS_BODY = bodyOf(PUBLISH_DRAFTS);
 const READ_ASSESSMENT_BODY = bodyOf(READ_ASSESSMENT);
+const GRADE_HISTORY = ROUTES.find((route) => route.id === "teacher.work-grade.get")!;
+const PUT_GRADE = ROUTES.find((route) => route.id === "teacher.work-grade.put")!;
+const READ_GRADE = ROUTES.find((route) => route.id === "student.work-grade.get")!;
+const GRADE_HISTORY_BODY = bodyOf(GRADE_HISTORY);
+const PUT_GRADE_BODY = bodyOf(PUT_GRADE);
+const READ_GRADE_BODY = bodyOf(READ_GRADE);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const LIST_BODY = LIST.responses.find((response) => response.status === 200)!.body!;
 const SAVE_BODY = SAVE.responses.find((response) => response.status === 200)!.body!;
@@ -133,6 +141,7 @@ export function createWorkRubricRoutesFor(
   const rubric = createWorkRubric(withActor);
   const publication = createExerciseRubricPublication(withActor);
   const assessment = createAssessmentPublication(withActor);
+  const grade = createWorkGrade(withActor);
   return [
     {
       contract: LIST,
@@ -380,6 +389,62 @@ export function createWorkRubricRoutesFor(
             READ_ASSESSMENT.id,
             new Error("assessment publication unavailable"),
           );
+        }
+        sendJson(response, 200, result.value);
+      },
+    },
+    // NF-N-OCJENA-SRV: the working grade of a graded work, never the official one (ISVU).
+    {
+      contract: GRADE_HISTORY,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await grade.history(token, documentId);
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "forbidden") return sendProblem(response, 404, "not_found");
+        if (result.kind !== "ok" || !Value.Check(GRADE_HISTORY_BODY, result.value)) {
+          return unavailable(response, GRADE_HISTORY.id, new Error("work grade unavailable"));
+        }
+        sendJson(response, 200, result.value);
+      },
+    },
+    {
+      contract: PUT_GRADE,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const body = await jsonBody(request, response, PUT_GRADE.request.maxBodyBytes ?? 0);
+        if (body === null) return;
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        if (!Value.Check(PUT_GRADE.request.body!, body.value)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const { grade: value, reason, publish } = body.value as WorkGradeInput;
+        if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
+        const result = await grade.put(token, documentId, { grade: value, reason, publish });
+        if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);
+        if (!Value.Check(PUT_GRADE_BODY, result.value)) {
+          return unavailable(response, PUT_GRADE.id, new Error("invalid work grade"));
+        }
+        sendJson(response, 200, result.value);
+        void recordActivity(token, withActor).catch(() => undefined);
+      },
+    },
+    {
+      contract: READ_GRADE,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await grade.read(token, documentId);
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "forbidden") return sendProblem(response, 404, "not_found");
+        if (result.kind !== "ok" || !Value.Check(READ_GRADE_BODY, result.value)) {
+          return unavailable(response, READ_GRADE.id, new Error("work grade unavailable"));
         }
         sendJson(response, 200, result.value);
       },
