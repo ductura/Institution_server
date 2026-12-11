@@ -1,8 +1,9 @@
 // SRV-ADMIN-1 (NF-7 OA-7): the problem reports that reach the caller and their
 // state (migration 20261215100000_problem_report_routing.sql). Which reports
-// reach whom is the database's: a network engineer the technical ones, a
-// confirmed administrator the account ones and course ones naming no course,
-// a course team the ones about its course. No row names who sent a report.
+// reach whom is the database's: a network engineer the technical ones (to read
+// only, OP-PRAVA-PRIJAVE, 20261222050000), a confirmed administrator the
+// technical and account ones and course ones naming no course, a course team
+// the ones about its course. No row names who sent a report.
 // ZD401, ZD403, ZD404 and ZD422 become refusals; anything else, or a row
 // outside its class, is "unavailable".
 import type { WithActor } from "../index.ts";

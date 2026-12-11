@@ -3,7 +3,9 @@
 -- scope. A row of another person, course or institution, or of a level the
 -- caller may not write, never appears; another's level or course and a course
 -- that does not exist are the same ZD403. The levels the caller reads are
--- exactly those settings.set_value lets the caller write. Personas of
+-- exactly those settings.set_value lets the caller write, with one addition
+-- (OP-PRAVA-POSTAVKE): a network engineer with an open appointment that has
+-- started reads network_security without writing it. Personas of
 -- institution.inc, plus Boris as network engineer of fak-a, Dora with a
 -- revoked appointment and Nina with one that starts tomorrow; every person
 -- and value is invented.
@@ -75,7 +77,10 @@ FROM (VALUES
   ('nina', 'network_security', NULL, 'ZD403'),
   ('ana', 'network_security', NULL, 'ZD403'),
   ('vesna', 'network_security', NULL, 'ZD403'),
-  ('iva', 'network_security', NULL, 'ZD403'),
+  ('iva', 'network_security', NULL, 'network.idle=51'),
+  ('lea', 'network_security', NULL, 'network.idle=51'),
+  ('tomo', 'network_security', NULL, 'ZD403'),
+  ('petra', 'network_security', NULL, 'ZD403'),
   ('iva', 'system', NULL, 'ZD403'),
   ('boris', 'system', NULL, 'ZD403'),
   ('ana', 'system', NULL, 'ZD403')
@@ -100,8 +105,10 @@ FROM (VALUES
 ) AS c (actor, level, course, expected);
 
 -- 3. The levels read_values refuses are exactly the levels set_value
--- refuses, for every persona and target of the fixture. The writes this
--- makes come after section 1 and use a key no read above names.
+-- refuses, for every persona and target of the fixture, except that the
+-- network engineer reads network_security and may not write it
+-- (OP-PRAVA-POSTAVKE). The writes this makes come after section 1 and use a
+-- key no read above names.
 CREATE TEMP TABLE outcome AS
 SELECT p.name AS actor, t.level, t.course,
        pg_temp.read(p.name, t.level, t.course) = 'ZD403' AS read_refused,
@@ -113,9 +120,11 @@ CROSS JOIN (VALUES ('personal', NULL), ('course', 'k1'), ('course', 'k2'), ('cou
 SELECT is((SELECT count(*)::integer FROM outcome), 80, 'ten personas by eight targets');
 SELECT ok((SELECT bool_or(read_refused) AND bool_or(NOT read_refused) FROM outcome),
   'control: some targets are refused and some are not');
-SELECT is_empty(
-  $$ SELECT actor || ' ' || level || coalesce(' ' || course, '') FROM outcome WHERE read_refused <> write_refused $$,
-  'read_values refuses exactly where set_value refuses');
+SELECT results_eq(
+  $$ SELECT actor || ' ' || level || coalesce(' ' || course, '') || ' ' || read_refused || ' ' || write_refused
+       FROM outcome WHERE read_refused <> write_refused ORDER BY 1 $$,
+  $$ VALUES ('boris network_security false true') $$,
+  'read_values refuses exactly where set_value refuses, but for the network engineer''s read of network_security');
 
 -- 4. Rights and form.
 SELECT bag_eq(

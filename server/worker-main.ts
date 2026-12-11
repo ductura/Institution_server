@@ -1,11 +1,11 @@
 // The entry point of the worker process (F4-PM2-R01B, D-71, D-102), built into
-// dist/worker.js by `pnpm build` next to dist/server.js. It starts the five
+// dist/worker.js by `pnpm build` next to dist/server.js. It starts the six
 // workers (receipt signing, reconstruction checkpoints, submission verdicts,
-// nightly chain check, daily checkpoint)
+// nightly chain check, daily checkpoint, student data export)
 // built by the composition in server/http/worker-composition.ts and stops
 // them on SIGTERM or SIGINT. The web process never starts a worker. Like
 // server.ts it may import only http, settings and config (docs/server-map.md §2).
-import { EXIT_CONFIGURATION, shutdownGraceMs } from "./config/index.ts";
+import { appOrigin, EXIT_CONFIGURATION, originProblems, shutdownGraceMs } from "./config/index.ts";
 import {
   createWorkerProcess,
   logStartupFailed,
@@ -16,14 +16,21 @@ import { kmsProblems } from "./settings/index.ts";
 
 async function main(): Promise<void> {
   // An unusable KMS setting would leave a refusing signer: refuse the start instead, as the web entry does.
-  const problems = [...workerEnvironmentProblems(process.env), ...kmsProblems(process.env)];
+  // An unusable APP_ORIGIN (the receipt PDFs of a student data export) refuses the start, as the web entry does.
+  const problems = [
+    ...workerEnvironmentProblems(process.env),
+    ...kmsProblems(process.env),
+    ...originProblems(process.env),
+  ];
   if (problems.length > 0) {
     // One structured line per problem, naming the variable and never a value, then EX_CONFIG.
     logStartupRefused(problems);
     process.exitCode = EXIT_CONFIGURATION;
     return;
   }
-  const worker = createWorkerProcess(process.env, process.cwd());
+  const worker = createWorkerProcess(process.env, process.cwd(), {
+    appOrigin: appOrigin(process.env),
+  });
   worker.start();
 
   // The first signal stops the workers (each waits for its running pass) and
