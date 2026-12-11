@@ -35034,6 +35034,182 @@
     }
   },
   {
+    "route": "institution.mentor-workload.get",
+    "name": "workload",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "asOf": "2026-12-11T09:30:00.000Z",
+        "mentors": [
+          {
+            "mentorId": "00000000-0000-4000-8000-00000000a102",
+            "name": {
+              "givenName": "Marko",
+              "familyName": "Anić"
+            },
+            "mentees": 0,
+            "awaitingReview": 0
+          },
+          {
+            "mentorId": "00000000-0000-4000-8000-00000000a107",
+            "name": {
+              "givenName": "Nina",
+              "familyName": "Horvat"
+            },
+            "mentees": 1,
+            "awaitingReview": 0
+          },
+          {
+            "mentorId": "00000000-0000-4000-8000-00000000a101",
+            "name": {
+              "givenName": "Vesna",
+              "familyName": "Zorić"
+            },
+            "mentees": 3,
+            "awaitingReview": 2
+          },
+          {
+            "mentorId": "00000000-0000-4000-8000-00000000a109",
+            "name": null,
+            "mentees": 1,
+            "awaitingReview": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.mentor-workload.get",
+    "name": "no-mentors",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "asOf": "2026-12-11T09:30:00.000Z",
+        "mentors": []
+      }
+    }
+  },
+  {
+    "route": "institution.mentor-workload.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000007b6001"
+      }
+    }
+  },
+  {
+    "route": "institution.mentor-workload.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000007b6002"
+      }
+    }
+  },
+  {
+    "route": "institution.mentor-workload.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000007b6003"
+      }
+    }
+  },
+  {
+    "route": "institution.mentor-workload.get",
+    "name": "query",
+    "request": {
+      "query": {
+        "katedra": "politologija"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000007b6004"
+      }
+    }
+  },
+  {
+    "route": "institution.mentor-workload.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000007b6005"
+      }
+    }
+  },
+  {
     "route": "institution.milestone-template.get",
     "name": "history",
     "request": {

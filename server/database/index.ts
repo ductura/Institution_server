@@ -1384,6 +1384,7 @@ export {
   type PilotMetricsResult,
   type UsageMetricsResult,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,

@@ -93,6 +93,7 @@ export {
   createInstitutionUsageMetricsRouteFor,
   createPilotMetricsRouteFor,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";

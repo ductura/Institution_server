@@ -424,6 +424,12 @@ export {
   USAGE_TEACHER_STEPS,
 } from "./pilot-metrics.ts";
 export {
+  InstitutionMentorWorkload,
+  institutionMentorWorkloadGet,
+  MENTOR_WORKLOAD_MAX_MENTORS,
+  MentorWorkloadRow,
+} from "./mentor-workload.ts";
+export {
   institutionSessionsLiveGet,
   LiveSession,
   opsSessionsLiveGet,
