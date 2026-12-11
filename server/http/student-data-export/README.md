@@ -4,4 +4,4 @@ HTTP sloj izvoza podataka studenta (SRV-1308, nad SRV-1307): `GET` i `POST /api/
 
 Preuzimanje ne traži sesiju: pravo nosi sama poveznica. Poveznica se iskoristi i paket pročita u istoj transakciji, pa paket koji se ne može pročitati ostavlja poveznicu neiskorištenom (503). Drugi dohvat, istekla, nepoznata ili neispravna poveznica daju isti 410.
 
-`storage.ts` je pohrana paketa po id-u izvoza (lokalno `.local/student-data-exports`, inače `DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY`) i hash tokena poveznice; posao iz `server/privacy/student-data-export` piše kroz istu pohranu.
+`storage.ts` je pohrana paketa po id-u izvoza (lokalno `.local/student-data-exports`, inače `DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY`) i hash tokena poveznice; posao iz `server/downloads/student-data-export` piše kroz istu pohranu, a radnik izvoza (PRAVO-IZVOZ-STUDENT) kroz `removeWrittenBefore` briše svaki paket i zaostalu privremenu datoteku stariju od 24 sata (ugovor export-recipient-v1 §6; ostale datoteke u mapi ne dira). `job.pg.integration.test.ts` je cijeli put na stvarnoj bazi (premješten iz `server/privacy`).

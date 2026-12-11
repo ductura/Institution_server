@@ -98,6 +98,7 @@ async function start(): Promise<string> {
     put: async (id, bytes) => void stored.set(id, bytes),
     read: async (id) => stored.get(id) ?? Promise.reject(new Error("missing")),
     remove: async (id) => void stored.delete(id),
+    removeWrittenBefore: async () => 0,
   };
   running = await startServer({
     host: "127.0.0.1",

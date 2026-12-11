@@ -1,9 +1,10 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all five here: the receipt signing worker, the
+// server/worker-main.ts builds all six here: the receipt signing worker, the
 // reconstruction checkpoint worker, the submission verdict worker, the nightly
-// chain check (EVID-ULOGE-BAZE) and the daily checkpoint worker
-// (EVID-DNEVNI-ZIG). Every
+// chain check (EVID-ULOGE-BAZE), the daily checkpoint worker
+// (EVID-DNEVNI-ZIG) and the student data export worker (PRAVO-IZVOZ-STUDENT,
+// SRV-1308). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
@@ -13,11 +14,17 @@ import {
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
+  createStudentDataExportWorker,
   closePools,
   logsChainCheck,
   readReceiptKeys,
   workerDatabase,
 } from "../database/index.ts";
+import {
+  createStudentDataExportJobWorker,
+  type StudentDataExportLink,
+  type StudentDataExportWorker,
+} from "../downloads/index.ts";
 import {
   createPackageCheckpointRecorder,
   createWorkerEvidenceChainSource,
@@ -64,6 +71,12 @@ import {
 } from "../worker/index.ts";
 
 import { evidenceIngestDependencies, type EvidenceIngestDependencies } from "./evidence-deps.ts";
+import { RECEIPT_PDF_LABELS } from "./receipt-pdf.ts";
+import {
+  isStudentDataExportDirectory,
+  studentDataExportDirectory,
+  studentDataExportStorage,
+} from "./student-data-export/index.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -135,7 +148,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The five workers of the process and the one call that ends them and the pool. */
+/** The six workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
@@ -144,6 +157,8 @@ export type WorkerProcess = {
   readonly chainCheck: ChainCheckWorker;
   /** The daily checkpoint and its time stamps (EVID-DNEVNI-ZIG). */
   readonly dailyRoot: DailyRootWorker;
+  /** The packages and links of the student data exports (PRAVO-IZVOZ-STUDENT, SRV-1308). */
+  readonly studentDataExport: StudentDataExportWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -170,6 +185,19 @@ export type WorkerProcessOptions = {
    * (LOGS_READER_DATABASE_URL) when the variable is set, otherwise none.
    */
   readonly logsChainCheck?: LogsChainCheckPort | null;
+  /**
+   * The configured origin of the institution (APP_ORIGIN, read by the entry
+   * through server/config): the QR of the receipt PDFs in a student data
+   * export. Absent or null: no export is prepared (`not_configured`).
+   */
+  readonly appOrigin?: string | null;
+  /**
+   * The channel that hands a student data export's one-time link over
+   * (D-271 MQ02: the registry office hands it to the person). No channel is
+   * decided yet, so absent: no export is prepared, the approved ones wait, and
+   * every pass writes `not_configured` naming `delivery`.
+   */
+  readonly deliverStudentDataExportLink?: (link: StudentDataExportLink) => Promise<void>;
 };
 
 type AnchorParts =
@@ -235,7 +263,7 @@ function dailyTimeStamperOf(
 }
 
 /**
- * Builds the five workers over one pool, one signer and one storage. Throws
+ * Builds the six workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -327,7 +355,28 @@ export function createWorkerProcess(
     log,
   });
 
-  const workers = [signing, reconstruction, verdict, chainCheck, dailyRoot] as const;
+  // PRAVO-IZVOZ-STUDENT: the student data export job (SRV-1308) over the worker's login and the
+  // package directory the web process's download reads (DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY).
+  const exportDirectory = studentDataExportDirectory(env, repositoryRoot);
+  const studentDataExport = createStudentDataExportJobWorker({
+    exports: createStudentDataExportWorker(db),
+    storage: isStudentDataExportDirectory(exportDirectory)
+      ? studentDataExportStorage(exportDirectory)
+      : null,
+    deliver: options.deliverStudentDataExportLink ?? null,
+    origin: options.appOrigin ?? null,
+    labels: RECEIPT_PDF_LABELS,
+    log,
+  });
+
+  const workers = [
+    signing,
+    reconstruction,
+    verdict,
+    chainCheck,
+    dailyRoot,
+    studentDataExport,
+  ] as const;
   let stopping: Promise<void> | null = null;
   return {
     signing,
@@ -335,6 +384,7 @@ export function createWorkerProcess(
     verdict,
     chainCheck,
     dailyRoot,
+    studentDataExport,
     start() {
       for (const worker of workers) worker.start();
     },
