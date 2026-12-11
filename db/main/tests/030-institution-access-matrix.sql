@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8015);
+SELECT plan(8022);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1472,6 +1472,26 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.pilot_metrics()')
   format('SRV-1906: %s reads the pilot numbers: %s', c.actor, c.result))
 FROM (VALUES
   ('vesna', '1'), ('ana', '1'), ('iva', '1'), ('tomo', '1'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- NF-O-POTROSNJA-SRV: the operator's usage of one institution per month.
+-- Only the web role executes the RPC (the operator list and the second
+-- factor are the server's, step 8); every live session gets the totals, none
+-- without a session. The rest (seats, requests, cutoff) is in
+-- 338-institution-usage.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_usage'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_usage(text,date)', 'EXECUTE') $$,
+  'NF-O-POTROSNJA-SRV: only ductus_app and the owner execute the institution usage'
+);
+SELECT is(pg_temp.ask(c.actor, $$SELECT (app.institution_usage('fak-a',
+    date_trunc('month', now() AT TIME ZONE 'Europe/Zagreb')::date) ? 'seats')::text$$), c.result,
+  format('NF-O-POTROSNJA-SRV: %s reads the institution usage: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'true'), ('ana', 'true'), ('iva', 'true'), ('tomo', 'true'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- SRV-ADMIN-1 (NF-7 OA-7, OA-3): the problem reports routed by kind and the

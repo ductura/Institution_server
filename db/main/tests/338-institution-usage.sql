@@ -1,0 +1,156 @@
+-- NF-O-POTROSNJA-SRV: the operator's usage of one institution per month.
+-- Only totals of the institution, never an identifier or a number per person;
+-- seats and storage only for the current month; the month ends at the start
+-- of the current day in Zagreb. Requests are invented and written with
+-- foreign keys off (session_replication_role), so only the counted columns
+-- matter. Personas of institution.inc: in fak-a Iva administrator, Vesna and
+-- Marko teachers, Ana and Dora students, Boris and Nina (unconfirmed teacher)
+-- with no role in force, so students.
+BEGIN;
+\ir fixtures/institution.inc
+SET LOCAL lc_messages TO 'C';
+SELECT no_plan();
+
+-- Privileges: a read-only definer with an empty path; only the web role (and
+-- the owner) executes it.
+SELECT ok(p.prosecdef AND p.provolatile = 's' AND 'search_path=""' = ANY(p.proconfig),
+  'usage: a stable definer with an empty path')
+  FROM pg_proc p WHERE p.oid = to_regprocedure('app.institution_usage(text,date)');
+SELECT is(pg_get_userbyid(p.proowner)::text, 'ductus_identity', 'usage: owned by the identity owner')
+  FROM pg_proc p WHERE p.oid = to_regprocedure('app.institution_usage(text,date)');
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_usage(text,date)', 'EXECUTE') $$,
+  'usage: only ductus_app and the owner execute it'
+);
+
+CREATE FUNCTION pg_temp.month(p_back int) RETURNS date
+LANGUAGE sql STABLE AS $$
+  SELECT (date_trunc('month', now() AT TIME ZONE 'Europe/Zagreb') - p_back * interval '1 month')::date
+$$;
+CREATE FUNCTION pg_temp.usage(p_actor text, p_slug text, p_month date) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format('SELECT app.institution_usage(%L, %L)::text', p_slug, p_month))
+$$;
+
+-- Session, month and institution.
+SELECT is(pg_temp.usage(a, 'fak-a', pg_temp.month(0)), 'ZD401: not authenticated',
+  'usage: without a live session (' || a || ') ZD401')
+  FROM unnest(ARRAY['anon', 'closed', 'unknown']) a;
+SELECT is(pg_temp.usage('iva', 'fak-a', m), 'ZD422: invalid month', 'usage: month ' || coalesce(m::text, 'NULL') || ' is ZD422')
+  FROM unnest(ARRAY[pg_temp.month(0) + 1, pg_temp.month(-1), DATE '1999-12-01', NULL]) m;
+SELECT is(pg_temp.usage('iva', 'nema-je', pg_temp.month(0)), NULL, 'usage: an unknown slug is NULL');
+SELECT is(pg_temp.usage('iva', 'fak-b', pg_temp.month(0)) IS NOT NULL, true,
+  'usage: the operator path reads any institution by slug (step 8 is the server''s)');
+
+-- Seats of the current month: allowed from institution_seat, occupied from the
+-- relations in force. Boris becomes a network engineer, so no longer a student.
+INSERT INTO identity.institution_seat (institution_id, role, seats)
+VALUES (pg_temp.id('fak_a'), 'student', 200), (pg_temp.id('fak_a'), 'teacher', 20),
+       (pg_temp.id('fak_a'), 'institution_admin', 2);
+INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('boris'), pg_temp.id('iva'));
+SELECT is(
+  pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb -> 'seats',
+  '[{"role": "student", "allowed": 200, "occupied": 3},
+    {"role": "teacher", "allowed": 20, "occupied": 2},
+    {"role": "network_engineer", "allowed": null, "occupied": 1},
+    {"role": "institution_admin", "allowed": 2, "occupied": 1}]'::jsonb,
+  'usage: seats per role, allowed and occupied; no row is no allowance'
+);
+SELECT is(
+  (pg_temp.usage('iva', 'fak-b', pg_temp.month(0))::jsonb -> 'seats' -> 0 ->> 'occupied'), '1',
+  'usage: the other institution counts only its own student'
+);
+SELECT ok(
+  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'database_bytes')::bigint > 0,
+  'usage: the current month carries the size of the shared database'
+);
+
+-- Requests: p_state is a ledger state, or 'rejected' (no provider, no ledger).
+SET LOCAL session_replication_role = replica;
+CREATE FUNCTION pg_temp.req(p_faculty text, p_provider text, p_state text, p_reserved bigint, p_actual bigint,
+  p_at timestamptz) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_id uuid := gen_random_uuid();
+  v_inst uuid := pg_temp.id(p_faculty);
+  v_student uuid := gen_random_uuid();
+BEGIN
+  INSERT INTO assistant.request (id, institution_id, student_id, assignment_id, assignment_version, conversation_id,
+    idempotency_key, request_sha256, purpose_catalog_version, purpose_key, provider_id, model_id, config_version,
+    state, reason, requested_at, sent_at, finished_at)
+  VALUES (v_id, v_inst, v_student, pg_temp.id('z1'), 1,
+    CASE WHEN p_state <> 'rejected' THEN gen_random_uuid() END, gen_random_uuid(), repeat('a', 64), 1,
+    'proofreading',
+    CASE WHEN p_state <> 'rejected' THEN p_provider END,
+    CASE WHEN p_state <> 'rejected' THEN 'izmisljeni-model' END,
+    CASE WHEN p_state <> 'rejected' THEN 'v1' END,
+    CASE p_state WHEN 'rejected' THEN 'rejected' WHEN 'reserved' THEN 'sent' ELSE 'settled' END,
+    CASE WHEN p_state = 'rejected' THEN 'budget_exceeded' END,
+    p_at,
+    CASE WHEN p_state <> 'rejected' THEN p_at END,
+    CASE WHEN p_state IN ('rejected', 'settled', 'released') THEN p_at END);
+  IF p_state = 'rejected' THEN RETURN; END IF;
+    INSERT INTO assistant.cost_ledger (request_id, institution_id, student_id, assignment_id, budget_day,
+      institution_cap_period_start, service_cap_period_start, reserved_micro, actual_micro, state, reserved_at,
+      settled_at)
+    VALUES (v_id, v_inst, v_student, pg_temp.id('z1'), p_at::date, p_at::date, p_at::date, p_reserved,
+      CASE WHEN p_state = 'settled' THEN p_actual END, p_state, p_at,
+      CASE WHEN p_state <> 'reserved' THEN p_at END);
+END
+$$;
+CREATE FUNCTION pg_temp.at(p_back int, p_day int) RETURNS timestamptz
+LANGUAGE sql STABLE AS $$
+  SELECT (pg_temp.month(p_back) + (p_day - 1) * interval '1 day' + interval '10 hours')::timestamp
+         AT TIME ZONE 'Europe/Zagreb'
+$$;
+
+SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'settled', 900, 700, pg_temp.at(2, 3));
+SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'reserved', 500, NULL, pg_temp.at(2, 4));
+SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'released', 400, NULL, pg_temp.at(2, 5));
+SELECT pg_temp.req('fak_a', 'izmisljeni-b', 'settled', 300, 250, pg_temp.at(2, 28));
+SELECT pg_temp.req('fak_a', NULL, 'rejected', NULL, NULL, pg_temp.at(2, 6));
+-- Another month, another institution: not counted.
+SELECT pg_temp.req('fak_a', 'izmisljeni-a', 'settled', 900, 800, pg_temp.at(1, 1));
+SELECT pg_temp.req('fak_b', 'izmisljeni-a', 'settled', 900, 800, pg_temp.at(2, 3));
+-- Today: after the cutoff of the current month, not counted yet.
+SELECT pg_temp.req('fak_a', 'izmisljeni-c', 'settled', 900, 800, now());
+
+SELECT is(
+  pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb - 'as_of',
+  jsonb_build_object(
+    'month', to_char(pg_temp.month(2), 'YYYY-MM'),
+    'seats', NULL,
+    'providers', '[{"provider": "izmisljeni-a", "requests": 3, "cost_micro": 1200},
+                   {"provider": "izmisljeni-b", "requests": 1, "cost_micro": 250}]'::jsonb,
+    'refused_requests', 1,
+    'database_bytes', NULL,
+    'object_bytes', NULL),
+  'usage: a past month: requests and estimated cost per provider, no seats and no storage'
+);
+SELECT is(
+  (pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb ->> 'as_of')::timestamptz,
+  pg_temp.month(1)::timestamp AT TIME ZONE 'Europe/Zagreb',
+  'usage: a past month ends at its end in Zagreb'
+);
+SELECT is(
+  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'as_of')::timestamptz,
+  date_trunc('day', now(), 'Europe/Zagreb'),
+  'usage: the current month ends at the start of today in Zagreb'
+);
+SELECT is(
+  pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb -> 'providers', '[]'::jsonb,
+  'usage: a request of today is not counted before tomorrow'
+);
+SELECT is(
+  (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb) k),
+  ARRAY['as_of', 'database_bytes', 'month', 'object_bytes', 'providers', 'refused_requests', 'seats'],
+  'usage: only totals of the institution, no identifier'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
