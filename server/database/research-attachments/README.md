@@ -1,6 +1,6 @@
 # Prilozi istraživanja
 
-Port priloga istraživanja uz rad (SRV-PRILOZI-ISTR; migracija `20261222220000_research_attachment.sql`, pgTAP `db/main/tests/341-research-attachment.sql` i retci u `030-institution-access-matrix.sql`). Datoteka (skup podataka, upitnik ili kod) i njezin opis su dvije tablice, obje samo za dodavanje: datoteka se nikad ne mijenja ni ne briše, a opis je lanac verzija.
+Port priloga istraživanja uz rad (SRV-PRILOZI-ISTR; migracija `20261222230000_research_attachment.sql`, pgTAP `db/main/tests/341-research-attachment.sql` i retci u `030-institution-access-matrix.sql`). Datoteka (skup podataka, upitnik ili kod) i njezin opis su dvije tablice, obje samo za dodavanje: datoteka se nikad ne mijenja ni ne briše, a opis je lanac verzija.
 
 ## Što radi
 

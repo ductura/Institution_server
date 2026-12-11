@@ -32,6 +32,8 @@ export * from "./research-attachments/index.ts";
 export * from "./work-team/index.ts";
 // SRV-LEKTA-REFERENCA: the verdict on whether a reference exists in a public catalogue.
 export * from "./sources/index.ts";
+// SRV-PDF-CITAC: the rules of an annotation on the PDF of a source.
+export * from "./source-annotations/index.ts";
 // SRV-V19-RECENZIJA-RUTE: the anonymous answers of the peer review.
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.

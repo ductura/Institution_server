@@ -63,6 +63,7 @@ import {
   studentRoutes,
   studentSourcesRoutes,
   sourceNotebookRoutes,
+  sourceAnnotationRoutes,
   sourceProofsRoutes,
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
@@ -496,6 +497,7 @@ export {
   evidenceLogKeysGet,
 } from "./routes/index.ts";
 export { sourceNotebookRoutes };
+export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./routes/index.ts";
 export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
@@ -664,6 +666,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentRoutes,
   ...studentSourcesRoutes,
   ...sourceNotebookRoutes,
+  ...sourceAnnotationRoutes,
   ...attachmentRoutes,
   ...sourceProofsRoutes,
   ...textCheckConfigRoutes,

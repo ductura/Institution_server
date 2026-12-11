@@ -4,7 +4,7 @@ import type { Account, State } from "./state.ts";
 import type { Handlers } from "./server.ts";
 import { studentAssignments } from "./student-routes.ts";
 
-function sourceKey(state: State, account: Account, id: string, sourceId: string) {
+export function sourceKey(state: State, account: Account, id: string, sourceId: string) {
   const work = state.works.find((w) => w.documentId === id && w.studentId === account.id);
   if (
     work === undefined ||

@@ -50,6 +50,11 @@ export {
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
+export {
+  SourceAnnotation,
+  SourceAnnotations,
+  sourceAnnotationRoutes,
+} from "./source-annotations.ts";
 export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
