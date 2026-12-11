@@ -67,7 +67,9 @@ export function normalizeDoi(raw: string | undefined): string | null {
 export function normalizeIsbn(raw: string | undefined): string | null {
   if (raw === undefined) return null;
   // Several numbers may share one field ("9780306406157; 0306406152"): take the first valid one.
-  for (const part of raw.split(/[;,\s]+(?=[0-9Xx-]{10,})/u)) {
+  // One-character delimiters, so a long run of white space costs a linear scan, not a backtrack.
+  for (const part of raw.slice(0, 2000).split(/[;,\s]/u)) {
+    if (part === "") continue;
     const isbn = part
       .replace(/^isbn(?:-1[03])?:?\s*/iu, "")
       .replace(/[-\s]/gu, "")
@@ -142,5 +144,8 @@ export function isoDateOf(raw: string | undefined): string | undefined {
 
 /** Pages with a plain hyphen between the numbers: "10--20" and "10–20" become "10-20". */
 export function pagesOf(raw: string): string {
-  return raw.replace(/\s*[\u2013\u2014-]+\s*/gu, "-");
+  return raw
+    .split(/[\u2013\u2014-]+/u)
+    .map((part) => part.trim())
+    .join("-");
 }

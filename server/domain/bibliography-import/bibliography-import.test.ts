@@ -595,3 +595,45 @@ describe("what review found", () => {
     ]);
   });
 });
+
+describe("a hostile file costs time in proportion to its size", () => {
+  const spaces = " ".repeat(400_000);
+  const within = (run: () => void) => {
+    const began = Date.now();
+    run();
+    expect(Date.now() - began).toBeLessThan(2000);
+  };
+
+  it("long runs of white space in names, ISBNs and page ranges", () => {
+    within(() => {
+      parseBibliography(
+        "bibtex",
+        `@book{k, author={A, B${spaces}x}, title={T}, isbn={${spaces}x}, pages={1${spaces}-${spaces}2}}`,
+        TODAY,
+      );
+      parseBibliography(
+        "bibtex",
+        `@book{k, author={${spaces}and${spaces}and x}, title={T}}`,
+        TODAY,
+      );
+      normalizeIsbn(`${spaces}9780306406157${spaces}`);
+    });
+  });
+
+  it("still splits authors on 'and' only between white space at the top level", () => {
+    const text =
+      "@book{k, author={Prvi, A AND Drugi, B and {Brand and Co} and Treci, C}, title={T}, year={2020}}";
+    const parsed = ok(parseBibliography("bibtex", text, TODAY));
+    expect(
+      parsed.entries[0]?.entry.draft.authors.map((a) => (a.kind === "person" ? a.family : a.name)),
+    ).toEqual(["Prvi", "Drugi", "Brand and Co", "Treci"]);
+  });
+
+  it("reads page ranges with spaces and dashes", () => {
+    const text =
+      "@article{k, author={A, B}, title={T}, journal={J}, year={2020}, pages={ 10 -- 20 }}";
+    expect(ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.draft).toMatchObject({
+      pages: "10-20",
+    });
+  });
+});

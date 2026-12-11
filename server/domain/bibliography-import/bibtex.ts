@@ -109,21 +109,27 @@ function names(value: string | undefined): { people: Neutral["authors"]; persons
   const people: Neutral["authors"] = [];
   const persons: SourcePerson[] = [];
   if (value === undefined) return { people, persons };
-  // Split on " and " at brace depth 0.
+  // Split on the word "and" between white space at brace depth 0, in one pass.
   const parts: string[] = [];
   let depth = 0;
-  let current = "";
-  const tokens = value.split(/(\s+and\s+)/iu);
-  for (const token of tokens) {
-    if (/^\s+and\s+$/iu.test(token) && depth === 0) {
-      parts.push(current);
-      current = "";
-      continue;
+  let start = 0;
+  const isSpace = (c: string | undefined) => c !== undefined && /\s/u.test(c);
+  for (let i = 0; i < value.length; i += 1) {
+    const c = value[i];
+    if (c === "{") depth += 1;
+    else if (c === "}") depth -= 1;
+    else if (
+      depth === 0 &&
+      isSpace(c) &&
+      value.slice(i + 1, i + 4).toLowerCase() === "and" &&
+      isSpace(value[i + 4])
+    ) {
+      parts.push(value.slice(start, i));
+      start = i + 5;
+      i += 4;
     }
-    for (const c of token) depth += c === "{" ? 1 : c === "}" ? -1 : 0;
-    current += token;
   }
-  parts.push(current);
+  parts.push(value.slice(start));
   for (const part of parts) {
     const trimmed = part.trim();
     if (trimmed === "") continue;
