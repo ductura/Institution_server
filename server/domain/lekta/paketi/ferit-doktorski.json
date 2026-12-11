@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ferit",
+  "profil": "ferit-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ferit/drafts/ferit-doktorski.json",
+      "sha256": "b9b148dfeb4162e1d4d18fe3e5eeee63ec9b0f37a89d1125f56ffc0d7f422d32"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+      "sha256": "3380f8a4b0641cc2673ab76a2d4ff1a4efdaa3a37c4021d7b3dff9e35aea2df4",
+      "sourceId": "ferit-upute-doktorski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ferit-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ferit-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm).",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ferit-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ferit-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice treba numerirati uz desnu marginu.",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ferit-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ferit-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ferit-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "line-spacing"
+      },
+      "ruleId": "ferit-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "uz prored od 1,5 pt.",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ferit-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ferit-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Pri obradi teksta potrebno je koristiti font Times Roman 12 pt.",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ferit-doktorski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ferit-doktorski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Sadržaj doktorskog rada s naslovima poglavlja i potpoglavlja",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    }
+  ]
+}

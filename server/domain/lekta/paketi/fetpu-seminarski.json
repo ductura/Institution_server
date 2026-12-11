@@ -1,0 +1,337 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fetpu",
+  "profil": "fetpu-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fetpu/drafts/fetpu-seminarski.json",
+      "sha256": "e788f5005720846d5a1ed8b3f332a2ad718bd8d9e26a7d7a2c1d8d063feaabb9"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+      "sha256": "01b9c7fee2baef8b1f364cc043437acdd0b2f85c45fe1e5db2bbd01441ac007e",
+      "sourceId": "fet-naputak-seminarski-2016"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fetpu-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni dio teksta rada treba pisati fontom Arial, veličine slova 12 uz prored 1,5 i normalne margine (sve po 2,5 cm).",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni dio teksta rada treba pisati fontom Arial, veličine slova 12 uz prored 1,5 i normalne margine (sve po 2,5 cm).",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni dio teksta rada treba pisati fontom Arial, veličine slova 12 uz prored 1,5 i normalne margine (sve po 2,5 cm).",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni dio teksta rada treba pisati fontom Arial, veličine slova 12 uz prored 1,5 i normalne margine (sve po 2,5 cm).",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati s obostranim poravnanjem",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice numerirati u donjem desnom uglu počevši od poglavlja Uvod.",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje stranica od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice numerirati u donjem desnom uglu počevši od poglavlja Uvod.",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (preporuceno 10 do 15 str., od Uvoda do kraja Zakljucka)",
+      "vrijednost": {
+        "min": 10,
+        "max": 15
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fetpu-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (preporuceno 10 do 15 str., od Uvoda do kraja Zakljucka)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporučljiv opseg seminarskog rada je 10 – 15 stranica računajući od početka Uvoda do kraja Zaključka.",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fetpu-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Na posebnoj stranici naslovljenoj Sadržaj se navodi popis naslova svih poglavlja i podpoglavlja u radu",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--required-sections-intro",
+      "podrucje": "structure",
+      "opis": "Uvod",
+      "vrijednost": [
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fetpu-seminarski--required-sections-intro",
+      "checkId": "required-sections",
+      "label": "Uvod",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Uvodom započinje svaki seminarski rad i on se smatra prvim poglavljem rada te sukladno tome i započinje numeracija stranica, kao i numeracija naslova poglavlja (uvijek započinje sa 1. Uvod).",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--required-sections-references",
+      "podrucje": "structure",
+      "opis": "Literatura",
+      "vrijednost": [
+        {
+          "key": "references",
+          "label": "Literatura",
+          "terms": ["Literatura", "Popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fetpu-seminarski--required-sections-references",
+      "checkId": "required-sections",
+      "label": "Literatura",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "U popisu korištene literature navode se bibliografski izvori korišteni pri izradi",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najvise tri naslovne razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fetpu-seminarski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najvise tri naslovne razine",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Treba izbjegavati pisanje seminarskih radova na više od tri naslovne razine.",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--element-caption-labels",
+      "podrucje": "format",
+      "opis": "Naznaka i redni broj prikaza",
+      "vrijednost": {
+        "labels": {
+          "table": "Tablica",
+          "chart": "Grafikon",
+          "figure": "Slika"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "fetpu-seminarski--element-caption-labels",
+      "checkId": "element-caption-rules",
+      "label": "Naznaka i redni broj prikaza",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Svaka grupacija prikaza mora biti označena svojom naznakom (Tablica, Grafikon, Slika) i rednim brojem",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--element-caption-source",
+      "podrucje": "format",
+      "opis": "Izvor ispod prikaza",
+      "vrijednost": {
+        "sourceRequired": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "fetpu-seminarski--element-caption-source",
+      "checkId": "element-caption-rules",
+      "label": "Izvor ispod prikaza",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Ispod svakog prikaza mora se neizostavno označiti izvor podataka.",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    }
+  ]
+}

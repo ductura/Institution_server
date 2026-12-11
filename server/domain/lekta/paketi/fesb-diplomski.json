@@ -1,0 +1,189 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fesb",
+  "profil": "fesb-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fesb",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fesb/drafts/fesb-diplomski.json",
+      "sha256": "7c99713b7a9caa3bf22e154797b39e7e5b4474bfe360f4a0e121f7b25efd14a2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+      "sha256": "643ce92660cc024a58671ee7c52a9d6a2945d5fe8b92f5efa91c27b33d643b92",
+      "sourceId": "fesb-upute-diplomski-2017"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fesb-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se sljedece: odabrati velicinu slova 12 i prored 1,5, preporuca se font Times New Roman, koristiti standardne margine - margine dolje, gore, lijevo i desno po 2,5 cm, odabrati poravnavanje na obje strane.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada"
+    },
+    {
+      "id": "fesb-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se sljedece: odabrati velicinu slova 12 i prored 1,5, preporuca se font Times New Roman, koristiti standardne margine - margine dolje, gore, lijevo i desno po 2,5 cm, odabrati poravnavanje na obje strane.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada"
+    },
+    {
+      "id": "fesb-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se sljedece: odabrati velicinu slova 12 i prored 1,5, preporuca se font Times New Roman, koristiti standardne margine - margine dolje, gore, lijevo i desno po 2,5 cm, odabrati poravnavanje na obje strane.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada"
+    },
+    {
+      "id": "fesb-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (preporuka)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se sljedece: odabrati velicinu slova 12 i prored 1,5, preporuca se font Times New Roman, koristiti standardne margine - margine dolje, gore, lijevo i desno po 2,5 cm, odabrati poravnavanje na obje strane.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada"
+    },
+    {
+      "id": "fesb-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje (preporuka)",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se sljedece: odabrati velicinu slova 12 i prored 1,5, preporuca se font Times New Roman, koristiti standardne margine - margine dolje, gore, lijevo i desno po 2,5 cm, odabrati poravnavanje na obje strane.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada"
+    },
+    {
+      "id": "fesb-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (od Uvoda, donji desni kut)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (od Uvoda, donji desni kut)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice teksta rada moraju biti numerirane, navodjenjem broja stranice u njezinom donjem, desnom uglu, pri cemu numeracija stranica zapocinje od prvog poglavlja (Uvod).",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (vlastiti brojcani sustav, nije imenovani standard)",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "Tehnicke upute za izradu pisanog dijela rada"
+      },
+      "ruleId": "fesb-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (vlastiti brojcani sustav, nije imenovani standard)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Reference se navode pod rednim brojem pod kojim se pojavljuju u popisu, u uglatim zagradama (npr. [1]).",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "Tehnicke upute za izradu pisanog dijela rada",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--heading-rules-upute-2017",
+      "podrucje": "structure",
+      "opis": "Pravila naslova (numerirano, razina 1 velika slova)",
+      "vrijednost": {
+        "numberRequired": true,
+        "levels": {
+          "1": {
+            "uppercase": true
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-diplomski--heading-rules-upute-2017",
+      "checkId": "heading-rules",
+      "label": "Pravila naslova (numerirano, razina 1 velika slova)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Poglavlja moraju biti numerirana i svakom poglavlju treba pridjeliti odgovarajući naslov. Naslov poglavlja piše se velikim slovima veličine 14 pt. bold.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica)",
+      "scored": true
+    }
+  ]
+}

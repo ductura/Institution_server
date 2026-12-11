@@ -1,0 +1,91 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fer",
+  "profil": "fer-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fer/drafts/fer-seminarski.json",
+      "sha256": "14e96e6dd718a50065eb66a08308c1fe792a4faba8453a691471c9795b59a8b6"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fer/fer-seminar-upute.html",
+      "sha256": "7bf4f05277f20e99eaff74b2b3d6be14f0b75e02a4139b992313675627776a50",
+      "sourceId": "fer-seminar-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fer-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg seminara",
+      "vrijednost": {
+        "min": 10,
+        "max": 15
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-seminar-upute.html",
+        "lokator": "page-count"
+      },
+      "ruleId": "fer-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg seminara",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "prikaz rezultata istraživanja pisanim materijalom na hrvatskom jeziku (10-15 stranica prema zadanom predlošku)",
+      "sourceId": "fer-seminar-upute",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fer-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja seminara",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "zaključak",
+          "terms": ["zaključak", "zakljucak"]
+        },
+        {
+          "key": "literatura",
+          "label": "literatura",
+          "terms": ["literatura"]
+        },
+        {
+          "key": "sazetak",
+          "label": "sažetak",
+          "terms": ["sažetak", "sazetak"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-seminar-upute.html",
+        "lokator": "required-sections"
+      },
+      "ruleId": "fer-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja seminara",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nakon naslovnice i sadržaja, seminar treba sadržavati sljedeća poglavlja: Uvod Jedno ili više poglavlja vezanih uz temu seminara. U vezi naslova tih poglavlja potrebno je dogovoriti se s voditeljem seminara. Zaključak Literatura Sažetak",
+      "sourceId": "fer-seminar-upute",
+      "sourcePage": null,
+      "scored": false
+    }
+  ]
+}

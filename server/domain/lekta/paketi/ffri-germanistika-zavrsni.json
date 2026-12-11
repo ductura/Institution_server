@@ -1,0 +1,194 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-germanistika-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-germanistika-zavrsni.json",
+      "sha256": "b982cced53b6df0a055a754a49d4e007ee252ac78f84962bf999a4c239aab138"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+      "sha256": "ed6e125afc5e09361c02188e6cf923a27314db94e7c96b6b788d09ef85a8abb8",
+      "sourceId": "ffri-germanistika-leitfaden-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-germanistika-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+      "vrijednost": {
+        "top": 2,
+        "right": 3,
+        "bottom": 2,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (lijevo/desno 3cm, gore/dolje 2cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Der vorliegende Leitfaden ist für alle Studierenden und Lehrenden ab dem Zeitpunkt der Veröffentlichung ein verbindliches Dokument. [...] Die folgenden Angaben gelten verbindlich für Seminar-, Bachelor- und Master-Arbeiten. Papierformat: DIN A4 Schriftart: Times New Roman Schriftgröße: 12pt Schriftgröße Fußnoten: 10pt Seitenzahlen: rechts unten, 10pt Textausrichtung: Blocksatz Zeilenabstand: 1,5 Seitenränder rechts und links: 3 cm Seitenränder oben und unten: 2 cm",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S3.7, str. 20 (uz obvezujucu deklaraciju na str. 5)",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Citiranje autor-godina u tekstu, uvijek sa stranicom",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "str. 9 (odjeljak 2.4 Quellenangaben im Text, tocke 1 i 2)"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Citiranje autor-godina u tekstu, uvijek sa stranicom",
+      "category": "citation",
+      "quote": "Quellen für wörtliche und inhaltliche Zitate werden im Text (und nicht in Fußnoten) angegeben: (Familienname Jahr: Seite). ... Bei Literaturquellen im Text müssen Seitenzahlen immer angegeben werden (im Unterschied zu Quellenangaben im Literaturverzeichnis, hier nur in speziellen Fällen wie z. B. bei Zeitschriftenartikeln).",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "str. 9 (odjeljak 2.4 Quellenangaben im Text, tocke 1 i 2)",
+      "scored": false
+    }
+  ]
+}

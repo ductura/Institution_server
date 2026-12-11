@@ -1,0 +1,154 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fetpu",
+  "profil": "fetpu-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fetpu-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fetpu/drafts/fetpu-diplomski.json",
+      "sha256": "3b0fa961b132bae527e4b459aa6b1b14d6f88e8ec6879ac35fc289c1436ddb85"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+      "sha256": "68059a4cab8cfba53cccd01711313b9bef9b12b90d228e90b0f2064728cc06b2",
+      "sourceId": "fet-naputak-radovi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fetpu-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, tehnicko uredenje"
+      },
+      "ruleId": "fetpu-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti otisnut računalnim pisačem na papiru formata A4; font: Arial; veličina slova teksta 12; podrubne bilješke (fusnote) 10; prored 1,5; prored u bilješci 1,0; margine 2,5 cm.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, tehnicko uredenje",
+      "scored": true
+    },
+    {
+      "id": "fetpu-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 60 str.)",
+      "vrijednost": {
+        "min": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unipu/fet-naputak-radovi.pdf",
+        "lokator": "Naputak, opseg"
+      },
+      "ruleId": "fetpu-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 60 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg diplomskoga rada je minimalno 60 stranica.",
+      "sourceId": "fet-naputak-radovi",
+      "sourcePage": "Naputak, opseg",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-zavrsni.json",
+      "sha256": "1acdc8636c2ba6b7fbe7d50912cbba6b32d9530b5f0d4b54e0f8cf0973ccfe72"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+      "sha256": "2d34e70f1497f6bd1e5b14a5291cf427a0b0f9bab1aed20e50b922bc7a3bcc80",
+      "sourceId": "ffri-pravilnik-zavrsni-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (podnozje desno, od Uvoda)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Clanak 8(2)"
+      },
+      "ruleId": "ffri-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (podnozje desno, od Uvoda)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Velicina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojcavanje stranica: u podnozju, desno, pocevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Clanak 8(2)",
+      "scored": true
+    }
+  ]
+}
