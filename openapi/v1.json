@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.288.0",
+    "version": "1.289.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -62417,6 +62417,438 @@
             "status": 422,
             "code": "invalid_input",
             "key": "errors.invalid_input"
+          }
+        ]
+      }
+    },
+    "/api/v1/institution/usage-metrics": {
+      "get": {
+        "operationId": "institution.usage-metrics.get",
+        "summary": "The basic usage numbers of the pilot for the confirmed administrator of the caller's institution, aggregate only: active accounts per day and role for the 28 complete days before asOf (the start of the current day in Zagreb; an account is active on a day when one of its sessions was in use that day, and has the one role it holds now, in the order of the live view of sessions), and the steps of two flows counted up to asOf: student (signed in, opened an assignment, wrote, submitted) and teacher over the submitted works (reviewed, feedback, graded). A step counts only what reached every step before it; stoppedAfter is what reached the step and not the next (null for the last). No identifier, no text and no filter. A count from 1 to 4 is null and a shown count is rounded down to a multiple of five. Any other account is 403; without a live session 401.",
+        "x-access": "institution_admin",
+        "x-inventory": "app/api/institution/usage-metrics/route.ts",
+        "responses": {
+          "200": {
+            "description": "the usage numbers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "asOf",
+                    "minimumGroup",
+                    "active",
+                    "flows"
+                  ],
+                  "properties": {
+                    "asOf": {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "minimumGroup": {
+                      "const": 5,
+                      "type": "number"
+                    },
+                    "active": {
+                      "minItems": 28,
+                      "maxItems": 28,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "day",
+                          "byRole"
+                        ],
+                        "properties": {
+                          "day": {
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "byRole": {
+                            "minItems": 6,
+                            "maxItems": 6,
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "role",
+                                "users"
+                              ],
+                              "properties": {
+                                "role": {
+                                  "anyOf": [
+                                    {
+                                      "const": "institution_admin",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "network_engineer",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "mentor",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "teacher",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "student",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "none",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "users": {
+                                  "anyOf": [
+                                    {
+                                      "const": 0,
+                                      "type": "number"
+                                    },
+                                    {
+                                      "minimum": 5,
+                                      "maximum": 2147483645,
+                                      "multipleOf": 5,
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "flows": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "student",
+                        "teacher"
+                      ],
+                      "properties": {
+                        "student": {
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "step",
+                              "reached",
+                              "stoppedAfter"
+                            ],
+                            "properties": {
+                              "step": {
+                                "anyOf": [
+                                  {
+                                    "const": "signed_in",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "opened_assignment",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "reached": {
+                                "anyOf": [
+                                  {
+                                    "const": 0,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "minimum": 5,
+                                    "maximum": 2147483645,
+                                    "multipleOf": 5,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "stoppedAfter": {
+                                "anyOf": [
+                                  {
+                                    "const": 0,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "minimum": 5,
+                                    "maximum": 2147483645,
+                                    "multipleOf": 5,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "teacher": {
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "step",
+                              "reached",
+                              "stoppedAfter"
+                            ],
+                            "properties": {
+                              "step": {
+                                "anyOf": [
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "reviewed",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "feedback",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "graded",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "reached": {
+                                "anyOf": [
+                                  {
+                                    "const": 0,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "minimum": 5,
+                                    "maximum": 2147483645,
+                                    "multipleOf": 5,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "stoppedAfter": {
+                                "anyOf": [
+                                  {
+                                    "const": 0,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "minimum": 5,
+                                    "maximum": 2147483645,
+                                    "multipleOf": 5,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
           }
         ]
       }
