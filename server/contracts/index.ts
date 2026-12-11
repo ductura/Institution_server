@@ -134,6 +134,7 @@ import {
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
   courseWeeklyPlanRoutes,
+  courseAnnouncementsRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -264,6 +265,19 @@ export {
   teacherCourseWeekMaterialPost,
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
+} from "./routes/index.ts";
+// NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
+export {
+  COURSE_ANNOUNCEMENT_BODY_MAX,
+  COURSE_ANNOUNCEMENT_TITLE_MAX,
+  COURSE_ANNOUNCEMENTS_PAGE_SIZE,
+  CourseAnnouncement,
+  CourseAnnouncementInput,
+  CourseAnnouncementsPage,
+  courseAnnouncementsRoutes,
+  studentCourseAnnouncementsGet,
+  teacherCourseAnnouncementsGet,
+  teacherCourseAnnouncementsPost,
 } from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
@@ -491,6 +505,7 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
+  CourseAnnouncementNotificationsPage,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -702,6 +717,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
   ...courseWeeklyPlanRoutes,
+  ...courseAnnouncementsRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,

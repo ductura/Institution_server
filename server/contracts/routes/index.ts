@@ -109,6 +109,7 @@ export {
   MessageSlotNotificationsPage,
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
+  CourseAnnouncementNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
@@ -137,6 +138,19 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./course-weekly-plan.ts";
+// NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
+export {
+  COURSE_ANNOUNCEMENT_BODY_MAX,
+  COURSE_ANNOUNCEMENT_TITLE_MAX,
+  COURSE_ANNOUNCEMENTS_PAGE_SIZE,
+  CourseAnnouncement,
+  CourseAnnouncementInput,
+  CourseAnnouncementsPage,
+  courseAnnouncementsRoutes,
+  studentCourseAnnouncementsGet,
+  teacherCourseAnnouncementsGet,
+  teacherCourseAnnouncementsPost,
+} from "./course-announcements.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";

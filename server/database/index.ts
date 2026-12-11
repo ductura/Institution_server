@@ -835,6 +835,15 @@ export {
   type PassingRulesInput,
 } from "./course-passing-rules/index.ts";
 export {
+  type CourseAnnouncementDraft,
+  type CourseAnnouncementPostResult,
+  type CourseAnnouncementRow,
+  type CourseAnnouncementsPageRead,
+  type CourseAnnouncementsPort,
+  type CourseAnnouncementsResult,
+  createCourseAnnouncementsPort,
+} from "./course-announcements/index.ts";
+export {
   type CourseWeek,
   type CourseWeekInput,
   type CourseWeekMaterialFile,

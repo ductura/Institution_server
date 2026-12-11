@@ -141,6 +141,15 @@ type WorkEventRow = {
   readAt: Date | null;
 };
 
+type CourseAnnouncementRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  courseId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -242,6 +251,27 @@ export function createNotifications(withActor: WithActor) {
           `SELECT id, kind, target_id AS "targetId", student_id AS "studentId",
                   created_at AS "createdAt", read_at AS "readAt"
              FROM institution.list_work_event_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-N-OBJAVA-SRV: the notifications of a teacher's announcement, for the student told.
+    // Identifiers only (the title and text are read with the student's announcements);
+    // institution.list_course_announcement_notifications leaves a row out when the caller may no
+    // longer read the announcement. Up to 51 rows: one more than a page.
+    listCourseAnnouncements: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<CourseAnnouncementRow>(
+          `SELECT id, kind, target_id AS "targetId", course_id AS "courseId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_course_announcement_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
         return withStates(
