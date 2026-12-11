@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   NO_PLACE,
+  createDuplicateIndex,
   findDuplicate,
   normalizeDoi,
   normalizeIsbn,
@@ -13,7 +14,7 @@ import {
   type ImportFormat,
   type ParsedFile,
 } from "./index.ts";
-import { validateSources } from "../document/index.ts";
+import { MAX_DOCUMENT_SOURCES, validateSources } from "../document/index.ts";
 
 const TODAY = "2026-12-11";
 
@@ -649,6 +650,42 @@ describe("a hostile file costs time in proportion to its size", () => {
 });
 
 describe("review of the second round", () => {
+  it("a full list of long accented titles costs one key per source, not one per pair", () => {
+    // Accented titles of ~1000 characters make each title key costly: a pairwise check took
+    // seconds here, so this fails without the index.
+    const long = (n: number) => `${n} ${"Čađava šuma žuri ćuk ".repeat(46)}`.slice(0, 990);
+    const existing = Array.from({ length: MAX_DOCUMENT_SOURCES }, (_, n) => ({
+      id: `p${n}`,
+      doi: `10.9999/p${n}`,
+      title: long(n + 1000),
+    }));
+    const file = Array.from(
+      { length: 470 },
+      (_, n) => `@book{k${n}, author={Horvat, Ana}, title={${long(n)}}, year={2020}}`,
+    ).join("\n");
+    let ids = 0;
+    const newId = () => `n${ids++}`;
+    const began = Date.now();
+    const full = planImport({ format: "bibtex", text: file, today: TODAY, existing, newId });
+    const empty = planImport({ format: "bibtex", text: file, today: TODAY, existing: [], newId });
+    expect(Date.now() - began).toBeLessThan(2000);
+    expect(full.ok && full.rejected.length).toBe(470);
+    expect(empty.ok && empty.added.length).toBe(470);
+  });
+
+  it("the index keeps the first source of a key and learns the sources added to it", () => {
+    const index = createDuplicateIndex([
+      { id: "a", doi: "10.9999/x", title: "Isti naslov" },
+      { id: "b", doi: "10.9999/X", title: "isti NASLOV" },
+    ]);
+    expect(index.find({ doi: "10.9999/x", title: "Drugo" })).toEqual({ of: "a", by: "doi" });
+    expect(index.find({ doi: null, title: "Isti naslov" })).toEqual({ of: "a", by: "title" });
+    expect(index.find({ doi: "10.9999/novi", title: "Novi" })).toBeNull();
+    index.add({ id: "c", doi: "10.9999/novi", title: "Novi" });
+    expect(index.find({ doi: "10.9999/NOVI", title: "x" })).toEqual({ of: "c", by: "doi" });
+    expect(index.find({ doi: null, title: "novi!" })).toEqual({ of: "c", by: "title" });
+  });
+
   it("many entries against a full list are checked in a fraction of a second", () => {
     const long = "x".repeat(900);
     const existing = Array.from({ length: 250 }, (_, i) => ({
