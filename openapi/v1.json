@@ -4890,42 +4890,6 @@
               }
             }
           },
-          "429": {
-            "description": "too_many_requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "error"
-                  ],
-                  "properties": {
-                    "error": {
-                      "const": "too_many_requests",
-                      "type": "string"
-                    },
-                    "code": {
-                      "const": "too_many_requests",
-                      "type": "string"
-                    },
-                    "messageKey": {
-                      "const": "errors.tooManyRequests",
-                      "type": "string"
-                    },
-                    "status": {
-                      "const": 429,
-                      "type": "number"
-                    },
-                    "requestId": {
-                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "503": {
             "description": "unavailable, timeout",
             "content": {
@@ -5011,11 +4975,6 @@
             "status": 422,
             "code": "invalid_input",
             "key": "errors.invalid_input"
-          },
-          {
-            "status": 429,
-            "code": "too_many_requests",
-            "key": "errors.too_many_requests"
           },
           {
             "status": 503,
@@ -5284,42 +5243,6 @@
               }
             }
           },
-          "429": {
-            "description": "too_many_requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "error"
-                  ],
-                  "properties": {
-                    "error": {
-                      "const": "too_many_requests",
-                      "type": "string"
-                    },
-                    "code": {
-                      "const": "too_many_requests",
-                      "type": "string"
-                    },
-                    "messageKey": {
-                      "const": "errors.tooManyRequests",
-                      "type": "string"
-                    },
-                    "status": {
-                      "const": 429,
-                      "type": "number"
-                    },
-                    "requestId": {
-                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "503": {
             "description": "unavailable, timeout",
             "content": {
@@ -5405,11 +5328,6 @@
             "status": 422,
             "code": "invalid_input",
             "key": "errors.invalid_input"
-          },
-          {
-            "status": 429,
-            "code": "too_many_requests",
-            "key": "errors.too_many_requests"
           },
           {
             "status": 503,

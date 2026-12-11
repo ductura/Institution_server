@@ -90,14 +90,14 @@ export type Operations = {
     query: { "doi"?: string; "title"?: string; "authors"?: string; "year"?: string; "container"?: string };
     body: undefined;
     success: { status: 200; body: { "candidate": { "provider": "crossref"; "score": number; "fields": { "doi"?: string; "title"?: string; "authors"?: string; "year"?: string; "container"?: string }; "provenance": { "url": string; "label": string } } | null }; headers: {  } };
-    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "too_many_requests" | "unavailable" | "timeout";
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable" | "timeout";
   };
   "citations.verify-existence.get": {
     params: undefined;
     query: { "doi"?: string; "title"?: string; "authors"?: string; "year"?: string; "container"?: string };
     body: undefined;
     success: { status: 200; body: { "verdict": "found" | "weak" | "not-found" | "not-indexed"; "score"?: number; "matchedTitle"?: string; "doiResolved"?: boolean; "retraction"?: { "kind": "retracted" | "partial" | "concern"; "source": string; "noticeDoi": string; "date": string } }; headers: {  } };
-    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "too_many_requests" | "unavailable" | "timeout";
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable" | "timeout";
   };
   "client.context.post": {
     params: undefined;

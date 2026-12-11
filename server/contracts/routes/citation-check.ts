@@ -22,7 +22,6 @@ const ERRORS = [
   error(401, "unauthorized"),
   error(403, "forbidden"),
   error(422, "invalid_input"),
-  error(429, "too_many_requests"),
   error(503, "unavailable"),
   error(503, "timeout"),
 ] as const;
