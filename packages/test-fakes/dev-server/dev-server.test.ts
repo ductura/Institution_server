@@ -18,18 +18,29 @@ describe("dev fake server: sessions and switches", () => {
     expect(contractProblems("profile.me.get", me)).toEqual([]);
   });
 
-  // SEED-OIDC-OPERATER: demo-operater of db/main/local/seed.sql, a second
-  // administrator who stands in for the operator, as on the real stack.
-  it("the operater switch opens a session of the seed's operator, Oto Operić", async () => {
+  // OP-LAZNI-RACUN: the operater switch opens a real operator account, a
+  // network engineer; the administrator stays a separate account.
+  it("the operater switch opens a session of the operator, Oto Operić, a network engineer", async () => {
     const state = createState();
     expect((await send(state, "/__lazni/uloga")).body).toContain("kao=operater");
     const headers = await signIn(state, "operater");
     const me = await send(state, "/api/v1/me", { headers });
-    expect(me.json).toMatchObject({ roles: ["institution_admin"], displayName: "Oto Operić" });
+    expect(me.json).toMatchObject({ roles: ["network_engineer"], displayName: "Oto Operić" });
     expect(contractProblems("profile.me.get", me)).toEqual([]);
     const ops = await send(state, "/api/v1/ops/pilot-metrics", { headers });
     expect(ops.status).toBe(200);
     expect(FAKE_AAI_IDENTIFIERS.operater).toBe("demo-operater@demo.ductus.test");
+    // The administrator is another invented person, with the administrator's role only.
+    const admin = await send(state, "/api/v1/me", {
+      headers: await signIn(state, "administrator"),
+    });
+    expect(admin.json).toMatchObject({
+      roles: ["institution_admin"],
+      displayName: "Vesna Upravić",
+    });
+    // The operator is no administrator: an administrator-only route stays closed to it.
+    const closed = await send(state, "/api/v1/institution/config", { headers });
+    expect(closed.status).toBe(403);
   });
 
   it("login sends the browser to the role switch, never to a provider", async () => {
