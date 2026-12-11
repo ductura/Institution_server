@@ -110,7 +110,7 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
 // closed against a new kind of action (contracts:breaking), so they are left
 // out here until the owner decides how they are published (docs/contracts/
 // operator-admin-v1.md section 2). The same holds for the completed repairs of
-// the network tools (OP-PRAVA-ALATI, migration 20261222050000).
+// the network tools (OP-PRAVA-ALATI, migration 20261222090000).
 const UNPUBLISHED = `action NOT IN ('roster_import_confirmed', 'tool_repair_completed')`;
 const COLUMNS = `occurred_at AS "at", actor_role AS "actorRole", action, subject_role AS "subjectRole", outcome,
        actor_name AS "actorName"`;

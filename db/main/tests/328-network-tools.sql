@@ -7,7 +7,7 @@
 -- run's id, the account's internal id, the tool, two times, the outcome and one
 -- number, never a name or an e-mail. All people are invented
 -- (fixtures/institution.inc).
--- OP-PRAVA-ALATI (20261222050000_network_tool_repair_admin.sql): a repair
+-- OP-PRAVA-ALATI (20261222090000_network_tool_repair_admin.sql): a repair
 -- (cache_clear) only for the administrator, the caller's role for the tools,
 -- and a completed repair of an administrator in the action log.
 BEGIN;
@@ -205,7 +205,7 @@ SELECT is(pg_temp.ask('lea', format($$ SELECT count(*)::text FROM app.network_to
                                     (SELECT r.id FROM identity.network_tool_run r
                                       WHERE r.user_id = pg_temp.id('lea') AND r.tool = 'cache_clear'))),
   '1', 'the administrator of fak-b''s cache clear fails');
--- An engineer's clear from before 20261222050000, written as the owner.
+-- An engineer's clear from before 20261222090000, written as the owner.
 SET LOCAL ROLE ductus_identity;
 INSERT INTO identity.network_tool_run (institution_id, user_id, tool)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('nina'), 'cache_clear');

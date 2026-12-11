@@ -3,7 +3,7 @@
 // the database's: an account with a network engineer appointment in force in
 // its own institution, or a confirmed administrator of it. ZD401, ZD403, ZD404, ZD422 and ZD429 become refusals;
 // anything else, or a row outside its class, is "unavailable".
-// OP-PRAVA-ALATI (migration 20261222050000_network_tool_repair_admin.sql): a
+// OP-PRAVA-ALATI (migration 20261222090000_network_tool_repair_admin.sql): a
 // repair (cache_clear) only for the administrator; the list says in which role
 // the caller reads it, so the route can say which tools the caller may run.
 import type { WithActor } from "../index.ts";
