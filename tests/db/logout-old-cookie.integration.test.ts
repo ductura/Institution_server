@@ -147,6 +147,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createPilotMetricsRouteFor,
+  createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
@@ -2474,6 +2475,15 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-O-POTROSNJA-SRV: step 8 lets every account through here; the database
+  // checks the session before the slug, so the old cookie is 401 and a live
+  // session reads an unknown institution as 404.
+  "ops.institution-usage.get": {
+    method: "GET",
+    path: "/api/v1/ops/institutions/nema-je/usage",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-OP-SESIJE-UZIVO: step 8 lets every account through here, but the
   // database itself checks the operator (identity.platform_operator) and the
   // actor is not on it, so a live session is 403 and the old cookie still 401;
@@ -4135,6 +4145,7 @@ const FACTORIES = [
   "createTeacherSubmissionNotesRouteFor",
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
+  "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
@@ -4358,6 +4369,7 @@ const MOUNTED = [
   createTeacherSubmissionNotesRouteFor(databases.main),
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
+  createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.

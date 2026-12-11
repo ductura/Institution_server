@@ -13,7 +13,7 @@
 --
 --   ZD401  no live session
 --   ZD422  a month that is not the first day of a month, before 2000 or
---          after the current month in Zagreb
+--          after the current month in Zagreb; NULL is the current month
 --   NULL   no institution with that slug (the route answers 404)
 --
 -- The month ends at the start of the current day in Zagreb at the latest, as
@@ -33,7 +33,7 @@
 -- is the settled amount, else the open reservation; a released reservation
 -- costs nothing.
 --
--- Storage: database_bytes is the size of every table of the whole shared
+-- Storage: databaseBytes is the size of every table of the whole shared
 -- database (all institutions; with their indexes and TOAST), named so: one
 -- institution's share is not kept apart. pg_database_size() needs CONNECT,
 -- which the owner roles do not hold. Object storage has no source in the database yet,
@@ -63,7 +63,8 @@ BEGIN
   IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
-  IF p_month IS NULL OR p_month < DATE '2000-01-01' OR p_month > v_current
+  p_month := coalesce(p_month, v_current);
+  IF p_month < DATE '2000-01-01' OR p_month > v_current
      OR p_month <> (pg_catalog.date_trunc('month', p_month))::date THEN
     RAISE EXCEPTION 'invalid month' USING ERRCODE = 'ZD422';
   END IF;
@@ -113,7 +114,7 @@ BEGIN
   END IF;
 
   SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-           'provider', p.provider_id, 'requests', p.requests, 'cost_micro', p.cost_micro)
+           'provider', p.provider_id, 'requests', p.requests, 'costMicro', p.cost_micro)
            ORDER BY p.provider_id), '[]'::jsonb)
     INTO v_providers
     FROM (
@@ -133,15 +134,15 @@ BEGIN
      AND q.requested_at >= v_from AND q.requested_at < v_to;
 
   RETURN pg_catalog.jsonb_build_object(
-    'as_of', v_to,
+    'asOf', v_to,
     'month', pg_catalog.to_char(p_month, 'YYYY-MM'),
     'seats', v_seats,
     'providers', v_providers,
-    'refused_requests', v_refused,
-    'database_bytes', CASE WHEN v_is_current THEN
+    'refusedRequests', v_refused,
+    'databaseBytes', CASE WHEN v_is_current THEN
       (SELECT coalesce(sum(pg_catalog.pg_total_relation_size(c.oid)), 0)
          FROM pg_catalog.pg_class c WHERE c.relkind IN ('r', 'm')) END,
-    'object_bytes', NULL
+    'objectBytes', NULL
   );
 END
 $$;

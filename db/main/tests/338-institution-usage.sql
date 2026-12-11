@@ -41,7 +41,9 @@ SELECT is(pg_temp.usage(a, 'fak-a', pg_temp.month(0)), 'ZD401: not authenticated
   'usage: without a live session (' || a || ') ZD401')
   FROM unnest(ARRAY['anon', 'closed', 'unknown']) a;
 SELECT is(pg_temp.usage('iva', 'fak-a', m), 'ZD422: invalid month', 'usage: month ' || coalesce(m::text, 'NULL') || ' is ZD422')
-  FROM unnest(ARRAY[pg_temp.month(0) + 1, pg_temp.month(-1), DATE '1999-12-01', NULL]) m;
+  FROM unnest(ARRAY[pg_temp.month(0) + 1, pg_temp.month(-1), DATE '1999-12-01']) m;
+SELECT is(pg_temp.usage('iva', 'fak-a', NULL)::jsonb ->> 'month', to_char(pg_temp.month(0), 'YYYY-MM'),
+  'usage: without a month the current one in Zagreb');
 SELECT is(pg_temp.usage('iva', 'nema-je', pg_temp.month(0)), NULL, 'usage: an unknown slug is NULL');
 SELECT is(pg_temp.usage('iva', 'fak-b', pg_temp.month(0)) IS NOT NULL, true,
   'usage: the operator path reads any institution by slug (step 8 is the server''s)');
@@ -66,7 +68,7 @@ SELECT is(
   'usage: the other institution counts only its own student'
 );
 SELECT ok(
-  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'database_bytes')::bigint > 0,
+  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'databaseBytes')::bigint > 0,
   'usage: the current month carries the size of the shared database'
 );
 
@@ -121,24 +123,24 @@ SELECT pg_temp.req('fak_b', 'izmisljeni-a', 'settled', 900, 800, pg_temp.at(2, 3
 SELECT pg_temp.req('fak_a', 'izmisljeni-c', 'settled', 900, 800, now());
 
 SELECT is(
-  pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb - 'as_of',
+  pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb - 'asOf',
   jsonb_build_object(
     'month', to_char(pg_temp.month(2), 'YYYY-MM'),
     'seats', NULL,
-    'providers', '[{"provider": "izmisljeni-a", "requests": 3, "cost_micro": 1200},
-                   {"provider": "izmisljeni-b", "requests": 1, "cost_micro": 250}]'::jsonb,
-    'refused_requests', 1,
-    'database_bytes', NULL,
-    'object_bytes', NULL),
+    'providers', '[{"provider": "izmisljeni-a", "requests": 3, "costMicro": 1200},
+                   {"provider": "izmisljeni-b", "requests": 1, "costMicro": 250}]'::jsonb,
+    'refusedRequests', 1,
+    'databaseBytes', NULL,
+    'objectBytes', NULL),
   'usage: a past month: requests and estimated cost per provider, no seats and no storage'
 );
 SELECT is(
-  (pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb ->> 'as_of')::timestamptz,
+  (pg_temp.usage('iva', 'fak-a', pg_temp.month(2))::jsonb ->> 'asOf')::timestamptz,
   pg_temp.month(1)::timestamp AT TIME ZONE 'Europe/Zagreb',
   'usage: a past month ends at its end in Zagreb'
 );
 SELECT is(
-  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'as_of')::timestamptz,
+  (pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb ->> 'asOf')::timestamptz,
   date_trunc('day', now(), 'Europe/Zagreb'),
   'usage: the current month ends at the start of today in Zagreb'
 );
@@ -148,7 +150,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(pg_temp.usage('iva', 'fak-a', pg_temp.month(0))::jsonb) k),
-  ARRAY['as_of', 'database_bytes', 'month', 'object_bytes', 'providers', 'refused_requests', 'seats'],
+  ARRAY['asOf', 'databaseBytes', 'month', 'objectBytes', 'providers', 'refusedRequests', 'seats'],
   'usage: only totals of the institution, no identifier'
 );
 
