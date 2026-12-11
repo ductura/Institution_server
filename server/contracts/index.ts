@@ -358,7 +358,7 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsEventsGet, opsStatus } from "./routes/index.ts";
+export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,

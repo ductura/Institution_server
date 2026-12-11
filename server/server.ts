@@ -136,6 +136,7 @@ import {
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -808,6 +809,10 @@ async function main(): Promise<void> {
         serverVersion: SERVER_VERSION,
         release: releaseOf(process.env),
       }),
+      // NF-O-KOPIJE-SRV: the operator's read of the backups (last set, offsite,
+      // last failure, last restore proof), from the journal file named by
+      // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
+      createOpsBackupsRouteFor(databases.main, process.env),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
