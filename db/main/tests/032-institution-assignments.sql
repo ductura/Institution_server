@@ -298,6 +298,8 @@ ALTER TABLE evidence.submission_note DISABLE TRIGGER submission_note_no_truncate
 ALTER TABLE evidence.submission_reconstruction DISABLE TRIGGER submission_reconstruction_no_truncate;
 -- A student's amendment or dispute of an event (SRV-1314) references the assignment and is append-only.
 ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
+-- A student's explanation of an event (NF-STUDENT-OBJASNJENJE) references the assignment and is append-only.
+ALTER TABLE evidence.event_explanation DISABLE TRIGGER event_explanation_no_truncate;
 -- The kind of origin of a change (SRV-0910) references the assignment and is append-only.
 ALTER TABLE evidence.origin_change DISABLE TRIGGER origin_change_no_truncate;
 -- The findings of the match with the assistant (SRV-1230) reference the assignment and are append-only.
@@ -416,6 +418,7 @@ ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_t
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
+ALTER TABLE evidence.event_explanation ENABLE TRIGGER event_explanation_no_truncate;
 ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;
 ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;

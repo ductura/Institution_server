@@ -36,7 +36,7 @@ export type DeadlineExtensionInput = {
   readonly reasonId: string;
 };
 
-type Refusal = { readonly status: "unauthorized" | "not_found" };
+export type Refusal = { readonly status: "unauthorized" | "not_found" };
 export type DeadlineExtensionAdd =
   | {
       readonly status: "added";
@@ -51,14 +51,14 @@ export type DeadlineExtensionList =
 const FIELDS =
   'id, student_id AS "studentId", previous_due_at AS "previousDueAt", due_at AS "dueAt", ' +
   'reason_id AS "reasonId", created_by AS "createdBy", created_at AS "createdAt"';
-const ADD_SQL = `SELECT ${FIELDS}, earlier_submissions AS "earlierSubmissions"
+export const ADD_SQL = `SELECT ${FIELDS}, earlier_submissions AS "earlierSubmissions"
   FROM institution.extend_assignment_deadline($1::uuid, $2::uuid, $3::timestamptz, $4::text)`;
-const LIST_SQL = `SELECT ${FIELDS} FROM institution.deadline_extensions($1::uuid)`;
+export const LIST_SQL = `SELECT ${FIELDS} FROM institution.deadline_extensions($1::uuid)`;
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
-type Row = {
+export type Row = {
   id: unknown;
   studentId: unknown;
   previousDueAt: unknown;
@@ -69,13 +69,13 @@ type Row = {
   earlierSubmissions?: unknown;
 };
 
-const isId = (value: unknown): value is string =>
+export const isId = (value: unknown): value is string =>
   typeof value === "string" && LOWER_UUID.test(value);
-const isReason = (value: unknown): value is Reason =>
+export const isReason = (value: unknown): value is Reason =>
   (REASONS as readonly unknown[]).includes(value);
 
 /** A finite instant written by Date.toISOString, or undefined. */
-function instantInput(value: unknown): string | undefined {
+export function instantInput(value: unknown): string | undefined {
   if (typeof value !== "string" || !INSTANT.test(value)) return undefined;
   const date = new Date(value);
   return Number.isFinite(date.getTime()) && date.toISOString() === value ? value : undefined;
@@ -88,7 +88,7 @@ function instantOf(value: unknown): string {
   return value.toISOString();
 }
 
-function extensionOf(row: Row): DeadlineExtension {
+export function extensionOf(row: Row): DeadlineExtension {
   if (
     !isId(row.id) ||
     (row.studentId !== null && !isId(row.studentId)) ||
@@ -112,7 +112,7 @@ function extensionOf(row: Row): DeadlineExtension {
   };
 }
 
-function codeOf(error: unknown): unknown {
+export function codeOf(error: unknown): unknown {
   try {
     return error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
   } catch {
@@ -120,7 +120,7 @@ function codeOf(error: unknown): unknown {
   }
 }
 
-function refusalOf(code: unknown): Refusal | undefined {
+export function refusalOf(code: unknown): Refusal | undefined {
   if (code === "ZD401") return { status: "unauthorized" };
   if (code === "ZD403") return { status: "not_found" };
   return undefined;

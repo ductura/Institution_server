@@ -12,6 +12,20 @@ export {
   createExerciseRubricPublication,
   type ExerciseRubricPublicationInput,
 } from "./publication.ts";
+export {
+  createAssessmentPublication,
+  type AssessmentDraftItem,
+  type AssessmentPublicationInput,
+  type AssessmentPublicationRecord,
+  type AssessmentRefusal,
+} from "./assessment.ts";
+export {
+  createWorkGrade,
+  type StudentWorkGrade,
+  type TeacherWorkGrade,
+  type WorkGradeInput,
+  type WorkGradeRefusal,
+} from "./grade.ts";
 
 export type WorkRubricLevel = 0 | 1 | 2;
 
@@ -41,11 +55,24 @@ export type WorkRubricStore = {
     criterionId: string,
     level: WorkRubricLevel | null,
     note: string | null,
-  ): Promise<{ readonly status: "saved"; readonly mark: WorkRubricMark } | WorkRubricRefusal>;
+  ): Promise<
+    | {
+        readonly status: "saved";
+        readonly mark: WorkRubricMark;
+        /** KONZ-NASTAVA-SRV: the author's level of the criterion just before, in the same transaction. */
+        readonly previousLevel: WorkRubricLevel | null;
+      }
+    | WorkRubricRefusal
+  >;
 };
 
 const SQL = {
   list: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.list_work_rubric($1)",
+  // KONZ-NASTAVA-SRV: two saves of the same author, work and criterion run one after the
+  // other, so each reads the level the other left (the comment-delay lock, on-works.ts).
+  lock: "SELECT pg_advisory_xact_lock(hashtextextended('work_rubric_level:' || app.current_user_id() || ':' || $1::text || ':' || $2::text, 0))",
+  previous:
+    "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.list_work_rubric($1) WHERE criterion_id = $2",
   save: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark($1, $2, $3::smallint, $4)",
 } as const;
 
@@ -115,11 +142,17 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
       }),
     save: (token, documentId, criterionId, level, note) =>
       run(token, async (tx) => {
+        // The level before this save, for the action record: a first level is a grade given,
+        // a later change or removal a grade changed (http/work-rubric).
+        await tx.query(SQL.lock, [documentId, criterionId]);
+        const before = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
+        if (before.length > 1) throw new Malformed();
+        const previousLevel = before[0]?.mark.level ?? null;
         const rows = await rowsOf(tx, SQL.save, [documentId, criterionId, level, note]);
         if (rows.length !== 1) throw new Malformed();
         const { mark } = toRow(rows[0]!);
         if (mark.criterionId !== criterionId) throw new Malformed();
-        return { status: "saved" as const, mark };
+        return { status: "saved" as const, mark, previousLevel };
       }),
   };
 }

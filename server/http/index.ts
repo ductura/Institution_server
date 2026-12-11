@@ -9,7 +9,8 @@ export {
 } from "../log/index.ts";
 export { createAuthRoutes } from "./auth.ts";
 export { createStudentNotesRoutesFor } from "./student-notes.ts";
-export { createWorkSourceRoutesFor } from "./work-sources/index.ts";
+export { createWorkSourceCheckRouteFor, createWorkSourceRoutesFor } from "./work-sources/index.ts";
+export { CROSSREF_GATE } from "./crossref-gate.ts";
 export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
@@ -43,6 +44,10 @@ export {
   createConsultationRecordRoutesFor,
 } from "./consultation-records/index.ts";
 export { createEventDisputeRoutes, createEventDisputeRoutesFor } from "./event-disputes/index.ts";
+export {
+  createEventExplanationRoutes,
+  createEventExplanationRoutesFor,
+} from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export {
   createStudentDataExportRoutes,
@@ -86,8 +91,18 @@ export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
+export {
+  createOpsAlarmBoardRoutes,
+  createOpsAlarmBoardRoutesFor,
+} from "./ops-alarm-board/index.ts";
+export {
+  createInfrastructureHostSampler,
+  createInfrastructureMetricsRoute,
+  createInfrastructureMetricsRouteFor,
+} from "./infrastructure-metrics/index.ts";
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
+export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,
@@ -141,6 +156,12 @@ export {
   createCourseOpeningRoutesFor,
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
+export {
+  createAdminYearOpeningPreviewRoute,
+  createAdminYearOpeningsRoute,
+  createYearOpeningRoutes,
+  createYearOpeningRoutesFor,
+} from "./year-openings/index.ts";
 export {
   createStatusExportRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -406,6 +427,7 @@ export {
   type WorkerProcess,
 } from "./worker-composition.ts";
 export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";
@@ -480,6 +502,10 @@ export { createStudentAssignmentWorkRouteFor } from "./student-assignment-work.t
 export { createStudentMyAssignmentsRouteFor } from "./student-my-assignments.ts";
 export { createStudentCoursePageRoute, createStudentCoursePageRouteFor } from "./student/index.ts";
 export {
+  createCourseAnnouncementsRoutes,
+  createCourseAnnouncementsRoutesFor,
+} from "./course-announcements/index.ts";
+export {
   createCourseWeeklyPlanRoutes,
   createCourseWeeklyPlanRoutesFor,
 } from "./course-weekly-plan/index.ts";
@@ -553,6 +579,11 @@ export {
 } from "./student-access-log.ts";
 export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
 export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+// NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+export {
+  createRepositoryPackageRoute,
+  createRepositoryPackageRouteFor,
+} from "./work-export/index.ts";
 export {
   createWorkExportSlidesRoute,
   createWorkExportSlidesRouteFor,
@@ -561,6 +592,10 @@ export {
 export {
   createPortableRecordRoute,
   createPortableRecordRouteFor,
+} from "./portable-record/index.ts";
+export {
+  createEvidenceExportRoute,
+  createEvidenceExportRouteFor,
 } from "./portable-record/index.ts";
 export { createWorkVersionRouteFor } from "./time-machine/index.ts";
 export { createWorkCompareRoute, createWorkCompareRouteFor } from "./work-compare/index.ts";
@@ -681,3 +716,5 @@ export {
   type ShutdownHook,
 } from "./shutdown.ts";
 export { createStatementRoutesFor } from "./statement/index.ts";
+// KONZ-ZAPIS-SRV: the operator console's action record, for server/server.ts.
+export { actionRecorderFor } from "../log/index.ts";

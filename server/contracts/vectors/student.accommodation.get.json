@@ -19,7 +19,9 @@
           "cache-control": "no-store"
         },
         "body": {
-          "marked": true
+          "marked": true,
+          "kinds": ["dictation"],
+          "considerations": ["large_insertions", "uniform_rhythm"]
         }
       }
     },
@@ -41,7 +43,9 @@
           "cache-control": "no-store"
         },
         "body": {
-          "marked": false
+          "marked": false,
+          "kinds": [],
+          "considerations": []
         }
       }
     },

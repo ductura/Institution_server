@@ -1,0 +1,377 @@
+{
+  "route": "student.course-announcements.get",
+  "vectors": [
+    {
+      "name": "page",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "announcements": [
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d003",
+              "groupId": null,
+              "title": "Ispravak: termin predavanja",
+              "body": "Ispravak prethodne obavijesti: predavanje počinje u 10:15.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": "00000000-0000-4000-8000-00000000d001",
+              "createdAt": "2026-10-12T09:30:00.000Z"
+            },
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d002",
+              "groupId": "00000000-0000-4000-8000-0000000000b1",
+              "title": "Dvorana za seminar",
+              "body": "Seminar grupe 2 ovaj tjedan održava se u dvorani 203.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": null,
+              "createdAt": "2026-10-12T09:00:00.000Z"
+            },
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d001",
+              "groupId": null,
+              "title": "Promjena termina predavanja",
+              "body": "Predavanje u srijedu 14. listopada počinje u 10:00 umjesto u 9:00, u istoj dvorani.\nMolimo dođite na vrijeme.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": null,
+              "createdAt": "2026-10-12T08:30:00.000Z"
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "more-than-a-page",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "announcements": [
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d003",
+              "groupId": null,
+              "title": "Ispravak: termin predavanja",
+              "body": "Ispravak prethodne obavijesti: predavanje počinje u 10:15.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": "00000000-0000-4000-8000-00000000d001",
+              "createdAt": "2026-10-12T09:30:00.000Z"
+            },
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d002",
+              "groupId": "00000000-0000-4000-8000-0000000000b1",
+              "title": "Dvorana za seminar",
+              "body": "Seminar grupe 2 ovaj tjedan održava se u dvorani 203.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": null,
+              "createdAt": "2026-10-12T09:00:00.000Z"
+            }
+          ],
+          "nextBefore": "00000000-0000-4000-8000-00000000d002"
+        }
+      }
+    },
+    {
+      "name": "next-page",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-00000000d002"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "announcements": [
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d001",
+              "groupId": null,
+              "title": "Promjena termina predavanja",
+              "body": "Predavanje u srijedu 14. listopada počinje u 10:00 umjesto u 9:00, u istoj dvorani.\nMolimo dođite na vrijeme.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": null,
+              "createdAt": "2026-10-12T08:30:00.000Z"
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "no-announcements",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "announcements": [],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "only-whole-course",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1",
+          "announcements": [
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d003",
+              "groupId": null,
+              "title": "Ispravak: termin predavanja",
+              "body": "Ispravak prethodne obavijesti: predavanje počinje u 10:15.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": "00000000-0000-4000-8000-00000000d001",
+              "createdAt": "2026-10-12T09:30:00.000Z"
+            },
+            {
+              "announcementId": "00000000-0000-4000-8000-00000000d001",
+              "groupId": null,
+              "title": "Promjena termina predavanja",
+              "body": "Predavanje u srijedu 14. listopada počinje u 10:00 umjesto u 9:00, u istoj dvorani.\nMolimo dođite na vrijeme.",
+              "authorId": "00000000-0000-4000-8000-0000000000e1",
+              "correctsId": null,
+              "createdAt": "2026-10-12T08:30:00.000Z"
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000190011d"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000190011e"
+        }
+      }
+    },
+    {
+      "name": "teacher-of-course",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000190011f"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-00000000dead"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000001900120"
+        }
+      }
+    },
+    {
+      "name": "cursor-not-of-course",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-00000000d0ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000001900121"
+        }
+      }
+    },
+    {
+      "name": "invalid-cursor",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        },
+        "query": {
+          "before": "neispravno"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000001900122"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000000c1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000001900123"
+        }
+      }
+    }
+  ]
+}

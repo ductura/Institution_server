@@ -56,6 +56,16 @@ const draftsOf = (state: State) => {
   if (all === undefined) DRAFTS.set(state, (all = []));
   return all;
 };
+/** NF-N-SKUPNO-SRV: gives away every draft of the author on one work; how many were published. */
+export function publishDraftsOf(state: State, authorId: string, documentId: string): number {
+  const drafts = draftsOf(state);
+  const own = drafts.filter((d) => d.authorId === authorId && d.documentId === documentId);
+  DRAFTS.set(
+    state,
+    drafts.filter((d) => !own.includes(d)),
+  );
+  return own.length;
+}
 const bankOf = (state: State, accountId: string) => {
   let all = BANKS.get(state);
   if (all === undefined) BANKS.set(state, (all = new Map()));

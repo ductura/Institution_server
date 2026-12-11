@@ -292,4 +292,8 @@ export function createStudentDataExportRoutesFor(
   });
 }
 
-export { studentDataExportStorage } from "./storage.ts";
+export {
+  isStudentDataExportDirectory,
+  studentDataExportDirectory,
+  studentDataExportStorage,
+} from "./storage.ts";

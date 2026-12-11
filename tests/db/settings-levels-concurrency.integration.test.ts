@@ -18,9 +18,9 @@ const APP_URL = process.env.APP_DATABASE_URL ?? "";
 
 const suffix = randomBytes(4).toString("hex");
 const institution = randomUUID();
-const engineer = randomUUID();
+const administrator = randomUUID();
 const student = randomUUID();
-const engineerToken = randomBytes(32).toString("base64url");
+const administratorToken = randomBytes(32).toString("base64url");
 const studentToken = randomBytes(32).toString("base64url");
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 1 });
@@ -59,7 +59,7 @@ beforeAll(async () => {
     `it-set-${suffix}`,
   ]);
   for (const [id, name] of [
-    [engineer, "engineer"],
+    [administrator, "administrator"],
     [student, "student"],
   ] as const) {
     await admin.query(
@@ -68,21 +68,20 @@ beforeAll(async () => {
       [id, institution, `https://issuer-${suffix}.test`, `sub-${name}`, `${name}@it-set.example`],
     );
   }
-  // The higher level is network_security: its writer needs only an
-  // appointment row, which the cleanup can delete again. An institution
-  // administrator is appointed through the operator procedure, whose audit
-  // rows are append-only and would stay behind. Both levels go through the
-  // same lock and the same two checks of set_value.
-  await admin.query(
-    `INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by, appointed_at)
-     VALUES ($1, $2, $2, now() - interval '1 minute')`,
-    [institution, engineer],
-  );
+  // The higher level is network_security, written by the institution
+  // administrator (OP-PRAVA-POSTAVKE), who comes into office only through the
+  // operator procedure; the cleanup removes its append-only trail with the
+  // triggers off. Both levels go through the same lock and the same two
+  // checks of set_value.
+  await admin.query("SELECT institution.appoint_institution_admin($1, $2)", [
+    administrator,
+    "Zahtjev T/2026",
+  ]);
   await admin.query(
     `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
      VALUES (sha256(convert_to($1, 'UTF8')), $2, $4, now() + interval '1 hour'),
             (sha256(convert_to($3, 'UTF8')), $5, $4, now() + interval '1 hour')`,
-    [engineerToken, engineer, studentToken, institution, student],
+    [administratorToken, administrator, studentToken, institution, student],
   );
 });
 
@@ -92,10 +91,15 @@ afterAll(async () => {
     await admin.query("DELETE FROM settings.value WHERE key = ANY ($1)", [keys]);
     await admin.query("DELETE FROM settings.change WHERE key = ANY ($1)", [keys]);
     await admin.query("DELETE FROM identity.session WHERE institution_id = $1", [institution]);
-    await admin.query(
-      "DELETE FROM identity.network_engineer_appointment WHERE institution_id = $1",
-      [institution],
-    );
+    await admin.query("BEGIN");
+    await admin.query("SET LOCAL session_replication_role = replica");
+    await admin.query("DELETE FROM audit.teacher_role_event WHERE institution_id = $1", [
+      institution,
+    ]);
+    await admin.query("DELETE FROM institution.institution_role WHERE institution_id = $1", [
+      institution,
+    ]);
+    await admin.query("COMMIT");
     await admin.query("DELETE FROM identity.user_account WHERE institution_id = $1", [institution]);
     await admin.query("DELETE FROM identity.institution WHERE id = $1", [institution]);
   } finally {
@@ -108,7 +112,7 @@ describe("settings.set_value under concurrent writes of one key", () => {
   it("a lower value written while a bound is open waits, then is refused (ZD409)", async () => {
     const key = `network.race_bound_first_${suffix}`;
     keys.push(key);
-    const first = await begin(engineerToken);
+    const first = await begin(administratorToken);
     const second = await begin(studentToken);
     try {
       await first.query(SET, ["network_security", key, null, '{"max": 4}']);
@@ -136,7 +140,7 @@ describe("settings.set_value under concurrent writes of one key", () => {
     const key = `network.race_value_first_${suffix}`;
     keys.push(key);
     const first = await begin(studentToken);
-    const second = await begin(engineerToken);
+    const second = await begin(administratorToken);
     try {
       await first.query(SET, ["personal", key, "9", null]);
       const pid = await pidOf(second);
@@ -166,9 +170,9 @@ describe("settings.set_value under concurrent writes of one key", () => {
         cause: "set",
         oldValue: null,
         newValue: null,
-        changedBy: engineer,
+        changedBy: administrator,
       },
-      { level: "personal", cause: "bound", oldValue: 9, newValue: null, changedBy: engineer },
+      { level: "personal", cause: "bound", oldValue: 9, newValue: null, changedBy: administrator },
     ]);
   });
 });

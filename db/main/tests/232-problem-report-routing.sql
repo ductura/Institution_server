@@ -4,6 +4,9 @@
 -- network engineer of the institution, an account report and a course report
 -- without a course the administrator, a course report with a course the team
 -- of that course; nobody else. The reader never learns who sent a report.
+-- Since OP-PRAVA-PRIJAVE (20261222050000) a technical report also reaches the
+-- administrator, who changes its state; the network engineer only reads it
+-- (the operator rules in detail: 337-problem-report-operator-read-only.sql).
 -- The state trail is append-only. All people and texts are invented
 -- (fixtures/institution.inc); Boris is appointed network engineer here.
 BEGIN;
@@ -97,13 +100,15 @@ $$;
 SELECT is(pg_temp.seen('boris'), 'technical:network_engineer:Izmišljeni opis: ne sprema se.',
   'the network engineer reads only the technical report of his institution');
 SELECT is(pg_temp.seen('iva'),
-  'account:institution_admin:Izmišljeni opis: ne vidim ulogu. | course:institution_admin:Izmišljeni opis: koji kolegij?',
-  'the administrator reads the account report and the course report naming no course');
+  'account:institution_admin:Izmišljeni opis: ne vidim ulogu. | course:institution_admin:Izmišljeni opis: koji kolegij? | technical:institution_admin:Izmišljeni opis: ne sprema se.',
+  'the administrator reads the account report, the course report naming no course and the technical report');
+SELECT is(pg_temp.seen('lea'), 'technical:institution_admin:Izmišljeni opis druge ustanove.',
+  'the administrator of fak-b reads only the technical report of her own institution');
 SELECT is(pg_temp.seen('vesna'),
   'course:course_teacher:Izmišljeni opis nastavnice. | course:course_teacher:Izmišljeni opis: rok zadatka.',
   'the teacher of K1 reads the reports about K1');
 SELECT is(pg_temp.seen(a.name), '', a.name || ' is a reader but nothing reaches them')
-FROM (VALUES ('marko'), ('lea'), ('petra')) AS a (name);
+FROM (VALUES ('marko'), ('petra')) AS a (name);
 SELECT is(pg_temp.seen(a.name), 'ZD403: forbidden', a.name || ' reads no reports')
 FROM (VALUES ('ana'), ('dora'), ('tomo'), ('nina')) AS a (name);
 SELECT is(pg_temp.seen(t.name), 'ZD401: not authenticated', 'session ' || t.name || ' is not signed in')
@@ -139,15 +144,15 @@ SELECT is((SELECT string_agg(status || '/' || actor_role, ',' ORDER BY occurred_
              FROM identity.problem_report_status_event), 'resolved/course_teacher,received/course_teacher',
   'each change is one row of the trail with the role');
 SELECT is(pg_temp.mark('iva', 'a1', 'resolved'), 'true', 'Iva resolves the account report');
-SELECT is(pg_temp.mark('boris', 't1', 'resolved'), 'true', 'Boris resolves the technical report');
+SELECT is(pg_temp.mark('boris', 't1', 'resolved'), 'ZD403: forbidden', 'Boris, the operator, does not change the technical report');
+SELECT is(pg_temp.mark('iva', 't1', 'resolved'), 'true', 'Iva resolves the technical report');
+SELECT is(pg_temp.mark('boris', 'a1', 'resolved'), 'ZD403: forbidden', 'nor does the network engineer change an account report');
 SELECT is(pg_temp.mark(c.actor, c.report, 'resolved'), 'ZD404: not found', c.what)
 FROM (VALUES
   ('iva', 'c1', 'the administrator does not change the report about K1'),
-  ('iva', 't1', 'nor a technical report'),
-  ('boris', 'a1', 'the network engineer does not change an account report'),
   ('marko', 'c1', 'a teacher of K2 does not change a report about K1'),
   ('vesna', 'c0', 'a teacher does not change a course report naming no course'),
-  ('lea', 'tb', 'an administrator of fak-b does not change a technical report'),
+  ('lea', 't1', 'an administrator of fak-b does not change a technical report of fak-a'),
   ('petra', 'c1', 'nor a teacher of another institution')
 ) AS c (actor, report, what);
 SELECT is(pg_temp.ask('iva', $$ SELECT identity.set_problem_report_status('PR-0000000000', 'resolved')::text $$),

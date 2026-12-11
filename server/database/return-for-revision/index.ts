@@ -73,3 +73,14 @@ export function createReturnForRevision(withActor: WithActor): ReturnForRevision
     },
   };
 }
+
+export {
+  createReturnsForRevision,
+  requireWorksOf,
+  RETURNS_FOR_REVISION_LIMIT,
+  validBatch,
+  WorkBatchRefused,
+  type ReturnsForRevision,
+  type WorkReturnItem,
+  type WorkReturnsResult,
+} from "./bulk.ts";

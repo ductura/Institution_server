@@ -208,6 +208,12 @@ const CREATE_EVENT_DISPUTE: Step = {
   headers: ORIGIN,
   body: { kind: "dispute", eventId: "pastes/0", text: "Izmišljeno osporavanje opisa." },
 };
+const CREATE_EVENT_EXPLANATION: Step = {
+  path: `/api/v1/works/${IDS.document}/event-explanations`,
+  as: "student",
+  headers: ORIGIN,
+  body: { eventId: "pastes/0", context: "own_notes", text: "Izmišljeno objašnjenje iz bilježaka." },
+};
 const ANCHOR = {
   nodeId: "0a000000-0000-4000-8000-000000000001",
   quote: "Izmišljeno",
@@ -973,6 +979,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         ],
       },
     },
+  },
+  // NF-S-REPOZITORIJ-SRV: the package of a defended thesis, read by the student owner.
+  "work.repository-package.get": {
+    before: [
+      {
+        path: `/api/v1/works/${IDS.document}/thesis-stage`,
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { stage: "defended", defenseAt: "2027-06-15T09:00:00Z" },
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/repository-package`, as: "student" },
   },
   // SRV-V16-POPIS-FAKULTET: the theses of the faculty, read by the administrator.
   "institution.thesis-overview.get": {
@@ -1830,6 +1849,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  "teacher.course-announcements.post": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/announcements`,
+      method: "POST",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { title: "Izmišljena obavijest", body: "Izmišljeni tekst obavijesti." },
+    },
+  },
+  "teacher.course-announcements.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/announcements`, as: "nastavnik" },
+  },
+  "student.course-announcements.get": {
+    request: { path: `/api/v1/student/courses/${IDS.course}/announcements`, as: "student" },
+  },
   "student.course-syllabus.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/syllabus`, as: "student" },
   },
@@ -1990,6 +2024,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  // NF-S-EVID-IZVOZ-SRV: the owner's evidence export of the seeded work.
+  "student.evidence-export.get": {
+    request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
+  },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
     before: SUBMIT_STEPS,
@@ -2072,6 +2110,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "student.work-sources.put": { request: SAVE_SOURCE },
+  "student.work-sources.check.post": {
+    before: [SAVE_SOURCE],
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/sources/${WORK_SOURCE.id}/check`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "student.work-sources.delete": {
     before: [SAVE_SOURCE],
     request: {
@@ -2226,6 +2273,58 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
+  },
+  // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
+  // starts with one open alarm and one open incident.
+  "ops.alarms.get": { request: { path: "/api/v1/ops/alarms", as: "administrator" } },
+  "ops.alarm-acknowledgments.post": {
+    request: {
+      path: "/api/v1/ops/alarms/acknowledgments",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { alarmId: "00000000-0000-4000-8000-a1a100000001" },
+    },
+  },
+  "ops.incidents.get": { request: { path: "/api/v1/ops/incidents", as: "administrator" } },
+  "ops.incidents.post": {
+    request: {
+      path: "/api/v1/ops/incidents",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        institutionId: null,
+        alarmId: null,
+        state: "identified",
+        note: "Održavanje mreže.",
+        publicMessage: "Kratki prekidi rada.",
+      },
+    },
+  },
+  "ops.incident-updates.post": {
+    request: {
+      path: "/api/v1/ops/incidents/updates",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        incidentId: "00000000-0000-4000-8000-c1c100000001",
+        state: "resolved",
+        note: "Riješeno.",
+        publicMessage: "Rad je ponovno uredan.",
+      },
+    },
+  },
+  "platform.service-notices.get": { request: { path: "/api/v1/service-notices", as: "student" } },
+  // SRV-INFRA-METRIKE: the same grant, then the view of the last hour.
+  "infrastructure.metrics.get": {
+    before: [
+      {
+        path: "/api/v1/ops/infrastructure-permissions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { userId: IDS.operator },
+      },
+    ],
+    request: { path: "/api/v1/infrastructure/metrics?range=1h", as: "operater" },
   },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {
@@ -2570,6 +2669,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_DISPUTE],
     request: { path: `/api/v1/works/${IDS.document}/event-disputes`, as: "nastavnik" },
   },
+  "work.event-explanations.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_EVENT_EXPLANATION],
+    request: { path: `/api/v1/works/${IDS.document}/event-explanations`, as: "nastavnik" },
+  },
   "work.assistant-match.get": {
     before: [ASSISTANT_MATCH_POST],
     request: { path: `/api/v1/works/${IDS.document}/assistant-match`, as: "nastavnik" },
@@ -2808,6 +2911,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.event-disputes.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: CREATE_EVENT_DISPUTE,
+  },
+  "work.event-explanations.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_EVENT_EXPLANATION,
   },
   "work.versions.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
@@ -3093,6 +3200,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // NF-N-OBAV-SRV: the teacher's work events and the muted kinds over every kind.
   "notifications.work-events.list.get": {
     request: { path: "/api/v1/notifications/work-events", as: "nastavnik" },
+  },
+  "notifications.course-announcements.list.get": {
+    request: { path: "/api/v1/notifications/course-announcements", as: "student" },
   },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
@@ -3531,6 +3641,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "ops.action-log.get": {
+    request: {
+      path: "/api/v1/ops/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "administrator",
+    },
+  },
+  "institution.action-log.get": {
+    request: {
+      path: "/api/v1/institution/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "administrator",
+    },
+  },
+  "teacher.course-action-log.get": {
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z`,
+      as: "nastavnik",
+    },
+  },
+  "student.action-log.get": {
+    request: {
+      path: "/api/v1/student/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
+      as: "student",
+    },
+  },
   "institution.retention.get": {
     request: { path: "/api/v1/institution/retention", as: "administrator" },
   },
@@ -3610,6 +3744,58 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         true;
     },
     request: { path: `/api/v1/works/${IDS.document}/rubric-publication`, as: "student" },
+  },
+  "teacher.assessment-publication.post": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/assessment-publication`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        rubricVersion: 0,
+        selectedLevels: [{ criterionId: "sources", level: 1 }],
+        feedback: "Izmišljeno obrazloženje.",
+      },
+    },
+  },
+  "teacher.assessment-publications.post": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/assessment-publications`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        rubricVersion: 0,
+        works: [{ documentId: IDS.document, feedback: "Izmišljeno obrazloženje." }],
+      },
+    },
+  },
+  "student.assessment-publication.get": {
+    request: { path: `/api/v1/works/${IDS.document}/assessment-publication`, as: "student" },
+  },
+  "teacher.work-grade.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },
+  },
+  "teacher.work-grade.put": {
+    prepare(state) {
+      state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
+    },
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/grade`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { grade: "4", reason: null, publish: false },
+    },
+  },
+  "student.work-grade.get": {
+    request: { path: `/api/v1/works/${IDS.document}/grade`, as: "student" },
   },
   "teacher.mentorship.get": {
     request: { path: `/api/v1/teacher/mentorships/${IDS.mentorship}`, as: "nastavnik" },
@@ -3874,6 +4060,46 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { decision: "approve", reasonId: "justified" },
     },
   },
+  // NF-N-SKUPNO-SRV: the teacher acts on several students or works of an assignment at once.
+  "teacher.deadline-extension-some.post": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/deadline-extensions/some`,
+      as: "nastavnik",
+      body: {
+        scope: "some",
+        requestKey: "d2e00000-0000-4000-8000-0000000000a1",
+        studentIds: [IDS.student],
+        dueAt: "2030-01-01T12:00:00.000Z",
+        reasonId: "justified",
+      },
+    },
+  },
+  "teacher.returns-for-revision.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/returns-for-revision`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        requestKey: "d2e00000-0000-4000-8000-0000000000a2",
+        documentIds: [IDS.document],
+        comment: "Doradi uvod.",
+        revisionDueAt: "2026-12-10T12:00:00Z",
+      },
+    },
+  },
+  "teacher.comments-publish.post": {
+    before: [DRAFT_STEP],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/comments-publish`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        requestKey: "d2e00000-0000-4000-8000-0000000000a3",
+        documentIds: [IDS.document],
+      },
+    },
+  },
   // SRV-1903: the student submits, then withdraws before the deadline.
   "student.submission-withdrawal.post": {
     before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
@@ -3948,6 +4174,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       method: "PUT",
       body: { marked: true },
+    },
+  },
+  "student.accommodation-kinds.put": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/accommodation/kinds`,
+      as: "student",
+      method: "PUT",
+      body: { kinds: ["dictation"] },
     },
   },
   "teacher.student-accommodation.get": {
@@ -4055,6 +4289,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/course-openings/${OPENED_COURSE}/resolution`,
       as: "administrator",
       body: { resolution: "kept", targetCourseId: null },
+    },
+  },
+  "institution.admin-year-opening-preview.post": {
+    request: {
+      path: "/api/v1/institution/admin/year-openings/preview",
+      as: "administrator",
+      body: { academicYear: "2027/2028" },
+    },
+  },
+  "institution.admin-year-openings.post": {
+    request: {
+      path: "/api/v1/institution/admin/year-openings",
+      as: "administrator",
+      body: { academicYear: "2027/2028", sourceCourseIds: [IDS.course] },
     },
   },
   "teacher.course-assignments-copy.post": {

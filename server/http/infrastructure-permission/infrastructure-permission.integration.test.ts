@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { createActionRecorder } from "../../log/index.ts";
+import { deviceLabel } from "../../session/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createInfrastructurePermissionRoutesFor } from "./index.ts";
@@ -41,6 +43,12 @@ const withActor: WithActor = (token, work) => {
   } as ActorTransaction);
 };
 const log = vi.fn(async (_record: unknown) => ({ ok: true }) as never);
+// KONZ-ZAPIS-SRV: the real check of the action record over a fake store.
+const appended: unknown[] = [];
+const recordAction = createActionRecorder({ store: { append: (row) => appended.push(row) } });
+const REQUEST_ID = expect.stringMatching(
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u,
+);
 let server: Running;
 let closed: Running;
 
@@ -121,7 +129,10 @@ async function start(layers: Parameters<typeof createLayers>[0]): Promise<Runnin
     port: 0,
     layers: createLayers(layers),
     databases: createDatabases(),
-    routes: createInfrastructurePermissionRoutesFor({ withActor }, { log, now: () => NOW }),
+    routes: createInfrastructurePermissionRoutesFor(
+      { withActor },
+      { log, record: recordAction, now: () => NOW },
+    ),
   });
 }
 
@@ -140,6 +151,7 @@ afterAll(async () => {
 beforeEach(() => {
   answer.mockReset();
   log.mockClear();
+  appended.length = 0;
   statements.length = 0;
 });
 
@@ -191,6 +203,21 @@ it("grants the permission, answers the grant and logs who granted it", async () 
       permissionId: GRANT_ID,
     },
   });
+  expect(appended).toEqual([
+    {
+      actorKind: "account",
+      actorId: OPERATOR,
+      actorRole: "operator",
+      systemJob: null,
+      action: "infrastructure_permission_granted",
+      subjectKind: "infrastructure_permission",
+      subjectId: GRANT_ID,
+      requestId: REQUEST_ID,
+      sessionId: null,
+      // KONZ-UREDJAJ-SRV: the device of the presented session, issued by the server.
+      deviceLabel: deviceLabel(TOKEN),
+    },
+  ]);
 });
 
 it("a grant already in force answers changed false and logs nothing again", async () => {
@@ -200,6 +227,7 @@ it("a grant already in force answers changed false and logs nothing again", asyn
   expect(((await response.json()) as { changed: boolean }).changed).toBe(false);
   await settle();
   expect(log).not.toHaveBeenCalled();
+  expect(appended).toEqual([]);
 });
 
 it("revokes the permission and logs the revocation", async () => {
@@ -220,6 +248,9 @@ it("revokes the permission and logs the revocation", async () => {
     event: "operator.infrastructure_permission_changed",
     fields: { action: "revoked", userId: ENGINEER, operatorId: OPERATOR },
   });
+  expect(appended).toMatchObject([
+    { actorId: OPERATOR, action: "infrastructure_permission_revoked", subjectId: GRANT_ID },
+  ]);
 });
 
 it("a revocation without a grant in force changes nothing and logs nothing", async () => {

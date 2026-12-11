@@ -1,4 +1,4 @@
-// KOL-SILABUS-SRV acceptance over HTTP on the real functions in PostgreSQL (migration 20261221970000):
+// KOL-SILABUS-SRV acceptance over HTTP on the real functions in PostgreSQL (migration 20261222130000):
 // (1) a member of the teaching team enters the syllabus and a student of the course reads exactly it;
 // (2) the same syllabus again changes nothing, not even when it was entered; (3) the holder changes
 // it and is recorded as holder; (4) what the database refuses is 422 and changes nothing; (5) a

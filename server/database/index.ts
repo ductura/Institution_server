@@ -12,9 +12,25 @@ import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
+import type { ActionLogQuery } from "./action-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
 
+export {
+  ACTION_LOG_NAMES_MAX,
+  ACTION_LOG_PAGE,
+  ACTION_LOG_VIEWS,
+  ACTION_LOG_WINDOW_MS,
+  createActionLogReader,
+  type ActionLogQuery,
+  type ActionLogReader,
+  type ActionLogRow,
+  type ActionLogScope,
+  type ActionLogScopeRead,
+  type ActionLogView,
+  type ActionLogWindow,
+  type ActorName,
+} from "./action-log/index.ts";
 export {
   createOperatorLogReader,
   OPERATOR_LOG_PAGE,
@@ -48,6 +64,11 @@ export { createPeerReviewStore } from "./peer-review/index.ts";
 export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
+export {
+  createRepositoryPackageReader,
+  type RepositoryPackageReader,
+  type RepositoryPackageSource,
+} from "./repository-package/index.ts";
 export {
   createThesisOverviewStore,
   decodeThesisOverviewCursor,
@@ -250,7 +271,16 @@ export {
 export { createInstitutionAssignments } from "./institution-assignments.ts";
 export { createInstitutionGroups } from "./institution-groups.ts";
 export { createAdminCourses } from "./admin-courses.ts";
-export type { AdminCourseInput, AdminCourseOutcome, AdminCourses } from "./admin-courses.ts";
+export type {
+  AdminCourseInput,
+  AdminCourseOutcome,
+  AdminCourses,
+  AdminYearOpenings,
+  YearOpeningOutcome,
+  YearOpeningPreview,
+  YearOpeningPreviewOutcome,
+  YearOpeningRow,
+} from "./admin-courses.ts";
 export { createRosterImports } from "./roster-imports.ts";
 export type {
   RosterConfirmOutcome,
@@ -301,6 +331,8 @@ export {
   OPEN_WORK_NOT_STARTED,
   OPEN_WORK_ROW_MALFORMED,
   OPEN_WORK_UNAUTHENTICATED,
+  // NF-S-EVID-IZVOZ-SRV: the evidence export reads the work's receipt keys as the open route does.
+  receiptKeys,
 } from "./open-work.ts";
 export {
   ACCESS_LOG_PAGE,
@@ -410,9 +442,13 @@ export {
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
+  compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
   isWorkSourceIsbn,
+  type CatalogueRecord,
+  type SourceExistence,
+  type StoredSource,
   type WorkSource,
   type WorkSourceInput,
   type WorkSourceList,
@@ -460,6 +496,10 @@ export {
   type DeadlineExtensions,
 } from "./deadline-extensions/index.ts";
 export {
+  createDeadlineExtensionsSome,
+  type DeadlineExtensionsSome,
+} from "./deadline-extensions/index.ts";
+export {
   createDeadlineRequests,
   type DeadlineDecision,
   type DeadlineDecisionInput,
@@ -482,6 +522,14 @@ export {
   type EventDisputeList,
   type EventDisputes,
 } from "./event-disputes/index.ts";
+export {
+  createEventExplanations,
+  type EventExplanation,
+  type EventExplanationAdd,
+  type EventExplanationList,
+  type EventExplanationWorkInput,
+  type EventExplanations,
+} from "./event-explanations/index.ts";
 export {
   createSubmissionWithdrawals,
   type StoredWithdrawalReceipt,
@@ -547,6 +595,14 @@ export {
   type PortableRecordReader,
   type PortableRecordRows,
 } from "./portable-record/index.ts";
+// NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
+export {
+  createEvidenceExportReader,
+  type EvidenceExportReader,
+  type EvidenceExportSegmentRow,
+  type EvidenceExportSource,
+  type EvidenceExportSourceRead,
+} from "./evidence-export/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,
@@ -589,9 +645,14 @@ export {
   type StoredCodeTest,
 } from "./assignment-code-tests/index.ts";
 export {
+  createAssessmentPublication,
   createExerciseRubricPublication,
+  createWorkGrade,
   createWorkRubric,
+  type AssessmentDraftItem,
+  type AssessmentPublicationInput,
   type ExerciseRubricPublicationInput,
+  type WorkGradeInput,
   type WorkRubricLevel,
   type WorkRubricMark,
   type WorkRubricMarks,
@@ -623,7 +684,11 @@ export {
   type AddinRecordWithText,
   type AddinSourceValue,
 } from "./addin-link/index.ts";
-export { createReturnForRevision } from "./return-for-revision/index.ts";
+export {
+  createReturnForRevision,
+  createReturnsForRevision,
+  type ReturnsForRevision,
+} from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
@@ -788,6 +853,15 @@ export {
   createCoursePassingRulesPort,
   type PassingRulesInput,
 } from "./course-passing-rules/index.ts";
+export {
+  type CourseAnnouncementDraft,
+  type CourseAnnouncementPostResult,
+  type CourseAnnouncementRow,
+  type CourseAnnouncementsPageRead,
+  type CourseAnnouncementsPort,
+  type CourseAnnouncementsResult,
+  createCourseAnnouncementsPort,
+} from "./course-announcements/index.ts";
 export {
   type CourseSyllabusPort,
   type CourseSyllabusResult,
@@ -1092,6 +1166,13 @@ export const operatorLogReader: OperatorLogReader = createOperatorLogReader(
 );
 
 /**
+ * KONZ-CITANJE-SRV: the scoped reads of the action record
+ * (public.scoped_action_records) on the same reader pool, never the writer's.
+ */
+export const actionLogQuery: ActionLogQuery = async (text, values) =>
+  registry.pool("logsReader").query(text, [...values]);
+
+/**
  * The nightly chain check's read of the logs database (EVID-ULOGE-BAZE) over
  * LOGS_READER_DATABASE_URL, a login of ductus_logs_reader. Without the
  * variable, or after closePools, the check answers database_error.
@@ -1130,6 +1211,10 @@ export {
   type CommentDelayResult,
   type CommentDraft,
   type WorkReviewState,
+} from "./comment-delay/index.ts";
+export {
+  createCommentsPublishOnWorks,
+  type CommentsPublishOnWorks,
 } from "./comment-delay/index.ts";
 export {
   createWorkMessages,
@@ -1287,6 +1372,13 @@ export {
   type InfrastructurePermissionAction,
   type InfrastructurePermissions,
 } from "./infrastructure-permission/index.ts";
+// NF-O-ALARMI-SRV: the operator's board of alarms and incidents and the notices of an institution.
+export {
+  createOpsAlarmBoard,
+  OPS_BOARD_LIMIT,
+  type OpsAlarmBoard,
+  type OpsBoardRefusal,
+} from "./ops-alarm-board/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,

@@ -209,6 +209,7 @@ describe("fake server over HTTP", () => {
     // SRV-ED42-PRIJEDLOZI: the four suggestion routes five each.
     // SRV-F4-PM2-R15: work.plan.put five.
     // F4-PM2-R08-SRV: student.accommodation.put five.
+    // NF-PRAVEDNOST: student.accommodation-kinds.put five, as student.accommodation.put.
     // F4-PRE-R02-SRV: student.declaration-second.put five, as student.declaration.put.
     // SRV-1809: work.ai-transfer.post five; F4-MEN-R09-SRV: mentorship.working-style.put five.
     // AI-RECORDED-5000: student.declaration-third.put five, as student.declaration-second.put.
@@ -246,7 +247,16 @@ describe("fake server over HTTP", () => {
     // SRV-DOPUSTENJE-INFRA: ops.infrastructure-permissions.post and ops.infrastructure-revocations.post five each.
     // SRV-STANJE: profile.presence.put five.
     // NF-KOL-TJEDNI-SRV: teacher.course-week.put, teacher.course-week-materials.post and .delete five each.
-    expect(VECTORS.length - overHttp.length).toBe(1252);
+    // NF-N-SKUPNO-SRV: teacher.deadline-extension-some.post, teacher.returns-for-revision.post and
+    // teacher.comments-publish.post five each.
+    // NF-IZVORI-PROVJERA: student.work-sources.check.post five.
+    // NF-N-OBRAZ-SRV: teacher.assessment-publication.post and teacher.assessment-publications.post five each.
+    // NF-O-ALARMI-SRV: ops.alarm-acknowledgments.post, ops.incidents.post and
+    // ops.incident-updates.post five each. NF-N-OBJAVA-SRV: teacher.course-announcements.post five.
+    // NF-N-OCJENA-SRV: teacher.work-grade.put five.
+    // NF-A-NOVA-GODINA-SRV: the year opening and its confirmation five each.
+    // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
+    expect(VECTORS.length - overHttp.length).toBe(1327);
     expect(
       VECTORS.filter(
         (v) =>

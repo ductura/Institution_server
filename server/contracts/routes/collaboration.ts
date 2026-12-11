@@ -516,10 +516,75 @@ export const commentPlacePost = defineRoute({
   ],
 });
 
+// NF-N-SKUPNO-SRV (Ductus#2064): the teacher of an assignment publishes every draft comment of its
+// own on several works of it. Each work is published by the command of work.comments.publish.post
+// (collaboration.publish_comments): all drafts of one work at one instant. The whole request is one
+// transaction: a work of another assignment, or one the caller is not the teacher of, refuses the
+// whole request (404) and nothing is published. A work with no draft of the caller is skipped with
+// its reason, never silently. The choice is the teacher's alone (PRODUCT §5.2).
+
+/** The most works of one request. */
+export const COMMENTS_PUBLISH_MAX = 200;
+/** Why nothing was published on a work of the request. */
+export const COMMENTS_PUBLISH_SKIP_REASONS = ["no_drafts"] as const;
+
+export const teacherCommentsPublishPost = defineRoute({
+  id: "teacher.comments-publish.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/comments-publish",
+  inventory: "app/api/teacher/assignments/[assignmentId]/comments-publish/route.ts",
+  access: "course_teacher",
+  summary: `The teacher of the assignment gives every own draft comment on the works it names (1 to ${COMMENTS_PUBLISH_MAX} distinct document ids of the assignment's works) to their students, each work as by work.comments.publish.post (D-51). items follow the order of documentIds: published, with the number of comments, or skipped with reason no_drafts. A work of another assignment, one the caller is not the teacher of, an unknown or a malformed id refuses the whole request with 404 and nothing is published. The same requestKey with the same body answers the same items without publishing again; with another body it is 409. A repeated id or invalid input is 422. Success follows the database commit.`,
+  request: {
+    params: closed({ assignmentId: Id }),
+    contentType: "application/json",
+    maxBodyBytes: 96 * 1024,
+    body: closed({
+      requestKey: Id,
+      documentIds: Type.Array(WorkId, { minItems: 1, maxItems: COMMENTS_PUBLISH_MAX }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "one item per work, in the order of documentIds",
+      body: closed({
+        items: Type.Array(
+          Type.Union([
+            closed({
+              documentId: Type.String(),
+              outcome: Type.Literal("published"),
+              published: Type.Integer({ minimum: 1, maximum: 100_000 }),
+            }),
+            closed({
+              documentId: Type.String(),
+              outcome: Type.Literal("skipped"),
+              reason: literals(COMMENTS_PUBLISH_SKIP_REASONS),
+            }),
+          ]),
+          { minItems: 1, maxItems: COMMENTS_PUBLISH_MAX },
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const collaborationRoutes = [
   commentsPost,
   revisionRequestsPost,
   revisionSendPost,
   commentConfirmationPost,
   commentPlacePost,
+  teacherCommentsPublishPost,
 ] as const;

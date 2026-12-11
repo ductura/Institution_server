@@ -9,7 +9,13 @@ import { request as httpRequest } from "node:http";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import {
+  createDatabases,
+  createLayers,
+  type Running,
+  startServer,
+  type TeachingRecord,
+} from "../index.ts";
 
 import { createAssignmentMilestonesRoutesFor } from "./index.ts";
 
@@ -74,9 +80,16 @@ afterEach(async () => {
   stored = [];
   calls = [];
   touches = 0;
+  recorded.length = 0;
   next = 0;
   refuseWith = null;
 });
+
+// KONZ-NASTAVA-SRV: what the route handed the action record (token, action, kind, subject).
+const recorded: unknown[][] = [];
+const recordTeaching: TeachingRecord = (token, _response, ...rest) => {
+  recorded.push([token, ...rest]);
+};
 
 async function call(
   method: "GET" | "PUT",
@@ -90,7 +103,7 @@ async function call(
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createAssignmentMilestonesRoutesFor({ withActor }),
+    routes: createAssignmentMilestonesRoutesFor({ withActor }, recordTeaching),
   });
   return new Promise<{ status: number; body: Record<string, unknown> }>((resolve, reject) => {
     const headers: Record<string, string> = {};
@@ -262,8 +275,11 @@ describe("milestones of a course assignment over HTTP", () => {
     refuseWith = null;
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(touches).toBe(0);
+    expect(recorded).toEqual([]);
     expect((await put(TEACHER, LIST)).status).toBe(200);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(touches).toBe(1);
+    // An accepted PUT replaces the milestones and their due dates: one deadline_changed.
+    expect(recorded).toEqual([[TEACHER, "deadline_changed", "assignment", ASSIGNMENT]]);
   });
 });

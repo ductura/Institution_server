@@ -31,8 +31,8 @@ import {
   type AppStateStore,
   type WithActor,
 } from "../../database/index.ts";
-import type { LogWriter } from "../../log/index.ts";
-import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
+import type { ActionRecorder, LogWriter } from "../../log/index.ts";
+import { deviceLabel, liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
   parseJson,
@@ -69,6 +69,11 @@ export type AppStateRoutesOptions = {
   readonly recordActivity?: (token: string) => Promise<unknown>;
   /** The log service; without it the switch answers but logs nothing. */
   readonly log?: LogWriter;
+  /**
+   * KONZ-ZAPIS-SRV: the action record of the operator console
+   * (public.action_record); without it nothing is recorded there.
+   */
+  readonly record?: ActionRecorder;
   /** For tests: a monotonic clock in milliseconds, performance.now by default. */
   readonly monotonic?: () => number;
   /** For tests: the clock of the log record. */
@@ -241,6 +246,18 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
             void options.recordActivity(token).catch(() => undefined);
           }
           logSwitch(options.log, response, now, result.change);
+          // The switch as one action record: the operator, the row of the log.
+          options.record?.({
+            actorKind: "account",
+            actorId: result.change.actorId,
+            actorRole: "operator",
+            action: "app_state_changed",
+            subjectKind: "app_state_change",
+            subjectId: result.change.changeId,
+            requestId: requestIdOf(response),
+            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
+            deviceLabel: deviceLabel(token),
+          });
           return;
         }
         reportServerError(

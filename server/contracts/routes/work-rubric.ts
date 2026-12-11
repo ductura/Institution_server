@@ -207,10 +207,295 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// NF-N-OBRAZ-SRV (Ductus#2064): the published levels and justification of a graded (not
+// practice) work, after its submission, without any grade, points or sum (PG-10). A
+// publication is appended, never changed: a different content is a correction that names the
+// publication it replaces, and the same content again is a retry that adds nothing. The
+// teacher's private marks and notes (D-130) are never part of it; the justification is the
+// teacher's own text. Publishing touches neither the submission nor the evidence. A practice
+// work stays on teacher.exercise-rubric-publication.put. Every refusal of a teacher (another
+// teacher, a co-mentor by work grant, an administrator, a student, an unknown work) is the same
+// 403, so a work's existence is not revealed (C-23).
+
+const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+const PublicationId = Type.String({ pattern: UUID });
+
+export const AssessmentPublicationInput = closed(ExerciseRubricFields);
+export type AssessmentPublicationInput = Static<typeof AssessmentPublicationInput>;
+
+export const AssessmentPublication = closed({
+  id: PublicationId,
+  ...ExerciseRubricFields,
+  /** The earlier publication of the same work this one corrects; null for the first one. */
+  replaces: Type.Union([PublicationId, Type.Null()]),
+  publishedAt: ExercisePublishedAt,
+});
+export type AssessmentPublication = Static<typeof AssessmentPublication>;
+
+export const AssessmentDraftsInput = closed({
+  rubricVersion: ExerciseRubricVersion,
+  works: Type.Array(closed({ documentId: WorkId, feedback: Note }), { minItems: 1, maxItems: 50 }),
+});
+export type AssessmentDraftsInput = Static<typeof AssessmentDraftsInput>;
+
+export const AssessmentDraftsPublished = closed({
+  publications: Type.Array(
+    closed({ documentId: WorkId, created: Type.Boolean(), publication: AssessmentPublication }),
+    { minItems: 1, maxItems: 50 },
+  ),
+});
+export type AssessmentDraftsPublished = Static<typeof AssessmentDraftsPublished>;
+
+export const StudentAssessmentPublication = closed({
+  publication: Type.Union([
+    closed({
+      ...AssessmentPublication.properties,
+      // Null for version 0, whose six default criteria are part of the assignment-rubric contract.
+      criteria: Type.Union([
+        Type.Array(RubricCriterion, { minItems: 1, maxItems: RUBRIC_MAX_CRITERIA }),
+        Type.Null(),
+      ]),
+    }),
+    Type.Null(),
+  ]),
+});
+export type StudentAssessmentPublication = Static<typeof StudentAssessmentPublication>;
+
+const ASSESSMENT_PUBLISH_ERRORS = [
+  ...MUTATION_GUARD,
+  error(401, "unauthorized"),
+  error(403, "forbidden"),
+  error(404, "not_found"),
+  error(409, "conflict"),
+  error(415, "unsupported_media_type"),
+  error(400, "invalid_json"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+];
+
+export const teacherAssessmentPublicationPost = defineRoute({
+  id: "teacher.assessment-publication.post",
+  method: "POST",
+  path: "/api/v1/teacher/works/{documentId}/assessment-publication",
+  inventory: "app/api/teacher/works/[documentId]/assessment-publication/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of a submitted graded work publishes selected rubric levels and a justification to its student: exactly {rubricVersion, selectedLevels, feedback}, at most 16 KiB, application/json. rubricVersion must be the current rubric version of the assignment; each level is 0, 1 or 2, a position and never points; feedback is the teacher's own text of 1 to 2000 characters or null; at least one level or feedback. Answers the latest {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt}: the same content as the latest publication adds nothing, a different one is a new correction whose replaces names the earlier one, which stays unchanged. A work not yet submitted and a stale rubric version are 409 conflict. Private marks and notes are never read. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. No grade, points or sum; the submission and the evidence are not changed.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: AssessmentPublicationInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the latest publication of the work",
+      body: AssessmentPublication,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: ASSESSMENT_PUBLISH_ERRORS,
+});
+
+export const teacherAssessmentPublicationsPost = defineRoute({
+  id: "teacher.assessment-publications.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/assessment-publications",
+  inventory: "app/api/teacher/assignments/[assignmentId]/assessment-publications/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher publishes the prepared drafts of several submitted works of one graded assignment at once, all or none: exactly {rubricVersion, works: [{documentId, feedback}]}, 1 to 50 distinct works, at most 128 KiB, application/json. The levels of each draft are the caller's own marks of that rubric version (teacher.work-rubric-mark.put), never their private notes; feedback is the justification of that work or null. Answers {publications: [{documentId, created, publication}]} in the order sent; the same drafts again add nothing (created false), so a retry is safe. A work of another assignment or one the caller may not publish is 403 for the whole call; a work not submitted or a stale rubric version is 409; a draft with neither a level nor feedback is 422. No grade, points or sum; the submissions and the evidence are not changed.",
+  request: {
+    params: closed({ assignmentId: Type.String({ pattern: UUID }) }),
+    contentType: "application/json",
+    maxBodyBytes: 128 * 1024,
+    body: AssessmentDraftsInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the latest publication of each work, in the order sent",
+      body: AssessmentDraftsPublished,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: ASSESSMENT_PUBLISH_ERRORS,
+});
+
+export const studentAssessmentPublicationGet = defineRoute({
+  id: "student.assessment-publication.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/assessment-publication",
+  inventory: "app/api/works/[documentId]/assessment-publication/route.ts",
+  access: "student_owner",
+  summary:
+    "The student's own graded work: the latest published rubric levels and justification, {publication: {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt, criteria}}, or publication: null before the first publication. replaces is set when the publication corrects an earlier one. criteria are the immutable criteria of the version the teacher used, null for the default version 0. No grade, points, private marks, notes or author. Another student, a teacher, a practice work, an unknown and a malformed id all read the same 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the latest publication, if any",
+      body: StudentAssessmentPublication,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+// NF-N-OCJENA-SRV (Ductus#2064): the working grade of a submitted graded work. It is never the
+// official or final grade: the official grade is entered in ISVU (Daniel 6 Dec 2026, PG-10), so
+// every answer carries official: false. The value is one grade of the course's grade scale (the
+// course passing rules, teacher.course-passing-rules.put), or 1 to 5 while the course states
+// none; only the teacher's explicit value is stored, never one computed from the rubric, the
+// levels or the evidence. Append-only: every change is a new entry with its author, time, old and
+// new value and reason. The student sees a grade only after its publication, which goes together
+// with the published justification (teacher.assessment-publication.post) and names it. No sum,
+// average, ranking or sanction. Every refusal of a teacher is the same 403 (as the
+// justification); every refusal of a read is the same 404, so a work's existence is not revealed.
+
+const GradeValue = Type.Union([
+  Type.Literal("1"),
+  Type.Literal("2"),
+  Type.Literal("3"),
+  Type.Literal("4"),
+  Type.Literal("5"),
+  Type.Literal("pass"),
+  Type.Literal("fail"),
+]);
+const NotOfficial = Type.Literal(false);
+const GRADE_HISTORY_MAX = 100;
+
+export const WorkGradeInput = closed({
+  grade: GradeValue,
+  /** The teacher's own reason; needed for a change of the value, optional for the first grade. */
+  reason: Note,
+  /** True shows the grade to the student; it needs a published justification of the work. */
+  publish: Type.Boolean(),
+});
+export type WorkGradeInput = Static<typeof WorkGradeInput>;
+
+export const WorkGradeEntry = closed({
+  id: PublicationId,
+  grade: GradeValue,
+  /** The grade of the entry before this one; null for the first one. */
+  previousGrade: Type.Union([GradeValue, Type.Null()]),
+  reason: Note,
+  published: Type.Boolean(),
+  /** The justification the grade was published with; null for an unpublished entry. */
+  justificationId: Type.Union([PublicationId, Type.Null()]),
+  /** Who wrote the entry: a teacher of the work. */
+  authorId: Type.String({ pattern: UUID }),
+  recordedAt: ExercisePublishedAt,
+});
+export type WorkGradeEntry = Static<typeof WorkGradeEntry>;
+
+export const TeacherWorkGrade = closed({
+  official: NotOfficial,
+  /** The latest entry, published or not; null before the first grade. */
+  current: Type.Union([WorkGradeEntry, Type.Null()]),
+  /** The latest published entry, the one the student sees; null before the first publication. */
+  shown: Type.Union([WorkGradeEntry, Type.Null()]),
+  /** Every entry, oldest first. */
+  history: Type.Array(WorkGradeEntry, { maxItems: GRADE_HISTORY_MAX }),
+});
+export type TeacherWorkGrade = Static<typeof TeacherWorkGrade>;
+
+export const StudentWorkGradeEntry = closed({
+  id: PublicationId,
+  grade: GradeValue,
+  /** The grade published before this one; null for the first publication. */
+  previousGrade: Type.Union([GradeValue, Type.Null()]),
+  reason: Note,
+  justificationId: PublicationId,
+  publishedAt: ExercisePublishedAt,
+});
+export type StudentWorkGradeEntry = Static<typeof StudentWorkGradeEntry>;
+
+export const StudentWorkGrade = closed({
+  official: NotOfficial,
+  /** The latest published grade; null before the first publication. */
+  grade: Type.Union([StudentWorkGradeEntry, Type.Null()]),
+  /** The published entries only, oldest first. */
+  history: Type.Array(StudentWorkGradeEntry, { maxItems: GRADE_HISTORY_MAX }),
+});
+export type StudentWorkGrade = Static<typeof StudentWorkGrade>;
+
+export const teacherWorkGradeGet = defineRoute({
+  id: "teacher.work-grade.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/grade",
+  inventory: "app/api/teacher/works/[documentId]/grade/route.ts",
+  access: "course_teacher",
+  summary:
+    "The working grade of a graded work and its whole history, for a teacher of the work: {official: false, current, shown, history}. Not the official grade, which is entered in ISVU. history has every entry oldest first, {id, grade, previousGrade, reason, published, justificationId, authorId, recordedAt}; current is the latest entry and shown the latest published one, the grade the student sees, each null before any. The student, another teacher, a co-mentor, an administrator, a practice work, an unknown and a malformed id all read the same 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the working grade and its history",
+      body: TeacherWorkGrade,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherWorkGradePut = defineRoute({
+  id: "teacher.work-grade.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/grade",
+  inventory: "app/api/teacher/works/[documentId]/grade/route.ts",
+  access: "course_teacher",
+  summary:
+    'A teacher of a submitted graded work sets its working grade and, if asked, publishes it: exactly {grade, reason, publish}, at most 8 KiB, application/json. grade is one grade of the course\'s grade scale ("1" to "5", or "pass" and "fail"), or "1" to "5" while the course states none; another value is 422. reason is the teacher\'s own text of 1 to 2000 characters or null, and is needed (422 without it) for a change of the value and for publishing a grade other than the one the student sees. publish true shows the grade to the student and needs a published justification of the work (409 conflict without one). The same grade again, without a publication or with one already made, adds nothing. Every change is a new history entry; none is ever changed. Answers the grade and its history as teacher.work-grade.get, with official: false: the official grade is entered in ISVU. A work not yet submitted is 409. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. The grade is never computed from the rubric or the evidence, and neither is changed.',
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: WorkGradeInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the working grade and its history after the call",
+      body: TeacherWorkGrade,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: ASSESSMENT_PUBLISH_ERRORS,
+});
+
+export const studentWorkGradeGet = defineRoute({
+  id: "student.work-grade.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/grade",
+  inventory: "app/api/works/[documentId]/grade/route.ts",
+  access: "student_owner",
+  summary:
+    "The student's own graded work: {official: false, grade, history}, the published working grade only. Not the official grade, which is entered in ISVU. grade is the latest published entry {id, grade, previousGrade, reason, justificationId, publishedAt}, or null before the first publication; history has the published entries oldest first, each with the grade published before it and the reason. An unpublished draft and the author are never shown. Another student, a teacher, an administrator, a practice work, an unknown and a malformed id all read the same 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the published grade, if any",
+      body: StudentWorkGrade,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
   teacherExerciseRubricDefinitionGet,
+  teacherAssessmentPublicationPost,
+  teacherAssessmentPublicationsPost,
+  studentAssessmentPublicationGet,
+  teacherWorkGradeGet,
+  teacherWorkGradePut,
+  studentWorkGradeGet,
 ] as const;

@@ -2,6 +2,8 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { SessionsLive } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { createActionRecorder } from "../../log/index.ts";
+import { deviceLabel } from "../../session/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createSessionsLiveRoutesFor } from "./index.ts";
@@ -34,6 +36,12 @@ const withActor: WithActor = (token, run) => {
   } as ActorTransaction);
 };
 const log = vi.fn(async (_record: unknown) => ({ ok: true }) as never);
+// KONZ-ZAPIS-SRV: the real check of the action record over a fake store.
+const appended: unknown[] = [];
+const recordAction = createActionRecorder({ store: { append: (row) => appended.push(row) } });
+const REQUEST_ID = expect.stringMatching(
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u,
+);
 let server: Running;
 let closed: Running;
 
@@ -65,7 +73,10 @@ async function start(layers: Parameters<typeof createLayers>[0]): Promise<Runnin
     port: 0,
     layers: createLayers(layers),
     databases: createDatabases(),
-    routes: createSessionsLiveRoutesFor({ withActor }, { log, now: () => AS_OF }),
+    routes: createSessionsLiveRoutesFor(
+      { withActor },
+      { log, record: recordAction, now: () => AS_OF },
+    ),
   });
 }
 
@@ -85,6 +96,7 @@ afterAll(async () => {
 beforeEach(() => {
   answer.mockReset();
   log.mockClear();
+  appended.length = 0;
   statements.length = 0;
 });
 
@@ -144,6 +156,21 @@ it("gives the administrator the counts and a page of the own institution, withou
     accountKind: "institution_admin",
     fields: { scope: "institution", institutionId: FAK_A, userId: VIEWER, returned: 3 },
   });
+  expect(appended).toEqual([
+    {
+      actorKind: "account",
+      actorId: VIEWER,
+      actorRole: "institution_admin",
+      systemJob: null,
+      action: "sessions_viewed",
+      subjectKind: "institution",
+      subjectId: FAK_A,
+      requestId: REQUEST_ID,
+      sessionId: null,
+      // KONZ-UREDJAJ-SRV: the device of the presented session, issued by the server.
+      deviceLabel: deviceLabel(TOKEN),
+    },
+  ]);
 });
 
 it("gives the operator every institution and a cursor when the page is full", async () => {
@@ -184,6 +211,15 @@ it("gives the operator every institution and a cursor when the page is full", as
     accountKind: "anonymous",
     fields: { scope: "all", institutionId: FAK_A, userId: VIEWER, returned: 100 },
   });
+  expect(appended).toMatchObject([
+    {
+      actorId: VIEWER,
+      actorRole: "operator",
+      action: "sessions_viewed",
+      subjectKind: "none",
+      subjectId: null,
+    },
+  ]);
 });
 
 it("keeps the operator path closed without the operator list (step 8), reading nothing", async () => {
@@ -192,6 +228,7 @@ it("keeps the operator path closed without the operator list (step 8), reading n
   expect(response.status).toBe(403);
   expect(answer).not.toHaveBeenCalled();
   expect(log).not.toHaveBeenCalled();
+  expect(appended).toEqual([]);
 });
 
 it.each([

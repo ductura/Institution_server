@@ -18,8 +18,10 @@ SELECT is(
   (SELECT string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod) || CASE WHEN a.attnotnull THEN ' not null' ELSE '' END,
                      ', ' ORDER BY a.attnum)
    FROM pg_attribute a WHERE a.attrelid = 'institution.work_accommodation'::regclass AND a.attnum > 0 AND NOT a.attisdropped),
-  'institution_id uuid not null, assignment_id uuid not null, student_id uuid not null, marked_at timestamp with time zone not null',
-  'work_accommodation has no column for a kind, a reason, a note or a diagnosis'
+  -- NF-PRAVEDNOST (owner 8. 12. 2026.): the kinds of the mark, a closed list of codes
+  -- (CHECK, 335-work-accommodation-kinds.sql); still no reason, note or diagnosis text.
+  'institution_id uuid not null, assignment_id uuid not null, student_id uuid not null, marked_at timestamp with time zone not null, kinds text[] not null',
+  'work_accommodation has no column for a reason, a note or a diagnosis, only the closed list of kinds'
 );
 SELECT is(
   (SELECT string_agg(p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ') ' || pg_get_function_result(p.oid)
@@ -30,8 +32,11 @@ SELECT is(
    FROM pg_proc p
    WHERE p.proname LIKE '%work\_accommodation%'),
   'set_work_accommodation(p_assignment_id uuid, p_marked boolean) boolean v definer search_path="" app'
-  ' | work_accommodation(p_assignment_id uuid, p_student_id uuid) boolean s definer search_path="" app',
-  'two calls for ductus_app, both of uuid and boolean only, and PUBLIC calls neither'
+  -- NF-PRAVEDNOST: the kinds, read and written by the same people (335-work-accommodation-kinds.sql).
+  ' | set_work_accommodation_kinds(p_assignment_id uuid, p_marked boolean, p_kinds text[]) text[] v definer search_path="" app'
+  ' | work_accommodation(p_assignment_id uuid, p_student_id uuid) boolean s definer search_path="" app'
+  ' | work_accommodation_kinds(p_assignment_id uuid, p_student_id uuid) text[] s definer search_path="" app',
+  'four calls for ductus_app, of uuid, boolean and the list of kinds only, and PUBLIC calls none'
 );
 SELECT ok(
   (SELECT c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole

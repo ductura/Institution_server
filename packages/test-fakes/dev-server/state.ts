@@ -21,7 +21,7 @@ export const ACCOUNT_KEYS = [
   "bez-uloge",
 ] as const;
 export type AccountKey = (typeof ACCOUNT_KEYS)[number];
-export type Role = "student" | "teacher" | "institution_admin";
+export type Role = "student" | "teacher" | "institution_admin" | "network_engineer";
 export type AiPolicy = "prohibited" | "partially_allowed" | "encouraged";
 export type Language = "hr" | "en";
 
@@ -185,6 +185,17 @@ export type EventDispute = {
   kind: "amendment" | "dispute";
   eventId: string;
   text: string;
+  createdAt: string;
+};
+
+/** An explanation of an event or checkpoint by the student; only ever added. */
+export type EventExplanation = {
+  explanationId: string;
+  documentId: string;
+  eventId: string;
+  context: "own_notes" | "dictated" | "own_earlier_text" | "moved_within_work" | "other";
+  text: string | null;
+  supersedes: string | null;
   createdAt: string;
 };
 
@@ -512,6 +523,12 @@ export type State = {
   infrastructureGrants: Map<string, { permissionId: string; grantedAt: string }>;
   /** SRV-DOPUSTENJE-INFRA: the log of grants and revocations, newest last. */
   infrastructureEvents: Operations["ops.infrastructure-permissions.get"]["success"]["body"]["events"];
+  /** NF-O-ALARMI-SRV: the alarms of the system, each with its acknowledgment. */
+  opsAlarms: Operations["ops.alarms.get"]["success"]["body"]["alarms"];
+  /** NF-O-ALARMI-SRV: the incidents, oldest first. */
+  opsIncidents: Operations["ops.incidents.get"]["success"]["body"]["incidents"];
+  /** NF-O-ALARMI-SRV: the operator's journal, oldest first. */
+  opsJournal: Operations["ops.incidents.get"]["success"]["body"]["journal"];
   comments: Comment[];
   /** Thread id -> its state. */
   threads: Map<string, "open" | "answered" | "resolved">;
@@ -526,6 +543,8 @@ export type State = {
   consultations: Consultation[];
   /** The amendments and disputes of summary events of the works (SRV-1315). */
   eventDisputes: EventDispute[];
+  /** The explanations of events of the works, additions in the order made. */
+  eventExplanations: EventExplanation[];
   milestones: Map<string, WorkMilestone[]>;
   milestoneProgress: Map<string, MilestoneProgress>;
   /** The returns of whole works for revision (SRV-1606), in the order made. */
@@ -647,6 +666,15 @@ export function fakeSessionTag(token: string): string {
   return createHash("sha256").update(`ductura-fake-session-tag-v1\n${token}`, "utf8").digest("hex");
 }
 
+/**
+ * The operator's side of the fake: a network engineer (the operator account),
+ * or an administrator, who stood in for the operator before OP-LAZNI-RACUN and
+ * still may. Nobody else.
+ */
+export function isOperatorAccount(account: Account): boolean {
+  return account.roles.includes("network_engineer") || account.roles.includes("institution_admin");
+}
+
 function account(
   key: AccountKey,
   id: string,
@@ -671,9 +699,11 @@ export function createState(
       account("nastavnik", IDS.teacher, "Petar", "Kranjčec", ["teacher"]),
       account("nastavnik-2", IDS.teacher2, "Maja", "Džombić", ["teacher"]),
       account("administrator", IDS.admin, "Vesna", "Upravić", ["institution_admin"]),
-      // SEED-OIDC-OPERATER: demo-operater of the seed, a second administrator
-      // who stands in for the operator (ops-routes.ts); no role of its own.
-      account("operater", IDS.operator, "Oto", "Operić", ["institution_admin"]),
+      // OP-LAZNI-RACUN: the invented operator, a real operator account of its
+      // own: network_engineer, never an administrator (that is "administrator"
+      // above). The operator's strip (ops-routes.ts and the routes next to it)
+      // opens for it, so it can be seen and recorded locally.
+      account("operater", IDS.operator, "Oto", "Operić", ["network_engineer"]),
       account("bez-uloge", IDS.noRole, "Iva", "Neimenić", []),
     ],
     sessions: new Map(),
@@ -806,6 +836,32 @@ export function createState(
     networkToolRuns: [],
     infrastructureGrants: new Map(),
     infrastructureEvents: [],
+    opsAlarms: [
+      {
+        alarmId: "00000000-0000-4000-8000-a1a100000001",
+        kind: "ready_storage",
+        category: "operational",
+        firstRaisedAt: "2026-12-10T09:00:00.000Z",
+        lastRaisedAt: "2026-12-10T09:20:00.000Z",
+        raiseCount: 2,
+        resolvedAt: null,
+        acknowledgedAt: null,
+        acknowledgedBy: null,
+      },
+    ],
+    opsIncidents: [
+      {
+        incidentId: "00000000-0000-4000-8000-c1c100000001",
+        institutionId: null,
+        alarmId: "00000000-0000-4000-8000-a1a100000001",
+        state: "investigating",
+        publicMessage: "Spremanje radova povremeno kasni.",
+        openedAt: "2026-12-10T09:10:00.000Z",
+        updatedAt: "2026-12-10T09:10:00.000Z",
+        resolvedAt: null,
+      },
+    ],
+    opsJournal: [],
     comments: [],
     threads: new Map(),
     confirmedThreads: new Set(),
@@ -815,6 +871,7 @@ export function createState(
     suggestions: [],
     consultations: [],
     eventDisputes: [],
+    eventExplanations: [],
     milestoneProgress: new Map(),
     workReturns: [],
     milestones: new Map([
