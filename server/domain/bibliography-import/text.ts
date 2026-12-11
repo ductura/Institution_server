@@ -95,8 +95,13 @@ export function titleKey(title: string): string {
 const MAX = { family: 200, given: 200, name: 300 } as const;
 
 /** One person from "Family, Given" or "Given Family"; an organization when braced or literal. */
-export function authorOf(raw: string, organization = false): SourceAuthorLike | null {
-  const name = cleanText(unLatex(raw));
+export function authorOf(
+  raw: string,
+  organization = false,
+  latex = false,
+): SourceAuthorLike | null {
+  // LaTeX is the markup of BibTeX only; the text of RIS and CSL JSON is read as it stands.
+  const name = cleanText(latex ? unLatex(raw) : raw);
   if (name === "") return null;
   if (organization) return name.length <= MAX.name ? { kind: "organization", name } : null;
   const comma = name.indexOf(",");

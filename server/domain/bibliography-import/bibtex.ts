@@ -129,7 +129,7 @@ function names(value: string | undefined): { people: Neutral["authors"]; persons
     if (trimmed === "") continue;
     const braced = /^\{(.*)\}$/su.exec(trimmed);
     const organization = braced !== null && !braced[1]!.includes(",") && !braced[1]!.includes("{");
-    const author = authorOf(trimmed, organization);
+    const author = authorOf(trimmed, organization, true);
     if (author === null) continue;
     people.push(author);
     if (author.kind === "person") persons.push(author);
@@ -186,9 +186,9 @@ function neutralOf(entry: RawEntry): Neutral {
     pages: pages === undefined ? undefined : pagesOf(pages),
     publisher: f("publisher") ?? f("school") ?? organization,
     place: f("address") ?? f("location"),
-    url: raw("url")?.replace(/\s+/gu, ""),
+    url: unescapeRaw(raw("url") ?? "").replace(/\s+/gu, "") || undefined,
     accessed: isoDateOf(f("urldate") ?? f("accessed")),
-    doi: raw("doi")?.replace(/\s+/gu, ""),
+    doi: unescapeRaw(raw("doi") ?? "").replace(/\s+/gu, "") || undefined,
     isbn: f("isbn"),
   };
 }
@@ -207,6 +207,11 @@ export function parseBibtex(source: string, today: string): ParsedFile {
   });
   return { ok: true, entries, rejected };
 }
+
+/** A URL or DOI is written raw, so a brace or backslash in it is escaped with a backslash. */
+const escapeRaw = (value: string): string => value.replace(/[\\{}]/gu, "\\$&");
+/** The reverse, and the escapes Zotero writes in a DOI or URL (`\_`, `\%`, `\&`, `\#`, `\$`). */
+const unescapeRaw = (value: string): string => value.replace(/\\([\\{}_%&#$])/gu, "$1");
 
 /** Braces and backslashes would change the meaning of the entry, so they are dropped. */
 const escapeBibtex = (value: string): string =>
@@ -263,10 +268,10 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
       if (r.place !== NO_PLACE) fields.push(["address", escapeBibtex(r.place)]);
       if (r.publisher !== NO_PUBLISHER) fields.push(["publisher", escapeBibtex(r.publisher)]);
     } else {
-      fields.push(["url", r.url]);
+      fields.push(["url", escapeRaw(r.url)]);
       fields.push(["urldate", r.accessed]);
     }
-    if (source.doi !== null) fields.push(["doi", source.doi]);
+    if (source.doi !== null) fields.push(["doi", escapeRaw(source.doi)]);
     if (source.isbn !== null) fields.push(["isbn", source.isbn]);
     out.push(
       `@${type}{${keyOf(source, used)},\n${fields.map(([k, v]) => `  ${k} = {${v}}`).join(",\n")}\n}\n`,

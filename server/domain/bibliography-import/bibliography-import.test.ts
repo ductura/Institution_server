@@ -521,3 +521,77 @@ describe("planning an import", () => {
     });
   });
 });
+
+describe("what review found", () => {
+  it("refuses more than 50 authors or 20 editors instead of cutting the list", () => {
+    const authors = Array.from({ length: 51 }, (_, i) => ({ family: `Autor${i}`, given: "A" }));
+    const text = JSON.stringify([{ type: "book", title: "Mnogo autora", author: authors }]);
+    expect(ok(parseBibliography("csl-json", text, TODAY)).rejected).toEqual([
+      { index: 0, reason: "invalid_record" },
+    ]);
+    const fifty = JSON.stringify([
+      { type: "book", title: "Pedeset", author: authors.slice(0, 50) },
+    ]);
+    expect(ok(parseBibliography("csl-json", fifty, TODAY)).entries).toHaveLength(1);
+    const editors = Array.from({ length: 21 }, (_, i) => ({ family: `Urednik${i}`, given: "U" }));
+    const chapter = JSON.stringify([
+      {
+        type: "chapter",
+        title: "P",
+        author: authors.slice(0, 1),
+        editor: editors,
+        "container-title": "Z",
+      },
+    ]);
+    expect(ok(parseBibliography("csl-json", chapter, TODAY)).rejected).toEqual([
+      { index: 0, reason: "invalid_record" },
+    ]);
+  });
+
+  it("writes a URL and a DOI with braces so the file reads back whole", () => {
+    const source = {
+      record: {
+        id: "00000000-0000-4000-8000-000000000009",
+        type: "web",
+        authors: [{ kind: "organization", name: "Izmišljena udruga" }],
+        year: 2024,
+        title: "Stranica",
+        url: "https://izvor.example.invalid/trazi?q={&r=a\\b}",
+        accessed: "2026-11-02",
+      },
+      doi: "10.9999/a{b}",
+      isbn: null,
+      undated: false,
+    } as unknown as ExportableSource;
+    const back = ok(parseBibliography("bibtex", serializeBibliography("bibtex", [source]), TODAY));
+    expect(back.rejected).toEqual([]);
+    expect(back.entries[0]?.entry.draft).toMatchObject({
+      url: "https://izvor.example.invalid/trazi?q={&r=a\\b}",
+    });
+    expect(back.entries[0]?.entry.doi).toBe("10.9999/a{b}");
+  });
+
+  it("reads a DOI that Zotero wrote with escapes", () => {
+    const text =
+      "@article{k, author={A, B}, title={T}, journal={J}, year={2020}, doi={10.1000/a\\_b}}";
+    expect(ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.doi).toBe("10.1000/a_b");
+  });
+
+  it("decodes LaTeX in BibTeX names only: RIS and CSL JSON names are plain text", () => {
+    const csl = JSON.stringify([
+      {
+        type: "book",
+        title: "T",
+        author: [{ literal: "Group {ABC}" }, { family: "A~B", given: "C" }],
+      },
+    ]);
+    expect(ok(parseBibliography("csl-json", csl, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "organization", name: "Group {ABC}" },
+      { kind: "person", family: "A~B", given: "C" },
+    ]);
+    const ris = "TY  - BOOK\nAU  - A~B, C\nTI  - T\nER  - \n";
+    expect(ok(parseBibliography("ris", ris, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "person", family: "A~B", given: "C" },
+    ]);
+  });
+});

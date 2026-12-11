@@ -39,6 +39,8 @@ export function finish(neutral: Neutral, today: string): Built {
   if (title === undefined) return refuse("missing_title");
   if (neutral.authors.length === 0) return refuse("missing_author");
 
+  // Nothing is cut: more people than a record holds is a record that cannot be kept whole.
+  if (neutral.authors.length > 50 || neutral.editors.length > 20) return refuse("invalid_record");
   const undated = neutral.year === undefined;
   const base = {
     authors: neutral.authors.slice(0, 50),
