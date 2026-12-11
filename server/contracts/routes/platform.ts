@@ -90,6 +90,80 @@ export const opsStatus = defineRoute({
   errors: [error(401, "unauthenticated"), error(403, "forbidden"), error(422, "invalid_input")],
 });
 
+const BackupInstant = Type.String({
+  pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+});
+const Count = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+
+export const opsBackupsGet = defineRoute({
+  id: "ops.backups.get",
+  method: "GET",
+  path: "/api/v1/ops/backups",
+  inventory: "app/api/ops/backups/route.ts",
+  // Who passes is decided before the route, by the pipeline: the network
+  // (step 3), then a live session, the operator list and a confirmed second
+  // factor (step 8).
+  access: "signed_in",
+  summary:
+    "NF-O-KOPIJE-SRV: the operator's read of the backups of the databases: the last complete set (when, the size of its encrypted files in bytes, the time it took, how many databases), the state of its offsite copy (off, verified or failed), the last night that made no complete set with its reason from the closed list of the scheduler, and the last restore proof (when, whether it held, the time it took). Each part is null until it was recorded. No key, no path or address of the store and no message is ever in the answer. A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 404 when this server keeps no backup journal.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "state of the backups",
+      body: closed({
+        lastSuccess: Type.Union([
+          closed({
+            at: BackupInstant,
+            bytes: Count,
+            durationMs: Count,
+            databases: Count,
+          }),
+          Type.Null(),
+        ]),
+        offsite: Type.Union([
+          closed({
+            state: Type.Union([
+              Type.Literal("off"),
+              Type.Literal("verified"),
+              Type.Literal("failed"),
+            ]),
+            at: BackupInstant,
+          }),
+          Type.Null(),
+        ]),
+        lastFailure: Type.Union([
+          closed({
+            at: BackupInstant,
+            reason: Type.Union(
+              [
+                "busy",
+                "settings_unavailable",
+                "enabled_missing",
+                "enabled_invalid",
+                "disabled",
+                "interval_invalid",
+                "run_failed",
+              ].map((reason) => Type.Literal(reason)),
+            ),
+          }),
+          Type.Null(),
+        ]),
+        lastRestore: Type.Union([
+          closed({ at: BackupInstant, ok: Type.Boolean(), durationMs: Count }),
+          Type.Null(),
+        ]),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+  ],
+});
+
 export const ready = defineRoute({
   id: "platform.ready.get",
   method: "GET",
@@ -198,4 +272,4 @@ export const SHARED_ERROR_HEADERS: Readonly<Record<string, readonly string[]>> =
   "429 too_many_requests": TOO_MANY_REQUESTS.headers,
 };
 
-export const platformRoutes = [health, ready, status, opsStatus] as const;
+export const platformRoutes = [health, ready, status, opsStatus, opsBackupsGet] as const;

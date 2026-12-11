@@ -353,6 +353,31 @@ export const OPS_HANDLERS: Handlers = {
       },
     };
   },
+  // NF-O-KOPIJE-SRV: the backups; the fake makes none, so everything is
+  // invented and the administrator stands in for the operator.
+  "ops.backups.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    if (Object.keys((query as object | undefined) ?? {}).length > 0) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 200,
+      body: {
+        lastSuccess: {
+          at: "2026-12-11T03:15:00.000Z",
+          bytes: 52428800,
+          durationMs: 184000,
+          databases: 3,
+        },
+        offsite: { state: "verified", at: "2026-12-11T03:15:00.000Z" },
+        lastFailure: null,
+        lastRestore: { at: "2026-12-01T04:00:00.000Z", ok: true, durationMs: 95000 },
+      },
+    };
+  },
   // SRV-OP-SESIJE-UZIVO: the live sessions (sessionsLive below).
   "ops.sessions-live.get": (ctx) => {
     const answer = sessionsLive(ctx);

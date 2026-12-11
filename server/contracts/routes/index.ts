@@ -272,7 +272,7 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsStatus } from "./platform.ts";
+export { opsBackupsGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";

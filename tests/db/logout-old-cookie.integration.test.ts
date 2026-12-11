@@ -2551,6 +2551,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-O-KOPIJE-SRV: the same door as ops.status.get, and this server names no
+  // backup journal, so a live session is 404 and the old cookie still 401.
+  "ops.backups.get": {
+    method: "GET",
+    path: "/api/v1/ops/backups",
+    body: () => undefined,
+    live: 404,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
