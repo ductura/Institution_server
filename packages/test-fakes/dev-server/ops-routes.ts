@@ -8,7 +8,7 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Context, Handlers } from "./server.ts";
-import { isOperatorAccount, teachesCourse, type State } from "./state.ts";
+import { INSTITUTION, isOperatorAccount, teachesCourse, type State } from "./state.ts";
 
 const MIN_GROUP = 5;
 /** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
@@ -204,6 +204,55 @@ export const OPS_HANDLERS: Handlers = {
         helpRequests: { total: 0, saveProblems: 0 },
         receiptTime:
           recorded >= MIN_GROUP ? { p50Ms: 1200, p95Ms: 2500 } : { p50Ms: null, p95Ms: null },
+      },
+    };
+  },
+  // NF-O-POTROSNJA-SRV: the usage of the fake's one institution per month.
+  // Seats are counted from the invented accounts (no allowance is bought in
+  // the fake); the fake keeps no assistant ledger and no storage, so a month
+  // has no requests and the database size is a fixed invented number.
+  "ops.institution-usage.get": ({ state, account, header, params, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    const zagreb = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Zagreb",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(now);
+    const current = `${zagreb.find((p) => p.type === "year")?.value}-${zagreb.find((p) => p.type === "month")?.value}`;
+    const month = query.month ?? current;
+    if (month > current) return { error: "invalid_input" };
+    if (params.institutionSlug !== INSTITUTION.slug) return { error: "not_found" };
+    const isCurrent = month === current;
+    const [year, monthNo] = month.split("-").map(Number) as [number, number];
+    const midnight = new Date(now);
+    midnight.setUTCHours(0, 0, 0, 0);
+    const asOf = isCurrent ? midnight : new Date(Date.UTC(year, monthNo, 1));
+    const roles = ["student", "teacher", "network_engineer", "institution_admin"] as const;
+    return {
+      status: 200,
+      body: {
+        month,
+        asOf: asOf.toISOString(),
+        seats: isCurrent
+          ? roles.map((role) => ({
+              role,
+              allowed: null,
+              occupied: state.accounts.filter((a) =>
+                role === "student"
+                  ? a.roles.length === 0 || a.roles.includes(role)
+                  : a.roles.includes(role),
+              ).length,
+            }))
+          : null,
+        assistant: { providers: [], refusedRequests: 0 },
+        storage: {
+          serverDatabaseBytes: isCurrent ? 52_428_800 : null,
+          objectBytes: null,
+          objectSource: "not_available",
+        },
       },
     };
   },

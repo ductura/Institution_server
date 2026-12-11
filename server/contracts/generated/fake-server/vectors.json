@@ -62001,6 +62001,223 @@
     }
   },
   {
+    "route": "ops.institution-usage.get",
+    "name": "current-month",
+    "request": {
+      "params": {
+        "institutionSlug": "demo-fakultet"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "month": "2026-12",
+        "asOf": "2026-12-10T23:00:00.000Z",
+        "seats": [
+          {
+            "role": "student",
+            "allowed": 200,
+            "occupied": 3
+          },
+          {
+            "role": "teacher",
+            "allowed": 20,
+            "occupied": 2
+          },
+          {
+            "role": "network_engineer",
+            "allowed": null,
+            "occupied": 1
+          },
+          {
+            "role": "institution_admin",
+            "allowed": 2,
+            "occupied": 1
+          }
+        ],
+        "assistant": {
+          "providers": [
+            {
+              "providerId": "izmisljeni-a",
+              "requests": 3,
+              "estimatedCostMicroEur": 1200
+            },
+            {
+              "providerId": "izmisljeni-b",
+              "requests": 1,
+              "estimatedCostMicroEur": 250
+            }
+          ],
+          "refusedRequests": 1
+        },
+        "storage": {
+          "serverDatabaseBytes": 52428800,
+          "objectBytes": null,
+          "objectSource": "not_available"
+        }
+      }
+    }
+  },
+  {
+    "route": "ops.institution-usage.get",
+    "name": "past-month",
+    "request": {
+      "params": {
+        "institutionSlug": "demo-fakultet"
+      },
+      "query": {
+        "month": "2026-10"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "month": "2026-10",
+        "asOf": "2026-10-31T23:00:00.000Z",
+        "seats": null,
+        "assistant": {
+          "providers": [],
+          "refusedRequests": 0
+        },
+        "storage": {
+          "serverDatabaseBytes": null,
+          "objectBytes": null,
+          "objectSource": "not_available"
+        }
+      }
+    }
+  },
+  {
+    "route": "ops.institution-usage.get",
+    "name": "unauthenticated",
+    "request": {
+      "params": {
+        "institutionSlug": "demo-fakultet"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000a5a00001"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-usage.get",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "institutionSlug": "demo-fakultet"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000a5a00002"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-usage.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "institutionSlug": "nema-je"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000a5a00003"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-usage.get",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "institutionSlug": "demo-fakultet"
+      },
+      "query": {
+        "month": "2026-13"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000a5a00004"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-usage.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "institutionSlug": "demo-fakultet"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000a5a00005"
+      }
+    }
+  },
+  {
     "route": "ops.pilot-metrics.get",
     "name": "pilot-metrics",
     "request": {
@@ -64945,7 +65162,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.286.1",
+        "apiVersion": "1.287.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -64961,7 +65178,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.286.1",
+        "apiVersion": "1.287.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
