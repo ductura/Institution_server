@@ -1,5 +1,5 @@
 // NF-N-OCJENA-SRV (Ductus#2064): the database port of the working grade of a graded work
-// (20261222030000). Each call is one withActor transaction over RPCs of schema collaboration;
+// (20261222040000). Each call is one withActor transaction over RPCs of schema collaboration;
 // the RPCs decide who may (a teacher of the work writes and reads the history, its student owner
 // reads the published entries). The answer is a closed kind, never a database message or
 // SQLSTATE: ZD401 is unauthenticated, ZD403 forbidden (one answer for "not yours", "not there"

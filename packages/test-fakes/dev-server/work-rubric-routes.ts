@@ -39,7 +39,7 @@ function badFeedback(feedback: string | null): boolean {
 }
 
 // NF-N-OCJENA-SRV: the working grade of a graded work, oldest entry first; never the official
-// grade (ISVU). The real rules are 20261222030000_work_grade.sql.
+// grade (ISVU). The real rules are 20261222040000_work_grade.sql.
 type GradeEntry = Operations["teacher.work-grade.get"]["success"]["body"]["history"][number];
 const grades = new WeakMap<object, Map<string, GradeEntry[]>>();
 
