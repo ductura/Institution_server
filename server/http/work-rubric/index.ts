@@ -422,9 +422,15 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUT_GRADE.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { grade: value, reason, publish } = body.value as WorkGradeInput;
+        const { grade: value, reason, publish, points } = body.value as WorkGradeInput;
         if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
-        const result = await grade.put(token, documentId, { grade: value, reason, publish });
+        // OCJ-BODOVI-SRV: points only when sent; without the field the latest points stay.
+        const result = await grade.put(token, documentId, {
+          grade: value,
+          reason,
+          publish,
+          ...(points === undefined ? {} : { points }),
+        });
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);
         if (!Value.Check(PUT_GRADE_BODY, result.value)) {
           return unavailable(response, PUT_GRADE.id, new Error("invalid work grade"));

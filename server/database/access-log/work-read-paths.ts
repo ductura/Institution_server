@@ -91,10 +91,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // SRV-MOJI-ZADACI-NAPREDAK: the word count reads only the documents
     // app.student_own_work_heads names, the caller's own works; only the
     // number leaves the server.
+    // SRV-TEMPO-PISANJA-RUTA: the writing pace reads only the checkpoints
+    // app.student_own_work_pace_points names, of the caller's own work; only
+    // word counts leave the server.
     callers: [
       "server/database/commit-history.ts",
       "server/database/replay-source.ts",
       "server/database/student-assignments-progress.ts",
+      "server/database/writing-pace/index.ts",
       "server/http/time-machine/store.ts",
     ],
   },
@@ -211,6 +215,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "owner_only",
     note: "F4-PRE-R02-SRV2: the student's own conversations as declaration candidates; the transfer links of their own document only mark a conversation transferred, never return text",
     callers: ["server/database/statement/index.ts"],
+  },
+  {
+    fn: "institution.student_writing_pace",
+    why: "owner_only",
+    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints",
+    callers: ["server/database/writing-pace/index.ts"],
   },
   {
     fn: "app.evidence_commit_context",

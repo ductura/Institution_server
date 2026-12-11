@@ -46,6 +46,7 @@ import {
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
+  createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
@@ -80,6 +81,7 @@ import {
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
@@ -112,6 +114,7 @@ import {
   createThesisOverviewRoutesFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
+  createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -209,6 +212,8 @@ import {
   createImportRoutesFor,
   createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
+  createCloudSessionStore,
+  createGdocsRoutesFor,
   cloudImportProblems,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -245,6 +250,7 @@ import {
   createTeacherFastPathRouteFor,
   createSettingsReadRoutes,
   createSettingsValuesPutRoute,
+  operatorTrailFor,
   evidenceIngestDependencies,
   createLayers,
   createMetricsSampling,
@@ -445,6 +451,9 @@ async function main(): Promise<void> {
         record: actionRecorderFor(databases.metricSamples),
       }
     : {};
+  // SIG-OPERATER-TRAG: the audit trail of the operator paths and of the
+  // settings of institution, network security and system, one trail for every route that needs it.
+  const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
   const recordTeaching = teachingRecordFor(databases.main.actorReader, consoleLog.record);
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
@@ -472,6 +481,8 @@ async function main(): Promise<void> {
   );
   // One signer and one storage per process, shared by commit and replay.
   const evidenceDeps = evidenceIngestDependencies(process.env, process.cwd());
+  // F4-PM2-R21-SRV and SRV-GDOCS: one in-memory store of the session-bound cloud connections.
+  const cloudSessions = createCloudSessionStore();
   // EVID-ZIG-PREDAJE: one time stamping of submission receipts for both majors of the route.
   const submissionDeps = {
     ...evidenceDeps,
@@ -522,6 +533,8 @@ async function main(): Promise<void> {
       ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
       ...createCourseAnnouncementsRoutesFor(databases.main),
       createStudentAssignmentsProgressRouteFor(databases.main),
+      // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
+      createWritingPaceRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
       ...createWorkSourceRoutesFor(databases.main),
@@ -559,12 +572,14 @@ async function main(): Promise<void> {
       ...createWorkRevisionDueRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),
       createSourceSearchRouteFor(databases.main, process.env),
+      // Crossref existence check and enrichment of one reference (SRV-CITAT-PROVJERA).
+      ...createCitationCheckRoutesFor(databases.main, process.env),
       // The public check of a receipt (SRV-9B, C-6): no session read or issued (D-09).
       ...createPublicVerificationRoutesFor(databases.main),
       // The desktop packages over the release configuration built in (S-1H.5-b, DAN-932).
       createDownloadsManifestRoute(),
       // Settings by level (S-1J-g, DAN-826; SRV-7E).
-      createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),
+      createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
       ...createSettingsReadRoutes(databases.main),
       // The interface language (S-M-1, DAN-851): GET and POST over the profile service.
       ...createInterfaceLocaleRoutesFor(databases.main),
@@ -624,7 +639,17 @@ async function main(): Promise<void> {
       ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
       // and Google Drive; off (503) until the OAuth clients are in the environment.
-      ...createCloudImportRoutesFor(databases.main, process.env, { fetch, appOrigin: APP_ORIGIN }),
+      ...createCloudImportRoutesFor(databases.main, process.env, {
+        fetch,
+        appOrigin: APP_ORIGIN,
+        store: cloudSessions,
+      }),
+      // SRV-GDOCS: Google Docs status, consent and export; off (503) behind GDOCS_ENABLED.
+      ...createGdocsRoutesFor(databases.main, process.env, {
+        fetch,
+        appOrigin: APP_ORIGIN,
+        store: cloudSessions,
+      }),
       ...createConsultationRecordRoutesFor(databases.main),
       // SRV-1315: amendments and disputes of process summary events of a work.
       ...createEventDisputeRoutesFor(databases.main),
@@ -718,6 +743,7 @@ async function main(): Promise<void> {
       // SRV-V16-POPIS-FAKULTET: the theses of the faculty for the registrar, read only.
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and
       // storage as commit; the time is the database's, never the client's.
       // EVID-ZIG-PREDAJE: each receipt is then time stamped (RFC 3161) in the background.
@@ -845,7 +871,7 @@ async function main(): Promise<void> {
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
-      ...createOpsAlarmBoardRoutesFor(databases.main),
+      ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.
@@ -856,9 +882,9 @@ async function main(): Promise<void> {
       }),
       // SRV-STANJE-APP: the application switch. Anyone reads the state (no
       // session, kept 5 s per process); the operator switches it behind step 8,
-      // with a reason, each switch a row of the log in the database and, when
-      // the logs database is set, the log event operator.app_state_changed.
-      ...createAppStateRoutesFor(databases.main, consoleLog),
+      // with a reason, each switch a row of the log in the database and, through
+      // the operator trail (SIG-OPERATER-TRAG), one admin.action record per attempt.
+      ...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail }),
       // SRV-1304 (plan M10.2, M10.7): the administrator's retention dry run.
       createRetentionRouteFor(databases.main),
       // SRV-1406: the versioned rules of the institution, for its administrator.

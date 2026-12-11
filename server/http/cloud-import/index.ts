@@ -700,6 +700,8 @@ export function createCloudImportRoutesFor(
     readonly appOrigin: string | null;
     /** The institutions' switches; read from config/faculties when not given (tests give theirs). */
     readonly sources?: InstitutionImportSources;
+    /** SRV-GDOCS: the process's one store, shared with the gdocs routes; a fresh one when not given. */
+    readonly store?: CloudSessionStore;
   },
 ): Route[] {
   return createCloudImportRoutes({
@@ -708,7 +710,7 @@ export function createCloudImportRoutesFor(
     actors: createActorReader(main.withActor),
     sources: options.sources ?? readInstitutionImportSources(resolve("config/faculties")),
     drive: createCloudDrive(cloudDriveConfigOf(env), options.fetch),
-    store: createCloudSessionStore(),
+    store: options.store ?? createCloudSessionStore(),
     appOrigin: options.appOrigin,
   });
 }

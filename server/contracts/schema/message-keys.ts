@@ -29,6 +29,7 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["draining", "errors.draining"],
   ["expired_code", "errors.expiredCode"],
   ["forbidden", "errors.forbidden"],
+  ["gdocs_disabled", "errors.gdocsDisabled"],
   ["import_expired", "errors.importExpired"],
   ["import_manifest_mismatch", "errors.importManifestMismatch"],
   ["import_not_allowed", "errors.importNotAllowed"],

@@ -1,0 +1,415 @@
+// The gdocs routes (SRV-GDOCS) on a real server, beside the cloud import that
+// shares their in-memory store: the switch, the consent that returns through
+// cloud-imports.callback.get, the order of the checks, the export of a saved
+// version as a Google document and the refusals. The provider is the fake of
+// test-support/cloud-drive-fake; Drive's upload is a scripted fetch. All
+// values are invented.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  createFakeCloudProvider,
+  FAKE_ACCESS_TOKEN,
+  FAKE_CODE,
+  FAKE_SECRETS,
+} from "../../../test-support/cloud-drive-fake/index.ts";
+import {
+  createImports,
+  GDOCS_UPLOAD_URL,
+  type ActorTransaction,
+  type WithActor,
+  type WorkExportReader,
+} from "../../database/index.ts";
+import {
+  cloudDriveConfigOf,
+  createCloudDrive,
+  institutionImportSourcesOf,
+  type CloudDriveFetch,
+} from "../../external/cloud-drive/index.ts";
+import { createCloudImportRoutes, createCloudSessionStore } from "../cloud-import/index.ts";
+import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+
+import {
+  createGdocsRoutes,
+  createGdocsRoutesFor,
+  createGdocsUpload,
+  type GdocsUpload,
+} from "./index.ts";
+
+const ORIGIN = "https://ductura.example.invalid";
+const TOKEN = "A".repeat(43);
+const OTHER = "B".repeat(43);
+const ENDED = "C".repeat(43);
+/** A session of an institution without the Google source turned on. */
+const OFF = "D".repeat(43);
+const FILE_ID = "izmisljeniDokument0001";
+const GOOGLE_DOC = "application/vnd.google-apps.document";
+const BODY = JSON.stringify({
+  schemaVersion: 1,
+  nodes: [
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      type: "paragraph",
+      children: [{ type: "text", text: "Izmisljeni odlomak za Google Docs.", marks: [] }],
+    },
+  ],
+});
+const SAVED = "2026-11-21T09:00:00.000Z";
+const ENV = {
+  ["CLOUD_IMPORT_GOOGLE_CLIENT_ID"]: "izmisljeni-google-klijent",
+  ["CLOUD_IMPORT_GOOGLE_CLIENT_SECRET"]: FAKE_SECRETS.google,
+};
+const actors = {
+  currentActor: async (token: string) =>
+    token === ENDED
+      ? { userId: null, institutionId: null }
+      : { userId: `izmisljeni-${token[0]}`, institutionId: "izmisljena-ustanova" },
+  currentActorWithInstitution: async (token: string) => ({
+    ...(await actors.currentActor(token)),
+    institutionSlug: token === OFF ? "izmisljena-ustanova-b" : "izmisljena-ustanova",
+  }),
+};
+const sources = institutionImportSourcesOf(
+  new Map([["izmisljena-ustanova", { google: true, microsoft: false }]]),
+);
+
+const query = vi.fn<ActorTransaction["query"]>();
+const withActor: WithActor = (_token, run) => run({ query: query as ActorTransaction["query"] });
+const read = vi.fn<WorkExportReader>();
+const upload = vi.fn<GdocsUpload>();
+let server: Running;
+let secrets: number;
+
+async function start(options: { enabled?: boolean; env?: Record<string, string> } = {}) {
+  const fake = createFakeCloudProvider({ files: {} });
+  const drive = createCloudDrive(cloudDriveConfigOf(options.env ?? ENV), fake.fetch);
+  const store = createCloudSessionStore();
+  secrets = 0;
+  const secret = () => `izmisljena-tajna-${String(++secrets).padStart(4, "0")}`;
+  server = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    databases: createDatabases(),
+    routes: [
+      ...createCloudImportRoutes({
+        imports: createImports(withActor),
+        actors,
+        sources,
+        drive,
+        store,
+        appOrigin: ORIGIN,
+        secret,
+      }),
+      ...createGdocsRoutes({
+        enabled: options.enabled ?? true,
+        actors,
+        sources,
+        drive,
+        store,
+        read,
+        upload,
+        appOrigin: ORIGIN,
+        secret,
+      }),
+    ],
+  });
+}
+
+beforeEach(async () => {
+  query.mockReset();
+  read.mockReset();
+  upload.mockReset();
+  read.mockResolvedValue({
+    status: "found",
+    revision: 3,
+    kind: "saved",
+    body: BODY,
+    savedAt: SAVED,
+  });
+  upload.mockResolvedValue({
+    ok: true,
+    fileId: FILE_ID,
+    documentUrl: `https://docs.google.com/document/d/${FILE_ID}/edit`,
+  });
+  await start();
+});
+afterEach(() => server.close());
+
+const url = (path: string) => `http://127.0.0.1:${server.port}/api/v1${path}`;
+const cookieOf = (token: string) => ({ cookie: `__Host-ductus_session=${token}` });
+const post = (path: string, body: unknown, token = TOKEN) =>
+  fetch(url(path), {
+    method: "POST",
+    headers: { origin: ORIGIN, "content-type": "application/json", ...cookieOf(token) },
+    body: JSON.stringify(body),
+  });
+const get = (path: string, token = TOKEN) =>
+  fetch(url(path), { headers: cookieOf(token), redirect: "manual" });
+const status = async (token = TOKEN) => (await get("/gdocs", token)).json();
+const problem = async (response: Response) => [
+  response.status,
+  ((await response.json()) as { code: string }).code,
+];
+const exportWork = (body: unknown = {}, token = TOKEN, id = "izmisljeni-rad") =>
+  post(`/works/${id}/gdocs-export`, body, token);
+
+/** The gdocs consent and the cloud import's callback; gives the callback's answer. */
+async function connect(token = TOKEN) {
+  const started = await post("/gdocs/connect", { returnPath: "/rad/izmisljeni-rad" }, token);
+  expect(started.status).toBe(200);
+  const { authorizationUrl } = (await started.json()) as { authorizationUrl: string };
+  const consent = new URL(authorizationUrl);
+  const back = await get(
+    `/cloud-imports/google/callback?code=${FAKE_CODE}&state=${consent.searchParams.get("state")}`,
+    token,
+  );
+  return { consent, back };
+}
+
+it("connects once through the cloud import's callback and exports a version as a Google document", async () => {
+  expect(await status()).toEqual({ enabled: true, connected: false });
+  const { consent, back } = await connect();
+  expect(consent.searchParams.get("redirect_uri")).toBe(
+    `${ORIGIN}/api/v1/cloud-imports/google/callback`,
+  );
+  expect(consent.searchParams.get("scope")).toBe("https://www.googleapis.com/auth/drive.file");
+  expect(consent.searchParams.get("code_challenge_method")).toBe("S256");
+  expect(back.status).toBe(303);
+  expect(back.headers.get("location")).toBe("/rad/izmisljeni-rad?cloudImport=connected");
+  expect(await status()).toEqual({ enabled: true, connected: true });
+  // The connection is the session's, not another's.
+  expect(await status(OTHER)).toEqual({ enabled: true, connected: false });
+
+  const response = await exportWork({ versionId: "3" });
+  expect(response.status).toBe(200);
+  const text = await response.text();
+  expect(JSON.parse(text)).toEqual({
+    fileId: FILE_ID,
+    documentUrl: `https://docs.google.com/document/d/${FILE_ID}/edit`,
+    revision: 3,
+  });
+  expect(text).not.toContain(FAKE_ACCESS_TOKEN);
+  expect(read).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", 3);
+  const [accessToken, name, docx] = upload.mock.calls[0]!;
+  expect(accessToken).toBe(FAKE_ACCESS_TOKEN);
+  expect(name).toBe("Ductura (v3)");
+  expect([...docx.slice(0, 2)]).toEqual([0x50, 0x4b]);
+});
+
+it("exports the newest saved version for {}", async () => {
+  await connect();
+  read.mockResolvedValue({
+    status: "found",
+    revision: 7,
+    kind: "submitted",
+    body: BODY,
+    savedAt: SAVED,
+  });
+  const response = await exportWork({});
+  expect(response.status).toBe(200);
+  expect(read).toHaveBeenCalledWith(TOKEN, "izmisljeni-rad", null);
+  expect(((await response.json()) as { revision: number }).revision).toBe(7);
+});
+
+describe("feature off", () => {
+  it.each([
+    ["the switch is off", { enabled: false }],
+    ["no Google client", { env: {} }],
+  ])("%s: status says so and every route is 503 gdocs_disabled", async (_n, options) => {
+    await server.close();
+    await start(options);
+    expect(await status()).toEqual({ enabled: false, connected: false });
+    expect(await problem(await post("/gdocs/connect", { returnPath: "/" }))).toEqual([
+      503,
+      "gdocs_disabled",
+    ]);
+    expect(await problem(await exportWork())).toEqual([503, "gdocs_disabled"]);
+    expect(read).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it("is off for an institution that did not turn the Google source on", async () => {
+    expect(await status(OFF)).toEqual({ enabled: false, connected: false });
+    expect(await problem(await exportWork({}, OFF))).toEqual([503, "gdocs_disabled"]);
+  });
+
+  it("the production factory keeps the switch off", async () => {
+    await server.close();
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createGdocsRoutesFor({ withActor }, ENV, {
+        fetch: vi.fn<CloudDriveFetch>(),
+        appOrigin: ORIGIN,
+        store: createCloudSessionStore(),
+        sources,
+      }),
+    });
+    const row = Object.fromEntries([
+      ["user_id", "izmisljeni-A"],
+      ["institution_id", "izmisljena-ustanova"],
+      ["institution_slug", "izmisljena-ustanova"],
+    ]);
+    query.mockResolvedValue({ rows: [row], rowCount: 1 } as never);
+    expect(await status()).toEqual({ enabled: false, connected: false });
+  });
+});
+
+describe("refusals", () => {
+  it("401 without a cookie or for an ended session", async () => {
+    const bare = await fetch(url("/gdocs"));
+    expect(bare.status).toBe(401);
+    expect(await problem(await get("/gdocs", ENDED))).toEqual([401, "unauthorized"]);
+    expect(await problem(await exportWork({}, ENDED))).toEqual([401, "unauthorized"]);
+    expect(await problem(await post("/gdocs/connect", { returnPath: "/" }, ENDED))).toEqual([
+      401,
+      "unauthorized",
+    ]);
+  });
+
+  it("409 cloud_not_connected before the work is read", async () => {
+    expect(await problem(await exportWork())).toEqual([409, "cloud_not_connected"]);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("another's or an unknown work is 404, and Drive is never called", async () => {
+    await connect();
+    read.mockResolvedValue({ status: "not_found" });
+    expect(await problem(await exportWork({ versionId: "3" }))).toEqual([404, "not_found"]);
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it("another session's connection does not export this session's work", async () => {
+    await connect(OTHER);
+    expect(await problem(await exportWork({}, TOKEN))).toEqual([409, "cloud_not_connected"]);
+  });
+
+  it.each([
+    ["version 0", { versionId: "0" }],
+    ["a number, not a string", { versionId: 3 }],
+    ["an extra field", { versionId: "3", fileId: FILE_ID }],
+  ])("422 for %s", async (_n, body) => {
+    expect(await problem(await exportWork(body))).toEqual([422, "invalid_input"]);
+  });
+
+  it("a return path that leaves the application is 422", async () => {
+    expect(
+      await problem(await post("/gdocs/connect", { returnPath: "/a/..//evil.example.invalid" })),
+    ).toEqual([422, "invalid_input"]);
+  });
+
+  it("a work that has no DOCX is 503 and nothing is uploaded", async () => {
+    await connect();
+    read.mockResolvedValue({
+      status: "found",
+      revision: 3,
+      kind: "saved",
+      body: "nije json",
+      savedAt: SAVED,
+    });
+    expect(await problem(await exportWork())).toEqual([503, "unavailable"]);
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it("a token Drive refuses is forgotten and answers 409", async () => {
+    await connect();
+    upload.mockResolvedValue({ ok: false, reason: "not_connected" });
+    expect(await problem(await exportWork())).toEqual([409, "cloud_not_connected"]);
+    expect(await status()).toEqual({ enabled: true, connected: false });
+  });
+
+  it("a failed upload is 503 and the token is kept", async () => {
+    await connect();
+    upload.mockResolvedValue({ ok: false, reason: "unavailable" });
+    expect(await problem(await exportWork())).toEqual([503, "unavailable"]);
+    expect(await status()).toEqual({ enabled: true, connected: true });
+  });
+
+  it("the cloud import's disconnect ends the export's connection too", async () => {
+    await connect();
+    const out = await post("/cloud-imports/google/disconnect", undefined);
+    expect(out.status).toBe(204);
+    expect(await problem(await exportWork())).toEqual([409, "cloud_not_connected"]);
+  });
+});
+
+describe("createGdocsUpload", () => {
+  const answer = (status: number, body: unknown) =>
+    vi.fn<CloudDriveFetch>().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+  const DOCX = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+
+  it("sends one multipart request with the bearer token to Drive's upload", async () => {
+    const fetch = answer(200, { id: FILE_ID, mimeType: GOOGLE_DOC });
+    expect(await createGdocsUpload(fetch)("izmisljeni-pristup", "Ductura (v1)", DOCX)).toEqual({
+      ok: true,
+      fileId: FILE_ID,
+      documentUrl: `https://docs.google.com/document/d/${FILE_ID}/edit`,
+    });
+    const [target, init] = fetch.mock.calls[0]!;
+    expect(target).toBe(GDOCS_UPLOAD_URL);
+    expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("error");
+    const headers = init.headers as Record<string, string>;
+    expect(headers.authorization).toBe("Bearer izmisljeni-pristup");
+    expect(headers["content-type"]).toMatch(
+      /^multipart\/related; boundary=ductura-[A-Za-z0-9_-]{24}$/u,
+    );
+  });
+
+  it.each([
+    [401, {}, "not_connected"],
+    [403, { error: "quota" }, "unavailable"],
+    [200, { id: FILE_ID, mimeType: "text/plain" }, "unavailable"],
+  ])("%i is %s", async (code, body, reason) => {
+    expect(await createGdocsUpload(answer(code, body))("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason,
+    });
+  });
+
+  it("an answer over 64 KiB is unavailable and its stream is cancelled, declared or not", async () => {
+    const big = `{"id":"${FILE_ID}","mimeType":"${GOOGLE_DOC}","x":"${"a".repeat(70_000)}"}`;
+    const declared = vi.fn<CloudDriveFetch>().mockResolvedValue(new Response(big, { status: 200 }));
+    expect(await createGdocsUpload(declared)("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    let cancelled = false;
+    let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 1;
+        controller.enqueue(new Uint8Array(16 * 1024).fill(0x61));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const streamed = vi
+      .fn<CloudDriveFetch>()
+      .mockResolvedValue(new Response(endless, { status: 200 }));
+    expect(await createGdocsUpload(streamed)("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    expect(cancelled).toBe(true);
+    expect(sent).toBeLessThan(8);
+  });
+
+  it("a network failure or a body that is not JSON is unavailable", async () => {
+    const thrown = vi.fn<CloudDriveFetch>().mockRejectedValue(new Error("mreza"));
+    expect(await createGdocsUpload(thrown)("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    const garbage = vi
+      .fn<CloudDriveFetch>()
+      .mockResolvedValue(new Response("<html>", { status: 200 }));
+    expect(await createGdocsUpload(garbage)("t", "n", DOCX)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+  });
+});
