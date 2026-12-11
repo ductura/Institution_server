@@ -25,9 +25,16 @@
 -- * When N is not consistent with the baseline, the ranges of N declared
 --   typed are stored as unknown_input and N is marked inconsistent. Earlier
 --   revisions never change; the answer to the client stays the same.
--- * Without an earlier recorded revision, or when the server has no bound
---   (both settings unset), the ranges are stored as declared and N is marked
---   unverifiable.
+-- * Without an earlier recorded revision the baseline is the earliest saved
+--   revision of the work, with nothing typed, so a changed client that records
+--   only its last revision is checked over the whole time of the work.
+-- * Only when the server has no bound (both settings unset) are the ranges
+--   stored as declared and N marked unverifiable.
+--
+-- The time comes from the server clock only: D-316 (Ductus docs/DECISIONS.md),
+-- an exception to PRODUCT §5 rule 4. The result is only the kind unknown_input,
+-- no measure is stored, nothing per student, the bounds come from the
+-- environment, and earlier revisions never change.
 --
 -- The bound and the reserve come from the server's settings
 -- (server/settings/origin-typed-bound.ts) and are parameters, never stored.
@@ -145,8 +152,15 @@ BEGIN
       EXIT WHEN NOT v_linked;
     END LOOP;
     IF v_first THEN
-      v_check := 'unverifiable';
-    ELSIF v_typed - v_head_max > p_bound * greatest(0, extract(epoch FROM v_at - v_head_at)) + p_reserve THEN
+      -- No recorded revision before N: the baseline is the earliest saved
+      -- revision of the work, with nothing typed. A client that records
+      -- nothing before N gains no way around the bound.
+      SELECT min(r.created_at) INTO v_head_at FROM evidence.document_revision r
+       WHERE r.document_id = p_document_id AND r.institution_id = v_institution;
+      v_head_max := 0;
+      v_direct := true;
+    END IF;
+    IF v_typed - v_head_max > p_bound * greatest(0, extract(epoch FROM v_at - v_head_at)) + p_reserve THEN
       v_check := 'inconsistent';
     ELSIF v_direct THEN
       v_check := 'consistent';
@@ -255,6 +269,6 @@ REVOKE CREATE ON SCHEMA app FROM ductus_identity, ductus_evidence;
 -- back. A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'ED-NEMOGUC-UNOS-SRV (20261222050000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'ED-NEMOGUC-UNOS-SRV (20261222190000) does not go down; recreate the local database';
 END
 $$;

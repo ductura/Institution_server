@@ -1,4 +1,4 @@
--- ED-NEMOGUC-UNOS-SRV (20261222050000): the coarse bound on the ranges a client
+-- ED-NEMOGUC-UNOS-SRV (20261222190000): the coarse bound on the ranges a client
 -- declares as typed. The bound (10 code points a second) and the reserve (50)
 -- are invented for the test; real values are set by the operator and never
 -- stored. One work of Ana's, its saved revisions at chosen times of the server
@@ -56,13 +56,21 @@ SELECT matches(pg_temp.record(1, jsonb_build_array(pg_temp.typed(100)), '100001'
   'a bound above its range is refused');
 SELECT is(pg_temp.mark(1), '-', 'a refused call records nothing');
 
--- 2. The first recorded revision has nothing to be compared with.
-SELECT is(pg_temp.record(1, jsonb_build_array(pg_temp.typed(100))), '1', 'revision 1 is recorded');
-SELECT is(pg_temp.mark(1), 'unverifiable:typed', 'without a baseline the ranges stay typed, unverifiable');
+-- 2. Without a recorded revision before it, the baseline is the earliest saved
+-- revision of the work with nothing typed: a changed client that records only a
+-- later revision is still checked.
+SAVEPOINT first_late;
+SELECT is(pg_temp.record(3, jsonb_build_array(pg_temp.typed(1000))), '1', 'revision 3 recorded first gets the same answer');
+SELECT is(pg_temp.mark(3), 'inconsistent:unknown_input',
+  '1000 in 12 seconds since the first saved revision, nothing recorded before, is unknown input');
+ROLLBACK TO SAVEPOINT first_late;
+SELECT is(pg_temp.mark(3), '-', 'the try is undone');
+SELECT is(pg_temp.record(1, jsonb_build_array(pg_temp.typed(40))), '1', 'revision 1 is recorded');
+SELECT is(pg_temp.mark(1), 'consistent:typed', 'the first recorded revision within the reserve is consistent');
 
 -- 3. Typing within the bound.
 SELECT is(pg_temp.record(2, jsonb_build_array(pg_temp.typed(180))), '1', 'revision 2 is recorded');
-SELECT is(pg_temp.mark(2), 'consistent:typed', '80 more in 10 seconds is consistent');
+SELECT is(pg_temp.mark(2), 'consistent:typed', '140 more in 10 seconds is consistent');
 
 -- 4. A changed client: 1000 more in 2 seconds. Same answer, the ranges are unknown input.
 SELECT is(pg_temp.record(3, jsonb_build_array(pg_temp.typed(1180))), '1', 'revision 3 gets the same answer');
