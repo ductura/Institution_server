@@ -41,7 +41,11 @@ SELECT is_empty(
        'identity.problem_report_routed_to(text,uuid,uuid,boolean,boolean)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'the routing helpers are the owner''s alone');
-SELECT ok(pg_get_function_result('identity.routed_problem_reports()'::regprocedure) !~* '(user|reporter|actor_id|name)',
+-- PIL-PRIJAVA-PROBLEMA-SRV (20261222150000) adds reporter_role, the role when
+-- sending from a closed set (pgTAP 122, 339), never a person; only that one
+-- column is set aside, every other match still fails.
+SELECT ok(regexp_replace(pg_get_function_result('identity.routed_problem_reports()'::regprocedure),
+                         ', reporter_role text,', ',') !~* '(user|reporter|actor_id|name)',
   'the read has no column for the reporter or a person');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'identity', 'CREATE'),
   'after the migration the owner keeps no CREATE on the schema');

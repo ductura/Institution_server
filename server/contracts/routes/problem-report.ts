@@ -121,6 +121,30 @@ export const RoutedProblemReport = closed({
   statusChangedByRole: Type.Union([RoutedTo, Type.Null()]),
   /** True when the last change was the reader's own; never a name. */
   statusChangedByMe: Type.Boolean(),
+  // PIL-PRIJAVA-PROBLEMA-SRV (owner decision 11. 12. 2026.; migration
+  // 20261222150000): the automatic context gains the reporter's role when
+  // sending (from the session, never the request; a role, never a person) and
+  // the server's API version. Both null for a report sent before they were
+  // recorded. Optional, so the change is additive (server/contracts/breaking.ts).
+  reporterRole: Type.Optional(
+    Type.Union([
+      Type.Literal("institution_admin"),
+      Type.Literal("network_engineer"),
+      Type.Literal("teacher"),
+      Type.Literal("mentor"),
+      Type.Literal("student"),
+      Type.Literal("other"),
+      Type.Null(),
+    ]),
+  ),
+  apiVersion: Type.Optional(
+    Type.Union([
+      Type.String({
+        pattern: `^(?:0|[1-9][0-9]{0,3})\\.(?:0|[1-9][0-9]{0,3})\\.(?:0|[1-9][0-9]{0,3})${END}`,
+      }),
+      Type.Null(),
+    ]),
+  ),
 });
 
 // Since OP-PRAVA-PRIJAVE a technical report reaches a confirmed administrator

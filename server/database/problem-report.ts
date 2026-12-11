@@ -10,6 +10,13 @@
 // route: another SQLSTATE becomes the closed DATABASE_ERROR (the route logs
 // that code), reading `code` cannot throw, and rows that are not an array are
 // ROW_MALFORMED.
+//
+// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222150000): the server's API
+// version goes with the report as app.problem_report_api_version, set for
+// this transaction alone (a transaction-local setting) before the call, so the
+// RPC's signature, and PROBLEM_REPORT_PARAMETERS with it, stay as they were.
+// The reporter's role is the database's, from the session; nothing here sends
+// it.
 import { type AppError, type ProblemReport, type Result } from "../domain/index.ts";
 
 import type { WithActor } from "./with-actor.ts";
@@ -69,6 +76,10 @@ const SUBMIT_SQL =
   "SELECT identity.submit_problem_report($1, $2, $3, $4, $5, $6::integer, $7) AS reference";
 const SUBMIT_COURSE_SQL =
   "SELECT identity.submit_course_problem_report($1::uuid, $2, $3, $4, $5, $6::integer, $7) AS reference";
+const API_VERSION_SQL =
+  "SELECT pg_catalog.set_config('app.problem_report_api_version', $1, true) AS api_version";
+/** A bare release (the CHECK of identity.problem_report.api_version). */
+const API_VERSION = /^(?:0|[1-9][0-9]{0,3})\.(?:0|[1-9][0-9]{0,3})\.(?:0|[1-9][0-9]{0,3})$/;
 const REFERENCE = /^PR-[0-9A-F]{10}$/;
 const KNOWN: ReadonlyMap<unknown, AppError> = new Map([
   ["ZD401", PROBLEM_REPORT_UNAUTHENTICATED],
@@ -96,8 +107,17 @@ function referenceOf(result: unknown): string | null {
   return typeof reference === "string" && REFERENCE.test(reference) ? reference : null;
 }
 
-/** The problem report port over a withActor; it never throws. */
-export function createProblemReportStore(withActor: WithActor): ProblemReportStore {
+/**
+ * The problem report port over a withActor; it never throws. `apiVersion` is
+ * the server's API version (contracts API_VERSION), stored with each report;
+ * one that is not a bare release is a programming error and throws here, at
+ * composition, never per report.
+ */
+export function createProblemReportStore(
+  withActor: WithActor,
+  apiVersion: string,
+): ProblemReportStore {
+  if (!API_VERSION.test(apiVersion)) throw new TypeError("apiVersion must be a bare release");
   return {
     async submit(token, report, courseId) {
       let result: unknown;
@@ -108,7 +128,10 @@ export function createProblemReportStore(withActor: WithActor): ProblemReportSto
           courseId === undefined
             ? [SUBMIT_SQL, values]
             : [SUBMIT_COURSE_SQL, [courseId, ...values.slice(1)]];
-        result = await withActor(token, (tx) => tx.query<{ reference: unknown }>(sql, parameters));
+        result = await withActor(token, async (tx) => {
+          await tx.query(API_VERSION_SQL, [apiVersion]);
+          return tx.query<{ reference: unknown }>(sql, parameters);
+        });
       } catch (thrown) {
         return fail(KNOWN.get(codeOf(thrown)) ?? PROBLEM_REPORT_DATABASE_ERROR);
       }

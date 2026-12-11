@@ -1,6 +1,6 @@
 import { Value } from "@sinclair/typebox/value";
 
-import { ProblemReportInput, problemReportsPost } from "../../contracts/index.ts";
+import { API_VERSION, ProblemReportInput, problemReportsPost } from "../../contracts/index.ts";
 import {
   createProblemReportStore,
   PROBLEM_REPORT_INVALID,
@@ -25,7 +25,7 @@ const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
 
 export function createProblemReportsRouteFor({ withActor }: { withActor: WithActor }): Route {
-  const store = createProblemReportStore(withActor);
+  const store = createProblemReportStore(withActor, API_VERSION);
   return {
     contract: problemReportsPost,
     async handle(request, response) {
