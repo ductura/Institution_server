@@ -3,10 +3,13 @@
 // calls, each one withActor transaction, so the reservation is committed
 // before the provider is called and its end after:
 //
-//   begin(document)        assistant.begin_interview_suggestion: the teacher or
-//                          mentor of the work (ZD403 is not_found, C-23), the
-//                          institution's configuration and limits; ai_disabled
-//                          or budget_exceeded without a row
+//   begin(document, provider) assistant.begin_interview_suggestion: the teacher
+//                          or mentor of the work (ZD403 is not_found, C-23), the
+//                          provider (null is ai_disabled, P6), the institution's
+//                          configuration and limits; ai_disabled or
+//                          budget_exceeded without a row. The row names the
+//                          provider, so the institution's usage puts the cost
+//                          under it (NF-O-POTROSNJA-SRV)
 //   submittedText(document) the text of the live submission over the existing
 //                          RPCs of teacher.work.submitted-version.get:
 //                          app.teacher_work_get (a reader of the work, its
@@ -39,7 +42,11 @@ export type InterviewSuggestionFinish = {
 };
 
 export type InterviewQuestionSuggestions = {
-  begin(token: string, documentId: string): Promise<InterviewSuggestionBegin>;
+  begin(
+    token: string,
+    documentId: string,
+    providerId: string | null,
+  ): Promise<InterviewSuggestionBegin>;
   submittedText(token: string, documentId: string): Promise<InterviewSubmittedText>;
   finish(
     token: string,
@@ -50,7 +57,7 @@ export type InterviewQuestionSuggestions = {
 };
 
 const BEGIN_SQL =
-  "SELECT request_id::text AS request_id, reason FROM assistant.begin_interview_suggestion($1)";
+  "SELECT request_id::text AS request_id, reason FROM assistant.begin_interview_suggestion($1, $2)";
 const FINISH_SQL =
   "SELECT assistant.finish_interview_suggestion($1::uuid, $2, $3::bigint) AS state";
 const WORK_SQL =
@@ -86,10 +93,12 @@ export function createInterviewQuestionSuggestions(
   withActor: WithActor,
 ): InterviewQuestionSuggestions {
   return {
-    async begin(token, documentId) {
+    async begin(token, documentId, providerId) {
       try {
         return await withActor(token, async (tx): Promise<InterviewSuggestionBegin> => {
-          const rows = (await tx.query<Record<string, unknown>>(BEGIN_SQL, [documentId])).rows;
+          const rows = (
+            await tx.query<Record<string, unknown>>(BEGIN_SQL, [documentId, providerId])
+          ).rows;
           if (rows.length !== 1) return UNAVAILABLE;
           const row = rows[0]!;
           if (row.reason === "ai_disabled" || row.reason === "budget_exceeded") {

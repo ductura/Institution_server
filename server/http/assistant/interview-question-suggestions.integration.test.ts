@@ -85,9 +85,12 @@ afterEach(async () => {
 
 async function start(setup: Setup = {}) {
   const calls: { name: string; args: unknown[] }[] = [];
+  // The provider each reservation names (NF-O-POTROSNJA-SRV).
+  const providers: (string | null)[] = [];
   const suggestions: InterviewQuestionSuggestions = {
-    async begin(token, documentId) {
+    async begin(token, documentId, providerId) {
       calls.push({ name: "begin", args: [token, documentId] });
+      providers.push(providerId);
       if (setup.begin === "throw") throw new Error("izmišljena greška baze");
       return setup.begin ?? { status: "ok", requestId: REQUEST_ID };
     },
@@ -117,7 +120,7 @@ async function start(setup: Setup = {}) {
       portTimeoutMs: 200,
     }),
   });
-  return { calls, port, base: `http://127.0.0.1:${running.port}` };
+  return { calls, providers, port, base: `http://127.0.0.1:${running.port}` };
 }
 
 function post(
@@ -150,6 +153,8 @@ describe("work.interview-question-suggestions.post", () => {
     expect(body).toEqual({ revision: 4, truncated: false, questions: QUESTIONS });
     expect(run.calls.map((c) => c.name)).toEqual(["begin", "submittedText", "finish"]);
     expect(run.calls[0]!.args).toEqual([TEACHER, DOCUMENT]);
+    // The reservation names the provider, so the usage puts its cost under it.
+    expect(run.providers).toEqual([CONFIG.provider.providerId]);
     expect(run.calls[2]!.args).toEqual([TEACHER, REQUEST_ID, true, 9n]);
     const calls = portCalls(run.port);
     expect(calls).toHaveLength(1);
@@ -231,6 +236,7 @@ describe("work.interview-question-suggestions.post", () => {
       ["begin"],
       ["finish", false, null],
     ]);
+    expect(run.providers).toEqual([null]);
   });
 
   it("releases the reservation for a work without a live submission (409)", async () => {
