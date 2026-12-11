@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { expect, it, vi } from "vitest";
+
+import { dailyWordTarget, wordsHistory } from "../../domain/index.ts";
 
 import type { WithActor } from "../index.ts";
 
@@ -172,4 +176,55 @@ it("ZD401 is unauthenticated, any other throw unavailable", async () => {
   expect(await createWritingPaceReader(thrower())(token, assignmentId)).toEqual({
     status: "unavailable",
   });
+});
+
+const { vectors } = JSON.parse(
+  readFileSync(
+    new URL("../../contracts/vectors/student.assignment-writing-pace.get.json", import.meta.url),
+    "utf8",
+  ),
+) as { vectors: { name: string; response: { status: number; body: Record<string, unknown> } }[] };
+
+it("every success vector is the server's own arithmetic, so a client learns the real rule", () => {
+  type Body = {
+    scope: { wordMin: number | null; wordMax: number | null };
+    today: string;
+    deadlineDay: string;
+    wordsNow: number | null;
+    pace: { status: string };
+    history: { day: string; words: number; change: number }[];
+  };
+  const successes = vectors.filter((vector) => vector.response.status === 200);
+  expect(successes.length).toBeGreaterThan(0);
+  for (const vector of successes) {
+    const body = vector.response.body as unknown as Body;
+    const target = body.scope.wordMin ?? body.scope.wordMax;
+    if (body.wordsNow === null) {
+      expect(body.pace, vector.name).toEqual({ status: "unavailable" });
+      expect(body.history, vector.name).toEqual([]);
+      continue;
+    }
+    expect(body.pace, vector.name).toEqual(
+      target === null
+        ? { status: "no_scope" }
+        : dailyWordTarget({
+            scopeWords: target,
+            wordsNow: body.wordsNow,
+            today: body.today,
+            deadlineDay: body.deadlineDay,
+          }),
+    );
+    // The history is 30 days ending today, and today ends at wordsNow.
+    const points = body.history.map((day, revision) => ({
+      day: day.day,
+      revision,
+      words: day.words,
+    }));
+    expect(wordsHistory(points, body.history[0]!.day, body.today), vector.name).toEqual({
+      status: "ok",
+      days: body.history,
+    });
+    expect(body.history).toHaveLength(30);
+    expect(body.history.at(-1)?.words, vector.name).toBe(body.wordsNow);
+  }
 });

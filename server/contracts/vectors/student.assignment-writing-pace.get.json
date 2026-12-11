@@ -29,9 +29,9 @@
           "wordsNow": 1000,
           "pace": {
             "status": "planned",
-            "wordsPerDay": 200,
+            "wordsPerDay": 182,
             "remainingWords": 2000,
-            "daysLeft": 10
+            "daysLeft": 11
           },
           "history": [
             {

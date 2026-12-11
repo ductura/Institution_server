@@ -16,7 +16,7 @@ SRV-TEMPO-PISANJA-RUTA (Ductus#2071; Daniel 11. 12. 2026. kroz Graditelja, c.762
   "deadlineDay": "2027-01-10",
   "today": "2026-12-31",
   "wordsNow": 1000,
-  "pace": { "status": "planned", "wordsPerDay": 200, "remainingWords": 2000, "daysLeft": 10 },
+  "pace": { "status": "planned", "wordsPerDay": 182, "remainingWords": 2000, "daysLeft": 11 },
   "history": [{ "day": "2026-12-02", "words": 0, "change": 0 }]
 }
 ```
