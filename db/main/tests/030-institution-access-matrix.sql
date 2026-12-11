@@ -4488,6 +4488,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.publish_teacher_direct_edit(text,text,text)'),
   -- NF-N-OCJENA-SRV: actor-level cases are in 337-work-grade.sql.
   ('collaboration.put_work_grade(text,text,text,boolean)'),
+  -- OCJ-BODOVI-SRV: actor-level cases are in 343-work-grade-points.sql.
+  ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),

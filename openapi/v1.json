@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.296.0",
+    "version": "1.297.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -149812,6 +149812,58 @@
                             "publishedAt": {
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                               "type": "string"
+                            },
+                            "points": {
+                              "description": "The points of this entry; null when the teacher wrote none.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "previousPoints": {
+                              "description": "The points of the entry before this one; null when it had none or for the first one.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -149929,6 +149981,58 @@
                           "publishedAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                             "type": "string"
+                          },
+                          "points": {
+                            "description": "The points of this entry; null when the teacher wrote none.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "value",
+                                  "max"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "description": "0 to 1000, at most one decimal, never above max",
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "description": "above 0 to 1000, at most one decimal",
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "previousPoints": {
+                            "description": "The points of the entry before this one; null when it had none or for the first one.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "value",
+                                  "max"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "description": "0 to 1000, at most one decimal, never above max",
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "description": "above 0 to 1000, at most one decimal",
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }
@@ -216747,6 +216851,58 @@
                             "recordedAt": {
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                               "type": "string"
+                            },
+                            "points": {
+                              "description": "The points of this entry; null when the teacher wrote none.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "previousPoints": {
+                              "description": "The points of the entry before this one; null when it had none or for the first one.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -216879,6 +217035,58 @@
                             "recordedAt": {
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                               "type": "string"
+                            },
+                            "points": {
+                              "description": "The points of this entry; null when the teacher wrote none.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "previousPoints": {
+                              "description": "The points of the entry before this one; null when it had none or for the first one.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -217012,6 +217220,58 @@
                           "recordedAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                             "type": "string"
+                          },
+                          "points": {
+                            "description": "The points of this entry; null when the teacher wrote none.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "value",
+                                  "max"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "description": "0 to 1000, at most one decimal, never above max",
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "description": "above 0 to 1000, at most one decimal",
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "previousPoints": {
+                            "description": "The points of the entry before this one; null when it had none or for the first one.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "value",
+                                  "max"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "description": "0 to 1000, at most one decimal, never above max",
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "description": "above 0 to 1000, at most one decimal",
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }
@@ -217223,6 +217483,32 @@
                   },
                   "publish": {
                     "type": "boolean"
+                  },
+                  "points": {
+                    "description": "OCJ-BODOVI-SRV: the points next to the grade, or null for none. Without the field the points of the latest entry stay. The first points need no reason; a change or removal of points needs one, as a change of the grade.",
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "value",
+                          "max"
+                        ],
+                        "properties": {
+                          "value": {
+                            "description": "0 to 1000, at most one decimal, never above max",
+                            "type": "number"
+                          },
+                          "max": {
+                            "description": "above 0 to 1000, at most one decimal",
+                            "type": "number"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -217380,6 +217666,58 @@
                             "recordedAt": {
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                               "type": "string"
+                            },
+                            "points": {
+                              "description": "The points of this entry; null when the teacher wrote none.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "previousPoints": {
+                              "description": "The points of the entry before this one; null when it had none or for the first one.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -217512,6 +217850,58 @@
                             "recordedAt": {
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                               "type": "string"
+                            },
+                            "points": {
+                              "description": "The points of this entry; null when the teacher wrote none.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "previousPoints": {
+                              "description": "The points of the entry before this one; null when it had none or for the first one.",
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "max"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "description": "0 to 1000, at most one decimal, never above max",
+                                      "type": "number"
+                                    },
+                                    "max": {
+                                      "description": "above 0 to 1000, at most one decimal",
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -217645,6 +218035,58 @@
                           "recordedAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                             "type": "string"
+                          },
+                          "points": {
+                            "description": "The points of this entry; null when the teacher wrote none.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "value",
+                                  "max"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "description": "0 to 1000, at most one decimal, never above max",
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "description": "above 0 to 1000, at most one decimal",
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "previousPoints": {
+                            "description": "The points of the entry before this one; null when it had none or for the first one.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "value",
+                                  "max"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "description": "0 to 1000, at most one decimal, never above max",
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "description": "above 0 to 1000, at most one decimal",
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       }

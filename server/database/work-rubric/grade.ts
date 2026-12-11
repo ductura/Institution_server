@@ -7,15 +7,25 @@
 // full), ZD422 invalid (not on the course scale, a change without a reason), anything else
 // unavailable. A row of an unexpected shape is unavailable too. The grade is only ever the value
 // the teacher sent: nothing here reads the rubric or the evidence, and no number is computed.
+// OCJ-BODOVI-SRV (20261222230000): next to the grade the teacher may write points, {value, max},
+// each 0 to 1000 with at most one decimal; they are sent to the database as exact decimal text
+// and read back from it the same way, never computed or summed here.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export const WORK_GRADES = ["1", "2", "3", "4", "5", "pass", "fail"] as const;
 export type WorkGradeValue = (typeof WORK_GRADES)[number];
 
+export const WORK_POINTS_MAX = 1000;
+
+/** Points the teacher wrote: value of max, never computed. */
+export type WorkPointsValue = { readonly value: number; readonly max: number };
+
 export type WorkGradeInput = {
   readonly grade: WorkGradeValue;
   readonly reason: string | null;
   readonly publish: boolean;
+  /** The points, null for none; undefined keeps the points of the latest entry. */
+  readonly points?: WorkPointsValue | null;
 };
 
 export type WorkGradeEntry = {
@@ -27,6 +37,8 @@ export type WorkGradeEntry = {
   readonly justificationId: string | null;
   readonly authorId: string;
   readonly recordedAt: string;
+  readonly points: WorkPointsValue | null;
+  readonly previousPoints: WorkPointsValue | null;
 };
 
 /** The teacher's view; official is always false: the official grade is entered in ISVU. */
@@ -44,6 +56,8 @@ export type StudentWorkGradeEntry = {
   readonly reason: string | null;
   readonly justificationId: string;
   readonly publishedAt: string;
+  readonly points: WorkPointsValue | null;
+  readonly previousPoints: WorkPointsValue | null;
 };
 
 export type StudentWorkGrade = {
@@ -96,6 +110,39 @@ function isId(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
 
+/** The database's numeric(5,1) as text: 0 to 1000 with at most one decimal. */
+const DECIMAL = /^(?:0|[1-9]\d{0,3})(?:\.\d)?$/u;
+
+function tenthsOf(value: unknown): number | null {
+  if (typeof value !== "string" || !DECIMAL.test(value)) return null;
+  const [whole = "", fraction = "0"] = value.split(".");
+  const tenths = Number(whole) * 10 + Number(fraction);
+  return tenths <= WORK_POINTS_MAX * 10 ? tenths : null;
+}
+
+/** Two numeric columns as points: both null for none; anything else malformed. */
+function pointsOf(value: unknown, max: unknown): WorkPointsValue | null {
+  if (value === null && max === null) return null;
+  const v = tenthsOf(value);
+  const m = tenthsOf(max);
+  if (v === null || m === null || m === 0 || v > m) throw new Malformed();
+  return { value: v / 10, max: m / 10 };
+}
+
+/** Points as exact decimal text for the database, or null when not 0 to 1000 in tenths. */
+export function pointsText(points: WorkPointsValue): { value: string; max: string } | null {
+  const tenths = (x: number) => {
+    if (!Number.isFinite(x) || x < 0 || x > WORK_POINTS_MAX) return null;
+    const scaled = Math.round(x * 10);
+    return Math.abs(scaled - x * 10) < 1e-6 ? scaled : null;
+  };
+  const v = tenths(points.value);
+  const m = tenths(points.max);
+  if (v === null || m === null || m === 0 || v > m) return null;
+  const text = (n: number) => `${Math.trunc(n / 10)}.${n % 10}`;
+  return { value: text(v), max: text(m) };
+}
+
 function entryOf(row: Row): WorkGradeEntry {
   const { id, grade, previous, reason, published, justification, author, recorded } = row;
   if (
@@ -119,6 +166,8 @@ function entryOf(row: Row): WorkGradeEntry {
     justificationId: published ? (justification as string) : null,
     authorId: author,
     recordedAt: recorded.toISOString(),
+    points: pointsOf(row.points, row.max_points),
+    previousPoints: pointsOf(row.previous_points, row.previous_max_points),
   };
 }
 
@@ -141,6 +190,8 @@ function studentEntryOf(row: Row): StudentWorkGradeEntry {
     reason,
     justificationId: justification,
     publishedAt: published.toISOString(),
+    points: pointsOf(row.points, row.max_points),
+    previousPoints: pointsOf(row.previous_points, row.previous_max_points),
   };
 }
 
@@ -155,8 +206,10 @@ export function teacherGradeOf(history: readonly WorkGradeEntry[]): TeacherWorkG
   };
 }
 
-const TEACHER_COLUMNS =
-  "id, grade, previous_grade AS previous, reason, published, assessment_publication_id AS justification, author_id AS author, recorded_at AS recorded";
+// numeric as text, so the exact decimal reaches pointsOf whatever the driver's type parsers.
+const POINT_COLUMNS =
+  "points::text AS points, max_points::text AS max_points, previous_points::text AS previous_points, previous_max_points::text AS previous_max_points";
+const TEACHER_COLUMNS = `id, grade, previous_grade AS previous, reason, published, assessment_publication_id AS justification, author_id AS author, recorded_at AS recorded, ${POINT_COLUMNS}`;
 
 async function readHistory(tx: ActorTransaction, documentId: string) {
   const { rows } = await tx.query<Row>(
@@ -184,12 +237,37 @@ export function createWorkGrade(withActor: WithActor) {
       return run(token, (tx) => readHistory(tx, documentId));
     },
     /** A teacher of the work sets (and may publish) the grade; answers the history after it. */
-    put(token: string, documentId: string, input: WorkGradeInput) {
+    put(
+      token: string,
+      documentId: string,
+      input: WorkGradeInput,
+    ): Promise<Result<TeacherWorkGrade>> {
+      // Points that are not 0 to 1000 in tenths never reach the database.
+      const points =
+        input.points === undefined || input.points === null
+          ? input.points
+          : pointsText(input.points);
+      if (points === null && input.points !== null && input.points !== undefined) {
+        return Promise.resolve({ kind: "invalid" });
+      }
       return run(token, async (tx) => {
-        const { rows } = await tx.query<Row>(
-          "SELECT collaboration.put_work_grade($1, $2, $3, $4) AS created",
-          [documentId, input.grade, input.reason, input.publish],
-        );
+        const { rows } =
+          points === undefined
+            ? await tx.query<Row>(
+                "SELECT collaboration.put_work_grade($1, $2, $3, $4) AS created",
+                [documentId, input.grade, input.reason, input.publish],
+              )
+            : await tx.query<Row>(
+                "SELECT collaboration.put_work_grade($1, $2, $3, $4, $5::numeric, $6::numeric) AS created",
+                [
+                  documentId,
+                  input.grade,
+                  input.reason,
+                  input.publish,
+                  points?.value ?? null,
+                  points?.max ?? null,
+                ],
+              );
         if (rows.length !== 1 || typeof rows[0]?.created !== "boolean") throw new Malformed();
         return readHistory(tx, documentId);
       });
@@ -198,7 +276,7 @@ export function createWorkGrade(withActor: WithActor) {
     read(token: string, documentId: string) {
       return run(token, async (tx): Promise<StudentWorkGrade> => {
         const { rows } = await tx.query<Row>(
-          "SELECT id, grade, previous_grade AS previous, reason, assessment_publication_id AS justification, published_at AS published FROM collaboration.read_work_grade($1)",
+          `SELECT id, grade, previous_grade AS previous, reason, assessment_publication_id AS justification, published_at AS published, ${POINT_COLUMNS} FROM collaboration.read_work_grade($1)`,
           [documentId],
         );
         if (rows.length > HISTORY_MAX) throw new Malformed();

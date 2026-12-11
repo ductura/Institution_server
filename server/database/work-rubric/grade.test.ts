@@ -20,6 +20,10 @@ function row(n: number, overrides: Record<string, unknown> = {}) {
     justification: null,
     author: ID(900),
     recorded: AT,
+    points: null,
+    max_points: null,
+    previous_points: null,
+    previous_max_points: null,
     ...overrides,
   };
 }
@@ -55,6 +59,8 @@ describe("work grade port", () => {
         justificationId: ID(50),
         authorId: ID(900),
         recordedAt: AT.toISOString(),
+        points: null,
+        previousPoints: null,
       },
       {
         id: ID(2),
@@ -65,6 +71,8 @@ describe("work grade port", () => {
         justificationId: null,
         authorId: ID(900),
         recordedAt: AT.toISOString(),
+        points: null,
+        previousPoints: null,
       },
     ]);
     expect(view.official).toBe(false);
@@ -137,7 +145,18 @@ describe("work grade port", () => {
     ).toEqual({ kind: "unavailable" });
     const studentRowWithoutJustification = createWorkGrade(
       actor(() => [
-        { id: ID(1), grade: "4", previous: null, reason: null, justification: null, published: AT },
+        {
+          id: ID(1),
+          grade: "4",
+          previous: null,
+          reason: null,
+          justification: null,
+          published: AT,
+          points: null,
+          max_points: null,
+          previous_points: null,
+          previous_max_points: null,
+        },
       ]),
     );
     expect(await studentRowWithoutJustification.read("t", "doc")).toEqual({ kind: "unavailable" });
@@ -153,6 +172,10 @@ describe("work grade port", () => {
           reason: null,
           justification: ID(50),
           published: AT,
+          points: null,
+          max_points: null,
+          previous_points: null,
+          previous_max_points: null,
         },
         {
           id: ID(2),
@@ -161,18 +184,127 @@ describe("work grade port", () => {
           reason: "Izmišljeni ispravak.",
           justification: ID(51),
           published: AT,
+          points: "17.5",
+          max_points: "20.0",
+          previous_points: null,
+          previous_max_points: null,
         },
       ]),
     );
     const result = await port.read("t", "doc");
     expect(result).toMatchObject({
       kind: "ok",
-      value: { official: false, grade: { id: ID(2), previousGrade: "3" } },
+      value: {
+        official: false,
+        grade: { id: ID(2), previousGrade: "3", points: { value: 17.5, max: 20 } },
+      },
     });
     expect(JSON.stringify(result)).not.toMatch(/author/u);
     expect(await createWorkGrade(actor(() => [])).read("t", "doc")).toEqual({
       kind: "ok",
       value: { official: false, grade: null, history: [] },
     });
+  });
+
+  // OCJ-BODOVI-SRV: points next to the grade, only as the teacher wrote them.
+  it("reads points exactly as the database stores them", async () => {
+    const port = createWorkGrade(
+      actor(() => [
+        row(1, { points: "12.5", max_points: "20.0" }),
+        row(2, {
+          grade: "5",
+          previous: "4",
+          reason: "Izmišljeni razlog.",
+          points: "1000.0",
+          max_points: "1000.0",
+          previous_points: "12.5",
+          previous_max_points: "20.0",
+        }),
+        row(3, {
+          grade: "5",
+          previous: "5",
+          reason: "Bez bodova.",
+          previous_points: "1000.0",
+          previous_max_points: "1000.0",
+        }),
+      ]),
+    );
+    const result = await port.history("t", "doc");
+    expect(result).toMatchObject({
+      kind: "ok",
+      value: {
+        history: [
+          { points: { value: 12.5, max: 20 }, previousPoints: null },
+          { points: { value: 1000, max: 1000 }, previousPoints: { value: 12.5, max: 20 } },
+          { points: null, previousPoints: { value: 1000, max: 1000 } },
+        ],
+      },
+    });
+  });
+
+  it("fails closed on points of an unexpected shape", async () => {
+    for (const bad of [
+      row(1, { points: "12.5", max_points: null }),
+      row(1, { points: null, max_points: "20.0" }),
+      row(1, { points: "12.55", max_points: "20.0" }),
+      row(1, { points: "21.0", max_points: "20.0" }),
+      row(1, { points: "0.0", max_points: "0.0" }),
+      row(1, { points: "1.0", max_points: "1000.1" }),
+      row(1, { points: "-1.0", max_points: "20.0" }),
+      row(1, { points: 12.5, max_points: 20 }),
+      row(1, { previous_points: "3.0", previous_max_points: null }),
+    ]) {
+      const port = createWorkGrade(actor(() => [bad]));
+      expect(await port.history("t", "doc")).toEqual({ kind: "unavailable" });
+    }
+  });
+
+  it("writes points as exact decimal text, keeps them when absent and refuses bad ones", async () => {
+    const calls: { text: string; values: unknown[] }[] = [];
+    const withActor: WithActor = async (_token, run) =>
+      run({
+        async query<Row>(text: string, values?: unknown[]) {
+          calls.push({ text, values: values ?? [] });
+          const rows = text.includes("put_work_grade") ? [{ created: true }] : [];
+          return { rows: rows as Row[], rowCount: rows.length };
+        },
+      }) as never;
+    const port = createWorkGrade(withActor);
+
+    await port.put("t", "doc", { grade: "4", reason: null, publish: false });
+    expect(calls[0]?.text).toContain("put_work_grade($1, $2, $3, $4)");
+    expect(calls[0]?.values).toEqual(["doc", "4", null, false]);
+
+    calls.length = 0;
+    await port.put("t", "doc", {
+      grade: "4",
+      reason: null,
+      publish: false,
+      points: { value: 0.1 + 0.2, max: 20 },
+    });
+    expect(calls[0]?.text).toContain("$5::numeric, $6::numeric");
+    expect(calls[0]?.values).toEqual(["doc", "4", null, false, "0.3", "20.0"]);
+
+    calls.length = 0;
+    await port.put("t", "doc", { grade: "4", reason: "Uklanjanje.", publish: false, points: null });
+    expect(calls[0]?.values).toEqual(["doc", "4", "Uklanjanje.", false, null, null]);
+
+    calls.length = 0;
+    for (const points of [
+      { value: 12.55, max: 20 },
+      { value: -1, max: 20 },
+      { value: 21, max: 20 },
+      { value: 0, max: 0 },
+      { value: 1, max: 1000.1 },
+      { value: Number.NaN, max: 20 },
+      { value: 1, max: Number.POSITIVE_INFINITY },
+    ]) {
+      expect(
+        await port.put("t", "doc", { grade: "4", reason: null, publish: false, points }),
+      ).toEqual({
+        kind: "invalid",
+      });
+    }
+    expect(calls).toEqual([]);
   });
 });
