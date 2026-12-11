@@ -2169,6 +2169,11 @@ const en = {
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
   },
+  calendarFeed: {
+    calendarName: "Ductura: deadlines",
+    summary: "Deadline: {title}",
+    mentorship: "Mentored work",
+  },
 } as const satisfies Messages;
 
 export const messagesEn: Messages = en;

@@ -20,6 +20,7 @@ import {
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
+import { plantCalendarFeed } from "./calendar-feed-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import {
@@ -1981,6 +1982,36 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
+  "student.calendar-feed.get": {
+    request: { path: "/api/v1/student/calendar-feed", as: "student" },
+  },
+  "student.calendar-feed.post": {
+    request: {
+      path: "/api/v1/student/calendar-feed",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
+  "student.calendar-feed.delete": {
+    request: {
+      path: "/api/v1/student/calendar-feed",
+      method: "DELETE",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
+  "public.calendar-feed.get": {
+    prepare: (state) =>
+      plantCalendarFeed(
+        state,
+        IDS.student,
+        "izmisljeniKalendarskiToken0000000000000000".slice(0, 43),
+      ),
+    request: {
+      path: `/api/v1/public/calendar/${"izmisljeniKalendarskiToken0000000000000000".slice(0, 43)}`,
+    },
   },
   "teacher.deadline-calendar.get": {
     request: {

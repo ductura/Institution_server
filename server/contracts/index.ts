@@ -110,6 +110,7 @@ import {
   courseAssistantRoutes,
   practiceFeedbackRoutes,
   upcomingDeadlinesRoutes,
+  calendarFeedRoutes,
   teacherDeadlineCalendarRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
@@ -483,6 +484,20 @@ export {
   UpcomingDeadlinesBody,
   upcomingDeadlinesGet,
 } from "./routes/index.ts";
+// STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student.
+export {
+  CALENDAR_FEED_MAX_EVENTS,
+  CALENDAR_FEED_PAST_DAYS,
+  CALENDAR_FEED_PUBLIC_PATH,
+  CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCreated,
+  CalendarFeedState,
+  calendarFeedRoutes,
+  publicCalendarFeedGet,
+  studentCalendarFeedDelete,
+  studentCalendarFeedGet,
+  studentCalendarFeedPost,
+} from "./routes/index.ts";
 export {
   DEADLINE_CALENDAR_KINDS,
   DEADLINE_CALENDAR_LIMITS,
@@ -798,6 +813,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
   ...upcomingDeadlinesRoutes,
+  ...calendarFeedRoutes,
   ...teacherDeadlineCalendarRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,

@@ -2156,6 +2156,13 @@ export const hr = {
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
   },
+  // STU-KALENDAR-VEZA: the words of the student's calendar feed
+  // (server/domain/calendar, iCalendar); {title} is the assignment's title.
+  calendarFeed: {
+    calendarName: "Ductura: rokovi",
+    summary: "Rok: {title}",
+    mentorship: "Mentorski rad",
+  },
 } as const;
 
 /** A text table with the keys of `hr`, any text in place of each Croatian one. */
