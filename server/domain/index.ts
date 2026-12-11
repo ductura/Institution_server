@@ -40,6 +40,8 @@ export * from "./assistant-match/index.ts";
 export * from "./retention/index.ts";
 // NF-O-ALARMI-SRV: the alarms of the system and the rules of the operator's board.
 export * from "./ops/index.ts";
+// SRV-GDOCS: the pure rules of the export to Google Docs.
+export * from "./gdocs/index.ts";
 export { zagrebWall, type ZagrebWall } from "./time/index.ts";
 // SRV-V18-UPITNIK-BAZA: the definition, the answers and the export of a questionnaire.
 export * from "./questionnaire/index.ts";
