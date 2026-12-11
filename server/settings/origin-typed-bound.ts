@@ -11,12 +11,12 @@
 // without being called. Problems name the variable, never its value.
 type Env = Readonly<Record<string, string | undefined>>;
 
-export interface OriginTypedBound {
+export type OriginTypedBound = {
   /** Whole code points per second. */
   readonly perSecond: number;
   /** Whole code points always allowed on top. */
   readonly reserve: number;
-}
+};
 
 const BOUND = "ORIGIN_TYPED_BOUND";
 const RESERVE = "ORIGIN_TYPED_RESERVE";

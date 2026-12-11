@@ -419,9 +419,11 @@ async function main(): Promise<void> {
       }),
     );
   }
-  // ED-NEMOGUC-UNOS-SRV: one line when the check of typed ranges is off.
+  // ED-NEMOGUC-UNOS-SRV: one line when the check of typed ranges is off. On
+  // stdout, as server.listening: an unset check is a supported setup, and
+  // stderr stays empty on a normal start (server-shutdown.integration.test.ts).
   const typedBoundUnset = originTypedBoundUnsetLine(process.env);
-  if (typedBoundUnset !== null) console.warn(typedBoundUnset);
+  if (typedBoundUnset !== null) console.log(typedBoundUnset);
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
   // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.
