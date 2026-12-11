@@ -1,0 +1,190 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unin",
+  "profil": "unin-drustveni-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unin-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unin/drafts/unin-drustveni-diplomski.json",
+      "sha256": "8d56ec6c0f29f0b21326c69521809be5bfb5091b679dda34ac3c77bb2e483d93"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unin/unin-upute.docx",
+      "sha256": "53d0ff0b8b1859985329170db1eddc29d77a616a4ba5e63a86c987e920678c6d",
+      "sourceId": "unin-upute-radovi-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unin-drustveni-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, tehnicko oblikovanje"
+      },
+      "ruleId": "unin-drustveni-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja završnog/diplomskog rada potrebno je slijediti ove upute: Margine: gore 2 cm, dolje 2 cm, desno 2,25 cm, lijevo 2,25 cm. Font: Times New Roman, veličina 12 pt. Prored: 1,5. Poravnanje teksta: obostrano.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, tehnicko oblikovanje"
+      },
+      "ruleId": "unin-drustveni-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja završnog/diplomskog rada potrebno je slijediti ove upute: Margine: gore 2 cm, dolje 2 cm, desno 2,25 cm, lijevo 2,25 cm. Font: Times New Roman, veličina 12 pt. Prored: 1,5. Poravnanje teksta: obostrano.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, tehnicko oblikovanje"
+      },
+      "ruleId": "unin-drustveni-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja završnog/diplomskog rada potrebno je slijediti ove upute: Margine: gore 2 cm, dolje 2 cm, desno 2,25 cm, lijevo 2,25 cm. Font: Times New Roman, veličina 12 pt. Prored: 1,5. Poravnanje teksta: obostrano.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, tehnicko oblikovanje"
+      },
+      "ruleId": "unin-drustveni-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja završnog/diplomskog rada potrebno je slijediti ove upute: Margine: gore 2 cm, dolje 2 cm, desno 2,25 cm, lijevo 2,25 cm. Font: Times New Roman, veličina 12 pt. Prored: 1,5. Poravnanje teksta: obostrano.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2,
+        "right": 2.25,
+        "bottom": 2,
+        "left": 2.25
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, tehnicko oblikovanje"
+      },
+      "ruleId": "unin-drustveni-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prilikom pisanja završnog/diplomskog rada potrebno je slijediti ove upute: Margine: gore 2 cm, dolje 2 cm, desno 2,25 cm, lijevo 2,25 cm. Font: Times New Roman, veličina 12 pt. Prored: 1,5. Poravnanje teksta: obostrano.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, tehnicko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Pravila naslova (numerirano, mala tiskana, 4 razine)",
+      "vrijednost": {
+        "numberRequired": true,
+        "romanLevelOneAllowed": false,
+        "maxLevel": 4,
+        "levels": {
+          "1": {
+            "uppercase": false
+          },
+          "2": {
+            "uppercase": false
+          },
+          "3": {
+            "uppercase": false
+          },
+          "4": {
+            "uppercase": false
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, naslovi i podnaslovi"
+      },
+      "ruleId": "unin-drustveni-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Pravila naslova (numerirano, mala tiskana, 4 razine)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Naslovi i podnaslovi: prvi nivo – mala tiskana slova, podebljano, veličina 16 pt (npr. 1. Uvod); drugi nivo – mala tiskana slova, podebljano, veličina 14 pt; treći nivo – mala tiskana slova, podebljano, veličina 12 pt; četvrti nivo – mala tiskana slova, bez podebljanja, veličina 12 pt; naslove treba poravnati uz lijevi rub teksta.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, naslovi i podnaslovi",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvard)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute, stilovi citiranja"
+      },
+      "ruleId": "unin-drustveni-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvard)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Harvard stil citiranja u području društvenih znanosti. Citiranje prema Harvardskom stilu koristi se za područje društvenih znanosti.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute, stilovi citiranja",
+      "scored": true
+    }
+  ]
+}

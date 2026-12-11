@@ -1,0 +1,148 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-povijest-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-povijest-zavrsni.json",
+      "sha256": "d69fa9b7ad198cd517a3056b67828ed1b1c1b7bed93f03f0ffe0bbdfa95d0609"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+      "sha256": "9928abb8bfee23c1167e6f1ca13830e2e8d112bc308fe5b9b41d18d13f064ccc",
+      "sourceId": "unizd-povijest-upute-2012"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-povijest-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3,5cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3,5cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-zavrsni--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-zavrsni--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012",
+      "sourcePage": "Upute 2012",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012",
+      "sourcePage": "Upute 2012"
+    },
+    {
+      "id": "unizd-povijest-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (dvostruki) (preporuka)",
+      "vrijednost": 2,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-upute-2012-zavrsni.pdf",
+        "lokator": "Upute 2012"
+      },
+      "ruleId": "unizd-povijest-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (dvostruki) (preporuka)",
+      "category": "format",
+      "quote": "Rad se pise racunalom na papiru formata A-4 (210 x 297 mm); preporuca se uporaba pisma velicine 12 tocaka, te da odlomci imaju dvostruki prored. Margine su: 2,5 cm osim lijeve koja je 3,5 cm. Kod biljezaka se bira velicina slova 10, a prored je 1,5-struki.",
+      "sourceId": "unizd-povijest-upute-2012",
+      "sourcePage": "Upute 2012"
+    }
+  ]
+}
