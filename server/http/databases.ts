@@ -3,6 +3,8 @@
 // so building this object opens nothing. The legal database has no caller yet;
 // its state is already in health().
 import {
+  actionLogQuery,
+  type ActionLogQuery,
   actorReader,
   type ActorReader,
   closePools,
@@ -41,7 +43,11 @@ export type Databases = {
    * (LOGS_READER_DATABASE_URL, DAN-843-2): only the operator's read of the log.
    * Without the variable the read rejects; it never uses the writer's pool.
    */
-  readonly logsReader: { readonly operatorLog: OperatorLogReader };
+  readonly logsReader: {
+    readonly operatorLog: OperatorLogReader;
+    /** KONZ-CITANJE-SRV: the scoped reads of the action record, on the same login. */
+    readonly actionLog: ActionLogQuery;
+  };
   /** Ends every open pool, on shutdown; each database of the registry closes here too. */
   close(): Promise<void>;
 };
@@ -57,7 +63,7 @@ export function createDatabases(): Databases {
     },
     health: databaseHealth,
     metricSamples: metricSampleStore,
-    logsReader: { operatorLog: operatorLogReader },
+    logsReader: { operatorLog: operatorLogReader, actionLog: actionLogQuery },
     close: closePools,
   };
 }
