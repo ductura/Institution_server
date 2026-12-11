@@ -62,7 +62,6 @@ export function normalizeReferenceText(text: string): string {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(/đ/gu, "d")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
