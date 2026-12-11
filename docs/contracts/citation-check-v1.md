@@ -4,7 +4,7 @@ Status: nacrt (SRV-CITAT-PROVJERA). Izvor: Ductus#2071, nalog `wsrvcitat-provjer
 
 ## Rute
 
-Dvije nove rute `GET`, uz postojeće `sources.lookup.post` i `sources.search.post`; postojeći ugovori se ne mijenjaju (API 1.294.0).
+Dvije nove rute `GET`, uz postojeće `sources.lookup.post` i `sources.search.post`; postojeći ugovori se ne mijenjaju (API 1.295.0).
 
 - `citations.verify-existence.get`, `/api/v1/citations/verify-existence`: postoji li referenca u Crossrefu.
 - `citations.enrich.get`, `/api/v1/citations/enrich`: metapodaci reference za bibliografiju.
