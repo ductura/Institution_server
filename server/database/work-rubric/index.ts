@@ -12,6 +12,13 @@ export {
   createExerciseRubricPublication,
   type ExerciseRubricPublicationInput,
 } from "./publication.ts";
+export {
+  createAssessmentPublication,
+  type AssessmentDraftItem,
+  type AssessmentPublicationInput,
+  type AssessmentPublicationRecord,
+  type AssessmentRefusal,
+} from "./assessment.ts";
 
 export type WorkRubricLevel = 0 | 1 | 2;
 

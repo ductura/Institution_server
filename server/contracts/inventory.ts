@@ -1549,6 +1549,18 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
   },
+  "app/api/teacher/works/[documentId]/assessment-publication/route.ts": {
+    methods: ["POST"],
+    source: "NF-N-OBRAZ-SRV",
+  },
+  "app/api/teacher/assignments/[assignmentId]/assessment-publications/route.ts": {
+    methods: ["POST"],
+    source: "NF-N-OBRAZ-SRV",
+  },
+  "app/api/works/[documentId]/assessment-publication/route.ts": {
+    methods: ["GET"],
+    source: "NF-N-OBRAZ-SRV",
+  },
   // SRV-1521 (Ductus#2052, N-15 etape): the template of milestones and the plan of one work; Ductus has no such route.
   "app/api/institution/milestone-template/route.ts": {
     methods: ["GET", "PUT"],
