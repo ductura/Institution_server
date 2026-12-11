@@ -44,6 +44,8 @@ const user = {
   future: randomUUID(),
   closed: randomUUID(),
   teacherC: randomUUID(),
+  engineer: randomUUID(),
+  adminA: randomUUID(),
 };
 const course = { a: randomUUID(), b: randomUUID(), c: randomUUID() };
 const token = Object.fromEntries(
@@ -103,13 +105,18 @@ async function seed(): Promise<void> {
       [id, institution, teacher],
     );
   }
-  // A revoked appointment and one that starts tomorrow: neither may write.
+  // A revoked appointment, one that starts tomorrow and an open one that has
+  // started: none may write network_security (OP-PRAVA-POSTAVKE: the network
+  // engineer only reads it). The confirmed administrator writes it.
   await q(
     `INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by, appointed_at, revoked_at)
      VALUES ($1, $2, $2, now() - interval '2 days', now() - interval '1 day'),
-            ($1, $3, $3, now() + interval '1 day', NULL)`,
-    [inst.a, user.revoked, user.future],
+            ($1, $3, $3, now() + interval '1 day', NULL),
+            ($1, $4, $4, now() - interval '1 day', NULL)`,
+    [inst.a, user.revoked, user.future, user.engineer],
   );
+  // The operator procedure, the only way an administrator comes into office.
+  await q("SELECT institution.appoint_institution_admin($1, $2)", [user.adminA, "Zahtjev T/2026"]);
   // The higher level's value the answers must never carry. A row left by a
   // run that crashed is kept and read as it is.
   const made = await q(
@@ -165,7 +172,14 @@ afterAll(async () => {
     await admin.query("DELETE FROM institution.course WHERE id = ANY ($1)", [
       Object.values(course),
     ]);
+    // The appointment trail is append-only: removed with its triggers off.
+    await admin.query("BEGIN");
+    await admin.query("SET LOCAL session_replication_role = replica");
+    await admin.query("DELETE FROM audit.teacher_role_event WHERE institution_id = ANY ($1)", [
+      Object.values(inst),
+    ]);
     await admin.query("DELETE FROM institution.institution_role WHERE user_id = ANY ($1)", [ids]);
+    await admin.query("COMMIT");
     await admin.query("DELETE FROM identity.user_account WHERE id = ANY ($1)", [ids]);
     await admin.query("DELETE FROM identity.institution WHERE id = ANY ($1)", [
       Object.values(inst),
@@ -238,6 +252,7 @@ describe("PUT for another's level is 404 and never carries its value", () => {
     ["a teacher", "teacherA"],
     ["a revoked appointment", "revoked"],
     ["an appointment that has not started", "future"],
+    ["an open network engineer appointment (reads only)", "engineer"],
   ] as const)("network_security by %s", async (_name, who) => {
     const before = await snapshot();
     const got = await put(token[who], idle(60));
@@ -252,6 +267,48 @@ describe("PUT for another's level is 404 and never carries its value", () => {
     // The request id is random and may hold any digits; the rest of the answer may not.
     expect(JSON.stringify({ ...got.body, requestId: "" })).not.toContain("77");
     expect(await snapshot()).toEqual(before);
+  });
+
+  it("the institution administrator saves network_security (OP-PRAVA-POSTAVKE)", async () => {
+    const before = await admin.query<{ value: unknown; bound: unknown; updated_at: Date }>(
+      "SELECT value, bound, updated_at FROM settings.value WHERE level = 'network_security' AND key = $1",
+      [IDLE],
+    );
+    const old = before.rows[0];
+    const value = old?.value === 61 ? 62 : 61;
+    try {
+      const got = await put(token.adminA, idle(value));
+      expect([got.status, got.body]).toEqual([
+        200,
+        { key: IDLE, value, bound: null, changed: true },
+      ]);
+      const history = await admin.query(
+        `SELECT level, key, new_value AS "newValue", changed_by_institution AS "institution"
+         FROM settings.change WHERE changed_by = $1`,
+        [user.adminA],
+      );
+      expect(history.rows).toEqual([
+        { level: "network_security", key: IDLE, newValue: value, institution: inst.a },
+      ]);
+    } finally {
+      // Back to what was there, as the superuser, so no other file sees the value.
+      if (old === undefined)
+        await admin.query(
+          "DELETE FROM settings.value WHERE level = 'network_security' AND key = $1",
+          [IDLE],
+        );
+      else
+        await admin.query(
+          `UPDATE settings.value SET value = $2, bound = $3, updated_at = $4
+            WHERE level = 'network_security' AND key = $1`,
+          [
+            IDLE,
+            JSON.stringify(old.value),
+            old.bound === null ? null : JSON.stringify(old.bound),
+            old.updated_at,
+          ],
+        );
+    }
   });
 
   it("the catalogue refuses a course level first (422), as the contract orders", async () => {
