@@ -29,6 +29,27 @@ const text = (value: string | undefined, max: number): string | undefined => {
   return clean === "" ? undefined : [...clean].length <= max ? clean : undefined;
 };
 
+/** A field given, but longer than a record holds: not to be mistaken for an absent one. */
+const tooLong = (value: string | undefined, max: number): boolean =>
+  value !== undefined && [...cleanText(value)].length > max;
+
+/** The optional text fields each kind of record keeps (title and container are checked apart). */
+const KEPT = {
+  book: ["place", "publisher"],
+  article: ["volume", "issue", "pages"],
+  chapter: ["place", "publisher", "pages"],
+  web: [],
+} as const;
+
+/** True when a text field the record would keep is given longer than it holds. */
+function overlong(neutral: Neutral, kind: keyof typeof KEPT): boolean {
+  const max = SOURCE_TEXT_FIELD_MAX;
+  if (tooLong(neutral.title, max.title)) return true;
+  if (kind === "article" && tooLong(neutral.container, max.journal)) return true;
+  if (kind === "chapter" && tooLong(neutral.container, max.bookTitle)) return true;
+  return KEPT[kind].some((field) => tooLong(neutral[field], max[field]));
+}
+
 /**
  * `today` is a calendar date (YYYY-MM-DD), used as the year of a source with none (it is then
  * `undated`) and as the access date of a web page with none.
@@ -37,6 +58,8 @@ export function finish(neutral: Neutral, today: string): Built {
   if (neutral.kind === null) return refuse("unsupported_type");
   // Nothing is dropped: an entry that lost one of its people is refused, not saved shorter.
   if (neutral.lost === true) return refuse("invalid_record");
+  // Nor is a field cut or left out because it is too long: the whole entry is refused.
+  if (overlong(neutral, neutral.kind)) return refuse("invalid_record");
   const title = text(neutral.title, SOURCE_TEXT_FIELD_MAX.title);
   if (title === undefined) return refuse("missing_title");
   if (neutral.authors.length === 0) return refuse("missing_author");

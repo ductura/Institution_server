@@ -279,7 +279,7 @@ describe("reading a file", () => {
       ),
     );
     expect(parsed.entries).toHaveLength(0);
-    expect(parsed.rejected).toEqual([{ index: 0, reason: "missing_title" }]);
+    expect(parsed.rejected).toEqual([{ index: 0, reason: "invalid_record" }]);
     const hidden = ok(
       parseBibliography("ris", `TY  - BOOK\nAU  - A, B\nTI  - Ti​tul\nER  - \n`, TODAY),
     );
@@ -831,5 +831,62 @@ describe("review of the third round", () => {
     expect(normalizeIsbn("0306406152; 9780306406157")).toBe("0306406152");
     const ris = "TY  - BOOK\nAU  - A, B\nTI  - T\nSN  - 978 0 306 40615 7\nER  - \n";
     expect(ok(parseBibliography("ris", ris, TODAY)).entries[0]?.entry.isbn).toBe("9780306406157");
+  });
+});
+
+describe("review of the train (#1521)", () => {
+  const person = { family: "Izmisljen", given: "A" };
+  /** CSL JSON spells the field in capitals. */
+  const urlKey = "URL";
+
+  it("refuses an entry with an overlong field instead of saving it without that field", () => {
+    const csl = JSON.stringify([
+      { type: "book", title: "Knjiga", author: [person], publisher: "N".repeat(301) },
+      { type: "book", title: "Knjiga", author: [person], "publisher-place": "M".repeat(201) },
+      {
+        type: "article-journal",
+        title: "Clanak",
+        author: [person],
+        "container-title": "Casopis",
+        volume: "1".repeat(51),
+      },
+      {
+        type: "article-journal",
+        title: "Clanak",
+        author: [person],
+        "container-title": "C".repeat(501),
+      },
+      { type: "book", title: "T".repeat(1001), author: [person] },
+    ]);
+    const parsed = ok(parseBibliography("csl-json", csl, TODAY));
+    expect(parsed.entries).toEqual([]);
+    expect(parsed.rejected).toEqual(
+      [0, 1, 2, 3, 4].map((index) => ({ index, reason: "invalid_record" })),
+    );
+    const bib = `@article{k, author={Izmisljen, A}, title={T}, journal={J}, year={2020}, pages={${"1".repeat(51)}}}`;
+    expect(ok(parseBibliography("bibtex", bib, TODAY)).rejected).toEqual([
+      { index: 0, reason: "invalid_record" },
+    ]);
+    const ris = `TY  - JOUR\nAU  - Izmisljen, A\nTI  - T\nJO  - J\nIS  - ${"2".repeat(51)}\nER  - \n`;
+    expect(ok(parseBibliography("ris", ris, TODAY)).rejected).toEqual([
+      { index: 0, reason: "invalid_record" },
+    ]);
+  });
+
+  it("keeps a field at its limit and ignores long fields a kind does not keep", () => {
+    const csl = JSON.stringify([
+      { type: "book", title: "Knjiga", author: [person], publisher: "N".repeat(300) },
+      {
+        type: "webpage",
+        title: "Stranica",
+        author: [person],
+        [urlKey]: "https://primjer.invalid/a",
+        publisher: "N".repeat(400),
+      },
+    ]);
+    const parsed = ok(parseBibliography("csl-json", csl, TODAY));
+    expect(parsed.rejected).toEqual([]);
+    expect(parsed.entries).toHaveLength(2);
+    expect(parsed.entries[0]?.entry.draft).toMatchObject({ publisher: "N".repeat(300) });
   });
 });
