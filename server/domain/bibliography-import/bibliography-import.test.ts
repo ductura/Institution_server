@@ -524,6 +524,22 @@ describe("planning an import", () => {
 });
 
 describe("what review found", () => {
+  it("keeps CSL name particles and suffix in the stored person", () => {
+    const text = JSON.stringify([
+      {
+        type: "book",
+        title: "Pisma",
+        author: [
+          { family: "Gogh", given: "Vincent", "non-dropping-particle": "van" },
+          { family: "Beethoven", given: "Ludwig", "dropping-particle": "van", suffix: "Jr." },
+        ],
+      },
+    ]);
+    const [entry] = ok(parseBibliography("csl-json", text, TODAY)).entries;
+    expect(JSON.stringify(entry)).toContain("van Gogh");
+    expect(JSON.stringify(entry)).toContain("Ludwig van Jr.");
+  });
+
   it("refuses more than 50 authors or 20 editors instead of cutting the list", () => {
     const authors = Array.from({ length: 51 }, (_, i) => ({ family: `Autor${i}`, given: "A" }));
     const text = JSON.stringify([{ type: "book", title: "Mnogo autora", author: authors }]);

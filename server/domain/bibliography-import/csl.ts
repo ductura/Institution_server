@@ -64,14 +64,25 @@ function peopleOf(value: Json): { out: Neutral["authors"]; lost: boolean } {
       continue;
     }
     const literal = str(item.literal);
-    const family = str(item.family);
-    const given = str(item.given);
+    // Particles and suffix are part of the name: fold them into the stored fields instead of dropping them.
+    const particle = str(item["non-dropping-particle"]);
+    const base = str(item.family);
+    const family =
+      base === undefined || particle === undefined
+        ? base
+        : `${cleanText(particle)} ${cleanText(base)}`;
+    const dropping = str(item["dropping-particle"]);
+    const suffix = str(item.suffix);
+    const given = [str(item.given), dropping, suffix]
+      .filter((part): part is string => part !== undefined)
+      .map(cleanText)
+      .join(" ");
     const result =
       literal !== undefined && family === undefined
         ? authorResult(literal, true)
         : family === undefined
           ? { author: null, lost: true }
-          : authorResult(`${cleanText(family)}, ${cleanText(given ?? "")}`);
+          : authorResult(`${cleanText(family)}, ${given}`);
     lost ||= result.lost;
     if (result.author !== null) out.push(result.author);
   }
