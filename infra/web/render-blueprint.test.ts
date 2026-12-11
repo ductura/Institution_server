@@ -38,10 +38,12 @@ const namesIn = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].m
 // The worker process has its own login (F4-PM2-R01B, D-71, D-102): the web service of this
 // Blueprint never gets it, and the test below holds that.
 const WORKER_VARIABLE = "WORKER_DATABASE_URL";
+// PIL-PRIJAVA-PROBLEMA-SRV: the retention login (ductus_retention) is the worker process's too.
+const RETENTION_VARIABLE = "RETENTION_DATABASE_URL";
 const POOL_VARIABLES = namesIn(
   read("server/database/registry.ts"),
   /variable: "([A-Z_]+)"/gu,
-).filter((name) => name !== WORKER_VARIABLE);
+).filter((name) => name !== WORKER_VARIABLE && name !== RETENTION_VARIABLE);
 // The login's variables that loadAuthConfig requires (required() and url()).
 const LOGIN_REQUIRED = [
   ...new Set(
@@ -96,6 +98,11 @@ describe("render.yaml", () => {
     expect(read("server/database/registry.ts")).toContain(`variable: "${WORKER_VARIABLE}"`);
     expect(keys).not.toContain(WORKER_VARIABLE);
     expect(keys).not.toContain("WORKER_EVIDENCE_DOMAIN_ID");
+  });
+
+  it("gives the web service no login of the retention jobs", () => {
+    expect(read("server/database/registry.ts")).toContain(`variable: "${RETENTION_VARIABLE}"`);
+    expect(keys).not.toContain(RETENTION_VARIABLE);
   });
 
   it("never sets a switch of local work, tests or the fake provider", () => {

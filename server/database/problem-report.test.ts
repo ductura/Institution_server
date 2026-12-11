@@ -24,6 +24,9 @@ const SQL =
 const SECRET = "tajna poruka baze s izmisljenim SQL-om";
 const CANARY = "kanarinac-opisa-prijave";
 const REFERENCE = "PR-0A1B2C3D4E";
+const API = "1.288.0";
+const API_SQL =
+  "SELECT pg_catalog.set_config('app.problem_report_api_version', $1, true) AS api_version";
 
 // Seven distinct values, so a swap of any two parameters shows.
 const REPORT: ProblemReport = {
@@ -43,12 +46,19 @@ function store(answer: Answer) {
   const calls = {
     withActor: 0,
     queries: [] as { text: string; values: unknown; token: unknown }[],
+    // PIL-PRIJAVA-PROBLEMA-SRV: the API version set in the same transaction,
+    // with the number of submit queries already sent at that moment.
+    settings: [] as { text: string; values: unknown; before: number }[],
   };
   const withActor = (async (token, fn) => {
     calls.withActor += 1;
     if ("actorThrows" in answer) throw answer.actorThrows;
     const tx = {
       async query(text: string, values?: readonly unknown[]) {
+        if (text.includes("set_config")) {
+          calls.settings.push({ text, values, before: calls.queries.length });
+          return { rows: [{ apiVersion: values?.[0] }], rowCount: 1 };
+        }
         calls.queries.push({ text, values, token });
         if ("throws" in answer) throw answer.throws;
         return { rows: answer.rows, rowCount: 0 };
@@ -56,7 +66,7 @@ function store(answer: Answer) {
     } as unknown as ActorTransaction;
     return fn(tx);
   }) as WithActor;
-  return { port: createProblemReportStore(withActor), calls };
+  return { port: createProblemReportStore(withActor, API), calls };
 }
 
 const submit = (answer: Answer, report: ProblemReport = REPORT) =>
@@ -196,7 +206,9 @@ describe("problem report port: rows", () => {
   it("a result whose rows getter throws, or no result at all, is row_malformed", async () => {
     for (const result of [Object.defineProperty({}, "rows", { get: boom }), null, undefined]) {
       const withActor = (async () => result) as unknown as WithActor;
-      expect(await createProblemReportStore(withActor).submit(TOKEN, REPORT)).toEqual(MALFORMED);
+      expect(await createProblemReportStore(withActor, API).submit(TOKEN, REPORT)).toEqual(
+        MALFORMED,
+      );
     }
   });
 
@@ -300,5 +312,42 @@ describe("problem report port: a course report (SRV-ADMIN-1)", () => {
     expect(await port.submit(TOKEN, { ...REPORT, category: "course" }, COURSE)).toEqual(
       fail(PROBLEM_REPORT_INVALID),
     );
+  });
+});
+
+// PIL-PRIJAVA-PROBLEMA-SRV (migration 20261222160000): the server's API version
+// goes with every report, set for the transaction before the call.
+describe("problem report port: the API version", () => {
+  it("sets the API version once, in the same transaction, before the plain call", async () => {
+    const { port, calls } = store({ rows: [{ reference: REFERENCE }] });
+    expect(await port.submit(TOKEN, REPORT)).toEqual({ ok: true, value: REFERENCE });
+    expect(calls.withActor).toBe(1);
+    expect(calls.settings).toEqual([{ text: API_SQL, values: [API], before: 0 }]);
+  });
+
+  it("sets it before the course call too", async () => {
+    const { port, calls } = store({ rows: [{ reference: REFERENCE }] });
+    await port.submit(
+      TOKEN,
+      { ...REPORT, category: "course" },
+      "0a1b2c3d-0000-4000-8000-000000000001",
+    );
+    expect(calls.settings).toEqual([{ text: API_SQL, values: [API], before: 0 }]);
+    expect(calls.queries).toHaveLength(1);
+  });
+
+  it("never sends a value of the report or the token as the API version", async () => {
+    const { port, calls } = store({ rows: [{ reference: REFERENCE }] });
+    await port.submit(TOKEN, REPORT);
+    expect(JSON.stringify(calls.settings)).not.toContain(CANARY);
+    expect(JSON.stringify(calls.settings)).not.toContain(TOKEN);
+  });
+
+  it("refuses at composition an API version that is not a bare release", () => {
+    const withActor = (async () => ({ rows: [] })) as unknown as WithActor;
+    for (const bad of ["", "1.2", "1.2.3+0a1b2c3", "01.2.3", "1.2.3 ", "v1.2.3"]) {
+      expect(() => createProblemReportStore(withActor, bad)).toThrow(TypeError);
+    }
+    expect(() => createProblemReportStore(withActor, "1.288.0")).not.toThrow();
   });
 });

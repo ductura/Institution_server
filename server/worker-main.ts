@@ -1,7 +1,7 @@
 // The entry point of the worker process (F4-PM2-R01B, D-71, D-102), built into
-// dist/worker.js by `pnpm build` next to dist/server.js. It starts the six
+// dist/worker.js by `pnpm build` next to dist/server.js. It starts the seven
 // workers (receipt signing, reconstruction checkpoints, submission verdicts,
-// nightly chain check, daily checkpoint, student data export)
+// nightly chain check, daily checkpoint, student data export, retention)
 // built by the composition in server/http/worker-composition.ts and stops
 // them on SIGTERM or SIGINT. The web process never starts a worker. Like
 // server.ts it may import only http, settings and config (docs/server-map.md §2).

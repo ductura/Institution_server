@@ -85,10 +85,15 @@ const OLD = MIDNIGHT - 31 * DAY;
 const RECENT = MIDNIGHT - 29 * DAY;
 
 describe("the execute gate (acceptance 3)", () => {
-  it("before D-30 only purge_ended_sessions and purge_orphan_work_data may execute", () => {
-    // Exactly these two (owner decision of 24 Nov 2026 for the second); any
-    // other name added here is a new decision and must fail this test.
-    expect(EXECUTE_ALLOWED).toEqual(["purge_ended_sessions", "purge_orphan_work_data"]);
+  it("before D-30 only the sessions, orphan work data and problem reports purges may execute", () => {
+    // Exactly these three (owner decisions of 24 Nov 2026 for the second and of
+    // 11 Dec 2026, PIL-PRIJAVA-PROBLEMA-SRV, for the third); any other name
+    // added here is a new decision and must fail this test.
+    expect(EXECUTE_ALLOWED).toEqual([
+      "purge_ended_sessions",
+      "purge_orphan_work_data",
+      "purge_problem_reports",
+    ]);
     expect(Object.isFrozen(EXECUTE_ALLOWED)).toBe(true);
     for (const name of EXECUTE_ALLOWED) {
       expect(effectiveMode({ name, mode: "execute" })).toBe("execute");
