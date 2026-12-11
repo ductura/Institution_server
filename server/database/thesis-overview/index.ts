@@ -4,6 +4,15 @@
 // ZD401, ZD403 or ZD422; this file maps rows to the contract shape and keeps the
 // paging key. Read only.
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+import { shapeReport, type ReportRow } from "./report.ts";
+
+export {
+  reportCount,
+  shapeReport,
+  type ReportCount,
+  type ReportRow,
+  type ThesisReport,
+} from "./report.ts";
 
 type Row = {
   mentorshipId: string;
@@ -88,90 +97,29 @@ async function page(
   };
 }
 
-// NF-A-IZVJESCE-DEKANAT-SRV: the report for the dean's office, only through
-// app.read_thesis_report of 20261222090000_thesis_report.sql. The RPC returns
-// raw counts per group; here every count below five becomes "<5" and a group
-// with no work, course or assignment is left out. Nothing names a person.
-const MIN_GROUP = 5;
-const SMALL = "<5";
-export type ReportCount = number | typeof SMALL;
-
-/** A count as the report shows it: the number from five up, else "<5". */
-export function reportCount(n: number): ReportCount {
-  return n >= MIN_GROUP ? n : SMALL;
-}
-
-type ReportRow = {
-  dimension: string;
-  groupKey: string;
-  groupStart: string | null;
-  works: number;
-  submitted: number;
-  defended: number;
-  courses: number;
-  activeAssignments: number;
-};
-
-export type ThesisReport = ReturnType<typeof shapeReport>;
-
-/** The rows of the RPC as the contract has them, small groups hidden. */
-export function shapeReport(rows: readonly ReportRow[]) {
-  const of = (dimension: string) =>
-    rows.filter(
-      (row) =>
-        row.dimension === dimension &&
-        row.works + row.courses + row.activeAssignments + row.submitted + row.defended > 0,
-    );
-  const byKey = (a: ReportRow, b: ReportRow) =>
-    a.groupKey < b.groupKey ? -1 : a.groupKey > b.groupKey ? 1 : 0;
-  return {
-    minimumGroup: MIN_GROUP as 5,
-    academicYears: of("academic_year")
-      .sort((a, b) => (a.groupKey < b.groupKey ? 1 : a.groupKey > b.groupKey ? -1 : 0))
-      .map((row) => ({
-        academicYear: row.groupKey,
-        works: reportCount(row.works),
-        submitted: reportCount(row.submitted),
-        defended: reportCount(row.defended),
-        courses: reportCount(row.courses),
-        activeAssignments: reportCount(row.activeAssignments),
-      })),
-    workTypes: of("work_type")
-      .sort(byKey)
-      .map((row) => ({
-        workType: row.groupKey,
-        works: reportCount(row.works),
-        submitted: reportCount(row.submitted),
-        defended: reportCount(row.defended),
-      })),
-    stages: of("stage")
-      .sort(byKey)
-      .map((row) => ({ stage: row.groupKey, works: reportCount(row.works) })),
-    examTerms: of("exam_term")
-      .sort((a, b) =>
-        `${a.groupStart}|${a.groupKey}`.localeCompare(`${b.groupStart}|${b.groupKey}`),
-      )
-      .map((row) => ({
-        name: row.groupKey,
-        startsOn: row.groupStart ?? "",
-        works: reportCount(row.works),
-        defended: reportCount(row.defended),
-      })),
-  };
-}
-
 export function createThesisOverviewStore(withActor: WithActor) {
   return {
     /** The counts per group for the dean's office; null year is every year. */
     report: (token: string, academicYear: string | null) =>
       withActor(token, async (tx) => {
+        // Every year comes back; the hiding is decided over all of them.
         const { rows } = await tx.query<ReportRow>(
-          `SELECT dimension, group_key AS "groupKey", to_char(group_start, 'YYYY-MM-DD') AS "groupStart",
+          `SELECT academic_year AS "academicYear", dimension, group_key AS "groupKey",
+                  to_char(group_start, 'YYYY-MM-DD') AS "groupStart",
                   works, submitted, defended, courses, active_assignments AS "activeAssignments"
              FROM app.read_thesis_report($1)`,
           [academicYear],
         );
-        return shapeReport(rows);
+        return shapeReport(rows, academicYear);
+      }),
+    /**
+     * Who may read, without reading: the RPC refuses a caller who is no
+     * administrator (ZD403) before it judges the year, so a year it can
+     * never accept answers ZD422 to an administrator and costs no query.
+     */
+    refuseBadQuery: (token: string) =>
+      withActor(token, async (tx) => {
+        await tx.query("SELECT 1 FROM app.read_thesis_report('-')");
       }),
     /** A page of the theses; `after` must already be a cursor this route wrote. */
     overview: (token: string, query: ThesisOverviewQuery) => {

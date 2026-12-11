@@ -38,25 +38,25 @@
           "workTypes": [
             {
               "workType": "bachelor_thesis",
-              "works": 10,
-              "submitted": 5,
+              "works": "<5",
+              "submitted": "<5",
               "defended": "<5"
             },
             {
               "workType": "master_thesis",
-              "works": "<5",
-              "submitted": "<5",
+              "works": 12,
+              "submitted": 7,
               "defended": "<5"
             }
           ],
           "stages": [
             {
               "stage": "none",
-              "works": 10
+              "works": 5
             },
             {
               "stage": "submitted_to_office",
-              "works": "<5"
+              "works": null
             }
           ],
           "examTerms": [
@@ -97,38 +97,24 @@
               "defended": "<5",
               "courses": 6,
               "activeAssignments": 9
-            },
-            {
-              "academicYear": "2025/2026",
-              "works": "<5",
-              "submitted": "<5",
-              "defended": "<5",
-              "courses": 5,
-              "activeAssignments": "<5"
             }
           ],
           "workTypes": [
             {
-              "workType": "bachelor_thesis",
-              "works": 10,
-              "submitted": 5,
-              "defended": "<5"
-            },
-            {
               "workType": "master_thesis",
-              "works": "<5",
-              "submitted": "<5",
+              "works": 12,
+              "submitted": 7,
               "defended": "<5"
             }
           ],
           "stages": [
             {
               "stage": "none",
-              "works": 10
+              "works": 5
             },
             {
               "stage": "submitted_to_office",
-              "works": "<5"
+              "works": 7
             }
           ],
           "examTerms": [

@@ -61,12 +61,21 @@ const storedRun = (n: number, finished: boolean) => ({
   resultCount: finished ? n : null,
 });
 
-/** The engineer's database: every call passes; `refuse` makes one function throw. */
+/**
+ * The engineer's database: every call passes; `refuse` makes one function
+ * throw (`runs` the caller's role too, as both ask who may). `actorRole` is
+ * the role of a start, `callerRole` the role the list reads (OP-PRAVA-ALATI).
+ */
 function database(
   refuse: Partial<Record<"runs" | "begin" | "finish", Error>> = {},
   actorRole = "network_engineer",
+  callerRole = actorRole,
 ) {
   answer.mockImplementation((text, values) => {
+    if (text.includes("app.network_tool_caller(")) {
+      if (refuse.runs !== undefined) return refuse.runs;
+      return [{ actorRole: callerRole }];
+    }
     if (text.includes("app.network_tool_runs(")) {
       if (refuse.runs !== undefined) return refuse.runs;
       return values?.[0] === 101 ? [storedRun(1, true), storedRun(2, false)] : [];
@@ -144,10 +153,11 @@ it("lists the catalogue and the institution's runs, ids only", async () => {
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toEqual({
+    // OP-PRAVA-ALATI: the engineer may run the diagnostic only.
     tools: [
-      { tool: "connection_check", kind: "diagnostic", available: true },
-      { tool: "cache_clear", kind: "repair", available: true },
-      { tool: "stuck_job_restart", kind: "repair", available: false },
+      { tool: "connection_check", kind: "diagnostic", available: true, allowed: true },
+      { tool: "cache_clear", kind: "repair", available: true, allowed: false },
+      { tool: "stuck_job_restart", kind: "repair", available: false, allowed: false },
     ],
     runs: [
       {
@@ -172,6 +182,22 @@ it("lists the catalogue and the institution's runs, ids only", async () => {
     truncated: false,
   });
   expect(called("app.network_tool_runs(").map((s) => s.values)).toEqual([[101]]);
+});
+
+it("lists every tool as allowed for the administrator (OP-PRAVA-ALATI)", async () => {
+  database({}, "institution_admin");
+  const response = await get(LIST);
+  expect(response.status).toBe(200);
+  expect(((await response.json()) as { tools: unknown }).tools).toEqual([
+    { tool: "connection_check", kind: "diagnostic", available: true, allowed: true },
+    { tool: "cache_clear", kind: "repair", available: true, allowed: true },
+    { tool: "stuck_job_restart", kind: "repair", available: false, allowed: true },
+  ]);
+});
+
+it("answers 503 for a list whose caller role is outside the class", async () => {
+  database({}, "network_engineer", "teacher");
+  expect(await problem(await get(LIST))).toEqual([503, "unavailable"]);
 });
 
 it("refuses the list without a session, across sites, with a query, for a non-engineer and on a bad row", async () => {
@@ -217,6 +243,7 @@ it("runs a connection check: recorded before the check, finished with the unreac
   });
   // Then the session's activity, as every accepted change.
   expect(statements.flatMap((s) => s.text.match(/app\.network_tool_[a-z]+/u)?.[0] ?? [])).toEqual([
+    "app.network_tool_caller",
     "app.network_tool_runs",
     "app.network_tool_begin",
     "app.network_tool_finish",
@@ -276,7 +303,7 @@ it("counts a check that hangs or throws as unreachable everywhere, never waiting
 });
 
 it("clears the caches only after the run is recorded and gives the entries emptied", async () => {
-  database();
+  database({}, "institution_admin");
   clear.mockImplementation(() => {
     expect(called("app.network_tool_begin(")).toHaveLength(1);
     expect(called("app.network_tool_finish(")).toHaveLength(0);
@@ -304,16 +331,33 @@ it("runs nothing for a non-engineer, without a session or past the limit", async
     "unauthorized",
   ]);
   database({ begin: coded("ZD429") });
-  expect(await problem(await post(run("cache_clear")))).toEqual([429, "too_many_attempts"]);
+  expect(await problem(await post(run("connection_check")))).toEqual([429, "too_many_attempts"]);
   database({ begin: coded("ZD403") });
+  expect(await problem(await post(run("connection_check")))).toEqual([403, "forbidden"]);
+  // OP-PRAVA-ALATI: the database refuses a repair of its own as well.
+  database({ begin: coded("ZD403") }, "institution_admin");
   expect(await problem(await post(run("cache_clear")))).toEqual([403, "forbidden"]);
   expect(clear).not.toHaveBeenCalled();
   expect(health).not.toHaveBeenCalled();
   expect(called("app.network_tool_finish(")).toEqual([]);
 });
 
-it("refuses an unknown tool (404), one the server cannot run (409) and a body without the confirmation (422)", async () => {
+it("refuses the engineer every repair (403) before the trail, recording and clearing nothing (OP-PRAVA-ALATI)", async () => {
   database();
+  expect(await problem(await post(run("cache_clear")))).toEqual([403, "forbidden"]);
+  // A repair the server cannot run yet is the engineer's 403 too, not 409.
+  expect(await problem(await post(run("stuck_job_restart")))).toEqual([403, "forbidden"]);
+  // An unknown tool stays 404.
+  expect(await problem(await post(run("drop_everything")))).toEqual([404, "not_found"]);
+  expect(called("app.network_tool_begin(")).toEqual([]);
+  expect(called("app.network_tool_finish(")).toEqual([]);
+  expect(clear).not.toHaveBeenCalled();
+  expect(appended).toEqual([]);
+  expect(log).not.toHaveBeenCalled();
+});
+
+it("refuses an unknown tool (404), one the server cannot run (409) and a body without the confirmation (422)", async () => {
+  database({}, "institution_admin");
   expect(await problem(await post(run("drop_everything")))).toEqual([404, "not_found"]);
   expect(await problem(await post(run("stuck_job_restart")))).toEqual([409, "conflict"]);
   expect(called("app.network_tool_begin(")).toEqual([]);
@@ -331,14 +375,14 @@ it("refuses an unknown tool (404), one the server cannot run (409) and a body wi
 });
 
 it("records a tool that throws as failed and answers 503; a trail that cannot finish is 503", async () => {
-  database();
+  database({}, "institution_admin");
   clear.mockImplementation(() => {
     throw new Error("cache broken");
   });
   expect(await problem(await post(run("cache_clear")))).toEqual([503, "unavailable"]);
   expect(called("app.network_tool_finish(")[0]!.values).toEqual([RUN_ID, "failed", null]);
   statements.length = 0;
-  database({ finish: coded("ZD404") });
+  database({ finish: coded("ZD404") }, "institution_admin");
   clear.mockReturnValue(1);
   expect(await problem(await post(run("cache_clear")))).toEqual([503, "unavailable"]);
   expect(log).not.toHaveBeenCalled();
@@ -359,7 +403,7 @@ it("runs a tool for the institution's administrator as well, and logs that role 
 });
 
 it("answers 503 for a start whose role is outside the class, and runs nothing", async () => {
-  database({}, "teacher");
+  database({}, "teacher", "institution_admin");
   expect(await problem(await post(run("cache_clear")))).toEqual([503, "unavailable"]);
   expect(clear).not.toHaveBeenCalled();
 });

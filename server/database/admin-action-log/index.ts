@@ -109,18 +109,20 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
 // (migration 20261217130000), but the published contract of this route is
 // closed against a new kind of action (contracts:breaking), so they are left
 // out here until the owner decides how they are published (docs/contracts/
-// operator-admin-v1.md section 2).
+// operator-admin-v1.md section 2). The same holds for the completed repairs of
+// the network tools (OP-PRAVA-ALATI, migration 20261222090000).
+const UNPUBLISHED = `action NOT IN ('roster_import_confirmed', 'tool_repair_completed')`;
 const COLUMNS = `occurred_at AS "at", actor_role AS "actorRole", action, subject_role AS "subjectRole", outcome,
        actor_name AS "actorName"`;
 const SQL = `SELECT ${COLUMNS}
   FROM app.admin_action_log()
- WHERE action <> 'roster_import_confirmed' LIMIT $1`;
+ WHERE ${UNPUBLISHED} LIMIT $1`;
 
 // The function's own order, spelled out so LIMIT and OFFSET cut the same
 // sequence on every page; count(*) OVER () is taken before the cut.
 const PAGE_SQL = `SELECT ${COLUMNS}, count(*) OVER () AS "total"
   FROM app.admin_action_log()
- WHERE action <> 'roster_import_confirmed'
+ WHERE ${UNPUBLISHED}
    AND ($1::text IS NULL OR action = $1::text)
    AND ($2::timestamptz IS NULL OR occurred_at >= $2::timestamptz)
    AND ($3::timestamptz IS NULL OR occurred_at < $3::timestamptz)

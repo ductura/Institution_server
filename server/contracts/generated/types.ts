@@ -824,7 +824,7 @@ export type Operations = {
     params: undefined;
     query: { "academicYear"?: string };
     body: undefined;
-    success: { status: 200; body: { "minimumGroup": 5; "academicYears": ({ "academicYear": string; "works": number | "<5"; "submitted": number | "<5"; "defended": number | "<5"; "courses": number | "<5"; "activeAssignments": number | "<5" })[]; "workTypes": ({ "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "works": number | "<5"; "submitted": number | "<5"; "defended": number | "<5" })[]; "stages": ({ "stage": "none" | "submitted_to_office" | "defense_scheduled" | "defended"; "works": number | "<5" })[]; "examTerms": ({ "name": string; "startsOn": string; "works": number | "<5"; "defended": number | "<5" })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "minimumGroup": 5; "academicYears": ({ "academicYear": string; "works": number | "<5" | null; "submitted": number | "<5" | null; "defended": number | "<5" | null; "courses": number | "<5" | null; "activeAssignments": number | "<5" | null })[]; "workTypes": ({ "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "works": number | "<5" | null; "submitted": number | "<5" | null; "defended": number | "<5" | null })[]; "stages": ({ "stage": "none" | "submitted_to_office" | "defense_scheduled" | "defended"; "works": number | "<5" | null })[]; "examTerms": ({ "name": string; "startsOn": string; "works": number | "<5" | null; "defended": number | "<5" | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "institution.thesis-settings.get": {
@@ -2231,7 +2231,7 @@ export type Operations = {
     params: undefined;
     query: { [key: string]: unknown };
     body: undefined;
-    success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean; "allowed"?: boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "support.problem-report-status.post": {

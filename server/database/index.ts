@@ -67,6 +67,7 @@ export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-
 export {
   createThesisOverviewStore,
   reportCount,
+  type ReportCount,
   shapeReport,
   type ThesisReport,
   decodeThesisOverviewCursor,

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.284.0",
+    "version": "1.285.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -60104,7 +60104,7 @@
     "/api/v1/institution/thesis-overview/report/csv": {
       "get": {
         "operationId": "institution.thesis-report-csv.get",
-        "summary": "The same counts as institution.thesis-report.get as CSV: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns dimension;group;startsOn;works;submitted;defended;courses;activeAssignments (a cell that does not apply is empty). Counts per group for the dean's office: by academic year (works, handed in, defended, courses, active assignments), by kind of work, by stage and by exam term. Only sums per group; a group below five is the text \"<5\". No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404, a malformed one and any other or repeated parameter are 422. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403.",
+        "summary": "The same counts as institution.thesis-report.get as CSV: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns dimension;group;startsOn;works;submitted;defended;courses;activeAssignments (a cell that does not apply is empty, a count hidden to protect a \"<5\" is x). Counts per group for the dean's office: by academic year (works, handed in, defended, courses, active assignments), by kind of work, by stage and by exam term. Only sums per group; a group below five is the text \"<5\", and a count that would let a reader work one out by subtraction (within one answer or between the answers for each year and for all years) is null. No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404, a malformed one and any other or repeated parameter are 422. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/thesis-overview/report/csv/route.ts",
         "parameters": [
@@ -60355,7 +60355,7 @@
     "/api/v1/institution/thesis-overview/report": {
       "get": {
         "operationId": "institution.thesis-report.get",
-        "summary": "Counts per group for the dean's office: by academic year (works, handed in, defended, courses, active assignments), by kind of work, by stage and by exam term. Only sums per group; a group below five is the text \"<5\". No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404, a malformed one and any other or repeated parameter are 422. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403.",
+        "summary": "Counts per group for the dean's office: by academic year (works, handed in, defended, courses, active assignments), by kind of work, by stage and by exam term. Only sums per group; a group below five is the text \"<5\", and a count that would let a reader work one out by subtraction (within one answer or between the answers for each year and for all years) is null. No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404, a malformed one and any other or repeated parameter are 422. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/thesis-overview/report/route.ts",
         "parameters": [
@@ -60425,6 +60425,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60438,6 +60441,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60451,6 +60457,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60464,6 +60473,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60477,6 +60489,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
@@ -60526,6 +60541,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60539,6 +60557,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60552,6 +60573,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
@@ -60599,6 +60623,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
@@ -60637,6 +60664,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           },
@@ -60650,6 +60680,9 @@
                               {
                                 "const": "<5",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
@@ -154067,6 +154100,9 @@
                             ]
                           },
                           "available": {
+                            "type": "boolean"
+                          },
+                          "allowed": {
                             "type": "boolean"
                           }
                         }

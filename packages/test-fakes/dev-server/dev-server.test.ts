@@ -43,6 +43,37 @@ describe("dev fake server: sessions and switches", () => {
     expect(closed.status).toBe(403);
   });
 
+  // OP-PRAVA-ALATI: the operator runs a diagnostic only; a repair is the administrator's.
+  it("lets the operator run the connection check but no repair, the administrator both", async () => {
+    const state = createState();
+    const operator = await signIn(state, "operater");
+    const list = await send(state, "/api/v1/network-tools", { headers: operator });
+    expect(list.status).toBe(200);
+    expect(contractProblems("support.network-tools.get", list)).toEqual([]);
+    expect((list.json as { tools: { tool: string; allowed: boolean }[] }).tools).toEqual([
+      expect.objectContaining({ tool: "connection_check", allowed: true }),
+      expect.objectContaining({ tool: "cache_clear", allowed: false }),
+      expect.objectContaining({ tool: "stuck_job_restart", allowed: false }),
+    ]);
+    const run = (tool: string, headers: Record<string, string>) =>
+      send(state, `/api/v1/network-tools/${tool}/runs`, { body: { confirm: true }, headers });
+    expect((await run("connection_check", operator)).status).toBe(200);
+    expect((await run("cache_clear", operator)).status).toBe(403);
+    expect((await run("stuck_job_restart", operator)).status).toBe(403);
+    expect((await run("no_such_tool", operator)).status).toBe(404);
+    const admin = await signIn(state, "administrator");
+    const cleared = await run("cache_clear", admin);
+    expect(cleared.status).toBe(200);
+    expect(contractProblems("support.network-tool-runs.post", cleared)).toEqual([]);
+    expect((await run("stuck_job_restart", admin)).status).toBe(409);
+    // Only the operator's diagnostic and the administrator's clear are in the trail.
+    const trail = await send(state, "/api/v1/network-tools", { headers: admin });
+    expect((trail.json as { runs: { tool: string }[] }).runs.map((entry) => entry.tool)).toEqual([
+      "cache_clear",
+      "connection_check",
+    ]);
+  });
+
   it("login sends the browser to the role switch, never to a provider", async () => {
     const login = await send(createState(), "/api/v1/auth/login", { query: "?returnTo=/radovi" });
     expect(login.status).toBe(303);

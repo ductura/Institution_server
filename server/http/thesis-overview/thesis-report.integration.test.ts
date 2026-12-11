@@ -50,7 +50,8 @@ async function serve(...answers: Answer[]) {
 }
 
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
-const line = (dimension: string, groupKey: string, extra: object = {}) => ({
+const line = (academicYear: string, dimension: string, groupKey: string, extra: object = {}) => ({
+  academicYear,
   dimension,
   groupKey,
   groupStart: null,
@@ -61,19 +62,19 @@ const line = (dimension: string, groupKey: string, extra: object = {}) => ({
   activeAssignments: 0,
   ...extra,
 });
+// Every sum holds: 12 master theses in 2026/2027, 2 bachelor theses in 2025/2026.
+const Y1 = "2026/2027";
+const Y0 = "2025/2026";
 const ROWS = [
-  line("academic_year", "2026/2027", {
-    works: 12,
-    submitted: 7,
-    defended: 3,
-    courses: 4,
-    activeAssignments: 9,
-  }),
-  line("academic_year", "2025/2026", { works: 2, submitted: 2, defended: 0, courses: 6 }),
-  line("work_type", "master_thesis", { works: 9, submitted: 5, defended: 1 }),
-  line("stage", "none", { works: 5 }),
-  line("exam_term", "Zimski rok", { groupStart: "2027-02-01", works: 5, defended: 5 }),
-  line("stage", "defended", { works: 0 }),
+  line(Y1, "academic_year", Y1, { works: 12, submitted: 7, courses: 4, activeAssignments: 9 }),
+  line(Y0, "academic_year", Y0, { works: 2, submitted: 2, courses: 6 }),
+  line(Y1, "work_type", "master_thesis", { works: 12, submitted: 7 }),
+  line(Y0, "work_type", "bachelor_thesis", { works: 2, submitted: 2 }),
+  line(Y1, "stage", "none", { works: 5 }),
+  line(Y1, "stage", "submitted_to_office", { works: 7, submitted: 7 }),
+  line(Y0, "stage", "submitted_to_office", { works: 2, submitted: 2 }),
+  line(Y1, "exam_term", "Zimski rok", { groupStart: "2027-02-01", works: 5, submitted: 5 }),
+  line(Y1, "stage", "defended", { works: 0 }),
 ];
 
 it("reads the counts, hides every group below five and leaves out empty groups", async () => {
@@ -85,7 +86,7 @@ it("reads the counts, hides every group below five and leaves out empty groups",
     minimumGroup: 5,
     academicYears: [
       {
-        academicYear: "2026/2027",
+        academicYear: Y1,
         works: 12,
         submitted: 7,
         defended: "<5",
@@ -93,7 +94,7 @@ it("reads the counts, hides every group below five and leaves out empty groups",
         activeAssignments: 9,
       },
       {
-        academicYear: "2025/2026",
+        academicYear: Y0,
         works: "<5",
         submitted: "<5",
         defended: "<5",
@@ -101,9 +102,17 @@ it("reads the counts, hides every group below five and leaves out empty groups",
         activeAssignments: "<5",
       },
     ],
-    workTypes: [{ workType: "master_thesis", works: 9, submitted: 5, defended: "<5" }],
-    stages: [{ stage: "none", works: 5 }],
-    examTerms: [{ name: "Zimski rok", startsOn: "2027-02-01", works: 5, defended: 5 }],
+    workTypes: [
+      { workType: "bachelor_thesis", works: "<5", submitted: "<5", defended: "<5" },
+      { workType: "master_thesis", works: 12, submitted: 7, defended: "<5" },
+    ],
+    // Over all years 9 works are with the office, 7 of 2026/2027: the 9 would
+    // give back the 2 of 2025/2026, so it is hidden too.
+    stages: [
+      { stage: "none", works: 5 },
+      { stage: "submitted_to_office", works: null },
+    ],
+    examTerms: [{ name: "Zimski rok", startsOn: "2027-02-01", works: 5, defended: "<5" }],
   });
   expect(query.mock.calls[0]?.[1]).toEqual([null]);
 });
@@ -114,16 +123,23 @@ it("names no person, no AI figure and no time in the answer", async () => {
   expect(text).not.toMatch(/student|mentor|ai|risk|rank|time|minutes|duration/iu);
 });
 
-it("narrows to one academic year", async () => {
+it("narrows to one academic year, hiding as over all years", async () => {
   const { get, query } = await serve(ROWS);
-  expect((await get("?academicYear=2026/2027")).status).toBe(200);
+  const response = await get("?academicYear=2026/2027");
+  expect(response.status).toBe(200);
   expect(query.mock.calls[0]?.[1]).toEqual(["2026/2027"]);
+  const body = (await response.json()) as { academicYears: unknown[]; stages: unknown[] };
+  expect(body.academicYears).toHaveLength(1);
+  expect(body.stages).toEqual([
+    { stage: "none", works: 5 },
+    { stage: "submitted_to_office", works: 7 },
+  ]);
 });
 
 it("gives the same counts as CSV: byte order mark, semicolons, CRLF, formula text escaped", async () => {
   const { get } = await serve([
     ...ROWS,
-    line("exam_term", "=Rok", { groupStart: "2027-06-01", works: 6, defended: 6 }),
+    line(Y1, "exam_term", "=Rok", { groupStart: "2027-06-01", works: 6, submitted: 6 }),
   ]);
   const response = await get("", { cookie: COOKIE }, "/csv");
   expect(response.status).toBe(200);
@@ -140,10 +156,12 @@ it("gives the same counts as CSV: byte order mark, semicolons, CRLF, formula tex
     ),
   ).toBe(true);
   expect(text).toContain("academicYear;2026/2027;;12;7;<5;<5;9\r\n");
-  expect(text).toContain("workType;master_thesis;;9;5;<5;;\r\n");
+  expect(text).toContain("workType;master_thesis;;12;7;<5;;\r\n");
   expect(text).toContain("stage;none;;5;;;;\r\n");
-  expect(text).toContain("examTerm;Zimski rok;2027-02-01;5;;5;;\r\n");
-  expect(text).toContain("examTerm;'=Rok;2027-06-01;6;;6;;\r\n");
+  // A count hidden to protect a "<5" is "x", not empty (which means "does not apply").
+  expect(text).toContain("stage;submitted_to_office;;x;;;;\r\n");
+  expect(text).toContain("examTerm;Zimski rok;2027-02-01;5;;<5;;\r\n");
+  expect(text).toContain("examTerm;'=Rok;2027-06-01;6;;<5;;\r\n");
   expect(text.endsWith("\r\n")).toBe(true);
 });
 
@@ -153,9 +171,27 @@ it.each([
   ["an unknown parameter", "?stage=none"],
   ["a repeated parameter", "?academicYear=2026/2027&academicYear=2025/2026"],
 ])("refuses %s with 422 (JSON and CSV)", async (_name, search) => {
-  const { get } = await serve([], []);
+  const { get, query } = await serve([], []);
   expect((await get(search)).status).toBe(422);
   expect((await get(search, { cookie: COOKIE }, "/csv")).status).toBe(422);
+  // Only the check of the role runs, never the report itself (nalaz 2).
+  expect(query.mock.calls.map(([sql, values]) => [sql, values])).toEqual([
+    ["SELECT 1 FROM app.read_thesis_report('-')", undefined],
+    ["SELECT 1 FROM app.read_thesis_report('-')", undefined],
+  ]);
+});
+
+it("checks the CSV against the schema as it checks JSON (nalaz 3)", async () => {
+  // A kind of work the contract does not know fails the schema: 503, no bytes.
+  const odd = [
+    line(Y1, "academic_year", Y1, { works: 6 }),
+    line(Y1, "work_type", "essay", { works: 6 }),
+  ];
+  const { get } = await serve(odd, odd);
+  expect((await get()).status).toBe(503);
+  const csv = await get("", { cookie: COOKIE }, "/csv");
+  expect(csv.status).toBe(503);
+  expect(csv.headers.get("content-type")).not.toMatch(/csv/u);
 });
 
 it("is 401 without a session cookie, before the database", async () => {
@@ -179,8 +215,9 @@ it.each([
 });
 
 it("a caller who is no administrator reads 403 whatever the query is", async () => {
-  const { get } = await serve(sqlError("ZD403"));
+  const { get, query } = await serve(sqlError("ZD403"));
   expect((await get("?order=desc")).status).toBe(403);
+  expect(query.mock.calls[0]?.[0]).toBe("SELECT 1 FROM app.read_thesis_report('-')");
 });
 
 it("any other database failure is 503", async () => {

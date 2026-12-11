@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(7992);
+SELECT plan(8016);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1664,7 +1664,7 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.network_tool_begin(text)', 'app.network_tool_finish(uuid,text,integer)',
-       'app.network_tool_runs(integer)']) f
+       'app.network_tool_runs(integer)', 'app.network_tool_caller()']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'MI-ALATI-SRV: only ductus_app and the owner execute the network tools'
 );
@@ -1704,6 +1704,25 @@ FROM (VALUES
 SELECT is(pg_temp.ask('iva', format($$ SELECT count(*)::text FROM app.network_tool_finish(%L, 'completed', 0) $$,
                                     (SELECT r.id FROM identity.network_tool_run r WHERE r.user_id = pg_temp.id('iva')))),
   '1', 'MI-ALATI-SRV: the administrator finishes its own run');
+-- OP-PRAVA-ALATI: the caller's role for the tools, and a repair (cache_clear)
+-- is the administrator's alone; the engineer's refused repair is in
+-- 328-network-tools.sql.
+SELECT is(pg_temp.ask(c.actor, 'SELECT actor_role FROM app.network_tool_caller()'), c.result,
+  format('OP-PRAVA-ALATI: the tools role of %s: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('iva', 'institution_admin'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('lea', 'institution_admin'),
+  ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.network_tool_begin('cache_clear') $$), c.result,
+  format('OP-PRAVA-ALATI: %s starts a cache clear: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('iva', '1'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('boris', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('lea', '1'),
+  ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('closed', 'ZD401: not authenticated'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
 -- SRV-STANJE-APP: the application switch. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. Anyone reads the state, no
 -- session needed; only an operator (identity.platform_operator: Petra, made

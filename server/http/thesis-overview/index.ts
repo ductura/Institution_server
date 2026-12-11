@@ -13,6 +13,7 @@ import {
 import {
   createThesisOverviewStore,
   decodeThesisOverviewCursor,
+  type ReportCount,
   type ThesisReport,
   type WithActor,
 } from "../../database/index.ts";
@@ -71,6 +72,10 @@ function csvCell(value: string | number | null): string {
   return /[";\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
+/** A hidden count in the CSV: "<5" stays, a count hidden to protect one is "x". */
+const HIDDEN_CELL = "x";
+const count = (value: ReportCount): string | number => (value === null ? HIDDEN_CELL : value);
+
 /** The report as CSV: a byte order mark, ";" between cells, CRLF line ends. */
 export function thesisReportCsv(report: ThesisReport): string {
   const rows: (string | number | null)[][] = [
@@ -88,30 +93,30 @@ export function thesisReportCsv(report: ThesisReport): string {
       "academicYear",
       r.academicYear,
       null,
-      r.works,
-      r.submitted,
-      r.defended,
-      r.courses,
-      r.activeAssignments,
+      count(r.works),
+      count(r.submitted),
+      count(r.defended),
+      count(r.courses),
+      count(r.activeAssignments),
     ]),
     ...report.workTypes.map((r) => [
       "workType",
       r.workType,
       null,
-      r.works,
-      r.submitted,
-      r.defended,
+      count(r.works),
+      count(r.submitted),
+      count(r.defended),
       null,
       null,
     ]),
-    ...report.stages.map((r) => ["stage", r.stage, null, r.works, null, null, null, null]),
+    ...report.stages.map((r) => ["stage", r.stage, null, count(r.works), null, null, null, null]),
     ...report.examTerms.map((r) => [
       "examTerm",
       r.name,
       r.startsOn,
-      r.works,
+      count(r.works),
       null,
-      r.defended,
+      count(r.defended),
       null,
       null,
     ]),
@@ -131,14 +136,17 @@ function reportRoute(
       if (token === undefined) return refuse(response, 401, "unauthorized");
       const year = reportYearOf(request.url);
       try {
-        // The database answers who may read before the query is judged (403 first).
-        const body = await store.report(token, year ?? null);
-        if (year === undefined) return sendProblem(response, 422, "invalid_input");
-        if (!csv) {
-          const success = institutionThesisReportGet.responses[0];
-          if (!Value.Check(success.body, body)) throw new Error("invalid thesis report result");
-          return sendJson(response, success.status, body);
+        // The database answers who may read before the query is judged (403
+        // first); for a bad query that costs only the check of the role.
+        if (year === undefined) {
+          await store.refuseBadQuery(token);
+          return sendProblem(response, 422, "invalid_input");
         }
+        const body = await store.report(token, year);
+        // The schema refuses any count from 1 to 4, for the CSV as for JSON.
+        const success = institutionThesisReportGet.responses[0];
+        if (!Value.Check(success.body, body)) throw new Error("invalid thesis report result");
+        if (!csv) return sendJson(response, success.status, body);
         const bytes = Buffer.from(thesisReportCsv(body), "utf8");
         response.writeHead(200, {
           "content-type": "text/csv; charset=utf-8",

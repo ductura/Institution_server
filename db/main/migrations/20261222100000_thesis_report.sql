@@ -5,7 +5,11 @@
 -- no write. Only counts per group leave the database; no row names a student
 -- or a mentor, and nothing here measures time spent writing or says anything
 -- about a use of AI (PRODUCT section 5). The server hides every group below
--- five (the database returns the raw counts to the server only).
+-- five, and the counts that would give one back by subtraction (the database
+-- returns the raw counts to the server only). Every academic year comes back
+-- whatever year is asked: the server decides what to hide over every year at
+-- once and then cuts out the asked one; the argument only judges the year
+-- (ZD404, ZD422).
 --
 -- Meaning of the counts (all of the session's institution, never an argument):
 --   works              mentorships of a thesis in the group;
@@ -16,7 +20,8 @@
 -- Academic year of a mentorship: the year its start falls in, counted from the
 -- 1st of October in Zagreb. Exam term of a work: the standing (not withdrawn)
 -- term of the faculty with the latest start on or before the day of the
--- defence (Zagreb); a work with no day of the defence is in no term.
+-- defence (Zagreb) and in the same academic year as that day; a work with no
+-- day of the defence, or none in that year, is in no term.
 --
 -- Who (C-23): the administrator of the institution only; anyone else with a
 -- session is ZD403. Errors carry no input: ZD401 no session, ZD403 not allowed,
@@ -27,7 +32,7 @@ SET LOCAL ROLE ductus_identity;
 
 CREATE FUNCTION app.read_thesis_report(p_academic_year text)
 RETURNS TABLE (
-  dimension text, group_key text, group_start date,
+  academic_year text, dimension text, group_key text, group_start date,
   works integer, submitted integer, defended integer, courses integer, active_assignments integer
 )
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -86,8 +91,6 @@ BEGIN
          WHERE doc.id IS NOT NULL AND x.institution_id = m.institution_id AND x.document_id = doc.id
          ORDER BY x.seq DESC LIMIT 1) st ON true
      WHERE m.institution_id = v_institution
-  ), wy AS (
-    SELECT * FROM w WHERE p_academic_year IS NULL OR w.academic_year = p_academic_year
   ), c AS (
     SELECT co.academic_year, count(DISTINCT co.id)::integer AS courses,
            count(DISTINCT a.id) FILTER (WHERE v.due_at >= now())::integer AS active_assignments
@@ -96,41 +99,42 @@ BEGIN
       LEFT JOIN institution.assignment_version v
         ON v.assignment_id = a.id AND v.version_no = a.current_version
      WHERE co.institution_id = v_institution
-       AND (p_academic_year IS NULL OR co.academic_year = p_academic_year)
      GROUP BY co.academic_year
   ), terms AS (
-    SELECT wy.id, wy.stage, t.name, t.starts_on
-      FROM wy
+    SELECT w.id, w.academic_year, w.stage, t.name, t.starts_on
+      FROM w
       JOIN LATERAL (
         SELECT x.name, x.starts_on FROM institution.faculty_exam_term x
          WHERE x.institution_id = v_institution AND x.withdrawn_at IS NULL
-           AND wy.defense_day IS NOT NULL AND x.starts_on <= wy.defense_day
+           AND w.defense_day IS NOT NULL AND x.starts_on <= w.defense_day
+           AND x.starts_on >= make_date(extract(year FROM w.defense_day)::integer
+                                        - CASE WHEN extract(month FROM w.defense_day) >= 10 THEN 0 ELSE 1 END, 10, 1)
          ORDER BY x.starts_on DESC, x.name LIMIT 1) t ON true
   )
-  SELECT 'academic_year'::text, y.academic_year, NULL::date,
+  SELECT y.academic_year, 'academic_year'::text, y.academic_year, NULL::date,
          coalesce(wc.works, 0), coalesce(wc.submitted, 0), coalesce(wc.defended, 0),
          coalesce(c.courses, 0), coalesce(c.active_assignments, 0)
-    FROM (SELECT wy.academic_year FROM wy UNION SELECT c2.academic_year FROM c c2) y
-    LEFT JOIN (SELECT wy.academic_year, count(*)::integer AS works,
-                      count(*) FILTER (WHERE wy.stage <> 'none')::integer AS submitted,
-                      count(*) FILTER (WHERE wy.stage = 'defended')::integer AS defended
-                 FROM wy GROUP BY wy.academic_year) wc ON wc.academic_year = y.academic_year
+    FROM (SELECT w.academic_year FROM w UNION SELECT c2.academic_year FROM c c2) y
+    LEFT JOIN (SELECT w.academic_year, count(*)::integer AS works,
+                      count(*) FILTER (WHERE w.stage <> 'none')::integer AS submitted,
+                      count(*) FILTER (WHERE w.stage = 'defended')::integer AS defended
+                 FROM w GROUP BY w.academic_year) wc ON wc.academic_year = y.academic_year
     LEFT JOIN c ON c.academic_year = y.academic_year
   UNION ALL
-  SELECT 'work_type', wy.work_type, NULL::date, count(*)::integer,
-         count(*) FILTER (WHERE wy.stage <> 'none')::integer,
-         count(*) FILTER (WHERE wy.stage = 'defended')::integer, 0, 0
-    FROM wy GROUP BY wy.work_type
+  SELECT w.academic_year, 'work_type', w.work_type, NULL::date, count(*)::integer,
+         count(*) FILTER (WHERE w.stage <> 'none')::integer,
+         count(*) FILTER (WHERE w.stage = 'defended')::integer, 0, 0
+    FROM w GROUP BY w.academic_year, w.work_type
   UNION ALL
-  SELECT 'stage', wy.stage, NULL::date, count(*)::integer,
-         count(*) FILTER (WHERE wy.stage <> 'none')::integer,
-         count(*) FILTER (WHERE wy.stage = 'defended')::integer, 0, 0
-    FROM wy GROUP BY wy.stage
+  SELECT w.academic_year, 'stage', w.stage, NULL::date, count(*)::integer,
+         count(*) FILTER (WHERE w.stage <> 'none')::integer,
+         count(*) FILTER (WHERE w.stage = 'defended')::integer, 0, 0
+    FROM w GROUP BY w.academic_year, w.stage
   UNION ALL
-  SELECT 'exam_term', t.name, t.starts_on, count(*)::integer,
+  SELECT t.academic_year, 'exam_term', t.name, t.starts_on, count(*)::integer,
          count(*) FILTER (WHERE t.stage <> 'none')::integer,
          count(*) FILTER (WHERE t.stage = 'defended')::integer, 0, 0
-    FROM terms t GROUP BY t.name, t.starts_on;
+    FROM terms t GROUP BY t.academic_year, t.name, t.starts_on;
 END
 $$;
 

@@ -43515,7 +43515,7 @@
         "cache-control": "no-store",
         "content-disposition": "attachment; filename=\"thesis-report.csv\""
       },
-      "body": "77u/ZGltZW5zaW9uO2dyb3VwO3N0YXJ0c09uO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphY2FkZW1pY1llYXI7MjAyNi8yMDI3OzsxMjs3Ozw1OzY7OQ0KYWNhZGVtaWNZZWFyOzIwMjUvMjAyNjs7PDU7PDU7PDU7NTs8NQ0Kd29ya1R5cGU7YmFjaGVsb3JfdGhlc2lzOzsxMDs1Ozw1OzsNCndvcmtUeXBlO21hc3Rlcl90aGVzaXM7Ozw1Ozw1Ozw1OzsNCnN0YWdlO25vbmU7OzEwOzs7Ow0Kc3RhZ2U7c3VibWl0dGVkX3RvX29mZmljZTs7PDU7Ozs7DQpleGFtVGVybTtaaW1za2kgcm9rOzIwMjctMDItMDE7NTs7PDU7Ow0K"
+      "body": "77u/ZGltZW5zaW9uO2dyb3VwO3N0YXJ0c09uO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphY2FkZW1pY1llYXI7MjAyNi8yMDI3OzsxMjs3Ozw1OzY7OQ0KYWNhZGVtaWNZZWFyOzIwMjUvMjAyNjs7PDU7PDU7PDU7NTs8NQ0Kd29ya1R5cGU7YmFjaGVsb3JfdGhlc2lzOzs8NTs8NTs8NTs7DQp3b3JrVHlwZTttYXN0ZXJfdGhlc2lzOzsxMjs3Ozw1OzsNCnN0YWdlO25vbmU7OzU7Ozs7DQpzdGFnZTtzdWJtaXR0ZWRfdG9fb2ZmaWNlOzt4Ozs7Ow0KZXhhbVRlcm07Wmltc2tpIHJvazsyMDI3LTAyLTAxOzU7Ozw1OzsNCg=="
     }
   },
   {
@@ -43536,7 +43536,7 @@
         "cache-control": "no-store",
         "content-disposition": "attachment; filename=\"thesis-report.csv\""
       },
-      "body": "77u/ZGltZW5zaW9uO2dyb3VwO3N0YXJ0c09uO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphY2FkZW1pY1llYXI7MjAyNi8yMDI3OzsxMjs3Ozw1OzY7OQ0KYWNhZGVtaWNZZWFyOzIwMjUvMjAyNjs7PDU7PDU7PDU7NTs8NQ0Kd29ya1R5cGU7YmFjaGVsb3JfdGhlc2lzOzsxMDs1Ozw1OzsNCndvcmtUeXBlO21hc3Rlcl90aGVzaXM7Ozw1Ozw1Ozw1OzsNCnN0YWdlO25vbmU7OzEwOzs7Ow0Kc3RhZ2U7c3VibWl0dGVkX3RvX29mZmljZTs7PDU7Ozs7DQpleGFtVGVybTtaaW1za2kgcm9rOzIwMjctMDItMDE7NTs7PDU7Ow0K"
+      "body": "77u/ZGltZW5zaW9uO2dyb3VwO3N0YXJ0c09uO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphY2FkZW1pY1llYXI7MjAyNi8yMDI3OzsxMjs3Ozw1OzY7OQ0Kd29ya1R5cGU7bWFzdGVyX3RoZXNpczs7MTI7Nzs8NTs7DQpzdGFnZTtub25lOzs1Ozs7Ow0Kc3RhZ2U7c3VibWl0dGVkX3RvX29mZmljZTs7Nzs7OzsNCmV4YW1UZXJtO1ppbXNraSByb2s7MjAyNy0wMi0wMTs1Ozs8NTs7DQo="
     }
   },
   {
@@ -43726,25 +43726,25 @@
         "workTypes": [
           {
             "workType": "bachelor_thesis",
-            "works": 10,
-            "submitted": 5,
+            "works": "<5",
+            "submitted": "<5",
             "defended": "<5"
           },
           {
             "workType": "master_thesis",
-            "works": "<5",
-            "submitted": "<5",
+            "works": 12,
+            "submitted": 7,
             "defended": "<5"
           }
         ],
         "stages": [
           {
             "stage": "none",
-            "works": 10
+            "works": 5
           },
           {
             "stage": "submitted_to_office",
-            "works": "<5"
+            "works": null
           }
         ],
         "examTerms": [
@@ -43785,38 +43785,24 @@
             "defended": "<5",
             "courses": 6,
             "activeAssignments": 9
-          },
-          {
-            "academicYear": "2025/2026",
-            "works": "<5",
-            "submitted": "<5",
-            "defended": "<5",
-            "courses": 5,
-            "activeAssignments": "<5"
           }
         ],
         "workTypes": [
           {
-            "workType": "bachelor_thesis",
-            "works": 10,
-            "submitted": 5,
-            "defended": "<5"
-          },
-          {
             "workType": "master_thesis",
-            "works": "<5",
-            "submitted": "<5",
+            "works": 12,
+            "submitted": 7,
             "defended": "<5"
           }
         ],
         "stages": [
           {
             "stage": "none",
-            "works": 10
+            "works": 5
           },
           {
             "stage": "submitted_to_office",
-            "works": "<5"
+            "works": 7
           }
         ],
         "examTerms": [
@@ -64178,7 +64164,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.284.0",
+        "apiVersion": "1.285.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -64194,7 +64180,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.284.0",
+        "apiVersion": "1.285.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -104524,7 +104510,7 @@
         "tool": "cache_clear"
       },
       "headers": {
-        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
         "origin": "https://ductura.example.invalid",
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
@@ -104543,7 +104529,7 @@
         "run": {
           "runId": "00000000-0000-4000-8000-00000000c102",
           "tool": "cache_clear",
-          "actorId": "00000000-0000-4000-8000-00000000c0e1",
+          "actorId": "00000000-0000-4000-8000-00000000c0a1",
           "startedAt": "2026-12-10T08:30:00.000Z",
           "finishedAt": "2026-12-10T08:30:00.004Z",
           "outcome": "completed",
@@ -104963,6 +104949,35 @@
   },
   {
     "route": "support.network-tool-runs.post",
+    "name": "repair-network-engineer",
+    "request": {
+      "params": {
+        "tool": "cache_clear"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "confirm": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000c0017"
+      }
+    }
+  },
+  {
+    "route": "support.network-tool-runs.post",
     "name": "unknown-tool",
     "request": {
       "params": {
@@ -104998,7 +105013,7 @@
         "tool": "stuck_job_restart"
       },
       "headers": {
-        "cookie": "__Host-ductus_session=izmisljeni-token-inzenjera-00000000000000001",
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
         "origin": "https://ductura.example.invalid",
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
@@ -105096,17 +105111,20 @@
           {
             "tool": "connection_check",
             "kind": "diagnostic",
-            "available": true
+            "available": true,
+            "allowed": true
           },
           {
             "tool": "cache_clear",
             "kind": "repair",
-            "available": true
+            "available": true,
+            "allowed": false
           },
           {
             "tool": "stuck_job_restart",
             "kind": "repair",
-            "available": false
+            "available": false,
+            "allowed": false
           }
         ],
         "runs": [
@@ -105122,7 +105140,7 @@
           {
             "runId": "00000000-0000-4000-8000-00000000c102",
             "tool": "cache_clear",
-            "actorId": "00000000-0000-4000-8000-00000000c0e1",
+            "actorId": "00000000-0000-4000-8000-00000000c0a1",
             "startedAt": "2026-12-10T08:30:00.000Z",
             "finishedAt": "2026-12-10T08:30:00.004Z",
             "outcome": "completed",
@@ -105161,17 +105179,60 @@
           {
             "tool": "connection_check",
             "kind": "diagnostic",
-            "available": true
+            "available": true,
+            "allowed": true
           },
           {
             "tool": "cache_clear",
             "kind": "repair",
-            "available": true
+            "available": true,
+            "allowed": false
           },
           {
             "tool": "stuck_job_restart",
             "kind": "repair",
-            "available": false
+            "available": false,
+            "allowed": false
+          }
+        ],
+        "runs": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "support.network-tools.get",
+    "name": "administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "tools": [
+          {
+            "tool": "connection_check",
+            "kind": "diagnostic",
+            "available": true,
+            "allowed": true
+          },
+          {
+            "tool": "cache_clear",
+            "kind": "repair",
+            "available": true,
+            "allowed": true
+          },
+          {
+            "tool": "stuck_job_restart",
+            "kind": "repair",
+            "available": false,
+            "allowed": true
           }
         ],
         "runs": [],
