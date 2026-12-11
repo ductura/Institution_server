@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.287.0",
+    "version": "1.288.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -156275,6 +156275,7 @@
       "post": {
         "operationId": "support.problem-report-status.post",
         "summary": "Marks a report that reaches the caller received or resolved: exactly {status}, at most 256 bytes, sent as application/json. The same state again changes nothing. Every change is kept with the role of who made it. An account that reads no reports is 403; a report that does not reach the caller (another kind, course or institution, or none) is 404; a malformed reference or state is 422.",
+        "description": "A network engineer only reads: an account whose only reading position is network engineer is 403 before the reference is looked up, and so is a report that reaches the caller only as network_engineer. A technical report reaching a confirmed administrator as institution_admin may be changed. The shape of the response is unchanged.",
         "x-access": "signed_in",
         "x-inventory": "app/api/problem-reports/[reference]/status/route.ts",
         "parameters": [
@@ -157683,6 +157684,7 @@
       "get": {
         "operationId": "support.problem-reports.get",
         "summary": "The problem reports that reach the caller, newest first, at most 500 (truncated says more exist): technical reports for a network engineer of the institution, account reports and course reports naming no course for a confirmed administrator, reports about a course for its teaching team. Each carries what the reporter wrote, the closed technical context and the state, never who sent it. An account that is none of these is 403.",
+        "description": "A technical report reaches a confirmed administrator of the institution as institution_admin, who may change its state, and a network engineer of the institution as network_engineer, who only reads it. The shape of the response is the same for both. An account that reads no reports is 403.",
         "x-access": "signed_in",
         "x-inventory": "app/api/problem-reports/route.ts",
         "responses": {
