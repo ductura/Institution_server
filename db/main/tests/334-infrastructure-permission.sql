@@ -10,14 +10,6 @@ BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
 SELECT no_plan();
--- SEED-DEMO-OPERATER-SRV: the local seed (db/main/local/seed.sql) holds one
--- grant and its log row, and this file counts every row of both tables, so it
--- starts from none. Only inside this file's transaction, which is rolled back;
--- the append-only triggers are off for these two statements alone.
-SET LOCAL session_replication_role = replica;
-DELETE FROM audit.infrastructure_permission_event;
-DELETE FROM identity.infrastructure_permission;
-SET LOCAL session_replication_role = origin;
 
 -- 1. Catalogue: tables, owner, forced RLS, the owner's policy alone, no right
 -- for any other role.
