@@ -1555,6 +1555,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // NF-A-IZVJESCE-DEKANAT-SRV: the same, for the report and its CSV.
+  "institution.thesis-report.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.thesis-report-csv.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/csv",
+    body: () => undefined,
+    live: 403,
+  },
   "student.my-assignments.get": {
     method: "GET",
     path: "/api/v1/student/my-assignments",

@@ -66,6 +66,9 @@ export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/in
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createThesisOverviewStore,
+  reportCount,
+  shapeReport,
+  type ThesisReport,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,

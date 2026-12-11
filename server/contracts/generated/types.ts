@@ -813,6 +813,20 @@ export type Operations = {
     success: { status: 200; body: { "works": ({ "documentId": string | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "mentorName": { "givenName": string; "familyName": string } | null; "studentName": { "givenName": string; "familyName": string } | null; "stage": "none" | "submitted_to_office" | "defense_scheduled" | "defended"; "defenseAt": string | null; "topicState": "none" | "proposed" | "approved" | "returned"; "committeeSize": number })[]; "next": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.thesis-report-csv.get": {
+    params: undefined;
+    query: { "academicYear"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "institution.thesis-report.get": {
+    params: undefined;
+    query: { "academicYear"?: string };
+    body: undefined;
+    success: { status: 200; body: { "minimumGroup": 5; "academicYears": ({ "academicYear": string; "works": number | "<5"; "submitted": number | "<5"; "defended": number | "<5"; "courses": number | "<5"; "activeAssignments": number | "<5" })[]; "workTypes": ({ "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "works": number | "<5"; "submitted": number | "<5"; "defended": number | "<5" })[]; "stages": ({ "stage": "none" | "submitted_to_office" | "defense_scheduled" | "defended"; "works": number | "<5" })[]; "examTerms": ({ "name": string; "startsOn": string; "works": number | "<5"; "defended": number | "<5" })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "institution.thesis-settings.get": {
     params: undefined;
     query: undefined;

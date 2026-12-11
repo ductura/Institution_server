@@ -7,10 +7,13 @@ import { Value } from "@sinclair/typebox/value";
 import {
   THESIS_OVERVIEW_DEFAULT_LIMIT,
   institutionThesisOverviewGet,
+  institutionThesisReportCsvGet,
+  institutionThesisReportGet,
 } from "../../contracts/index.ts";
 import {
   createThesisOverviewStore,
   decodeThesisOverviewCursor,
+  type ThesisReport,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -28,6 +31,8 @@ const ERRORS = new Map<unknown, readonly [number, string]>([
   ["ZD403", [403, "forbidden"]],
   ["ZD422", [422, "invalid_input"]],
 ]);
+// The report also answers 404: an academic year with no course and no work.
+const REPORT_ERRORS = new Map([...ERRORS, ["ZD404", [404, "not_found"] as const]]);
 
 const KEYS = new Set(["stage", "limit", "after"]);
 
@@ -46,10 +51,120 @@ function queryOf(url: string | undefined) {
   };
 }
 
+/** The report's query: only academicYear, at most once, like 2026/2027. Undefined is a bad query. */
+function reportYearOf(url: string | undefined): string | null | undefined {
+  const params = new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
+  const keys = [...params.keys()];
+  if (keys.some((key) => key !== "academicYear") || keys.length > 1) return undefined;
+  const year = params.get("academicYear");
+  if (year === null) return null;
+  if (!Value.Check(institutionThesisReportGet.request.query, { academicYear: year }))
+    return undefined;
+  // The two years follow each other: 2026/2027, not 2026/2028.
+  return Number(year.slice(5)) === Number(year.slice(0, 4)) + 1 ? year : undefined;
+}
+
+/** One CSV cell: formula-like text gets an apostrophe, then RFC 4180 quoting. */
+function csvCell(value: string | number | null): string {
+  let text = value === null ? "" : String(value);
+  if (/^[=+\-@\t\r]/u.test(text)) text = `'${text}`;
+  return /[";\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+/** The report as CSV: a byte order mark, ";" between cells, CRLF line ends. */
+export function thesisReportCsv(report: ThesisReport): string {
+  const rows: (string | number | null)[][] = [
+    [
+      "dimension",
+      "group",
+      "startsOn",
+      "works",
+      "submitted",
+      "defended",
+      "courses",
+      "activeAssignments",
+    ],
+    ...report.academicYears.map((r) => [
+      "academicYear",
+      r.academicYear,
+      null,
+      r.works,
+      r.submitted,
+      r.defended,
+      r.courses,
+      r.activeAssignments,
+    ]),
+    ...report.workTypes.map((r) => [
+      "workType",
+      r.workType,
+      null,
+      r.works,
+      r.submitted,
+      r.defended,
+      null,
+      null,
+    ]),
+    ...report.stages.map((r) => ["stage", r.stage, null, r.works, null, null, null, null]),
+    ...report.examTerms.map((r) => [
+      "examTerm",
+      r.name,
+      r.startsOn,
+      r.works,
+      null,
+      r.defended,
+      null,
+      null,
+    ]),
+  ];
+  return `﻿${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
+}
+
+function reportRoute(
+  contract: typeof institutionThesisReportGet | typeof institutionThesisReportCsvGet,
+  store: ReturnType<typeof createThesisOverviewStore>,
+  csv: boolean,
+): Route {
+  return {
+    contract,
+    async handle(request, response) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const year = reportYearOf(request.url);
+      try {
+        // The database answers who may read before the query is judged (403 first).
+        const body = await store.report(token, year ?? null);
+        if (year === undefined) return sendProblem(response, 422, "invalid_input");
+        if (!csv) {
+          const success = institutionThesisReportGet.responses[0];
+          if (!Value.Check(success.body, body)) throw new Error("invalid thesis report result");
+          return sendJson(response, success.status, body);
+        }
+        const bytes = Buffer.from(thesisReportCsv(body), "utf8");
+        response.writeHead(200, {
+          "content-type": "text/csv; charset=utf-8",
+          "content-length": String(bytes.byteLength),
+          "content-disposition": 'attachment; filename="thesis-report.csv"',
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+        });
+        return void response.end(bytes);
+      } catch (error) {
+        const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+        const refusal = REPORT_ERRORS.get(code);
+        if (refusal !== undefined) return sendProblem(response, ...refusal);
+        reportServerError("route", error, requestIdOf(response), contract.id);
+        return sendProblem(response, 503, "unavailable");
+      }
+    },
+  };
+}
+
 export function createThesisOverviewRoutesFor(main: { withActor: WithActor }): Route[] {
   const store = createThesisOverviewStore(main.withActor);
   const contract = institutionThesisOverviewGet;
   return [
+    reportRoute(institutionThesisReportGet, store, false),
+    reportRoute(institutionThesisReportCsvGet, store, true),
     {
       contract,
       async handle(request, response) {

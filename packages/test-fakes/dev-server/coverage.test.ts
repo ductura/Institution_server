@@ -984,6 +984,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.thesis-overview.get": {
     request: { path: "/api/v1/institution/thesis-overview?limit=1", as: "administrator" },
   },
+  // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office.
+  "institution.thesis-report.get": {
+    request: { path: "/api/v1/institution/thesis-overview/report", as: "administrator" },
+  },
+  "institution.thesis-report-csv.get": {
+    request: { path: "/api/v1/institution/thesis-overview/report/csv", as: "administrator" },
+  },
   "mentorship.request-approve.post": {
     before: [REQUEST_MENTORSHIP],
     request: { path: `${MENTORSHIP_REQUEST}/approve`, as: "nastavnik", headers: ORIGIN },
