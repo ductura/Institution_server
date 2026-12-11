@@ -95,7 +95,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'assistant_tool_setting_event', '173-assistant-tools.sql'),
     ('audit', 'course_handover', '123-course-handover.sql'),
     ('audit', 'course_member_event', '083-audit-course-member-event.sql'),
-    ('audit', 'deadline_request_event', '343-deadline-extension-request.sql'),
+    ('audit', 'deadline_request_event', '344-deadline-extension-request.sql'),
     ('audit', 'declaration_question_event', '232-declaration-question.sql'),
     ('audit', 'declaration_required_event', '228-declaration-required.sql'),
     ('audit', 'enrollment_code_event', '082-audit-enrollment-code-event.sql'),

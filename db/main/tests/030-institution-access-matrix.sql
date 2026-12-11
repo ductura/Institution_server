@@ -508,7 +508,7 @@ SELECT bag_eq(
         'addin_record: addin_record_append_only 27 O', 'addin_record: addin_record_no_truncate 34 O',
         -- NF-S-PRODULJ-SRV: a request leaves pending once; only app.delete_deadline_requests (ductus_retention) removes it, TRUNCATE never (328-deadline-request.sql).
         'deadline_request: deadline_request_guard 27 O', 'deadline_request: deadline_request_no_truncate 34 O',
-        -- STU-PRODUZENJE-ZAHTJEV: the trail of every request is written by a trigger, after the insert or the update (343-deadline-extension-request.sql).
+        -- STU-PRODUZENJE-ZAHTJEV: the trail of every request is written by a trigger, after the insert or the update (344-deadline-extension-request.sql).
         'deadline_request: deadline_request_trail 21 O',
         'course_member: course_member_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
@@ -1003,7 +1003,7 @@ SELECT bag_eq(
     'withdraw_deadline_request(p_assignment_id uuid, p_request_id uuid) definer app',
     'deadline_requests(p_assignment_id uuid) definer app',
     'decide_deadline_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
-    -- STU-PRODUZENJE-ZAHTJEV: the student's request with a reason id, its reading and the teacher's decision (343-deadline-extension-request.sql).
+    -- STU-PRODUZENJE-ZAHTJEV: the student's request with a reason id, its reading and the teacher's decision (344-deadline-extension-request.sql).
     'deadline_request_trail()',
     'request_deadline_extension(p_assignment_id uuid, p_reason_id text, p_note text, p_proposed_at timestamp with time zone) definer app',
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
@@ -4347,7 +4347,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
   ('institution.deadline_requests(uuid)'), ('institution.decide_deadline_request(uuid,uuid,text,text,text)'),
-  -- STU-PRODUZENJE-ZAHTJEV: every actor and case is in 343-deadline-extension-request.sql.
+  -- STU-PRODUZENJE-ZAHTJEV: every actor and case is in 344-deadline-extension-request.sql.
   ('institution.request_deadline_extension(uuid,text,text,timestamp with time zone)'),
   ('institution.student_deadline_extension_requests(uuid)'), ('institution.deadline_extension_requests(uuid)'),
   ('institution.decide_deadline_extension_request(uuid,uuid,text,text,text)'),

@@ -1,5 +1,5 @@
 // The port of requests for a longer deadline (STU-PRODUZENJE-ZAHTJEV; migration
-// 20261222240000): a student of an assignment asks its teacher for a longer deadline with a
+// 20261223010000): a student of an assignment asks its teacher for a longer deadline with a
 // reason from the closed list of N-13 and a short note, and reads the own requests; the teacher of
 // the assignment lists them and approves (the extension is made in the same transaction) or
 // declines. Every write goes through an RPC, never the table, and the student, the teacher and

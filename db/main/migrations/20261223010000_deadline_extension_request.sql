@@ -20,6 +20,8 @@
 --                                                holds lasts (exactly at it is still in time, as
 --                                                a submission); at most one open request of any
 --                                                kind per student and assignment
+--   institution.request_deadline_change          as 20261221860000, and the same lock and rule: a
+--                                                request of either kind is refused while one is open
 --   institution.student_deadline_extension_requests  the caller's own, oldest first
 --   institution.deadline_extension_requests      the requests of an assignment, for its teacher
 --   institution.decide_deadline_extension_request    the teacher approves (with the given reason
@@ -154,6 +156,62 @@ BEGIN
    WHERE r.assignment_id = p_assignment_id
      AND (p_student_id IS NULL OR r.student_id = p_student_id);
   PERFORM set_config('ductus.deadline_request_purge', '', true);
+END
+$$;
+
+-- As 20261221860000, with the rule of this migration: at most one open request of any kind per
+-- student and assignment, for both routes alike. The index deadline_request_one_pending holds one
+-- of a kind; across the kinds, both RPCs take the same advisory lock of the student and the
+-- assignment before they look for an open request, so neither order nor a concurrent call of the
+-- two leaves two open (ZD409).
+CREATE OR REPLACE FUNCTION institution.request_deadline_change(p_assignment_id uuid, p_kind text,
+                                                               p_proposed_at timestamptz, p_reason text)
+RETURNS TABLE (id uuid, kind text, proposed_at timestamptz, reason text, state text, response text,
+               created_at timestamptz, decided_at timestamptz)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+#variable_conflict use_column
+DECLARE
+  v_user uuid;
+  v_institution uuid;
+  v_reason text := btrim(p_reason, E' \t\n\r');
+  v_floor timestamptz;
+  v_id uuid;
+BEGIN
+  SELECT s.user_id, s.institution_id INTO v_user, v_institution
+    FROM institution.deadline_request_student(p_assignment_id) s;
+  IF NOT coalesce(p_kind IN ('extension', 'late_exception'), false)
+     OR p_proposed_at IS NULL OR NOT isfinite(p_proposed_at)
+     OR NOT coalesce(char_length(v_reason) BETWEEN 1 AND 500, false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  v_floor := greatest(statement_timestamp(), institution.effective_due_at(p_assignment_id, v_user));
+  IF p_kind = 'late_exception' THEN
+    v_floor := greatest(v_floor, (SELECT max(e.until_at) FROM institution.late_submission_exception e
+                                   WHERE e.assignment_id = p_assignment_id AND e.student_id = v_user
+                                     AND e.institution_id = v_institution));
+  END IF;
+  IF p_proposed_at <= v_floor THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  -- The lock of institution.request_deadline_extension: one ask of a student on an assignment at a time.
+  PERFORM pg_advisory_xact_lock(hashtextextended('deadline_request:' || p_assignment_id || ':' || v_user, 0));
+  IF EXISTS (SELECT 1 FROM institution.deadline_request r
+              WHERE r.institution_id = v_institution AND r.assignment_id = p_assignment_id
+                AND r.student_id = v_user AND r.state = 'pending') THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  BEGIN
+    INSERT INTO institution.deadline_request AS r
+      (institution_id, assignment_id, student_id, kind, proposed_at, reason)
+    VALUES (v_institution, p_assignment_id, v_user, p_kind, p_proposed_at, v_reason)
+    RETURNING r.id INTO v_id;
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END;
+  RETURN QUERY
+    SELECT r.id, r.kind, r.proposed_at, r.reason, r.state, r.response, r.created_at, r.decided_at
+      FROM institution.deadline_request r WHERE r.id = v_id;
 END
 $$;
 
@@ -317,6 +375,50 @@ DROP FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, te
 DROP FUNCTION institution.deadline_extension_requests(uuid);
 DROP FUNCTION institution.student_deadline_extension_requests(uuid);
 DROP FUNCTION institution.request_deadline_extension(uuid, text, text, timestamptz);
+-- As 20261221860000: one pending request of a kind, no lock.
+CREATE OR REPLACE FUNCTION institution.request_deadline_change(p_assignment_id uuid, p_kind text,
+                                                    p_proposed_at timestamptz, p_reason text)
+RETURNS TABLE (id uuid, kind text, proposed_at timestamptz, reason text, state text, response text,
+               created_at timestamptz, decided_at timestamptz)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+#variable_conflict use_column
+DECLARE
+  v_user uuid;
+  v_institution uuid;
+  v_reason text := btrim(p_reason, E' \t\n\r');
+  v_floor timestamptz;
+  v_id uuid;
+BEGIN
+  SELECT s.user_id, s.institution_id INTO v_user, v_institution
+    FROM institution.deadline_request_student(p_assignment_id) s;
+  IF NOT coalesce(p_kind IN ('extension', 'late_exception'), false)
+     OR p_proposed_at IS NULL OR NOT isfinite(p_proposed_at)
+     OR NOT coalesce(char_length(v_reason) BETWEEN 1 AND 500, false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  v_floor := greatest(statement_timestamp(), institution.effective_due_at(p_assignment_id, v_user));
+  IF p_kind = 'late_exception' THEN
+    v_floor := greatest(v_floor, (SELECT max(e.until_at) FROM institution.late_submission_exception e
+                                   WHERE e.assignment_id = p_assignment_id AND e.student_id = v_user
+                                     AND e.institution_id = v_institution));
+  END IF;
+  IF p_proposed_at <= v_floor THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  BEGIN
+    INSERT INTO institution.deadline_request AS r
+      (institution_id, assignment_id, student_id, kind, proposed_at, reason)
+    VALUES (v_institution, p_assignment_id, v_user, p_kind, p_proposed_at, v_reason)
+    RETURNING r.id INTO v_id;
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END;
+  RETURN QUERY
+    SELECT r.id, r.kind, r.proposed_at, r.reason, r.state, r.response, r.created_at, r.decided_at
+      FROM institution.deadline_request r WHERE r.id = v_id;
+END
+$$;
 CREATE OR REPLACE FUNCTION app.delete_deadline_requests(p_assignment_id uuid, p_student_id uuid) RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$

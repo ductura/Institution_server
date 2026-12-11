@@ -1,6 +1,6 @@
 // NF-S-PRODULJ-SRV: a student's request for a longer deadline or a late submission, in the dev
 // fake server. A student of the assignment's course asks, reads and withdraws the own requests
-// (at most one pending per kind); the teacher of the course reads them and approves or declines
+// (at most one pending of either kind, as the extension requests below); the teacher of the course reads them and approves or declines
 // one. An approval records the extension or the exception in the fake's own lists, as the teacher's
 // manual commands do; a decline changes nothing else. Anyone else reads 404.
 import { randomUUID } from "node:crypto";
@@ -173,10 +173,7 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
     if (
       list.some(
         (r) =>
-          r.assignmentId === assignment.id &&
-          r.studentId === account.id &&
-          r.kind === body.kind &&
-          r.state === "pending",
+          r.assignmentId === assignment.id && r.studentId === account.id && r.state === "pending",
       )
     ) {
       return { error: "conflict" };

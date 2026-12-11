@@ -1,5 +1,5 @@
 // STU-PRODUZENJE-ZAHTJEV: the four extension-request routes on a real server over the real database
-// (institution.deadline_request and its RPCs of migration 20261222240000): Ana asks with a reason
+// (institution.deadline_request and its RPCs of migration 20261223010000): Ana asks with a reason
 // and a note and reads her requests; Vesna, the teacher of Z1, lists them and approves or
 // declines; an approval changes the deadline exactly as a manual extension does, in the same
 // transaction; a decline changes nothing; after the deadline the ask is 409 not_open; another

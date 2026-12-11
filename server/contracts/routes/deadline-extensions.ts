@@ -515,7 +515,7 @@ export const teacherDeadlineExtensionSomePost = defineRoute({
 // institution.deadline_request): withdrawing stays student.deadline-request.delete. At most one
 // open request per student and assignment, of either kind. Every request, decision and withdrawal
 // is appended to the request's event trail in the same transaction. Nothing approves or declines
-// a request but a teacher. Database: 20261222240000.
+// a request but a teacher. Database: 20261223010000.
 
 /** The reasons a student may give: N-13 without "all", which is the teacher's scope, not a reason. */
 export const EXTENSION_REQUEST_REASONS = LATE_EXCEPTION_REASONS;

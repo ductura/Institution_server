@@ -1,6 +1,6 @@
 -- STU-PRODUZENJE-ZAHTJEV (Ductus#2071): the student asks for a longer deadline with a reason from
 -- the closed list and a short note, reads the own requests, and the teacher of the assignment lists
--- them and approves or declines. Every cell of the four RPCs of 20261222240000, of the reason id of
+-- them and approves or declines. Every cell of the four RPCs of 20261223010000, of the reason id of
 -- institution.deadline_request and of the trail audit.deadline_request_event is here: privileges and
 -- forced RLS, only the student of the assignment asks and only while the deadline in force lasts,
 -- one open request of either kind, only the teacher of the assignment reads and decides, the trail
@@ -11,7 +11,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(146);
+SELECT plan(151);
 
 CREATE TEMP TABLE req (name text PRIMARY KEY, id text);
 GRANT SELECT ON req TO PUBLIC;
@@ -131,6 +131,8 @@ SELECT is(pg_temp.ext('ana', '{z4}', 'justified', 'Razlog.', -5), 'ZD410', 'and 
 
 -- One open request of either kind per student and assignment.
 SELECT is(pg_temp.ext('ana', '{z1}', 'technical', 'Opet.', 50), 'ZD409', 'a second pending extension request is refused');
+SELECT is(pg_temp.old_ask('ana', '{z1}', 'late_exception', 45, 'Kasnim.'), 'ZD409',
+  'a pending extension request of the new route also blocks a late-submission request of the old route');
 INSERT INTO req SELECT 'late', pg_temp.old_ask('boris', '{z1}', 'late_exception', 45, 'Nije student.');
 SELECT is((SELECT id FROM req WHERE name = 'late'), 'ZD403', 'Boris, in no course, cannot make a late-submission request');
 DELETE FROM req WHERE name = 'late';
@@ -342,6 +344,22 @@ SELECT app.delete_deadline_requests(pg_temp.id('z1'), NULL);
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM audit.deadline_request_event), 0, 'with no student every event of the assignment goes');
 SELECT is((SELECT count(*)::int FROM institution.deadline_request), 0, 'with every request');
+
+-- 9. Both routes take the same lock of the student and the assignment before they look for an open
+-- request, so two concurrent asks, by either route, cannot both find none (Z4 is Dora's alone here).
+CREATE FUNCTION pg_temp.ask_locked(p_assignment text, p_student text) RETURNS boolean
+LANGUAGE sql AS $$
+  SELECT EXISTS (SELECT 1 FROM pg_locks l
+                  WHERE l.locktype = 'advisory' AND l.pid = pg_backend_pid() AND l.granted AND l.objsubid = 1
+                    AND ((l.classid::bigint << 32) | l.objid::bigint)
+                        = hashtextextended('deadline_request:' || pg_temp.id(p_assignment) || ':' || pg_temp.id(p_student), 0))
+$$;
+SELECT is(pg_temp.ask_locked('z4', 'dora'), false, 'nothing holds the lock of Dora on Z4 yet');
+SELECT ok(pg_temp.old_ask('dora', '{z4}', 'late_exception', 5, 'Kasnim.') ~ '^[0-9a-f-]{36}$',
+  'Dora makes a late-submission request on Z4 by the old route');
+SELECT is(pg_temp.ask_locked('z4', 'dora'), true, 'the old route took the lock of the new one');
+SELECT is(pg_temp.old_ask('dora', '{z4}', 'extension', 6, 'Još.'), 'ZD409',
+  'and the old route itself now holds one open request of either kind');
 
 SELECT * FROM finish();
 ROLLBACK;
