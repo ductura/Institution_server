@@ -7,12 +7,13 @@
 import { readFileSync } from "node:fs";
 import { connect } from "node:net";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SettingsWriteOutcome, SettingsWriter, SettingWriteInput } from "../database/index.ts";
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
+import { createOperatorTrail, type OperatorTrail } from "./operator-trail.ts";
 import { createSettingsValuesPutRoute } from "./settings-values.ts";
 import { type Running, startServer } from "./start.ts";
 
@@ -42,11 +43,18 @@ function outcomeOf(v: Vector): SettingsWriteOutcome {
   return byCode.get(v.response.body.code) ?? { status: "invalid" };
 }
 
+// The vectors' own trail only runs the write; the real trail is "the operator
+// trail" below, and its own test operator-trail.test.ts.
+const PASS: OperatorTrail = async (_token, _response, _who, run) => ({ ran: await run() });
+
 let server: Running | undefined;
 const calls: { token: string; write: SettingWriteInput }[] = [];
 let answer: (write: SettingWriteInput) => Promise<SettingsWriteOutcome>;
 
-async function start(outcome: () => Promise<SettingsWriteOutcome> | SettingsWriteOutcome) {
+async function start(
+  outcome: () => Promise<SettingsWriteOutcome> | SettingsWriteOutcome,
+  trail: OperatorTrail = PASS,
+) {
   answer = async () => outcome();
   const writer: SettingsWriter = {
     setValue: async (token, write) => {
@@ -59,7 +67,7 @@ async function start(outcome: () => Promise<SettingsWriteOutcome> | SettingsWrit
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createSettingsValuesPutRoute({ writer, timeoutMs: 300 })],
+    routes: [createSettingsValuesPutRoute({ writer, trail, timeoutMs: 300 })],
   });
 }
 afterEach(async () => {
@@ -252,5 +260,103 @@ describe("the port's outcome", () => {
       bound: null,
       changed: true,
     });
+  });
+});
+
+// SIG-OPERATER-TRAG: the real trail over a fake session and log. Invented ids.
+describe("the operator trail", () => {
+  const USER = "3c4d5e6f-7081-4293-a4b5-c6d7e8f90a1b";
+  const INSTITUTION = "7e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b";
+
+  function trailed(
+    actor = { userId: USER as string | null, institutionId: INSTITUTION as string | null },
+  ) {
+    const reads = vi.fn(async (_token: string) => actor);
+    const log = vi.fn(async (record: unknown) => ({ ok: true as const, value: record as never }));
+    const trail = createOperatorTrail({
+      actors: { currentActor: reads } as never,
+      write: log,
+      now: () => new Date("2026-12-11T10:00:00.000Z"),
+    });
+    const records = () => log.mock.calls.map(([record]) => record as Record<string, unknown>);
+    return { trail, reads, records };
+  }
+  // A key of each level's own in the settings catalogue (server/domain/settings).
+  // Pairs, not object keys, so the snake_case level stays a value (naming-convention).
+  const KEYS: ReadonlyMap<string, { key: string; value: unknown }> = new Map([
+    ["personal", { key: "notifications.email", value: false }],
+    ["institution", { key: "citation.style", value: "apa" }],
+    ["network_security", { key: "network.session_idle_minutes", value: 60 }],
+    ["system", { key: "backup.enabled", value: true }],
+  ]);
+  const at = (level: string) => JSON.stringify({ ...BODY, level, ...KEYS.get(level) });
+  const record = (accountKind: string, action: string, outcome: string) => ({
+    event: "admin.action",
+    accountKind,
+    fields: { action, outcome, institutionId: INSTITUTION, userId: USER },
+  });
+
+  it.each([
+    ["institution", "institution_admin", "change_institution_settings"],
+    ["network_security", "institution_admin", "change_network_security_settings"],
+    ["system", "app_admin", "change_system_settings"],
+  ])("a saved write of %s is one succeeded record of %s", async (level, kind, action) => {
+    const { trail, records } = trailed();
+    await start(saved, trail);
+    const got = await put(at(level));
+    expect(got.status).toBe(200);
+    expect(records()).toEqual([expect.objectContaining(record(kind, action, "succeeded"))]);
+    expect(records()[0]?.requestId).toEqual(expect.any(String));
+  });
+
+  it("a crossed bound proves the administrator: one failed record", async () => {
+    const { trail, records } = trailed();
+    await start(() => ({ status: "bound_crossed" }), trail);
+    const got = await put(at("institution"));
+    expect([got.status, refusal(got).code]).toEqual([409, "bound_crossed"]);
+    expect(records()).toEqual([
+      expect.objectContaining(record("institution_admin", "change_institution_settings", "failed")),
+    ]);
+    expect(records()[0]?.requestId).toBe(got.head["x-request-id"]);
+  });
+
+  // A refusal of the role, a shape the database refused before its role
+  // check, or a fault proves no account kind: no record claims one.
+  it.each([
+    ["not the caller's level", () => ({ status: "not_found" }), 404],
+    ["refused by the database", () => ({ status: "invalid" }), 422],
+    ["unavailable", () => ({ status: "unavailable", reason: "db_down" }), 503],
+    ["a throw", () => Promise.reject(new Error("izmišljeni kvar")), 503],
+  ])("%s writes no administrator record", async (_name, outcome, status) => {
+    const { trail, records } = trailed();
+    await start(outcome as () => Promise<SettingsWriteOutcome>, trail);
+    const got = await put(at("institution"));
+    expect([got.status, calls.length]).toEqual([status, 1]);
+    expect(records()).toEqual([]);
+  });
+
+  // The course level has no key in the catalogue yet, so only personal reaches the port.
+  it("the personal level does not run through the trail", async () => {
+    const { trail, reads, records } = trailed();
+    await start(saved, trail);
+    expect((await put(at("personal"))).status).toBe(200);
+    expect([reads.mock.calls.length, records(), calls.length]).toEqual([0, [], 1]);
+  });
+
+  it("a body the catalogue refuses never reaches the port and leaves no record", async () => {
+    const { trail, records } = trailed();
+    await start(saved, trail);
+    const got = await put(JSON.stringify({ ...BODY, level: "institution" }));
+    expect([got.status, calls.length, records()]).toEqual([422, 0, []]);
+  });
+
+  it.each([
+    ["no user", { userId: null, institutionId: null }, 401, "unauthorized"],
+    ["no institution", { userId: USER, institutionId: null }, 503, "unavailable"],
+  ])("with %s the trail refuses: %s and no write", async (_name, actor, status, code) => {
+    const { trail, records } = trailed(actor);
+    await start(saved, trail);
+    const got = await put(at("institution"));
+    expect([got.status, refusal(got).code, calls.length, records()]).toEqual([status, code, 0, []]);
   });
 });

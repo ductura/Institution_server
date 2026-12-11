@@ -57,6 +57,7 @@ export {
   LOG_ACCOUNT_KINDS,
   LOG_ACTIONS,
   LOG_ACTORS,
+  OPERATOR_LOG_ACTIONS,
   type CatalogErrorCode,
   type CatalogResult,
   type CheckOptions,

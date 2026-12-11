@@ -29,6 +29,7 @@ import {
   institutionMentorWorkloadGet,
   sessionsLiveRoutes,
   appStateRoutes,
+  gdocsRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -60,6 +61,7 @@ import {
   settingsRoutes,
   sourceLookupPost,
   sourceSearchPost,
+  citationCheckRoutes,
   studentRoutes,
   studentSourcesRoutes,
   sourceNotebookRoutes,
@@ -88,6 +90,7 @@ import {
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
   assignmentRubricRoutes,
+  writingPaceRoutes,
   assignmentMilestonesRoutes,
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
@@ -117,6 +120,7 @@ import {
   collaborationSuggestionsRoutes,
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
+  researchAttachmentRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
@@ -508,6 +512,12 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./routes/index.ts";
 export {
+  studentAssignmentWritingPaceGet,
+  WRITING_PACE_HISTORY_DAYS,
+  WritingPace,
+  writingPaceRoutes,
+} from "./routes/index.ts";
+export {
   AssignmentMilestone,
   AssignmentMilestoneInput,
   AssignmentMilestones,
@@ -604,7 +614,16 @@ export {
   RoutedProblemReport,
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
+export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
+export {
+  researchAttachmentGet,
+  researchAttachmentRoutes,
+  studentResearchAttachmentPut,
+  studentResearchAttachmentsGet,
+  studentResearchAttachmentsPost,
+  teacherResearchAttachmentsGet,
+} from "./routes/index.ts";
 export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
@@ -676,6 +695,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...assignmentRubricRoutes,
+  ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,
@@ -688,6 +708,7 @@ export const ROUTES: readonly RouteContract[] = [
   institutionUsageGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
+  ...gdocsRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
@@ -739,6 +760,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workExportRoutes,
   sourceLookupPost,
   sourceSearchPost,
+  ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
@@ -805,6 +827,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...collaborationSuggestionsRoutes,
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
+  ...researchAttachmentRoutes,
 ];
 
 /**

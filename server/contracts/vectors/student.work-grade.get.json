@@ -114,6 +114,75 @@
       }
     },
     {
+      "name": "corrected-with-points",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "official": false,
+          "grade": {
+            "id": "00000000-0000-4000-8000-000000337d04",
+            "grade": "5",
+            "previousGrade": "3",
+            "reason": "Izmišljeni ispravak nakon pregleda.",
+            "justificationId": "00000000-0000-4000-8000-000000337a02",
+            "publishedAt": "2026-12-04T10:00:00.000Z",
+            "points": {
+              "value": 17.5,
+              "max": 20
+            },
+            "previousPoints": {
+              "value": 15,
+              "max": 20
+            }
+          },
+          "history": [
+            {
+              "id": "00000000-0000-4000-8000-000000337d02",
+              "grade": "3",
+              "previousGrade": null,
+              "reason": "Izmišljeni razlog promjene.",
+              "justificationId": "00000000-0000-4000-8000-000000337a01",
+              "publishedAt": "2026-12-02T10:00:00.000Z",
+              "points": {
+                "value": 15,
+                "max": 20
+              },
+              "previousPoints": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000337d04",
+              "grade": "5",
+              "previousGrade": "3",
+              "reason": "Izmišljeni ispravak nakon pregleda.",
+              "justificationId": "00000000-0000-4000-8000-000000337a02",
+              "publishedAt": "2026-12-04T10:00:00.000Z",
+              "points": {
+                "value": 17.5,
+                "max": 20
+              },
+              "previousPoints": {
+                "value": 15,
+                "max": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

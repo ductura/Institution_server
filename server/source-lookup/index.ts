@@ -20,3 +20,10 @@ export {
   type SourceSearchHit,
   type SourceSearchResult,
 } from "./search.ts";
+export {
+  type CitationCheck,
+  type CitationReference,
+  createCitationCheck,
+  isDoi,
+  normalizeDoi,
+} from "./citation-check.ts";
