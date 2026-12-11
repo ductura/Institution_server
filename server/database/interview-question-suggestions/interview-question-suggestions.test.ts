@@ -38,9 +38,18 @@ const thrown = (code: string) => () => {
 describe("begin", () => {
   it("returns the reserved request", async () => {
     const { suggestions, seen } = port(() => [{ request_id: REQUEST, reason: null }]);
-    expect(await suggestions.begin(TOKEN, DOCUMENT)).toEqual({ status: "ok", requestId: REQUEST });
-    expect(seen[0]!.sql).toContain("assistant.begin_interview_suggestion($1)");
-    expect(seen[0]!.values).toEqual([DOCUMENT]);
+    expect(await suggestions.begin(TOKEN, DOCUMENT, "provider-test")).toEqual({
+      status: "ok",
+      requestId: REQUEST,
+    });
+    expect(seen[0]!.sql).toContain("assistant.begin_interview_suggestion($1, $2)");
+    expect(seen[0]!.values).toEqual([DOCUMENT, "provider-test"]);
+  });
+
+  it("passes a missing provider on as null (the database's ai_disabled)", async () => {
+    const { suggestions, seen } = port(() => [{ request_id: null, reason: "ai_disabled" }]);
+    expect(await suggestions.begin(TOKEN, DOCUMENT, null)).toEqual({ status: "ai_disabled" });
+    expect(seen[0]!.values).toEqual([DOCUMENT, null]);
   });
 
   it("maps the refusals and the errors", async () => {
@@ -56,7 +65,7 @@ describe("begin", () => {
       [thrown("ZD422"), "unavailable"],
     ] as const) {
       const { suggestions } = port(answer as Answer);
-      expect((await suggestions.begin(TOKEN, DOCUMENT)).status).toBe(status);
+      expect((await suggestions.begin(TOKEN, DOCUMENT, "provider-test")).status).toBe(status);
     }
   });
 });

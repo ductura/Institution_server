@@ -262,7 +262,7 @@ SELECT bag_eq(
             -- SRV-1809: the student owner records a transfer.
             ('ductus_app assistant.create_ai_transfer(text,uuid,text)'),
             -- PROC-RAZGOVOR-SRV: the teacher or mentor reserves and ends a suggestion (326).
-            ('ductus_app assistant.begin_interview_suggestion(text)'),
+            ('ductus_app assistant.begin_interview_suggestion(text,text)'),
             ('ductus_app assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
             ('ductus_worker assistant.sweep_and_settle(uuid)'), ('ductus_worker assistant.sweep_due(integer)'),
             -- SRV-1809: the evidence owner checks a v4 segment's link against the record (275).
@@ -345,7 +345,9 @@ SELECT bag_eq(
     ('interview_suggestion_request.actual_micro bigint'),
     ('interview_suggestion_request.state text not null'),
     ('interview_suggestion_request.requested_at timestamp with time zone not null'),
-    ('interview_suggestion_request.finished_at timestamp with time zone') $$,
+    ('interview_suggestion_request.finished_at timestamp with time zone'),
+    -- NF-O-POTROSNJA-SRV (20261222110000, 338): the provider of the reservation.
+    ('interview_suggestion_request.provider_id text') $$,
   'the columns and types of the contract, with institution_id on every table; every amount is bigint micro-euros');
 SELECT is_empty(
   $$ SELECT c.relname || '.' || a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid

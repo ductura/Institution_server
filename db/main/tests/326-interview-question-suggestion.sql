@@ -58,9 +58,14 @@ $$;
 CREATE FUNCTION pg_temp.rows() RETURNS bigint LANGUAGE sql STABLE AS $$
   SELECT count(*) FROM assistant.interview_suggestion_request
 $$;
-CREATE FUNCTION pg_temp.begin(p_actor text, p_document text) RETURNS text LANGUAGE sql AS $$
+-- The provider of the server's configuration (20261222110000); NULL is none.
+CREATE FUNCTION pg_temp.begin_as(p_actor text, p_document text, p_provider text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
-    $q$ SELECT coalesce(request_id::text, reason) FROM assistant.begin_interview_suggestion(%L) $q$, p_document))
+    $q$ SELECT coalesce(request_id::text, reason) FROM assistant.begin_interview_suggestion(%L, %L) $q$,
+    p_document, p_provider))
+$$;
+CREATE FUNCTION pg_temp.begin(p_actor text, p_document text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.begin_as(p_actor, p_document, 'provider-test-a')
 $$;
 CREATE FUNCTION pg_temp.finish(p_actor text, p_request text, p_sent boolean, p_actual bigint) RETURNS text
 LANGUAGE sql AS $$
@@ -95,7 +100,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
     AND NOT has_function_privilege('public', p.oid, 'EXECUTE')
     AND NOT has_function_privilege('ductus_worker', p.oid, 'EXECUTE'),
   f.signature || ': definer RPC with an empty path, only for the application')
-  FROM (VALUES ('assistant.begin_interview_suggestion(text)'),
+  FROM (VALUES ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok(NOT p.prosecdef AND 'search_path=""' = ANY(p.proconfig)
@@ -118,6 +123,12 @@ FROM (VALUES
   ('petra', 'doc-a', 'ZD403'), ('tomo', 'doc-a', 'ZD403'), ('vesna', 'doc-b', 'ZD403'),
   ('vesna', 'nema-ga', 'ZD403'), ('anon', 'doc-a', 'ZD401'), ('vesna', '', 'ZD422')
 ) AS c (actor, document, result);
+-- NF-O-POTROSNJA-SRV: a provider outside the pattern is invalid input; a
+-- missing one never hides the relation.
+SELECT is(left(pg_temp.begin_as('vesna', 'doc-a', p.provider), 5), 'ZD422',
+  format('provider %L: ZD422', p.provider))
+FROM (VALUES ('Provider-A'), (''), ('-a'), (repeat('a', 65))) AS p (provider);
+SELECT is(left(pg_temp.begin_as('ana', 'doc-a', NULL), 5), 'ZD403', 'no provider: the relation is still decided first');
 
 -- 3. Without a published configuration the teacher's request is ai_disabled,
 -- and a refusal writes no row and moves no counter.
@@ -136,6 +147,12 @@ INSERT INTO assistant.cost_config_version (institution_id, version_no, cap_micro
   (pg_temp.id('fak_a'), 1, 100, 'day', 20, 10, 7, pg_temp.id('iva'));
 RESET ROLE;
 
+-- NF-O-POTROSNJA-SRV: with the configuration but without a provider (P6),
+-- ai_disabled, no row and no counter.
+SELECT is(pg_temp.begin_as('vesna', 'doc-a', NULL), 'ai_disabled', 'no provider: ai_disabled');
+SELECT is(pg_temp.rows(), 0::bigint, 'no provider writes no row');
+SELECT is(pg_temp.counters(), '0,0,0,0', 'no provider moves no counter');
+
 -- 4. A reservation of reserve_micro in each of the four counters.
 INSERT INTO ref SELECT 'r1', pg_temp.begin('vesna', 'doc-a');
 SELECT matches((SELECT val FROM ref WHERE name = 'r1'), '^[0-9a-f-]{36}$', 'Vesna reserves a request');
@@ -143,6 +160,8 @@ SELECT is(pg_temp.counters(), '7,7,7,7', 'the reservation moves the four counter
 SELECT is((SELECT state || ' ' || reserved_micro || ' ' || requester_id::text || ' ' || document_id
              FROM assistant.interview_suggestion_request WHERE id = pg_temp.id('r1')),
   'reserved 7 ' || pg_temp.id('vesna') || ' doc-a', 'the row holds the requester, the work and the reservation');
+SELECT is((SELECT provider_id FROM assistant.interview_suggestion_request WHERE id = pg_temp.id('r1')),
+  'provider-test-a', 'and the provider it goes to (NF-O-POTROSNJA-SRV)');
 -- A second one would take the account's assignment day to 14 > 10.
 SELECT is(pg_temp.begin('vesna', 'doc-a'), 'budget_exceeded', 'over the account''s assignment day: budget_exceeded');
 SELECT is(pg_temp.counters(), '7,7,7,7', 'a refused reservation rolls every counter back');
@@ -164,6 +183,9 @@ SELECT is(pg_temp.counters(), '3,3,3,3', 'and nothing moves again');
 -- Not sent: released, nothing spent.
 INSERT INTO ref SELECT 'r2', pg_temp.begin('vesna', 'doc-a');
 SELECT is(pg_temp.counters(), '10,10,10,10', 'a new reservation fits exactly');
+SELECT is(pg_temp.own(format($$ UPDATE assistant.interview_suggestion_request
+    SET state = 'released', finished_at = greatest(now(), requested_at), provider_id = 'provider-test-b' WHERE id = %L $$,
+  pg_temp.id('r2'))), 'ZD409', 'the end never changes the provider of the reservation');
 SELECT is(pg_temp.finish('vesna', pg_temp.id('r2')::text, false, NULL), 'released', 'not sent: released');
 SELECT is(pg_temp.counters(), '3,3,3,3', 'the release gives the reservation back');
 

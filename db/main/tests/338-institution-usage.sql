@@ -170,6 +170,41 @@ SELECT is(
     'objectBytes', NULL),
   'usage: a past month: requests and estimated cost per provider, refusals apart even with a provider, no seats and no storage'
 );
+-- The teacher's suggested questions for the conversation about a work
+-- (assistant.interview_suggestion_request) take the same institution counters,
+-- so they are requests of the month under the provider of their reservation:
+-- settled at the amount, reserved at the reservation, released at nothing. A
+-- row from before 20261222110000 names no provider and is not counted (every
+-- such row was released: no server had a provider).
+CREATE FUNCTION pg_temp.sug(p_faculty text, p_provider text, p_state text, p_reserved bigint, p_actual bigint,
+  p_at timestamptz) RETURNS void
+LANGUAGE sql AS $$
+  INSERT INTO assistant.interview_suggestion_request (institution_id, requester_id, assignment_id, document_id,
+    budget_day, institution_cap_period_start, service_cap_period_start, reserved_micro, actual_micro, state,
+    requested_at, finished_at, provider_id)
+  VALUES (pg_temp.id(p_faculty), gen_random_uuid(), pg_temp.id('z1'), 'izmisljeni-rad', p_at::date, p_at::date,
+    p_at::date, p_reserved, p_actual, p_state, p_at, CASE WHEN p_state <> 'reserved' THEN p_at END, p_provider)
+$$;
+SELECT pg_temp.sug('fak_a', 'izmisljeni-a', 'settled', 90, 15, pg_temp.at(2, 9));
+SELECT pg_temp.sug('fak_a', 'izmisljeni-a', 'reserved', 70, NULL, pg_temp.at(2, 10));
+SELECT pg_temp.sug('fak_a', 'izmisljeni-c', 'released', 70, NULL, pg_temp.at(2, 11));
+SELECT pg_temp.sug('fak_a', NULL, 'released', 70, NULL, pg_temp.at(2, 12));
+-- Another month, another institution, today: not counted.
+SELECT pg_temp.sug('fak_a', 'izmisljeni-b', 'settled', 90, 40, pg_temp.at(1, 2));
+SELECT pg_temp.sug('fak_b', 'izmisljeni-a', 'settled', 90, 40, pg_temp.at(2, 9));
+SELECT pg_temp.sug('fak_a', 'izmisljeni-d', 'settled', 90, 40, now());
+SELECT is(
+  pg_temp.usage('petra', 'fak-a', pg_temp.month(2))::jsonb -> 'providers',
+  '[{"provider": "izmisljeni-a", "requests": 5, "costMicro": 1285},
+    {"provider": "izmisljeni-b", "requests": 1, "costMicro": 250},
+    {"provider": "izmisljeni-c", "requests": 1, "costMicro": 0}]'::jsonb,
+  'usage: the suggested questions count under their provider with their cost, beside the student''s requests'
+);
+SELECT is(
+  (pg_temp.usage('petra', 'fak-a', pg_temp.month(2))::jsonb ->> 'refusedRequests')::int, 3,
+  'usage: a suggestion is never a refusal'
+);
+
 SELECT is(
   (pg_temp.usage('petra', 'fak-a', pg_temp.month(2))::jsonb ->> 'asOf')::timestamptz,
   pg_temp.month(1)::timestamp AT TIME ZONE 'Europe/Zagreb',

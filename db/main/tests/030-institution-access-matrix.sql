@@ -107,7 +107,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
                ('assistant.create_ai_transfer(text,uuid,text)'),
                -- PROC-RAZGOVOR-SRV (326).
-               ('assistant.begin_interview_suggestion(text)'),
+               ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok('search_path=""' = ANY(p.proconfig)
@@ -4337,7 +4337,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),
   ('assistant.fail_request(uuid,text,bigint)'),
   -- PROC-RAZGOVOR-SRV: in 326-interview-question-suggestion.sql.
-  ('assistant.begin_interview_suggestion(text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
+  ('assistant.begin_interview_suggestion(text,text)'), ('assistant.finish_interview_suggestion(uuid,boolean,bigint)'),
   ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'), ('assistant.mark_outcome_unknown(uuid)'),
   ('assistant.mark_sent(uuid)'), ('assistant.publish_cost_config(integer,bigint,bigint,bigint)'),
   ('assistant.read_assignment_tools(uuid)'), ('assistant.read_conversation(uuid)'),
