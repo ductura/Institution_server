@@ -88,6 +88,7 @@ describe("server/domain imports nothing outside itself", () => {
       "provenance-share",
       "qualitative-coding",
       "questionnaire",
+      "research-attachments",
       "retention",
       "settings",
       "sheet",

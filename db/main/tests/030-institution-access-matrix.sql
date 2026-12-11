@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8144);
+SELECT plan(8324);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -228,7 +228,7 @@ SELECT bag_eq(
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal',
-        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'work_attachment', 'source_proof',
+        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
@@ -397,6 +397,8 @@ SELECT bag_eq(
     'work_literature_seen: work_literature_seen_owner ALL to ductus_identity',
     'source_note: source_note_owner ALL to ductus_identity',
     'work_attachment: work_attachment_owner ALL to ductus_identity',
+    'research_attachment: research_attachment_owner ALL to ductus_identity',
+    'research_attachment_version: research_attachment_version_owner ALL to ductus_identity',
     'source_proof: source_proof_owner ALL to ductus_identity',
     'deadline_extension: deadline_extension_owner ALL to ductus_identity',
     'late_submission_exception: late_submission_exception_owner ALL to ductus_identity',
@@ -522,6 +524,9 @@ SELECT bag_eq(
         'work_language_override: work_language_override_offered 23 O',
         'notice_read: notice_read_immutable 27 O', 'notice_read: notice_read_no_truncate 34 O',
         'work_attachment: work_attachment_immutable 27 O', 'work_attachment: work_attachment_no_truncate 34 O',
+        'research_attachment: research_attachment_immutable 27 O', 'research_attachment: research_attachment_no_truncate 34 O',
+        'research_attachment_version: research_attachment_version_immutable 27 O',
+        'research_attachment_version: research_attachment_version_no_truncate 34 O',
         'deadline_extension: deadline_extension_immutable 27 O', 'deadline_extension: deadline_extension_no_truncate 34 O',
         'late_submission_exception: late_submission_exception_immutable 27 O', 'late_submission_exception: late_submission_exception_no_truncate 34 O',
         'merlin_package: merlin_package_guard 27 O', 'merlin_package: merlin_package_no_truncate 34 O',
@@ -771,6 +776,18 @@ SELECT bag_eq(
     'add_work_attachment(p_assignment_id uuid, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_pixel_width integer, p_pixel_height integer) definer app',
     'work_attachments(p_assignment_id uuid, p_student_id uuid) definer app',
     'read_work_attachment(p_attachment_id uuid) definer app',
+    'research_attachment_text_ok(p_value text, p_max integer, p_required boolean)',
+    'research_attachment_description_ok(p_title text, p_authors text[], p_year integer, p_version_label text, p_description text, p_license text)',
+    'research_attachment_file_name_ok(p_name text)',
+    'research_attachment_media_type_ok(p_media_type text)',
+    'refuse_research_attachment_change()',
+    'research_attachment_locked(p_assignment_id uuid, p_student_id uuid)',
+    'research_attachment_rows(p_assignment_id uuid, p_student_id uuid, p_attachment_id uuid)',
+    'add_research_attachment(p_assignment_id uuid, p_kind text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_title text, p_authors text[], p_year integer, p_version_label text, p_description text, p_license text, p_included boolean) definer app',
+    'describe_research_attachment(p_attachment_id uuid, p_expected_version integer, p_title text, p_authors text[], p_year integer, p_version_label text, p_description text, p_license text, p_included boolean) definer app',
+    'research_attachments(p_assignment_id uuid, p_student_id uuid) definer app',
+    'read_research_attachment(p_attachment_id uuid) definer app',
+    'research_attachment_package(p_assignment_id uuid, p_student_id uuid) definer app',
     'source_proof_text_valid(p_text text, p_max integer, p_lines boolean)',
     'add_source_proof(p_assignment_id uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app',
     'source_proofs(p_assignment_id uuid, p_source_id uuid, p_student_id uuid) definer app',
@@ -2454,6 +2471,71 @@ FROM (VALUES
   ('ana', '''eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee''', 'ZD403'), ('anon', '{att_ana}', 'ZD401')
 ) AS c (actor, att, result);
 
+-- 1g2. SRV-PRILOZI-ISTR: the research attachments of a work
+-- (institution.research_attachment and its descriptions) only through their
+-- five RPCs; the web role has no privilege or policy on the tables. One cell
+-- per actor on Z1 of K1 and Z3 of fak-b; the rest (shape, bounds, the same
+-- bytes twice, append-only, the lock and the package of a submission) is in
+-- 341-research-attachment.sql.
+CREATE FUNCTION pg_temp.research(p_actor text, p_assignment text, p_sha text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT substr(pg_temp.ask(p_actor, format(
+    'SELECT ''ok'' FROM institution.add_research_attachment(%s, ''dataset'', ''anketa.csv'', ''text/csv'', 64, %L, %L, ''Izmišljena anketa'', ARRAY[''Horvat, A.''], 2026, NULL, NULL, NULL, true)',
+    p_assignment, p_sha, 'prilozi/' || left(p_sha, 8))), 1, 5)
+$$;
+SELECT is(pg_temp.research(c.actor, c.assignment, repeat(c.digit, 64)), c.outcome,
+  format('SRV-PRILOZI-ISTR: %s adds a research attachment on %s: %s', c.actor, c.assignment, c.outcome))
+FROM (VALUES
+  ('ana', '{z1}', 'a', 'ok'), ('dora', '{z1}', 'b', 'ok'), ('vesna', '{z1}', 'c', 'ZD403'),
+  ('marko', '{z1}', 'c', 'ZD403'), ('iva', '{z1}', 'c', 'ZD403'), ('boris', '{z1}', 'c', 'ZD403'),
+  ('nina', '{z1}', 'c', 'ZD403'), ('tomo', '{z1}', 'c', 'ZD403'), ('lea', '{z1}', 'c', 'ZD403'),
+  ('tomo', '{z3}', 'd', 'ok'), ('petra', '{z3}', 'c', 'ZD403'), ('anon', '{z1}', 'c', 'ZD401')
+) AS c (actor, assignment, digit, outcome);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM institution.research_attachments(%s, %s)',
+                                     c.assignment, c.student)), 1, 5), c.result,
+  format('SRV-PRILOZI-ISTR: %s reads the research attachments of %s on %s: %s', c.actor, c.student, c.assignment, c.result)
+)
+FROM (VALUES
+  ('ana', '{z1}', 'NULL', '1'), ('vesna', '{z1}', '{ana}', '1'), ('dora', '{z1}', '{ana}', 'ZD403'),
+  ('marko', '{z1}', '{ana}', 'ZD403'), ('iva', '{z1}', '{ana}', 'ZD403'), ('boris', '{z1}', '{ana}', 'ZD403'),
+  ('nina', '{z1}', '{ana}', 'ZD403'), ('lea', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'),
+  ('petra', '{z3}', '{tomo}', '1'), ('vesna', '{z3}', '{tomo}', 'ZD403'), ('anon', '{z1}', '{ana}', 'ZD401')
+) AS c (actor, assignment, student, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT state FROM institution.research_attachment_package(%s, %s)',
+                                     c.assignment, c.student)), 1, 5), c.result,
+  format('SRV-PRILOZI-ISTR: %s reads the submission package of %s on %s: %s', c.actor, c.student, c.assignment, c.result)
+)
+FROM (VALUES
+  ('ana', '{z1}', 'NULL', 'none'), ('vesna', '{z1}', '{ana}', 'none'), ('dora', '{z1}', '{ana}', 'ZD403'),
+  ('marko', '{z1}', '{ana}', 'ZD403'), ('petra', '{z1}', '{ana}', 'ZD403'), ('tomo', '{z1}', '{ana}', 'ZD403'),
+  ('petra', '{z3}', '{tomo}', 'none'), ('anon', '{z1}', '{ana}', 'ZD401')
+) AS c (actor, assignment, student, result);
+INSERT INTO ref VALUES ('ra_ana', pg_temp.ask('ana', $$ SELECT id::text FROM institution.research_attachments({z1}) $$)),
+                       ('ra_tomo', pg_temp.ask('tomo', $$ SELECT id::text FROM institution.research_attachments({z3}) $$));
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT sha256 FROM institution.read_research_attachment(%s)', c.att)), 1, 5),
+  c.result, format('SRV-PRILOZI-ISTR: %s reads research attachment %s by id: %s', c.actor, c.att, c.result)
+)
+FROM (VALUES
+  ('ana', '{ra_ana}', 'aaaaa'), ('vesna', '{ra_ana}', 'aaaaa'), ('dora', '{ra_ana}', 'ZD403'),
+  ('marko', '{ra_ana}', 'ZD403'), ('iva', '{ra_ana}', 'ZD403'), ('lea', '{ra_ana}', 'ZD403'),
+  ('petra', '{ra_ana}', 'ZD403'), ('tomo', '{ra_ana}', 'ZD403'), ('petra', '{ra_tomo}', 'ddddd'),
+  ('vesna', '{ra_tomo}', 'ZD403'), ('anon', '{ra_ana}', 'ZD401')
+) AS c (actor, att, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format(
+    'SELECT version::text FROM institution.describe_research_attachment(%s, 1, ''Izmišljena anketa'', ARRAY[''Horvat, A.''], 2026, NULL, NULL, NULL, false)',
+    c.att)), 1, 5),
+  c.result, format('SRV-PRILOZI-ISTR: %s describes research attachment %s: %s', c.actor, c.att, c.result)
+)
+FROM (VALUES
+  ('vesna', '{ra_ana}', 'ZD403'), ('dora', '{ra_ana}', 'ZD403'), ('marko', '{ra_ana}', 'ZD403'),
+  ('petra', '{ra_ana}', 'ZD403'), ('tomo', '{ra_ana}', 'ZD403'), ('anon', '{ra_ana}', 'ZD401'),
+  ('ana', '{ra_ana}', '2'), ('petra', '{ra_tomo}', 'ZD403'), ('tomo', '{ra_tomo}', '2')
+) AS c (actor, att, result);
+
 -- 1h. SRV-1102: the proofs of a source (institution.source_proof) only
 -- through its three RPCs; the web role has no privilege or policy on the
 -- table. One cell per actor on source A of Z1 of K1 and of Z3 of fak-b; the
@@ -3561,7 +3643,7 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
                         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request',
                         'faculty_rule_version', 'work_language_override', 'work_accommodation',
-                        'notice_read', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception',
+                        'notice_read', 'work_source', 'source_note', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
                         'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
                         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
                         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note',
@@ -3576,7 +3658,7 @@ CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)

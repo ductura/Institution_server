@@ -106,6 +106,7 @@ import {
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createWorkMilestonesRoutesFor,
@@ -1079,6 +1080,20 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
   },
   {
+    call: "...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd())",
+    ids: [
+      "student.research-attachments.post",
+      "student.research-attachments.get",
+      "student.research-attachment.put",
+      "work.research-attachment.get",
+      "teacher.research-attachments.get",
+    ],
+    routes: () =>
+      createResearchAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map(
+        (route) => route.contract.id,
+      ),
+  },
+  {
     call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
     ids: [
       "teacher.course-weekly-plan.get",
@@ -1691,6 +1706,11 @@ describe("routes the entry point mounts itself", () => {
       "notifications.muted-kinds-all.put",
       "work.attachments.post",
       "work.attachments.get",
+      "student.research-attachments.post",
+      "student.research-attachments.get",
+      "student.research-attachment.put",
+      "work.research-attachment.get",
+      "teacher.research-attachments.get",
       "teacher.course-weekly-plan.get",
       "teacher.course-week.put",
       "teacher.course-week-materials.post",

@@ -2073,6 +2073,27 @@ export type Operations = {
     success: { status: 200; body: { "filename": "potvrda-predaje.pdf"; "pdfBase64": string }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
   };
+  "student.research-attachment.put": {
+    params: { "attachmentId": string };
+    query: undefined;
+    body: { "expectedVersion": number; "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean };
+    success: { status: 200; body: { "attachment": { "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "createdAt": string; "version": number; "describedAt": string; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } } }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "already_submitted" | "unsupported_media_type" | "invalid_input" | "conflict";
+  };
+  "student.research-attachments.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "attachments": ({ "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "createdAt": string; "version": number; "describedAt": string; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } })[]; "submission": { "state": "none" | "pending" | "confirmed"; "submittedAt": string | null; "manifestSha256": string | null; "attachments": ({ "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "version": number; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } })[] } }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.research-attachments.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "contentBase64": string; "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean };
+    success: { status: 200; body: { "attachment": { "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "createdAt": string; "version": number; "describedAt": string; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } }; "created": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "already_submitted" | "unsupported_media_type" | "invalid_input";
+  };
   "student.source-proof-image.get": {
     params: { "assignmentId": string; "sourceId": string; "proofId": string };
     query: undefined;
@@ -2926,6 +2947,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "filename": "potvrda-predaje.pdf"; "pdfBase64": string }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.research-attachments.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "attachments": ({ "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "createdAt": string; "version": number; "describedAt": string; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } })[]; "submission": { "state": "none" | "pending" | "confirmed"; "submittedAt": string | null; "manifestSha256": string | null; "attachments": ({ "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "version": number; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } })[] } }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "teacher.returns-for-revision.post": {
     params: { "assignmentId": string };
@@ -3822,6 +3850,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "standard": "dublin-core"; "metadata": { "title": string; "creator": string; "advisor": string | null; "committee": ({ "name": { "givenName": string; "familyName": string } | null; "role": "chair" | "member" })[]; "date": string; "type": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis" | null; "publisher": string; "language": string | null; "subject": (string)[]; "description": string }; "licence": null; "pdf": { "filename": "rad.pdf"; "revision": number; "format": "pdfa-2u" | "pdf"; "pdfBase64": string; "outputSha256": string; "reportHash": string | null }; "gaps": ("keywords" | "language" | "licence" | "pdfa")[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "conflict" | "unavailable";
+  };
+  "work.research-attachment.get": {
+    params: { "attachmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "attachment": { "attachmentId": string; "kind": "dataset" | "questionnaire" | "code"; "fileName": string; "mediaType": "text/csv" | "text/tab-separated-values" | "text/plain" | "application/json" | "application/pdf" | "application/zip" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; "byteSize": number; "sha256": string; "createdAt": string; "version": number; "describedAt": string; "description": { "title": string; "authors": (string)[]; "year": number | null; "versionLabel": string | null; "description": string | null; "license": string | null; "includeInSubmission": boolean }; "citation": { "reference": string; "inText": string } }; "contentBase64": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "work.restore.post": {
     params: { "documentId": string };
