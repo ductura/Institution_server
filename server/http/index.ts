@@ -57,6 +57,7 @@ export {
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createWritingPaceRouteFor } from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesRoutes,
   createAssignmentMilestonesRoutesFor,

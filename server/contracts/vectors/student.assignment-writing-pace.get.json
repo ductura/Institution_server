@@ -1,0 +1,503 @@
+{
+  "route": "student.assignment-writing-pace.get",
+  "vectors": [
+    {
+      "name": "planned",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-tempa-pisanja-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "scope": {
+            "wordMin": 3000,
+            "wordMax": 4000
+          },
+          "dueAt": "2027-01-10T22:59:00.000Z",
+          "deadlineDay": "2027-01-10",
+          "today": "2026-12-31",
+          "wordsNow": 1000,
+          "pace": {
+            "status": "planned",
+            "wordsPerDay": 200,
+            "remainingWords": 2000,
+            "daysLeft": 10
+          },
+          "history": [
+            {
+              "day": "2026-12-02",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-03",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-04",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-05",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-06",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-07",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-08",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-09",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-10",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-11",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-12",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-13",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-14",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-15",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-16",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-17",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-18",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-19",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-20",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-21",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-22",
+              "words": 120,
+              "change": 120
+            },
+            {
+              "day": "2026-12-23",
+              "words": 120,
+              "change": 0
+            },
+            {
+              "day": "2026-12-24",
+              "words": 340,
+              "change": 220
+            },
+            {
+              "day": "2026-12-25",
+              "words": 340,
+              "change": 0
+            },
+            {
+              "day": "2026-12-26",
+              "words": 560,
+              "change": 220
+            },
+            {
+              "day": "2026-12-27",
+              "words": 560,
+              "change": 0
+            },
+            {
+              "day": "2026-12-28",
+              "words": 800,
+              "change": 240
+            },
+            {
+              "day": "2026-12-29",
+              "words": 800,
+              "change": 0
+            },
+            {
+              "day": "2026-12-30",
+              "words": 950,
+              "change": 150
+            },
+            {
+              "day": "2026-12-31",
+              "words": 1000,
+              "change": 50
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-scope",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-tempa-pisanja-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "scope": {
+            "wordMin": null,
+            "wordMax": null
+          },
+          "dueAt": "2027-01-10T22:59:00.000Z",
+          "deadlineDay": "2027-01-10",
+          "today": "2026-12-31",
+          "wordsNow": 1000,
+          "pace": {
+            "status": "no_scope"
+          },
+          "history": [
+            {
+              "day": "2026-12-02",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-03",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-04",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-05",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-06",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-07",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-08",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-09",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-10",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-11",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-12",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-13",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-14",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-15",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-16",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-17",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-18",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-19",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-20",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-21",
+              "words": 0,
+              "change": 0
+            },
+            {
+              "day": "2026-12-22",
+              "words": 120,
+              "change": 120
+            },
+            {
+              "day": "2026-12-23",
+              "words": 120,
+              "change": 0
+            },
+            {
+              "day": "2026-12-24",
+              "words": 340,
+              "change": 220
+            },
+            {
+              "day": "2026-12-25",
+              "words": 340,
+              "change": 0
+            },
+            {
+              "day": "2026-12-26",
+              "words": 560,
+              "change": 220
+            },
+            {
+              "day": "2026-12-27",
+              "words": 560,
+              "change": 0
+            },
+            {
+              "day": "2026-12-28",
+              "words": 800,
+              "change": 240
+            },
+            {
+              "day": "2026-12-29",
+              "words": 800,
+              "change": 0
+            },
+            {
+              "day": "2026-12-30",
+              "words": 950,
+              "change": 150
+            },
+            {
+              "day": "2026-12-31",
+              "words": 1000,
+              "change": 50
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "not-a-text",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-tempa-pisanja-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "scope": {
+            "wordMin": 500,
+            "wordMax": null
+          },
+          "dueAt": "2027-01-10T22:59:00.000Z",
+          "deadlineDay": "2027-01-10",
+          "today": "2026-12-31",
+          "wordsNow": null,
+          "pace": {
+            "status": "unavailable"
+          },
+          "history": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-tempa-pisanja-000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-tempa-pisanja-000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7e01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-tempa-pisanja-000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    }
+  ]
+}

@@ -362,6 +362,12 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
 export {
+  studentAssignmentWritingPaceGet,
+  WRITING_PACE_HISTORY_DAYS,
+  WritingPace,
+  writingPaceRoutes,
+} from "./writing-pace.ts";
+export {
   AssignmentMilestone,
   AssignmentMilestoneInput,
   AssignmentMilestones,
