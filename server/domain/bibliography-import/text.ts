@@ -10,27 +10,30 @@ const FORBIDDEN = new RegExp(
   "gu",
 );
 
-// The marks and letters are data, not text in code (local/no-hardcoded-text): latex.json.
-const ACCENTS: Readonly<Record<string, string>> = LATEX.accents;
-const LETTERS: Readonly<Record<string, string>> = LATEX.letters;
+// The marks and letters are code points in latex.ts, not text in code (local/no-hardcoded-text).
+const ACCENTS: ReadonlyMap<string, string> = LATEX.accents;
+const LETTERS: ReadonlyMap<string, string> = LATEX.letters;
+
+// Every mark the patterns below match is in the table; an unknown one adds nothing.
+const accent = (mark: string): string => ACCENTS.get(mark) ?? "";
 
 /** LaTeX to plain text: accents, special letters, escaped symbols and braces. */
 export function unLatex(raw: string): string {
   let text = raw
     // \"{a}  \'e  \v{c}  \c c
     .replace(/\\([`'^~"=.])\s*\{?\\?([A-Za-z])\}?/gu, (_m, mark: string, letter: string) =>
-      letter === "i" && mark !== "." ? "i" + ACCENTS[mark] : letter + ACCENTS[mark],
+      letter === "i" && mark !== "." ? "i" + accent(mark) : letter + accent(mark),
     )
     .replace(/\\([uvcH])\s*\{([A-Za-z])\}/gu, (_m, mark: string, letter: string) => {
-      return letter + ACCENTS[mark];
+      return letter + accent(mark);
     })
     .replace(/\\([uvcH])\s+([A-Za-z])/gu, (_m, mark: string, letter: string) => {
-      return letter + ACCENTS[mark];
+      return letter + accent(mark);
     })
     .replace(
       /\\(ss|oe|OE|ae|AE|aa|AA|dj|DJ|o|O|l|L|i)(?![A-Za-z])\s*\{?\}?/gu,
       (_m, name: string) => {
-        return LETTERS[name] ?? name;
+        return LETTERS.get(name) ?? name;
       },
     )
     .replace(/\\([&%$#_{}])/gu, "$1")

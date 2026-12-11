@@ -104,6 +104,23 @@ function scan(source: string): RawEntry[] | null {
   return entries;
 }
 
+/**
+ * The text inside the braces when the brace at the start closes at the very end ("{Udruga
+ * Izmi{\v s}ljena}"), else null ("{Smith} {Jones}" is two groups, not one braced name).
+ */
+function wholeBraced(name: string): string | null {
+  if (!name.startsWith("{") || !name.endsWith("}")) return null;
+  let depth = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    if (name[i] === "{") depth += 1;
+    else if (name[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return i === name.length - 1 ? name.slice(1, -1) : null;
+    }
+  }
+  return null;
+}
+
 /** "A and B and {Organization}" to authors; a braced name that has no comma is an organization. */
 function names(value: string | undefined): { people: Neutral["authors"]; persons: SourcePerson[] } {
   const people: Neutral["authors"] = [];
@@ -133,8 +150,8 @@ function names(value: string | undefined): { people: Neutral["authors"]; persons
   for (const part of parts) {
     const trimmed = part.trim();
     if (trimmed === "") continue;
-    const braced = /^\{(.*)\}$/su.exec(trimmed);
-    const organization = braced !== null && !braced[1]!.includes(",") && !braced[1]!.includes("{");
+    const inner = wholeBraced(trimmed);
+    const organization = inner !== null && !inner.includes(",");
     const author = authorOf(trimmed, organization, true);
     if (author === null) continue;
     people.push(author);

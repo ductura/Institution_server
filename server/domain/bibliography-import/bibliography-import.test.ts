@@ -577,6 +577,15 @@ describe("what review found", () => {
     expect(ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.doi).toBe("10.1000/a_b");
   });
 
+  it("reads a braced name as an organization only when one brace group holds all of it", () => {
+    const text = String.raw`@book{k, author={{Udruga Izmi{\v s}ljena} and {Prvi} {Drugi} and {Treci, A}}, title={T}, year={2020}}`;
+    expect(ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "organization", name: "Udruga Izmišljena" },
+      { kind: "person", family: "Drugi", given: "Prvi" },
+      { kind: "person", family: "Treci", given: "A" },
+    ]);
+  });
+
   it("decodes LaTeX in BibTeX names only: RIS and CSL JSON names are plain text", () => {
     const csl = JSON.stringify([
       {
