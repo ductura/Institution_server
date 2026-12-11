@@ -199,6 +199,7 @@ export {
   ThesisStageInput,
   WorkThesisFormInput,
   thesisRoutes,
+  thesisRepositoryRoutes,
 } from "./thesis.ts";
 export {
   THESIS_TOPIC_DECISIONS,
@@ -449,6 +450,13 @@ export {
   CourseOpeningResolutionInput,
   courseOpeningRoutes,
   teacherCourseOpeningsPost,
+  adminYearOpeningPreviewPost,
+  adminYearOpeningsPost,
+  YEAR_OPENING_MAX_COURSES,
+  YEAR_OPENING_MAX_GROUPS,
+  YearOpeningInput,
+  YearOpeningPreview,
+  YearOpeningPreviewInput,
 } from "./course-openings.ts";
 export {
   InstitutionConfigInput,

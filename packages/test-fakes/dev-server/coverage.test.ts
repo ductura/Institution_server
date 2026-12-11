@@ -980,6 +980,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  // NF-S-REPOZITORIJ-SRV: the package of a defended thesis, read by the student owner.
+  "work.repository-package.get": {
+    before: [
+      {
+        path: `/api/v1/works/${IDS.document}/thesis-stage`,
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { stage: "defended", defenseAt: "2027-06-15T09:00:00Z" },
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/repository-package`, as: "student" },
+  },
   // SRV-V16-POPIS-FAKULTET: the theses of the faculty, read by the administrator.
   "institution.thesis-overview.get": {
     request: { path: "/api/v1/institution/thesis-overview?limit=1", as: "administrator" },
@@ -4259,6 +4272,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/course-openings/${OPENED_COURSE}/resolution`,
       as: "administrator",
       body: { resolution: "kept", targetCourseId: null },
+    },
+  },
+  "institution.admin-year-opening-preview.post": {
+    request: {
+      path: "/api/v1/institution/admin/year-openings/preview",
+      as: "administrator",
+      body: { academicYear: "2027/2028" },
+    },
+  },
+  "institution.admin-year-openings.post": {
+    request: {
+      path: "/api/v1/institution/admin/year-openings",
+      as: "administrator",
+      body: { academicYear: "2027/2028", sourceCourseIds: [IDS.course] },
     },
   },
   "teacher.course-assignments-copy.post": {

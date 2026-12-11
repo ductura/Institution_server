@@ -42,6 +42,7 @@ import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
+import { YEAR_OPENINGS_HANDLERS } from "./year-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
 import { EVENT_EXPLANATION_HANDLERS } from "./event-explanation-routes.ts";
@@ -109,6 +110,7 @@ import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
+import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
 import { THESIS_COMMITTEE_HANDLERS } from "./thesis-committee-routes.ts";
 import { THESIS_OVERVIEW_HANDLERS } from "./thesis-overview-routes.ts";
 import { VERSIONS_HANDLERS } from "./versions-routes.ts";
@@ -185,6 +187,7 @@ export const DEV_HANDLERS: Handlers = {
   ...THESIS_HANDLERS,
   ...THESIS_TOPIC_HANDLERS,
   ...THESIS_COMMITTEE_HANDLERS,
+  ...REPOSITORY_PACKAGE_HANDLERS,
   ...THESIS_OVERVIEW_HANDLERS,
   ...ASSISTANT_HANDLERS,
   ...STATEMENT_HANDLERS,
@@ -208,6 +211,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
+  ...YEAR_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,
   ...EVENT_EXPLANATION_HANDLERS,
