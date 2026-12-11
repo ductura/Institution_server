@@ -3892,7 +3892,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { grade: "4", reason: null, publish: false },
+      body: { grade: "4", reason: null, publish: false, points: { value: 17.5, max: 20 } },
     },
   },
   "student.work-grade.get": {
