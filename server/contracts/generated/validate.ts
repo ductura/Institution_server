@@ -5749,12 +5749,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "teacher.work-grade.put:body": (function check(value: Record<string, unknown>): boolean {
+      const nestedPoints = (typeof value === 'object' && value !== null ? value['points'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (((value['grade'] === '1')) || ((value['grade'] === '2')) || ((value['grade'] === '3')) || ((value['grade'] === '4')) || ((value['grade'] === '5')) || ((value['grade'] === 'pass')) || ((value['grade'] === 'fail'))) &&
       (((typeof value['reason'] === 'string') && value['reason'].length <= 2000 && value['reason'].length >= 1) || ((value['reason'] === null))) &&
       (typeof value['publish'] === 'boolean') &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['points'] !== undefined ? ((((typeof value['points'] === 'object' && value['points'] !== null && !Array.isArray(value['points'])) && Number.isFinite(nestedPoints['value']) && Number.isFinite(nestedPoints['max']) && Object.getOwnPropertyNames(value['points']).length === 2) || ((value['points'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points'].includes(key))
     )
   }),
   "teacher.work-rubric-mark.put:params": (() => {
