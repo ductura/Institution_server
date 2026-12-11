@@ -1,4 +1,4 @@
--- SRV-TEMPO-PISANJA-RUTA (migration 20261222200000): the read behind the
+-- SRV-TEMPO-PISANJA-RUTA (migration 20261222230000): the read behind the
 -- student's writing pace (institution.student_writing_pace over
 -- app.student_own_work_pace_points). Without the migration every call below
 -- fails (no such function).
