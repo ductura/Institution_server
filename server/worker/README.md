@@ -13,7 +13,7 @@ Pozadinski proces Ducture (ARCHITECTURE §2: web i radnik dijele module, a svaki
 
 ## Tko ga zove
 
-Proces radnika (F4-PM2-R01B): `server/worker-main.ts` (izlaz `dist/worker.js`, `pnpm build`) pokreće sastavljač `server/http/worker-composition.ts` (`createWorkerProcess`), koji gradi sva četiri radnika nad jednim poolom, jednim potpisnikom i jednom pohranom. Web proces (`server/server.ts`) ne gradi i ne pokreće radnika (D-71, D-102).
+Proces radnika (F4-PM2-R01B): `server/worker-main.ts` (izlaz `dist/worker.js`, `pnpm build`) pokreće sastavljač `server/http/worker-composition.ts` (`createWorkerProcess`), koji gradi sve radnike nad jednim poolom, jednim potpisnikom i jednom pohranom. Šesti radnik, izvoz podataka studenta (PRAVO-IZVOZ-STUDENT), živi u `server/downloads/student-data-export` (ovo područje ne smije uvoziti `downloads`), a sastavljač ga gradi uz ostale. Web proces (`server/server.ts`) ne gradi i ne pokreće radnika (D-71, D-102).
 
 ## Pokretanje procesa
 
@@ -23,6 +23,8 @@ Proces radnika (F4-PM2-R01B): `server/worker-main.ts` (izlaz `dist/worker.js`, `
 - `WORKER_EVIDENCE_DOMAIN_ID`: UUID dokazne domene koju proces poslužuje (konfiguracija, nikad polje zahtjeva).
 - `WORKER_DAILY_ROOT_ORIGIN` (neobavezno): ishodište dnevnika ustanove (Ductus ADR 2026-11-02 §3 t. 3). Dok ga operater ne postavi, dnevna kontrolna točka se ne gradi, TSA-ovi se ne zovu, a radnik piše `not_configured` i zapis kad žig izostane. Neispravna vrijednost odbija pokretanje.
 - `WORKER_ANCHOR_PUBLISH_URL`, `WORKER_ANCHOR_PUBLISH_TOKEN`, `WORKER_ANCHOR_WITNESSES` (neobavezno, EVID-JAVNO-SIDRO): odredište objave dnevne kontrolne točke izvan naše infrastrukture, token za njega i svjedoci (`server/external/anchor`). Otvara ih vlasnik; dok adresa nije postavljena ništa se ne objavljuje i nijedan svjedok se ne pita. Neispravna vrijednost odbija pokretanje, a zapis navodi samo ime problema. Neuspjela objava je upozorenje `worker.daily_root.anchor_alarm` i termin ostaje otvoren do sljedećeg prolaza; svjedok bez valjanog supotpisa je isto upozorenje, ali ne drži termin otvorenim.
+- `APP_ORIGIN` (neobavezno): ishodište ustanove za QR u PDF-u potvrde u izvozu podataka studenta; bez njega radnik izvoza piše `not_configured`. Neispravna vrijednost odbija pokretanje.
+- `DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY` (neobavezno izvan razvoja i testa): mapa paketa izvoza, ista kao u web procesu; bez nje radnik izvoza piše `not_configured`.
 - Potpisnik i pohrana kao u web procesu (`DUCTUS_KMS_*`, `EVIDENCE_STORAGE_DOMAINS`, razvojni potpisnik samo u razvoju i testu; `server/http/evidence-deps.ts`).
 
 Pogrešna konfiguracija: jedan zapis `startup.refused` po varijabli (bez vrijednosti) i izlaz 78 (EX_CONFIG). SIGTERM ili SIGINT: nijedan novi prolaz, svaki radnik čeka prolaz koji je u tijeku, pool se zatvara, izlaz 0; što ostane do `SHUTDOWN_GRACE_MS` izlazi s 1. Produkcijsku tajnu i okruženje postavlja vlasnik pri deployu; ovaj proces nije u `render.yaml`.

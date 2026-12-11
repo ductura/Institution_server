@@ -6,14 +6,14 @@
 // the start, so the board is not empty. All values are invented.
 import { randomUUID } from "node:crypto";
 
-import type { Account, State } from "./state.ts";
+import { isOperatorAccount, type State } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
 /** The one invented institution of the fake (as in ops-routes.ts). */
 const FAKE_INSTITUTION = "00000000-0000-4000-8000-5e5500000001";
 const NO_STORE = { "cache-control": "no-store" } as const;
 
-const isOperator = (account: Account): boolean => account.roles.includes("institution_admin");
+const isOperator = isOperatorAccount;
 const sameOrigin = (site: string | undefined): boolean =>
   site === undefined || site === "same-origin";
 

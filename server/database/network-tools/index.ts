@@ -3,6 +3,9 @@
 // the database's: an account with a network engineer appointment in force in
 // its own institution, or a confirmed administrator of it. ZD401, ZD403, ZD404, ZD422 and ZD429 become refusals;
 // anything else, or a row outside its class, is "unavailable".
+// OP-PRAVA-ALATI (migration 20261222090000_network_tool_repair_admin.sql): a
+// repair (cache_clear) only for the administrator; the list says in which role
+// the caller reads it, so the route can say which tools the caller may run.
 import type { WithActor } from "../index.ts";
 
 const TOOLS = ["connection_check", "cache_clear"] as const;
@@ -54,11 +57,22 @@ export type NetworkToolTrail = {
     outcome: NetworkToolOutcome,
     resultCount: number | null,
   ): Promise<{ status: "ok"; finishedAt: string } | Refusal>;
-  /** At most `limit` runs of the caller's institution, newest first; `truncated` when more exist. */
+  /**
+   * At most `limit` runs of the caller's institution, newest first; `truncated`
+   * when more exist; `actorRole` the role the caller acts in for the tools.
+   */
   list(
     token: string,
     limit: number,
-  ): Promise<{ status: "ok"; runs: NetworkToolRunRow[]; truncated: boolean } | Refusal>;
+  ): Promise<
+    | {
+        status: "ok";
+        runs: NetworkToolRunRow[];
+        truncated: boolean;
+        actorRole: NetworkToolActorRole;
+      }
+    | Refusal
+  >;
 };
 
 const REFUSALS = new Map<unknown, Refusal["status"]>([
@@ -121,6 +135,7 @@ function runOf(row: Record<string, unknown>): NetworkToolRunRow | undefined {
 const BEGIN_SQL =
   'SELECT run_id AS "runId", started_at AS "startedAt", user_id AS "actorId", institution_id AS "institutionId", actor_role AS "actorRole" FROM app.network_tool_begin($1)';
 const FINISH_SQL = 'SELECT finished_at AS "finishedAt" FROM app.network_tool_finish($1, $2, $3)';
+const CALLER_SQL = 'SELECT actor_role AS "actorRole" FROM app.network_tool_caller()';
 const LIST_SQL = `SELECT run_id AS "runId", user_id AS "actorId", tool, started_at AS "startedAt",
        finished_at AS "finishedAt", outcome, result_count AS "resultCount"
   FROM app.network_tool_runs($1)`;
@@ -136,6 +151,25 @@ async function query(
       tx.query<Record<string, unknown>>(sql, [...values]),
     );
     return rows;
+  } catch (error) {
+    return refusal(error);
+  }
+}
+
+/** The caller's role and the runs, in one transaction of the caller. */
+async function listQuery(
+  withActor: WithActor,
+  token: string,
+  limit: number,
+): Promise<
+  { caller: readonly Record<string, unknown>[]; runs: readonly Record<string, unknown>[] } | Refusal
+> {
+  try {
+    return await withActor(token, async (tx) => {
+      const caller = await tx.query<Record<string, unknown>>(CALLER_SQL, []);
+      const runs = await tx.query<Record<string, unknown>>(LIST_SQL, [limit]);
+      return { caller: caller.rows, runs: runs.rows };
+    });
   } catch (error) {
     return refusal(error);
   }
@@ -186,15 +220,19 @@ export function createNetworkToolTrail(withActor: WithActor): NetworkToolTrail {
 
     async list(token, limit) {
       if (!Number.isInteger(limit) || limit < 1 || limit > 100) return { status: "invalid" };
-      const rows = await query(withActor, token, LIST_SQL, [limit + 1]);
-      if (isRefusal(rows)) return rows;
+      const read = await listQuery(withActor, token, limit + 1);
+      if ("status" in read) return read;
+      if (read.caller.length !== 1) return { status: "unavailable" };
+      const actorRole = read.caller[0]!.actorRole;
+      if (!member(ACTOR_ROLES, actorRole)) return { status: "unavailable" };
+      const rows = read.runs;
       const runs: NetworkToolRunRow[] = [];
       for (const row of rows.slice(0, limit)) {
         const run = runOf(row);
         if (run === undefined) return { status: "unavailable" };
         runs.push(run);
       }
-      return { status: "ok", runs, truncated: rows.length > limit };
+      return { status: "ok", runs, truncated: rows.length > limit, actorRole };
     },
   };
 }

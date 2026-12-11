@@ -192,8 +192,146 @@ export const adminCourseOpeningResolutionPost = defineRoute({
   ],
 });
 
+// NF-A-NOVA-GODINA-SRV (Ductus#2064; orchestrator's decision c.7606102037): an administrator opens
+// an academic year in two steps. The preview reads the courses of the year before (name, holder,
+// groups, AI policy) with what confirming does to each, and the institution's settings and
+// templates, which are versioned per institution and carry over unchanged; it writes nothing.
+// Confirming creates the chosen courses through the existing admin_create_course and
+// create_seminar_group, so nothing about students or works is copied and a course the new year
+// already has (same name, case and runs of white space ignored) is not created again. Database:
+// institution.admin_year_opening_preview (20261222100000).
+
+/** The most courses one preview carries; a year before with more is 422. */
+export const YEAR_OPENING_MAX_COURSES = 1000;
+/** The most groups of one course a preview carries; a course with more is 422. */
+export const YEAR_OPENING_MAX_GROUPS = 200;
+
+/** A name as the database keeps a course's or a group's (institution.is_plain_label). */
+const StoredLabel = Type.String({ minLength: 1, maxLength: 200 });
+const WorkType = Type.Union([
+  Type.Literal("short_paper"),
+  Type.Literal("essay"),
+  Type.Literal("seminar_paper"),
+  Type.Literal("bachelor_thesis"),
+  Type.Literal("master_thesis"),
+  Type.Literal("specialist_thesis"),
+  Type.Literal("doctoral_thesis"),
+]);
+const Version = Type.Integer({ minimum: 1 });
+const VersionOfWorkType = closed({ workType: WorkType, version: Version });
+
+/** The overview of opening a year, as institution.admin_year_opening_preview answers it. */
+export const YearOpeningPreview = closed({
+  academicYear: AcademicYear,
+  sourceYear: AcademicYear,
+  courses: Type.Array(
+    closed({
+      sourceCourseId: LowerUuid,
+      name: StoredLabel,
+      aiPolicy: AiPolicy,
+      holderId: Type.Union([LowerUuid, Type.Null()]),
+      groups: Type.Array(StoredLabel, { maxItems: YEAR_OPENING_MAX_GROUPS }),
+      action: Type.Union([
+        Type.Literal("create"),
+        Type.Literal("exists"),
+        Type.Literal("same_name"),
+        Type.Literal("no_holder"),
+      ]),
+      courseId: Type.Union([LowerUuid, Type.Null()]),
+    }),
+    { maxItems: YEAR_OPENING_MAX_COURSES },
+  ),
+  /** The latest version of each; they carry over to the new year unchanged. */
+  settings: closed({
+    facultyRules: Type.Array(VersionOfWorkType, { maxItems: 7 }),
+    milestoneTemplate: Type.Union([Version, Type.Null()]),
+    workTemplates: Type.Array(VersionOfWorkType, { maxItems: 7 }),
+  }),
+});
+
+export const YearOpeningPreviewInput = closed({ academicYear: AcademicYear });
+
+export const adminYearOpeningPreviewPost = defineRoute({
+  id: "institution.admin-year-opening-preview.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/year-openings/preview",
+  inventory: "app/api/institution/admin/year-openings/preview/route.ts",
+  access: "institution_admin",
+  summary:
+    "A confirmed administrator previews the opening of an academic year of their institution, exactly {academicYear}, at most 1 KiB; a year that is not YYYY/YYYY+1 from 2000 is 422. Nothing is written. Every course of the year before (sourceYear), one merged away excepted, ordered by name (case and runs of white space ignored), with its name, AI policy, open holder, the names of its groups and what confirming does: exists (the new year already has a course of that name; courseId is it), same_name (an earlier row has that name), no_holder (no holder, or the holder is no longer a confirmed teacher) or create. Nothing about students, works, assignments, enrolment codes or group members is read. settings names the latest version of the institution's faculty rules and work templates of each kind of work and of its milestone template: they are the institution's, not the year's, and carry over unchanged. The same state answers the same preview. More than 1000 courses, or a course with more than 200 groups, is 422. Anyone who is not a confirmed administrator is 403.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: YearOpeningPreviewInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the overview of differences",
+      body: YearOpeningPreview,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const YearOpeningInput = closed({
+  academicYear: AcademicYear,
+  /** The rows of the preview to confirm; the same id twice (in any case) is the route's 422. */
+  sourceCourseIds: Type.Array(AnyCaseUuid, { minItems: 1, maxItems: YEAR_OPENING_MAX_COURSES }),
+});
+
+export const adminYearOpeningsPost = defineRoute({
+  id: "institution.admin-year-openings.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/year-openings",
+  inventory: "app/api/institution/admin/year-openings/route.ts",
+  access: "institution_admin",
+  summary:
+    "A confirmed administrator confirms the opening of an academic year of their institution for the courses they chose from its preview: {academicYear, sourceCourseIds 1..1000 distinct}, at most 64 KiB. In one transaction the preview is read again; each chosen course whose action is create is created in the new year with its name and AI policy, its holder as its first teacher and holder, and its groups by name, empty (institution.admin-courses.post does the same); one whose action is exists is answered with that course. Nothing about students, works, assignments or enrolment codes is copied. The answer pairs each chosen id with its course in the new year, in the order of the preview, so confirming again creates nothing and answers the same. A chosen id that is not a row of the preview (another institution's, another year's, merged away, unknown) is 404; a row whose action is same_name or no_holder is 409; either way nothing is written. Two confirmations of the same institution and year take turns. Anyone who is not a confirmed administrator is 403. Success follows the database commit.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 65536,
+    body: YearOpeningInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "each chosen course of the year before with its course in the new year",
+      body: closed({
+        academicYear: AcademicYear,
+        courses: Type.Array(closed({ sourceCourseId: LowerUuid, courseId: LowerUuid }), {
+          maxItems: YEAR_OPENING_MAX_COURSES,
+        }),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const courseOpeningRoutes = [
   teacherCourseOpeningsPost,
   adminCourseOpeningsGet,
   adminCourseOpeningResolutionPost,
+  adminYearOpeningPreviewPost,
+  adminYearOpeningsPost,
 ] as const;

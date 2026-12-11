@@ -4,7 +4,7 @@ import type { DownloadsManifest, DownloadsService } from "./index.ts";
 import type { Result } from "../domain/index.ts";
 
 describe("server/downloads public interface", () => {
-  it("exports the empty routes and schemas, the manifest service and its errors, and the Merlin roster and package, and the DOCX export", () => {
+  it("exports the empty routes and schemas, the manifest service and its errors, and the Merlin roster and package, the DOCX export and the student data export", () => {
     expect(Object.keys(area).sort()).toEqual([
       "A4_PAGE",
       "DOWNLOADS_ERRORS",
@@ -22,16 +22,23 @@ describe("server/downloads public interface", () => {
       "PORTABLE_RECORD_FILES",
       "PPTX_TYPE",
       "REFERADA_CONFIRMATION_FILENAME",
+      "STUDENT_DATA_EXPORT_FILENAME",
+      "STUDENT_DATA_EXPORT_FORMAT",
+      "STUDENT_DATA_EXPORT_NOT_CONFIGURED_EVENT",
+      "STUDENT_DATA_EXPORT_PACKAGE_TTL_MS",
+      "STUDENT_DATA_EXPORT_PASS_EVENT",
       "XLSX_TYPE",
       "buildExportModel",
       "buildMerlinPackageZip",
       "buildPortableRecord",
+      "buildStudentDataExportPackage",
       "buildSubmissionPackage",
       "checkPackageLink",
       "createDownloadsService",
       "createMerlinPackageService",
       "createMerlinRosterReader",
       "createSnapshotPdf",
+      "createStudentDataExportJobWorker",
       "freezePdfSource",
       "issuePackageLink",
       "localPdfConverter",
@@ -46,7 +53,9 @@ describe("server/downloads public interface", () => {
       "renderSlidesExport",
       "renderSlidesPptx",
       "renderWorkDocx",
+      "runStudentDataExportPass",
       "slidesBodyKind",
+      "studentDataExportTokenHash",
       "verifyPortableRecord",
       "writeZip",
     ]);

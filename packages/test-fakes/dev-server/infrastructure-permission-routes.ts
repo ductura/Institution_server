@@ -5,14 +5,14 @@
 // live in memory. All values are invented.
 import { randomUUID } from "node:crypto";
 
-import type { Account } from "./state.ts";
+import { isOperatorAccount } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
 /** The one invented institution of the fake (as in ops-routes.ts). */
 const FAKE_INSTITUTION = "00000000-0000-4000-8000-5e5500000001";
 const PERMISSION = "infrastructure" as const;
 
-const isEligible = (account: Account): boolean => account.roles.includes("institution_admin");
+const isEligible = isOperatorAccount;
 const isOperator = isEligible;
 
 export const INFRASTRUCTURE_PERMISSION_HANDLERS: Handlers = {

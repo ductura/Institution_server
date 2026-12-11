@@ -25,6 +25,7 @@ import {
   createCspReportRoutes,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
+  createRepositoryPackageRouteFor,
   createDatabases,
   createErrorReporter,
   createUncaughtCapture,
@@ -158,6 +159,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createYearOpeningRoutesFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
@@ -666,6 +668,8 @@ async function main(): Promise<void> {
         createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN),
         databases.main,
       ),
+      // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
+      createRepositoryPackageRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN),
       createWorkVersionRouteFor(databases.main, evidenceDeps),
       // SRV-2004: the comparison of two revisions of a work, rebuilt from the record.
       createWorkCompareRouteFor(databases.main, evidenceDeps),
@@ -870,6 +874,8 @@ async function main(): Promise<void> {
       createCourseCopyRouteFor(databases.main, recordTeaching),
       // NAS-KOLEGIJ-SRV: a teacher opens a course as a fallback; the administrator keeps or merges it.
       ...createCourseOpeningRoutesFor(databases.main),
+      // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of an academic year.
+      ...createYearOpeningRoutesFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.
       ...createMerlinRosterRoutesFor(databases.main).map((route) =>
         excludePracticeAssignment(route, databases.main),

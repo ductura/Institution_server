@@ -344,6 +344,20 @@ export type Operations = {
     success: { status: 200; body: { "id": string; "groups": ({ "id": string; "name": string })[] }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "unavailable" | "conflict";
   };
+  "institution.admin-year-opening-preview.post": {
+    params: undefined;
+    query: undefined;
+    body: { "academicYear": string };
+    success: { status: 200; body: { "academicYear": string; "sourceYear": string; "courses": ({ "sourceCourseId": string; "name": string; "aiPolicy": "prohibited" | "partially_allowed" | "encouraged"; "holderId": string | null; "groups": (string)[]; "action": "create" | "exists" | "same_name" | "no_holder"; "courseId": string | null })[]; "settings": { "facultyRules": ({ "workType": "short_paper" | "essay" | "seminar_paper" | "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "version": number })[]; "milestoneTemplate": number | null; "workTemplates": ({ "workType": "short_paper" | "essay" | "seminar_paper" | "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "version": number })[] } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "unavailable";
+  };
+  "institution.admin-year-openings.post": {
+    params: undefined;
+    query: undefined;
+    body: { "academicYear": string; "sourceCourseIds": (string)[] };
+    success: { status: 200; body: { "academicYear": string; "courses": ({ "sourceCourseId": string; "courseId": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "institution.assignment-late-submission.put": {
     params: { "assignmentId": string };
     query: undefined;
@@ -2217,7 +2231,7 @@ export type Operations = {
     params: undefined;
     query: { [key: string]: unknown };
     body: undefined;
-    success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean; "allowed"?: boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "support.problem-report-status.post": {
@@ -3738,6 +3752,13 @@ export type Operations = {
     body: { "place": { "nodeId": string; "offset": number } };
     success: { status: 200; body: { "note": { "text": string; "place": { "nodeId": string; "offset": number } | null; "updatedAt": string } | null; "readingPlace": { "place": { "nodeId": string; "offset": number }; "updatedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
+  };
+  "work.repository-package.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "standard": "dublin-core"; "metadata": { "title": string; "creator": string; "advisor": string | null; "committee": ({ "name": { "givenName": string; "familyName": string } | null; "role": "chair" | "member" })[]; "date": string; "type": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis" | null; "publisher": string; "language": string | null; "subject": (string)[]; "description": string }; "licence": null; "pdf": { "filename": "rad.pdf"; "revision": number; "format": "pdfa-2u" | "pdf"; "pdfBase64": string; "outputSha256": string; "reportHash": string | null }; "gaps": ("keywords" | "language" | "licence" | "pdfa")[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "conflict" | "unavailable";
   };
   "work.restore.post": {
     params: { "documentId": string };

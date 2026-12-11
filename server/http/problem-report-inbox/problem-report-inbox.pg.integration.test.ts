@@ -1,6 +1,8 @@
 // SRV-ADMIN-1 on a real database: the problem reports routed by kind, their
 // state and the administrator's action log, over the RPCs of migrations
-// 20261215100000 and 20261215100100. Persons of fixtures/institution.inc: Iva
+// 20261215100000 and 20261215100100, and OP-PRAVA-PRIJAVE (20261222050000):
+// the network engineer only reads, the administrator also reads and changes the
+// technical reports. Persons of fixtures/institution.inc: Iva
 // administrator of fak-a, Vesna teacher of K1, Marko teacher of K2, Ana a
 // student of K1, Boris appointed network engineer here, Lea administrator of
 // fak-b. All texts are invented.
@@ -133,6 +135,7 @@ it("routes each report to its readers, keeps the state and logs the administrato
       expect(reports(engineer.body)).toEqual(["technical:network_engineer"]);
       expect(reports((await call(IVA, "GET", "/api/v1/problem-reports")).body)).toEqual([
         "account:institution_admin",
+        "technical:institution_admin",
       ]);
       const teacher = await call(VESNA, "GET", "/api/v1/problem-reports");
       expect(reports(teacher.body)).toEqual(["course:course_teacher"]);
@@ -182,6 +185,25 @@ it("routes each report to its readers, keeps the state and logs the administrato
         statusChangedByMe: true,
       });
 
+      // OP-PRAVA-PRIJAVE: the operator reads the technical report but never
+      // changes it; the administrator does, and the operator reads the result.
+      const [technical] = engineer.body.reports as Record<string, unknown>[];
+      const technicalPath = `/api/v1/problem-reports/${technical!.reference as string}/status`;
+      expect((await call(BORIS, "POST", technicalPath, { status: "resolved" })).status).toBe(403);
+      expect((await call(BORIS, "POST", path, { status: "resolved" })).status).toBe(403);
+      expect((await call(LEA, "POST", technicalPath, { status: "resolved" })).status).toBe(404);
+      expect((await call(IVA, "POST", technicalPath, { status: "resolved" })).status).toBe(200);
+      const [seen] = (await call(BORIS, "GET", "/api/v1/problem-reports")).body.reports as Record<
+        string,
+        unknown
+      >[];
+      expect(seen).toMatchObject({
+        routedTo: "network_engineer",
+        status: "resolved",
+        statusChangedByRole: "institution_admin",
+        statusChangedByMe: false,
+      });
+
       // The action log: only the administrator, and no person in it.
       const log = await call(IVA, "GET", "/api/v1/institution/admin-actions");
       expect(log.status).toBe(200);
@@ -211,6 +233,7 @@ it("routes each report to its readers, keeps the state and logs the administrato
         ANA.repeat(43),
         VESNA.repeat(43),
         VESNA.repeat(43),
+        IVA.repeat(43),
       ]);
       expect(
         failed.mock.calls.filter(([first]) => first === "session activity not recorded:"),
