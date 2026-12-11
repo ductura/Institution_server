@@ -261,4 +261,24 @@ export const COURSE_WEEKLY_PLAN_HANDLERS: Handlers = {
       body: new Blob([material.bytes], { type: material.mediaType }),
     } as never;
   },
+  // SRV-STU-GRADIVO-SVE: every material of the courses the caller is an open student member of,
+  // in the order of student.enrollments.get; a file's url is its download path.
+  "student.materials.list.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const courses = state.courses
+      .filter((course) => isOpenStudent(course, account))
+      .sort((a, b) => a.name.localeCompare(b.name, "hr") || a.id.localeCompare(b.id))
+      .map((course) => ({
+        courseId: course.id,
+        materials: planOf(state, course.id).weeks.flatMap((week) =>
+          week.materials.map((m) => ({
+            materialId: m.materialId,
+            kind: m.kind,
+            title: m.title,
+            url: m.url ?? `/api/v1/courses/${course.id}/weekly-plan/materials/${m.materialId}`,
+          })),
+        ),
+      }));
+    return { status: 200, body: { courses } };
+  },
 };

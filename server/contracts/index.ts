@@ -143,6 +143,7 @@ import {
   teacherCoursePassingRulesRoutes,
   courseSyllabusRoutes,
   courseWeeklyPlanRoutes,
+  studentMaterialsRoutes,
   courseAnnouncementsRoutes,
   workCompareRoutes,
   directEditRoutes,
@@ -276,6 +277,8 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./routes/index.ts";
+// SRV-STU-GRADIVO-SVE: every material of the student's courses.
+export { StudentMaterial, studentMaterialsListGet } from "./routes/index.ts";
 // NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
 export {
   COURSE_ANNOUNCEMENT_BODY_MAX,
@@ -782,6 +785,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherCoursePassingRulesRoutes,
   ...courseSyllabusRoutes,
   ...courseWeeklyPlanRoutes,
+  ...studentMaterialsRoutes,
   ...courseAnnouncementsRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,

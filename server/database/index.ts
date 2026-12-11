@@ -376,6 +376,14 @@ export {
   type StudentEnrollmentsRead,
 } from "./student-enrollments.ts";
 export {
+  materialFileUrl,
+  readStudentMaterials,
+  STUDENT_MATERIALS_SQL,
+  type StudentCourseMaterials,
+  type StudentMaterial,
+  type StudentMaterialsRead,
+} from "./student-materials.ts";
+export {
   createMySubmissionStateReader,
   MY_SUBMISSION_STATE_DATABASE_ERROR,
   MY_SUBMISSION_STATE_ERRORS,
