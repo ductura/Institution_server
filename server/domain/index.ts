@@ -31,6 +31,8 @@ export * from "./practice-journal/index.ts";
 export * from "./work-team/index.ts";
 // SRV-LEKTA-REFERENCA: the verdict on whether a reference exists in a public catalogue.
 export * from "./sources/index.ts";
+// SRV-PDF-CITAC: the rules of an annotation on the PDF of a source.
+export * from "./source-annotations/index.ts";
 // SRV-V19-RECENZIJA-RUTE: the anonymous answers of the peer review.
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.
@@ -85,3 +87,7 @@ export {
   buildReplayTimeline,
   pasteAndDeletionCounts,
 } from "./projection/index.ts";
+// SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
+export * from "./mentor-workload/index.ts";
+// SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.
+export * from "./writing-pace/index.ts";
