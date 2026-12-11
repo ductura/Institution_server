@@ -17,7 +17,8 @@ import {
   isSubmissionReceiptPayloadV2,
   type SignedSubmissionReceiptV2,
 } from "../../domain/index.ts";
-import { renderReceiptPdf, writeZip, type ZipEntry } from "../../downloads/index.ts";
+import { writeZip, type ZipEntry } from "../export/index.ts";
+import { renderReceiptPdf } from "../receipt-pdf/index.ts";
 
 /** The labels of the receipt PDF (the student's own receipt uses the same). */
 export type StudentDataExportLabels = Parameters<typeof renderReceiptPdf>[2];
