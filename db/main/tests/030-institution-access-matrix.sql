@@ -1585,8 +1585,8 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.institution_usage_active()', 'app.institution_usage_flows()',
-       'identity.usage_active_at(uuid,timestamptz)', 'identity.usage_flows_at(uuid,timestamptz)',
-       'identity.usage_account_role(uuid,uuid)', 'identity.usage_blur(bigint)']) f
+       'identity.usage_active_at(timestamptz)', 'identity.usage_flows_at(timestamptz)',
+       'identity.usage_account_role(uuid)', 'identity.usage_blur(bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'PIL-KORISTENJE-SRV: only ductus_app and the owner execute the usage numbers'
 );

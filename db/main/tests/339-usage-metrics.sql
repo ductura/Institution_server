@@ -15,32 +15,32 @@ SELECT no_plan();
 -- is for the identity owner, the helpers for nobody but their owner.
 SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig), f || ': definer with an empty path')
   FROM unnest(ARRAY['app.institution_usage_active()', 'app.institution_usage_flows()',
-                    'app.usage_evidence_works(uuid,timestamptz)']) f
+                    'app.usage_evidence_works(timestamptz)']) f
   JOIN pg_proc p ON p.oid = to_regprocedure(f);
 SELECT ok(NOT p.prosecdef AND 'search_path=""' = ANY(p.proconfig), f || ': invoker with an empty path')
-  FROM unnest(ARRAY['identity.usage_blur(bigint)', 'identity.usage_account_role(uuid,uuid)',
-                    'identity.usage_active_at(uuid,timestamptz)', 'identity.usage_flows_at(uuid,timestamptz)']) f
+  FROM unnest(ARRAY['identity.usage_blur(bigint)', 'identity.usage_account_role(uuid)',
+                    'identity.usage_active_at(timestamptz)', 'identity.usage_flows_at(timestamptz)']) f
   JOIN pg_proc p ON p.oid = to_regprocedure(f);
 SELECT bag_eq(
   $$ SELECT r.rolname || ' ' || f
      FROM (SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin
            UNION ALL SELECT 'public') r
      CROSS JOIN unnest(ARRAY['app.institution_usage_active()', 'app.institution_usage_flows()',
-                             'app.usage_evidence_works(uuid,timestamptz)', 'identity.usage_blur(bigint)',
-                             'identity.usage_account_role(uuid,uuid)', 'identity.usage_active_at(uuid,timestamptz)',
-                             'identity.usage_flows_at(uuid,timestamptz)']) f
+                             'app.usage_evidence_works(timestamptz)', 'identity.usage_blur(bigint)',
+                             'identity.usage_account_role(uuid)', 'identity.usage_active_at(timestamptz)',
+                             'identity.usage_flows_at(timestamptz)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
        AND (SELECT proowner FROM pg_proc WHERE oid = to_regprocedure(f)) <> to_regrole(r.rolname) $$,
   ARRAY['ductus_app app.institution_usage_active()', 'ductus_app app.institution_usage_flows()',
-        'ductus_identity app.usage_evidence_works(uuid,timestamptz)'],
+        'ductus_identity app.usage_evidence_works(timestamptz)'],
   'only ductus_app calls the two reads, only the identity owner the evidence part'
 );
 SELECT is(
   (SELECT string_agg(p.oid::regprocedure::text || ' ' || pg_get_userbyid(p.proowner), ', ' ORDER BY p.oid::regprocedure::text)
      FROM pg_proc p WHERE p.oid IN ('app.institution_usage_active()'::regprocedure, 'app.institution_usage_flows()'::regprocedure,
-                                    'app.usage_evidence_works(uuid,timestamptz)'::regprocedure)),
+                                    'app.usage_evidence_works(timestamptz)'::regprocedure)),
   'app.institution_usage_active() ductus_identity, app.institution_usage_flows() ductus_identity, '
-  'app.usage_evidence_works(uuid,timestamp with time zone) ductus_evidence',
+  'app.usage_evidence_works(timestamp with time zone) ductus_evidence',
   'the reads belong to the identity owner, the evidence part to the evidence owner');
 SELECT is(
   ARRAY(SELECT unnest(p.proargnames) FROM pg_proc p WHERE p.oid = 'app.institution_usage_active()'::regprocedure),
@@ -48,11 +48,11 @@ SELECT is(
 SELECT is(
   ARRAY(SELECT unnest(p.proargnames) FROM pg_proc p WHERE p.oid = 'app.institution_usage_flows()'::regprocedure),
   ARRAY['as_of', 'flow', 'step_no', 'step', 'reached', 'stopped_after'], 'the flow read holds no identifier and no text');
-SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM app.usage_evidence_works({fak_a}, now()) $$),
+SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM app.usage_evidence_works(now()) $$),
   '42501: permission denied for function usage_evidence_works', 'the web role has no evidence rows');
-SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM identity.usage_flows_at({fak_b}, now()) $$),
-  '42501: permission denied for function usage_flows_at', 'the web role names no institution and no cutoff');
-SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM identity.usage_active_at({fak_b}, now()) $$),
+SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM identity.usage_flows_at(now()) $$),
+  '42501: permission denied for function usage_flows_at', 'the web role sets no cutoff');
+SELECT is(pg_temp.ask('iva', $$ SELECT count(*)::text FROM identity.usage_active_at(now()) $$),
   '42501: permission denied for function usage_active_at', 'nor for the active accounts');
 
 -- 2. The rounding: 0 stays, 1 to 4 is hidden, the rest goes down to five.
@@ -89,9 +89,9 @@ VALUES (pg_temp.id('fak_a'), pg_temp.id('vesna'), pg_temp.id('ana'), 'master_the
 DELETE FROM identity.student_affiliation WHERE user_id = pg_temp.id('dora');
 SELECT is_empty(
   $$ SELECT l.user_id FROM identity.live_session_rows(true) l
-      WHERE identity.usage_account_role(l.user_id, l.institution_id) IS DISTINCT FROM l.role $$,
+      WHERE identity.usage_account_role(l.user_id) IS DISTINCT FROM l.role $$,
   'usage_account_role gives every account the role of the live view of sessions');
-SELECT is((SELECT string_agg(p.name || ' ' || identity.usage_account_role(p.id, p.institution_id), ',' ORDER BY p.name)
+SELECT is((SELECT string_agg(p.name || ' ' || identity.usage_account_role(p.id), ',' ORDER BY p.name)
              FROM person p),
   'ana student,boris network_engineer,dora none,iva institution_admin,lea institution_admin,marko teacher,'
   'nina student,petra teacher,tomo student,vesna mentor',
@@ -133,25 +133,26 @@ SELECT pg_temp.sess(pg_temp.sim(17), timestamptz '2026-03-10 00:10:00+01', times
 SELECT pg_temp.sess(pg_temp.id(n), timestamptz '2026-03-09 09:00:00+01', timestamptz '2026-03-09 09:30:00+01')
   FROM unnest(ARRAY['vesna', 'marko']) n;
 
-CREATE FUNCTION pg_temp.active(p_institution text, p_before timestamptz) RETURNS text
+-- The helpers take no institution: the owner calls them with the session of
+-- an administrator of fak-a (Iva) or fak-b (Lea), whose institution they read.
+CREATE FUNCTION pg_temp.active(p_actor text, p_before timestamptz) RETURNS text
 LANGUAGE sql AS $$
-  SELECT string_agg(to_char(day, 'MM-DD') || ' ' || role || ' ' || coalesce(users::text, '-'), ', ' ORDER BY day, role)
-    FROM identity.usage_active_at(pg_temp.id(p_institution), p_before)
-   WHERE users IS DISTINCT FROM 0
+  SELECT pg_temp.ask_as('ductus_identity', p_actor, format($q$
+    SELECT string_agg(to_char(day, 'MM-DD') || ' ' || role || ' ' || coalesce(users::text, '-'), ', ' ORDER BY day, role)
+      FROM identity.usage_active_at(%L) WHERE users IS DISTINCT FROM 0 $q$, p_before))
 $$;
-SELECT is((SELECT count(*)::integer FROM identity.usage_active_at(pg_temp.id('fak_a'), pg_temp.cut())), 168,
-  'every day of the 28 and every role once');
-SELECT is(
-  (SELECT concat_ws(' ', min(day), max(day)) FROM identity.usage_active_at(pg_temp.id('fak_a'), pg_temp.cut())),
-  '2026-02-10 2026-03-09', 'the window is the 28 Zagreb days before the cutoff');
-SELECT is(pg_temp.active('fak_a', pg_temp.cut()),
+SELECT is(pg_temp.ask_as('ductus_identity', 'iva',
+    $$ SELECT concat_ws(' ', count(*), min(day), max(day)) FROM identity.usage_active_at('2026-03-10 00:00:00+01') $$),
+  '168 2026-02-10 2026-03-09', 'every day of the 28 Zagreb days before the cutoff and every role once');
+SELECT is(pg_temp.active('anon', pg_temp.cut()), NULL, 'without a session the helper has no institution and counts nobody');
+SELECT is(pg_temp.active('iva', pg_temp.cut()),
   '03-05 student 5, 03-06 student 5, 03-08 student -, 03-09 mentor -, 03-09 student 5, 03-09 teacher -',
   'seven students (one twice) shown as five, three hidden, a session over midnight counts on both days, '
   'the mentor and the teacher alone are hidden, outside the window and after the cutoff nothing');
-SELECT is(pg_temp.active('fak_a', timestamptz '2026-03-09 00:00:00+01'),
+SELECT is(pg_temp.active('iva', timestamptz '2026-03-09 00:00:00+01'),
   '02-09 student -, 03-05 student 5, 03-06 student 5, 03-08 student -',
   'a cutoff a day earlier moves the window: 9 March out, 9 February in');
-SELECT is(pg_temp.active('fak_b', pg_temp.cut()), NULL, 'nothing of fak-a is counted for fak-b');
+SELECT is(pg_temp.active('lea', pg_temp.cut()), NULL, 'nothing of fak-a is counted for fak-b');
 
 -- 6. The flows. sim 1..18 started a work on z1 (18), sim 1..12 wrote after
 -- the first revision (12), sim 13 only after the cutoff, sim 14 only through
@@ -233,11 +234,12 @@ SELECT pg_temp.id('fak_a'), 'd-sim-' || n, pg_temp.id('z1'), pg_temp.sim(n), pg_
   FROM generate_series(1, 5) n;
 SET LOCAL session_replication_role = origin;
 
-CREATE FUNCTION pg_temp.flows(p_institution text, p_before timestamptz) RETURNS text
+CREATE FUNCTION pg_temp.flows(p_actor text, p_before timestamptz) RETURNS text
 LANGUAGE sql AS $$
-  SELECT string_agg(flow || ' ' || step || ' ' || coalesce(reached::text, '-') || ' ' || coalesce(stopped_after::text, '-'),
-                    ', ' ORDER BY flow, step_no)
-    FROM identity.usage_flows_at(pg_temp.id(p_institution), p_before)
+  SELECT pg_temp.ask_as('ductus_identity', p_actor, format($q$
+    SELECT string_agg(flow || ' ' || step || ' ' || coalesce(reached::text, '-') || ' ' || coalesce(stopped_after::text, '-'),
+                      ', ' ORDER BY flow, step_no)
+      FROM identity.usage_flows_at(%L) $q$, p_before))
 $$;
 -- Students of fak-a before the cutoff: sim 1..30 (the personas came later).
 -- 30 signed in; 18 opened (12 stopped: 10); 12 wrote (6 stopped: 5); 6 of
@@ -245,19 +247,19 @@ $$;
 -- Submitted works: 7 (shown 5, sim 6 never reviewed: 1 stopped, hidden);
 -- reviewed 6 (5); feedback 5 (sim 1..4 and 15; sim 5 stopped: hidden);
 -- graded 4 of them (hidden; sim 15 stopped: hidden).
-SELECT is(pg_temp.flows('fak_a', pg_temp.cut()),
+SELECT is(pg_temp.flows('iva', pg_temp.cut()),
   'student signed_in 30 10, student opened_assignment 15 5, student writing 10 5, student submitted 5 -, '
   'teacher submitted 5 -, teacher reviewed 5 -, teacher feedback 5 -, teacher graded - -',
   'each step counts only those who reached every step before it; small groups hidden, the rest rounded down');
-SELECT is(pg_temp.flows('fak_a', timestamptz '2026-03-01 00:00:00+01'),
+SELECT is(pg_temp.flows('iva', timestamptz '2026-03-01 00:00:00+01'),
   'student signed_in 30 30, student opened_assignment 0 0, student writing 0 0, student submitted 0 -, '
   'teacher submitted 0 0, teacher reviewed 0 0, teacher feedback 0 0, teacher graded 0 -',
   'an earlier cutoff leaves out every later work, review, comment and grade');
-SELECT is(pg_temp.flows('fak_b', pg_temp.cut()),
+SELECT is(pg_temp.flows('lea', pg_temp.cut()),
   'student signed_in 0 0, student opened_assignment 0 0, student writing 0 0, student submitted 0 -, '
   'teacher submitted 0 0, teacher reviewed 0 0, teacher feedback 0 0, teacher graded 0 -',
   'fak-b counts nothing of fak-a: its one student signed in after the cutoff');
-SELECT is(pg_temp.flows('fak_b', now() + interval '1 day'),
+SELECT is(pg_temp.flows('lea', now() + interval '1 day'),
   'student signed_in - 0, student opened_assignment - -, student writing 0 0, student submitted 0 -, '
   'teacher submitted 0 0, teacher reviewed 0 0, teacher feedback 0 0, teacher graded 0 -',
   'fak-b tomorrow: its one student and one work are hidden, nothing of fak-a is added');

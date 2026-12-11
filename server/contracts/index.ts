@@ -24,6 +24,7 @@ import {
   institutionConfigRoutes,
   institutionBrandingRoutes,
   pilotMetricsGet,
+  institutionUsageMetricsGet,
   sessionsLiveRoutes,
   appStateRoutes,
   actionLogRoutes,
@@ -313,7 +314,16 @@ export {
   SelfNoteKeyState,
   selfNoteSealedRoutes,
 } from "./routes/index.ts";
-export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./routes/index.ts";
+export {
+  InstitutionUsageMetrics,
+  institutionUsageMetricsGet,
+  PILOT_METRICS_MIN_GROUP,
+  PilotMetrics,
+  pilotMetricsGet,
+  USAGE_METRICS_DAYS,
+  USAGE_STUDENT_STEPS,
+  USAGE_TEACHER_STEPS,
+} from "./routes/index.ts";
 export {
   INSTITUTION_BRANDING_MAX_BODY_BYTES,
   INSTITUTION_LOGO_MAX_BYTES,
@@ -654,6 +664,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workRubricRoutes,
   courseAggregateGet,
   pilotMetricsGet,
+  institutionUsageMetricsGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...actionLogRoutes,

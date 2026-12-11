@@ -1344,7 +1344,12 @@ export {
 } from "./milestone-file-facts/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
-export { createPilotMetricsReader, type PilotMetricsResult } from "./pilot-metrics/index.ts";
+export {
+  createInstitutionUsageReader,
+  createPilotMetricsReader,
+  type InstitutionUsageResult,
+  type PilotMetricsResult,
+} from "./pilot-metrics/index.ts";
 export {
   createProblemReportInbox,
   type ProblemReportInbox,

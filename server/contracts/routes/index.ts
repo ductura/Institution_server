@@ -397,7 +397,16 @@ export {
   analysisRunsPost,
   type AnalysisId,
 } from "./analysis.ts";
-export { PILOT_METRICS_MIN_GROUP, PilotMetrics, pilotMetricsGet } from "./pilot-metrics.ts";
+export {
+  InstitutionUsageMetrics,
+  institutionUsageMetricsGet,
+  PILOT_METRICS_MIN_GROUP,
+  PilotMetrics,
+  pilotMetricsGet,
+  USAGE_METRICS_DAYS,
+  USAGE_STUDENT_STEPS,
+  USAGE_TEACHER_STEPS,
+} from "./pilot-metrics.ts";
 export {
   institutionSessionsLiveGet,
   LiveSession,

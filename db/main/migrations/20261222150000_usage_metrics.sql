@@ -47,7 +47,9 @@
 -- The helpers (identity.usage_*) and the evidence part
 -- (app.usage_evidence_works, owned by ductus_evidence, executable by the
 -- identity owner alone, as app.pilot_evidence_counts) are private; the tests
--- call the *_at variants with an institution and a cutoff of their own.
+-- call the *_at variants with a cutoff of their own, as the owner with a
+-- persona's session. None takes an institution: each reads it from
+-- app.current_actor(), as identity.live_session_rows does (U1).
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA app TO ductus_evidence;
@@ -55,10 +57,10 @@ GRANT CREATE ON SCHEMA app, identity TO ductus_identity;
 
 SET LOCAL ROLE ductus_evidence;
 -- One row per (student, assignment) with a work started before p_before in
--- the institution: whether the student saved a revision after the first and
+-- the caller's institution (app.current_actor): whether the student saved a revision after the first and
 -- whether a submission was recorded, both before p_before. Private to the
 -- identity owner, which aggregates; the rows never leave the database.
-CREATE FUNCTION app.usage_evidence_works(p_institution uuid, p_before timestamptz)
+CREATE FUNCTION app.usage_evidence_works(p_before timestamptz)
 RETURNS TABLE (principal_id uuid, assignment_id uuid, wrote boolean, submitted boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -73,11 +75,12 @@ AS $$
             WHERE s.institution_id = p.institution_id AND s.assignment_id = p.assignment_id
               AND s.principal_id = p.principal_id AND s.recorded_at < p_before))
     FROM evidence.project p
-   WHERE p.institution_id = p_institution AND p.created_at < p_before
+   WHERE p.institution_id = (SELECT a.institution_id FROM app.current_actor() a)
+     AND p.created_at < p_before
    GROUP BY p.principal_id, p.assignment_id
 $$;
-REVOKE ALL ON FUNCTION app.usage_evidence_works(uuid, timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.usage_evidence_works(uuid, timestamptz) TO ductus_identity;
+REVOKE ALL ON FUNCTION app.usage_evidence_works(timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.usage_evidence_works(timestamptz) TO ductus_identity;
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 
@@ -90,44 +93,49 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION identity.usage_blur(bigint) FROM PUBLIC;
 
--- The role of an account now: the first that holds, in the order of
--- identity.live_session_rows (20261221460000), kept equal to it by
--- db/main/tests/339-usage-metrics.sql.
-CREATE FUNCTION identity.usage_account_role(p_user uuid, p_institution uuid) RETURNS text
+-- The role of an account now, at its own institution: the first that holds,
+-- in the order of identity.live_session_rows (20261221460000), kept equal to
+-- it by db/main/tests/339-usage-metrics.sql. NULL for no such account.
+CREATE FUNCTION identity.usage_account_role(p_user uuid) RETURNS text
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT CASE
            WHEN EXISTS (SELECT 1 FROM institution.institution_role r
-                         WHERE r.user_id = p_user AND r.institution_id = p_institution
+                         WHERE r.user_id = p_user AND r.institution_id = u.institution_id
                            AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
              THEN 'institution_admin'
            WHEN EXISTS (SELECT 1 FROM identity.network_engineer_appointment n
-                         WHERE n.user_id = p_user AND n.institution_id = p_institution
+                         WHERE n.user_id = p_user AND n.institution_id = u.institution_id
                            AND n.revoked_at IS NULL AND n.appointed_at <= pg_catalog.now())
              THEN 'network_engineer'
            WHEN EXISTS (SELECT 1 FROM institution.mentorship m
-                         WHERE m.mentor_id = p_user AND m.institution_id = p_institution
+                         WHERE m.mentor_id = p_user AND m.institution_id = u.institution_id
                            AND m.ended_at IS NULL)
              THEN 'mentor'
            WHEN EXISTS (SELECT 1 FROM institution.institution_role r
-                         WHERE r.user_id = p_user AND r.institution_id = p_institution
+                         WHERE r.user_id = p_user AND r.institution_id = u.institution_id
                            AND r.role = 'teacher' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
              THEN 'teacher'
            WHEN EXISTS (SELECT 1 FROM identity.student_affiliation a
-                         WHERE a.user_id = p_user AND a.institution_id = p_institution)
+                         WHERE a.user_id = p_user AND a.institution_id = u.institution_id)
              THEN 'student'
            ELSE 'none'
          END
+    FROM identity.user_account u
+   WHERE u.id = p_user
 $$;
-REVOKE ALL ON FUNCTION identity.usage_account_role(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.usage_account_role(uuid) FROM PUBLIC;
 
--- Active accounts per day (Zagreb) and role for the 28 days before p_before:
--- every day and every role once (6 x 28 rows), in the order of day and role.
-CREATE FUNCTION identity.usage_active_at(p_institution uuid, p_before timestamptz)
+-- Active accounts of the caller's institution per day (Zagreb) and role for
+-- the 28 days before p_before: every day and every role once (6 x 28 rows),
+-- in the order of day and role.
+CREATE FUNCTION identity.usage_active_at(p_before timestamptz)
 RETURNS TABLE (day date, role text, users integer)
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  WITH days AS (
+  WITH scope AS (
+    SELECT a.institution_id FROM app.current_actor() a
+  ), days AS (
     SELECT g.day,
            (g.day::timestamp AT TIME ZONE 'Europe/Zagreb') AS day_start,
            LEAST(((g.day + 1)::timestamp AT TIME ZONE 'Europe/Zagreb'), p_before) AS day_end
@@ -137,9 +145,9 @@ AS $$
     SELECT DISTINCT d.day, s.user_id
       FROM days d
       JOIN identity.session s
-        ON s.institution_id = p_institution AND s.created_at < d.day_end AND s.last_seen_at >= d.day_start
+        ON s.institution_id = (SELECT scope.institution_id FROM scope) AND s.created_at < d.day_end AND s.last_seen_at >= d.day_start
   ), roles AS (
-    SELECT a.user_id, identity.usage_account_role(a.user_id, p_institution) AS role
+    SELECT a.user_id, identity.usage_account_role(a.user_id) AS role
       FROM (SELECT DISTINCT active.user_id FROM active) a
   )
   SELECT d.day, r.role, identity.usage_blur(pg_catalog.count(a.user_id))
@@ -150,44 +158,47 @@ AS $$
    GROUP BY d.day, r.role, r.ord
    ORDER BY d.day, r.ord
 $$;
-REVOKE ALL ON FUNCTION identity.usage_active_at(uuid, timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.usage_active_at(timestamptz) FROM PUBLIC;
 
--- The steps of the student and the teacher flow before p_before, in order.
-CREATE FUNCTION identity.usage_flows_at(p_institution uuid, p_before timestamptz)
+-- The steps of the student and the teacher flow of the caller's institution
+-- before p_before, in order.
+CREATE FUNCTION identity.usage_flows_at(p_before timestamptz)
 RETURNS TABLE (flow text, step_no integer, step text, reached integer, stopped_after integer)
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
-  WITH works AS (
-    SELECT * FROM app.usage_evidence_works(p_institution, p_before)
+  WITH scope AS (
+    SELECT a.institution_id FROM app.current_actor() a
+  ), works AS (
+    SELECT * FROM app.usage_evidence_works(p_before)
   ), students AS (
     SELECT u.id,
            EXISTS (SELECT 1 FROM works w WHERE w.principal_id = u.id) AS opened,
            EXISTS (SELECT 1 FROM works w WHERE w.principal_id = u.id AND w.wrote) AS wrote,
            EXISTS (SELECT 1 FROM works w WHERE w.principal_id = u.id AND w.submitted) AS submitted
       FROM identity.user_account u
-     WHERE u.institution_id = p_institution AND u.created_at < p_before
-       AND identity.usage_account_role(u.id, u.institution_id) = 'student'
+     WHERE u.institution_id = (SELECT scope.institution_id FROM scope) AND u.created_at < p_before
+       AND identity.usage_account_role(u.id) = 'student'
   ), submitted AS (
     SELECT w.principal_id, w.assignment_id,
            EXISTS (SELECT 1 FROM audit.access_log a
-                    WHERE a.institution_id = p_institution AND a.assignment_id = w.assignment_id
+                    WHERE a.institution_id = (SELECT scope.institution_id FROM scope) AND a.assignment_id = w.assignment_id
                       AND a.owner_id = w.principal_id AND a.opened_at < p_before)
            OR EXISTS (SELECT 1 FROM collaboration.work_review r
-                       WHERE r.institution_id = p_institution AND r.assignment_id = w.assignment_id
+                       WHERE r.institution_id = (SELECT scope.institution_id FROM scope) AND r.assignment_id = w.assignment_id
                          AND r.owner_id = w.principal_id AND r.reviewed_at < p_before) AS reviewed,
            EXISTS (SELECT 1 FROM collaboration.comment c
                      JOIN collaboration.comment_thread t ON t.id = c.thread_id AND t.institution_id = c.institution_id
-                    WHERE t.institution_id = p_institution AND t.assignment_id = w.assignment_id
+                    WHERE t.institution_id = (SELECT scope.institution_id FROM scope) AND t.assignment_id = w.assignment_id
                       AND t.owner_id = w.principal_id AND c.author_role = 'teacher'
                       AND c.published_at < p_before)
            OR EXISTS (SELECT 1 FROM collaboration.revision_request q
-                       WHERE q.institution_id = p_institution AND q.assignment_id = w.assignment_id
+                       WHERE q.institution_id = (SELECT scope.institution_id FROM scope) AND q.assignment_id = w.assignment_id
                          AND q.owner_id = w.principal_id AND q.created_at < p_before)
            OR EXISTS (SELECT 1 FROM collaboration.assessment_publication p
-                       WHERE p.institution_id = p_institution AND p.assignment_id = w.assignment_id
+                       WHERE p.institution_id = (SELECT scope.institution_id FROM scope) AND p.assignment_id = w.assignment_id
                          AND p.owner_id = w.principal_id AND p.published_at < p_before) AS feedback,
            EXISTS (SELECT 1 FROM collaboration.work_grade g
-                    WHERE g.institution_id = p_institution AND g.assignment_id = w.assignment_id
+                    WHERE g.institution_id = (SELECT scope.institution_id FROM scope) AND g.assignment_id = w.assignment_id
                       AND g.owner_id = w.principal_id AND g.recorded_at < p_before) AS graded
       FROM works w
      WHERE w.submitted
@@ -215,7 +226,7 @@ AS $$
     FROM raw r
    ORDER BY r.flow, r.step_no
 $$;
-REVOKE ALL ON FUNCTION identity.usage_flows_at(uuid, timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION identity.usage_flows_at(timestamptz) FROM PUBLIC;
 
 -- The administrator's reads: the own institution, up to the start of today in
 -- Zagreb. ZD401 without a session, ZD403 for any account that is not a
@@ -226,12 +237,10 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_before timestamptz := pg_catalog.date_trunc('day', pg_catalog.statement_timestamp(), 'Europe/Zagreb');
-  v_institution uuid;
 BEGIN
   PERFORM identity.live_sessions_admin_scope();
-  SELECT a.institution_id INTO v_institution FROM app.current_actor() a;
   RETURN QUERY
-  SELECT v_before, r.day, r.role, r.users FROM identity.usage_active_at(v_institution, v_before) r;
+  SELECT v_before, r.day, r.role, r.users FROM identity.usage_active_at(v_before) r;
 END
 $$;
 REVOKE ALL ON FUNCTION app.institution_usage_active() FROM PUBLIC;
@@ -243,13 +252,11 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_before timestamptz := pg_catalog.date_trunc('day', pg_catalog.statement_timestamp(), 'Europe/Zagreb');
-  v_institution uuid;
 BEGIN
   PERFORM identity.live_sessions_admin_scope();
-  SELECT a.institution_id INTO v_institution FROM app.current_actor() a;
   RETURN QUERY
   SELECT v_before, r.flow, r.step_no, r.step, r.reached, r.stopped_after
-    FROM identity.usage_flows_at(v_institution, v_before) r;
+    FROM identity.usage_flows_at(v_before) r;
 END
 $$;
 REVOKE ALL ON FUNCTION app.institution_usage_flows() FROM PUBLIC;
@@ -266,12 +273,12 @@ SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.institution_usage_flows();
 DROP FUNCTION app.institution_usage_active();
-DROP FUNCTION identity.usage_flows_at(uuid, timestamptz);
-DROP FUNCTION identity.usage_active_at(uuid, timestamptz);
-DROP FUNCTION identity.usage_account_role(uuid, uuid);
+DROP FUNCTION identity.usage_flows_at(timestamptz);
+DROP FUNCTION identity.usage_active_at(timestamptz);
+DROP FUNCTION identity.usage_account_role(uuid);
 DROP FUNCTION identity.usage_blur(bigint);
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_evidence;
-DROP FUNCTION app.usage_evidence_works(uuid, timestamptz);
+DROP FUNCTION app.usage_evidence_works(timestamptz);
 RESET ROLE;
