@@ -65,6 +65,11 @@ export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
+  createRepositoryPackageReader,
+  type RepositoryPackageReader,
+  type RepositoryPackageSource,
+} from "./repository-package/index.ts";
+export {
   createThesisOverviewStore,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,

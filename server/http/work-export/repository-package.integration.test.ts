@@ -1,0 +1,222 @@
+// GET /api/v1/works/{documentId}/repository-package over a fake withActor: the
+// package of a defended thesis (the Dublin Core metadata, the PDF), the 409
+// before the defense, 404 for another's work and for a work that is not a
+// thesis, the cookie and the id, the statements in order and every refusal as
+// the contract's. Every person and value is invented.
+import { Value } from "@sinclair/typebox/value";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { ROUTES } from "../../contracts/index.ts";
+import { createRepositoryPackageReader, type WithActor } from "../../database/index.ts";
+import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { createRepositoryPackageRoute } from "./repository-package.ts";
+
+const TOKEN = "R".repeat(43);
+const COOKIE = `__Host-ductus_session=${TOKEN}`;
+const DOCUMENT = "00000000-0000-4000-8000-0000000000e1";
+const SAVED = new Date("2026-11-27T22:41:00.000Z");
+const DEFENSE = new Date("2026-12-01T09:00:00.000Z");
+const BODY = JSON.stringify({
+  schemaVersion: 4,
+  sources: [],
+  nodes: [
+    {
+      type: "heading",
+      id: "00000000-0000-4000-8000-000000000001",
+      level: 1,
+      children: [{ type: "text", text: "Izmišljeni rad", marks: [] }],
+    },
+    {
+      type: "paragraph",
+      id: "00000000-0000-4000-8000-000000000002",
+      children: [{ type: "text", text: "Izmišljeni odlomak.", marks: [] }],
+    },
+  ],
+});
+
+const OWNER = [
+  { institution: "Izmišljeni fakultet", student: "Ivana Izmišljenović", title: "Završni rad" },
+];
+const DEFENDED = [{ stage: "defended", defenseAt: DEFENSE, changedAt: SAVED }];
+const TOPIC = [{ state: "approved", title: "Izmišljena tema", summary: "Izmišljeni sažetak." }];
+const COMMITTEE = [
+  {
+    members: [
+      { userId: "u1", name: { givenName: "Marko", familyName: "Izmišljenić" }, role: "chair" },
+      { userId: "u2", name: null, role: "member" },
+    ],
+  },
+];
+const EXPORT = [{ outcome: "found", revision: "3", kind: "submitted", body: BODY, savedAt: SAVED }];
+const PDF = Buffer.from("%PDF-1.7\nizmisljen\n", "latin1");
+
+let running: Running | undefined;
+afterEach(async () => {
+  await running?.close();
+  running = undefined;
+});
+
+type Answer = object[] | Error;
+type Convert = (docx: Buffer, mode: "plain" | "archive") => Promise<Buffer>;
+async function serve(answers: Answer[], convert: Convert | null = async () => PDF) {
+  const queue = [...answers];
+  const spy = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
+    const answer = queue.shift() ?? [];
+    if (answer instanceof Error) throw answer;
+    return answer;
+  });
+  const withActor: WithActor = async (token, run) => {
+    expect(token).toBe(TOKEN);
+    return run({
+      async query<Row>(sql: string, values?: readonly unknown[]) {
+        const rows = await spy(sql, values);
+        return { rows: rows as Row[], rowCount: rows.length };
+      },
+    });
+  };
+  running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+    routes: [
+      createRepositoryPackageRoute(createRepositoryPackageReader(withActor), convert ?? undefined),
+    ],
+  });
+  const url = (id = DOCUMENT) =>
+    `http://127.0.0.1:${running!.port}/api/v1/works/${id}/repository-package`;
+  return { url, spy };
+}
+
+const get = (url: string, cookie: string | null = COOKIE) =>
+  fetch(url, { headers: cookie === null ? {} : { cookie } });
+const problem = async (response: Response) => [
+  response.status,
+  ((await response.json()) as { error?: unknown }).error,
+];
+const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
+const full = [OWNER, DEFENDED, TOPIC, COMMITTEE, EXPORT];
+
+it("answers the package of a defended thesis and it matches the contract", async () => {
+  const { url, spy } = await serve(full);
+  const response = await get(url());
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const body = (await response.json()) as {
+    standard: string;
+    metadata: unknown;
+    licence: unknown;
+    gaps: string[];
+    pdf: { pdfBase64: string };
+  };
+  const contract = ROUTES.find((route) => route.id === "work.repository-package.get")!;
+  expect(Value.Check(contract.responses[0]!.body!, body)).toBe(true);
+  expect(body.standard).toBe("dublin-core");
+  expect(body.metadata).toEqual({
+    title: "Izmišljena tema",
+    creator: "Ivana Izmišljenović",
+    advisor: null,
+    committee: [
+      { name: { givenName: "Marko", familyName: "Izmišljenić" }, role: "chair" },
+      { name: null, role: "member" },
+    ],
+    date: DEFENSE.toISOString(),
+    type: null,
+    publisher: "Izmišljeni fakultet",
+    language: null,
+    subject: [],
+    description: "Izmišljeni sažetak.",
+  });
+  // No verifier is wired: a plain PDF, and the package says what it lacks.
+  expect(body.pdf).toMatchObject({
+    filename: "rad.pdf",
+    revision: 3,
+    format: "pdf",
+    reportHash: null,
+  });
+  expect(Buffer.from(body.pdf.pdfBase64, "base64").equals(PDF)).toBe(true);
+  expect(body.licence).toBeNull();
+  expect(body.gaps).toContain("pdfa");
+  // The text of the submitted revision and nothing about who wrote it.
+  expect(JSON.stringify(body)).not.toMatch(/author|autor|provenance|podrijetlo/iu);
+  expect(spy.mock.calls.map((call) => call[1])).toEqual([
+    [DOCUMENT],
+    [DOCUMENT],
+    [DOCUMENT],
+    [DOCUMENT],
+    [DOCUMENT],
+  ]);
+});
+
+it("takes the title of the work when the application holds no topic", async () => {
+  const { url } = await serve([
+    OWNER,
+    DEFENDED,
+    [{ state: "none", title: null, summary: null }],
+    COMMITTEE,
+    EXPORT,
+  ]);
+  const body = (await (await get(url())).json()) as {
+    metadata: { title: string; description: string };
+  };
+  expect(body.metadata.title).toBe("Završni rad");
+  expect(body.metadata.description).toBe("");
+});
+
+it("is 409 before the defense and reads nothing further", async () => {
+  for (const stage of ["none", "submitted_to_office", "defense_scheduled"]) {
+    const { url, spy } = await serve([OWNER, [{ stage, defenseAt: null, changedAt: null }]]);
+    expect(await problem(await get(url()))).toEqual([409, "conflict"]);
+    expect(spy).toHaveBeenCalledTimes(2);
+  }
+});
+
+it("is 404 for another's work, a mentor and a faculty (no owner row), without reading the stage", async () => {
+  const { url, spy } = await serve([[]]);
+  expect(await problem(await get(url()))).toEqual([404, "not_found"]);
+  expect(spy).toHaveBeenCalledTimes(1);
+});
+
+it("is 404 for a work that is not a thesis (ZD404 from the stage) and for a missing text", async () => {
+  const refused = await serve([OWNER, sqlError("ZD404")]);
+  expect(await problem(await get(refused.url()))).toEqual([404, "not_found"]);
+  const empty = await serve([OWNER, DEFENDED, TOPIC, COMMITTEE, [{ outcome: "not_found" }]]);
+  expect(await problem(await get(empty.url()))).toEqual([404, "not_found"]);
+});
+
+it("is 401 without a cookie and when the session is gone, 404 for a bad id", async () => {
+  const { url, spy } = await serve([sqlError("ZD401")]);
+  expect(await problem(await get(url(), null))).toEqual([401, "unauthorized"]);
+  expect(await problem(await get(url()))).toEqual([401, "unauthorized"]);
+  expect(await problem(await get(url("%E0%A4%A")))).toEqual([404, "not_found"]);
+  expect(spy).toHaveBeenCalledTimes(1);
+});
+
+it("is 503 for a malformed row, a database failure, no converter and a failing converter", async () => {
+  const cases: [Answer[], Convert | null | undefined][] = [
+    [[[{ institution: "", student: "x", title: "y" }]], undefined],
+    [[OWNER, [{ stage: "defended", defenseAt: null, changedAt: null }]], undefined],
+    [[OWNER, DEFENDED, TOPIC, [{ members: "x" }]], undefined],
+    [[new Error("down")], undefined],
+    [full, null],
+    [full, () => Promise.reject(new Error("converter"))],
+  ];
+  const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  for (const [answers, convert] of cases) {
+    const { url } = await serve(answers, convert);
+    expect(await problem(await get(url()))).toEqual([503, "unavailable"]);
+  }
+  quiet.mockRestore();
+});
+
+it("takes the date of the stage when the defense kept none", async () => {
+  const { url } = await serve([
+    OWNER,
+    [{ stage: "defended", defenseAt: null, changedAt: SAVED }],
+    TOPIC,
+    COMMITTEE,
+    EXPORT,
+  ]);
+  const body = (await (await get(url())).json()) as { metadata: { date: string } };
+  expect(body.metadata.date).toBe(SAVED.toISOString());
+});

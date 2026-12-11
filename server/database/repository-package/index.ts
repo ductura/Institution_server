@@ -1,0 +1,179 @@
+// NF-S-REPOZITORIJ-SRV: what the package of a defended thesis for the
+// repository is made of, read in one transaction of the student owner and only
+// through what that student may already read: the work and its assignment under
+// the web role's RLS (app.work_document_in_assignment is the owner test), the
+// stage, the topic and the committee through their app.* RPCs, and the saved
+// text through app.read_work_export. Nothing here writes and no RPC is new.
+// A refusal of the thesis RPCs (ZD404: not a thesis or not the caller's) and of
+// the owner test is one `not_found`, so another's work reads like a missing one
+// (C-23); ZD401 is `unauthenticated`. The rows are checked before they leave.
+import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+
+export type RepositoryPackageSource =
+  | {
+      readonly status: "found";
+      readonly student: string;
+      readonly institution: string;
+      /** The title of the assignment version the work belongs to. */
+      readonly workTitle: string;
+      /** The title the mentor approved, else the newest proposal's, else null. */
+      readonly topicTitle: string | null;
+      /** The summary of the topic application ("" when there is none). */
+      readonly abstract: string;
+      readonly date: string;
+      readonly committee: readonly {
+        readonly name: { readonly givenName: string; readonly familyName: string } | null;
+        readonly role: "chair" | "member";
+      }[];
+      readonly revision: number;
+      readonly kind: "saved" | "submitted";
+      /** The exact stored bytes of the text of the revision. */
+      readonly body: string;
+      readonly savedAt: string;
+    }
+  | { readonly status: "not_found" }
+  | { readonly status: "unauthenticated" }
+  | { readonly status: "not_defended" }
+  | { readonly status: "unavailable"; readonly reason: "rows_malformed" };
+
+export type RepositoryPackageReader = (
+  token: string,
+  documentId: string,
+) => Promise<RepositoryPackageSource>;
+
+type Row = Record<string, unknown>;
+const MALFORMED = { status: "unavailable", reason: "rows_malformed" } as const;
+const REVISION = /^[1-9][0-9]{0,15}$/;
+
+const OWNER = `WITH me AS MATERIALIZED (
+  SELECT coalesce(institution_display_name, institution_slug) AS institution, display_name AS student
+  FROM app.my_account()
+)
+SELECT me.institution, me.student, v.title
+FROM me
+CROSS JOIN evidence.document d
+JOIN evidence.project p
+  ON p.id = d.project_id AND p.institution_id = d.institution_id AND p.principal_id = d.principal_id
+JOIN institution.assignment a ON a.id = p.assignment_id
+JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
+WHERE d.id = $1
+  AND d.principal_id = (SELECT app.current_user_id())
+  AND d.institution_id = (SELECT app.current_institution_id())
+  AND app.work_document_in_assignment(d.id, a.id)`;
+const STAGE = `SELECT stage, defense_at AS "defenseAt", changed_at AS "changedAt"
+  FROM app.read_work_thesis_stage($1)`;
+const TOPIC = `SELECT state, title, summary FROM app.read_work_thesis_topic($1)`;
+const COMMITTEE = `SELECT members FROM app.read_work_thesis_committee($1)`;
+const EXPORT = `SELECT outcome, revision::text AS revision, kind, body, saved_at AS "savedAt"
+  FROM app.read_work_export($1, NULL::bigint)`;
+
+const text = (value: unknown, max: number): value is string =>
+  typeof value === "string" && value.length >= 1 && value.length <= max;
+const instant = (value: unknown): value is Date =>
+  value instanceof Date && Number.isFinite(value.getTime());
+
+async function one(tx: Tx, sql: string, documentId: string): Promise<Row[]> {
+  return (await tx.query<Row>(sql, [documentId])).rows;
+}
+
+/** The code of a database error; a getter or Proxy that throws has none. */
+function codeOf(thrown: unknown): unknown {
+  try {
+    return thrown && typeof thrown === "object" && "code" in thrown ? thrown.code : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function createRepositoryPackageReader(withActor: WithActor): RepositoryPackageReader {
+  return async (token, documentId) => {
+    try {
+      return await withActor(token, async (tx): Promise<RepositoryPackageSource> => {
+        const owner = await one(tx, OWNER, documentId);
+        if (owner.length === 0) return { status: "not_found" };
+        const [me] = owner;
+        if (
+          owner.length !== 1 ||
+          me === undefined ||
+          !text(me.institution, 512) ||
+          !text(me.student, 512) ||
+          !text(me.title, 512)
+        ) {
+          return MALFORMED;
+        }
+        const stages = await one(tx, STAGE, documentId);
+        const [stage] = stages;
+        if (stages.length !== 1 || stage === undefined) return MALFORMED;
+        if (stage.stage !== "defended") return { status: "not_defended" };
+        const when = stage.defenseAt ?? stage.changedAt;
+        if (!instant(when)) return MALFORMED;
+
+        const topics = await one(tx, TOPIC, documentId);
+        const [topic] = topics;
+        if (topics.length !== 1 || topic === undefined) return MALFORMED;
+        const hasTopic = topic.state === "approved" || topic.state === "proposed";
+        const topicTitle = hasTopic && text(topic.title, 512) ? topic.title : null;
+        const abstract = hasTopic && typeof topic.summary === "string" ? topic.summary : "";
+        if (abstract.length > 1000) return MALFORMED;
+
+        const committees = await one(tx, COMMITTEE, documentId);
+        const members: unknown = committees[0]?.members;
+        if (committees.length !== 1 || !Array.isArray(members) || members.length > 5) {
+          return MALFORMED;
+        }
+        const committee: (RepositoryPackageSource & { status: "found" })["committee"][number][] =
+          [];
+        for (const member of members as Row[]) {
+          const name = member.name as Row | null;
+          if (member.role !== "chair" && member.role !== "member") return MALFORMED;
+          if (name !== null && (!text(name?.givenName, 255) || !text(name?.familyName, 255))) {
+            return MALFORMED;
+          }
+          committee.push({
+            name:
+              name === null
+                ? null
+                : { givenName: name.givenName as string, familyName: name.familyName as string },
+            role: member.role,
+          });
+        }
+
+        const exported = await one(tx, EXPORT, documentId);
+        const [saved] = exported;
+        if (exported.length !== 1 || saved === undefined) return MALFORMED;
+        if (saved.outcome === "not_found") return { status: "not_found" };
+        if (
+          saved.outcome !== "found" ||
+          typeof saved.revision !== "string" ||
+          !REVISION.test(saved.revision) ||
+          (saved.kind !== "saved" && saved.kind !== "submitted") ||
+          typeof saved.body !== "string" ||
+          saved.body === "" ||
+          !instant(saved.savedAt)
+        ) {
+          return MALFORMED;
+        }
+        return {
+          status: "found",
+          student: me.student,
+          institution: me.institution,
+          workTitle: me.title,
+          topicTitle,
+          abstract,
+          date: when.toISOString(),
+          committee,
+          revision: Number(saved.revision),
+          kind: saved.kind,
+          body: saved.body,
+          savedAt: saved.savedAt.toISOString(),
+        };
+      });
+    } catch (error) {
+      const code = codeOf(error);
+      // ZD401: no open session. ZD403 and ZD404: not the caller's, or not a thesis (C-23).
+      if (code === "ZD401") return { status: "unauthenticated" };
+      if (code === "ZD403" || code === "ZD404") return { status: "not_found" };
+      throw error;
+    }
+  };
+}

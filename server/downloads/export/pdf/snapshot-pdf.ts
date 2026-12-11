@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import {
   freezeExportSnapshot,
+  validateVersionedDocument,
   verifyVersionedDocumentSnapshot,
   type CanonicalDocumentV4,
   type ExportCover,
@@ -21,18 +22,36 @@ const sha256 = (bytes: Buffer | string): string => createHash("sha256").update(b
 
 export async function freezePdfSource(source: {
   readonly body: string;
-  readonly hash: string;
+  /** The content hash the caller holds; omitted when the bytes come straight from the database (NF-S-REPOZITORIJ-SRV). */
+  readonly hash?: string;
   readonly kind: "saved" | "submitted";
   readonly cover: ExportCover;
   readonly expiresAt: string;
 }): Promise<ExportSnapshot | null> {
-  const verified = await verifyVersionedDocumentSnapshot(Buffer.from(source.body, "utf8"));
-  if (!verified.ok || verified.sha256 !== source.hash) return null;
-  // Older work has the same exportable blocks (as in the Merlin writer).
-  const document = verified.document as CanonicalDocumentV4;
+  let document: CanonicalDocumentV4;
+  let versionId: string;
+  if (source.hash === undefined) {
+    // The text of a stored version straight from the database, as renderWorkDocx reads it.
+    let stored: unknown;
+    try {
+      stored = JSON.parse(source.body);
+    } catch {
+      return null;
+    }
+    const checked = validateVersionedDocument(stored);
+    if (!checked.ok) return null;
+    document = checked.doc as CanonicalDocumentV4;
+    versionId = sha256(source.body);
+  } else {
+    const verified = await verifyVersionedDocumentSnapshot(Buffer.from(source.body, "utf8"));
+    if (!verified.ok || verified.sha256 !== source.hash) return null;
+    // Older work has the same exportable blocks (as in the Merlin writer).
+    document = verified.document as CanonicalDocumentV4;
+    versionId = source.hash;
+  }
   return freezeExportSnapshot({
     document,
-    versionId: source.hash,
+    versionId,
     kind: source.kind,
     cover: { ...source.cover, ...document.cover },
     pageSetup: A4_PAGE,

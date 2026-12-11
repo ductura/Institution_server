@@ -63698,7 +63698,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.282.0",
+        "apiVersion": "1.283.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -63714,7 +63714,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.282.0",
+        "apiVersion": "1.283.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -180575,6 +180575,221 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000000000bd"
+      }
+    }
+  },
+  {
+    "route": "work.repository-package.get",
+    "name": "pdfa-2u",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni-zavrsni-1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "standard": "dublin-core",
+        "metadata": {
+          "title": "Izmišljena tema završnog rada",
+          "creator": "Ivana Izmišljenović",
+          "advisor": null,
+          "committee": [
+            {
+              "name": {
+                "givenName": "Marko",
+                "familyName": "Izmišljenić"
+              },
+              "role": "chair"
+            },
+            {
+              "name": null,
+              "role": "member"
+            }
+          ],
+          "date": "2026-12-01T09:00:00.000Z",
+          "type": null,
+          "publisher": "Izmišljeni fakultet",
+          "language": null,
+          "subject": [],
+          "description": "Izmišljeni sažetak teme."
+        },
+        "licence": null,
+        "pdf": {
+          "filename": "rad.pdf",
+          "revision": 3,
+          "format": "pdfa-2u",
+          "pdfBase64": "JVBERi0xLjcK",
+          "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reportHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "gaps": [
+          "advisor",
+          "keywords",
+          "language",
+          "licence",
+          "workType"
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.repository-package.get",
+    "name": "plain-pdf",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni-zavrsni-1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "standard": "dublin-core",
+        "metadata": {
+          "title": "Izmišljena tema završnog rada",
+          "creator": "Ivana Izmišljenović",
+          "advisor": null,
+          "committee": [
+            {
+              "name": {
+                "givenName": "Marko",
+                "familyName": "Izmišljenić"
+              },
+              "role": "chair"
+            },
+            {
+              "name": null,
+              "role": "member"
+            }
+          ],
+          "date": "2026-12-01T09:00:00.000Z",
+          "type": null,
+          "publisher": "Izmišljeni fakultet",
+          "language": null,
+          "subject": [],
+          "description": "Izmišljeni sažetak teme."
+        },
+        "licence": null,
+        "pdf": {
+          "filename": "rad.pdf",
+          "revision": 3,
+          "format": "pdf",
+          "pdfBase64": "JVBERi0xLjcK",
+          "outputSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reportHash": null
+        },
+        "gaps": [
+          "advisor",
+          "keywords",
+          "language",
+          "licence",
+          "pdfa",
+          "workType"
+        ]
+      }
+    }
+  },
+  {
+    "route": "work.repository-package.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni-zavrsni-1"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000264001"
+      }
+    }
+  },
+  {
+    "route": "work.repository-package.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni-tudi"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000264002"
+      }
+    }
+  },
+  {
+    "route": "work.repository-package.get",
+    "name": "before-defense",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni-zavrsni-1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000264003"
+      }
+    }
+  },
+  {
+    "route": "work.repository-package.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "doc-izmisljeni-zavrsni-1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000264004"
       }
     }
   },

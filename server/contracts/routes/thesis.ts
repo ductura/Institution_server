@@ -12,7 +12,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
-import { CODE_POINT, END } from "./teacher.ts";
+import { CODE_POINT, END, Name } from "./teacher.ts";
 
 const DocumentId = Type.String({
   pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)${END}`,
@@ -340,3 +340,96 @@ export const thesisRoutes = [
   workThesisStageGet,
   workThesisStagePut,
 ] as const;
+
+// NF-S-REPOZITORIJ-SRV (Ductus#2064): the package a student takes for the
+// repository (Dabar/ZIR) once the thesis is defended. Additive: one new route,
+// no table and no RPC of its own; it only reads what the student owner may
+// already read (the stage, the topic, the committee, the saved text). It makes
+// no claim about who wrote the work (PRODUCT 5 rule 1) and takes in no
+// provenance record: that enters a package only if the student adds it, and
+// there is no such choice yet. The deposit itself (an account and secrets of
+// the institution) is a separate step of the owner.
+const PackageTitle = Type.String({ minLength: 1, maxLength: 512 });
+const PackageText = Type.String({ minLength: 1, maxLength: 512 });
+/** What the package cannot carry yet, so a client never mistakes a gap for a value. */
+export const REPOSITORY_PACKAGE_GAPS = [
+  "advisor",
+  "keywords",
+  "language",
+  "licence",
+  "pdfa",
+  "workType",
+] as const;
+const RepositoryPackage = closed({
+  standard: Type.Literal("dublin-core"),
+  metadata: closed({
+    /** dc:title: the topic the mentor approved or, failing that, the title of the work. */
+    title: PackageTitle,
+    /** dc:creator: the name the institution holds for the student owner. */
+    creator: PackageText,
+    /** dc:contributor (advisor): the mentor, null while this route cannot read the name. */
+    advisor: Type.Union([PackageText, Type.Null()]),
+    /** dc:contributor (committee): the chair first, then by user id; empty while none was named. */
+    committee: Type.Array(
+      closed({
+        name: Type.Union([closed({ givenName: Name, familyName: Name }), Type.Null()]),
+        role: Type.Union([Type.Literal("chair"), Type.Literal("member")]),
+      }),
+      { maxItems: 5 },
+    ),
+    /** dc:date: the date of the defense, or the moment the stage was set when none was kept. */
+    date: Instant,
+    /** dc:type: the kind of thesis, null while this route cannot read it. */
+    type: Type.Union([WorkType, Type.Null()]),
+    /** dc:publisher: the institution of the student. */
+    publisher: PackageText,
+    /** dc:language: null while this route cannot read it. */
+    language: Type.Union([Type.String({ pattern: `^[a-z]{2,3}${END}` }), Type.Null()]),
+    /** dc:subject: the keywords; empty while the application holds none. */
+    subject: Type.Array(PackageText, { maxItems: 20 }),
+    /** dc:description: the abstract, the summary of the topic application; "" when none. */
+    description: Type.String({ maxLength: 1000 }),
+  }),
+  /** The student's choice of licence or embargo; none can be written yet. */
+  licence: Type.Null(),
+  pdf: closed({
+    filename: Type.Literal("rad.pdf"),
+    revision: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    format: Type.Union([Type.Literal("pdfa-2u"), Type.Literal("pdf")]),
+    pdfBase64: Type.String({ pattern: "^JVBERi0[A-Za-z0-9+/]*={0,2}$" }),
+    outputSha256: Type.String({ pattern: "^[0-9a-f]{64}$" }),
+    /** The veraPDF report hash; present only for certified PDF/A bytes. */
+    reportHash: Type.Union([Type.String({ pattern: "^[0-9a-f]{64}$" }), Type.Null()]),
+  }),
+  /** Closed list of what is missing from this package; see REPOSITORY_PACKAGE_GAPS. */
+  gaps: Type.Array(Type.Union(REPOSITORY_PACKAGE_GAPS.map((gap) => Type.Literal(gap))), {
+    maxItems: REPOSITORY_PACKAGE_GAPS.length,
+  }),
+});
+
+export const workRepositoryPackageGet = defineRoute({
+  id: "work.repository-package.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/repository-package",
+  inventory: "app/api/works/[documentId]/repository-package/route.ts",
+  access: "student_owner",
+  summary:
+    "The package for the repository of a defended thesis, for the student owner only: the saved text of the submitted version as PDF (PDF/A only when veraPDF confirms the bytes, otherwise a plain PDF and the gap pdfa) and the Dublin Core description of the work. Before the defense it is 409. The mentor, the administrator, another student and a work that is not a mentored thesis read 404. The package states nothing about who wrote the work and holds no provenance record. It is not a deposit: that is a separate step of the owner.",
+  request: { params: work },
+  responses: [
+    {
+      status: 200,
+      description: "The package",
+      body: RepositoryPackage,
+      headers: noStore,
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const thesisRepositoryRoutes = [workRepositoryPackageGet] as const;

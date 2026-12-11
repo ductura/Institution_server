@@ -980,6 +980,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  // NF-S-REPOZITORIJ-SRV: the package of a defended thesis, read by the student owner.
+  "work.repository-package.get": {
+    before: [
+      {
+        path: `/api/v1/works/${IDS.document}/thesis-stage`,
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { stage: "defended", defenseAt: "2027-06-15T09:00:00Z" },
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/repository-package`, as: "student" },
+  },
   // SRV-V16-POPIS-FAKULTET: the theses of the faculty, read by the administrator.
   "institution.thesis-overview.get": {
     request: { path: "/api/v1/institution/thesis-overview?limit=1", as: "administrator" },

@@ -1548,6 +1548,13 @@ const SESSION_ROUTES = {
     body: () => ({ members: [] }),
     live: 404,
   },
+  // NF-S-REPOZITORIJ-SRV: a live session with no part in any thesis reads 404.
+  "work.repository-package.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/repository-package",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V16-POPIS-FAKULTET: a live session of an account that is no administrator reads 403.
   "institution.thesis-overview.get": {
     method: "GET",

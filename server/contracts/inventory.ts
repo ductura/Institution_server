@@ -697,6 +697,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173852373",
   },
+  // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository, read only.
+  "app/api/works/[documentId]/repository-package/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2064:issuecomment-7605992785",
+  },
   // SRV-V16-POPIS-FAKULTET (val16-razlika): the theses of the faculty for the registrar's office, read only.
   "app/api/institution/thesis-overview/route.ts": {
     methods: ["GET"],
