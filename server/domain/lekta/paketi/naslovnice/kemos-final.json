@@ -1,0 +1,106 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "kemos-final",
+  "fakultet": "kemos",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Odjel za kemiju, Sveuciliste u Osijeku: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.kemija.unios.hr/wp-content/uploads/2025/01/PRILOG-4-UPUTE-ZA-PISANJE-ZAVRSNOG-DIPLOMSKOG-RADA.pdf",
+  "sourcePage": 3,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Sveuciliste i odjel (jedan redak)",
+      "fixedText": "Sveučilište Josipa Jurja Strossmayera u Osijeku - Odjel za kemiju"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Naziv studija",
+      "fixedText": "Sveučilišni prijediplomski studij Kemija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Vrsta ocjenskog rada",
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Ime i prezime mentora"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Ime i prezime komentora (ako postoji)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Osijek, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/kemos/kemos-upute-radovi-2024.pdf",
+      "sha256": "c4e0f565e1303f7beeae1e5ec75a0c787045071266716209a109288368baeddf",
+      "sourceId": "kemos-upute-radovi-2024"
+    }
+  ],
+  "lokator": "kemos-final"
+}
