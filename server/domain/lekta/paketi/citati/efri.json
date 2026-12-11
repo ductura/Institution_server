@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/efri.json",
+      "sha256": "08fbf8b5c0a1dbacc0e2d0a2df7c5c4f8482c80051ac60e7f163838bb3ff3bc1"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "efri",
+  "fakultet": "efri",
+  "stil": "harvard",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Harvard (službeni pravilnici EFRI)",
+  "sourceId": "efri-pravilnik-zavrsni-2014",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/efri.json"
+}

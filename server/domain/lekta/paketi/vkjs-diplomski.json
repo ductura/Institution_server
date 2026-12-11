@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vkjs",
+  "profil": "vkjs-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vkjs",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vkjs/drafts/vkjs-diplomski.json",
+      "sha256": "b99e0a33bb5393b413d72ef6787e71f97402943c08632f20884f7ba70d0a98af"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+      "sha256": "630384c031ccfc966e1afbd18d7002314571e689140c6ef87e36d5fddf440082",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vkjs-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 1.2."
+      },
+      "ruleId": "vkjs-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti računalno napisan u formatu docx (kompatibilan s programom Microsoft Word), u formatu A4 (21 x 29,7 cm).",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 1.2.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 1.3."
+      },
+      "ruleId": "vkjs-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine trebaju biti: lijeva 2,5 cm, desna 2,0 cm, gornja i donja po 2,5 cm.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 1.3.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 1.4."
+      },
+      "ruleId": "vkjs-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik i veličina slova (veličina: 12 točaka, font: Times New Roman) su jednaki u cijelom tekstu, osim u naslovima, podnaslovima i fusnotama, a prored je 1,5 redak u cijelom tekstu.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 1.4.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 1.4."
+      },
+      "ruleId": "vkjs-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik i veličina slova (veličina: 12 točaka, font: Times New Roman) su jednaki u cijelom tekstu, osim u naslovima, podnaslovima i fusnotama, a prored je 1,5 redak u cijelom tekstu.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 1.4.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 1.4."
+      },
+      "ruleId": "vkjs-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Oblik i veličina slova (veličina: 12 točaka, font: Times New Roman) su jednaki u cijelom tekstu, osim u naslovima, podnaslovima i fusnotama, a prored je 1,5 redak u cijelom tekstu.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 1.4.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 1.8."
+      },
+      "ruleId": "vkjs-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše s obostranim poravnanjem.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 1.8.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA, autor-godina)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-upute-zavrsni-diplomski-2024.pdf",
+        "lokator": "t. 3."
+      },
+      "ruleId": "vkjs-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA, autor-godina)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za izradu završnih/diplomskih radova na Veleučilištu kriminalistike i javne sigurnosti koristi se APA stil.",
+      "sourceId": "vkjs-upute-zavrsni-diplomski-2024",
+      "sourcePage": "t. 3.",
+      "scored": true
+    }
+  ]
+}

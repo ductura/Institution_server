@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "efzg-specialist",
+  "fakultet": "efzg",
+  "razina": "specialist",
+  "naziv": "Ekonomski fakultet: sveučilišni specijalistički rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.efzg.unizg.hr/userdocsimages/PDS/Upute_za_izradu_pisanih_radova_na_SS%20studiju.pdf",
+  "sourcePage": 18,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Sveučilište u Zagrebu"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "Ekonomski fakultet"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "fixedText": "Sveučilišni specijalistički studij"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Calibri",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov sveučilišnog specijalističkog rada"
+    },
+    {
+      "role": "subtitle",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Calibri",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada na engleskom jeziku"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Calibri",
+      "sizePt": 14,
+      "fixedText": "Sveučilišni specijalistički rad"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Student: ime i prezime studenta"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "label": "Mentor: titula, ime i prezime mentora"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Calibri",
+      "sizePt": 14,
+      "bold": true,
+      "uppercase": true,
+      "label": "Zagreb, mjesec godina."
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+      "sha256": "41b9dc41a63ecedd982c152060d699862cac08d1b1a0349737ab5580454d5055",
+      "sourceId": "efzg-upute-specijalisticki-2021"
+    }
+  ],
+  "lokator": "efzg-specialist"
+}

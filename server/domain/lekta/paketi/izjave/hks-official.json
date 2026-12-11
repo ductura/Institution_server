@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "hks-official",
+  "fakultet": "hks",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["hks-opce-upute-diplomski-2023"],
+  "sourcePage": 6,
+  "tekst": "IZJAVA O AKADEMSKOJ ČESTITOSTI) _____________________________ (Ime i prezime studenta) IZJAVA O AKADEMSKOJ ČESTITOSTI kojom izjavljujem i potpisom potvrđujem da je diplomski rad: __________________________________________________________________________________ (naslov diplomskog rada) isključivo rezultat mog vlastitog i samostalnog rada koji se temelji na mojim istraživanjima i objavljenoj literaturi, a dijelovi rada, nalazi ili ideje koje su u radu citirane ili se temelje na drugim izvorima su jasno označeni kao takvi te navedeni u popisu literature. Izjavljujem da nijedan dio rada nije napisan na nedopušten način, odnosno nije prepisan iz necitiranog rada, te nijedan dio rada ne krši bilo čija autorska prava. Izjavljujem da nijedan dio rada nije iskorišten za bilo koji drugi rad u drugoj visokoškolskoj, znanstvenoj ili obrazovnoj ustanovi. U Zagrebu, _____________ ______________________ (potpis)",
+  "lokator": "hks-official"
+}

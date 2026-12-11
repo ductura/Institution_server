@@ -1,0 +1,147 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unidu",
+  "profil": "unidu-fepr-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unidu/drafts/unidu-fepr-seminarski.json",
+      "sha256": "d52fe13cefc83f36a06c9decfe2414d0d7065d16bfdfa3692f830346d83bab9f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+      "sha256": "b92cf07e281f7aea71cfdcb93b5b9b44d755fd61143ea5f64a8d489cf5b3f203",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unidu-fepr-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj (automatska tablica)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 6, Napomene uz sadrzaj"
+      },
+      "ruleId": "unidu-fepr-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj (automatska tablica)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Po završetku rada treba automatski stvoriti tablicu sadržaja.",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 6, Napomene uz sadrzaj",
+      "scored": true
+    },
+    {
+      "id": "unidu-fepr-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 6, Napomene uz sadrzaj"
+      },
+      "ruleId": "unidu-fepr-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Ostatak teksta (osim izjave) u donjem desnom kutu podnožja svake stranice treba imati redni broj stranice.",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 6, Napomene uz sadrzaj",
+      "scored": true
+    },
+    {
+      "id": "unidu-fepr-seminarski--required-sections-intro",
+      "podrucje": "structure",
+      "opis": "Uvod",
+      "vrijednost": [
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 7, poglavlje 1 Uvod"
+      },
+      "ruleId": "unidu-fepr-seminarski--required-sections-intro",
+      "checkId": "required-sections",
+      "label": "Uvod",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Uvod je obvezan dio studentskih radova.",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 7, poglavlje 1 Uvod",
+      "scored": true
+    },
+    {
+      "id": "unidu-fepr-seminarski--element-caption-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "labels": {
+          "table": "Tablica"
+        },
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 11, odjeljak 3.3.1 Oblikovanje tablica"
+      },
+      "ruleId": "unidu-fepr-seminarski--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaku tablicu treba označiti labelom „Tablica“, rednim brojem (prema njezinom pojavljivanju u tekstu) i naslovom iznad tablice.",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 11, odjeljak 3.3.1 Oblikovanje tablica",
+      "scored": false
+    },
+    {
+      "id": "unidu-fepr-seminarski--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "labels": {
+          "figure": "Slika"
+        },
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 12, odjeljak 3.3.2 Oblikovanje slika"
+      },
+      "ruleId": "unidu-fepr-seminarski--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaku sliku treba označiti labelom „Slika“, rednim brojem (prema njezinom pojavljivanju u tekstu) i opisom ispod slike.",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 12, odjeljak 3.3.2 Oblikovanje slika",
+      "scored": false
+    }
+  ]
+}

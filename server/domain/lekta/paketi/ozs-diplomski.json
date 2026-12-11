@@ -1,0 +1,201 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ozs",
+  "profil": "ozs-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ozs/drafts/ozs-diplomski.json",
+      "sha256": "ae9c3339343b5ebfe2f2407180a626555b60b365e140d169c935f8b8efc1727b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+      "sha256": "2e12145dcef0b66c342720559c1ea9b2cdbce9fef413096cc06e26d4ae24dcde",
+      "sourceId": "ozs-tpl-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ozs-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "word/styles.xml: w:style[w:styleId=\"Normal\", w:default=\"1\"] / w:rPr / w:rFonts"
+      },
+      "ruleId": "ozs-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "<w:rFonts w:ascii=\"Times New Roman\" w:eastAsia=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:cs=\"Times New Roman\"/> (stil Normal, zadani odlomak)",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": "word/styles.xml: w:style[w:styleId=\"Normal\", w:default=\"1\"] / w:rPr / w:rFonts",
+      "scored": true
+    },
+    {
+      "id": "ozs-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "word/styles.xml: w:docDefaults / w:rPrDefault / w:rPr / w:sz (stil Normal nema vlastiti w:sz)"
+      },
+      "ruleId": "ozs-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "quote": "<w:sz w:val=\"24\"/> u docDefaults (24 half-pt = 12 pt); Normal ne nadjačava veličinu pa je efektivna veličina tijela 12 pt (posredno, naslijeđeno)",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": "word/styles.xml: w:docDefaults / w:rPrDefault / w:rPr / w:sz (stil Normal nema vlastiti w:sz)",
+      "scored": false
+    },
+    {
+      "id": "ozs-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "word/styles.xml: w:style[w:styleId=\"Normal\"] / w:pPr / w:spacing"
+      },
+      "ruleId": "ozs-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "<w:spacing w:line=\"360\" w:lineRule=\"auto\"/> (360/240 = 1,5 prored; stil Normal)",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": "word/styles.xml: w:style[w:styleId=\"Normal\"] / w:pPr / w:spacing",
+      "scored": true
+    },
+    {
+      "id": "ozs-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "word/document.xml: sectPr tijela / w:pgMar (uvodni dio ima drukčije margine)"
+      },
+      "ruleId": "ozs-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "quote": "<w:pgMar w:top=\"1701\" w:right=\"1701\" w:bottom=\"1701\" w:left=\"1701\" .../> (1701 twips = 3,0 cm u dijelu s tijelom rada); prednji/naslovni dio koristi <w:pgMar ... 1418 ...> = 2,5 cm, pa je predložak nejednolik",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": "word/document.xml: sectPr tijela / w:pgMar (uvodni dio ima drukčije margine)",
+      "scored": false
+    },
+    {
+      "id": "ozs-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "word/document.xml: sectPr / w:pgNumType uz w:footerReference"
+      },
+      "ruleId": "ozs-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "<w:pgNumType w:fmt=\"upperRoman\"/> (prednji dio) te <w:pgNumType w:start=\"1\"/> (tijelo, arapski) uz <w:footerReference .../> — predložak numerira stranice",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": "word/document.xml: sectPr / w:pgNumType uz w:footerReference",
+      "scored": true
+    },
+    {
+      "id": "ozs-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "sazetak", "summary"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj", "sadrzaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "cilj",
+          "label": "Cilj rada",
+          "terms": ["cilj rada", "cilj"]
+        },
+        {
+          "key": "ispitanici-metode",
+          "label": "Ispitanici i metode",
+          "terms": ["ispitanici i metode", "ispitanici", "metode"]
+        },
+        {
+          "key": "rezultati",
+          "label": "Rezultati",
+          "terms": ["rezultati"]
+        },
+        {
+          "key": "rasprava",
+          "label": "Rasprava",
+          "terms": ["rasprava"]
+        },
+        {
+          "key": "zakljucci",
+          "label": "Zaključci",
+          "terms": ["zaključci", "zaključak", "zaključ"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura"]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": ["životopis", "zivotopis"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "word/document.xml: odlomci w:pStyle=\"Heading1\""
+      },
+      "ruleId": "ozs-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Heading1 u predlošku: 1. UVOD; 2. CILJ RADA; 3. ISPITANICI I METODE; 4. REZULTATI; 5. RASPRAVA; 6. ZAKLJUČCI; 7. LITERATURA; 8. ŽIVOTOPIS (uz SAŽETAK, SUMMARY, SADRŽAJ i Temeljnu dokumentacijsku karticu)",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": "word/document.xml: odlomci w:pStyle=\"Heading1\"",
+      "scored": true
+    }
+  ]
+}

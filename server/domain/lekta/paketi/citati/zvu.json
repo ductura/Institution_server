@@ -1,0 +1,71 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/zvu.json",
+      "sha256": "0e4f4e354a147fc9bc240719ef4551a7991f0d579461ad6feb74fc510bd81491"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "zvu",
+  "fakultet": "zvu",
+  "stil": "vancouver",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numerički (službene upute ZVU)",
+  "sourceId": "zvu-pravilnik-zavrsni-2015",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": 6,
+    "etAlKeep": 6,
+    "etAlJoiner": ", ",
+    "etAlText": "et al."
+  },
+  "uTekstu": {
+    "nacin": "paren-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}.[[ {volume}. izdanje.]] {place}: {publisher}; {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container}. {year};{volume}[[({issue})]]:{pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. U: {editor}, ur. {container}. {place}: {publisher}; {year}.[[ {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}. ]]{title}. Dostupno na: {url}[[ ({accessed})]].",
+      "obaveznaPolja": ["title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title} [zavrsni rad].[[ {place}:]] {institution}; {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[, {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/zvu.json"
+}

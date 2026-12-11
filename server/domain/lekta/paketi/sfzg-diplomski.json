@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "sfzg",
   "profil": "sfzg-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "sfzg-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/sfzg/drafts/sfzg.json",
       "sha256": "a3c8637eea7d0569738ad29a1eb9038a7e4ad836e94dc9d0b30b8b61b1a401cd"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",

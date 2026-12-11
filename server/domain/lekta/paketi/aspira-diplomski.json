@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "aspira",
   "profil": "aspira-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "aspira",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/aspira/drafts/aspira-diplomski.json",
       "sha256": "3d332ee78cfbbd195bc923329d3217e129baee2adba17fcae2cf46457e485fb3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",

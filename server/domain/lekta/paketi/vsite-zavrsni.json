@@ -1,0 +1,70 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vsite",
+  "profil": "vsite-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vsite",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vsite/drafts/vsite-zavrsni.json",
+      "sha256": "589b67c7b6a58293b1ac5e53a0569da44430c869a6f71014036550ac42e1a42e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+      "sha256": "4523f350c793035ba86a01c216e0c7321377b4e8b57e6bc83af6b59f84ff75ff",
+      "sourceId": "vsite-pravilnik-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vsite-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (30-40 str.)",
+      "vrijednost": {
+        "min": 30,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "str. 2 (Članak 7. st. 2)"
+      },
+      "ruleId": "vsite-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (30-40 str.)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Završni rad studenta u pravilu ima 30-40 stranica, a diplomski rad 50-60 stranica. Rad je opremljen naslovnom stranicom, stranicom zadatka, sadržajem, zaključkom, popisom literature, sažetkom na hrvatskom i engleskom jeziku, te ključnim riječima na hrvatskom i engleskom jeziku.",
+      "sourceId": "vsite-pravilnik-2023",
+      "sourcePage": "str. 2 (Članak 7. st. 2)",
+      "scored": true
+    },
+    {
+      "id": "vsite-zavrsni--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "str. 2 (Članak 7. st. 2)"
+      },
+      "ruleId": "vsite-zavrsni--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad studenta u pravilu ima 30-40 stranica, a diplomski rad 50-60 stranica. Rad je opremljen naslovnom stranicom, stranicom zadatka, sadržajem, zaključkom, popisom literature, sažetkom na hrvatskom i engleskom jeziku, te ključnim riječima na hrvatskom i engleskom jeziku.",
+      "sourceId": "vsite-pravilnik-2023",
+      "sourcePage": "str. 2 (Članak 7. st. 2)",
+      "scored": true
+    }
+  ]
+}

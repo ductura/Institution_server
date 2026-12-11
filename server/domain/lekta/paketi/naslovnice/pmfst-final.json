@@ -1,0 +1,102 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "pmfst-final",
+  "fakultet": "pmfst",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Prirodoslovno-matematicki fakultet u Splitu: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.pmfst.unist.hr/wp-content/uploads/2014/06/UPUTE-ZA-PISANJE-ZAVRSNOG-RADA.pdf",
+  "sourcePage": 6,
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "fixedText": "Sveučilište u Splitu"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "fixedText": "Prirodoslovno-matematički fakultet"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Odjel (npr. Odjel za biologiju)"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Ime i prezime"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 22,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "label": "Split, godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+      "sha256": "cb10791e4870d567ac32565c5ec4a0b2c600f538b34064ae1a3fcdc1e6d5a8a1",
+      "sourceId": "pmfst-upute-zavrsni"
+    }
+  ],
+  "lokator": "pmfst-final"
+}

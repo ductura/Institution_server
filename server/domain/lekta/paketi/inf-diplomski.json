@@ -1,0 +1,69 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "inf",
+  "profil": "inf-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "inf-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/inf/drafts/inf-diplomski.json",
+      "sha256": "e25998c4c8785b50163fa863948355b5e99f1cfb13afbcdf6be04d4945012dcc"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/inf/inf-pravilnik-diplomski-2024.pdf",
+      "sha256": "4b95064c1ebf2c84ac7dc06168db83866d43e9ee280f02c7245808a6730097f2",
+      "sourceId": "inf-pravilnik-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "inf-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/inf/inf-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 11. (izgled i opremanje diplomskog rada)"
+      },
+      "ruleId": "inf-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 40 stranica teksta bez priloga.",
+      "sourceId": "inf-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 11. (izgled i opremanje diplomskog rada)",
+      "scored": true
+    },
+    {
+      "id": "inf-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 40 str.)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/inf/inf-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 11. (izgled i opremanje diplomskog rada)"
+      },
+      "ruleId": "inf-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 40 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 40 stranica teksta bez priloga.",
+      "sourceId": "inf-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 11. (izgled i opremanje diplomskog rada)",
+      "scored": true
+    }
+  ]
+}

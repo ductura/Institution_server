@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/kifst.json",
+      "sha256": "f2a297c10160e76a4e55f3a9e801df62e57626be70017fb77ae58c7c734885af"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "kifst",
+  "fakultet": "kifst",
+  "stil": "kifst",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "APA autor-godina (službene upute KIFST)",
+  "sourceId": "kifst-upute-diplomski-2022",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-compact",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). {title}. {container}, {volume}[[ ({issue})]], {pages}.",
+      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. U {editor} (ur.), {container}[[ (str. {pages})]].[[ {place}: {publisher}.]]",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}). {title}.[[ {place}: {publisher}.]] Postavljeno {accessed} sa {url}.",
+      "obaveznaPolja": ["authors", "year", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title} (diplomski rad). {place}: {institution}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title} ({year}). {container}[[, {issue}]].[[ {url}]]",
+      "obaveznaPolja": ["title", "year", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/kifst.json"
+}

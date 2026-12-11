@@ -1,0 +1,92 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "alu",
+  "profil": "alu-novi-mediji-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "alu-graduate",
+  "izjavaId": "alu-official",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/alu/drafts/alu-novi-mediji-diplomski.json",
+      "sha256": "c882d042b9cd00969d13b231890f7bf21c66c3136a9a81949be7f3d65ebd47e3"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+      "sha256": "add03721e40b03cc2d3b688a5dd7fb4f7b714a0eff47d786396bd891a550892b",
+      "sourceId": "alu-pravilnik-diplomski-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "alu-novi-mediji-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg pismenog dijela (10 do 17 kartica)",
+      "vrijednost": {
+        "min": 10,
+        "max": 17
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 77. (Odsjek za animirani film i nove medije, smjer Novi mediji)"
+      },
+      "ruleId": "alu-novi-mediji-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg pismenog dijela (10 do 17 kartica)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Pismeni dio iz područja Novih medija sastoji se od najmanje 18000 a najviše 30000 slovnih znakova (do 7000 riječi, odnosno najmanje 10, a najviše 17 kartica).",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 77. (Odsjek za animirani film i nove medije, smjer Novi mediji)",
+      "scored": true
+    },
+    {
+      "id": "alu-novi-mediji-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Opseg pismenog dijela (do 7000 rijeci)",
+      "vrijednost": {
+        "max": 7000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 77. (Odsjek za animirani film i nove medije, smjer Novi mediji)"
+      },
+      "ruleId": "alu-novi-mediji-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Opseg pismenog dijela (do 7000 rijeci)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Pismeni dio iz područja Novih medija sastoji se od najmanje 18000 a najviše 30000 slovnih znakova (do 7000 riječi, odnosno najmanje 10, a najviše 17 kartica).",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 77. (Odsjek za animirani film i nove medije, smjer Novi mediji)",
+      "scored": false
+    },
+    {
+      "id": "alu-novi-mediji-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi diplomskog rada",
+      "vrijednost": ["prakticni dio", "pismeni dio"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 77. (Odsjek za animirani film i nove medije, smjer Novi mediji)"
+      },
+      "ruleId": "alu-novi-mediji-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski rad se sastoji od praktičnog i pismenog dijela.",
+      "sourceId": "alu-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 77. (Odsjek za animirani film i nove medije, smjer Novi mediji)",
+      "scored": false
+    }
+  ]
+}

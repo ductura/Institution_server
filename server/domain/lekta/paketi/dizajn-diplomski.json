@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "arh",
   "profil": "dizajn-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/arh/drafts/dizajn-diplomski.json",
       "sha256": "3fe87feb9d3a2f617042d66b13b5034dff5fa68403154911538ba79c6dd22583"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/arh/dizajn-pravilnik-diplomski-2016.pdf",

@@ -1,0 +1,89 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pfri",
+  "profil": "pfri-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pfri/drafts/pfri-seminarski.json",
+      "sha256": "361a611d964069b01072c7f4d44c4675d89c8a51edc21faae2af60ca20e8a524"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+      "sha256": "9d80e93394020e8d8acc1c55c523d23ced66a4506f63a298b2ffd2c0f1daad2f",
+      "sourceId": "pfri-upute-seminarski-2013"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pfri-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "lokator": "font-size"
+      },
+      "ruleId": "pfri-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta pisma po želji, veličina 12",
+      "sourceId": "pfri-upute-seminarski-2013",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "pfri-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (do 20 stranica)",
+      "vrijednost": {
+        "max": 20
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "lokator": "page-count"
+      },
+      "ruleId": "pfri-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (do 20 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "do 20 stranica (uobičajeno između 10 i 20 stranica)",
+      "sourceId": "pfri-upute-seminarski-2013",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "pfri-seminarski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje od uvoda do zaključka",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "lokator": "page-number-start-at-intro"
+      },
+      "ruleId": "pfri-seminarski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje od uvoda do zaključka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "seminarski rad numerira se od uvoda do zaključka",
+      "sourceId": "pfri-upute-seminarski-2013",
+      "sourcePage": null,
+      "scored": false
+    }
+  ]
+}

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "ttf",
   "profil": "ttf-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ttf-final",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/ttf/drafts/ttf.json",
       "sha256": "2985b1f3332c47327d8ab8b55ff7d6a095ee7ba8182f44f7b4c000264dd82a0d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",

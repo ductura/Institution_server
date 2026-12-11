@@ -1,6 +1,6 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vvg",
@@ -102,8 +102,12 @@
     {
       "datoteka": "data/title-pages/templates.json",
       "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/vvg/vvg.pdf",
+      "sha256": "5d7e28333d8ccc8b497387ef98b0f340f9e862d58dd65142042d240e78f41a6d",
+      "sourceId": "vvg-upute-radovi-2013"
     }
   ],
-  "nedostajuciIzvori": ["vvg-upute-radovi-2013"],
   "lokator": "vvg"
 }

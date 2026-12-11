@@ -1,0 +1,107 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fgag",
+  "profil": "fgag-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fgag-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fgag/drafts/fgag-zavrsni.json",
+      "sha256": "f9a857fe3530b1b98cf291de92cad922753ec019f07d1dd888d61055b5ff076d"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+      "sha256": "ab55c9116d742eaf882edaff3cd79c7182e67fc0365da425d17417d79c94d669",
+      "sourceId": "fgag-predlozak-zavrsni-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fgag-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "lokator": "tijelo predloska (stil Normal)"
+      },
+      "ruleId": "fgag-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Običan tekst pisati s obostranim ravnanjem, font Times New Roman, veličina slova 12, prored 1.5 redaka, razmak prije pasusa 6 točaka, (stil Normal), s eventualnim isticanjem važnih podataka boldom, italicom ili italic boldom po osobnoj procjeni.",
+      "sourceId": "fgag-predlozak-zavrsni-2026",
+      "sourcePage": "tijelo predloska (stil Normal)",
+      "scored": true
+    },
+    {
+      "id": "fgag-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "lokator": "tijelo predloska (stil Normal)"
+      },
+      "ruleId": "fgag-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Običan tekst pisati s obostranim ravnanjem, font Times New Roman, veličina slova 12, prored 1.5 redaka, razmak prije pasusa 6 točaka, (stil Normal), s eventualnim isticanjem važnih podataka boldom, italicom ili italic boldom po osobnoj procjeni.",
+      "sourceId": "fgag-predlozak-zavrsni-2026",
+      "sourcePage": "tijelo predloska (stil Normal)",
+      "scored": true
+    },
+    {
+      "id": "fgag-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "lokator": "tijelo predloska (stil Normal)"
+      },
+      "ruleId": "fgag-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Običan tekst pisati s obostranim ravnanjem, font Times New Roman, veličina slova 12, prored 1.5 redaka, razmak prije pasusa 6 točaka, (stil Normal), s eventualnim isticanjem važnih podataka boldom, italicom ili italic boldom po osobnoj procjeni.",
+      "sourceId": "fgag-predlozak-zavrsni-2026",
+      "sourcePage": "tijelo predloska (stil Normal)",
+      "scored": true
+    },
+    {
+      "id": "fgag-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fgag/fgag-predlozak-zavrsni-2026.docx",
+        "lokator": "tijelo predloska (stil Normal)"
+      },
+      "ruleId": "fgag-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Običan tekst pisati s obostranim ravnanjem, font Times New Roman, veličina slova 12, prored 1.5 redaka, razmak prije pasusa 6 točaka, (stil Normal), s eventualnim isticanjem važnih podataka boldom, italicom ili italic boldom po osobnoj procjeni.",
+      "sourceId": "fgag-predlozak-zavrsni-2026",
+      "sourcePage": "tijelo predloska (stil Normal)",
+      "scored": true
+    }
+  ]
+}

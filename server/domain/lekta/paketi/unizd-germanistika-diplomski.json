@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-germanistika-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-germanistika-diplomski.json",
+      "sha256": "94330429ffe23143de9040fe4cf6c423f968690f2c86553c7fc56092fcfdafe5"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+      "sha256": "8cfdb80c95223bd8b974014d1e3c528b0e74acec6c3c77c23606087d74ef1fc5",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-germanistika-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-germanistika-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (tijelo)",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-germanistika-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (tijelo)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti izrađen na računalu i to: slovima Times New Roman C, veličina slova 14 (naslovi poglavlja, masnim slovima); slovima Times New Roman C, veličina slova 12 („tijelo“ rada, naslovi podpoglavlja; Literatura/Bibliografija, sažeci); prored u glavnom tekstu („tijelu“ rada): 1,5",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-germanistika-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad mora biti izrađen na računalu i to: slovima Times New Roman C, veličina slova 14 (naslovi poglavlja, masnim slovima); slovima Times New Roman C, veličina slova 12 („tijelo“ rada, naslovi podpoglavlja; Literatura/Bibliografija, sažeci); prored u glavnom tekstu („tijelu“ rada): 1,5",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (sve 3cm)",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-germanistika-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (sve 3cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-germanistika-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-germanistika-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vub",
+  "profil": "vub-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vub-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vub/drafts/vub-diplomski.json",
+      "sha256": "4e143e9faaa340cfa41d293e855d517ea72806377a9084c5b366725325117731"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vub/vub.pdf",
+      "sha256": "bd6702cb3ca775fb6f967f0a684f99cea9f48b15c05b1b82993ce0f95ad10773",
+      "sourceId": "vub-upute-diplomski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vub-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, Opce upute"
+      },
+      "ruleId": "vub-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Veličine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, Opce upute"
+      },
+      "ruleId": "vub-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Veličine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, Opce upute"
+      },
+      "ruleId": "vub-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Veličine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, Opce upute"
+      },
+      "ruleId": "vub-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Veličine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, Opce upute"
+      },
+      "ruleId": "vub-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Veličine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, Opce upute"
+      },
+      "ruleId": "vub-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4 (21 x 29,7 cm), a ispisivanje je jednostrano. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Veličine margina: gornja, donja i desna su 25 mm, lijeva (za uvez) 30 mm.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "Upute, citiranje"
+      },
+      "ruleId": "vub-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se navodi Vancouverskim stilom citiranja. Na literaturu se u tekstu poziva tako da se u okrugloj zagradi navede redni broj pod kojim je referenca u popisu literature.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "Upute, citiranje",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-povijest-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-povijest-diplomski.json",
+      "sha256": "f9bcc3eccc8f0ace282fa1e3b94f7a02cbccaf055b8cbb624fd4db3b8b156224"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+      "sha256": "20939c9037f0aed0bf4db1a6540ffc807973d1cf48b02b3e637e5c071fb8187b",
+      "sourceId": "ffos-upute-diplomski"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+      "sha256": "eeb985fe742f0ffff2e2e9a3421515737c09f79a63bcccf31206b097a56b327a",
+      "sourceId": "ffos-pravilnik-radovi-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-povijest-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+        "lokator": "dio II Izgled diplomskoga rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-upute-diplomski",
+      "sourcePage": "dio II Izgled diplomskoga rada",
+      "scored": false
+    },
+    {
+      "id": "ffos-povijest-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+        "lokator": "dio II Izgled diplomskoga rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-upute-diplomski",
+      "sourcePage": "dio II Izgled diplomskoga rada",
+      "scored": false
+    },
+    {
+      "id": "ffos-povijest-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+        "lokator": "dio II Izgled diplomskoga rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-upute-diplomski",
+      "sourcePage": "dio II Izgled diplomskoga rada",
+      "scored": false
+    },
+    {
+      "id": "ffos-povijest-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+        "lokator": "dio II Izgled diplomskoga rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-upute-diplomski",
+      "sourcePage": "dio II Izgled diplomskoga rada",
+      "scored": false
+    },
+    {
+      "id": "ffos-povijest-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+        "lokator": "dio II Izgled diplomskoga rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je stranice A4 (210x297 mm). Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-upute-diplomski",
+      "sourcePage": "dio II Izgled diplomskoga rada",
+      "scored": false
+    },
+    {
+      "id": "ffos-povijest-diplomski--paper-size-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--paper-size-pravilnik-2025",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Veličina je stranice A4 (210 x 297 mm).",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-povijest-diplomski--margins-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--margins-pravilnik-2025",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rubnice trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-povijest-diplomski--font-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--font-pravilnik-2025",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-povijest-diplomski--font-size-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--font-size-pravilnik-2025",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-povijest-diplomski--line-spacing-pravilnik-2025",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--line-spacing-pravilnik-2025",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba pisati fontom Times New Roman, ili fontom Calibri, ili fontom Arial veličine 12 točaka uz prored 1,5.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    }
+  ]
+}

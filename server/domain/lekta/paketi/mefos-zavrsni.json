@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "mefos",
+  "profil": "mefos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "mefos-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/mefos/drafts/mefos-zavrsni.json",
+      "sha256": "a3cb8be248c59aa403733fab48e38f0c071731f8d6843700393ebe561ab41118"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+      "sha256": "4bfabfddce8312bf8619e3fa42f1a31523f0ec65c9b9906f1845423a156673c5",
+      "sourceId": "mefos-upute-radovi-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "mefos-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "Upute, izgled stranice"
+      },
+      "ruleId": "mefos-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se tiska se na papiru standardne veličine (A4, 210 x 297 mm) sa slobodnim rubnicima od 2,5 cm, a u proredu 1,5.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "Upute, izgled stranice",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "Upute, izgled stranice"
+      },
+      "ruleId": "mefos-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se tiska se na papiru standardne veličine (A4, 210 x 297 mm) sa slobodnim rubnicima od 2,5 cm, a u proredu 1,5.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "Upute, izgled stranice",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "Upute, izgled stranice"
+      },
+      "ruleId": "mefos-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se tiska se na papiru standardne veličine (A4, 210 x 297 mm) sa slobodnim rubnicima od 2,5 cm, a u proredu 1,5.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "Upute, izgled stranice",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "Upute, vrsta pisma"
+      },
+      "ruleId": "mefos-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se piše slovima veličine 12 tipografskih točaka vrste Times New Roman s obvezatnom potporom svih hrvatskih znakova. Tekst mora biti obostrano poravnat, osim referencija.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "Upute, vrsta pisma",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "Upute, vrsta pisma"
+      },
+      "ruleId": "mefos-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se piše slovima veličine 12 tipografskih točaka vrste Times New Roman s obvezatnom potporom svih hrvatskih znakova. Tekst mora biti obostrano poravnat, osim referencija.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "Upute, vrsta pisma",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "Upute, vrsta pisma"
+      },
+      "ruleId": "mefos-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Tekst se piše slovima veličine 12 tipografskih točaka vrste Times New Roman s obvezatnom potporom svih hrvatskih znakova. Tekst mora biti obostrano poravnat, osim referencija.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "Upute, vrsta pisma",
+      "scored": true
+    }
+  ]
+}

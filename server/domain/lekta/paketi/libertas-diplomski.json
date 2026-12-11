@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "libertas",
+  "profil": "libertas-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/libertas/drafts/libertas-diplomski.json",
+      "sha256": "dd36bccc614cfe093612cfad72eed36aaa945a38cb7ea2708b0280aff4a66d8f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+      "sha256": "38cd29c599d7b5e9d25fe96350bcbe142a2049530c668d4839d3e95bb3d37dab",
+      "sourceId": "libertas-pravilnik-diplomski-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "libertas-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "clanak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "libertas-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise na racunalu na papiru velicine A4, velicina slova font 12, stil kojim se pise Times New Roman s proredom 1,5 a margine stranica su 2,5 cm sa svih strana.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "clanak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "clanak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "libertas-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise na racunalu na papiru velicine A4, velicina slova font 12, stil kojim se pise Times New Roman s proredom 1,5 a margine stranica su 2,5 cm sa svih strana.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "clanak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "clanak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "libertas-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise na racunalu na papiru velicine A4, velicina slova font 12, stil kojim se pise Times New Roman s proredom 1,5 a margine stranica su 2,5 cm sa svih strana.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "clanak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "clanak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "libertas-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise na racunalu na papiru velicine A4, velicina slova font 12, stil kojim se pise Times New Roman s proredom 1,5 a margine stranica su 2,5 cm sa svih strana.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "clanak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "libertas-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "clanak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "libertas-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se pise na racunalu na papiru velicine A4, velicina slova font 12, stil kojim se pise Times New Roman s proredom 1,5 a margine stranica su 2,5 cm sa svih strana.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "clanak o oblikovanju diplomskog rada",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "mefos-final",
+  "fakultet": "mefos",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Medicinski fakultet Osijek: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.mefos.unios.hr/images/studenti/zavrsetak-studija/upute-ozzid-2025-nove_.pdf",
+  "sourcePage": 3,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE JOSIPA JURJA STROSSMAYERA U OSIJEKU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "MEDICINSKI FAKULTET OSIJEK"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naziv studija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 24,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "fixedText": "Završni rad"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Mjesto i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+      "sha256": "4bfabfddce8312bf8619e3fa42f1a31523f0ec65c9b9906f1845423a156673c5",
+      "sourceId": "mefos-upute-radovi-2025"
+    }
+  ],
+  "lokator": "mefos-final"
+}

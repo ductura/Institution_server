@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-germanistika-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-germanistika-zavrsni.json",
+      "sha256": "7800ee34508f08c11c30a1d29ece59403840caac06af79b2a48c246b80eb530e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+      "sha256": "00ad15be8d8a95b0dd3f66fa1ee2f8bce54b11e9c2864499b4c2c51124680dbf",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-germanistika-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
+      },
+      "ruleId": "unizd-germanistika-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020",
+      "sourcePage": "Prilog 2, \"Izgled zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (tijelo)",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
+      },
+      "ruleId": "unizd-germanistika-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (tijelo)",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti izrađen na računalu i to: slovima Times New Roman C, veličina slova 14 (naslovi poglavlja, masnim slovima); slovima Times New Roman C, veličina slova 12 („tijelo“ rada, naslovi podpoglavlja; Literatura/Bibliografija, sažeci); prored u glavnom tekstu („tijelu“ rada): 1,5",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020",
+      "sourcePage": "Prilog 2, \"Izgled zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
+      },
+      "ruleId": "unizd-germanistika-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad mora biti izrađen na računalu i to: slovima Times New Roman C, veličina slova 14 (naslovi poglavlja, masnim slovima); slovima Times New Roman C, veličina slova 12 („tijelo“ rada, naslovi podpoglavlja; Literatura/Bibliografija, sažeci); prored u glavnom tekstu („tijelu“ rada): 1,5",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020",
+      "sourcePage": "Prilog 2, \"Izgled zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine (sve 3cm)",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
+      },
+      "ruleId": "unizd-germanistika-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine (sve 3cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020",
+      "sourcePage": "Prilog 2, \"Izgled zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
+      },
+      "ruleId": "unizd-germanistika-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020",
+      "sourcePage": "Prilog 2, \"Izgled zavrsnog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-zavrsni-2020.pdf",
+        "lokator": "Prilog 2, \"Izgled zavrsnog rada\""
+      },
+      "ruleId": "unizd-germanistika-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad mora biti izradjen na racunalu: slovima Times New Roman C, velicina 14 (naslovi poglavlja) / 12 (tijelo, podnaslovi, literatura, sazeci); prored u glavnom tekstu 1,5; fusnote velicina 10; sve margine (gornja/donja, lijeva/desna): 3 cm. Rad otisnut na papiru formata A4 (21x29,7 cm).",
+      "sourceId": "unizd-germanistika-pravilnik-zavrsni-2020",
+      "sourcePage": "Prilog 2, \"Izgled zavrsnog rada\"",
+      "scored": true
+    }
+  ]
+}

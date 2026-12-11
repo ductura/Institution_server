@@ -1,0 +1,101 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "fpzg-graduate",
+  "fakultet": "fpzg",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Fakultet političkih znanosti: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.fpzg.unizg.hr/images/50442907/Upute_za_pisanje_akademskih_radova_na_Fakultetu_politickih_znanosti.pdf",
+  "sourcePage": 16,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "fixedText": "Sveučilište u Zagrebu"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "fixedText": "Fakultet političkih znanosti"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Diplomski studij (npr. Diplomski studij politologije ili Diplomski studij novinarstva)"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "font": "Times New Roman",
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "DIPLOMSKI RAD"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "label": "Mentor/ica: titula, ime i prezime"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Student/ica: ime i prezime"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "label": "Zagreb, zatim mjesec i godina"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "sourceId": "fpzg-upute-akademski-radovi"
+    }
+  ],
+  "lokator": "fpzg-graduate"
+}

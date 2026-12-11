@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravos",
+  "profil": "pravos-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravos/drafts/pravos-doktorski.json",
+      "sha256": "c3f3c3118b447da571f9c404d7884e4ac35af67c91f68471c5a3b17086703aaf"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+      "sha256": "2bc08b0376c7fdefadd10f1f291f192a21b74b34fd007df65331864259b87113",
+      "sourceId": "pravos-upute-doktorski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravos-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "pravos-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad treba biti otisnut na papiru formata A4.",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "pravos-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "pravos-doktorski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova –Times New Roman (preporučeno)",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "pravos-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "pravos-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "pravos-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "pravos-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "pravos-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "pravos-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "pravos-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "pravos-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Disertaciju treba numerirati na način da se stranice označavaju arapskim brojkama od Uvoda do kraja rada.",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    }
+  ]
+}

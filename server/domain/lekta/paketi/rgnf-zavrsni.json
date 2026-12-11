@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "rgnf-final",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-zavrsni.json",
       "sha256": "559599ab14de79bf04ca84ca5e376b04d139b8b4407913af6e3632db0c326881"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/rgnf/rgnf-predlozak-2022.docx",

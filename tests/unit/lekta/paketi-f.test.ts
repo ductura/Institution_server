@@ -47,7 +47,7 @@ describe("f* institution packages", () => {
     expect(ids.has(p)).toBe(true);
     const raw = load(p);
     expect(raw.profil).toBe(p);
-    expect(raw.lektaCommit).toBe("d340aca91352");
+    expect(raw.lektaCommit).toBe("272ea0f90c42");
     expect(raw.pravila.length).toBeGreaterThan(0);
     expect(parseLektaPackage(raw).ok).toBe(true);
   });

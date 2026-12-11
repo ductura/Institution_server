@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fmtu",
+  "profil": "fmtu-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "fmtu-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fmtu/drafts/fmtu-zavrsni.json",
+      "sha256": "4894e0e75fc8d68b500da49f45ed8798c6c6924cf86e969771f14ecb921696f9"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+      "sha256": "700b66c3100a84cfe078b3144359aaba609ef27f5f4d12feb43d931c2f8bd7cd",
+      "sourceId": "fmtu-upute-zavrsni-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fmtu-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "odjeljak 7.1 Format, tekst, naslovi"
+      },
+      "ruleId": "fmtu-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "odjeljak 7.1 Format, tekst, naslovi"
+      },
+      "ruleId": "fmtu-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "odjeljak 7.1 Format, tekst, naslovi"
+      },
+      "ruleId": "fmtu-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "odjeljak 7.1 Format, tekst, naslovi"
+      },
+      "ruleId": "fmtu-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "odjeljak 7.1 Format, tekst, naslovi"
+      },
+      "ruleId": "fmtu-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "odjeljak 7.1 Format, tekst, naslovi"
+      },
+      "ruleId": "fmtu-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    }
+  ]
+}

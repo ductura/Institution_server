@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vevu",
+  "profil": "vevu-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vevu-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vevu/drafts/vevu-zavrsni.json",
+      "sha256": "a0904083f6e8ef75b58e3089c298cdf0eb436c7c67a47fbc760691b3f6c68d5c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vevu/vevu.pdf",
+      "sha256": "66d1e460151a2f32399d0019e0393ed8d78232bfed1cfb8718907307c70f6c0c",
+      "sourceId": "vevu-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vevu-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu.pdf",
+        "lokator": "Upute, Obrada teksta"
+      },
+      "ruleId": "vevu-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvučen.",
+      "sourceId": "vevu-upute-zavrsni",
+      "sourcePage": "Upute, Obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "vevu-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu.pdf",
+        "lokator": "Upute, Obrada teksta"
+      },
+      "ruleId": "vevu-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvučen.",
+      "sourceId": "vevu-upute-zavrsni",
+      "sourcePage": "Upute, Obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "vevu-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu.pdf",
+        "lokator": "Upute, Obrada teksta"
+      },
+      "ruleId": "vevu-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvučen.",
+      "sourceId": "vevu-upute-zavrsni",
+      "sourcePage": "Upute, Obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "vevu-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu.pdf",
+        "lokator": "Upute, Obrada teksta"
+      },
+      "ruleId": "vevu-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvučen.",
+      "sourceId": "vevu-upute-zavrsni",
+      "sourcePage": "Upute, Obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "vevu-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu.pdf",
+        "lokator": "Upute, Obrada teksta"
+      },
+      "ruleId": "vevu-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvučen.",
+      "sourceId": "vevu-upute-zavrsni",
+      "sourcePage": "Upute, Obrada teksta",
+      "scored": true
+    },
+    {
+      "id": "vevu-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu.pdf",
+        "lokator": "Upute, Obrada teksta"
+      },
+      "ruleId": "vevu-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4. Sve margine teksta trebaju biti 25 mm. Pri obradi teksta koristiti font Times New Roman. Naslove poglavlja pisati velikim slovima veličina fonta 14 pt Bold, naslove potpoglavlja malim slovima 12 pt Bold, a običan tekst 12 pt. Prored teksta u cijelom radu treba biti 1,5. Poravnanje teksta obostrano (justified), prvi red uvučen.",
+      "sourceId": "vevu-upute-zavrsni",
+      "sourcePage": "Upute, Obrada teksta",
+      "scored": true
+    }
+  ]
+}

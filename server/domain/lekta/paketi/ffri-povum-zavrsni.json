@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-povum-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-povum-zavrsni.json",
+      "sha256": "1c14361c04e22b1ef88f165aa595340f23ff1f64a4e97f31f736b810221dc567"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+      "sha256": "c42c0df84deb6843eb201f5996eef7b79ddcc88182cf7113c64006217690ecf4",
+      "sourceId": "ffri-povum-upute"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+      "sha256": "2d34e70f1497f6bd1e5b14a5291cf427a0b0f9bab1aed20e50b922bc7a3bcc80",
+      "sourceId": "ffri-pravilnik-zavrsni-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-povum-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad otisnut je racunalnim pisacem na papiru formata A4. Upotreba tipa slova Times New Roman, velicine 12 i proreda 1,5 u osnovnom tekstu... Poravnavanje teksta po obje margine (ukljucuje i osnovni tekst i biljeske).",
+      "sourceId": "ffri-povum-upute",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Upotreba tipa slova Times New Roman, veličine 12 i proreda 1,5 u osnovnom tekstu završnog rada; [...] Poravnavanje teksta po obje margine (uključuje i osnovni tekst i bilješke)",
+      "sourceId": "ffri-povum-upute",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Zavrsni rad otisnut je racunalnim pisacem na papiru formata A4. Upotreba tipa slova Times New Roman, velicine 12 i proreda 1,5 u osnovnom tekstu... Poravnavanje teksta po obje margine (ukljucuje i osnovni tekst i biljeske).",
+      "sourceId": "ffri-povum-upute",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8. (oblikovanje završnoga rada)"
+      },
+      "ruleId": "ffri-povum-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni rad otisnut je na papiru A4 formata (210 x 297 mm). Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Veličina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojčavanje stranica: u podnožju, desno, počevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8. (oblikovanje završnoga rada)",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Upotreba tipa slova Times New Roman, veličine 12 i proreda 1,5 u osnovnom tekstu završnog rada; [...] Poravnavanje teksta po obje margine (uključuje i osnovni tekst i bilješke)",
+      "sourceId": "ffri-povum-upute",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-zavrsni.pdf",
+        "lokator": "Clanak 9 Pravilnika + odsjecki dodatak"
+      },
+      "ruleId": "ffri-povum-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Upotreba tipa slova Times New Roman, veličine 12 i proreda 1,5 u osnovnom tekstu završnog rada; Upotreba tipa slova Times New Roman, veličine 10 i proreda 1 u tekstu bilješki",
+      "sourceId": "ffri-povum-upute",
+      "sourcePage": "Clanak 9 Pravilnika + odsjecki dodatak",
+      "scored": true
+    },
+    {
+      "id": "ffri-povum-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8., stavak 2."
+      },
+      "ruleId": "ffri-povum-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Obrojčavanje stranica: u podnožju, desno, počevši od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8., stavak 2.",
+      "scored": false
+    }
+  ]
+}

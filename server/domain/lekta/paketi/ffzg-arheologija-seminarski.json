@@ -1,0 +1,221 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffzg",
+  "profil": "ffzg-arheologija-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffzg/drafts/ffzg-arheologija-seminarski.json",
+      "sha256": "5a78abbde569af6d5ff5d52cc58ecd7833680a46016dc01e342852dacc1ed647"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+      "sha256": "007ac625ba065042ecbb3b1f2c1b40b0f20a00b9f23e139f6340e1eb9ddef32e",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffzg-arheologija-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pismeni rad piše se računalnim slogom Times New Roman 12 za tekst i 10 za bilješke.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pismeni rad piše se računalnim slogom Times New Roman 12 za tekst i 10 za bilješke.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Veličina slova bilješki",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Veličina slova bilješki",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pismeni rad piše se računalnim slogom Times New Roman 12 za tekst i 10 za bilješke.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta i bilješki treba biti 1.5, a rub na svim stranama 3 cm.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored teksta i bilješki treba biti 1.5, a rub na svim stranama 3 cm.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj s naslovima svih poglavlja",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadržaj s naslovima svih poglavlja",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "sadržaj mora sadržavati naslove svih poglavlja u seminarskom radu i stranice na kojima poglavlje počinje.",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 6",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg seminarskog rada (preporuka)",
+      "vrijednost": {
+        "min": 20,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg seminarskog rada (preporuka)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporučeni je opseg seminarskog rada 20-40 stranica teksta (uključujući likovne priloge i popise kratica, izvora i literature).",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "ffzg-arheologija-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obavezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sadrzaj",
+          "label": "sadržaj",
+          "terms": ["sadržaj", "sadrzaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "zaključak",
+          "terms": ["zaključak", "zakljucak"]
+        },
+        {
+          "key": "literatura",
+          "label": "popis literature",
+          "terms": ["literatura", "popis literature"]
+        },
+        {
+          "key": "sazetak",
+          "label": "sažetak i ključne riječi",
+          "terms": ["sažetak", "sazetak"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-arheologija-pisani-radovi-2014.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "ffzg-arheologija-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obavezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Obavezni dijelovi svakog pisanog rada Naslovna stranica Sadržaj Uvod Naslovi i podnaslovi odnosno poglavlja vezana uz temu rada Zaključak Popis slika Popis kratica (ako ste koristili kratice u tekstu rada) Popis izvora (ako ste koristili antičke izvore) Popis literature Sažetak i ključne riječi",
+      "sourceId": "ffzg-arheologija-pisani-radovi-2014",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    }
+  ]
+}

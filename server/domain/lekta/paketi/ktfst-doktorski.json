@@ -1,0 +1,199 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ktfst",
+  "profil": "ktfst-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ktfst/drafts/ktfst-doktorski.json",
+      "sha256": "2102aa850aeb3bf8242906a47630bb6ea2560f605b5764d25063c0b1f70bd1ad"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+      "sha256": "e62f0db1dd7fb80294aa3dd55514b5e3541aecf3c7fa7a6b7d3ec7b173d5c11b",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ktfst-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)"
+      },
+      "ruleId": "ktfst-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210×297).",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
+      },
+      "ruleId": "ktfst-doktorski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font (tip pisma): obavezna potpora svih hrvatskih znakova – Times New Roman",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
+      },
+      "ruleId": "ktfst-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina pisma: 12 tipografskih točaka",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
+      },
+      "ruleId": "ktfst-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)"
+      },
+      "ruleId": "ktfst-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva margina: 3,0 cm Desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Postavke stranice' (Upute o formalnom oblikovanju doktorskog rada)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)"
+      },
+      "ruleId": "ktfst-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Stranice trebaju biti numerirane.",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeracija od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)"
+      },
+      "ruleId": "ktfst-doktorski--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeracija od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broje se sve stranice od Uvoda do kraja rada.",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Upute o formalnom oblikovanju' (uvodni dio)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja teksta rada",
+      "vrijednost": [
+        "uvod",
+        "opći dio",
+        "metodika",
+        "rezultati i rasprava",
+        "zaključak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "odjeljak 'Rad mora sadrzavati'"
+      },
+      "ruleId": "ktfst-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja teksta rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Tekst rada koji sadrži sljedeća poglavlja: Uvod, Opći dio, Metodika, Rezultati i Rasprava, Zaključak, Literatura, Prilozi (neobvezno).",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "odjeljak 'Rad mora sadrzavati'",
+      "scored": true
+    }
+  ]
+}

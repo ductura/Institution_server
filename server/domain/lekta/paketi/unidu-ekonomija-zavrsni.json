@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unidu",
+  "profil": "unidu-ekonomija-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unidu-povijest-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unidu/drafts/unidu-ekonomija-zavrsni.json",
+      "sha256": "ff45cadca9fedce6e1665494c6cadabdf433fb6038e69d96ce6dffb9a77c3b0c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+      "sha256": "42164f5e762c1c0a5a404fe30cbd9c02e2fd763d5755fb3b1cae7da0bb2f93fb",
+      "sourceId": "unidu-ekonomija-prirucnik-2024"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unidu-ekonomija-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri oblikovanju teksta pratite sljedeće smjernice: veličina stranice: A4 (210 x 297 mm); margine (sve): 2,5 cm; font slova: Calibri, 12pt; tekst: obostrano poravnano.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, oblikovanje teksta (str. 13)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri oblikovanju teksta pratite sljedeće smjernice: veličina stranice: A4 (210 x 297 mm); margine (sve): 2,5 cm; font slova: Calibri, 12pt; tekst: obostrano poravnano.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, oblikovanje teksta (str. 13)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Calibri"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri oblikovanju teksta pratite sljedeće smjernice: veličina stranice: A4 (210 x 297 mm); margine (sve): 2,5 cm; font slova: Calibri, 12pt; tekst: obostrano poravnano.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, oblikovanje teksta (str. 13)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri oblikovanju teksta pratite sljedeće smjernice: veličina stranice: A4 (210 x 297 mm); margine (sve): 2,5 cm; font slova: Calibri, 12pt; tekst: obostrano poravnano.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, oblikovanje teksta (str. 13)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, oblikovanje teksta (str. 13)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pri oblikovanju teksta pratite sljedeće smjernice: veličina stranice: A4 (210 x 297 mm); margine (sve): 2,5 cm; font slova: Calibri, 12pt; tekst: obostrano poravnano.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, oblikovanje teksta (str. 13)",
+      "scored": true
+    }
+  ]
+}

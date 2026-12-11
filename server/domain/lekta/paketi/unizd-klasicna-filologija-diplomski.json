@@ -1,0 +1,152 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-klasicna-filologija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-klasicna-filologija-diplomski.json",
+      "sha256": "ce2c089f6bd2f37342174d456d4f9ab3f475500500804c4a8ca02d180b27640a"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+      "sha256": "5a30c66a903be73d630f0fa4acc8e62c25bf17136b31a163c7c1e9462356caac",
+      "sourceId": "unizd-klasicna-filologija-upute-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-klasicna-filologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "str. 2-3 \"Postavke stranice\""
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tip pisma (font): Times New Roman. Tijelo teksta: 12 tipografskih tocaka (fusnote 10). Lijeva i desna margina: 2,5 cm; gornja i donja: 2,5 cm. U tijelu teksta prored 1,5. Tekst je obostrano poravnat.",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "str. 2-3 \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "str. 2-3 \"Postavke stranice\""
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tip pisma (font): Times New Roman. Tijelo teksta: 12 tipografskih tocaka (fusnote 10). Lijeva i desna margina: 2,5 cm; gornja i donja: 2,5 cm. U tijelu teksta prored 1,5. Tekst je obostrano poravnat.",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "str. 2-3 \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "str. 2-3 \"Postavke stranice\""
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: u tijelu teksta: 1,5 lines",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "str. 2-3 \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "str. 2-3 \"Postavke stranice\""
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tip pisma (font): Times New Roman. Tijelo teksta: 12 tipografskih tocaka (fusnote 10). Lijeva i desna margina: 2,5 cm; gornja i donja: 2,5 cm. U tijelu teksta prored 1,5. Tekst je obostrano poravnat.",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "str. 2-3 \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "str. 2-3 \"Postavke stranice\""
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tip pisma (font): Times New Roman. Tijelo teksta: 12 tipografskih tocaka (fusnote 10). Lijeva i desna margina: 2,5 cm; gornja i donja: 2,5 cm. U tijelu teksta prored 1,5. Tekst je obostrano poravnat.",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "str. 2-3 \"Postavke stranice\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "str. 2-3 \"Postavke stranice\""
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "podnožne bilješke (fusnote): 10 tipografskih točaka",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "str. 2-3 \"Postavke stranice\"",
+      "scored": true
+    }
+  ]
+}

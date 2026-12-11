@@ -1,0 +1,201 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-povijest-umj-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-povijest-umj-diplomski.json",
+      "sha256": "75a4bf4eda72865e2cdde83a526e6ed4df3359a5f631556ee977b2706aafb3c5"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+      "sha256": "084bbd032bd8cba8394dae06bc4e15be28e6ec79c8db997276e8bb55059a40c4",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-povijest-umj-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeci nacin: pismo Times New Roman, velicina 12, margine lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm, prored 1,5, tekst pisati s obostranim poravnanjem.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeci nacin: pismo Times New Roman, velicina 12, margine lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm, prored 1,5, tekst pisati s obostranim poravnanjem.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeci nacin: pismo Times New Roman, velicina 12, margine lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm, prored 1,5, tekst pisati s obostranim poravnanjem.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3,5cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3,5cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeci nacin: pismo Times New Roman, velicina 12, margine lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm, prored 1,5, tekst pisati s obostranim poravnanjem.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeci nacin: pismo Times New Roman, velicina 12, margine lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm, prored 1,5, tekst pisati s obostranim poravnanjem.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\""
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst treba formatirati na sljedeci nacin: pismo Times New Roman, velicina 12, margine lijevo 3,5 i desno 2,5 cm, gore i dolje 2,5 cm, prored 1,5, tekst pisati s obostranim poravnanjem.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Odjeljak 6 \"Upute za pisanje diplomskoga rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature i izvora (Harvardski stil)",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "str. 7 (odjeljak Naputci o navodjenju literature i citiranju)"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature i izvora (Harvardski stil)",
+      "category": "citation",
+      "quote": "Popis svih korištenih izvora i literature navodi se na kraju rada, organiziran abecednim redom prezimena autora, bez rednih brojeva. Ako se navodi više radova istog autora, treba ih nizati kronološkim redom. Ako se pak koristi više radova istog autora objavljenih iste godine, uz godinu se pridodaje slovo abecede (npr. 1985a., 1985b., 1985c., itd",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "str. 7 (odjeljak Naputci o navodjenju literature i citiranju)",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": {
+        "frontMatter": {
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "str. 4-5 (odjeljak 6. Upute za pisanje diplomskoga rada, Propisana struktura rada)"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "quote": "stranice numerirati arapskim brojkama u donjem desnom kutu - naslovnu stranicu te stranice sa sadržajem i sažecima ne numerirati ... Tekst (započeti numeraciju stranica) 1. Uvod: objašnjenje teme i prezentacija njene građe.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "str. 4-5 (odjeljak 6. Upute za pisanje diplomskoga rada, Propisana struktura rada)",
+      "scored": false
+    }
+  ]
+}

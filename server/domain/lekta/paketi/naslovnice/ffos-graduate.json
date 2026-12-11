@@ -1,0 +1,123 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "ffos-graduate",
+  "fakultet": "ffos",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Filozofski fakultet Osijek: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.ffos.unios.hr/download/upute-za-izradu-diplomskoga-rada.docx",
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Naziv sveucilista",
+      "fixedText": "Sveučilište J.J. Strossmayera u Osijeku"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Naziv fakulteta",
+      "fixedText": "Filozofski fakultet Osijek"
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Puni naziv jednopredmetnog ili dvopredmetnog studija"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 16,
+      "bold": true,
+      "label": "Naslov diplomskoga rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Naziv vrste rada",
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mentor (titula, ime i prezime)"
+    },
+    {
+      "role": "comentor",
+      "required": false,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Komentor ili sumentor (titula, ime i prezime)"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 14,
+      "label": "Mjesto i godina nastanka rada"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
+      "sha256": "20939c9037f0aed0bf4db1a6540ffc807973d1cf48b02b3e637e5c071fb8187b",
+      "sourceId": "ffos-upute-diplomski"
+    }
+  ],
+  "lokator": "ffos-graduate"
+}

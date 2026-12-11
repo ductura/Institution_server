@@ -1,0 +1,20 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/declarations/declarations.json",
+      "sha256": "adc1f34ae402a144d8a056b67e10103bd9bf9afe3116781d489ffdb4efa74a6e"
+    }
+  ],
+  "vrsta": "izjava",
+  "id": "veleknin-official",
+  "fakultet": "veleknin",
+  "status": "nepotvrdeno",
+  "porijeklo": "official",
+  "izvoriId": ["veleknin-upute-zavrsni-2020"],
+  "sourcePage": 22,
+  "tekst": "IZJAVA O AKADEMSKOJ ČESTITOSTI Ja, upišite ime i prezime (Matični broj: upišite matični broj) izjavljujem i svojim potpisom potvrđujem da je završni rad pod naslovom: upišite naslov rada isključivo rezultat mog vlastitog rada koji se temelji na mojim istraživanjima i oslanja se na objavljenu literaturu, a što pokazuju korištene bilješke i bibliografija. Izjavljujem da nijedan dio rada nije napisan na nedopušten način, odnosno da nije prepisan iz necitiranog rada, te da nijedan dio rada ne krši bilo čija autorska prava. Izjavljujem, također, da nijedan dio rada nije iskorišten za bilo koji drugi rad u bilo kojoj drugoj visokoškolskoj, znanstvenoj ili obrazovnoj ustanovi. Knin, upišite datum Potpis studenta/ice: ____________________________",
+  "lokator": "veleknin-official"
+}

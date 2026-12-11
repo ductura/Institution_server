@@ -45,6 +45,9 @@ export type FacultyFormat = {
   size: number | null;
   spacing: number | null;
   citationStyle: string | null;
+  /** Ids of the faculty's title-page template and declaration (SRV-LEKTA-OSVJEZI); null: none. */
+  titlePageTemplateId: string | null;
+  declarationId: string | null;
   rules: FacultyRule[];
 };
 
@@ -125,6 +128,8 @@ export function facultyFormatOf(profileId: string, pkg: LektaPackage): FacultyFo
       isText(style, FACULTY_CITATION_STYLE_MAX) && FACULTY_CITATION_STYLE.test(style)
         ? style
         : null,
+    titlePageTemplateId: pkg.naslovnicaId ?? null,
+    declarationId: pkg.izjavaId ?? null,
     rules: pkg.pravila
       .map(ruleOf)
       .filter((rule): rule is FacultyRule => rule !== null)

@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/unizd-fusnote.json",
+      "sha256": "80aa940b88b1db40f2ab1ecb18ebef9fc9511c6c059da51b00dcebae5eaf16f2"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "unizd-fusnote",
+  "fakultet": "unizd",
+  "stil": "unizd-fusnote",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Europski sustav fusnota (službene upute Odjela za turizam UNIZD)",
+  "sourceId": "unizd-turizam-upute",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "note-number"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}.[[ {volume}.]] {place}: {publisher}, {year}.[[, str. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. // {container}[[ / {editor}]].[[ {volume}.]] {place}: {publisher}, {year}. str. {pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "place", "publisher", "year", "pages"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container}.[[ {issue},]][[ {year},]] {pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors}, {title}[[, {year}]][[, {container}]], {url}, {accessed}.",
+      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title}. {place}: {institution}, {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}, {container}[[, br. {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/unizd-fusnote.json"
+}

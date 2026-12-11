@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-hispanistika-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-hispanistika-diplomski.json",
+      "sha256": "704598a8ab9515192f1ebbf0e1dd87c5419cd2a22cbb40e08b846f0b4f80032b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+      "sha256": "67f0a554a61bddab2cb84b995bc98d468731cb041ac7ca70894c7e00d102ac1d",
+      "sourceId": "unizd-hispanistika-upute-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-hispanistika-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "2.1.1. Uredjenje teksta"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman. Velicina slova: 12 (biljeske: 10). Prored: 1,5 (biljeske: 1). Poravnanje: s obje strane u tekstu i u biljeskama. Margine: 2,5 cm.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "2.1.1. Uredjenje teksta",
+      "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "2.1.1. Uredjenje teksta"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman. Velicina slova: 12 (biljeske: 10). Prored: 1,5 (biljeske: 1). Poravnanje: s obje strane u tekstu i u biljeskama. Margine: 2,5 cm.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "2.1.1. Uredjenje teksta",
+      "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "2.1.1. Uredjenje teksta"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman. Velicina slova: 12 (biljeske: 10). Prored: 1,5 (biljeske: 1). Poravnanje: s obje strane u tekstu i u biljeskama. Margine: 2,5 cm.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "2.1.1. Uredjenje teksta",
+      "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "2.1.1. Uredjenje teksta"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman. Velicina slova: 12 (biljeske: 10). Prored: 1,5 (biljeske: 1). Poravnanje: s obje strane u tekstu i u biljeskama. Margine: 2,5 cm.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "2.1.1. Uredjenje teksta",
+      "scored": true
+    },
+    {
+      "id": "unizd-hispanistika-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-hispanistika-upute-2022.pdf",
+        "lokator": "2.1.1. Uredjenje teksta"
+      },
+      "ruleId": "unizd-hispanistika-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font: Times New Roman. Velicina slova: 12 (biljeske: 10). Prored: 1,5 (biljeske: 1). Poravnanje: s obje strane u tekstu i u biljeskama. Margine: 2,5 cm.",
+      "sourceId": "unizd-hispanistika-upute-2022",
+      "sourcePage": "2.1.1. Uredjenje teksta",
+      "scored": true
+    }
+  ]
+}

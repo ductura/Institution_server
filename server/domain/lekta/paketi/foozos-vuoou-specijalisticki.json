@@ -1,0 +1,189 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "foozos",
+  "profil": "foozos-vuoou-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/foozos/drafts/foozos-vuoou-specijalisticki.json",
+      "sha256": "c70b3f89c360cd8c47c45848c0fb8a955998b25329c8ba2143e9d83479aa5548"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+      "sha256": "97c237b564c36cbeebee97d4cdc3d8c91b839aeb54df506793a28fc6dced7c1f",
+      "sourceId": "foozos-upute-specijalisticki-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "foozos-vuoou-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše kompjutorskim pisačem na formatu papira A4 i uvezuje.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše računalom u slovopisu „Times New Roman“, stil slovopisa „običan“, veličine 12., proreda 1,5 retka, poravnanje „obostrano“.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaku stranicu treba numerirati na način da se stranice do Uvoda numeriraju rimskim brojevima, a stranice od Uvoda pa nadalje arapskim brojevima.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "max": 150
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 9"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Okvirno, ne bi trebao prelaziti 150 stranica.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "str. 7"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se navodi koristeći se APA stilom navođenja koji je dostupan i na sljedećoj poveznici:",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "str. 7",
+      "scored": true
+    }
+  ]
+}

@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "grad",
   "profil": "grad-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "grad-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/grad/drafts/grad.json",
       "sha256": "555cc7d740e3bb48e9af9c1451b849de230007e3bdd336833c850e166f77bee2"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/grad/grad-predlozak-2024.docx",

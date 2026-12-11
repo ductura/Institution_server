@@ -1,0 +1,87 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fsb",
+  "profil": "fsb-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fsb/drafts/fsb-specijalisticki.json",
+      "sha256": "9bba4d4186b9e211a0a1a7e67809044757ffc07c3a7a3f7a1d04fb4619bb5078"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+      "sha256": "b4f82499fe6a9a10b789e9da8b05edeb007bd2affc961335cbb59b3562cd2efb",
+      "sourceId": "fsb-obveze-specijalisticki-web"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fsb-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "odjeljak Predaja zavrsnog rada (mrezna stranica)"
+      },
+      "ruleId": "fsb-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti u jednostranom A4 formatu s normalnim fontom 12 pt, s 1,5 rednim proredom.",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": "odjeljak Predaja zavrsnog rada (mrezna stranica)",
+      "scored": true
+    },
+    {
+      "id": "fsb-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "odjeljak Predaja zavrsnog rada (mrezna stranica)"
+      },
+      "ruleId": "fsb-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti u jednostranom A4 formatu s normalnim fontom 12 pt, s 1,5 rednim proredom.",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": "odjeljak Predaja zavrsnog rada (mrezna stranica)",
+      "scored": true
+    },
+    {
+      "id": "fsb-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "odjeljak Predaja zavrsnog rada (mrezna stranica)"
+      },
+      "ruleId": "fsb-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Rad mora biti u jednostranom A4 formatu s normalnim fontom 12 pt, s 1,5 rednim proredom.",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": "odjeljak Predaja zavrsnog rada (mrezna stranica)",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "agr-final",
+  "fakultet": "agr",
+  "razina": "final",
+  "vrstaRada": "zavrsni",
+  "naziv": "Agronomski fakultet: zavrsni rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.agr.unizg.hr/upload/nastava/bs_zavrsni_rad_uputa_20170612.pdf",
+  "sourcePage": 11,
+  "polja": [
+    {
+      "role": "university",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Calibri",
+      "sizePt": 16,
+      "uppercase": true,
+      "confidence": 1
+    },
+    {
+      "role": "faculty",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 0,
+      "font": "Calibri",
+      "sizePt": 16,
+      "bold": true,
+      "uppercase": true,
+      "confidence": 1
+    },
+    {
+      "role": "study",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 0,
+      "label": "Studij"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 1,
+      "font": "Calibri",
+      "sizePt": 16,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "placeyear",
+      "required": false,
+      "elementProvenance": "thesis-consensus",
+      "group": 1,
+      "font": "Calibri",
+      "sizePt": 16,
+      "confidence": 1
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 2,
+      "font": "Calibri",
+      "sizePt": 20,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 3,
+      "font": "Calibri",
+      "sizePt": 16,
+      "uppercase": true,
+      "label": "Oznaka zavrsnog rada"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-rules",
+      "group": 4,
+      "label": "Ime i prezime mentora"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/agr/agr-upute-zavrsni-2017.pdf",
+      "sha256": "b3ec76035faeedb729c41a046bb522e2b86dbe9f7ebdebee3ecfe7640a323781",
+      "sourceId": "agr-upute-zavrsni-2017"
+    }
+  ],
+  "lokator": "agr-final"
+}
