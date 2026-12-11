@@ -541,6 +541,8 @@ describe("route inventory", () => {
       "work.thesis-committee.get: app/api/works/[documentId]/thesis-committee/route.ts is not in the inventory",
       "work.thesis-committee.put: app/api/works/[documentId]/thesis-committee/route.ts is not in the inventory",
       "institution.thesis-overview.get: app/api/institution/thesis-overview/route.ts is not in the inventory",
+      "institution.thesis-report.get: app/api/institution/thesis-overview/report/route.ts is not in the inventory",
+      "institution.thesis-report-csv.get: app/api/institution/thesis-overview/report/csv/route.ts is not in the inventory",
       "practice.placements.post: app/api/practice/placements/route.ts is not in the inventory",
       "practice.placements.get: app/api/practice/placements/route.ts is not in the inventory",
       "practice.entries.get: app/api/practice/placements/[placementId]/entries/route.ts is not in the inventory",

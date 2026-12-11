@@ -72,6 +72,10 @@ export {
 } from "./repository-package/index.ts";
 export {
   createThesisOverviewStore,
+  reportCount,
+  type ReportCount,
+  shapeReport,
+  type ThesisReport,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,

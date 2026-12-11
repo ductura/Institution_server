@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8143);
+SELECT plan(8144);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3391,6 +3391,16 @@ SELECT is_empty(
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-V16-POPIS-FAKULTET: only ductus_app and the owner execute the thesis overview RPC'
 );
+-- NF-A-IZVJESCE-DEKANAT-SRV: actor-level cases are in 250-thesis-report.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.read_thesis_report(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-A-IZVJESCE-DEKANAT-SRV: only ductus_app and the owner execute the thesis report RPC'
+);
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute app.thesis_work_documents'
      FROM (SELECT rolname::text FROM pg_roles
@@ -4357,7 +4367,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_own_reconstruction_checkpoint(text,bigint)'), ('app.read_process_summary_source(text)'),
   ('app.read_replay_checkpoints(text,text[])'), ('app.read_replay_source(text)'),
   ('app.read_submission_receipt(uuid)'), ('app.read_submission_record(uuid)'), ('app.read_thesis_forms()'),
-  ('app.read_thesis_overview(text,integer,boolean,timestamp with time zone,uuid)'), ('app.read_thesis_setting()'),
+  ('app.read_thesis_overview(text,integer,boolean,timestamp with time zone,uuid)'), ('app.read_thesis_report(text)'),
+  ('app.read_thesis_setting()'),
   ('app.read_work_mentor_consent(text)'), ('app.read_work_mentor_consent_events(text)'),
   ('app.read_work_milestone_plan(text)'), ('app.read_work_milestone_states(text)'),
   ('app.read_work_milestones(text)'), ('app.read_work_revision_due(text)'), ('app.read_work_template(text)'),
