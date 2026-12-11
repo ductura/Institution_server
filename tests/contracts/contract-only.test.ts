@@ -64,6 +64,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
@@ -800,6 +801,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.admin-course-opening-resolution.post",
     ],
     routes: () => createCourseOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
+    call: "...createYearOpeningRoutesFor(databases.main)",
+    ids: ["institution.admin-year-opening-preview.post", "institution.admin-year-openings.post"],
+    routes: () => createYearOpeningRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
@@ -1584,6 +1591,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-openings.post",
       "institution.admin-course-openings.get",
       "institution.admin-course-opening-resolution.post",
+      "institution.admin-year-opening-preview.post",
+      "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",
