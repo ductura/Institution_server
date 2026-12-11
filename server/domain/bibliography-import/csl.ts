@@ -1,6 +1,6 @@
 // CSL JSON (Zotero "CSL JSON", Mendeley and Pandoc): reading and writing. Pure: no I/O.
 import { NO_PLACE, NO_PUBLISHER, finish } from "./build.ts";
-import { authorOf, cleanText, isoDateOf, pagesOf } from "./text.ts";
+import { authorResult, cleanText, isoDateOf, pagesOf } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type EntryRejection,
@@ -54,23 +54,28 @@ const KIND: Readonly<{ [type: string]: Neutral["kind"] }> = {
   post: "web",
 };
 
-function peopleOf(value: Json): Neutral["authors"] {
-  if (!Array.isArray(value)) return [];
+function peopleOf(value: Json): { out: Neutral["authors"]; lost: boolean } {
   const out: Neutral["authors"] = [];
+  let lost = false;
+  if (!Array.isArray(value)) return { out, lost };
   for (const item of value) {
-    if (!isObject(item)) continue;
+    if (!isObject(item)) {
+      lost = true;
+      continue;
+    }
     const literal = str(item.literal);
     const family = str(item.family);
     const given = str(item.given);
-    const author =
+    const result =
       literal !== undefined && family === undefined
-        ? authorOf(literal, true)
+        ? authorResult(literal, true)
         : family === undefined
-          ? null
-          : authorOf(`${cleanText(family)}, ${cleanText(given ?? "")}`);
-    if (author !== null) out.push(author);
+          ? { author: null, lost: true }
+          : authorResult(`${cleanText(family)}, ${cleanText(given ?? "")}`);
+    lost ||= result.lost;
+    if (result.author !== null) out.push(result.author);
   }
-  return out;
+  return { out, lost };
 }
 
 function neutralOf(item: { [key: string]: Json }): Neutral {
@@ -84,11 +89,14 @@ function neutralOf(item: { [key: string]: Json }): Neutral {
     return text === undefined ? undefined : cleanText(text);
   };
   const page = clean(item.page);
+  const authors = peopleOf(item.author);
+  const editorList = peopleOf(item.editor);
   return {
     kind,
     title: clean(item.title),
-    authors: peopleOf(item.author),
-    editors: peopleOf(item.editor).filter((p): p is SourcePerson => p.kind === "person"),
+    lost: authors.lost || editorList.lost || editorList.out.some((p) => p.kind !== "person"),
+    authors: authors.out,
+    editors: editorList.out.filter((p): p is SourcePerson => p.kind === "person"),
     year:
       issued?.[0] !== undefined && issued[0] >= 1000 && issued[0] <= 9999 ? issued[0] : undefined,
     container: clean(item["container-title"]) ?? clean(item["collection-title"]),

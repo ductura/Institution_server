@@ -744,3 +744,76 @@ describe("review of the second round", () => {
   });
 });
 let idCounter = 0;
+
+describe("review of the third round", () => {
+  const person = (i: number) => ({ family: `Autor${i}`, given: "A" });
+  const longName = "x".repeat(201);
+
+  it("refuses an entry with a person it cannot keep, in all three formats, instead of dropping the person", () => {
+    const csl = JSON.stringify([
+      {
+        type: "book",
+        title: "Jedan predug",
+        author: [person(1), { family: longName, given: "B" }],
+      },
+      {
+        type: "chapter",
+        title: "Urednik organizacija",
+        author: [person(1)],
+        "container-title": "Z",
+        editor: [{ literal: "Udruga" }],
+      },
+    ]);
+    expect(ok(parseBibliography("csl-json", csl, TODAY))).toMatchObject({
+      entries: [],
+      rejected: [
+        { index: 0, reason: "invalid_record" },
+        { index: 1, reason: "invalid_record" },
+      ],
+    });
+    const bib = `@book{k, author={Ok, A and ${longName}, B}, title={T}, year={2020}}`;
+    expect(ok(parseBibliography("bibtex", bib, TODAY)).rejected).toEqual([
+      { index: 0, reason: "invalid_record" },
+    ]);
+    const ris = `TY  - BOOK\nAU  - Ok, A\nAU  - ${longName}, B\nTI  - T\nER  - \n`;
+    expect(ok(parseBibliography("ris", ris, TODAY)).rejected).toEqual([
+      { index: 0, reason: "invalid_record" },
+    ]);
+    // An empty name is nothing to keep: it is not a loss.
+    const empty = "@book{k, author={Ok, A and and Dva, B}, title={T}, year={2020}}";
+    expect(ok(parseBibliography("bibtex", empty, TODAY)).entries).toHaveLength(1);
+  });
+
+  it("keeps a literal tilde and a double hyphen through a BibTeX export", () => {
+    const source = {
+      record: {
+        id: "00000000-0000-4000-8000-00000000000b",
+        type: "book",
+        authors: [{ kind: "person", family: "Autor", given: "A" }],
+        year: 2020,
+        title: "Priblizno x ~ y -- i dalje",
+        place: "Grad",
+        publisher: "Naklada ~ d.o.o.",
+      },
+      doi: null,
+      isbn: null,
+      undated: false,
+    } as unknown as ExportableSource;
+    for (const format of ["bibtex", "ris", "csl-json"] as const) {
+      const back = ok(parseBibliography(format, serializeBibliography(format, [source]), TODAY));
+      expect(back.entries[0]?.entry.draft, format).toMatchObject({
+        title: "Priblizno x ~ y -- i dalje",
+        publisher: "Naklada ~ d.o.o.",
+      });
+    }
+  });
+
+  it("reads an ISBN written with spaces, and still picks one out of several numbers", () => {
+    expect(normalizeIsbn("978 0 306 40615 7")).toBe("9780306406157");
+    expect(normalizeIsbn("ISBN 0 306 40615 2")).toBe("0306406152");
+    expect(normalizeIsbn("9780306406158 9780306406157")).toBe("9780306406157");
+    expect(normalizeIsbn("0306406152; 9780306406157")).toBe("0306406152");
+    const ris = "TY  - BOOK\nAU  - A, B\nTI  - T\nSN  - 978 0 306 40615 7\nER  - \n";
+    expect(ok(parseBibliography("ris", ris, TODAY)).entries[0]?.entry.isbn).toBe("9780306406157");
+  });
+});

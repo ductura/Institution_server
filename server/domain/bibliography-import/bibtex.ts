@@ -1,7 +1,7 @@
 // BibTeX (Zotero "BibTeX", Mendeley "BibTeX"): reading and writing. Pure: no I/O.
 import { finish } from "./build.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
-import { authorOf, cleanText, isoDateOf, pagesOf, unLatex, yearOf } from "./text.ts";
+import { authorResult, cleanText, isoDateOf, pagesOf, unLatex, yearOf } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type EntryRejection,
@@ -122,10 +122,15 @@ function wholeBraced(name: string): string | null {
 }
 
 /** "A and B and {Organization}" to authors; a name in one group of braces is an organization. */
-function names(value: string | undefined): { people: Neutral["authors"]; persons: SourcePerson[] } {
+function names(value: string | undefined): {
+  people: Neutral["authors"];
+  persons: SourcePerson[];
+  lost: boolean;
+} {
   const people: Neutral["authors"] = [];
   const persons: SourcePerson[] = [];
-  if (value === undefined) return { people, persons };
+  let lost = false;
+  if (value === undefined) return { people, persons, lost };
   // Split on the word "and" between white space at brace depth 0, in one pass.
   const parts: string[] = [];
   let depth = 0;
@@ -153,12 +158,14 @@ function names(value: string | undefined): { people: Neutral["authors"]; persons
     const inner = wholeBraced(trimmed);
     // One group of braces holds one name whole, a comma in it included: it is an organization.
     const organization = inner !== null;
-    const author = authorOf(trimmed, organization, true);
+    const result = authorResult(trimmed, organization, true);
+    lost ||= result.lost;
+    const author = result.author;
     if (author === null) continue;
     people.push(author);
     if (author.kind === "person") persons.push(author);
   }
-  return { people, persons };
+  return { people, persons, lost };
 }
 
 const KIND: Readonly<Record<string, Neutral["kind"]>> = {
@@ -190,8 +197,11 @@ function neutralOf(entry: RawEntry): Neutral {
   };
   const raw = (name: string) => entry.fields.get(name);
   const kind = KIND[entry.type] ?? null;
-  const { people } = names(raw("author"));
-  const { persons: editors } = names(raw("editor"));
+  const { people, lost: authorsLost } = names(raw("author"));
+  const editorNames = names(raw("editor"));
+  const editors = editorNames.persons;
+  // An editor that is an organization cannot be kept: the record holds persons only.
+  const lost = authorsLost || editorNames.lost || editorNames.people.length !== editors.length;
   const date = f("date") ?? f("year");
   const container =
     kind === "article" ? (f("journal") ?? f("journaltitle")) : (f("booktitle") ?? f("maintitle"));
@@ -199,6 +209,7 @@ function neutralOf(entry: RawEntry): Neutral {
   const organization = f("organization") ?? f("institution");
   return {
     kind,
+    lost,
     title: f("title"),
     // A report or thesis written by an organization with no author field: no author, refused.
     authors: people,
@@ -239,7 +250,12 @@ const unescapeRaw = (value: string): string => value.replace(/\\([\\{}_%&#$])/gu
 
 /** Braces and backslashes would change the meaning of the entry, so they are dropped. */
 const escapeBibtex = (value: string): string =>
-  value.replace(/[\\{}]/gu, "").replace(/([&%$#_])/gu, "\\$1");
+  value
+    .replace(/[\\{}]/gu, "")
+    .replace(/([&%$#_])/gu, "\\$1")
+    // Read back as a space and as an en dash unless they are written so that the reader keeps them.
+    .replace(/~/gu, "\\textasciitilde{}")
+    .replace(/--/gu, "-{}-");
 
 const personName = (p: SourcePerson) => `${p.family}, ${p.given}`;
 

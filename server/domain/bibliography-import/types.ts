@@ -54,6 +54,8 @@ export type ParsedFile =
 /** What every parser hands to `finish`: loosely typed values of one entry. */
 export type Neutral = {
   kind: "book" | "article" | "chapter" | "web" | null;
+  /** A person of the entry could not be kept whole (a name too long, an editor that is no person). */
+  lost?: boolean | undefined;
   title?: string | undefined;
   authors: SourceAuthorLike[];
   editors: SourcePerson[];

@@ -19,7 +19,9 @@ const accent = (mark: string): string => ACCENTS.get(mark) ?? "";
 
 /** LaTeX to plain text: accents, special letters, escaped symbols and braces. */
 export function unLatex(raw: string): string {
+  // A literal tilde is written \textasciitilde{} (a bare one is a space in LaTeX): kept through the pass.
   let text = raw
+    .replace(/\\textasciitilde\s*(?:\{\})?/gu, "\u0001")
     // \"{a}  \'e  \v{c}  \c c
     .replace(/\\([`'^~"=.])\s*\{?\\?([A-Za-z])\}?/gu, (_m, mark: string, letter: string) =>
       letter === "i" && mark !== "." ? "i" + accent(mark) : letter + accent(mark),
@@ -39,7 +41,10 @@ export function unLatex(raw: string): string {
     .replace(/\\([&%$#_{}])/gu, "$1")
     .replace(/\\textendash|--/gu, LATEX.dash)
     .replace(/~/gu, " ");
-  text = text.replace(/\\[A-Za-z]+\s*/gu, "").replace(/[{}]/gu, "");
+  text = text
+    .replace(/\\[A-Za-z]+\s*/gu, "")
+    .replace(/[{}]/gu, "")
+    .replace(/\u0001/gu, "~");
   return text.normalize("NFC");
 }
 
@@ -69,21 +74,29 @@ export function normalizeDoi(raw: string | undefined): string | null {
 /** An ISBN-10 or ISBN-13 as its digits with a valid check digit, or null. */
 export function normalizeIsbn(raw: string | undefined): string | null {
   if (raw === undefined) return null;
-  // Several numbers may share one field ("9780306406157; 0306406152"): take the first valid one.
-  // One-character delimiters, so a long run of white space costs a linear scan, not a backtrack.
-  for (const part of raw.slice(0, 2000).split(/[;,\s]/u)) {
-    if (part === "") continue;
-    const isbn = part
+  const valid = (text: string): string | null => {
+    const isbn = text
       .replace(/^isbn(?:-1[03])?:?\s*/iu, "")
       .replace(/[-\s]/gu, "")
       .toUpperCase();
-    if (!/^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})$/u.test(isbn)) continue;
+    if (!/^(?:[0-9]{9}[0-9X]|97[89][0-9]{10})$/u.test(isbn)) return null;
     const digits = [...isbn].map((c) => (c === "X" ? 10 : Number(c)));
     const ok =
       digits.length === 10
         ? digits.reduce((sum, d, i) => sum + d * (10 - i), 0) % 11 === 0
         : digits.reduce((sum, d, i) => sum + d * (i % 2 === 0 ? 1 : 3), 0) % 10 === 0;
-    if (ok) return isbn;
+    return ok ? isbn : null;
+  };
+  // Several numbers may share one field ("9780306406157; 0306406152"). One-character delimiters,
+  // so a long run of white space costs a linear scan. A number may itself be written with spaces
+  // ("978 0 306 40615 7"): a part is tried whole first, then word by word.
+  for (const part of raw.slice(0, 2000).split(/[;,]/u)) {
+    const whole = valid(part);
+    if (whole !== null) return whole;
+    for (const word of part.split(/\s/u)) {
+      const one = word === "" ? null : valid(word);
+      if (one !== null) return one;
+    }
   }
   return null;
 }
@@ -125,6 +138,17 @@ export function authorOf(
   if (given === "") given = family;
   if (codePoints(family) > MAX.family || codePoints(given) > MAX.given) return null;
   return { kind: "person", family, given };
+}
+
+/** `author` with the fact that a name that was there could not be kept (so the entry is refused). */
+export function authorResult(
+  raw: string,
+  organization = false,
+  latex = false,
+): { author: SourceAuthorLike | null; lost: boolean } {
+  if (cleanText(latex ? unLatex(raw) : raw) === "") return { author: null, lost: false };
+  const author = authorOf(raw, organization, latex);
+  return { author, lost: author === null };
 }
 
 /** A year from a free date ("2019", "2019-05-02", "May 2019"): four digits from 1000, or undefined. */

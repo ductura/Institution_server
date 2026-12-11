@@ -60,7 +60,7 @@ const stored = (extra: Row = {}): Row => ({
   ...extra,
 });
 
-async function fixture(initial: Row[], failSaveAt?: number) {
+async function fixture(initial: Row[], failSaveAt?: number, listDelayMs = 0) {
   let rows = initial;
   let saves = 0;
   const calls = vi.fn();
@@ -69,8 +69,12 @@ async function fixture(initial: Row[], failSaveAt?: number) {
     return run({
       async query<R>(sql: string, values?: readonly unknown[]) {
         calls(sql, values);
-        if (sql.includes("institution.work_sources("))
-          return { rows: rows as R[], rowCount: rows.length };
+        if (sql.includes("institution.work_sources(")) {
+          // The list as it was when the read began, however long the read takes.
+          const seen = rows;
+          if (listDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, listDelayMs));
+          return { rows: seen as R[], rowCount: seen.length };
+        }
         if (sql.includes("institution.save_work_source(")) {
           saves += 1;
           if (saves === failSaveAt) throw new Error("database down");
@@ -236,4 +240,19 @@ it("writes the list as a file of the format, empty list included, and refuses a 
     count: 0,
     text: "",
   });
+});
+
+it("two uploads of the same file at the same time add each source once", async () => {
+  // The read of the list is slow, so without the queue both uploads would read an empty list.
+  const { upload, calls } = await fixture([], undefined, 30);
+  const body = { format: "ris", text: FILE };
+  const [a, b] = await Promise.all([post(upload, body), post(upload, body)]);
+  expect(a.status).toBe(200);
+  expect(b.status).toBe(200);
+  const first = (await a.json()) as { imported: unknown[]; duplicates: unknown[] };
+  const second = (await b.json()) as { imported: unknown[]; duplicates: unknown[] };
+  expect(first.imported.length + second.imported.length).toBe(2);
+  expect(second.duplicates.length + first.duplicates.length).toBeGreaterThanOrEqual(2);
+  const saves = calls.mock.calls.filter(([sql]) => String(sql).includes("save_work_source("));
+  expect(saves).toHaveLength(2);
 });

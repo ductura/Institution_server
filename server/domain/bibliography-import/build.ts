@@ -35,6 +35,8 @@ const text = (value: string | undefined, max: number): string | undefined => {
  */
 export function finish(neutral: Neutral, today: string): Built {
   if (neutral.kind === null) return refuse("unsupported_type");
+  // Nothing is dropped: an entry that lost one of its people is refused, not saved shorter.
+  if (neutral.lost === true) return refuse("invalid_record");
   const title = text(neutral.title, SOURCE_TEXT_FIELD_MAX.title);
   if (title === undefined) return refuse("missing_title");
   if (neutral.authors.length === 0) return refuse("missing_author");

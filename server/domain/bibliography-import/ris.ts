@@ -1,6 +1,6 @@
 // RIS (Zotero "RIS", Mendeley "RIS"): reading and writing. Pure: no I/O.
 import { NO_PLACE, NO_PUBLISHER, finish } from "./build.ts";
-import { authorOf, cleanText, isoDateOf, pagesOf, yearOf } from "./text.ts";
+import { authorResult, cleanText, isoDateOf, pagesOf, yearOf } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type EntryRejection,
@@ -10,6 +10,7 @@ import {
   type ParsedFile,
 } from "./types.ts";
 import type { SourcePerson } from "../document/index.ts";
+import type { SourceAuthorLike } from "./types.ts";
 
 type RisRecord = { readonly tags: [string, string][] };
 
@@ -72,12 +73,21 @@ function neutralOf(record: RisRecord): Neutral {
   const type = record.tags.find(([t]) => t === "TY")?.[1].toUpperCase() ?? "";
   const kind = KIND.get(type) ?? null;
   // RIS writes a person as "Family, Given" and an organization as one name with no comma.
-  const people = all("AU", "A1")
-    .map((name) => authorOf(name.replace(/,\s*$/u, ""), !/,/u.test(name.replace(/,\s*$/u, ""))))
-    .filter((a) => a !== null);
-  const editors = all("A2", "ED")
-    .map((name) => authorOf(name))
-    .filter((a): a is SourcePerson => a !== null && a.kind === "person");
+  let lost = false;
+  const people: SourceAuthorLike[] = [];
+  for (const name of all("AU", "A1")) {
+    const bare = name.replace(/,\s*$/u, "");
+    const result = authorResult(bare, !/,/u.test(bare));
+    lost ||= result.lost;
+    if (result.author !== null) people.push(result.author);
+  }
+  const editors: SourcePerson[] = [];
+  for (const name of all("A2", "ED")) {
+    const result = authorResult(name);
+    // An editor that is an organization (no comma) is no person: refused, not dropped.
+    lost ||= result.lost || (result.author !== null && result.author.kind !== "person");
+    if (result.author !== null && result.author.kind === "person") editors.push(result.author);
+  }
   // In a chapter T2 is the book title; in an article it is the journal.
   const container = kind === "article" ? first("JO", "JF", "JA", "T2") : first("T2", "BT", "J2");
   const date = first("PY", "Y1", "DA");
@@ -87,6 +97,7 @@ function neutralOf(record: RisRecord): Neutral {
   const serial = first("SN");
   return {
     kind,
+    lost,
     title: first("TI", "T1"),
     authors: people,
     editors,
