@@ -32,9 +32,9 @@ import {
   createStudentDataExportRoutes,
   startServer,
   studentDataExportStorage,
-} from "../../http/index.ts";
+} from "../index.ts";
 
-import { buildStudentDataExportPackage, runStudentDataExportPass } from "./index.ts";
+import { buildStudentDataExportPackage, runStudentDataExportPass } from "../../downloads/index.ts";
 
 const institution = readFileSync(
   new URL("../../../db/main/tests/fixtures/institution.inc", import.meta.url),
