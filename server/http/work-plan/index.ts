@@ -12,15 +12,24 @@
 // write is accepted only at expectedStateVersion; another version is 409
 // conflict, with no plan in the answer. Access is decided before the version,
 // so another's work is 404 at any version.
+//
+// SRV-PLAN-V1-ZATVORI (DAN-622; owner's decision 1. 12., released 12. 12. 2026):
+// work.plan.put is closed. It keeps its contract in v1 and its own 401 and 404,
+// in that order: no live session is 401, a work id that is not one or a work
+// that is not the caller's (the database's read of the relation) is 404, so a
+// closed route tells nobody whose work exists (C-23). Only then 410
+// route_retired, the shared error of a retired route. The body is never read
+// and nothing is written; the connection closes. The plan is written only
+// through work.plan.state.put.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
 
 import {
   isWorkId,
+  ROUTE_RETIRED,
   workIdFromPath,
   workPlanRoutes,
-  WorkPlanInput,
   WorkPlanVersionedInput,
 } from "../../contracts/index.ts";
 import {
@@ -105,6 +114,29 @@ async function answer(
   }
 }
 
+/**
+ * The closed work.plan.put: the relation first (401, 404, 503 as the read
+ * answers them), then 410 route_retired. The unread body closes the connection.
+ */
+async function retired(
+  response: ServerResponse,
+  contract: Contract,
+  relation: () => Promise<WorkPlanAnswer>,
+): Promise<void> {
+  try {
+    const result = await relation();
+    if (result.status === "ok") {
+      return refuse(response, ROUTE_RETIRED.error.status, ROUTE_RETIRED.error.code);
+    }
+    if (result.status === "unauthenticated") return refuse(response, 401, "unauthorized");
+    if (result.status === "not_found") return refuse(response, 404, "not_found");
+    return refuse(response, 503, "unavailable");
+  } catch (error) {
+    reportServerError("route", error, requestIdOf(response), contract.id);
+    return refuse(response, 503, "unavailable");
+  }
+}
+
 function routeFor(plans: WorkPlanStore, contract: Contract): Route {
   const write = contract.method !== "GET";
   return {
@@ -127,15 +159,9 @@ function routeFor(plans: WorkPlanStore, contract: Contract): Route {
           versioned ? plans.readVersioned(token, documentId) : plans.read(token, documentId),
         );
       }
+      if (!versioned) return retired(response, contract, () => plans.read(token, documentId));
       const body = await jsonBody(request, response, contract);
       if (!body.ok) return;
-      if (!versioned) {
-        if (!Value.Check(WorkPlanInput, body.value)) {
-          return sendProblem(response, 422, "invalid_input");
-        }
-        const plan = body.value as PlanInput;
-        return answer(response, contract, () => plans.write(token, documentId, plan));
-      }
       if (!Value.Check(WorkPlanVersionedInput, body.value)) {
         return sendProblem(response, 422, "invalid_input");
       }

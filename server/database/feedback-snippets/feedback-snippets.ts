@@ -1,4 +1,4 @@
-// POST-SRV-PREDLOSCI-KOMENTARA (migration 20261223260000_feedback_snippet.sql): the port of a
+// POST-SRV-PREDLOSCI-KOMENTARA (migration 20261223310000_feedback_snippet.sql): the port of a
 // teacher's feedback snippets. Every read and write goes through an RPC, never the table, and
 // the owner and institution come only from the session. The database decides who may: the
 // list and an add need a confirmed teacher role; a change and a removal only the owner.

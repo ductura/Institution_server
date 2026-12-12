@@ -4,7 +4,7 @@
 // snippets a teacher; a snippet holds no student, work or assignment. A snippet may be shared
 // with one course the teacher teaches: its other open teachers read it, only the owner changes
 // or removes it. The owner and the institution come from the session, never from the request
-// (migration 20261223260000_feedback_snippet.sql).
+// (migration 20261223310000_feedback_snippet.sql).
 import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";

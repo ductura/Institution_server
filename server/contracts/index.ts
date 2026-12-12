@@ -660,7 +660,7 @@ export {
   SHARED_ERRORS,
   TOO_MANY_REQUESTS,
 };
-export { SESSION_IDLE_EXPIRED } from "./routes/index.ts";
+export { ROUTE_RETIRED, SESSION_IDLE_EXPIRED } from "./routes/index.ts";
 export {
   MentorWorkingStyleInput,
   MentorWorkingStyleParams,

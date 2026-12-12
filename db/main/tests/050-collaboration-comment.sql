@@ -174,7 +174,6 @@ SELECT bag_eq(
             ('collaboration.bind_suggestion_application(text,bigint)'),
             ('collaboration.suggestion_origin_ranges(text,bigint)'),
             ('collaboration.get_work_plan(text)'),
-            ('collaboration.put_work_plan(text,text,jsonb,jsonb)'),
             ('collaboration.put_work_plan_v(text,text,jsonb,jsonb,bigint)'),
             ('collaboration.get_work_plan_state(text)'),
             ('collaboration.put_work_plan_dues_v(text,text,jsonb,jsonb,jsonb,bigint)'),
@@ -183,7 +182,7 @@ SELECT bag_eq(
             ('collaboration.add_comment_thread_place(text,uuid,jsonb)'),
             ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
             ('collaboration.list_comments_v2(text)') $$,
-  'the web role executes exactly the six comment RPCs, the three consultation RPCs of 163 and its two answer RPCs (delete_comment from DAN-215), the two live RPCs of 051, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the seven RPCs of 201 (draft comments, publishing and review marks) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the three work plan RPCs of 261 and the two plan-with-deadlines RPCs of 262 and the draft with a kind of 261 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321');
+  'the web role executes exactly the six comment RPCs, the three consultation RPCs of 163 and its two answer RPCs (delete_comment from DAN-215), the two live RPCs of 051, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the seven RPCs of 201 (draft comments, publishing and review marks) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the draft with a kind of 261 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.oid IN ('collaboration.create_comment(text,text,jsonb)'::regprocedure,

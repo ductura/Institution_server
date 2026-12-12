@@ -1,4 +1,4 @@
--- POST-SRV-PREDLOSCI-KOMENTARA (20261223260000_feedback_snippet.sql): a
+-- POST-SRV-PREDLOSCI-KOMENTARA (20261223310000_feedback_snippet.sql): a
 -- teacher's feedback snippets. The owner lists, adds, changes and removes
 -- them; a snippet shared with a course is read by the other open teachers of
 -- that course and by nobody else. A student, a teacher of another course, a

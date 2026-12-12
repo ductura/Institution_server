@@ -1,6 +1,6 @@
 # Predlošci povratne informacije
 
-Port nastavnikovih predložaka povratne informacije (POST-SRV-PREDLOSCI-KOMENTARA; migracija `20261223260000_feedback_snippet.sql`; odluka vlasnika 12. 12. 2026.).
+Port nastavnikovih predložaka povratne informacije (POST-SRV-PREDLOSCI-KOMENTARA; migracija `20261223310000_feedback_snippet.sql`; odluka vlasnika 12. 12. 2026.).
 
 `createFeedbackSnippets(withActor)` daje četiri poziva, svaki u jednoj transakciji kroz RPC, nikad izravno u tablicu:
 
