@@ -110,6 +110,16 @@ describe("POST /api/v1/auth/logout", () => {
     expect(withNothing.headers.getSetCookie()).toEqual([CLEARED, MARK, CLEARED_ATTEMPT]);
   });
 
+  // KONZ-UREDJAJ-TRAJNI-SRV: the device cookie says which browser, not who is
+  // signed in, so signing out keeps it.
+  it("keeps the device cookie", async () => {
+    const response = await post({
+      ...SAME_ORIGIN,
+      cookie: `__Host-ductus_session=${TOKEN}; __Host-ductura-device=${"d".repeat(43)}`,
+    });
+    expect(response.headers.getSetCookie()).toEqual([CLEARED, MARK, CLEARED_ATTEMPT]);
+  });
+
   it("N5: nothing from the query reaches the address", async () => {
     const query = "?post_logout_redirect_uri=https://napadac.test/&client_id=drugi&state=x";
     const response = await post(SAME_ORIGIN, TOKEN, `${APP}/api/v1/auth/logout${query}`);

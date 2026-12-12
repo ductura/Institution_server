@@ -472,6 +472,7 @@ export {
 } from "./operator-trail.ts";
 export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
+export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";
@@ -521,7 +522,11 @@ export {
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
-export { createIdleMinutesFor, facultyRulesProblems } from "../database/index.ts";
+export {
+  createDeviceLabelReader,
+  createIdleMinutesFor,
+  facultyRulesProblems,
+} from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
   createSettingsValuesPutRouteFor,
