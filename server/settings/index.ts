@@ -49,3 +49,11 @@ export {
   type ErrorReportEnvironment,
   type ErrorReportSettings,
 } from "./error-report.ts";
+export {
+  ALARM_NOTICE_INTERVAL_VARIABLE,
+  ALARM_NOTICE_RECIPIENTS_VARIABLE,
+  alarmNoticeProblems,
+  alarmNoticeSettings,
+  DEFAULT_ALARM_NOTICE_INTERVAL_MINUTES,
+  type AlarmNoticeSettings,
+} from "./alarm-notice.ts";
