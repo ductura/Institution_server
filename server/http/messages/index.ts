@@ -96,8 +96,8 @@ function refusalSent(response: ServerResponse, result: { status: string }): bool
     case "invalid_input":
       sendProblem(response, 422, "invalid_input");
       return true;
-    case "too_many_requests":
-      sendProblem(response, 429, "too_many_requests");
+    case "too_many_attempts":
+      sendProblem(response, 429, "too_many_attempts");
       return true;
     default:
       return false;

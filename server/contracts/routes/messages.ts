@@ -114,7 +114,7 @@ const WRITE_ERRORS = [
   error(415, "unsupported_media_type"),
   error(400, "invalid_json"),
   error(422, "invalid_input"),
-  error(429, "too_many_requests"),
+  error(429, "too_many_attempts"),
   error(503, "unavailable"),
 ] as const;
 

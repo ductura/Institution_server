@@ -62107,7 +62107,7 @@
   },
   {
     "route": "messages.conversation-messages.post",
-    "name": "too-many-requests",
+    "name": "too-many-attempts",
     "request": {
       "params": {
         "conversationId": "00000000-0000-4000-8000-0000003510c1"
@@ -62125,13 +62125,10 @@
     "response": {
       "status": 429,
       "contentType": "application/json",
-      "headers": {
-        "retry-after": "30"
-      },
       "body": {
-        "error": "too_many_requests",
-        "code": "too_many_requests",
-        "messageKey": "errors.tooManyRequests",
+        "error": "too_many_attempts",
+        "code": "too_many_attempts",
+        "messageKey": "errors.tooManyAttempts",
         "status": 429,
         "requestId": "00000000-0000-4000-8000-0000003510b5"
       }
@@ -63223,7 +63220,7 @@
   },
   {
     "route": "messages.conversations.post",
-    "name": "too-many-requests",
+    "name": "too-many-attempts",
     "request": {
       "headers": {
         "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
@@ -63241,13 +63238,10 @@
     "response": {
       "status": 429,
       "contentType": "application/json",
-      "headers": {
-        "retry-after": "30"
-      },
       "body": {
-        "error": "too_many_requests",
-        "code": "too_many_requests",
-        "messageKey": "errors.tooManyRequests",
+        "error": "too_many_attempts",
+        "code": "too_many_attempts",
+        "messageKey": "errors.tooManyAttempts",
         "status": 429,
         "requestId": "00000000-0000-4000-8000-0000003510a0"
       }

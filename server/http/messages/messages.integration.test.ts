@@ -229,7 +229,7 @@ describe("writes", () => {
     for (const [status, code] of [
       ["not_found", 404],
       ["invalid_input", 422],
-      ["too_many_requests", 429],
+      ["too_many_attempts", 429],
       ["unauthorized", 401],
     ] as const) {
       posted = async () => ({ status });

@@ -228,9 +228,9 @@ export const CONVERSATION_HANDLERS: Handlers = {
       const started = store.conversations.filter(
         (c) => c.createdBy === account.id && Date.parse(c.createdAt) > since,
       );
-      if (started.length >= NEW_PER_DAY) return { error: "too_many_requests" };
+      if (started.length >= NEW_PER_DAY) return { error: "too_many_attempts" };
     }
-    if (overMessageLimit(state, account.id, now)) return { error: "too_many_requests" };
+    if (overMessageLimit(state, account.id, now)) return { error: "too_many_attempts" };
     const conversation: Conversation = existing ?? {
       conversationId: hex("c9000000", ++store.counter),
       kind: others.length === 1 && title === null ? "direct" : "group",
@@ -268,7 +268,7 @@ export const CONVERSATION_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const conversation = ownConversation(state, account.id, params.conversationId);
     if (conversation === undefined) return { error: "not_found" };
-    if (overMessageLimit(state, account.id, now)) return { error: "too_many_requests" };
+    if (overMessageLimit(state, account.id, now)) return { error: "too_many_attempts" };
     return {
       status: 201,
       body: { message: write(state, conversation, account.id, body.body, now) },

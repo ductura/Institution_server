@@ -127,7 +127,7 @@ describe("messages", () => {
       ["ZD401", "unauthorized"],
       ["ZD404", "not_found"],
       ["ZD422", "invalid_input"],
-      ["ZD429", "too_many_requests"],
+      ["ZD429", "too_many_attempts"],
     ] as const;
     for (const [code, status] of cases) {
       expect(await createMessagesPort(failing(code)).messages("t", CONVERSATION, null)).toEqual({

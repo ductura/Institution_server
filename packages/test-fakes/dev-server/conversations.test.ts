@@ -187,7 +187,7 @@ describe("conversations", () => {
     const limited = await write(teacher, "x");
     expect(limited.status).toBe(429);
     expect(
-      contractProblems("messages.conversation-messages.post", limited, "too_many_requests"),
+      contractProblems("messages.conversation-messages.post", limited, "too_many_attempts"),
     ).toEqual([]);
     for (let i = 0; i < 20; i += 1) expect((await write(student, `Odgovor ${i}`)).status).toBe(201);
     for (let i = 0; i < 11; i += 1)

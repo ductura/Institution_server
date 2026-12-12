@@ -5,7 +5,7 @@
 // The database decides who may (C-23): institution.start_conversation, post_conversation_message,
 // my_conversations, conversation_messages and read_conversation; only a member reads or writes.
 // Refusals are outcomes, never thrown: ZD401 unauthorized, ZD404 not_found, ZD422 invalid_input,
-// ZD429 too_many_requests. Any other error, and an answer that is not what the database promises,
+// ZD429 too_many_attempts. Any other error, and an answer that is not what the database promises,
 // is thrown. A page is 50 rows: the database gives at most 51, the 51st only tells there is more
 // (nextBefore is the id of the 50th).
 import type { ActorTransaction, WithActor } from "../index.ts";
@@ -49,7 +49,7 @@ export type ConversationDraft = {
 };
 
 export type MessagesRefusal = {
-  readonly status: "unauthorized" | "not_found" | "invalid_input" | "too_many_requests";
+  readonly status: "unauthorized" | "not_found" | "invalid_input" | "too_many_attempts";
 };
 export type ConversationsResult =
   { readonly status: "read"; readonly page: ConversationsPageRead } | MessagesRefusal;
@@ -108,7 +108,7 @@ function refusalOf(error: unknown, writing: boolean): MessagesRefusal | undefine
   if (code === "ZD401") return { status: "unauthorized" };
   if (code === "ZD404") return { status: "not_found" };
   if (code === "ZD422") return { status: "invalid_input" };
-  if (code === "ZD429") return { status: "too_many_requests" };
+  if (code === "ZD429") return { status: "too_many_attempts" };
   if (writing && typeof code === "string" && INPUT_REFUSALS.has(code)) {
     return { status: "invalid_input" };
   }
