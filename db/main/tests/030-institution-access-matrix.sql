@@ -1416,7 +1416,7 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.work_origin_segments_record(text,bigint,jsonb)', 'app.work_origin_segments(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.work_origin_segments_record(text,bigint,jsonb,integer,integer)', 'app.work_origin_segments(text,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-KARTA-RASPON: only the web role (and the owner) execute the RPCs of the ranges');
 
@@ -4531,7 +4531,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.withdraw_submission(uuid,text,text)'), ('app.work_document_in_assignment(text,uuid)'),
   ('app.work_event_disputes(text)'), ('app.work_origin_composition(text)'), ('app.work_origin_explain(text,uuid)'),
   ('app.work_origin_record(text,text,integer)'), ('app.work_origin_segments(text,bigint)'),
-  ('app.work_origin_segments_record(text,bigint,jsonb)'), ('app.work_origin_threshold_status(text)'),
+  ('app.work_origin_segments_record(text,bigint,jsonb,integer,integer)'), ('app.work_origin_threshold_status(text)'),
   ('app.work_submitted(uuid)'), ('assistant.begin_request(uuid,uuid,uuid,integer,text,text,text,text,text,text[])'),
   ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
   ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),

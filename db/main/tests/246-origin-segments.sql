@@ -25,7 +25,7 @@ RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
 $$;
 CREATE FUNCTION pg_temp.record(p_actor text, p_revision bigint, p_segments jsonb, p_doc text DEFAULT 'doc-a')
 RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, format('SELECT app.work_origin_segments_record(%L, %s, %L::jsonb)', p_doc, p_revision, p_segments))
+  SELECT pg_temp.ask(p_actor, format('SELECT app.work_origin_segments_record(%L, %s, %L::jsonb, NULL, NULL)', p_doc, p_revision, p_segments))
 $$;
 CREATE FUNCTION pg_temp.read(p_actor text, p_revision text DEFAULT 'NULL', p_doc text DEFAULT 'doc-a')
 RETURNS text LANGUAGE sql AS $$
@@ -52,7 +52,7 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.work_origin_segments_record(text,bigint,jsonb)',
+     CROSS JOIN unnest(ARRAY['app.work_origin_segments_record(text,bigint,jsonb,integer,integer)',
        'app.work_origin_segments(text,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'only the web role (and the owner) execute the RPCs');
@@ -61,7 +61,7 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.origin_segments_add(text,bigint,uuid,uuid,jsonb)',
+     CROSS JOIN unnest(ARRAY['app.origin_segments_add(text,bigint,uuid,uuid,jsonb,integer,integer)',
        'app.origin_segments_of(text,bigint,uuid,uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'the workers belong to the evidence and identity roles only');
