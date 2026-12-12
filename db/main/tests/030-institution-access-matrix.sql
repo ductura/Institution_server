@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8463);
+SELECT plan(8475);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1573,6 +1573,28 @@ SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.admin_action_log(
 FROM (VALUES
   ('iva', '2'), ('lea', '2'), ('vesna', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of works.
+-- Only the web role executes it; a confirmed administrator reads the own
+-- institution's openings (none here), any other account ZD403, no session
+-- ZD401. Rows, filters, pages and the 404 of another institution are in
+-- 345-institution-work-access.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_work_access'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname,
+             'app.institution_work_access(text,uuid,timestamptz,timestamptz,integer,integer)', 'EXECUTE') $$,
+  'NF-A-TRAG-PRISTUPA-SRV: only ductus_app and the owner execute the trail of openings'
+);
+SELECT is(pg_temp.ask(c.actor,
+    'SELECT count(*)::text FROM app.institution_work_access(NULL, NULL, NULL, NULL, 50, 0)'), c.result,
+  format('NF-A-TRAG-PRISTUPA-SRV: %s reads the trail of openings: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', '0'), ('lea', '0'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
 -- SRV-OP-SESIJE-UZIVO: the live sessions. Only the web role executes the four
 -- RPCs, the helpers are the owner's alone. The administrator reads the own
