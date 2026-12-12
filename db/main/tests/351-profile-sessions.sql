@@ -1,5 +1,5 @@
 -- POST-SRV-MOJE-SESIJE (owner 12. 12. 2026., Ductus#2071): a person sees and
--- closes the own sessions (20261223280000_profile_sessions.sql). Only the
+-- closes the own sessions (20261223320000_profile_sessions.sql). Only the
 -- caller's own live sessions, never another's: another's session is the same
 -- as none (ZD404); the calling session closes by logout (ZD409); a closed
 -- session is at once not signed in (ZD401). The device is two codes of closed
@@ -56,7 +56,7 @@ SELECT is_empty(
               WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
              UNION ALL SELECT 'public') AS r
       CROSS JOIN unnest(ARRAY['identity.my_live_session()', 'identity.my_session_row()',
-                              'identity.require_live_session(uuid)']) f
+                              'identity.require_live_session(uuid)', 'identity.forget_session_device()']) f
       WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'the helpers are private to their owner');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE')
@@ -76,8 +76,11 @@ SELECT is_empty($$ SELECT r.rolname || ' ' || p.priv
                     CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) p (priv)
                     WHERE has_table_privilege(r.rolname, 'identity.session_device', p.priv) $$,
   'no role but the owner holds a right on session_device');
-SELECT columns_are('identity', 'session_device', ARRAY['session_id', 'browser', 'platform', 'noted_at'],
-  'a device row is two codes and a time: no User-Agent, address or fingerprint');
+SELECT columns_are('identity', 'session_device', ARRAY['session_id', 'institution_id', 'browser', 'platform', 'noted_at'],
+  'a device row is the session, its institution, two codes and a time: no User-Agent, address or fingerprint');
+SELECT is_empty($$ SELECT conname FROM pg_constraint WHERE confrelid = 'identity.session'::regclass
+                     OR conrelid = 'identity.session_device'::regclass AND contype = 'f' $$,
+  'no foreign key: the device row goes with its session by the trigger');
 SELECT columns_are('identity', 'session',
   ARRAY['id', 'token_hash', 'user_id', 'institution_id', 'created_at', 'expires_at', 'closed_at', 'close_reason', 'last_seen_at', 'oidc_sid_hash'],
   'identity.session itself still holds no browser or device');
@@ -110,6 +113,8 @@ SELECT is(pg_temp.ask('ana', $$ SELECT bool_and(s.issued_at = date_trunc('millis
 
 -- 4. The device: two codes, the first note stays.
 SELECT is(pg_temp.ask('ana', $$ SELECT app.note_my_session_device('firefox', 'linux')::text $$), 'true', 'Ana notes her device');
+SELECT is((SELECT d.institution_id FROM identity.session_device d WHERE d.session_id = pg_temp.id('s_ana')), pg_temp.id('fak_a'),
+  'with the institution of her session');
 SELECT is(pg_temp.ask('ana', $$ SELECT app.note_my_session_device('chrome', 'windows')::text $$), 'false',
   'a second note changes nothing');
 SELECT is(pg_temp.ask(v.actor, format('SELECT app.note_my_session_device(%L, %L)::text', v.browser, v.platform)),
@@ -172,10 +177,19 @@ SELECT is(pg_temp.ask('ana3', 'SELECT count(*)::text FROM app.close_my_other_ses
 SELECT is(pg_temp.ask('ana3', 'SELECT string_agg(s.is_current::text, '','') FROM app.my_sessions() s'), 'true',
   'only the calling session is left');
 
--- 8. A device row goes with its session (the purge of ended sessions).
-DELETE FROM identity.session WHERE id = pg_temp.id('s_ana');
+-- 8. A device row goes with its session: the purge of ended sessions, as
+-- its owner, 31 days after Ana's first session was closed above.
+UPDATE identity.session SET created_at = now() - interval '32 days', last_seen_at = now() - interval '32 days',
+       expires_at = now() - interval '31 days', closed_at = now() - interval '31 days 12 hours'
+ WHERE id = pg_temp.id('s_ana');
+SELECT ok((SELECT count(*) FROM identity.session_device d WHERE d.session_id = pg_temp.id('s_ana')) = 1,
+  'the device of the closed session is still there');
+SET LOCAL ROLE ductus_retention;
+SELECT app.purge_ended_sessions(now() - interval '30 days');
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM identity.session WHERE id = pg_temp.id('s_ana')), 0, 'the purge removed the session');
 SELECT is((SELECT count(*)::int FROM identity.session_device d WHERE d.session_id = pg_temp.id('s_ana')), 0,
-  'deleting a session deletes its device');
+  'and its device with it');
 
 SELECT * FROM finish();
 ROLLBACK;

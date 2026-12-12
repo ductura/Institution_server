@@ -51,6 +51,15 @@ export const WORK_TEAM_CATEGORIES = [
 ] as const;
 /** The only notice a contribution carries; it is never absent (P-B). */
 export const WORK_TEAM_NOTICE = "not_authorship_evidence";
+/**
+ * NF-S-TIM-DOK-SRV-1: how a team works. separate_parts (the default, as every
+ * assignment before it): each member their own part. shared_document: the team
+ * works in one document that belongs to the team, and its members see each
+ * other's changes.
+ */
+export const WORK_TEAM_DOCUMENT_MODES = ["separate_parts", "shared_document"] as const;
+/** The notice a student gets before the work when the team shares one document (§5 rule 6). */
+export const WORK_TEAM_SHARED_DOCUMENT_NOTICE = "shared_document_members_see_changes";
 
 const Size = Type.Integer({ minimum: WORK_TEAM_SIZE_MIN, maximum: WORK_TEAM_SIZE_MAX });
 const Formation = Type.Union(WORK_TEAM_FORMATIONS.map((value) => Type.Literal(value)));
@@ -61,12 +70,28 @@ const Count = Type.Integer({ minimum: 0, maximum: 9_007_199_254_740_991 });
 const AssignmentParams = closed({ assignmentId: IdParam });
 const TeamParams = closed({ assignmentId: IdParam, teamId: IdParam });
 
-const Setting = closed({
+const DocumentMode = Type.Union(WORK_TEAM_DOCUMENT_MODES.map((value) => Type.Literal(value)));
+/**
+ * The mode of the team's work and, with a shared document, the notice that the
+ * members see each other's changes. The server always sends the mode; it is
+ * optional only so that a client of the earlier document still reads it.
+ */
+const DocumentFields = {
+  documentMode: Type.Optional(DocumentMode),
+  documentNotice: Type.Optional(Type.Literal(WORK_TEAM_SHARED_DOCUMENT_NOTICE)),
+};
+
+const SettingFields = {
   enabled: Type.Boolean(),
   minSize: Size,
   maxSize: Size,
   formation: Formation,
-});
+};
+/**
+ * The setting: in an answer always with its document mode (optional only for a
+ * client of the earlier document); in a body without it the mode in force stays.
+ */
+const Setting = closed({ ...SettingFields, documentMode: Type.Optional(DocumentMode) });
 const Member = closed({ givenName: PersonName, familyName: PersonName });
 
 /** What a student sees of their own team: the names of its members and nothing else. */
@@ -89,8 +114,9 @@ const StudentTeamState = Type.Union([
         maxItems: WORK_TEAMS_MAX,
       },
     ),
+    ...DocumentFields,
   }),
-  closed({ state: Type.Literal("member"), team: OwnTeam }),
+  closed({ state: Type.Literal("member"), team: OwnTeam, ...DocumentFields }),
 ]);
 
 const ContributionMember = closed({
@@ -144,7 +170,8 @@ export const institutionAssignmentTeamSettingPut = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the setting now in force",
+      description:
+        "the setting now in force, with its document mode (separate_parts or shared_document). Without documentMode in the body the mode in force stays. The mode can change only until a student first acknowledges the notice of the assignment; a change after that is 409 conflict.",
       body: Setting,
       headers: noStore,
     },
@@ -164,7 +191,8 @@ export const institutionAssignmentTeamSettingGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the setting in force",
+      description:
+        "the setting in force, with its document mode; an assignment that never had one reads separate_parts",
       body: Setting,
       headers: noStore,
     },
@@ -184,7 +212,8 @@ export const studentWorkTeamGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the student's team state",
+      description:
+        "the student's team state; none and member carry the document mode of the assignment and, with shared_document, the notice shared_document_members_see_changes (the team works in one shared document and its members see each other's changes)",
       body: StudentTeamState,
       headers: noStore,
     },

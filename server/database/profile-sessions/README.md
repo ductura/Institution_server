@@ -1,6 +1,6 @@
 # Vlastite sesije
 
-Port vlastitih sesija prijavljene osobe (POST-SRV-MOJE-SESIJE; migracija `20261223280000_profile_sessions.sql`, pgTAP `db/main/tests/351-profile-sessions.sql`). Svaki poziv je jedna `withActor` transakcija nad ključem sesije pozivatelja; baza odlučuje čije su sesije (samo vlastitog računa), pa ne ulazi ni id osobe ni ustanove.
+Port vlastitih sesija prijavljene osobe (POST-SRV-MOJE-SESIJE; migracija `20261223320000_profile_sessions.sql`, pgTAP `db/main/tests/351-profile-sessions.sql`). Svaki poziv je jedna `withActor` transakcija nad ključem sesije pozivatelja; baza odlučuje čije su sesije (samo vlastitog računa), pa ne ulazi ni id osobe ni ustanove.
 
 - `read` bilježi grubu vrstu preglednika i sustava trenutne sesije (prva bilješka ostaje), pa čita žive sesije, trenutnu prvu.
 - `close` zatvara jednu drugu živu sesiju vlastitog računa kao odjava; tuđa, zatvorena, istekla ili nepoznata sesija je `not_found`, trenutna `current`.

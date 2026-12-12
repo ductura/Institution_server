@@ -1,5 +1,5 @@
 // POST-SRV-MOJE-SESIJE: the own sessions of the signed-in person (migration
-// 20261223280000_profile_sessions.sql). Each call is one withActor
+// 20261223320000_profile_sessions.sql). Each call is one withActor
 // transaction over the caller's session key; the database decides whose
 // sessions they are (only the caller's own account), so no id of a person or
 // institution goes in. A row outside the expected shape makes the whole

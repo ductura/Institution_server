@@ -21341,7 +21341,8 @@
         "enabled": true,
         "minSize": 2,
         "maxSize": 4,
-        "formation": "student_choice"
+        "formation": "student_choice",
+        "documentMode": "separate_parts"
       }
     }
   },
@@ -21366,7 +21367,8 @@
         "enabled": false,
         "minSize": 2,
         "maxSize": 6,
-        "formation": "student_choice"
+        "formation": "student_choice",
+        "documentMode": "separate_parts"
       }
     }
   },
@@ -21467,7 +21469,8 @@
         "enabled": true,
         "minSize": 2,
         "maxSize": 4,
-        "formation": "student_choice"
+        "formation": "student_choice",
+        "documentMode": "separate_parts"
       }
     }
   },
@@ -21501,7 +21504,44 @@
         "enabled": true,
         "minSize": 3,
         "maxSize": 6,
-        "formation": "teacher_assigned"
+        "formation": "teacher_assigned",
+        "documentMode": "separate_parts"
+      }
+    }
+  },
+  {
+    "route": "institution.assignment-team-setting.put",
+    "name": "set-shared-document",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      },
+      "body": {
+        "enabled": true,
+        "minSize": 2,
+        "maxSize": 4,
+        "formation": "student_choice",
+        "documentMode": "shared_document"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "enabled": true,
+        "minSize": 2,
+        "maxSize": 4,
+        "formation": "student_choice",
+        "documentMode": "shared_document"
       }
     }
   },
@@ -22089,6 +22129,72 @@
         "messageKey": "errors.conflict",
         "status": 409,
         "requestId": "00000000-0000-4000-8000-000000007112"
+      }
+    }
+  },
+  {
+    "route": "institution.assignment-team-setting.put",
+    "name": "unknown-document-mode",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      },
+      "body": {
+        "enabled": true,
+        "minSize": 2,
+        "maxSize": 4,
+        "formation": "student_choice",
+        "documentMode": "together"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000007113"
+      }
+    }
+  },
+  {
+    "route": "institution.assignment-team-setting.put",
+    "name": "mode-after-acknowledgment",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      },
+      "body": {
+        "enabled": true,
+        "minSize": 2,
+        "maxSize": 4,
+        "formation": "student_choice",
+        "documentMode": "shared_document"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000007114"
       }
     }
   },
@@ -75479,7 +75585,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.318.0",
+        "apiVersion": "1.320.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -75495,7 +75601,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.318.0",
+        "apiVersion": "1.320.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -120601,7 +120707,45 @@
               "familyName": "Prvi"
             }
           ]
-        }
+        },
+        "documentMode": "separate_parts"
+      }
+    }
+  },
+  {
+    "route": "student.work-team.get",
+    "name": "member-shared-document",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "member",
+        "team": {
+          "teamId": "00000000-0000-4000-8000-00000000b201",
+          "members": [
+            {
+              "givenName": "Student",
+              "familyName": "Drugi"
+            },
+            {
+              "givenName": "Student",
+              "familyName": "Prvi"
+            }
+          ]
+        },
+        "documentMode": "shared_document",
+        "documentNotice": "shared_document_members_see_changes"
       }
     }
   },
@@ -120630,7 +120774,8 @@
             "teamId": "00000000-0000-4000-8000-00000000b201",
             "memberCount": 2
           }
-        ]
+        ],
+        "documentMode": "separate_parts"
       }
     }
   },
@@ -120654,7 +120799,8 @@
       "body": {
         "state": "none",
         "formation": "teacher_assigned",
-        "openTeams": []
+        "openTeams": [],
+        "documentMode": "separate_parts"
       }
     }
   },
@@ -203479,6 +203625,57 @@
         "messageKey": "errors.notFound",
         "status": 404,
         "requestId": "00000000-0000-4000-8000-0000000000bc"
+      }
+    }
+  },
+  {
+    "route": "work.plan.put",
+    "name": "route-retired",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nacrt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+        "purposes": [
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+            "purpose": "Uvesti izmišljeno pitanje rada."
+          },
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+            "purpose": "Opisati izmišljenu metodu."
+          }
+        ],
+        "terms": [
+          {
+            "term": "Izmišljeni pojam",
+            "definition": "Pojam izmišljen za primjer.",
+            "kind": "term"
+          },
+          {
+            "term": "IKP",
+            "definition": "Izmišljena kratica za primjer.",
+            "kind": "abbreviation"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 410,
+      "contentType": "application/json",
+      "body": {
+        "error": "route_retired",
+        "code": "route_retired",
+        "messageKey": "errors.routeRetired",
+        "status": 410,
+        "requestId": "00000000-0000-4000-8000-0000000000bd"
       }
     }
   },

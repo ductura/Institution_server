@@ -9,9 +9,11 @@
 --       noted once from the session's own request, the first note stays.
 --       Never the User-Agent itself, an address or any fingerprint: the codes
 --       are shared by millions of browsers. A separate table, so
---       identity.session keeps its columns (024-session-idle.sql); the row
---       goes with its session (ON DELETE CASCADE, so the purge of ended
---       sessions takes it too). Forced RLS, a policy for the owner only.
+--       identity.session keeps its columns (024-session-idle.sql), with the
+--       session's institution (033-institution-key.sql). No foreign key refers
+--       to a session row (181-purge-ended-sessions.sql): a trigger after the
+--       delete of a session deletes its device, so the purge of ended
+--       sessions takes it too. Forced RLS, a policy for the owner only.
 --
 --   app.note_my_session_device(browser, platform)
 --       notes the device of the caller's live session; true when this call
@@ -55,7 +57,8 @@ GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 CREATE TABLE identity.session_device (
-  session_id uuid PRIMARY KEY REFERENCES identity.session (id) ON DELETE CASCADE,
+  session_id uuid PRIMARY KEY,
+  institution_id uuid NOT NULL,
   browser text NOT NULL CHECK (browser IN ('chrome', 'edge', 'firefox', 'safari', 'opera', 'other')),
   platform text NOT NULL CHECK (platform IN ('windows', 'macos', 'linux', 'android', 'ios', 'chromeos', 'other')),
   noted_at timestamptz NOT NULL DEFAULT now()
@@ -64,6 +67,20 @@ CREATE TABLE identity.session_device (
 ALTER TABLE identity.session_device ENABLE ROW LEVEL SECURITY;
 ALTER TABLE identity.session_device FORCE ROW LEVEL SECURITY;
 CREATE POLICY session_device_owner ON identity.session_device TO ductus_identity USING (true) WITH CHECK (true);
+
+-- The device goes with its session, whoever deletes the session row (only the
+-- owner may: the purge of ended sessions).
+CREATE FUNCTION identity.forget_session_device() RETURNS trigger
+LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+  DELETE FROM identity.session_device d WHERE d.session_id = OLD.id;
+  RETURN NULL;
+END
+$$;
+REVOKE ALL ON FUNCTION identity.forget_session_device() FROM PUBLIC;
+CREATE TRIGGER forget_session_device AFTER DELETE ON identity.session
+  FOR EACH ROW EXECUTE FUNCTION identity.forget_session_device();
 
 -- The caller's live session (the state active), or NULL.
 CREATE FUNCTION identity.my_live_session(OUT session_id uuid, OUT user_id uuid, OUT institution_id uuid)
@@ -83,9 +100,10 @@ LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_session uuid;
+  v_institution uuid;
   v_rows integer;
 BEGIN
-  SELECT m.session_id INTO v_session FROM identity.my_live_session() m;
+  SELECT m.session_id, m.institution_id INTO v_session, v_institution FROM identity.my_live_session() m;
   IF v_session IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
@@ -94,8 +112,8 @@ BEGIN
      OR p_platform NOT IN ('windows', 'macos', 'linux', 'android', 'ios', 'chromeos', 'other') THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  INSERT INTO identity.session_device (session_id, browser, platform)
-  VALUES (v_session, p_browser, p_platform)
+  INSERT INTO identity.session_device (session_id, institution_id, browser, platform)
+  VALUES (v_session, v_institution, p_browser, p_platform)
   ON CONFLICT (session_id) DO NOTHING;
   GET DIAGNOSTICS v_rows = ROW_COUNT;
   RETURN v_rows > 0;
@@ -140,33 +158,19 @@ GRANT EXECUTE ON FUNCTION app.my_sessions() TO ductus_app;
 CREATE FUNCTION app.my_session_actor(OUT user_id uuid, OUT session_id uuid, OUT role text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-DECLARE
-  v_institution uuid;
 BEGIN
-  SELECT m.user_id, m.session_id, m.institution_id INTO user_id, session_id, v_institution
-    FROM identity.my_live_session() m;
+  SELECT m.user_id, m.session_id INTO user_id, session_id FROM identity.my_live_session() m;
   IF session_id IS NULL THEN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
-  role := CASE
-    WHEN EXISTS (SELECT 1 FROM institution.institution_role r
-                  WHERE r.user_id = my_session_actor.user_id AND r.institution_id = v_institution
-                    AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
-      THEN 'institution_admin'
-    WHEN EXISTS (SELECT 1 FROM identity.network_engineer_appointment n
-                  WHERE n.user_id = my_session_actor.user_id AND n.institution_id = v_institution
-                    AND n.revoked_at IS NULL AND n.appointed_at <= pg_catalog.now())
-      THEN 'network_engineer'
-    WHEN EXISTS (SELECT 1 FROM institution.mentorship m
-                  WHERE m.mentor_id = my_session_actor.user_id AND m.institution_id = v_institution
-                    AND m.ended_at IS NULL)
-      OR EXISTS (SELECT 1 FROM institution.institution_role r
-                  WHERE r.user_id = my_session_actor.user_id AND r.institution_id = v_institution
-                    AND r.role = 'teacher' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
-      THEN 'teacher'
-    WHEN EXISTS (SELECT 1 FROM identity.student_affiliation a
-                  WHERE a.user_id = my_session_actor.user_id AND a.institution_id = v_institution)
-      THEN 'student'
+  -- The role of the usage numbers (339), in the record's words: a mentor acts
+  -- as a teacher, an account with none of the roles has none.
+  role := CASE identity.usage_account_role(user_id)
+    WHEN 'institution_admin' THEN 'institution_admin'
+    WHEN 'network_engineer' THEN 'network_engineer'
+    WHEN 'mentor' THEN 'teacher'
+    WHEN 'teacher' THEN 'teacher'
+    WHEN 'student' THEN 'student'
   END;
 END
 $$;
@@ -286,5 +290,7 @@ DROP FUNCTION app.my_session_actor();
 DROP FUNCTION app.my_sessions();
 DROP FUNCTION app.note_my_session_device(text, text);
 DROP FUNCTION identity.my_live_session();
+DROP TRIGGER forget_session_device ON identity.session;
+DROP FUNCTION identity.forget_session_device();
 DROP TABLE identity.session_device;
 RESET ROLE;

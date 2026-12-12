@@ -9,7 +9,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // auth.logout.post (the calling session) and auth.logout-all.post (every
 // session, the calling one included); the live view of sessions
 // (sessions-live.ts) is the operator's and an administrator's, without names.
-// Database: 20261223280000_profile_sessions.sql.
+// Database: 20261223320000_profile_sessions.sql.
 
 /** The most sessions the list holds; the session limit keeps far fewer live. */
 export const PROFILE_SESSIONS_MAX = 100;
