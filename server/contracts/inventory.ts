@@ -1536,6 +1536,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
   },
+  // PORUKE-SRV (Ductus#2071): conversations between the users of one institution; Ductus has no such routes.
+  "app/api/conversations/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
+  "app/api/conversations/[conversationId]/messages/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
+  "app/api/conversations/[conversationId]/read/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
+  "app/api/notifications/conversation-messages/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
   // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice;
   // no Ductus route.
   "app/api/institution/teachers/[teacherId]/mentorship-transfer/route.ts": {

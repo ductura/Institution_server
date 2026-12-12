@@ -1003,6 +1003,21 @@ export {
   type CourseAnnouncementsResult,
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
+export {
+  type ConversationDraft,
+  type ConversationMessagePostResult,
+  type ConversationMessageRow,
+  type ConversationMessagesPageRead,
+  type ConversationMessagesResult,
+  type ConversationReadResult,
+  type ConversationRow,
+  type ConversationsPageRead,
+  type ConversationsResult,
+  type ConversationStartResult,
+  type MessagesPort,
+  type MessagesRefusal,
+  createMessagesPort,
+} from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   type AssessmentObjectionAnswer,

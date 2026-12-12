@@ -11,3 +11,5 @@ Obavijesti nastavniku (NF-N-OBAV-SRV): `GET /api/v1/notifications/work-events` v
 Obavijesti studentu o objavi (NF-N-OBJAVA-SRV): `GET /api/v1/notifications/course-announcements` vraća vlastite obavijesti vrste `course_announcement` (cilj je objava, uz kolegij), bez naslova i teksta; njih student čita na `/api/v1/student/courses/{courseId}/announcements`. Opći popis (`notifications.list.get`) tu vrstu izostavlja.
 
 `GET /api/v1/notifications/assessment-objections` (NF-N-PRIGOVOR-SRV): obavijesti vrste `assessment_objection`, nastavniku o podnesenom prigovoru (`filed`) i studentu o odgovoru (`answered`); samo identifikatori. Opći popis ih izostavlja.
+
+Obavijesti o novoj poruci u razgovoru (PORUKE-SRV): `GET /api/v1/notifications/conversation-messages` poslužuje `../messages`; opći popis (`notifications.list.get`) vrstu `conversation_message` izostavlja.
