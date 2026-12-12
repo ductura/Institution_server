@@ -56,6 +56,7 @@ import {
   createConsultationSlotRoutesFor,
   createCourseAggregateRouteFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createDeclarationQuestionRoutesFor,
   createLateSubmissionRoutesFor,
   createSubmissionReconstructionRoutesFor,
@@ -928,6 +929,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherRosterRoutesFor", () => createTeacherRosterRoutesFor(STAND_IN)],
   ["createInstitutionReadRoutesFor", () => createInstitutionReadRoutesFor(STAND_IN)],
   ["createDeadlineExtensionRoutesFor", () => createDeadlineExtensionRoutesFor(STAND_IN)],
+  ["createAssessmentObjectionRoutesFor", () => createAssessmentObjectionRoutesFor(STAND_IN)],
   ["createLegalHoldRoutesFor", () => createLegalHoldRoutesFor(STAND_IN)],
   [
     "createStudentDataExportRoutesFor",
