@@ -485,7 +485,9 @@ export {
 export {
   BIBLIOGRAPHY_FILE_NAMES,
   BIBLIOGRAPHY_TEXT_LIMIT,
+  bibliographyRecordWithId,
   isBibliographyFormat,
+  parseBibliographyFile,
   planBibliographyImport,
   serializeBibliography,
   type BibliographyFormat,
@@ -497,6 +499,7 @@ export {
   type SourceExistence,
   type StoredSource,
   type WorkSource,
+  type WorkSourceImport,
   type WorkSourceInput,
   type WorkSourceList,
   type WorkSourceRemove,
