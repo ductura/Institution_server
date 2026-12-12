@@ -359,7 +359,7 @@ export const studentWorkSourcesExportGet = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
   access: "student_enrolled",
   summary:
-    "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. A file longer than an import takes (text maxLength; only BibTeX escapes can get there) is 413 body_too_large and is not written. Read only; nothing is stored.",
+    "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. A file longer than an import takes (text maxLength; only BibTeX escapes can get there) is 413 too_large and is not written. Read only; nothing is stored.",
   request: {
     params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
     query: closed({ format: BibliographyFormat }),
@@ -376,7 +376,7 @@ export const studentWorkSourcesExportGet = defineRoute({
       }),
     },
   ],
-  errors: [...READ_ERRORS, error(413, "body_too_large"), error(422, "invalid_input")],
+  errors: [...READ_ERRORS, error(413, "too_large"), error(422, "invalid_input")],
 });
 
 export const studentSourcesRoutes = [

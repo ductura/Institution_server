@@ -172,7 +172,7 @@ export function createWorkSourceBibliographyRoutesFor({
           // A file longer than an import takes is refused, never written (only a BibTeX file of
           // tildes can get there; the limit is derived from the widest export of every format).
           const text = exportBibliography(format, list.sources, exportLimit);
-          if (text === null) return sendProblem(response, 413, "body_too_large");
+          if (text === null) return sendProblem(response, 413, "too_large");
           sendJson(response, 200, {
             format,
             fileName: BIBLIOGRAPHY_FILE_NAMES[format],

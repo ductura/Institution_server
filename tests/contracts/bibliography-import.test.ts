@@ -67,6 +67,6 @@ describe("bibliography import: contract and domain agree", () => {
       expect(envelope + 3 * BIBLIOGRAPHY_TEXT_MAX).toBeLessThanOrEqual(BIBLIOGRAPHY_BODY_MAX_BYTES);
     }
     // The export refuses what the import would not take (413), so the two texts share one limit.
-    expect(JSON.stringify(download.errors)).toContain("body_too_large");
+    expect(JSON.stringify(download.errors)).toContain('"too_large"');
   });
 });

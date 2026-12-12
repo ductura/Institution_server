@@ -160282,7 +160282,7 @@
     "/api/v1/student/assignments/{assignmentId}/bibliography": {
       "get": {
         "operationId": "student.work-sources.export.get",
-        "summary": "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. A file longer than an import takes (text maxLength; only BibTeX escapes can get there) is 413 body_too_large and is not written. Read only; nothing is stored.",
+        "summary": "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. A file longer than an import takes (text maxLength; only BibTeX escapes can get there) is 413 too_large and is not written. Read only; nothing is stored.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
         "parameters": [
@@ -160440,7 +160440,7 @@
             }
           },
           "413": {
-            "description": "body_too_large",
+            "description": "too_large",
             "content": {
               "application/json": {
                 "schema": {
@@ -160451,15 +160451,15 @@
                   ],
                   "properties": {
                     "error": {
-                      "const": "body_too_large",
+                      "const": "too_large",
                       "type": "string"
                     },
                     "code": {
-                      "const": "body_too_large",
+                      "const": "too_large",
                       "type": "string"
                     },
                     "messageKey": {
-                      "const": "errors.bodyTooLarge",
+                      "const": "errors.tooLarge",
                       "type": "string"
                     },
                     "status": {
@@ -160566,8 +160566,8 @@
           },
           {
             "status": 413,
-            "code": "body_too_large",
-            "key": "errors.body_too_large"
+            "code": "too_large",
+            "key": "errors.too_large"
           },
           {
             "status": 422,

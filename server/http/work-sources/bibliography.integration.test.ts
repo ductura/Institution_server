@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { BIBLIOGRAPHY_TEXT_MAX } from "../../contracts/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { planBibliographyImport, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createWorkSourceBibliographyRoutesFor } from "./bibliography.ts";
@@ -291,5 +291,49 @@ it("refuses an export longer than an import takes with 413 and writes nothing", 
   const short = await fixture([stored()], undefined, 0, full.text.length - 1);
   const refused = await read(short.download);
   expect(refused.status).toBe(413);
-  expect(await refused.json()).toMatchObject({ code: "body_too_large" });
+  expect(await refused.json()).toMatchObject({ code: "too_large" });
 });
+
+it("exports a list of the largest allowed articles whole in every format, and each file imports", async () => {
+  // 500 articles of the largest shape: 50 authors with the longest names, the longest title and
+  // journal. The limit is derived from the widest export, so none of the three files is refused.
+  const uuid = (i: number) => `00000000-0000-4000-8000-${String(0xc000 + i).padStart(12, "0")}`;
+  const rows = Array.from({ length: 500 }, (_, i) =>
+    stored({
+      id: uuid(i),
+      record: {
+        id: uuid(i),
+        type: "article",
+        authors: Array.from({ length: 50 }, () => ({
+          kind: "person",
+          family: "F".repeat(200),
+          given: "G".repeat(200),
+        })),
+        year: 2020,
+        title: `${"T".repeat(990)} ${String(i).padStart(5, "0")}`,
+        journal: "J".repeat(500),
+        volume: "V".repeat(50),
+        issue: "I".repeat(50),
+        pages: "1-9",
+      },
+    }),
+  );
+  const { download } = await fixture(rows);
+  let next = 0;
+  for (const format of ["bibtex", "ris", "csl-json"] as const) {
+    const answer = await fetch(`${download}?format=${format}`, { headers: { cookie: COOKIE } });
+    expect(answer.status, format).toBe(200);
+    const { text, count } = (await answer.json()) as { text: string; count: number };
+    expect(count).toBe(500);
+    expect(text.length).toBeLessThanOrEqual(BIBLIOGRAPHY_TEXT_MAX);
+    const plan = planBibliographyImport({
+      format,
+      text,
+      today: "2026-12-12",
+      existing: [],
+      newId: () => `00000000-0000-4000-8000-${String((next += 1)).padStart(12, "0")}`,
+    });
+    expect(plan).toMatchObject({ ok: true, rejected: [] });
+    expect(plan.ok && plan.added).toHaveLength(500);
+  }
+}, 60_000);
