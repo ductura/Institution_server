@@ -34,7 +34,7 @@ export const FEEDBACK_SNIPPET_HANDLERS: Handlers = {
     if (own.length >= FEEDBACK_SNIPPET_MAX_COUNT) return { error: "conflict" };
     const at = now.toISOString();
     const snippet: FakeFeedbackSnippet = {
-      id: idOf(state.feedbackSnippets.length + 1),
+      id: idOf(++state.feedbackSnippetsAdded),
       ownerId: account.id,
       text: body.text,
       sharedCourseId: body.sharedCourseId ?? null,

@@ -50,6 +50,30 @@ describe("feedback snippets on the dev fake server", () => {
     expect(((await send(state, PATH, { headers: teacher })).json as List).snippets).toEqual([]);
   });
 
+  it("never reuses the id of a removed snippet", async () => {
+    const state = createState();
+    const teacher = await signIn(state, "nastavnik");
+    const write = { ...teacher, ...ORIGIN };
+    const add = async (text: string) =>
+      (
+        (await send(state, PATH, { method: "POST", headers: write, body: { text } }))
+          .json as Snippet
+      ).id;
+    const first = await add("Prvi.");
+    const second = await add("Drugi.");
+    expect(
+      (await send(state, `${PATH}/${first}`, { method: "DELETE", headers: write })).status,
+    ).toBe(204);
+    const third = await add("Treći.");
+    expect(new Set([second, third]).size).toBe(2);
+    expect(
+      (await send(state, `${PATH}/${third}`, { method: "DELETE", headers: write })).status,
+    ).toBe(204);
+    expect(
+      ((await send(state, PATH, { headers: teacher })).json as List).snippets.map((s) => s.text),
+    ).toEqual(["Drugi."]);
+  });
+
   it("answers 404 for an unknown id, 422 for an empty text and 403 for a student", async () => {
     const state = createState();
     const teacher = await signIn(state, "nastavnik");

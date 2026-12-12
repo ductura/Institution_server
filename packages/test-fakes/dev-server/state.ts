@@ -452,6 +452,8 @@ export type State = {
   workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
   /** POST-SRV-PREDLOSCI-KOMENTARA: the teachers' feedback snippets, with their owner's account id. */
   feedbackSnippets: FakeFeedbackSnippet[];
+  /** How many snippets were ever added: the next id, never reused after a removal. */
+  feedbackSnippetsAdded: number;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -813,6 +815,7 @@ export function createState(
     workSources: [],
     workRules: new Map(),
     feedbackSnippets: [],
+    feedbackSnippetsAdded: 0,
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
