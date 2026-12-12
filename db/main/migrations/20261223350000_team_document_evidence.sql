@@ -189,90 +189,94 @@ $$;
 REVOKE ALL ON FUNCTION app.team_document_team(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.team_document_team(uuid, uuid) TO ductus_identity;
 
--- What the read policies of the evidence tables need of the caller, in one
--- value read once per statement: the institution and the user, and, only when
--- the institution has a team's document, the team documents and their
--- packages the caller reads as a current member (dv, pv) and the own ones the
--- caller no longer reads, having left the team (dh, ph). Only the caller's
--- own: for anyone else it is NULL, and a NULL scope shows no row.
-CREATE FUNCTION app.evidence_actor_scope(p_institution_id uuid, p_user_id uuid) RETURNS jsonb
+-- The keys the read policies of the evidence tables let the caller see, as
+-- one array read once per statement (an initplan, as 118 asks of every policy
+-- helper): p_kind 'd' gives document ids, 'p' package ids, 't' only the
+-- team's documents and 'h' only the left ones (for evidence.document, whose
+-- own rows keep the owner comparison of 20261126100600). They are the
+-- caller's own works (found by evidence_revision_principal_idx through their
+-- revision 0) without the team's documents the caller held and has left, and
+-- the team's documents the caller writes into as a current member. The
+-- institution and the user are the session's (U1): p_owner only carries the
+-- policies' actor row into the plan (193), and a key that is not the caller's
+-- own gives no rows. Document and package ids are unique across institutions,
+-- and every key here is of the caller's institution.
+CREATE FUNCTION app.evidence_visible_keys(p_owner text, p_kind text) RETURNS text[]
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
-  v_teams uuid[];
+  v_actor record;
+  v_teams uuid[] := '{}'::uuid[];
+  v_documents text[];
 BEGIN
-  IF p_institution_id IS NULL OR p_user_id IS NULL THEN
-    RETURN NULL;
+  SELECT a.user_id, a.institution_id INTO v_actor FROM app.current_actor() a;
+  IF v_actor.user_id IS NULL OR p_kind IS NULL OR p_kind NOT IN ('d', 'p', 't', 'h')
+     OR p_owner IS DISTINCT FROM v_actor.institution_id::text || '/' || v_actor.user_id::text THEN
+    RETURN '{}'::text[];
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM evidence.team_document t WHERE t.institution_id = p_institution_id) THEN
-    RETURN pg_catalog.jsonb_build_object('i', p_institution_id, 'u', p_user_id);
+  IF EXISTS (SELECT 1 FROM evidence.team_document t WHERE t.institution_id = v_actor.institution_id) THEN
+    v_teams := app.actor_shared_document_teams();
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM app.current_actor() a
-                  WHERE a.user_id = p_user_id AND a.institution_id = p_institution_id) THEN
-    RETURN NULL;
+  IF p_kind = 't' THEN
+    RETURN (SELECT coalesce(pg_catalog.array_agg(t.document_id), '{}'::text[]) FROM evidence.team_document t
+             WHERE t.institution_id = v_actor.institution_id AND t.team_id = ANY (v_teams));
   END IF;
-  v_teams := app.actor_shared_document_teams();
-  RETURN pg_catalog.jsonb_build_object(
-    'i', p_institution_id,
-    'u', p_user_id,
-    'dv', (SELECT coalesce(pg_catalog.jsonb_agg(t.document_id), '[]'::jsonb) FROM evidence.team_document t
-            WHERE t.institution_id = p_institution_id AND t.team_id = ANY (v_teams)),
-    'dh', (SELECT coalesce(pg_catalog.jsonb_agg(t.document_id), '[]'::jsonb) FROM evidence.team_document t
-            WHERE t.institution_id = p_institution_id AND t.holder_id = p_user_id
-              AND NOT (t.team_id = ANY (v_teams))),
-    'pv', (SELECT coalesce(pg_catalog.jsonb_agg(k.id), '[]'::jsonb) FROM evidence.team_document t
-             JOIN evidence.package k ON k.document_id = t.document_id AND k.institution_id = t.institution_id
-            WHERE t.institution_id = p_institution_id AND t.team_id = ANY (v_teams)),
-    'ph', (SELECT coalesce(pg_catalog.jsonb_agg(k.id), '[]'::jsonb) FROM evidence.team_document t
-             JOIN evidence.package k ON k.document_id = t.document_id AND k.institution_id = t.institution_id
-            WHERE t.institution_id = p_institution_id AND t.holder_id = p_user_id
-              AND NOT (t.team_id = ANY (v_teams))));
+  IF p_kind = 'h' THEN
+    RETURN (SELECT coalesce(pg_catalog.array_agg(t.document_id), '{}'::text[]) FROM evidence.team_document t
+             WHERE t.institution_id = v_actor.institution_id AND t.holder_id = v_actor.user_id
+               AND NOT (t.team_id = ANY (v_teams)));
+  END IF;
+  SELECT coalesce(pg_catalog.array_agg(DISTINCT x.document_id), '{}'::text[]) INTO v_documents
+    FROM (SELECT r.document_id FROM evidence.document_revision r
+           WHERE r.principal_id = v_actor.user_id AND r.institution_id = v_actor.institution_id AND r.revision = 0
+             AND NOT EXISTS (SELECT 1 FROM evidence.team_document t
+                              WHERE t.document_id = r.document_id AND t.institution_id = r.institution_id
+                                AND NOT (t.team_id = ANY (v_teams)))
+          UNION
+          SELECT t.document_id FROM evidence.team_document t
+           WHERE t.institution_id = v_actor.institution_id AND t.team_id = ANY (v_teams)) x;
+  IF p_kind = 'd' THEN
+    RETURN v_documents;
+  END IF;
+  RETURN (SELECT coalesce(pg_catalog.array_agg(k.id), '{}'::text[]) FROM evidence.package k
+           WHERE k.document_id = ANY (v_documents) AND k.institution_id = v_actor.institution_id);
 END
 $$;
-
--- One row against that scope: the caller's own row (but not of a team's
--- document the caller left), or a row of a team's document the caller writes
--- into. p_kind is 'd' (keyed by document) or 'p' (keyed by package).
-CREATE FUNCTION app.evidence_row_visible(p_institution_id uuid, p_principal_id uuid, p_key text, p_kind text,
-                                          p_scope jsonb) RETURNS boolean
-LANGUAGE sql IMMUTABLE SET search_path = ''
-AS $$
-  SELECT coalesce((p_scope->>'i')::uuid = p_institution_id
-    AND (((p_scope->>'u')::uuid = p_principal_id AND NOT coalesce((p_scope->(p_kind || 'h')) ? p_key, false))
-         OR coalesce((p_scope->(p_kind || 'v')) ? p_key, false)), false)
-$$;
-REVOKE ALL ON FUNCTION app.evidence_actor_scope(uuid, uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION app.evidence_row_visible(uuid, uuid, text, text, jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.evidence_actor_scope(uuid, uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION app.evidence_row_visible(uuid, uuid, text, text, jsonb) TO ductus_app;
+REVOKE ALL ON FUNCTION app.evidence_visible_keys(text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.evidence_visible_keys(text, text) TO ductus_app;
 
 -- The read policies of 20261126100600 with the team's document: still one
 -- InitPlan, one lookup of the actor (193).
 ALTER POLICY evidence_document_read ON evidence.document
-  USING (app.evidence_row_visible(institution_id, principal_id, id, 'd', (
-    SELECT app.evidence_actor_scope((actor_row.actor).institution_id, (actor_row.actor).user_id)
-    FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row
-  )));
+  USING (((institution_id, principal_id) = (
+            SELECT (actor_row.actor).institution_id, (actor_row.actor).user_id
+            FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row)
+          AND NOT (id = ANY ((
+            SELECT app.evidence_visible_keys((actor_row.actor).institution_id::text || '/' || (actor_row.actor).user_id::text, 'h')
+            FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row)::text[])))
+         OR id = ANY ((
+            SELECT app.evidence_visible_keys((actor_row.actor).institution_id::text || '/' || (actor_row.actor).user_id::text, 't')
+            FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row)::text[]));
 ALTER POLICY evidence_revision_read ON evidence.document_revision
-  USING (app.evidence_row_visible(institution_id, principal_id, document_id, 'd', (
-    SELECT app.evidence_actor_scope((actor_row.actor).institution_id, (actor_row.actor).user_id)
+  USING (document_id = ANY ((
+    SELECT app.evidence_visible_keys((actor_row.actor).institution_id::text || '/' || (actor_row.actor).user_id::text, 'd')
     FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row
-  )));
+  )::text[]));
 ALTER POLICY evidence_package_read ON evidence.package
-  USING (app.evidence_row_visible(institution_id, principal_id, document_id, 'd', (
-    SELECT app.evidence_actor_scope((actor_row.actor).institution_id, (actor_row.actor).user_id)
+  USING (document_id = ANY ((
+    SELECT app.evidence_visible_keys((actor_row.actor).institution_id::text || '/' || (actor_row.actor).user_id::text, 'd')
     FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row
-  )));
+  )::text[]));
 ALTER POLICY evidence_segment_read ON evidence.segment
-  USING (app.evidence_row_visible(institution_id, principal_id, document_id, 'd', (
-    SELECT app.evidence_actor_scope((actor_row.actor).institution_id, (actor_row.actor).user_id)
+  USING (document_id = ANY ((
+    SELECT app.evidence_visible_keys((actor_row.actor).institution_id::text || '/' || (actor_row.actor).user_id::text, 'd')
     FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row
-  )));
+  )::text[]));
 ALTER POLICY evidence_receipt_read ON evidence.receipt
-  USING (app.evidence_row_visible(institution_id, principal_id, evidence_package_id, 'p', (
-    SELECT app.evidence_actor_scope((actor_row.actor).institution_id, (actor_row.actor).user_id)
+  USING (evidence_package_id = ANY ((
+    SELECT app.evidence_visible_keys((actor_row.actor).institution_id::text || '/' || (actor_row.actor).user_id::text, 'p')
     FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row
-  )));
+  )::text[]));
 
 -- The segments of a team's document in chain order, each with its revision,
 -- its author and the minute it was accepted; a segment from before the
@@ -1927,8 +1931,7 @@ ALTER POLICY evidence_receipt_read ON evidence.receipt
     SELECT (actor_row.actor).institution_id, (actor_row.actor).user_id
     FROM (SELECT app.current_actor() AS actor OFFSET 0) AS actor_row
   ));
-DROP FUNCTION app.evidence_row_visible(uuid, uuid, text, text, jsonb);
-DROP FUNCTION app.evidence_actor_scope(uuid, uuid);
+DROP FUNCTION app.evidence_visible_keys(text, text);
 DROP FUNCTION app.team_document_team(uuid, uuid);
 DROP TRIGGER segment_team_member ON evidence.segment;
 DROP FUNCTION evidence.guard_team_segment();
