@@ -172,6 +172,7 @@ import {
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
+  createOperatorActionRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
@@ -3542,6 +3543,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-O-DNEVNIK-SRV: a live session that is no operator reads no log of the
+  // operator's actions, and one that is no confirmed administrator not its
+  // institution's rows either.
+  "ops.operator-actions.get": {
+    method: "GET",
+    path: "/api/v1/ops/operator-actions",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.operator-actions.get": {
+    method: "GET",
+    path: "/api/v1/institution/operator-actions",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-INFRA-METRIKE: without a grant in force the view is 403, like the holder's check.
   "infrastructure.metrics.get": {
     method: "GET",
@@ -4570,6 +4586,7 @@ const FACTORIES = [
   "createInstitutionExitRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
+  "createOperatorActionRoutesFor",
   "createInfrastructureMetricsRouteFor",
   "createAppStateRoutesFor",
   "createRetentionRouteFor",
@@ -4832,6 +4849,8 @@ const MOUNTED = [
     trail: operatorTrail,
     issuer: onboardingIssuer(ENV),
   }),
+  // NF-O-DNEVNIK-SRV: the session is asked of the real database.
+  ...createOperatorActionRoutesFor(databases.main),
   // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
   createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
