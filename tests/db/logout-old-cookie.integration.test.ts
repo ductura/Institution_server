@@ -143,6 +143,7 @@ import {
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createSettingsReadRoutes,
+  createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
@@ -165,6 +166,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createProfileSessionsRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
@@ -2736,6 +2738,27 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // POST-SRV-MOJE-SESIJE: the own sessions. The live session lists itself; a
+  // close of an id that names none of its sessions is 404; "close the others"
+  // finds none to close (each test's account signs in anew).
+  "profile.sessions.get": {
+    method: "GET",
+    path: "/api/v1/profile/sessions",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.session-close.post": {
+    method: "POST",
+    path: "/api/v1/profile/sessions/00000000-0000-4000-8000-00000000dead/close",
+    body: () => undefined,
+    live: 404,
+  },
+  "profile.sessions-close-others.post": {
+    method: "POST",
+    path: "/api/v1/profile/sessions/close-others",
+    body: () => undefined,
+    live: 200,
+  },
   // PIL-KORISTENJE-SRV: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
   "institution.usage-metrics.get": {
@@ -3187,6 +3210,20 @@ const SESSION_ROUTES = {
     method: "GET",
     path: "/api/v1/settings/values?level=personal",
     body: () => undefined,
+    live: 200,
+  },
+  // POST-SRV-OSOBNO-TEMELJ: the live PATCH removes a row the account does not
+  // hold, so it writes nothing and the accounts of this file keep no settings row.
+  "settings.personal.get": {
+    method: "GET",
+    path: "/api/v1/settings/personal",
+    body: () => undefined,
+    live: 200,
+  },
+  "settings.personal.patch": {
+    method: "PATCH",
+    path: "/api/v1/settings/personal",
+    body: () => ({ values: [{ key: "display.reduced_motion", value: null }] }),
     live: 200,
   },
   // DAN-851-1d2: the interface language. A live POST saves `en` for the
@@ -4557,6 +4594,7 @@ const FACTORIES = [
   "createDownloadsManifestRoute",
   "createSettingsValuesPutRouteFor",
   "createSettingsReadRoutes",
+  "createPersonalSettingsRoutesFor",
   "createInterfaceLocaleRoutesFor",
   "createProblemReportRouteFor",
   "createProblemReportsRouteFor",
@@ -4688,6 +4726,7 @@ const FACTORIES = [
   "createMentorWorkloadRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
+  "createProfileSessionsRoutesFor",
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
@@ -4801,6 +4840,7 @@ const MOUNTED = [
   createDownloadsManifestRoute(),
   createSettingsValuesPutRouteFor(databases.main, operatorTrail),
   ...createSettingsReadRoutes(databases.main),
+  ...createPersonalSettingsRoutesFor(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
   createProblemReportsRouteFor(databases.main),
@@ -4940,6 +4980,7 @@ const MOUNTED = [
   createMentorWorkloadRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
+  ...createProfileSessionsRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),

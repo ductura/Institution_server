@@ -7,6 +7,14 @@ export {
   IDLE_MINUTES_CACHE_CAPACITY,
   IDLE_MINUTES_CACHE_MS,
 } from "./session-idle.ts";
+export {
+  readPersonalSettings,
+  writePersonalSettings,
+  type PersonalSettingRow,
+  type PersonalSettingsRead,
+  type PersonalSettingsWrite,
+  type PersonalSettingWrite,
+} from "./personal.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 export {
   readFacultyFormat,

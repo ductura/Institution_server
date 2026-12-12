@@ -2797,6 +2797,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "profile.session-close.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['sessionId'] === 'string') &&
+      value['sessionId'].length <= 64 &&
+      value['sessionId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "profile.upcoming-deadlines.get:query": (() => {
   const local0 = /^[1-5]$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -2851,6 +2860,19 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['artifactSha256'] === 'string') &&
       local1.test(value['artifactSha256']) &&
       Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "settings.personal.patch:body": (() => {
+  const local0 = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['values']) &&
+      value['values'].length <= 32 &&
+      value['values'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['key'] === 'string') && value['key'].length <= 64 && local0.test(value['key']) && (((((typeof value['value'] === 'boolean')) || ((typeof value['value'] === 'number' && Number.isInteger(value['value']))) || ((typeof value['value'] === 'string') && value['value'].length <= 256))) || ((value['value'] === null))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['values']) &&
+      Object.getOwnPropertyNames(value).length === 1
     )
   }
   })(),

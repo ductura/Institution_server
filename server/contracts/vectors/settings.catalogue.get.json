@@ -18,13 +18,15 @@
               "key": "notifications.email",
               "levels": ["personal"],
               "kind": "boolean",
-              "default": true
+              "default": true,
+              "group": "notifications"
             },
             {
               "key": "display.reduced_motion",
               "levels": ["personal"],
               "kind": "boolean",
-              "default": false
+              "default": false,
+              "group": "display"
             },
             {
               "key": "network.session_idle_minutes",

@@ -135,6 +135,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createProfileSessionsRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createAppAdminRouteFor,
@@ -263,6 +264,7 @@ import {
   createProcessSummaryDetailsRouteFor,
   createTeacherFastPathRouteFor,
   createSettingsReadRoutes,
+  createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
@@ -605,6 +607,8 @@ async function main(): Promise<void> {
       // Settings by level (S-1J-g, DAN-826; SRV-7E).
       createSettingsValuesPutRouteFor(databases.main, operatorTrail),
       ...createSettingsReadRoutes(databases.main),
+      // POST-SRV-OSOBNO-TEMELJ: the caller's personal settings, read and written together.
+      ...createPersonalSettingsRoutesFor(databases.main),
       // The interface language (S-M-1, DAN-851): GET and POST over the profile service.
       ...createInterfaceLocaleRoutesFor(databases.main),
       // The problem report (S-M-2, DAN-851): POST over the support service.
@@ -861,6 +865,10 @@ async function main(): Promise<void> {
       // each read goes to the log as operator.sessions_viewed when the logs
       // database is set.
       ...createSessionsLiveRoutesFor(databases.main, consoleLog),
+      // POST-SRV-MOJE-SESIJE: the signed-in person's own sessions, read and
+      // closed; each close is a session_revoked action record when the logs
+      // database is set.
+      ...createProfileSessionsRoutesFor(databases.main, consoleLog),
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
       createOpsEventsRouteFor(databases.logsReader, databases.main),

@@ -20,28 +20,37 @@ export type SettingLevel = (typeof SETTING_LEVELS)[number];
 /** The levels that may set a bound for the levels below (as the database). */
 export const BOUND_LEVELS: readonly SettingLevel[] = ["institution", "system", "network_security"];
 
-export type SettingDefinition =
-  | {
-      readonly key: string;
-      readonly levels: readonly SettingLevel[];
-      readonly kind: "boolean";
-      readonly default: boolean;
-    }
-  | {
-      readonly key: string;
-      readonly levels: readonly SettingLevel[];
-      readonly kind: "integer";
-      readonly default: number;
-      readonly min: number;
-      readonly max: number;
-    }
-  | {
-      readonly key: string;
-      readonly levels: readonly SettingLevel[];
-      readonly kind: "enum";
-      readonly default: string;
-      readonly values: readonly string[];
-    };
+/**
+ * The section of a personal key (POST-SRV-OSOBNO-TEMELJ): the interface builds
+ * its sections of personal settings from it, without a list of its own. Every
+ * key the personal level may hold has one, and no other key has one.
+ */
+type Grouped = { readonly group?: string };
+
+export type SettingDefinition = Grouped &
+  (
+    | {
+        readonly key: string;
+        readonly levels: readonly SettingLevel[];
+        readonly kind: "boolean";
+        readonly default: boolean;
+      }
+    | {
+        readonly key: string;
+        readonly levels: readonly SettingLevel[];
+        readonly kind: "integer";
+        readonly default: number;
+        readonly min: number;
+        readonly max: number;
+      }
+    | {
+        readonly key: string;
+        readonly levels: readonly SettingLevel[];
+        readonly kind: "enum";
+        readonly default: string;
+        readonly values: readonly string[];
+      }
+  );
 
 const define = (definition: SettingDefinition): SettingDefinition =>
   Object.freeze({
@@ -78,9 +87,21 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
  */
 export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // D-298, personal: notifications.
-  define({ key: "notifications.email", levels: ["personal"], kind: "boolean", default: true }),
+  define({
+    key: "notifications.email",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "notifications",
+  }),
   // D-298, personal: display.
-  define({ key: "display.reduced_motion", levels: ["personal"], kind: "boolean", default: false }),
+  define({
+    key: "display.reduced_motion",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "display",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
@@ -279,4 +300,85 @@ export function boundOfFields(fields: {
 /** The default of a key, or undefined for a key outside the catalogue. */
 export function defaultOf(key: unknown): boolean | number | string | undefined {
   return settingOf(key)?.default;
+}
+
+// POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026.): the caller's personal
+// settings, read and written together over settings.value at the personal
+// level (settings.personal.get and settings.personal.patch).
+
+/** The keys the personal level may hold, in catalogue order. */
+export const PERSONAL_SETTINGS: readonly SettingDefinition[] = Object.freeze(
+  SETTINGS_CATALOGUE.filter((definition) => definition.levels.includes("personal")),
+);
+
+/** One of the caller's own personal rows, as settings.read_values gives it. */
+export type PersonalRow = {
+  readonly key: string;
+  readonly value: unknown;
+  readonly updatedAt: string;
+};
+
+export type PersonalSetting = {
+  readonly key: string;
+  readonly value: boolean | number | string;
+  readonly source: "personal" | "institution" | "default";
+  readonly bound: null;
+  readonly updatedAt: string | null;
+};
+
+/**
+ * Every personal key with the value that holds for the caller: the caller's
+ * own row when it fits the key (source personal), else the default. A row of
+ * a key outside the personal catalogue is not shown; a row whose value no
+ * longer fits its key holds nothing and the default shows. Every personal key
+ * now has the personal level alone, so no institution value or bound can hold
+ * for it; a key shared with a higher level needs a scoped read of that
+ * level's value and bound first, and until then this refuses, so nothing
+ * shows a value the caller does not get.
+ */
+export function personalSettingsOf(rows: readonly PersonalRow[]): readonly PersonalSetting[] {
+  if (PERSONAL_SETTINGS.some((definition) => definition.levels.length > 1))
+    throw new Error("a shared personal key requires a read of the higher levels");
+  const own = new Map(rows.map((row) => [row.key, row]));
+  return PERSONAL_SETTINGS.map((definition) => {
+    const row = own.get(definition.key);
+    return row !== undefined && fitsDefinition(definition, row.value)
+      ? {
+          key: definition.key,
+          value: row.value as boolean | number | string,
+          source: "personal" as const,
+          bound: null,
+          updatedAt: row.updatedAt,
+        }
+      : {
+          key: definition.key,
+          value: definition.default,
+          source: "default" as const,
+          bound: null,
+          updatedAt: null,
+        };
+  });
+}
+
+/** One item of settings.personal.patch: a value, or null to remove the caller's row. */
+export type PersonalWrite = {
+  readonly key: string;
+  readonly value: boolean | number | string | null;
+};
+
+/**
+ * May these writes reach the database together? Every key is a personal key
+ * of the catalogue, at most once, with a value of its kind inside its limits
+ * or null. The first refusal is the answer, and then nothing is written:
+ * SETTING_DUPLICATE_KEY and those of checkSettingWrite.
+ */
+export function checkPersonalWrites(writes: readonly PersonalWrite[]): Result<null> {
+  const seen = new Set<string>();
+  for (const write of writes) {
+    if (seen.has(write.key)) return refuse("SETTING_DUPLICATE_KEY");
+    seen.add(write.key);
+    const checked = checkSettingWrite({ level: "personal", ...write, bound: null });
+    if (!checked.ok) return checked;
+  }
+  return { ok: true, value: null };
 }

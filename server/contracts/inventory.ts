@@ -811,6 +811,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
   },
+  // POST-SRV-MOJE-SESIJE (Ductus#2071): the own sessions of the signed-in person; Ductus has no such route.
+  "app/api/profile/sessions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
+  "app/api/profile/sessions/[sessionId]/close/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
+  "app/api/profile/sessions/close-others/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
   // STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student; Ductus has no such route.
   "app/api/student/calendar-feed/route.ts": {
     methods: ["GET", "POST", "DELETE"],
@@ -1070,6 +1083,12 @@ export const SERVER_SOURCES: Readonly<
   },
   "app/api/teacher/feedback-snippets/[snippetId]/route.ts": {
     methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  // POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026., settings and sounds): the
+  // caller's personal settings, read and written together; no Ductus route.
+  "app/api/settings/personal/route.ts": {
+    methods: ["GET", "PATCH"],
     source: "danielrisavi77-create/Ductus#2071",
   },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms

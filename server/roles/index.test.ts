@@ -21,6 +21,7 @@ describe("server/roles public interface", () => {
       "isAccountKind",
       "isAction",
       "loginOf",
+      "personalWritesOf",
       "scopeOf",
     ]);
     expect(area.ROLES_ROUTES).toEqual([]);
