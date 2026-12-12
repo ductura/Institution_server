@@ -12,7 +12,9 @@
 // every refusal, C-23), ZD422 invalid_input. Anything else is thrown.
 import {
   isPlainObject,
+  judgeCandidate,
   validateSources,
+  type Duplicate,
   type DocumentSource,
   type ValidationError,
 } from "../../domain/index.ts";
@@ -47,6 +49,13 @@ export type WorkSourceSave =
   | Refusal
   | { readonly status: "invalid_input" };
 export type WorkSourceRemove = { readonly status: "removed" | "absent" } | Refusal;
+/** SRV-LIT-UVOZ-ATOM: one imported candidate, decided and saved in one transaction. */
+export type WorkSourceImport =
+  | { readonly status: "saved"; readonly source: WorkSource }
+  | ({ readonly status: "duplicate" } & Duplicate)
+  | { readonly status: "list_full" }
+  | Refusal
+  | { readonly status: "invalid_input" };
 
 const FIELDS =
   'id, record, doi, isbn, undated, requirement, created_at AS "createdAt", updated_at AS "updatedAt"';
@@ -54,6 +63,14 @@ const LIST_SQL = `SELECT ${FIELDS} FROM institution.work_sources($1::uuid, $2::u
 const SAVE_SQL = `SELECT ${FIELDS} FROM institution.save_work_source($1::uuid, $2::jsonb, $3::text, $4::text, $5::boolean)`;
 const TEACHER_SAVE_SQL = `SELECT ${FIELDS}
   FROM institution.save_teacher_work_source($1::uuid, $2::uuid, $3::jsonb, $4::text, $5::text, $6::text, $7::boolean)`;
+// SRV-LIT-UVOZ-ATOM: the lock save_work_source and save_teacher_work_source take on the student's
+// list of the work (20261120180000, 20261120190000), the same key spelled the same way: uuid to
+// text is its one lowercase spelling, and app.current_user_id() is require_actor's user. Taken
+// first, so the list read after it already holds every source a writer of the same list committed
+// before; save_work_source takes it again in the same transaction (an advisory lock nests). With
+// no session the key is null and nothing is locked; the list read then answers ZD401.
+const IMPORT_LOCK_SQL =
+  "SELECT pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('work_source:' || $1::uuid || ':' || app.current_user_id(), 0))";
 const REMOVE_SQL = "SELECT institution.delete_work_source($1::uuid, $2::uuid) AS removed";
 const TEACHER_REMOVE_SQL =
   "SELECT institution.delete_teacher_work_source($1::uuid, $2::uuid, $3::uuid) AS removed";
@@ -226,6 +243,49 @@ export function createWorkSources(withActor: WithActor) {
         });
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
+        if (refusal !== undefined) return refusal;
+        throw error;
+      }
+    },
+    /**
+     * SRV-LIT-UVOZ-ATOM: the student of the work imports one candidate (a new id). In one
+     * transaction under the list's lock: the list is read again, the candidate is checked against
+     * it for a repeat (DOI, else title) and for the bound, and only a new one that fits is saved,
+     * by the same RPC as a source typed by hand. Two imports of the same work, from any session or
+     * server instance, so never both save one source, and the bound holds at commit.
+     */
+    async importSource(token: string, input: WorkSourceInput): Promise<WorkSourceImport> {
+      const checked = checkedOf(input);
+      if (checked === undefined) return { status: "invalid_input" };
+      const { record, doi, isbn, undated } = checked;
+      try {
+        return await withActor(token, async (tx): Promise<WorkSourceImport> => {
+          await tx.query(IMPORT_LOCK_SQL, [input.assignmentId]);
+          const listed = await tx.query<WorkSourceRow>(LIST_SQL, [input.assignmentId, null]);
+          const existing = listed.rows.map(sourceOf);
+          if (existing.some((source) => source.id === record.id))
+            throw new Error("import candidate id already in the list");
+          const verdict = judgeCandidate(
+            { doi, title: record.title },
+            existing.map((source) => ({
+              id: source.id,
+              doi: source.doi,
+              title: source.record.title,
+            })),
+          );
+          if (verdict !== null && "of" in verdict) return { status: "duplicate", ...verdict };
+          if (verdict !== null) return { status: "list_full" };
+          const params = [input.assignmentId, JSON.stringify(record), doi, isbn, undated];
+          const { rows } = await tx.query<WorkSourceRow>(SAVE_SQL, params);
+          const row = rows[0];
+          if (rows.length !== 1 || row === undefined || row.id !== record.id)
+            throw new Error("unconfirmed work source");
+          return { status: "saved", source: sourceOf(row) };
+        });
+      } catch (error) {
+        const code = codeOf(error);
+        if (code === "ZD422") return { status: "invalid_input" };
+        const refusal = refusalOf(code);
         if (refusal !== undefined) return refusal;
         throw error;
       }
