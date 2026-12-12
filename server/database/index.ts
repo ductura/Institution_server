@@ -62,7 +62,14 @@ export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnair
 export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
 export { createWorkTeamStore, type ContributionSource } from "./work-team/index.ts";
 export { createPeerReviewStore } from "./peer-review/index.ts";
-export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
+export {
+  createThesisStore,
+  type ThesisStore,
+  createMentorshipTransferStore,
+  readTransferPreview,
+  type MentorshipTransferStore,
+  type TransferPreview,
+} from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
