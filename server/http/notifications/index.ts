@@ -59,6 +59,9 @@ const OWN_LIST_KINDS = new Set([
   "mentor_changed",
   // NF-N-PRIGOVOR-SRV: assessment_objection has one too (ASSESSMENT_OBJECTIONS).
   "assessment_objection",
+  // PORUKE-SRV: conversation_message has one too (notifications.conversation-messages.list.get,
+  // served by ../messages).
+  "conversation_message",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;

@@ -18,6 +18,7 @@ import {
   type State,
 } from "./index.ts";
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
+import { DEMO_CONVERSATION_ID } from "./conversations-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { plantCalendarFeed } from "./calendar-feed-routes.ts";
@@ -2031,6 +2032,39 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.course-announcements.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/announcements`, as: "student" },
   },
+  // PORUKE-SRV: conversations between the users of one institution.
+  "messages.conversations.get": {
+    request: { path: "/api/v1/conversations", as: "student" },
+  },
+  "messages.conversations.post": {
+    request: {
+      path: "/api/v1/conversations",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { participantIds: [IDS.student2], body: "Izmišljena prva poruka." },
+    },
+  },
+  "messages.conversation-messages.get": {
+    request: { path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/messages`, as: "student" },
+  },
+  "messages.conversation-messages.post": {
+    request: {
+      path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/messages`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { body: "Izmišljeni odgovor." },
+    },
+  },
+  "messages.read.post": {
+    request: {
+      path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/read`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
   "student.course-syllabus.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/syllabus`, as: "student" },
   },
@@ -3626,6 +3660,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "notifications.course-announcements.list.get": {
     request: { path: "/api/v1/notifications/course-announcements", as: "student" },
+  },
+  "notifications.conversation-messages.list.get": {
+    request: { path: "/api/v1/notifications/conversation-messages", as: "student" },
   },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },

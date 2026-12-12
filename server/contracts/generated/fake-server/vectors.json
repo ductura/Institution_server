@@ -61341,6 +61341,2459 @@
     }
   },
   {
+    "route": "messages.conversation-messages.get",
+    "name": "newest-first",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1",
+        "messages": [
+          {
+            "messageId": "00000000-0000-4000-8000-000000351032",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+            "createdAt": "2026-12-14T09:05:00.000Z"
+          },
+          {
+            "messageId": "00000000-0000-4000-8000-000000351031",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a2",
+            "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
+            "createdAt": "2026-12-14T09:00:00.000Z"
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "more-than-a-page",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1",
+        "messages": [
+          {
+            "messageId": "00000000-0000-4000-8000-000000351032",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+            "createdAt": "2026-12-14T09:05:00.000Z"
+          }
+        ],
+        "nextBefore": "00000000-0000-4000-8000-000000351032"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "next-page",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-000000351032"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1",
+        "messages": [
+          {
+            "messageId": "00000000-0000-4000-8000-000000351031",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a2",
+            "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
+            "createdAt": "2026-12-14T09:00:00.000Z"
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "group-multiline",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c2"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c2",
+        "messages": [
+          {
+            "messageId": "00000000-0000-4000-8000-000000351033",
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "senderId": "00000000-0000-4000-8000-0000003510a3",
+            "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+            "createdAt": "2026-12-14T10:00:00.000Z"
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000351085"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000351086"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "not-a-member",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000002"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000351087"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-00000000dead"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000351088"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "conversationId": "neispravno"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000351089"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "cursor-not-of-conversation",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-00000035103f"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000035108a"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "invalid-cursor",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "neispravno"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000035108b"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000035108c"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "write",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00."
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000351032",
+          "conversationId": "00000000-0000-4000-8000-0000003510c1",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+          "createdAt": "2026-12-14T09:05:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "write-multiline",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Prvi red.\nDrugi red."
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000351035",
+          "conversationId": "00000000-0000-4000-8000-0000003510c1",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Prvi red.\nDrugi red.",
+          "createdAt": "2026-12-14T09:05:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000003510a2"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000003510a3"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000003510a4"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "32769"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000003510a5"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "200"
+      },
+      "rawBody": "{\"bod"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000003510a6"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510a7"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510a8"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      },
+      "rawBody": "{\"bo"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510a9"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000003510aa"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0000003510ab"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"body\":\"Dobar dan, jesam. Konzultacije su u srijedu u 11:00.\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510ac"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "unknown-field",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+        "extra": 1
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003510ad"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "empty-body",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": ""
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003510ae"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "missing-body",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {}
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003510af"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "body-over-4000",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003510b0"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "control-character-in-body",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Poruka s\u0007kontrolnim znakom"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003510b1"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "not-a-member",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000002",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00."
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510b2"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-00000000dead"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00."
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510b3"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "conversationId": "neispravno"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00."
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510b4"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "too-many-attempts",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00."
+      }
+    },
+    "response": {
+      "status": 429,
+      "contentType": "application/json",
+      "body": {
+        "error": "too_many_attempts",
+        "code": "too_many_attempts",
+        "messageKey": "errors.tooManyAttempts",
+        "status": 429,
+        "requestId": "00000000-0000-4000-8000-0000003510b5"
+      }
+    }
+  },
+  {
+    "route": "messages.conversation-messages.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00."
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000003510b6"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "direct-and-group",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "kind": "group",
+            "title": "Dogovor oko termina",
+            "createdBy": "00000000-0000-4000-8000-0000003510a3",
+            "createdAt": "2026-12-14T09:55:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2",
+              "00000000-0000-4000-8000-0000003510a3"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351033",
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "senderId": "00000000-0000-4000-8000-0000003510a3",
+              "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+              "createdAt": "2026-12-14T10:00:00.000Z"
+            },
+            "unreadCount": 1
+          },
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a2",
+            "createdAt": "2026-12-14T09:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351032",
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+              "createdAt": "2026-12-14T09:05:00.000Z"
+            },
+            "unreadCount": 0
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "direct-conversation",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a2",
+            "createdAt": "2026-12-14T09:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351032",
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+              "createdAt": "2026-12-14T09:05:00.000Z"
+            },
+            "unreadCount": 0
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "group-with-title",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "kind": "group",
+            "title": "Dogovor oko termina",
+            "createdBy": "00000000-0000-4000-8000-0000003510a3",
+            "createdAt": "2026-12-14T09:55:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2",
+              "00000000-0000-4000-8000-0000003510a3"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351033",
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "senderId": "00000000-0000-4000-8000-0000003510a3",
+              "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+              "createdAt": "2026-12-14T10:00:00.000Z"
+            },
+            "unreadCount": 1
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "more-than-a-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "kind": "group",
+            "title": "Dogovor oko termina",
+            "createdBy": "00000000-0000-4000-8000-0000003510a3",
+            "createdAt": "2026-12-14T09:55:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2",
+              "00000000-0000-4000-8000-0000003510a3"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351033",
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "senderId": "00000000-0000-4000-8000-0000003510a3",
+              "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+              "createdAt": "2026-12-14T10:00:00.000Z"
+            },
+            "unreadCount": 1
+          }
+        ],
+        "nextBefore": "00000000-0000-4000-8000-0000003510c2"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "next-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-0000003510c2"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a2",
+            "createdAt": "2026-12-14T09:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351032",
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+              "createdAt": "2026-12-14T09:05:00.000Z"
+            },
+            "unreadCount": 0
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "no-conversations",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000351080"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000351081"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "cursor-not-of-caller",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-0000003510ff"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000351082"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "invalid-cursor",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "neispravno"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000351083"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000351084"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "start-direct",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000003510c1",
+          "kind": "direct",
+          "title": null,
+          "createdBy": "00000000-0000-4000-8000-0000003510a1",
+          "createdAt": "2026-12-14T09:00:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000351031",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a2",
+            "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
+            "createdAt": "2026-12-14T09:00:00.000Z"
+          },
+          "unreadCount": 0
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000351031",
+          "conversationId": "00000000-0000-4000-8000-0000003510c1",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
+          "createdAt": "2026-12-14T09:00:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "start-group-with-title",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2",
+          "00000000-0000-4000-8000-0000003510a3"
+        ],
+        "title": "Dogovor oko termina",
+        "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00."
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000003510c2",
+          "kind": "group",
+          "title": "Dogovor oko termina",
+          "createdBy": "00000000-0000-4000-8000-0000003510a1",
+          "createdAt": "2026-12-14T09:55:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2",
+            "00000000-0000-4000-8000-0000003510a3"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000351033",
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+            "createdAt": "2026-12-14T10:00:00.000Z"
+          },
+          "unreadCount": 0
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000351033",
+          "conversationId": "00000000-0000-4000-8000-0000003510c2",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+          "createdAt": "2026-12-14T10:00:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "start-group-of-three-without-title",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2",
+          "00000000-0000-4000-8000-0000003510a3"
+        ],
+        "body": "Dogovorimo termin sastanka."
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000003510c2",
+          "kind": "group",
+          "title": null,
+          "createdBy": "00000000-0000-4000-8000-0000003510a1",
+          "createdAt": "2026-12-14T09:55:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2",
+            "00000000-0000-4000-8000-0000003510a3"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000351033",
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Dogovorimo termin sastanka.",
+            "createdAt": "2026-12-14T10:00:00.000Z"
+          },
+          "unreadCount": 0
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000351033",
+          "conversationId": "00000000-0000-4000-8000-0000003510c2",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Dogovorimo termin sastanka.",
+          "createdAt": "2026-12-14T10:00:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "existing-direct-reused",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000003510c1",
+          "kind": "direct",
+          "title": null,
+          "createdBy": "00000000-0000-4000-8000-0000003510a2",
+          "createdAt": "2026-12-14T09:00:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000351032",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+            "createdAt": "2026-12-14T09:05:00.000Z"
+          },
+          "unreadCount": 0
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000351034",
+          "conversationId": "00000000-0000-4000-8000-0000003510c1",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
+          "createdAt": "2026-12-14T09:10:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000035108d"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000035108e"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000035108f"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "32769"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000351090"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "200"
+      },
+      "rawBody": "{\"par"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000351091"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000351092"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000351093"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      },
+      "rawBody": "{\"pa"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000351094"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000351095"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000351096"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"participantIds\":[\"00000000-0000-4000-8000-0000003510a2\"],\"body\":\"Dobar dan, jeste li pregledali raspored konzultacija?\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000351097"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "unknown-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
+        "extra": 1
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000351098"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "no-participants",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000351099"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "malformed-participant",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "neispravno"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000035109a"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "empty-body",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": ""
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000035109b"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "body-over-4000",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000035109c"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "title-over-120",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2",
+          "00000000-0000-4000-8000-0000003510a3"
+        ],
+        "title": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+        "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00."
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000035109d"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "control-character-in-body",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Poruka s\u0007kontrolnim znakom"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000035109e"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "participant-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510e9"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000035109f"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "too-many-attempts",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 429,
+      "contentType": "application/json",
+      "body": {
+        "error": "too_many_attempts",
+        "code": "too_many_attempts",
+        "messageKey": "errors.tooManyAttempts",
+        "status": 429,
+        "requestId": "00000000-0000-4000-8000-0000003510a0"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Dobar dan, jeste li pregledali raspored konzultacija?"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000003510a1"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "read",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "read-again",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 204
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000003510b7"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "not-a-member",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000002",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510b8"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-00000000dead"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510b9"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "conversationId": "neispravno"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510ba"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000003510bb"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000003510bc"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000003510bd"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000003510be"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "16385"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000003510bf"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000003510c0"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510c1"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "101"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510c2"
+      }
+    }
+  },
+  {
+    "route": "messages.read.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "conversationId": "00000000-0000-4000-8000-0000003510c1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "51"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000003510c3"
+      }
+    }
+  },
+  {
     "route": "notifications.archive.post",
     "name": "archive",
     "request": {
@@ -62469,6 +64922,220 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000000ee004"
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "inbox",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [
+          {
+            "id": "00000000-0000-4000-8000-000000351051",
+            "kind": "conversation_message",
+            "targetId": "00000000-0000-4000-8000-0000003510c2",
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "messageId": "00000000-0000-4000-8000-000000351033",
+            "createdAt": "2026-12-14T10:00:00.000Z",
+            "readAt": null,
+            "archivedAt": null,
+            "snoozedUntil": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000351052",
+            "kind": "conversation_message",
+            "targetId": "00000000-0000-4000-8000-0000003510c1",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "messageId": "00000000-0000-4000-8000-000000351031",
+            "createdAt": "2026-12-14T09:00:00.000Z",
+            "readAt": "2026-12-14T09:03:00.000Z",
+            "archivedAt": null,
+            "snoozedUntil": null
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "more-than-a-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [
+          {
+            "id": "00000000-0000-4000-8000-000000351051",
+            "kind": "conversation_message",
+            "targetId": "00000000-0000-4000-8000-0000003510c2",
+            "conversationId": "00000000-0000-4000-8000-0000003510c2",
+            "messageId": "00000000-0000-4000-8000-000000351033",
+            "createdAt": "2026-12-14T10:00:00.000Z",
+            "readAt": null,
+            "archivedAt": null,
+            "snoozedUntil": null
+          }
+        ],
+        "nextBefore": "00000000-0000-4000-8000-000000351051"
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "next-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-000000351051"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [
+          {
+            "id": "00000000-0000-4000-8000-000000351052",
+            "kind": "conversation_message",
+            "targetId": "00000000-0000-4000-8000-0000003510c1",
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "messageId": "00000000-0000-4000-8000-000000351031",
+            "createdAt": "2026-12-14T09:00:00.000Z",
+            "readAt": "2026-12-14T09:03:00.000Z",
+            "archivedAt": null,
+            "snoozedUntil": null
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "no-notifications",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000003510c4"
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "cursor-not-own",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-00000035105f"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000003510c5"
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "invalid-cursor",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      },
+      "query": {
+        "before": "neispravno"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003510c6"
+      }
+    }
+  },
+  {
+    "route": "notifications.conversation-messages.list.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000003510c7"
       }
     }
   },
@@ -75634,7 +78301,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.323.0",
+        "apiVersion": "1.324.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -75650,7 +78317,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.323.0",
+        "apiVersion": "1.324.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

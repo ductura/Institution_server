@@ -161,6 +161,15 @@ type AssessmentObjectionRow = {
   readAt: Date | null;
 };
 
+type ConversationMessageNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  messageId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -311,6 +320,28 @@ export function createNotifications(withActor: WithActor) {
           tx,
           result.rows.map(({ createdAt, readAt, ...row }) => ({
             ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // PORUKE-SRV: the notifications of a new message in one of the caller's conversations.
+    // Identifiers only (the text is read with the conversation's messages);
+    // institution.list_conversation_notifications leaves a row out when the caller is not a member.
+    // Up to 51 rows: one more than a page.
+    listConversationMessages: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<ConversationMessageNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", message_id AS "messageId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_conversation_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            conversationId: row.targetId,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
           })),
