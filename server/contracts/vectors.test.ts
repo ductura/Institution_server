@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   INTERNAL,
+  ROUTE_RETIRED,
   ROUTES,
   SESSION_IDLE_EXPIRED,
   SHARED_ERRORS,
@@ -63,7 +64,15 @@ describe("contract vectors", () => {
       INTERNAL.error,
       TOO_MANY_REQUESTS.error,
       SESSION_IDLE_EXPIRED.error,
+      ROUTE_RETIRED.error,
     ]);
+    // SRV-PLAN-V1-ZATVORI: the 410 of a retired v1 route, the same closed problem body.
+    expect(ROUTE_RETIRED.error).toEqual({
+      status: 410,
+      code: "route_retired",
+      key: "errors.routeRetired",
+      body: errorBody("route_retired", 410),
+    });
     // The idle expiry of a session (SRV-1401): the same closed problem body.
     expect(SESSION_IDLE_EXPIRED.error).toEqual({
       status: 401,

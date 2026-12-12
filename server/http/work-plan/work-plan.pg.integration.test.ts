@@ -1,5 +1,6 @@
 // SRV-F4-PM2-R15 over a real database (20261220380000): the port of the plan of
-// a work as the routes call it. The rules themselves are
+// a work as the routes call it. Since SRV-PLAN-V1-ZATVORI (20261223260000) the
+// plan is written only at the version read; the old whole write is refused. The rules themselves are
 // db/main/tests/261-work-plan.sql; this checks the mapping of real rows.
 // Invented personas of the fixtures.
 import { readFileSync } from "node:fs";
@@ -7,7 +8,12 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import { createWorkPlanStore, type WithActor } from "../../database/index.ts";
+import {
+  createWorkPlanStore,
+  type WithActor,
+  type WorkPlanInput,
+  type WorkPlanStore,
+} from "../../database/index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const WORK = "doc-a";
@@ -51,6 +57,41 @@ async function open(): Promise<{ db: Db; withActor: WithActor }> {
   return { db, withActor };
 }
 
+/**
+ * SRV-PLAN-V1-ZATVORI: the old whole write is closed, so a plan is written at the
+ * version just read and answered as the old read answers it (no versions, no dues).
+ */
+async function writeAtRead(
+  plans: WorkPlanStore,
+  token: string,
+  documentId: string,
+  plan: WorkPlanInput,
+) {
+  const read = await plans.readVersioned(token, documentId);
+  if (read.status !== "ok") return read;
+  const written = await plans.writeVersioned(token, documentId, plan, read.plan.stateVersion);
+  if (written.status !== "ok") return written;
+  const { question, purposes, terms, updatedAt } = written.plan;
+  return { status: written.status, plan: { question, purposes, terms, updatedAt } };
+}
+
+/** The SQLSTATE of a call of the old whole write as the application login makes it. */
+async function oldWrite(withActor: WithActor, token: string, question: string | null) {
+  try {
+    await withActor(token, (tx) =>
+      tx.query("SELECT * FROM collaboration.put_work_plan($1, $2, $3::jsonb, $4::jsonb)", [
+        WORK,
+        question,
+        "[]",
+        "[]",
+      ]),
+    );
+    return "called";
+  } catch (thrown) {
+    return (thrown as { code?: unknown }).code;
+  }
+}
+
 it("keeps the plan of a work for its owner alone, whole, and drops an empty one", async () => {
   const { db, withActor } = await open();
   try {
@@ -59,7 +100,7 @@ it("keeps the plan of a work for its owner alone, whole, and drops an empty one"
     const none = { question: null, purposes: [], terms: [], updatedAt: null };
     expect(await plans.read(STUDENT, WORK)).toEqual({ status: "ok", plan: none });
 
-    const written = await plans.write(STUDENT, WORK, PLAN);
+    const written = await writeAtRead(plans, STUDENT, WORK, PLAN);
     expect(written).toMatchObject({ status: "ok", plan: PLAN });
     if (written.status !== "ok") throw new Error("not written");
     expect(written.plan.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/u);
@@ -68,7 +109,7 @@ it("keeps the plan of a work for its owner alone, whole, and drops an empty one"
     // The teacher of the work, another student and no session read and write nothing.
     for (const other of [TEACHER, OTHER_STUDENT]) {
       expect(await plans.read(other, WORK)).toEqual({ status: "not_found" });
-      expect(await plans.write(other, WORK, { ...PLAN, question: "Tuđe." })).toEqual({
+      expect(await writeAtRead(plans, other, WORK, { ...PLAN, question: "Tuđe." })).toEqual({
         status: "not_found",
       });
     }
@@ -78,13 +119,13 @@ it("keeps the plan of a work for its owner alone, whole, and drops an empty one"
 
     // A block twice, and a term twice (case aside), are refused and change nothing.
     expect(
-      await plans.write(STUDENT, WORK, {
+      await writeAtRead(plans, STUDENT, WORK, {
         ...PLAN,
         purposes: [...PLAN.purposes, { nodeId: NODE.toUpperCase(), purpose: "Druga." }],
       }),
     ).toEqual({ status: "invalid" });
     expect(
-      await plans.write(STUDENT, WORK, {
+      await writeAtRead(plans, STUDENT, WORK, {
         ...PLAN,
         terms: [...PLAN.terms, { term: "POJAM", definition: "Druga.", kind: "term" }],
       }),
@@ -92,7 +133,9 @@ it("keeps the plan of a work for its owner alone, whole, and drops an empty one"
     expect(await plans.read(STUDENT, WORK)).toEqual(written);
 
     // An empty plan is not kept.
-    expect(await plans.write(STUDENT, WORK, { question: null, purposes: [], terms: [] })).toEqual({
+    expect(
+      await writeAtRead(plans, STUDENT, WORK, { question: null, purposes: [], terms: [] }),
+    ).toEqual({
       status: "ok",
       plan: none,
     });
@@ -111,7 +154,7 @@ it("keeps the aliases of a term, drops an empty list and refuses a name twice (E
     const plans = createWorkPlanStore(withActor);
     const term = PLAN.terms[0]!;
     const withAliases = { ...PLAN, terms: [{ ...term, aliases: ["Naziv", "Drugi naziv"] }] };
-    const written = await plans.write(STUDENT, WORK, withAliases);
+    const written = await writeAtRead(plans, STUDENT, WORK, withAliases);
     expect(written).toMatchObject({ status: "ok", plan: withAliases });
     expect(await plans.read(STUDENT, WORK)).toEqual(written);
 
@@ -124,12 +167,17 @@ it("keeps the aliases of a term, drops an empty list and refuses a name twice (E
         { term: "drugi", definition: "Druga.", kind: "term" as const },
       ],
     ]) {
-      expect(await plans.write(STUDENT, WORK, { ...PLAN, terms })).toEqual({ status: "invalid" });
+      expect(await writeAtRead(plans, STUDENT, WORK, { ...PLAN, terms })).toEqual({
+        status: "invalid",
+      });
     }
     expect(await plans.read(STUDENT, WORK)).toEqual(written);
 
     // An empty list is kept as none: the term is answered without the field.
-    const plain = await plans.write(STUDENT, WORK, { ...PLAN, terms: [{ ...term, aliases: [] }] });
+    const plain = await writeAtRead(plans, STUDENT, WORK, {
+      ...PLAN,
+      terms: [{ ...term, aliases: [] }],
+    });
     expect(plain).toMatchObject({ status: "ok" });
     if (plain.status !== "ok") throw new Error("not written");
     expect(plain.plan.terms).toEqual([term]);
@@ -229,8 +277,20 @@ it("writes the plan only at the version read, and a late write behind an emptyin
       status: "invalid",
     });
 
-    // The old write goes through the same row: it raises the version.
-    expect(await plans.write(STUDENT, WORK, PLAN)).toMatchObject({ status: "ok", plan: PLAN });
+    // SRV-PLAN-V1-ZATVORI: the old whole write is not the application's any more, for the
+    // owner either; refused before it runs, it leaves the plan and its version as they were.
+    expect(await oldWrite(withActor, STUDENT, "Staro?")).toBe("42501");
+    expect(await oldWrite(withActor, STUDENT, null)).toBe("42501");
+    expect(await versionRow(db)).toBe("4|3");
+    expect(await plans.read(STUDENT, WORK)).toMatchObject({
+      status: "ok",
+      plan: { question: "Novo?" },
+    });
+    // The read and the conditional write are as they were.
+    expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "4")).toMatchObject({
+      status: "ok",
+      plan: { ...PLAN, stateVersion: "5", lastClearedVersion: "3" },
+    });
     expect(await versionRow(db)).toBe("5|3");
     expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "4")).toEqual({ status: "conflict" });
 
@@ -271,7 +331,7 @@ it("an error between the version and the plan leaves neither changed", async () 
     expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "1")).toEqual({
       status: "unavailable",
     });
-    expect(await plans.write(STUDENT, WORK, EMPTY)).toEqual({ status: "unavailable" });
+    expect(await oldWrite(withActor, STUDENT, null)).toBe("42501");
     expect(await versionRow(db)).toBe("1|0");
     await db.exec("DROP TRIGGER it_work_plan_fails ON collaboration.work_plan");
     expect(await plans.readVersioned(STUDENT, WORK)).toMatchObject({
@@ -302,12 +362,15 @@ it("keeps the chapter deadlines with the plan, for the owner alone, and a write 
       plan: { ...EMPTY, dues: DUES, stateVersion: "1", lastClearedVersion: "0" },
     });
     expect(await plans.readVersioned(STUDENT, WORK)).toEqual(first);
-    // Without dues (an older device) and through the old write, they stay.
+    // Without dues (an older device), they stay, the plan emptied around them too.
     expect(await plans.writeVersioned(STUDENT, WORK, PLAN, "1")).toMatchObject({
       status: "ok",
       plan: { ...PLAN, dues: DUES, stateVersion: "2" },
     });
-    expect(await plans.write(STUDENT, WORK, EMPTY)).toMatchObject({ status: "ok", plan: EMPTY });
+    expect(await plans.writeVersioned(STUDENT, WORK, EMPTY, "2")).toMatchObject({
+      status: "ok",
+      plan: { ...EMPTY, dues: DUES },
+    });
     expect(await plans.readVersioned(STUDENT, WORK)).toMatchObject({
       status: "ok",
       plan: { ...EMPTY, dues: DUES, stateVersion: "3", lastClearedVersion: "0" },
