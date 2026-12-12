@@ -72268,7 +72268,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.308.0",
+        "apiVersion": "1.309.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -72284,7 +72284,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.308.0",
+        "apiVersion": "1.309.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -84395,6 +84395,135 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000000d27"
+      }
+    }
+  },
+  {
+    "route": "student.archive.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": [
+          {
+            "workId": "rad-arhiva-1",
+            "workKind": "text",
+            "assignmentId": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01",
+            "assignmentTitle": "Esej o izvorima",
+            "courseId": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f01",
+            "courseName": "Uvod u znanstveni rad",
+            "academicYear": "2026/2027",
+            "submissions": [
+              {
+                "submittedAt": "2026-11-02T09:15:00.000Z",
+                "afterDeadline": false,
+                "withdrawn": true
+              },
+              {
+                "submittedAt": "2026-11-03T21:40:00.000Z",
+                "afterDeadline": true,
+                "withdrawn": false
+              }
+            ],
+            "deletesOn": null
+          },
+          {
+            "workId": "rad-arhiva-2",
+            "workKind": "slides",
+            "assignmentId": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e02",
+            "assignmentTitle": "Prezentacija projekta",
+            "courseId": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f02",
+            "courseName": "Metodologija",
+            "academicYear": "2025/2026",
+            "submissions": [],
+            "deletesOn": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.archive.get",
+    "name": "ready-empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": []
+      }
+    }
+  },
+  {
+    "route": "student.archive.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "student.archive.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "student.archive.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000001"
       }
     }
   },

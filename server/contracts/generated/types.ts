@@ -1702,6 +1702,13 @@ export type Operations = {
     success: { status: 200; body: { "recordId": string; "linkId": string; "kind": "snapshot" | "paste"; "trigger": "interval" | "save" | null; "characters": number; "source": "addin_word" | "addin_libreoffice"; "receivedAt": string; "text": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "student.archive.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "works": ({ "workId": string; "workKind": "text" | "slides" | "spreadsheet"; "assignmentId": string; "assignmentTitle": string; "courseId": string; "courseName": string; "academicYear": string; "submissions": ({ "submittedAt": string; "afterDeadline": boolean; "withdrawn": boolean })[]; "deletesOn": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
   "student.assessment-publication.get": {
     params: { "documentId": string };
     query: undefined;

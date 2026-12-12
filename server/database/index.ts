@@ -382,6 +382,14 @@ export {
   type StudentAssignmentsProgressReader,
 } from "./student-assignments-progress.ts";
 export {
+  archiveDeletesOn,
+  createStudentArchiveReader,
+  type StudentArchiveRead,
+  type StudentArchiveReader,
+  type StudentArchiveSubmission,
+  type StudentArchiveWork,
+} from "./student-archive.ts";
+export {
   readStudentEnrollments,
   type StudentEnrollment,
   type StudentEnrollmentsRead,
