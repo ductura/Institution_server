@@ -3807,6 +3807,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.retention-warnings.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/retention-warnings",
+    body: () => undefined,
+    live: 200,
+  },
   "institution.assessment-objection-trail.get": {
     method: "GET",
     path: "/api/v1/institution/assessment-objection-trail",

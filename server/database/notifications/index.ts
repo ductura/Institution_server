@@ -161,6 +161,16 @@ type AssessmentObjectionRow = {
   readAt: Date | null;
 };
 
+type RetentionWarningRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  documentId: string;
+  deletesAt: Date;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -311,6 +321,28 @@ export function createNotifications(withActor: WithActor) {
           tx,
           result.rows.map(({ createdAt, readAt, ...row }) => ({
             ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-S-ROK-BRISANJA-SRV: the caller's notifications that an own work will be deleted under its
+    // retention period within 30 days. The first page (no cursor) makes the due ones, one per work;
+    // institution.list_retention_warning_notifications leaves a row out when its work no longer has
+    // a date. The work and its date only. Up to 51 rows: one more than a page.
+    listRetentionWarnings: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<RetentionWarningRow>(
+          `SELECT id, kind, target_id AS "targetId", document_id AS "documentId",
+                  deletes_at AS "deletesAt", created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_retention_warning_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ deletesAt, createdAt, readAt, ...row }) => ({
+            ...row,
+            deletesAt: deletesAt.toISOString(),
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
           })),

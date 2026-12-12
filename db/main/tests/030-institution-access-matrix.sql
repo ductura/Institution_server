@@ -1066,7 +1066,9 @@ SELECT bag_eq(
     'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
     -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
     'list_assessment_objection_notifications(p_before uuid) definer app',
-    'assessment_objection_trail(p_before uuid) definer app'
+    'assessment_objection_trail(p_before uuid) definer app',
+    -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (351-retention-warning.sql).
+    'list_retention_warning_notifications(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -4853,6 +4855,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_mentor_change_notifications(uuid)'),
   -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
   ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
+  -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 351-retention-warning.sql.
+  ('institution.list_retention_warning_notifications(uuid)'),
   ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
   ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
   ('collaboration.teacher_assessment_objections(uuid)'),

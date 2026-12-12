@@ -11,6 +11,7 @@ import {
   DEMO_ANNOUNCEMENT_NOTIFICATION_ID,
 } from "./course-announcements-routes.ts";
 import { readAssessmentObjectionNotice } from "./assessment-objection-routes.ts";
+import { readRetentionWarningNotice } from "./retention-warning-routes.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
 export const DEMO_REVISION_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001711";
@@ -168,6 +169,8 @@ export const NOTIFICATION_HANDLERS: Handlers = {
     const id = params.id.toLowerCase();
     // NF-N-PRIGOVOR-SRV: a notice of an assessment objection, only by its recipient.
     if (readAssessmentObjectionNotice(state, account.id, id, now)) return { status: 204 };
+    // NF-S-ROK-BRISANJA-SRV: a retention warning, only by the owner of the work.
+    if (readRetentionWarningNotice(state, account.id, id, now)) return { status: 204 };
     // Each demo notification keeps its own read time; reading one never marks another.
     const store =
       id === DEMO_NOTIFICATION_ID

@@ -2221,6 +2221,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
   },
+  "app/api/notifications/retention-warnings/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
+  },
 };
 
 /**

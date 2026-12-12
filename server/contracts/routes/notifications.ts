@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { WorkId } from "./versions.ts";
 
 export const NOTIFICATIONS_PAGE_SIZE = 50;
 export const NotificationId = Type.String({
@@ -166,6 +167,28 @@ export const CourseAnnouncementNotificationsPage = closed({
   notifications: Type.Array(CourseAnnouncementNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
+// NF-S-ROK-BRISANJA-SRV: retention_warning, 30 days before the caller's own work is deleted under
+// its retention period. Not in notifications.list.get nor in NOTIFICATION_KINDS(_ALL): its own list,
+// as course_announcement. The work and its date only: nothing of its content or of the record
+// (PRODUCT §5). The client links the archive (student.archive.get) and the export of the work
+// (student.evidence-export.get with documentId).
+const RetentionWarningNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("retention_warning"),
+  /** The assignment of the work. */
+  targetId: NotificationId,
+  /** The work: the documentId of student.evidence-export.get. */
+  documentId: WorkId,
+  /** When the work is deleted under its retention period, as the server reckons it now. */
+  deletesAt: Instant,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const RetentionWarningNotificationsPage = closed({
+  notifications: Type.Array(RetentionWarningNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
 
 const unauthorized = error(401, "unauthorized");
 const notFound = error(404, "not_found");
@@ -298,6 +321,26 @@ export const notificationsCourseAnnouncementsGet = defineRoute({
       status: 200,
       description: "one page of notifications",
       body: CourseAnnouncementNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsRetentionWarningsGet = defineRoute({
+  id: "notifications.retention-warnings.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/retention-warnings",
+  inventory: "app/api/notifications/retention-warnings/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that one of their own works will be deleted under its retention period within 30 days, newest first, each with the assignment, the work (documentId, for student.evidence-export.get; the archive is student.archive.get) and the date of deletion. Reading the first page makes the due ones, one per work; in the application only, never by e-mail. A work with no date of deletion has none: while no retention period for works is set, the list is empty. A row whose work is gone, no longer has a live submission or whose date has passed is left out. Only the owner of the work sees it. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: RetentionWarningNotificationsPage,
       headers: ["cache-control"],
     },
   ],
@@ -531,4 +574,5 @@ export const notificationsRoutes = [
   notificationsCourseAnnouncementsGet,
   notificationsMutedKindsAllGet,
   notificationsMutedKindsAllPut,
+  notificationsRetentionWarningsGet,
 ] as const;

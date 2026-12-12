@@ -11,3 +11,5 @@ Obavijesti nastavniku (NF-N-OBAV-SRV): `GET /api/v1/notifications/work-events` v
 Obavijesti studentu o objavi (NF-N-OBJAVA-SRV): `GET /api/v1/notifications/course-announcements` vraća vlastite obavijesti vrste `course_announcement` (cilj je objava, uz kolegij), bez naslova i teksta; njih student čita na `/api/v1/student/courses/{courseId}/announcements`. Opći popis (`notifications.list.get`) tu vrstu izostavlja.
 
 `GET /api/v1/notifications/assessment-objections` (NF-N-PRIGOVOR-SRV): obavijesti vrste `assessment_objection`, nastavniku o podnesenom prigovoru (`filed`) i studentu o odgovoru (`answered`); samo identifikatori. Opći popis ih izostavlja.
+
+`GET /api/v1/notifications/retention-warnings` (NF-S-ROK-BRISANJA-SRV): obavijesti vrste `retention_warning`, studentu 30 dana prije brisanja vlastitog rada po roku čuvanja: rad (`targetId` zadatka, `documentId`) i datum brisanja (`deletesAt`), za poveznicu na arhivu i izvoz. Samo u aplikaciji, bez e-pošte. Opći popis ih izostavlja.
