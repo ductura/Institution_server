@@ -1,6 +1,6 @@
 # Prigovori na objavljenu procjenu (HTTP)
 
-NF-N-PRIGOVOR-SRV (Ductus#2071). Port: `../../database/assessment-objections`, migracija 20261223040000.
+NF-N-PRIGOVOR-SRV (Ductus#2071). Port: `../../database/assessment-objections`, migracija 20261223110000.
 
 - `GET /api/v1/works/{documentId}/assessment-objections`: student vlasnik ocjenskog rada čita do kada smije prigovoriti najnovijoj objavi (`window`, `null` prije prve objave) i svoje prigovore, najstarije prve.
 - `POST /api/v1/works/{documentId}/assessment-objections`: student vlasnik prigovara najnovijoj objavi u roku fakulteta. Stara objava i drugi otvoreni prigovor su 409 `conflict`, istekao rok 409 `not_open`, tijelo izvan ugovora ili granica od 20 prigovora 422. Uspjeh 201 `{objection}`.

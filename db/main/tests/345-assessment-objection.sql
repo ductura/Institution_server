@@ -1,7 +1,7 @@
 -- NF-N-PRIGOVOR-SRV: the student's objection to the published assessment of an own graded work
 -- (collaboration.assessment_objection) and the teacher's one answer
 -- (collaboration.assessment_objection_answer), with the trail audit.assessment_objection_event and
--- the notifications of the kind assessment_objection. Every cell of 20261223040000 is here: forced
+-- the notifications of the kind assessment_objection. Every cell of 20261223110000 is here: forced
 -- RLS and no runtime grant on the three tables, only the student owner objects and reads the own,
 -- only against the latest publication and within the faculty's period, one open objection at a
 -- time, only the teacher of the work reads and answers, an administrator reads only the trail (that

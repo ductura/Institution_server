@@ -1,5 +1,5 @@
 // The port of objections to a published assessment (NF-N-PRIGOVOR-SRV; migration
-// 20261223040000): the student owner of a graded work objects to its latest published assessment
+// 20261223110000): the student owner of a graded work objects to its latest published assessment
 // within the faculty's period and reads the own objections; a teacher of the work lists them and
 // answers once (answered, or corrected with a later publication of the same work); an
 // administrator reads only the trail, never a text, student or work. Every write goes through an

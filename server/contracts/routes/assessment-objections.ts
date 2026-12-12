@@ -8,7 +8,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 
 // NF-N-PRIGOVOR-SRV nf-n-prigovor-srv (Ductus#2071; orchestrator 6 Dec 2026): the student's
 // objection to the published assessment of an own graded work (teacher.assessment-publication.post,
-// NF-N-OBRAZ-SRV) and the teacher's one answer. Migration 20261223040000.
+// NF-N-OBRAZ-SRV) and the teacher's one answer. Migration 20261223110000.
 //
 // Who may comes from the relation to the work, never the role alone (C-23):
 //   objecting and reading the own   the student owner of a graded (not practice) work with a

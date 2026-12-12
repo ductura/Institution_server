@@ -1,6 +1,6 @@
 // NF-N-PRIGOVOR-SRV nf-n-prigovor-srv (Ductus#2071): the student's objection to a published
 // assessment of an own graded work, the teacher's answer and the administrator's trail. Migration
-// 20261223040000, port ../../database/assessment-objections.
+// 20261223110000, port ../../database/assessment-objections.
 //
 //   GET  /api/v1/works/{documentId}/assessment-objections         student.assessment-objections.get
 //   POST /api/v1/works/{documentId}/assessment-objections         student.assessment-objection.post

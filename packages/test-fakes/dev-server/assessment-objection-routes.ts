@@ -5,7 +5,7 @@
 // (422), a criterion of the publication (422). Only a teacher of the work lists and answers once
 // (409 the second time); a correction names a later publication of the same work (422 otherwise).
 // The teachers are told of a new objection and the student of the answer; an administrator reads
-// only the trail. Everyone else reads 404. The real rules are in migration 20261223040000.
+// only the trail. Everyone else reads 404. The real rules are in migration 20261223110000.
 import { randomUUID } from "node:crypto";
 
 import { stateOf } from "./notification-archive-routes.ts";

@@ -1,6 +1,6 @@
 # Prigovori na objavljenu procjenu (baza)
 
-Port `createAssessmentObjections` nad funkcijama migracije 20261223040000 (NF-N-PRIGOVOR-SRV, Ductus#2071): `collaboration.post_assessment_objection`, `student_assessment_objections`, `assessment_objection_window`, `teacher_assessment_objections`, `answer_assessment_objection` i `institution.assessment_objection_trail`.
+Port `createAssessmentObjections` nad funkcijama migracije 20261223110000 (NF-N-PRIGOVOR-SRV, Ductus#2071): `collaboration.post_assessment_objection`, `student_assessment_objections`, `assessment_objection_window`, `teacher_assessment_objections`, `answer_assessment_objection` i `institution.assessment_objection_trail`.
 
 - Prigovor piše samo student vlasnik ocjenskog rada s objavljenom procjenom, samo na najnoviju objavu i samo u roku fakulteta (`institution_settings.assessment_objection_days`, zadano 8 kalendarskih dana u Zagrebu). Odnos odlučuje baza (C-23).
 - Odbijanja su ishodi, nikad iznimke: ZD401 `unauthorized`; ZD403 `not_found` na studentskoj i nastavničkoj strani, a `forbidden` za trag (pozivatelj nije administrator); ZD404 `not_found`; ZD409 `conflict` (objava više nije najnovija, prigovor je otvoren ili je već odgovoren); ZD410 `not_open` (rok je prošao); ZD422 `invalid_input`. Sve drugo se baca.

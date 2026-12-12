@@ -1,5 +1,5 @@
 // NF-N-PRIGOVOR-SRV: the objection routes and their notification list on a real server over the
-// migrated PostgreSQL (migration 20261223040000). Ana objects to the published assessment of her
+// migrated PostgreSQL (migration 20261223110000). Ana objects to the published assessment of her
 // submitted doc-a and reads her objection; Vesna, the teacher of Z1, is told, lists it and answers
 // once; Ana is told of the answer; a correction links a later publication of the same work. Every
 // refusal of a relation is 404 (C-23): another student, a teacher of another course, the
