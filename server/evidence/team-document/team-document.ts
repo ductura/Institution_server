@@ -9,14 +9,18 @@
 /** The notice of every record and every contribution of a team (P-B, rule 1). */
 export const TEAM_DOCUMENT_NOTICE = "not_authorship_evidence" as const;
 
-/** One row of app.team_document_record: one accepted segment of the team's chain. */
+/**
+ * One row of app.team_document_record: one accepted segment of the team's
+ * chain, or, for a document opened without a segment yet, one row with no
+ * revision.
+ */
 export type TeamDocumentRow = {
   readonly documentId: string;
-  readonly revision: number | string;
-  readonly authorId: string;
+  readonly revision: number | string | null;
+  readonly authorId: string | null;
   readonly givenName: string | null;
   readonly familyName: string | null;
-  readonly acceptedMinute: Date;
+  readonly acceptedMinute: Date | null;
 };
 
 export type TeamDocumentChange = {
@@ -43,7 +47,9 @@ function minuteOf(at: Date): string | null {
 
 /**
  * The record of a team's document from the rows of app.team_document_record.
- * No row is `none` (no member has opened the document yet). The rows must be
+ * No row is `none` (no member has opened the document yet); the one row of a
+ * document opened without a segment is `ready` with no change, so its id is
+ * there before the first change. Otherwise the rows must be
  * one document and the revisions 1 … N of its one chain, each exactly once,
  * each with a named author and a minute; anything else throws, and the route
  * answers 503: a record with a gap, a second document or an author without a
@@ -52,19 +58,22 @@ function minuteOf(at: Date): string | null {
 export function teamDocumentRecord(rows: readonly TeamDocumentRow[]): TeamDocumentRecord {
   if (rows.length === 0) return { state: "none" };
   const documentId = rows[0]!.documentId;
+  if (rows.length === 1 && rows[0]!.revision === null) {
+    return { state: "ready", documentId, changes: [], notice: TEAM_DOCUMENT_NOTICE };
+  }
   const ordered = rows
     .map((row) => ({ row, revision: Number(row.revision) }))
     .sort((a, b) => a.revision - b.revision);
   const changes: TeamDocumentChange[] = [];
   for (const [index, { row, revision }] of ordered.entries()) {
     if (row.documentId !== documentId) throw new Error("team document record of two documents");
-    if (!Number.isSafeInteger(revision) || revision !== index + 1) {
+    if (row.revision === null || !Number.isSafeInteger(revision) || revision !== index + 1) {
       throw new Error("team document record is not one chain");
     }
     if (row.givenName === null || row.familyName === null) {
       throw new Error("team document change without a named author");
     }
-    const acceptedAt = minuteOf(row.acceptedMinute);
+    const acceptedAt = row.acceptedMinute === null ? null : minuteOf(row.acceptedMinute);
     if (acceptedAt === null) throw new Error("team document change without a minute");
     changes.push({
       revision,

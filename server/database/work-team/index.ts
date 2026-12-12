@@ -194,11 +194,12 @@ function teamsOf(rows: readonly TeacherTeamRow[]) {
 /** One accepted segment of a team's shared document, as app.team_document_record gives it. */
 export type TeamDocumentRowOf = {
   documentId: string;
-  revision: string | number;
-  authorId: string;
+  /** Null only in the one row of a document opened without a segment yet. */
+  revision: string | number | null;
+  authorId: string | null;
   givenName: string | null;
   familyName: string | null;
-  acceptedMinute: Date;
+  acceptedMinute: Date | null;
 };
 /** The rows of a team's shared document, or why there is none to read (teams off or separate parts). */
 export type TeamDocumentRows = { state: "disabled" } | { state: "rows"; rows: TeamDocumentRowOf[] };

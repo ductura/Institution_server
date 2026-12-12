@@ -103,6 +103,9 @@ SELECT is(pg_temp.ask('vesna', format('SELECT count(*)::text FROM app.team_docum
 SELECT is(pg_temp.open('ana'), 'opened doc-a', 'Ana opens her work');
 SELECT is((SELECT concat_ws('|', document_id, holder_id = pg_temp.id('ana'), team_id = pg_temp.team_of('ana'))
              FROM evidence.team_document), 'doc-a|t|t', 'it is now the document of Ana''s team, held by Ana');
+SELECT is(pg_temp.ask('vesna', format('SELECT count(*) || ''|'' || bool_and(revision IS NULL) FROM app.team_document_record({z1}, %L)',
+                                      (SELECT id FROM team_a))),
+  '1|true', 'once opened, the record names the document before its first change');
 SELECT is(pg_temp.open('dora'), 'opened doc-a', 'Dora opens the same document');
 SELECT is(pg_temp.open('dora', true), 'opened doc-a', 'and starting it again changes nothing');
 SELECT is((SELECT count(*)::integer FROM evidence.project WHERE principal_id = pg_temp.id('dora')), 0,
@@ -207,6 +210,28 @@ SELECT is(pg_temp.commit('dora', 'tx-dora-3', 'seg-4', 4, 3, 'prvi odlomak, drug
                          repeat('4', 64), repeat('3', 64), 'session-dora'),
   'reserved', 'Dora, a member again, goes on in the same chain');
 SELECT is(pg_temp.record('vesna'), '1 Horvat, 2 Babić, 3 Horvat, 4 Babić', 'the teacher reads the whole record');
+
+-- An own work made before joining the team is closed for writing once its author is a member.
+SELECT is(pg_temp.code('boris', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok', 'Boris leaves his team');
+SELECT is(left(pg_temp.open('boris', true), 6), 'opened', 'without a team he starts a work of his own');
+CREATE TEMP TABLE boris_work AS
+SELECT k.id AS package_id, d.id AS document_id, d.current_content_hash AS hash
+  FROM evidence.package k JOIN evidence.document d ON d.id = k.document_id
+ WHERE k.principal_id = pg_temp.id('boris');
+GRANT SELECT ON boris_work TO PUBLIC;
+SELECT is(pg_temp.code('boris', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, (SELECT id FROM team_a))), 'ok',
+  'then joins Ana''s team');
+SELECT is(pg_temp.ask('boris', format(
+  'SELECT outcome FROM app.commit_evidence_segment(%L, %L, 0, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
+  w.package_id, 'tx-boris-1', w.hash, pg_temp.sha('Borisov tekst'),
+  pg_temp.descriptor(w.package_id, w.document_id, 'seg-boris-1', 1, 1, 1, repeat('7', 64), NULL, 123, 'session-boris')::text,
+  repeat('7', 64), 'synthetic://boris/tx-boris-1', 'Borisov tekst')), 'unauthorized',
+  'a member sends no segment into his own earlier work: the team''s document is the one chain')
+FROM boris_work w;
+SELECT is(pg_temp.ask('boris', format('SELECT outcome FROM app.evidence_commit_context(%L, %L)', w.document_id, 'tx-boris-1')),
+  'not_found', 'nor gets its context')
+FROM boris_work w;
+SELECT is(pg_temp.open('boris'), 'opened doc-a', 'opening gives him the team''s document');
 
 -- Teams off: nobody writes, the record stays.
 SET LOCAL ROLE ductus_identity;

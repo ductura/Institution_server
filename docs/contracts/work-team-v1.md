@@ -67,6 +67,7 @@ Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je v
 - **Otvaranje i pisanje.** Član otvara dokument rutom `evidence.open.post`, a piše rutom `evidence.commit.post`, kao svaki rad. Svaki sadašnji član dobiva isti `documentId`. Rad prvog člana koji otvori dokument postaje dokument tima. Ostali članovi ne dobivaju zaseban rad.
 - **Autor.** Lanac zadržava jednog principala, nositelja, u svakom retku i svakoj potpisanoj potvrdi (`principalId`). Zato rekonstrukcija rada, izvoz i provjera bez mreže ostaju nepromijenjeni. Autor svakog odsječka je konkretni član čija ga je sesija poslala (pravilo 8). Baza ga upisuje pri prihvaćanju i nikad ga ne uzima od klijenta.
 - **Sukobi.** Dva člana koja istodobno pišu dobivaju odgovore lanca kao i dva uređaja istog studenta: `409 stale_base` ili `chain_conflict` sa stanjem, odnosno `keep_local` uz razrješenje. Uživo dobivaju odgovor kanala: token pisanja i `conflict`, isti mehanizam kao izravne izmjene nastavnika. Ništa se ne spaja automatski.
+- **Stari vlastiti rad.** Sadašnji član ne piše ni u jedan drugi rad zadatka, uključujući vlastiti rad započet prije ulaska u tim (commit je `404 not_found`). Jedan lanac je dokument tima.
 - **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne otvara, ne čita i ne šalje ništa od dokumenta. Commit mu je `404 not_found`. Njegove ranije promjene ostaju pripisane njemu.
 - **Nastavnik.** Nastavnik kolegija čita dokument uživo i u reprodukciji kao rad nositelja (po `documentId`). Isti je to rad, nema posebne rute.
 
@@ -74,7 +75,7 @@ Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je v
 
 - `disabled`: timovi su isključeni ili tim radi u odvojenim dijelovima;
 - `none`: student nije u timu ili dokument još nitko nije otvorio;
-- `ready`: `{documentId, changes:[{revision, author:{givenName, familyName}, acceptedAt}], notice: "not_authorship_evidence"}`. Svaka prihvaćena promjena navedena je redom lanca, uz minutu prihvaćanja (nikad sekundu). Najviše `WORK_TEAM_DOCUMENT_CHANGES_MAX` (20 000) promjena; više od toga je 503.
+- `ready`: `{documentId, changes:[{revision, author:{givenName, familyName}, acceptedAt}], notice: "not_authorship_evidence"}`. Svaka prihvaćena promjena navedena je redom lanca, uz minutu prihvaćanja (nikad sekundu). Dokument otvoren bez ijedne promjene je `ready` s praznim `changes`, pa nastavnik ima njegov `documentId` i prije prve promjene. Najviše `WORK_TEAM_DOCUMENT_CHANGES_MAX` (20 000) promjena; više od toga je 503.
 
 Tko je poslao promjenu znači mjesto i izvor promjene, a ne tvrdnju o autorstvu (pravilo 1), pa je napomena obvezna. Zapis ne broji, ne uspoređuje i ne rangira članove. Studentu ga daje samo dok je sadašnji član.
 

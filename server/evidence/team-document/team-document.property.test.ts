@@ -19,7 +19,7 @@ const interleaving = fc.array(fc.integer({ min: 0, max: MEMBERS.length - 1 }), {
   maxLength: 60,
 });
 
-function rowsOf(order: readonly number[]): TeamDocumentRow[] {
+function rowsOf(order: readonly number[]): (TeamDocumentRow & { authorId: string })[] {
   return order.map((member, index) => ({
     documentId: "00000000-0000-4000-8000-00000000d301",
     revision: index + 1,

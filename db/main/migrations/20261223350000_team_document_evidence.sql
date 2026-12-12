@@ -159,7 +159,8 @@ END
 $$;
 
 -- Every path that adds a segment (the 9-, 10- and 11-argument acceptance):
--- into a team's document only from a current member of the team.
+-- into a team's document only from a current member of the team, and from a
+-- current member into no other work of the assignment.
 CREATE FUNCTION evidence.guard_team_segment() RETURNS trigger
 LANGUAGE plpgsql SET search_path = ''
 AS $$
@@ -171,6 +172,15 @@ BEGIN
   IF v_team.team_id IS NOT NULL AND app.shared_document_team_of(
        v_team.assignment_id, (SELECT a.user_id FROM app.current_actor() a)) IS DISTINCT FROM v_team.team_id THEN
     RAISE EXCEPTION 'not a current member of the team' USING ERRCODE = 'ZD403';
+  END IF;
+  -- Nor a segment of another work of the assignment from a current member of
+  -- a team with a shared document.
+  IF v_team.team_id IS NULL AND EXISTS (
+       SELECT 1 FROM evidence.document d
+         JOIN evidence.project pr ON pr.id = d.project_id AND pr.institution_id = d.institution_id
+        WHERE d.id = NEW.document_id AND d.institution_id = NEW.institution_id
+          AND app.shared_document_team_of(pr.assignment_id, (SELECT a.user_id FROM app.current_actor() a)) IS NOT NULL) THEN
+    RAISE EXCEPTION 'a member writes only into the team''s document' USING ERRCODE = 'ZD403';
   END IF;
   RETURN NEW;
 END
@@ -280,23 +290,28 @@ ALTER POLICY evidence_receipt_read ON evidence.receipt
 
 -- The segments of a team's document in chain order, each with its revision,
 -- its author and the minute it was accepted; a segment from before the
--- document became the team's is its holder's. Only for app.team_document_record,
+-- document became the team's is its holder's. A document opened but without a
+-- segment yet is one row with no revision. Only for app.team_document_record,
 -- which checks the relation first.
 CREATE FUNCTION app.team_document_segment_authors(p_assignment_id uuid, p_team_id uuid)
 RETURNS TABLE (document_id text, revision bigint, author_id uuid, accepted_minute timestamptz)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT t.document_id, (r.receipt_payload::jsonb->>'revision')::bigint,
-         coalesce(a.author_id, g.principal_id), pg_catalog.date_trunc('minute', g.accepted_at)
+  SELECT t.document_id, s.revision, s.author_id, s.accepted_minute
     FROM evidence.team_document t
-    JOIN evidence.package k ON k.document_id = t.document_id AND k.institution_id = t.institution_id
-    JOIN evidence.segment g ON g.evidence_package_id = k.id AND g.institution_id = k.institution_id
-    JOIN evidence.receipt r ON r.segment_id = g.id AND r.evidence_package_id = g.evidence_package_id
-     AND r.institution_id = g.institution_id
-    LEFT JOIN evidence.segment_author a ON a.segment_id = g.id AND a.evidence_package_id = g.evidence_package_id
-     AND a.institution_id = g.institution_id
+    LEFT JOIN LATERAL (
+      SELECT (r.receipt_payload::jsonb->>'revision')::bigint AS revision,
+             coalesce(a.author_id, g.principal_id) AS author_id,
+             pg_catalog.date_trunc('minute', g.accepted_at) AS accepted_minute, g.sequence_from
+        FROM evidence.package k
+        JOIN evidence.segment g ON g.evidence_package_id = k.id AND g.institution_id = k.institution_id
+        JOIN evidence.receipt r ON r.segment_id = g.id AND r.evidence_package_id = g.evidence_package_id
+         AND r.institution_id = g.institution_id
+        LEFT JOIN evidence.segment_author a ON a.segment_id = g.id AND a.evidence_package_id = g.evidence_package_id
+         AND a.institution_id = g.institution_id
+       WHERE k.document_id = t.document_id AND k.institution_id = t.institution_id) s ON true
    WHERE t.assignment_id = p_assignment_id AND t.team_id = p_team_id
-   ORDER BY g.sequence_from
+   ORDER BY s.sequence_from NULLS FIRST
 $$;
 REVOKE ALL ON FUNCTION app.team_document_segment_authors(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.team_document_segment_authors(uuid, uuid) TO ductus_identity;
@@ -454,6 +469,16 @@ BEGIN
       outcome := 'unauthorized'; RETURN NEXT; RETURN;
     END IF;
     v_actor.user_id := v_team.holder_id;
+  END IF;
+  -- A current member of a team with a shared document writes into no other
+  -- work of the assignment, an own work made before joining included: the
+  -- team's document is the one chain (app.open_student_work opens it).
+  IF v_team.team_id IS NULL AND EXISTS (
+       SELECT 1 FROM evidence.package k
+         JOIN evidence.project pr ON pr.id = k.project_id AND pr.institution_id = k.institution_id
+        WHERE k.id = p_evidence_package_id AND k.institution_id = v_actor.institution_id
+          AND app.shared_document_team_of(pr.assignment_id, v_author) IS NOT NULL) THEN
+    outcome := 'unauthorized'; RETURN NEXT; RETURN;
   END IF;
 
   -- The app is authorized for this specific student assignment before any
@@ -716,6 +741,14 @@ BEGIN
       outcome := 'not_found'; RETURN NEXT; RETURN;
     END IF;
     v_actor.user_id := v_team.holder_id;
+  END IF;
+  -- As the acceptance: a current member writes into no other work of the assignment.
+  IF v_team.team_id IS NULL AND EXISTS (
+       SELECT 1 FROM evidence.document d
+         JOIN evidence.project pr ON pr.id = d.project_id AND pr.institution_id = d.institution_id
+        WHERE d.id = p_document_id AND d.institution_id = v_actor.institution_id
+          AND app.shared_document_team_of(pr.assignment_id, v_actor.user_id) IS NOT NULL) THEN
+    outcome := 'not_found'; RETURN NEXT; RETURN;
   END IF;
 
   SELECT d.* INTO v_document FROM evidence.document d
@@ -1174,7 +1207,7 @@ BEGIN
     SELECT s.document_id, s.revision, s.author_id, n.given_name, n.family_name, s.accepted_minute
       FROM app.team_document_segment_authors(p_assignment_id, p_team_id) s
       LEFT JOIN identity.person_name n ON n.user_id = s.author_id AND n.institution_id = v_institution
-     ORDER BY s.revision;
+     ORDER BY s.revision NULLS FIRST;
 END
 $$;
 REVOKE ALL ON FUNCTION app.team_document_record(uuid, uuid) FROM PUBLIC;

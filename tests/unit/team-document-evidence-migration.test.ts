@@ -63,7 +63,7 @@ const COPIES: Copy[] = [
         "  -- The app is authorized for this specific student assignment before any",
         blockOf(
           "  -- NF-S-TIM-DOK-SRV-2: a team's shared document is one chain",
-          "    v_actor.user_id := v_team.holder_id;\n  END IF;\n\n",
+          "    outcome := 'unauthorized'; RETURN NEXT; RETURN;\n  END IF;\n\n",
         ) + "  -- The app is authorized for this specific student assignment before any",
       );
       b = swap(
@@ -95,7 +95,7 @@ const COPIES: Copy[] = [
         "  SELECT d.* INTO v_document FROM evidence.document d\n",
         blockOf(
           "  -- NF-S-TIM-DOK-SRV-2: as the acceptance",
-          "    v_actor.user_id := v_team.holder_id;\n  END IF;\n\n",
+          "    outcome := 'not_found'; RETURN NEXT; RETURN;\n  END IF;\n\n",
         ) + "  SELECT d.* INTO v_document FROM evidence.document d\n",
       );
     },

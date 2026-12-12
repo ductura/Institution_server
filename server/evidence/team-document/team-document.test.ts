@@ -23,6 +23,21 @@ describe("teamDocumentRecord", () => {
     expect(teamDocumentRecord([])).toEqual({ state: "none" });
   });
 
+  it("is ready with no change for a document opened without a segment, so its id is there", () => {
+    expect(
+      teamDocumentRecord([
+        {
+          documentId: DOC,
+          revision: null,
+          authorId: null,
+          givenName: null,
+          familyName: null,
+          acceptedMinute: null,
+        },
+      ]),
+    ).toEqual({ state: "ready", documentId: DOC, changes: [], notice: "not_authorship_evidence" });
+  });
+
   it("lists every change in chain order with its author, its minute and the notice", () => {
     expect(teamDocumentRecord([row(2, DORA), row(1), row(3)])).toEqual({
       state: "ready",
@@ -70,6 +85,10 @@ describe("teamDocumentRecord", () => {
     ],
     ["no time", [row(1, ANA, { acceptedMinute: new Date(Number.NaN) })]],
     ["a revision that is no number", [row(1, ANA, { revision: "x" })]],
+    [
+      "an empty row beside a change",
+      [row(1), row(1, ANA, { revision: null, acceptedMinute: null })],
+    ],
   ])("throws for %s: the record is never shown as if it were whole", (_why, rows) => {
     expect(() => teamDocumentRecord(rows)).toThrow();
   });
