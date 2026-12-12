@@ -49,6 +49,7 @@ export {
 } from "./profile-presence.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export {
+  BIBLIOGRAPHY_BODY_MAX_BYTES,
   BIBLIOGRAPHY_FORMATS,
   BIBLIOGRAPHY_REJECTIONS,
   BIBLIOGRAPHY_TEXT_MAX,

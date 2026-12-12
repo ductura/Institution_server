@@ -6,8 +6,16 @@ export type ImportFormat = (typeof IMPORT_FORMATS)[number];
 
 /** At most as many entries in one file as a work may hold sources. */
 export const MAX_IMPORT_ENTRIES = 500;
-/** The text of one import file, in UTF-16 units: the most an export holds; the route's body limit is above it. */
-export const MAX_IMPORT_TEXT_LENGTH = 2_000_000;
+/**
+ * The text of one import file, in UTF-16 units, derived from the widest export: 500 chapters, each
+ * with 50 authors and 20 editors and every field at its longest (`SOURCE_TEXT_FIELD_MAX`, a DOI of
+ * 300), all of astral characters (two units each) or of characters a format escapes to two units.
+ * That file is 32 948 503 units in CSL JSON, the widest of the three formats (BibTeX 31 137 343,
+ * RIS 30 915 499). The one longer escape is a tilde in BibTeX (`\textasciitilde{}`, 17 units);
+ * an export over this limit is refused, never written, so every exported file can be imported
+ * again (bibliography-import.test.ts, "the widest export").
+ */
+export const MAX_IMPORT_TEXT_LENGTH = 33_000_000;
 
 /** A source record before the server gives it an id. */
 export type SourceDraft = DocumentSource extends infer S

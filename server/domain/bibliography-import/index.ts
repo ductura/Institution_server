@@ -2,7 +2,12 @@
 import { parseBibtex, toBibtex } from "./bibtex.ts";
 import { parseCslJson, toCslJson } from "./csl.ts";
 import { parseRis, toRis } from "./ris.ts";
-import type { ExportableSource, ImportFormat, ParsedFile } from "./types.ts";
+import {
+  MAX_IMPORT_TEXT_LENGTH,
+  type ExportableSource,
+  type ImportFormat,
+  type ParsedFile,
+} from "./types.ts";
 
 export { NO_PLACE, NO_PUBLISHER, withId } from "./build.ts";
 export { planImport, type ImportPlan } from "./plan.ts";
@@ -52,6 +57,19 @@ export function serializeBibliography(
     case "csl-json":
       return toCslJson(sources);
   }
+}
+
+/**
+ * The export: the file of `serializeBibliography`, or null when it would be longer than `limit`
+ * (UTF-16 units; by default what an import takes), so no exported file is too big to import again.
+ */
+export function exportBibliography(
+  format: ImportFormat,
+  sources: readonly ExportableSource[],
+  limit: number = MAX_IMPORT_TEXT_LENGTH,
+): string | null {
+  const text = serializeBibliography(format, sources);
+  return text.length > limit ? null : text;
 }
 
 /** The file name the export suggests, by format. */

@@ -523,6 +523,7 @@ export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
 export {
+  BIBLIOGRAPHY_BODY_MAX_BYTES,
   BIBLIOGRAPHY_FORMATS,
   BIBLIOGRAPHY_REJECTIONS,
   BIBLIOGRAPHY_TEXT_MAX,

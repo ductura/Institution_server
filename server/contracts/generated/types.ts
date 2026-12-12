@@ -2330,7 +2330,7 @@ export type Operations = {
     query: { "format": "bibtex" | "ris" | "csl-json" };
     body: undefined;
     success: { status: 200; body: { "format": "bibtex" | "ris" | "csl-json"; "fileName": string; "count": number; "text": string }; headers: {  } };
-    errorCode: "unauthorized" | "not_found" | "unavailable" | "invalid_input";
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "body_too_large" | "invalid_input";
   };
   "student.work-sources.get": {
     params: { "assignmentId": string };

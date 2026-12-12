@@ -5,8 +5,8 @@ import { IMPORT_FORMATS, type ImportFormat } from "../../domain/index.ts";
 
 export {
   EXPORT_FILE_NAMES as BIBLIOGRAPHY_FILE_NAMES,
+  exportBibliography,
   planImport as planBibliographyImport,
-  serializeBibliography,
   type ImportFormat as BibliographyFormat,
 } from "../../domain/index.ts";
 

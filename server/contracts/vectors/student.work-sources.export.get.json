@@ -161,6 +161,33 @@
           "requestId": "00000000-0000-4000-8000-000000002010"
         }
       }
+    },
+    {
+      "name": "file-too-long",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "query": {
+          "format": "bibtex"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-000000002011"
+        }
+      }
     }
   ]
 }

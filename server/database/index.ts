@@ -456,9 +456,9 @@ export {
 } from "./settings/index.ts";
 export {
   BIBLIOGRAPHY_FILE_NAMES,
+  exportBibliography,
   isBibliographyFormat,
   planBibliographyImport,
-  serializeBibliography,
   type BibliographyFormat,
   compareWithCatalogue,
   createWorkSources,

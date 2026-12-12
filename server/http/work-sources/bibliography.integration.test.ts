@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { BIBLIOGRAPHY_TEXT_MAX } from "../../contracts/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -60,7 +61,7 @@ const stored = (extra: Row = {}): Row => ({
   ...extra,
 });
 
-async function fixture(initial: Row[], failSaveAt?: number, listDelayMs = 0) {
+async function fixture(initial: Row[], failSaveAt?: number, listDelayMs = 0, exportLimit?: number) {
   let rows = initial;
   let saves = 0;
   const calls = vi.fn();
@@ -98,7 +99,10 @@ async function fixture(initial: Row[], failSaveAt?: number, listDelayMs = 0) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkSourceBibliographyRoutesFor({ withActor }),
+    routes: createWorkSourceBibliographyRoutesFor({
+      withActor,
+      ...(exportLimit === undefined ? {} : { exportLimit }),
+    }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/student/assignments/${ASSIGNMENT}/bibliography`;
   return { upload: base, download: base, calls };
@@ -149,7 +153,7 @@ it("refuses a bad session, media type, JSON, shape or file without saving anythi
     {},
     { format: "docx", text: "x" },
     { format: "ris", text: "" },
-    { format: "ris", text: "x".repeat(500_001) },
+    { format: "ris", text: "x".repeat(BIBLIOGRAPHY_TEXT_MAX + 1) },
     { format: "ris", text: "x", extra: 1 },
   ]) {
     expect((await post(upload, bad)).status).toBe(422);
@@ -255,4 +259,37 @@ it("two uploads of the same file at the same time add each source once", async (
   expect(second.duplicates.length + first.duplicates.length).toBeGreaterThanOrEqual(2);
   const saves = calls.mock.calls.filter(([sql]) => String(sql).includes("save_work_source("));
   expect(saves).toHaveLength(2);
+});
+
+it("takes a file of exactly the text limit and refuses one unit more, saving nothing", async () => {
+  const { upload, calls } = await fixture([]);
+  // A valid CSL JSON file padded with white space after the array (JSON allows it) to the limit.
+  const entry = JSON.stringify([
+    {
+      type: "book",
+      title: "Izmišljena knjiga na granici",
+      author: [{ family: "Rub", given: "Ana" }],
+    },
+  ]);
+  const atLimit = entry.padEnd(BIBLIOGRAPHY_TEXT_MAX, " ");
+  const over = await post(upload, { format: "csl-json", text: `${atLimit} ` });
+  expect(over.status).toBe(422);
+  expect(calls.mock.calls.filter(([sql]) => String(sql).includes("save_work_source("))).toEqual([]);
+  const at = await post(upload, { format: "csl-json", text: atLimit });
+  expect(at.status).toBe(200);
+  expect(((await at.json()) as { imported: unknown[] }).imported).toHaveLength(1);
+}, 60_000);
+
+it("refuses an export longer than an import takes with 413 and writes nothing", async () => {
+  const one = await fixture([stored()]);
+  const read = (url: string) => fetch(`${url}?format=bibtex`, { headers: { cookie: COOKIE } });
+  const full = (await (await read(one.download)).json()) as { text: string };
+  await running?.close();
+  const exact = await fixture([stored()], undefined, 0, full.text.length);
+  expect(((await (await read(exact.download)).json()) as { text: string }).text).toBe(full.text);
+  await running?.close();
+  const short = await fixture([stored()], undefined, 0, full.text.length - 1);
+  const refused = await read(short.download);
+  expect(refused.status).toBe(413);
+  expect(await refused.json()).toMatchObject({ code: "body_too_large" });
 });

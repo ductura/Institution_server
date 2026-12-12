@@ -160282,7 +160282,7 @@
     "/api/v1/student/assignments/{assignmentId}/bibliography": {
       "get": {
         "operationId": "student.work-sources.export.get",
-        "summary": "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. Read only; nothing is stored.",
+        "summary": "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. A file longer than an import takes (text maxLength; only BibTeX escapes can get there) is 413 body_too_large and is not written. Read only; nothing is stored.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
         "parameters": [
@@ -160359,7 +160359,7 @@
                       "type": "integer"
                     },
                     "text": {
-                      "maxLength": 2000000,
+                      "maxLength": 33000000,
                       "type": "string"
                     }
                   }
@@ -160428,6 +160428,42 @@
                     },
                     "status": {
                       "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "body_too_large",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "body_too_large",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.bodyTooLarge",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 413,
                       "type": "number"
                     },
                     "requestId": {
@@ -160529,6 +160565,11 @@
             "key": "errors.unavailable"
           },
           {
+            "status": 413,
+            "code": "body_too_large",
+            "key": "errors.body_too_large"
+          },
+          {
             "status": 422,
             "code": "invalid_input",
             "key": "errors.invalid_input"
@@ -160581,7 +160622,7 @@
                   },
                   "text": {
                     "minLength": 1,
-                    "maxLength": 2000000,
+                    "maxLength": 33000000,
                     "type": "string"
                   }
                 }
@@ -160589,7 +160630,7 @@
             }
           }
         },
-        "x-max-body-bytes": 6000000,
+        "x-max-body-bytes": 99001024,
         "responses": {
           "200": {
             "description": "what was added, what was skipped as a duplicate and what was rejected",

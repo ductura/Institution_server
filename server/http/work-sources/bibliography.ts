@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 
 import { Value } from "@sinclair/typebox/value";
 
-import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
+import { BIBLIOGRAPHY_TEXT_MAX, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   BIBLIOGRAPHY_FILE_NAMES,
   createWorkSources,
+  exportBibliography,
   isBibliographyFormat,
   planBibliographyImport,
-  serializeBibliography,
   type BibliographyFormat,
   type WithActor,
   type WorkSource,
@@ -30,7 +30,11 @@ const UPLOAD = ROUTES.find((route) => route.id === "student.work-sources.import.
 const DOWNLOAD = ROUTES.find((route) => route.id === "student.work-sources.export.get")!;
 
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
-const BODY_TIMEOUT_MS = 5_000;
+/**
+ * An absolute deadline for the body. The largest file a work can export (BIBLIOGRAPHY_TEXT_MAX
+ * units, the route's maxBodyBytes) needs about 13 Mbit/s to arrive within it.
+ */
+const BODY_TIMEOUT_MS = 60_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 function assignmentOf(segment: string | undefined): string | undefined {
@@ -74,8 +78,11 @@ async function serialized<T>(key: string, run: () => Promise<T>): Promise<T> {
  */
 export function createWorkSourceBibliographyRoutesFor({
   withActor,
+  exportLimit = BIBLIOGRAPHY_TEXT_MAX,
 }: {
   withActor: WithActor;
+  /** The longest file the export writes, in UTF-16 units; lower only in a test. */
+  exportLimit?: number;
 }): Route[] {
   const workSources = createWorkSources(withActor);
   return [
@@ -162,11 +169,15 @@ export function createWorkSourceBibliographyRoutesFor({
           const list = await workSources.list(token, assignmentId, null);
           if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
           if (list.status !== "read") return sendProblem(response, 404, "not_found");
+          // A file longer than an import takes is refused, never written (only a BibTeX file of
+          // tildes can get there; the limit is derived from the widest export of every format).
+          const text = exportBibliography(format, list.sources, exportLimit);
+          if (text === null) return sendProblem(response, 413, "body_too_large");
           sendJson(response, 200, {
             format,
             fileName: BIBLIOGRAPHY_FILE_NAMES[format],
             count: list.sources.length,
-            text: serializeBibliography(format, list.sources),
+            text,
           });
         } catch (error) {
           unavailable(response, DOWNLOAD.id, error);

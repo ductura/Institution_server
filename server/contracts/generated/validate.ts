@@ -3971,7 +3971,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (((value['format'] === 'bibtex')) || ((value['format'] === 'ris')) || ((value['format'] === 'csl-json'))) &&
       (typeof value['text'] === 'string') &&
-      value['text'].length <= 2000000 &&
+      value['text'].length <= 33000000 &&
       value['text'].length >= 1 &&
       Object.getOwnPropertyNames(value).length === 2
     )

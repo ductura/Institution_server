@@ -1,8 +1,8 @@
 export {
   BIBLIOGRAPHY_FILE_NAMES,
+  exportBibliography,
   isBibliographyFormat,
   planBibliographyImport,
-  serializeBibliography,
   type BibliographyFormat,
 } from "./bibliography.ts";
 export {
