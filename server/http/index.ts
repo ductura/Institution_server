@@ -109,6 +109,10 @@ export {
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";
 export {
+  createOperatorActionRoutes,
+  createOperatorActionRoutesFor,
+} from "./operator-actions/index.ts";
+export {
   createInfrastructureHostSampler,
   createInfrastructureMetricsRoute,
   createInfrastructureMetricsRouteFor,
