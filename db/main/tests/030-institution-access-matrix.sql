@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8787);
+SELECT plan(8823);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1700,6 +1700,60 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- POST-SRV-MOJE-SESIJE: the own sessions. Any account reads and closes only
+-- its own; another's session is ZD404, the calling one ZD409, no session
+-- ZD401. Nothing here closes a session the cells below rely on: the closes
+-- are refusals, and Tomo's "close the others" has none to close. Every case,
+-- the closes that succeed included, is in 351-profile-sessions.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.my_sessions()', 'app.note_my_session_device(text,text)', 'app.my_session_actor()',
+       'app.close_my_session(uuid)', 'app.close_my_other_sessions()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'POST-SRV-MOJE-SESIJE: only ductus_app and the owner execute the own sessions'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.my_sessions() WHERE is_current'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s reads the own sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '1'), ('dora', '1'), ('boris', '1'), ('vesna', '1'), ('marko', '1'), ('iva', '1'), ('nina', '1'),
+  ('petra', '1'), ('tomo', '1'), ('lea', '1'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.my_sessions() s
+                                   JOIN identity.session x ON x.id = s.session_id $$), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s does not reach the session table through the read: %s', c.actor, c.result))
+FROM (VALUES ('ana', '42501: permission denied for table session')) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(role, ''-'') FROM app.my_session_actor()'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s acts as %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'student'), ('vesna', 'teacher'), ('iva', 'institution_admin'), ('lea', 'institution_admin'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, format('SELECT app.note_my_session_device(%L, %L)::text', c.browser, c.platform)), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s notes %s %s: %s', c.actor, c.browser, c.platform, c.result))
+FROM (VALUES
+  ('tomo', 'safari', 'ios', 'true'), ('tomo', 'chrome', 'android', 'false'), ('lea', 'agent', 'linux', 'ZD422: invalid input'),
+  ('anon', 'chrome', 'windows', 'ZD401: not authenticated')
+) AS c (actor, browser, platform, result);
+CREATE TEMP TABLE own_session ON COMMIT DROP AS
+  SELECT p.name, s.id FROM person p JOIN identity.session s ON s.user_id = p.id AND s.closed_at IS NULL
+   WHERE s.expires_at > now();
+GRANT SELECT ON own_session TO PUBLIC;
+SELECT is(pg_temp.ask(c.actor, format('SELECT app.close_my_session(%L)::text', (SELECT id FROM own_session WHERE name = c.owner))),
+  c.result, format('POST-SRV-MOJE-SESIJE: %s closes the session of %s: %s', c.actor, c.owner, c.result))
+FROM (VALUES
+  ('ana', 'dora', 'ZD404: not found'), ('ana', 'vesna', 'ZD404: not found'), ('iva', 'ana', 'ZD404: not found'),
+  ('lea', 'tomo', 'ZD404: not found'), ('petra', 'marko', 'ZD404: not found'), ('tomo', 'ana', 'ZD404: not found'),
+  ('ana', 'ana', 'ZD409: the calling session closes by logout'), ('anon', 'ana', 'ZD401: not authenticated'),
+  ('closed', 'ana', 'ZD401: not authenticated')
+) AS c (actor, owner, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.close_my_other_sessions()'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s closes the other own sessions: %s', c.actor, c.result))
+FROM (VALUES ('tomo', '0'), ('anon', 'ZD401: not authenticated'), ('closed', 'ZD401: not authenticated')) AS c (actor, result);
+SELECT is((SELECT count(*)::text FROM identity.session s WHERE s.closed_at IS NULL AND s.expires_at > now()),
+  (SELECT count(*)::text FROM own_session), 'POST-SRV-MOJE-SESIJE: the cells above closed no session');
 -- PIL-KORISTENJE-SRV: the usage numbers of the pilot. Only the web role
 -- executes the two reads, the helpers and the evidence part are private. A
 -- confirmed administrator reads the own institution (28 days x 6 roles, 2
@@ -4584,6 +4638,10 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- POST-SRV-MOJE-SESIJE: every refusal of app.close_my_session is above (a call that raises
+  -- is not counted); the close that succeeds would end a session the cells below use, so it
+  -- is in 351-profile-sessions.sql.
+  ('app.close_my_session(uuid)'),
   -- NF-O-USTANOVE-SRV: the operator, every case and the own log of an administrator are in
   -- 345-institution-onboarding.sql; the refusals of every other account are above.
   ('app.operator_create_institution(text,text,text,text,integer,integer,integer,integer,text)'),
