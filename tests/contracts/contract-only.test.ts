@@ -44,6 +44,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createProfileSessionsRoutesFor,
   createOperatorActionRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
@@ -742,6 +743,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // POST-SRV-MOJE-SESIJE: the own sessions of the signed-in person.
+    call: "...createProfileSessionsRoutesFor(databases.main, consoleLog)",
+    ids: [
+      "profile.sessions.get",
+      "profile.session-close.post",
+      "profile.sessions-close-others.post",
+    ],
+    routes: () => createProfileSessionsRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "...createOperatorActionRoutesFor(databases.main)",
@@ -1716,6 +1727,9 @@ describe("routes the entry point mounts itself", () => {
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
+      "profile.sessions.get",
+      "profile.session-close.post",
+      "profile.sessions-close-others.post",
       "ops.operator-actions.get",
       "institution.operator-actions.get",
       "platform.app-state.get",

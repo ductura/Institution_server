@@ -21,6 +21,7 @@ import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { plantCalendarFeed } from "./calendar-feed-routes.ts";
+import { fakeSessionId } from "./profile-sessions-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import {
@@ -52,6 +53,8 @@ const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
 const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
 const OBJECTION = "00000000-0000-4000-8000-000000002102";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
+/** POST-SRV-MOJE-SESIJE: an invented second session of the student. */
+const SECOND_SESSION = "izmisljena-druga-sesija-studenta-0000000000";
 type Scenario = {
   readonly before?: readonly Step[];
   readonly prepare?: (state: State) => void;
@@ -2114,6 +2117,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
+  "profile.sessions.get": {
+    request: { path: "/api/v1/profile/sessions", as: "student" },
+  },
+  "profile.session-close.post": {
+    prepare: (state) => state.sessions.set(SECOND_SESSION, IDS.student),
+    request: {
+      path: `/api/v1/profile/sessions/${fakeSessionId(SECOND_SESSION)}/close`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
+  "profile.sessions-close-others.post": {
+    prepare: (state) => state.sessions.set(SECOND_SESSION, IDS.student),
+    request: {
+      path: "/api/v1/profile/sessions/close-others",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
   },
   "student.calendar-feed.get": {
     request: { path: "/api/v1/student/calendar-feed", as: "student" },

@@ -1611,6 +1611,20 @@ export {
   type LiveSessionsReader,
 } from "./sessions-live/index.ts";
 export {
+  createOwnSessionsPort,
+  OWN_SESSION_BROWSERS,
+  OWN_SESSION_PLATFORMS,
+  OWN_SESSIONS_LIMIT,
+  type OwnSessionActor,
+  type OwnSessionActorRole,
+  type OwnSessionClose,
+  type OwnSessionDevice,
+  type OwnSessionRow,
+  type OwnSessionsCloseOthers,
+  type OwnSessionsPort,
+  type OwnSessionsRead,
+} from "./profile-sessions/index.ts";
+export {
   APP_STATE_LOG_LIMIT,
   APP_STATE_VALUES,
   createAppStateStore,
