@@ -18,7 +18,7 @@
 // put_work_plan_dues_v. A versioned write without dues keeps those kept; read and
 // write (the old routes) never see them and keep them too.
 //
-// SRV-PLAN-V1-ZATVORI (20261223200000): the old whole write is gone from the
+// SRV-PLAN-V1-ZATVORI (20261223260000): the old whole write is gone from the
 // port. Its RPC, collaboration.put_work_plan, is no longer the application's to
 // call, and work.plan.put answers 410 at the HTTP edge; read stays for
 // work.plan.get and for that route's check of the relation before its 410.

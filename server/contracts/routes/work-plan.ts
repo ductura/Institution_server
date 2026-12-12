@@ -34,7 +34,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // a canonical decimal string up to 2^63 - 1, never a JSON number (it may pass
 // 2^53).
 //
-// SRV-PLAN-V1-ZATVORI (DAN-622, 20261223200000): work.plan.put is closed. Its
+// SRV-PLAN-V1-ZATVORI (DAN-622, 20261223260000): work.plan.put is closed. Its
 // definition below stays as published, so v1 is not changed under a client;
 // the server answers its 401 and 404 first and then the shared 410
 // route_retired (routes/platform.ts, ROUTE_RETIRED), and writes nothing.

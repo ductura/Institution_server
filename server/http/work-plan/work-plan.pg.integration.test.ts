@@ -1,5 +1,5 @@
 // SRV-F4-PM2-R15 over a real database (20261220380000): the port of the plan of
-// a work as the routes call it. Since SRV-PLAN-V1-ZATVORI (20261223200000) the
+// a work as the routes call it. Since SRV-PLAN-V1-ZATVORI (20261223260000) the
 // plan is written only at the version read; the old whole write is refused. The rules themselves are
 // db/main/tests/261-work-plan.sql; this checks the mapping of real rows.
 // Invented personas of the fixtures.

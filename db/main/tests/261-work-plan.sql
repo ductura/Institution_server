@@ -5,7 +5,7 @@
 -- invented: Ana writes doc-a in Vesna's course K1, Tomo writes doc-b in
 -- another institution; Dora, Petra and Boris have no part in Ana's work; Marko
 -- mentors Ana's thesis zm1 (mentorship.inc). SRV-PLAN-VERZIJA (20261221240000):
--- the version of the plan, its conditional write and the conditional write that replaced the old one (closed in 20261223200000).
+-- the version of the plan, its conditional write and the conditional write that replaced the old one (closed in 20261223260000).
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
@@ -62,7 +62,7 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'collaboration', 'CREATE')
   'after the migration the identity role keeps no CREATE on the schema');
 
 CREATE FUNCTION pg_temp.put(p_actor text, p_doc text, p_args text) RETURNS text LANGUAGE sql AS $$
-  -- The unconditional write is closed (20261223200000): a write is the conditional one at the
+  -- The unconditional write is closed (20261223260000): a write is the conditional one at the
   -- version the work has now (0 for a work never written), read here with the test's own rights.
   SELECT pg_temp.ask(p_actor, format($q$ SELECT count(*) FROM collaboration.put_work_plan_v(%L, %s, %s) $q$, p_doc, p_args,
     coalesce((SELECT v.state_version FROM collaboration.work_plan_version v WHERE v.document_id = p_doc), 0)))
@@ -284,7 +284,7 @@ SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-a'), 1::bigint, 'the plan of a work that exists stays');
 SELECT is(pg_temp.ver('ana', 'doc-a'), '1|0', 'with its version');
 
--- 10. The old unconditional write is closed (20261223200000): nobody can execute it, and the
+-- 10. The old unconditional write is closed (20261223260000): nobody can execute it, and the
 -- conditional write and the read are what is left.
 SELECT is_empty(
   $$ SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence', 'ductus_test_stranger', 'public']) AS r

@@ -1900,6 +1900,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-format-rules.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/format-rules`, as: "student" },
   },
+  "student.work-rules.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/work-rules`, as: "student" },
+  },
+  "student.work-rules.put": {
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/work-rules`,
+      as: "student",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { mode: "other", profileId: "efzg-zavrsni" },
+    },
+  },
   "teacher.course-passing-rules.get": {
     request: { path: `/api/v1/teacher/courses/${IDS.course}/passing-rules`, as: "nastavnik" },
   },

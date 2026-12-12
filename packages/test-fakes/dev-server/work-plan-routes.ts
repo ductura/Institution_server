@@ -5,7 +5,7 @@
 // id and a term (case aside) appear once (422 otherwise), and a plan with no
 // question, no purpose and no term is not kept.
 //
-// SRV-PLAN-V1-ZATVORI (20261223200000): work.plan.put is closed, 401 and 404
+// SRV-PLAN-V1-ZATVORI (20261223260000): work.plan.put is closed, 401 and 404
 // first and then 410 route_retired, as on the server; the plan is written only
 // through work.plan.state.put.
 //

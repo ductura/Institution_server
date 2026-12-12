@@ -53,7 +53,7 @@ SELECT is(pg_temp.putd('ana', 'doc-a',
   'Ana keeps two deadlines and nothing else, a leap day included');
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-a'), 1::bigint, 'the deadlines alone keep the row');
 
--- 3. A write without dues keeps them: the new RPC with NULL and the conditional write (the old whole write is closed, 20261223200000).
+-- 3. A write without dues keeps them: the new RPC with NULL and the conditional write (the old whole write is closed, 20261223260000).
 SELECT is(pg_temp.putd('ana', 'doc-a', $$'Pitanje?', '[]', '[]', NULL$$, '1'),
   'Pitanje?|0|0|[{"dueOn": "2027-01-15", "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110"}, {"dueOn": "2028-02-29", "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111"}]|2|0',
   'a write without dues keeps the deadlines');
