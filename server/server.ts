@@ -77,6 +77,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
+  createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
@@ -545,6 +546,8 @@ async function main(): Promise<void> {
       createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
       ...createWorkSourceRoutesFor(databases.main),
+      // SRV-LIT-UVOZ: the literature of a work as BibTeX, RIS or CSL JSON.
+      ...createWorkSourceBibliographyRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
       createWorkSourceCheckRouteFor(databases.main, process.env),
       // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
