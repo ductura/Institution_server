@@ -30,6 +30,13 @@
 --
 -- Bounds per user (counted under a lock of the user, so two calls at once cannot pass together):
 -- 20 messages a minute and 500 in 24 hours, 30 new conversations in 24 hours: ZD429.
+--
+-- Order of a conversation: a message is written under the conversation's lock, held exclusive to
+-- the end of the transaction, and its time is taken under it; a member marks it read under the same
+-- lock, shared. So the messages of a conversation commit in the order of their times, and the read
+-- mark, taken after every write that started before it has committed, is a committed prefix: no
+-- message can commit later with an earlier time and fall below a mark already stored (Codex, vlak
+-- #1591). Lock order is the sender's lock, then the conversation's; reading takes only the latter.
 -- Errors carry no input: ZD401 no session, ZD404 not a member, an unknown or another
 -- institution's id or cursor, ZD422 invalid input, ZD429 a bound reached.
 --
@@ -238,6 +245,9 @@ BEGIN
           WHERE m.sender_id = p_user_id AND m.created_at > clock_timestamp() - interval '24 hours') >= 500 THEN
     RAISE EXCEPTION 'too many requests' USING ERRCODE = 'ZD429';
   END IF;
+  -- The conversation's order (see the head): its time is taken only once every earlier write of the
+  -- conversation has committed and no member is taking a read mark.
+  PERFORM pg_advisory_xact_lock(hashtextextended('institution.conversation:' || p_conversation_id, 0));
   INSERT INTO institution.conversation_message (institution_id, conversation_id, sender_id, body)
   VALUES (v_institution, p_conversation_id, p_user_id, p_body)
   RETURNING * INTO v_row;
@@ -438,9 +448,11 @@ REVOKE ALL ON FUNCTION institution.conversation_messages(uuid, uuid) FROM PUBLIC
 GRANT EXECUTE ON FUNCTION institution.conversation_messages(uuid, uuid) TO ductus_app;
 
 -- A member has read the conversation up to its newest message; the member's notifications of the
--- messages up to the stored mark are read too, and no others: a message another member commits
--- after the newest was taken (READ COMMITTED, each statement sees its own commits) stays unread in
--- both the count and its notice. A retry changes nothing. Anyone else ZD404.
+-- messages up to the stored mark are read too, and no others. The newest is taken under the
+-- conversation's lock (shared; see the head): a write that started before has committed and is seen
+-- by the next statement (READ COMMITTED), and a write that starts after waits and takes a later
+-- time, so it stays unread in both the count and its notice. A retry changes nothing. Anyone else
+-- ZD404.
 CREATE FUNCTION institution.read_conversation(p_conversation_id uuid)
 RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -455,6 +467,7 @@ BEGIN
   IF NOT institution.is_conversation_member(v_user, p_conversation_id) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
+  PERFORM pg_advisory_xact_lock_shared(hashtextextended('institution.conversation:' || p_conversation_id, 0));
   SELECT max(m.created_at) INTO v_newest FROM institution.conversation_message m
    WHERE m.conversation_id = p_conversation_id;
   IF v_newest IS NOT NULL THEN

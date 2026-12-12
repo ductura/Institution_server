@@ -279,5 +279,52 @@ SELECT is((SELECT count(*)::int FROM institution.notification
   'reads the rest');
 SELECT is(pg_temp.unread('ana', '{c1}'), '0', 'and nothing is unread');
 
+-- 13. Concurrent writes and a read mark (Codex, vlak #1591): A writes and leaves the transaction
+-- open, B writes and commits, C marks read before A commits; were C's mark taken then, A's earlier
+-- time would fall below it for good. Every write takes the conversation's lock exclusive before its
+-- time is taken, and the mark takes it shared before the newest is read, so B waits for A, C waits
+-- for both, and a mark is always a committed prefix. The locks are held to the end of the
+-- transaction (this test is one, so they are seen in pg_locks); a fresh group has no lock yet.
+CREATE FUNCTION pg_temp.conversation_locked(p_conversation uuid, p_mode text) RETURNS boolean
+LANGUAGE sql AS $$
+  SELECT EXISTS (SELECT 1 FROM pg_locks l
+                  WHERE l.locktype = 'advisory' AND l.pid = pg_backend_pid() AND l.granted AND l.objsubid = 1
+                    AND l.mode = p_mode
+                    AND ((l.classid::bigint << 32) | l.objid::bigint)
+                        = hashtextextended('institution.conversation:' || p_conversation, 0))
+$$;
+-- Where in a function's source a text first is (0 when it is not there).
+CREATE FUNCTION pg_temp.at(p_function text, p_text text) RETURNS integer LANGUAGE sql AS $$
+  SELECT strpos(p.prosrc, p_text) FROM pg_proc p
+   WHERE p.pronamespace = 'institution'::regnamespace AND p.proname = p_function
+$$;
+INSERT INTO ref SELECT 'c13', pg_temp.start('vesna', 'ARRAY[{ana},{dora}]::uuid[]', 'Izmišljeno: grupa 13',
+  'Izmišljeno: prva poruka grupi.');
+SELECT ok(pg_temp.is_id(pg_temp.id('c13')::text), 'a teacher starts a group with two students');
+SELECT is(pg_temp.conversation_locked(pg_temp.id('c13'), 'ExclusiveLock'), true,
+  'starting it wrote the first message under the conversation''s exclusive lock');
+SELECT is(pg_temp.conversation_locked(pg_temp.id('c13'), 'ShareLock'), false, 'nobody has marked it read yet');
+SELECT ok(pg_temp.is_id(pg_temp.post('ana', '{c13}', 'Izmišljeno: odgovor grupi.')), 'a student writes to the group');
+SELECT is(pg_temp.ask('dora', format('SELECT institution.read_conversation(%L)::text', pg_temp.id('c13'))), '',
+  'the other student marks it read');
+SELECT is(pg_temp.conversation_locked(pg_temp.id('c13'), 'ShareLock'), true,
+  'the mark took the conversation''s lock shared');
+SELECT is(pg_temp.unread('dora', '{c13}'), '0', 'and covers both committed messages');
+SELECT ok(pg_temp.at('write_conversation_message', 'pg_advisory_xact_lock(hashtextextended(''institution.conversation:''') > 0
+      AND pg_temp.at('write_conversation_message', 'pg_advisory_xact_lock(hashtextextended(''institution.conversation:''')
+          < pg_temp.at('write_conversation_message', 'INSERT INTO institution.conversation_message'),
+  'a write takes the conversation''s lock before its time is taken (the insert)');
+SELECT ok(pg_temp.at('write_conversation_message', 'institution.conversation_sender:')
+          < pg_temp.at('write_conversation_message', 'institution.conversation:'''),
+  'after the sender''s lock, the one order of the two');
+SELECT ok(pg_temp.at('read_conversation', 'pg_advisory_xact_lock_shared(hashtextextended(''institution.conversation:''') > 0
+      AND pg_temp.at('read_conversation', 'pg_advisory_xact_lock_shared(hashtextextended(''institution.conversation:''')
+          < pg_temp.at('read_conversation', 'max(m.created_at)'),
+  'a mark takes the lock before it reads the newest message');
+SELECT is((SELECT count(*)::int FROM pg_proc p
+            WHERE p.pronamespace = 'institution'::regnamespace AND p.proname <> 'write_conversation_message'
+              AND strpos(p.prosrc, 'INSERT INTO institution.conversation_message') > 0), 0,
+  'no other function writes a message, so none writes around the lock');
+
 SELECT * FROM finish();
 ROLLBACK;
