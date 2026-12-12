@@ -272,7 +272,8 @@ describe("fake server over HTTP", () => {
     // NF-A-MENTOR-PRIJENOS-SRV: mentorship.transfer.post five.
     // SRV-PRAVILA-FAKULTETA: student.work-rules.put five.
     // NAS-PROTO-PODRIJETLO-SRV: collaboration.suggestion-origins.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1447);
+    // POST-SRV-MOJE-SESIJE: profile.session-close.post and profile.sessions-close-others.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1457);
     expect(
       VECTORS.filter(
         (v) =>

@@ -47,6 +47,19 @@ export {
   profilePresencePut,
   profilePresenceRoutes,
 } from "./profile-presence.ts";
+// POST-SRV-MOJE-SESIJE: the own sessions of the signed-in person.
+export {
+  OwnSession,
+  OwnSessions,
+  OwnSessionsClosed,
+  PROFILE_SESSIONS_MAX,
+  profileSessionClosePost,
+  profileSessionsCloseOthersPost,
+  profileSessionsGet,
+  profileSessionsRoutes,
+  SESSION_BROWSERS,
+  SESSION_PLATFORMS,
+} from "./profile-sessions.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export {
   BIBLIOGRAPHY_FORMATS,
