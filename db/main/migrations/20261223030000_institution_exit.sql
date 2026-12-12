@@ -20,8 +20,10 @@
 --   app.operator_institution_exits(limit)  the exits, newest first.
 --   app.operator_institution_exit_start(exit)  requested or failed, or a
 --       running exit started more than 6 hours ago, becomes running.
---   app.operator_institution_exit_finish(exit, manifest_sha256, failure)
---       a running exit becomes ready (with the hash) or failed (with a code).
+--   app.operator_institution_exit_finish(exit, started_at, manifest_sha256, failure)
+--       a running exit becomes ready (with the hash) or failed (with a code),
+--       only for the run that started at started_at: a run left behind and
+--       taken over by a new start can no longer finish the exit.
 --   app.operator_institution_exit_rows(exit, source, after, limit)  THE
 --       READER: one page of the rows of one source table of the institution
 --       of a running exit, each as JSON, in the order of the table's key.
@@ -541,7 +543,9 @@ BEGIN
   END IF;
   BEGIN
     UPDATE identity.institution_exit e
-       SET state = 'running', started_by = v_operator, started_at = pg_catalog.clock_timestamp(),
+       SET state = 'running', started_by = v_operator,
+           -- Milliseconds, as the server reads it back: the run names itself by it.
+           started_at = pg_catalog.date_trunc('milliseconds', pg_catalog.clock_timestamp()),
            finished_at = NULL, failure_code = NULL
      WHERE e.id = p_exit_id
        AND (e.state IN ('requested', 'failed')
@@ -558,8 +562,8 @@ BEGIN
 END
 $$;
 
-CREATE FUNCTION app.operator_institution_exit_finish(p_exit_id uuid, p_manifest_sha256 text,
-                                                     p_failure_code text)
+CREATE FUNCTION app.operator_institution_exit_finish(p_exit_id uuid, p_started_at timestamptz,
+                                                     p_manifest_sha256 text, p_failure_code text)
 RETURNS SETOF identity.institution_exit
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
@@ -567,7 +571,7 @@ DECLARE
   v_exit identity.institution_exit;
 BEGIN
   PERFORM identity.infrastructure_operator();
-  IF p_exit_id IS NULL OR (p_manifest_sha256 IS NULL) = (p_failure_code IS NULL)
+  IF p_exit_id IS NULL OR p_started_at IS NULL OR (p_manifest_sha256 IS NULL) = (p_failure_code IS NULL)
      OR p_manifest_sha256 !~ '^[0-9a-f]{64}$'
      OR p_failure_code NOT IN ('read_failed', 'storage_failed', 'manifest_invalid') THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
@@ -576,7 +580,7 @@ BEGIN
      SET state = CASE WHEN p_manifest_sha256 IS NULL THEN 'failed' ELSE 'ready' END,
          finished_at = pg_catalog.clock_timestamp(),
          manifest_sha256 = p_manifest_sha256, failure_code = p_failure_code
-   WHERE e.id = p_exit_id AND e.state = 'running'
+   WHERE e.id = p_exit_id AND e.state = 'running' AND e.started_at = p_started_at
   RETURNING * INTO v_exit;
   IF v_exit.id IS NULL THEN
     PERFORM identity.institution_exit_refuse(p_exit_id);
@@ -634,7 +638,7 @@ REVOKE ALL ON FUNCTION
   app.operator_institution_exit_request(uuid, text, text),
   app.operator_institution_exits(integer),
   app.operator_institution_exit_start(uuid),
-  app.operator_institution_exit_finish(uuid, text, text),
+  app.operator_institution_exit_finish(uuid, timestamptz, text, text),
   app.operator_institution_exit_rows(uuid, text, jsonb, integer),
   identity.institution_exit_guard()
 FROM PUBLIC;
@@ -642,7 +646,7 @@ GRANT EXECUTE ON FUNCTION
   app.operator_institution_exit_request(uuid, text, text),
   app.operator_institution_exits(integer),
   app.operator_institution_exit_start(uuid),
-  app.operator_institution_exit_finish(uuid, text, text),
+  app.operator_institution_exit_finish(uuid, timestamptz, text, text),
   app.operator_institution_exit_rows(uuid, text, jsonb, integer)
 TO ductus_app;
 
@@ -656,7 +660,7 @@ REVOKE CREATE ON SCHEMA identity, app FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.operator_institution_exit_rows(uuid, text, jsonb, integer);
-DROP FUNCTION app.operator_institution_exit_finish(uuid, text, text);
+DROP FUNCTION app.operator_institution_exit_finish(uuid, timestamptz, text, text);
 DROP FUNCTION app.operator_institution_exit_start(uuid);
 DROP FUNCTION identity.institution_exit_refuse(uuid);
 DROP FUNCTION app.operator_institution_exits(integer);

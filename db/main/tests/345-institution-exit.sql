@@ -35,17 +35,17 @@ SELECT bag_eq(
        FROM (SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'ductus%' AND NOT rolsuper
                AND NOT pg_has_role(rolname, 'ductus_app', 'MEMBER') UNION ALL SELECT 'ductus_app' UNION ALL SELECT 'public') r
       CROSS JOIN unnest(ARRAY['app.operator_institution_exit_request(uuid,text,text)', 'app.operator_institution_exits(integer)',
-        'app.operator_institution_exit_start(uuid)', 'app.operator_institution_exit_finish(uuid,text,text)',
+        'app.operator_institution_exit_start(uuid)', 'app.operator_institution_exit_finish(uuid,timestamptz,text,text)',
         'app.operator_institution_exit_rows(uuid,text,jsonb,integer)', 'app.institution_exit_sources()',
         'app.institution_exit_query(uuid,regclass,text[],jsonb,integer)',
         'app.institution_exit_evidence_rows(uuid,text,jsonb,integer)',
         'identity.institution_exit_guard()', 'identity.institution_exit_refuse(uuid)']) f (fn)
       WHERE has_function_privilege(r.rolname, f.fn::regprocedure, 'EXECUTE') $$,
   ARRAY['ductus_app app.operator_institution_exit_request(uuid,text,text)', 'ductus_app app.operator_institution_exits(integer)',
-        'ductus_app app.operator_institution_exit_start(uuid)', 'ductus_app app.operator_institution_exit_finish(uuid,text,text)',
+        'ductus_app app.operator_institution_exit_start(uuid)', 'ductus_app app.operator_institution_exit_finish(uuid,timestamptz,text,text)',
         'ductus_app app.operator_institution_exit_rows(uuid,text,jsonb,integer)', 'ductus_app app.institution_exit_sources()',
         'ductus_identity app.operator_institution_exit_request(uuid,text,text)', 'ductus_identity app.operator_institution_exits(integer)',
-        'ductus_identity app.operator_institution_exit_start(uuid)', 'ductus_identity app.operator_institution_exit_finish(uuid,text,text)',
+        'ductus_identity app.operator_institution_exit_start(uuid)', 'ductus_identity app.operator_institution_exit_finish(uuid,timestamptz,text,text)',
         'ductus_identity app.operator_institution_exit_rows(uuid,text,jsonb,integer)', 'ductus_identity app.institution_exit_sources()',
         'ductus_identity app.institution_exit_query(uuid,regclass,text[],jsonb,integer)',
         'ductus_identity app.institution_exit_evidence_rows(uuid,text,jsonb,integer)',
@@ -148,7 +148,7 @@ CROSS JOIN (VALUES
   ($$ app.operator_institution_exit_request({fak_a}, 'KLASA 1', 'Primatelj') $$),
   ('app.operator_institution_exits(10)'),
   ('app.operator_institution_exit_start({nobody})'),
-  ($$ app.operator_institution_exit_finish({nobody}, NULL, 'read_failed') $$),
+  ($$ app.operator_institution_exit_finish({nobody}, now(), NULL, 'read_failed') $$),
   ($$ app.operator_institution_exit_rows({nobody}, 'institution.course', NULL, 10) $$)
 ) AS q (call);
 SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.operator_institution_exits(10)'),
@@ -183,7 +183,7 @@ SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institut
   'ZD409: conflict', 'a requested exit is not read');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({nobody}, 'institution.course', NULL, 10) $$),
   'ZD404: not found', 'an unknown exit is not found');
-SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_finish({exit1}, NULL, 'read_failed') $$),
+SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_finish({exit1}, now(), NULL, 'read_failed') $$),
   'ZD409: conflict', 'a requested exit cannot finish');
 
 -- 6. The run and the reader.
@@ -191,6 +191,10 @@ SELECT is(pg_temp.ask('lea', $$ SELECT state || ' ' || (started_by = {lea})::tex
   'running true', 'the operator starts the exit');
 SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_start({exit1}) $$),
   'ZD409: conflict', 'a fresh running exit is not started again');
+-- The run names itself by its start, in milliseconds as the server reads it.
+INSERT INTO ref SELECT 'run1', started_at::text FROM identity.institution_exit WHERE id = pg_temp.id('exit1');
+SELECT is((SELECT started_at = date_trunc('milliseconds', started_at) FROM identity.institution_exit WHERE id = pg_temp.id('exit1')),
+  true, 'the start is kept in milliseconds');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, 'institution.course', NULL, 1000) $$),
   (SELECT count(*)::text FROM institution.course WHERE institution_id = pg_temp.id('fak_a')),
   'the reader gives every course of fak-a');
@@ -257,11 +261,17 @@ SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institut
   'ZD422: invalid input', 'no page size is invalid');
 
 -- 7. The end of a run.
-SELECT is(pg_temp.ask('lea', format('SELECT state FROM app.operator_institution_exit_finish({exit1}, %s, %s)', f.sha, f.code)),
+SELECT is(pg_temp.ask('lea', format('SELECT state FROM app.operator_institution_exit_finish({exit1}, {run1}, %s, %s)', f.sha, f.code)),
   'ZD422: invalid input', format('finish with %s and %s is invalid', f.sha, f.code))
 FROM (VALUES ('NULL', 'NULL'), (quote_literal(repeat('a', 64)), $$'read_failed'$$), ($$'abc'$$, 'NULL'),
              (quote_literal(repeat('A', 64)), 'NULL'), ('NULL', $$'deleted'$$)) AS f (sha, code);
-SELECT is(pg_temp.ask('lea', format('SELECT state || %L || manifest_sha256 FROM app.operator_institution_exit_finish({exit1}, %L, NULL)', ' ', repeat('ab', 32))),
+SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_finish({exit1}, NULL, NULL, 'read_failed') $$),
+  'ZD422: invalid input', 'a finish that names no run is invalid');
+SELECT is(pg_temp.ask('lea', format('SELECT state FROM app.operator_institution_exit_finish({exit1}, %L, %L, NULL)',
+                                    (SELECT started_at - interval '1 millisecond' FROM identity.institution_exit WHERE id = pg_temp.id('exit1')),
+                                    repeat('ab', 32))),
+  'ZD409: conflict', 'another run cannot finish the exit');
+SELECT is(pg_temp.ask('lea', format('SELECT state || %L || manifest_sha256 FROM app.operator_institution_exit_finish({exit1}, {run1}, %L, NULL)', ' ', repeat('ab', 32))),
   'ready ' || repeat('ab', 32), 'the run ends ready with the hash of its manifest');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, 'institution.course', NULL, 10) $$),
   'ZD409: conflict', 'a ready exit is not read any more');
@@ -272,7 +282,8 @@ SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_
   'requested', 'an exit of fak-b');
 INSERT INTO ref SELECT 'exit2', id::text FROM identity.institution_exit WHERE institution_id = pg_temp.id('fak_b');
 SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_start({exit2}) $$), 'running', 'runs');
-SELECT is(pg_temp.ask('lea', $$ SELECT state || ' ' || failure_code FROM app.operator_institution_exit_finish({exit2}, NULL, 'storage_failed') $$),
+INSERT INTO ref SELECT 'run2', started_at::text FROM identity.institution_exit WHERE id = pg_temp.id('exit2');
+SELECT is(pg_temp.ask('lea', $$ SELECT state || ' ' || failure_code FROM app.operator_institution_exit_finish({exit2}, {run2}, NULL, 'storage_failed') $$),
   'failed storage_failed', 'fails with its code');
 SELECT is(pg_temp.ask('lea', $$ SELECT state || ' ' || (failure_code IS NULL AND finished_at IS NULL)::text FROM app.operator_institution_exit_start({exit2}) $$),
   'running true', 'and runs again');
@@ -284,8 +295,11 @@ SET LOCAL session_replication_role = replica;
 UPDATE identity.institution_exit SET started_at = started_at - interval '7 hours', requested_at = requested_at - interval '7 hours'
  WHERE id = pg_temp.id('exit2');
 SET LOCAL session_replication_role = origin;
+UPDATE ref SET val = (SELECT started_at::text FROM identity.institution_exit WHERE id = pg_temp.id('exit2')) WHERE name = 'run2';
 SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_start({exit2}) $$), 'running',
   'a run older than 6 hours starts again');
+SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_finish({exit2}, {run2}, NULL, 'read_failed') $$),
+  'ZD409: conflict', 'the run left behind can no longer finish the exit the new run took over');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exits(10) $$), '2', 'the operator lists both');
 SELECT is(pg_temp.ask('lea', $$ SELECT string_agg(institution_id::text, ',' ORDER BY requested_at DESC) FROM app.operator_institution_exits(10) $$),
   pg_temp.id('fak_a')::text || ',' || pg_temp.id('fak_b')::text, 'newest first');

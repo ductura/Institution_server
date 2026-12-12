@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readdir, readFile, rm, mkdir } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -100,7 +100,9 @@ function database(refuse: Refuse = {}, list: unknown[] = [exitRow()]) {
     }
     if (text.includes("app.operator_institution_exit_finish(")) {
       if (refuse.finish) return refuse.finish;
-      const [, sha, failure] = values ?? [];
+      const [, startedAt, sha, failure] = values ?? [];
+      // Only the run that started at STARTED may finish, as the database checks.
+      if (startedAt !== STARTED.toISOString()) return coded("ZD409");
       return [
         exitRow({
           state: sha === null ? "failed" : "ready",
@@ -168,7 +170,6 @@ beforeEach(async () => {
   statements.length = 0;
   jobs.length = 0;
   await rm(join(directory, EXIT_ID), { recursive: true, force: true });
-  await rm(join(directory, `${EXIT_ID}.partial`), { recursive: true, force: true });
 });
 
 function get(path: string, headers: Record<string, string> = { cookie: COOKIE }, at = server) {
@@ -286,14 +287,18 @@ it("runs the export: 202 at once, then the package with all 30 classes and a rea
   const done = await jobs[0]!;
   expect(done.outcome).toBe("ready");
 
-  const root = join(directory, EXIT_ID);
+  // The only entry of the exit's directory is the package, named by its manifest's hash.
+  const [only, ...more] = await readdir(join(directory, EXIT_ID));
+  expect(more).toEqual([]);
+  const root = join(directory, EXIT_ID, only!);
   const manifestText = await readFile(join(root, "manifest.json"), "utf8");
   const manifestSha = sha256(manifestText);
+  expect(only).toBe(manifestSha);
   expect(await readFile(join(root, "manifest.json.sha256"), "utf8")).toBe(`${manifestSha}\n`);
   expect(done).toEqual({ outcome: "ready", manifestSha256: manifestSha });
   // The database got the hash of the manifest as written, and nothing else was finished.
   expect(called("app.operator_institution_exit_finish(").map((s) => s.values)).toEqual([
-    [EXIT_ID, manifestSha, null],
+    [EXIT_ID, STARTED.toISOString(), manifestSha, null],
   ]);
   const manifest = JSON.parse(manifestText);
   expect(checkInstitutionExitManifestV1(manifest).ok).toBe(true);
@@ -348,18 +353,58 @@ it("fails a run whose reader refuses: read_failed, and no package or partial is 
   expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
   expect(await jobs[0]!).toEqual({ outcome: "failed", failureCode: "read_failed" });
   expect(called("app.operator_institution_exit_finish(").map((s) => s.values)).toEqual([
-    [EXIT_ID, null, "read_failed"],
+    [EXIT_ID, STARTED.toISOString(), null, "read_failed"],
   ]);
-  expect((await readdir(directory)).filter((name) => name.startsWith(EXIT_ID))).toEqual([]);
+  expect(await readdir(join(directory, EXIT_ID))).toEqual([]);
 });
 
-it("fails a run whose package already exists: storage_failed, the old package untouched", async () => {
-  database();
-  await mkdir(join(directory, EXIT_ID), { recursive: true });
+it("finishes with the whole package a crashed run left, without reading again (codex 4896194314)", async () => {
+  // A first run writes the package, then its finish fails (as after a crash).
+  database({ finish: coded("XX000") });
   expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
-  expect(await jobs[0]!).toEqual({ outcome: "failed", failureCode: "storage_failed" });
+  expect(await jobs[0]!).toEqual({ outcome: "unfinished" });
+  const [written] = await readdir(join(directory, EXIT_ID));
+  // The run that takes over finds it and finishes the exit with its hash.
+  statements.length = 0;
+  jobs.length = 0;
+  database();
+  expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
+  expect(await jobs[0]!).toEqual({ outcome: "ready", manifestSha256: written });
   expect(called("app.operator_institution_exit_rows(")).toEqual([]);
-  expect(await readdir(join(directory, EXIT_ID))).toEqual([]);
+  expect(called("app.operator_institution_exit_finish(").map((s) => s.values)).toEqual([
+    [EXIT_ID, STARTED.toISOString(), written, null],
+  ]);
+});
+
+it("does not take a leftover whose manifest does not hash to its name; it exports again", async () => {
+  database();
+  const fake = "0".repeat(64);
+  await mkdir(join(directory, EXIT_ID, fake), { recursive: true });
+  await writeFile(join(directory, EXIT_ID, fake, "manifest.json"), "{}");
+  await writeFile(join(directory, EXIT_ID, fake, "manifest.json.sha256"), `${fake}\n`);
+  expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
+  const done = await jobs[0]!;
+  expect(done.outcome).toBe("ready");
+  expect(done).not.toEqual({ outcome: "ready", manifestSha256: fake });
+  expect(called("app.operator_institution_exit_rows(").length).toBeGreaterThan(0);
+});
+
+it("keeps two runs of one exit apart: the one left behind cannot touch the new run's files (codex 4896194321)", async () => {
+  const storage = institutionExitStorage(directory);
+  const old = await storage.open(EXIT_ID);
+  const fresh = await storage.open(EXIT_ID);
+  await old.create("data/class-01.jsonl");
+  await fresh.create("data/class-01.jsonl");
+  await old.append("data/class-01.jsonl", "stara\n");
+  await fresh.append("data/class-01.jsonl", "nova\n");
+  await old.abort();
+  const manifestJson = "{}\n";
+  await fresh.commit(manifestJson, sha256(manifestJson));
+  const [only, ...more] = await readdir(join(directory, EXIT_ID));
+  expect(more).toEqual([]);
+  expect(await readFile(join(directory, EXIT_ID, only!, "data", "class-01.jsonl"), "utf8")).toBe(
+    "nova\n",
+  );
 });
 
 it("leaves the exit running when the finish itself is refused", async () => {

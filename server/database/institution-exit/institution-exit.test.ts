@@ -120,7 +120,23 @@ describe("the exit store", () => {
       ],
     }));
     expect(
-      await createInstitutionExitStore(finished.withActor).finish(TOKEN, EXIT, {
+      await createInstitutionExitStore(finished.withActor).finish(TOKEN, EXIT, AT.toISOString(), {
+        manifestSha256: SHA,
+      }),
+    ).toEqual({ status: "unavailable" });
+    // The row of another run (another start) is not this run's finish.
+    const other = fakeWithActor(() => ({
+      rows: [
+        row({
+          state: "ready",
+          startedAt: new Date("2026-12-12T09:00:00.001Z"),
+          finishedAt: AT,
+          manifestSha256: SHA,
+        }),
+      ],
+    }));
+    expect(
+      await createInstitutionExitStore(other.withActor).finish(TOKEN, EXIT, AT.toISOString(), {
         manifestSha256: SHA,
       }),
     ).toEqual({ status: "unavailable" });
@@ -136,11 +152,17 @@ describe("the exit store", () => {
           }
         : { rows: [] },
     );
-    const result = await createInstitutionExitStore(withActor).finish(TOKEN, EXIT, {
+    const store = createInstitutionExitStore(withActor);
+    const result = await store.finish(TOKEN, EXIT, AT.toISOString(), {
       failureCode: "read_failed",
     });
     expect(result).toMatchObject({ status: "ok", exit: { state: "failed" } });
-    expect(calls[0]!.values).toEqual([EXIT, null, "read_failed"]);
+    expect(calls[0]!.values).toEqual([EXIT, AT.toISOString(), null, "read_failed"]);
+    // A run that names no instant of its start is refused before the database.
+    expect(await store.finish(TOKEN, EXIT, "2026-12-12", { failureCode: "read_failed" })).toEqual({
+      status: "invalid",
+    });
+    expect(calls).toHaveLength(1);
   });
 
   it("gives each row's key for the next page and its JSON as the database wrote it", async () => {

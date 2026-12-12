@@ -1765,7 +1765,7 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.operator_institution_exit_request(uuid,text,text)',
        'app.operator_institution_exits(integer)', 'app.operator_institution_exit_start(uuid)',
-       'app.operator_institution_exit_finish(uuid,text,text)',
+       'app.operator_institution_exit_finish(uuid,timestamptz,text,text)',
        'app.operator_institution_exit_rows(uuid,text,jsonb,integer)', 'app.institution_exit_sources()',
        'app.institution_exit_query(uuid,regclass,text[],jsonb,integer)',
        'app.institution_exit_evidence_rows(uuid,text,jsonb,integer)',
@@ -1780,7 +1780,7 @@ FROM (VALUES
   ('app.operator_institution_exit_request', $$ SELECT count(*)::text FROM app.operator_institution_exit_request({fak_a}, 'KLASA 1', 'Primatelj') $$),
   ('app.operator_institution_exits', $$ SELECT count(*)::text FROM app.operator_institution_exits(10) $$),
   ('app.operator_institution_exit_start', $$ SELECT count(*)::text FROM app.operator_institution_exit_start({nobody}) $$),
-  ('app.operator_institution_exit_finish', $$ SELECT count(*)::text FROM app.operator_institution_exit_finish({nobody}, NULL, 'read_failed') $$),
+  ('app.operator_institution_exit_finish', $$ SELECT count(*)::text FROM app.operator_institution_exit_finish({nobody}, now(), NULL, 'read_failed') $$),
   ('app.operator_institution_exit_rows', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({nobody}, 'institution.course', NULL, 10) $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
@@ -4467,7 +4467,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- PRAVO-IZVOZ-USTANOVA: the operator, the reader and every state of an exit are in
   -- 345-institution-exit.sql; the refusals of every other account are above.
   ('app.operator_institution_exit_request(uuid,text,text)'), ('app.operator_institution_exits(integer)'),
-  ('app.operator_institution_exit_start(uuid)'), ('app.operator_institution_exit_finish(uuid,text,text)'),
+  ('app.operator_institution_exit_start(uuid)'), ('app.operator_institution_exit_finish(uuid,timestamp with time zone,text,text)'),
   ('app.operator_institution_exit_rows(uuid,text,jsonb,integer)'),
   -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
   -- 336-ops-alarm-board.sql; the refusals of every other account are above.

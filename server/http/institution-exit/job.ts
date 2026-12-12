@@ -9,6 +9,12 @@
 // hash, or failed with a closed code. The job only reads the database; it
 // never deletes or changes a row of the institution.
 //
+// The run names itself to the database by its start (started_at): a run left
+// behind and taken over by a new start can no longer finish the exit, and it
+// writes only into its own directory (storage.ts). A new run that finds a
+// whole package a crashed run wrote, but never recorded, finishes the exit
+// with that package's hash instead of reading everything again.
+//
 // Each page is its own transaction (withActor is READ COMMITTED), so the
 // package is the institution's data as each page found it while the job ran,
 // not one snapshot; a row added during the run behind the key already read is
@@ -66,11 +72,14 @@ export async function runInstitutionExit(
   const pageSize = input.pageSize ?? INSTITUTION_EXIT_PAGE;
   const now = input.now ?? (() => new Date());
 
+  const startedAt = exit.startedAt;
+  if (exit.state !== "running" || startedAt === null) return { outcome: "unfinished" };
+
   const finish = async (
     outcome: { manifestSha256: string } | { failureCode: InstitutionExitFailure },
   ): Promise<InstitutionExitJobResult> => {
     try {
-      const done = await store.finish(token, exit.exitId, outcome);
+      const done = await store.finish(token, exit.exitId, startedAt, outcome);
       if (done.status !== "ok") return { outcome: "unfinished" };
     } catch {
       return { outcome: "unfinished" };
@@ -82,6 +91,8 @@ export async function runInstitutionExit(
 
   let writer: Awaited<ReturnType<InstitutionExitStorage["open"]>>;
   try {
+    const found = await storage.finished(exit.exitId);
+    if (found !== null) return finish({ manifestSha256: found });
     writer = await storage.open(exit.exitId);
   } catch {
     return finish({ failureCode: "storage_failed" });

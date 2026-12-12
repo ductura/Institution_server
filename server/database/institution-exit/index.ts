@@ -62,10 +62,14 @@ export type InstitutionExitStore = {
     token: string,
     exitId: string,
   ): Promise<Ok<{ exit: InstitutionExitRow }> | InstitutionExitRefusal>;
-  /** A running exit becomes ready with the manifest's hash, or failed with a code. */
+  /**
+   * A running exit becomes ready with the manifest's hash, or failed with a
+   * code, only for the run that started at `startedAt` (its ISO instant).
+   */
   finish(
     token: string,
     exitId: string,
+    startedAt: string,
     outcome: { manifestSha256: string } | { failureCode: InstitutionExitFailure },
   ): Promise<Ok<{ exit: InstitutionExitRow }> | InstitutionExitRefusal>;
   /** The closed list of sources with their data class. */
@@ -156,7 +160,7 @@ const EXIT_COLUMNS = `id AS "exitId", institution_id AS "institutionId",
 const REQUEST_SQL = `SELECT ${EXIT_COLUMNS} FROM app.operator_institution_exit_request($1, $2, $3)`;
 const LIST_SQL = `SELECT ${EXIT_COLUMNS} FROM app.operator_institution_exits($1)`;
 const START_SQL = `SELECT ${EXIT_COLUMNS} FROM app.operator_institution_exit_start($1)`;
-const FINISH_SQL = `SELECT ${EXIT_COLUMNS} FROM app.operator_institution_exit_finish($1, $2, $3)`;
+const FINISH_SQL = `SELECT ${EXIT_COLUMNS} FROM app.operator_institution_exit_finish($1, $2, $3, $4)`;
 const SOURCES_SQL =
   'SELECT source, data_class AS "dataClass" FROM app.institution_exit_sources() ORDER BY source';
 // Both as text: the key goes back as the next page's $3, the row leaves as
@@ -232,14 +236,17 @@ export function createInstitutionExitStore(withActor: WithActor): InstitutionExi
       return result;
     },
 
-    async finish(token, exitId, outcome) {
-      if (!isUuid(exitId)) return { status: "invalid" };
+    async finish(token, exitId, startedAt, outcome) {
+      if (!isUuid(exitId) || instant(new Date(startedAt)) !== startedAt) {
+        return { status: "invalid" };
+      }
       const sha = "manifestSha256" in outcome ? outcome.manifestSha256 : null;
       const failure = "failureCode" in outcome ? outcome.failureCode : null;
-      const result = await one(token, FINISH_SQL, [exitId, sha, failure]);
+      const result = await one(token, FINISH_SQL, [exitId, startedAt, sha, failure]);
       if (
         result.status === "ok" &&
         (result.exit.exitId !== exitId ||
+          result.exit.startedAt !== startedAt ||
           result.exit.state !== (sha === null ? "failed" : "ready") ||
           result.exit.manifestSha256 !== sha ||
           result.exit.failureCode !== failure)
