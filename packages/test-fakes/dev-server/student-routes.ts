@@ -207,6 +207,51 @@ export const STUDENT_HANDLERS: Handlers = {
       .sort((a, b) => a.assignmentId.localeCompare(b.assignmentId));
     return { status: 200, body: { assignments } };
   },
+  // NF-S-ARHIVA-SRV: every own work of a course assignment, also of a course
+  // left. The fake keeps one submission per work and no slides or sheets, so a
+  // work is text with at most one submission, never withdrawn; nothing deletes
+  // a work (deletesOn null, as the server while D-30 waits).
+  "student.archive.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const works = state.works
+      .filter((w) => w.studentId === account.id)
+      .flatMap((w) => {
+        const assignment = state.assignments.find((a) => a.id === w.assignmentId);
+        const course = state.courses.find((c) => c.id === assignment?.courseId);
+        if (assignment === undefined || course === undefined) return [];
+        const receipt = w.submissionReceipt;
+        return [
+          {
+            workId: w.documentId,
+            workKind: "text" as const,
+            assignmentId: assignment.id,
+            assignmentTitle: assignment.content.title,
+            courseId: course.id,
+            courseName: course.name,
+            academicYear: course.academicYear,
+            submissions:
+              receipt == null
+                ? []
+                : [
+                    {
+                      submittedAt: receipt.payload.requestedAt,
+                      afterDeadline: receipt.payload.afterDeadline,
+                      withdrawn: false,
+                    },
+                  ],
+            deletesOn: null,
+          },
+        ];
+      })
+      .sort(
+        (a, b) =>
+          b.academicYear.localeCompare(a.academicYear) ||
+          a.courseName.localeCompare(b.courseName, "hr") ||
+          a.assignmentTitle.localeCompare(b.assignmentTitle, "hr") ||
+          a.workId.localeCompare(b.workId),
+      );
+    return { status: 200, body: { works } };
+  },
   // SRV-NF1-PREDANO: the confirmed receipt of each own assignment, as student.submission.get
   // reads it one by one; none and ceka are null.
   "student.assignment-submissions.get": ({ state, account }) => {
