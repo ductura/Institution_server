@@ -2,9 +2,10 @@
  * Institution exit contract (SRV-1810, plan M10.6-P01, D-274 MQ12, F-04): the
  * package with all data of an institution that the operator hands to a named
  * recipient on the institution's written request, and its manifest. The
- * contract only; the job, the console and the delivery are M10.6-P02 and
- * P03, after the pilot. Nothing here builds a table, RPC or route, and users
- * have no route for it (ADR docs/adr/institution-exit.md).
+ * contract only (approved 12. 12. 2026.); the state, the reader and the job
+ * are M10.6-P02 (migration 20261223160000_institution_exit.sql,
+ * server/http/institution-exit), the delivery is P03. Users have no route for
+ * it, only the operator (ADR docs/adr/institution-exit.md).
  *
  * Two things are fixed by the type and not by a flag: the actor is always the
  * operator, and the export deletes nothing (`deletesNothing` is the literal

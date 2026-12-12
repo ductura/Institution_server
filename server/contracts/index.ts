@@ -168,6 +168,7 @@ import {
   addinLinkRoutes,
   networkToolsRoutes,
   infrastructurePermissionRoutes,
+  institutionExitRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -230,6 +231,22 @@ export {
   opsInfrastructurePermissionsPost,
   opsInfrastructureRevocationsPost,
 } from "./routes/index.ts";
+// PRAVO-IZVOZ-USTANOVA: the operator's exit of an institution, for server/http/institution-exit.
+export {
+  INSTITUTION_EXIT_FAILURES,
+  INSTITUTION_EXITS_PAGE,
+  opsInstitutionExitRunsPost,
+  opsInstitutionExitsGet,
+  opsInstitutionExitsPost,
+} from "./routes/index.ts";
+export {
+  checkInstitutionExitManifestV1,
+  INSTITUTION_EXIT_ACTOR_V1,
+  INSTITUTION_EXIT_CLASS_COUNT,
+  INSTITUTION_EXIT_SCHEMA_V1,
+  type InstitutionExitFileV1,
+  type InstitutionExitManifestV1,
+} from "./institution-exit/index.ts";
 // NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
 export {
   OPS_BOARD_PAGE,
@@ -863,6 +880,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...addinLinkRoutes,
   ...networkToolsRoutes,
   ...infrastructurePermissionRoutes,
+  ...institutionExitRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
