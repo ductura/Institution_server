@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8507);
+SELECT plan(8677);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2794,7 +2794,9 @@ SELECT is(
   substr(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM app.team_document_changes({z1}, %L)',
     (SELECT t.id FROM institution.work_team t WHERE t.assignment_id = pg_temp.id('z1') ORDER BY t.id LIMIT 1))), 1, 5), c.result,
   format('NF-S-TIM-DOK-SRV-1: %s reads the document of a team of Z1: %s', c.actor, c.result))
-FROM (VALUES ('vesna', '0'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('boris', 'ZD404'), ('nina', 'ZD404'),
+-- The matrix has no team of Z1, so every caller with a session reads 404 here;
+-- the reads of a teacher, a member and a stranger of a real team are in 347.
+FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('boris', 'ZD404'), ('nina', 'ZD404'),
              ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'), ('anon', 'ZD401')) AS c (actor, result);
 SELECT is(
   substr(pg_temp.ask(c.actor, 'SELECT app.team_document_record_change({z1}, sha256(''a''::bytea))::text'), 1, 5), c.result,
@@ -4801,6 +4803,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   -- SRV-MOJI-ZADACI-NAPREDAK: every role, relation and institution cell is in 318-student-assignment-progress.sql.
   ('institution.student_assignment_progress()'),
+  -- NF-S-TIM-DOK-SRV-1: every role, relation and institution cell of a team's shared document is in 347-work-team-document.sql.
+  ('app.team_document_changes(uuid,uuid)'), ('app.team_document_record_change(uuid,bytea)'),
   -- SRV-TEMPO-PISANJA-RUTA: every role, relation and institution cell is in 343-writing-pace.sql.
   ('institution.student_writing_pace(uuid)'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.
