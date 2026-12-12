@@ -95,6 +95,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'assistant_tool_setting_event', '173-assistant-tools.sql'),
     ('audit', 'course_handover', '123-course-handover.sql'),
     ('audit', 'course_member_event', '083-audit-course-member-event.sql'),
+    ('audit', 'assessment_objection_event', '345-assessment-objection.sql'),
     ('audit', 'deadline_request_event', '344-deadline-extension-request.sql'),
     ('audit', 'declaration_question_event', '232-declaration-question.sql'),
     ('audit', 'declaration_required_event', '228-declaration-required.sql'),
@@ -120,6 +121,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'comment', '050-collaboration-comment.sql'),
     ('collaboration', 'comment_template', '158-teacher-notes-access.sql'),
     ('collaboration', 'assessment_publication', '336-assessment-publication.sql'),
+    ('collaboration', 'assessment_objection', '345-assessment-objection.sql'),
+    ('collaboration', 'assessment_objection_answer', '345-assessment-objection.sql'),
     ('collaboration', 'work_grade', '337-work-grade.sql'),
     ('collaboration', 'comment_thread', '050-collaboration-comment.sql'),
     ('collaboration', 'comment_thread_place', '313-comment-places.sql'),
@@ -373,7 +376,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 277, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 280, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
