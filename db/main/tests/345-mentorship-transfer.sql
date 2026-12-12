@@ -33,8 +33,10 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND pg_get_userbyid(c.relow
           AND NOT has_table_privilege('ductus_app', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   c.relname || ': forced RLS, owned by the identity owner, no privilege for the web role')
   FROM pg_class c WHERE c.oid IN ('institution.mentorship_transfer'::regclass, 'institution.mentorship_transfer_item'::regclass);
-SELECT is((institution.notification_kind_order())[array_length(institution.notification_kind_order(), 1)], 'mentor_changed',
-  'the new kind ends the order');
+-- NF-N-PRIGOVOR-SRV (20261223190000) appends assessment_objection after it, so the kind keeps its
+-- place right after course_announcement instead of ending the order.
+SELECT is((institution.notification_kind_order())[15:16], ARRAY['course_announcement', 'mentor_changed'],
+  'the new kind follows course_announcement in the order');
 
 -- 2. Who.
 SELECT is(pg_temp.ask(c.actor, format('SELECT found::text FROM app.mentorship_transfer_preview({%s})', c.target)), c.result,
