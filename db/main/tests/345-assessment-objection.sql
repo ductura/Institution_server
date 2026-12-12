@@ -252,6 +252,36 @@ SELECT is(pg_temp.object('ana', 'doc-a', (SELECT first_id FROM pub), 'Ponovo pri
 SELECT is(pg_temp.ask('vesna', $$ SELECT created::text FROM collaboration.publish_assessment('doc-a', 0,
     '[{"criterionId":"topic","level":2},{"criterionId":"sources","level":2}]', 'Ispravljeno obrazloženje.') $$),
   'true', 'the teacher publishes a correction by hand');
+-- The order of corrections is read from the replaces_id chain, never from published_at: a
+-- concurrent publication may carry an earlier statement time. Each probe adds a forged row and
+-- answers inside a subtransaction that is undone, so nothing of it stays.
+CREATE FUNCTION pg_temp.answer_forged(p_replaces uuid, p_at timestamptz) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_pub uuid := '00000000-0000-4000-8000-000000345f05';
+  v_result text;
+BEGIN
+  BEGIN
+    INSERT INTO collaboration.assessment_publication (id, institution_id, document_id, assignment_id,
+      owner_id, author_id, rubric_version, selected_levels, feedback, replaces_id, published_at)
+    SELECT v_pub, p.institution_id, p.document_id, p.assignment_id, p.owner_id, p.author_id,
+           p.rubric_version, p.selected_levels, p.feedback, p_replaces, p_at
+      FROM collaboration.assessment_publication p WHERE p.id = pg_temp.latest('doc-a')::uuid;
+    v_result := pg_temp.answer('vesna', 'z1', pg_temp.open_objection('doc-a'), 'corrected',
+                               'Ispravljeno.', v_pub);
+    RAISE EXCEPTION 'undo' USING ERRCODE = 'P0099';
+  EXCEPTION WHEN SQLSTATE 'P0099' THEN
+    RETURN v_result;
+  END;
+END
+$$;
+SELECT is(pg_temp.answer_forged(pg_temp.latest('doc-a')::uuid,
+    (SELECT published_at - interval '1 day' FROM collaboration.assessment_publication
+      WHERE id = (SELECT first_id FROM pub)::uuid)),
+  'corrected/Ispravljeno./true', 'a later link of the chain corrects even with an earlier time');
+SELECT is(pg_temp.answer_forged(NULL, statement_timestamp() + interval '1 day'),
+  'ZD422: invalid input', 'a publication outside the chain is no correction even with a later time');
+SELECT is(pg_temp.open_objection('doc-a') IS NOT NULL, true, 'the probes left the objection open');
 SELECT is(pg_temp.answer('vesna', 'z1', pg_temp.open_objection('doc-a'), 'corrected', 'Ispravljeno.',
                          pg_temp.latest('doc-a')::uuid),
   'corrected/Ispravljeno./true', 'the answer links the corrected publication');

@@ -549,14 +549,19 @@ BEGIN
      OR (p_outcome = 'corrected') IS DISTINCT FROM (p_corrected_publication_id IS NOT NULL) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  -- The correction is a publication of the same work, made after the one objected to.
+  -- The correction is a later publication of the same work: a descendant of the one objected to
+  -- through replaces_id. The order is read from the chain, never from published_at, which is the
+  -- start of the publishing statement and may be earlier for a later link of the chain.
   IF p_outcome = 'corrected' AND NOT EXISTS (
-       SELECT 1 FROM collaboration.assessment_publication c
-         JOIN collaboration.assessment_publication o
-           ON o.id = v_objection.publication_id AND o.institution_id = c.institution_id
-        WHERE c.id = p_corrected_publication_id AND c.institution_id = v_institution
-          AND c.document_id = v_objection.document_id AND c.id <> o.id
-          AND c.published_at >= o.published_at) THEN
+       WITH RECURSIVE later (pub_id) AS (
+         SELECT c.id FROM collaboration.assessment_publication c
+          WHERE c.replaces_id = v_objection.publication_id AND c.institution_id = v_institution
+            AND c.document_id = v_objection.document_id
+         UNION
+         SELECT c.id FROM collaboration.assessment_publication c
+           JOIN later l ON c.replaces_id = l.pub_id
+          WHERE c.institution_id = v_institution AND c.document_id = v_objection.document_id)
+       SELECT 1 FROM later WHERE later.pub_id = p_corrected_publication_id) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
 
