@@ -14,7 +14,17 @@
 // accepted suggestion always came with its text. Nothing here writes the
 // evidence or the live state. The text of the work never reaches a log or an
 // error.
+//
+// NAS-PROTO-PODRIJETLO-SRV (20261223200000): in the same transaction accept
+// records what the application is (record_suggestion_application): the hash
+// of the live state it was decided on, the hash of the exact JCS bytes it
+// answers, the node and the range of the inserted text. The record is refused
+// unless the decision happened in this transaction, and a refused record
+// rolls back the decision too. origins reads the ranges bound to exactly one
+// revision (suggestion_origin_ranges); the binding itself happens with the
+// student's evidence commit (commit-evidence.ts).
 import {
+  appliedRange,
   applySuggestion,
   verifyDocumentSnapshot,
   type CanonicalDocument,
@@ -56,6 +66,17 @@ export type SuggestionToApply = {
   readonly document: CanonicalDocument;
 };
 
+/** What accept records of an application: the bytes answered and the change they carry. */
+export type AppliedSuggestion = { readonly text: string; readonly change: SuggestionChange };
+
+/** One range of a teacher's suggestion in a revision, UTF-16 units in the node's text. */
+export type SuggestionOriginRange = {
+  readonly suggestionId: string;
+  readonly nodeId: string;
+  readonly start: number;
+  readonly end: number;
+};
+
 export type SuggestionRefusal = {
   readonly status:
     "unauthenticated" | "forbidden" | "not_found" | "invalid" | "conflict" | "unavailable";
@@ -75,8 +96,12 @@ export type Suggestions = {
     | { readonly status: "ok"; readonly suggestionId: string; readonly baseHash: string }
     | SuggestionRefusal
   >;
-  /** `apply` answers undefined when the suggestion no longer applies; the decision is then rolled back. */
-  accept<T>(
+  /**
+   * `apply` answers undefined when the suggestion no longer applies; the
+   * decision is then rolled back. What it answers is recorded as the
+   * application of the suggestion in the same transaction.
+   */
+  accept<T extends AppliedSuggestion>(
     token: string,
     suggestionId: string,
     apply: (suggestion: SuggestionToApply) => T | undefined,
@@ -87,6 +112,14 @@ export type Suggestions = {
     token: string,
     suggestionId: string,
   ): Promise<{ readonly status: "ok" } | SuggestionRefusal>;
+  /** The ranges of accepted suggestions bound to exactly this revision of the work. */
+  origins(
+    token: string,
+    documentId: string,
+    revision: number,
+  ): Promise<
+    { readonly status: "ok"; readonly ranges: SuggestionOriginRange[] } | SuggestionRefusal
+  >;
 };
 
 /**
@@ -115,6 +148,10 @@ const SQL = {
     FROM collaboration.list_suggestions($1)`,
   decide: `SELECT document_id AS "documentId", anchor, text, live_hash AS "liveHash", live_body AS "liveBody"
     FROM collaboration.decide_suggestion($1::uuid, $2)`,
+  record:
+    "SELECT collaboration.record_suggestion_application($1::uuid, $2, $3, $4, $5, $6)::text AS done",
+  origins: `SELECT suggestion_id::text AS "suggestionId", node_id AS "nodeId", range_start AS "start",
+    range_end AS "end" FROM collaboration.suggestion_origin_ranges($1, $2)`,
 } as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -168,6 +205,24 @@ function isAnchor(value: unknown): value is TextAnchor {
     Number.isInteger(a.startHint) &&
     Number.isInteger(a.endHint)
   );
+}
+
+const offset = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && (value as number) >= 0;
+
+function toRange(row: Record<string, unknown>): SuggestionOriginRange {
+  const { suggestionId, nodeId, start, end } = row;
+  if (
+    typeof suggestionId !== "string" ||
+    !UUID.test(suggestionId) ||
+    typeof nodeId !== "string" ||
+    !offset(start) ||
+    !offset(end) ||
+    end < start
+  ) {
+    throw new Refused("unavailable");
+  }
+  return { suggestionId, nodeId, start, end };
 }
 
 function toRow(row: Record<string, unknown>): SuggestionRow {
@@ -298,6 +353,19 @@ export function createSuggestions(withActor: WithActor): Suggestions {
           document,
         });
         if (applied === undefined) throw new Refused("conflict");
+        // The application as recorded: the answered bytes must be the
+        // canonical v1 snapshot whose hash is the result.
+        const result = await verifyDocumentSnapshot(Buffer.from(applied.text, "utf8"));
+        if (!result.ok) throw new Refused("unavailable");
+        const range = appliedRange(applied.change);
+        await rowsOf(tx, SQL.record, [
+          suggestionId,
+          row.liveHash,
+          result.sha256,
+          range.nodeId,
+          range.start,
+          range.end,
+        ]);
         return { status: "ok" as const, baseHash: row.liveHash as string, applied };
       }),
 
@@ -307,5 +375,11 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         if (rows.length !== 1) throw new Refused("unavailable");
         return { status: "ok" as const };
       }),
+
+    origins: (token, documentId, revision) =>
+      run(token, async (tx) => ({
+        status: "ok" as const,
+        ranges: (await rowsOf(tx, SQL.origins, [documentId, revision])).map(toRange),
+      })),
   };
 }

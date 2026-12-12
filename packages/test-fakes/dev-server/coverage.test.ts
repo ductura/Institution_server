@@ -1490,6 +1490,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { suggestionId: SUGGESTION_ID },
     },
   },
+  "collaboration.suggestion-origins.post": {
+    prepare: prepareSuggestion,
+    request: {
+      path: "/api/v1/suggestions/origins",
+      as: "nastavnik",
+      body: { documentId: IDS.document, revision: 1 },
+    },
+  },
   "collaboration.suggestion-reject.post": {
     prepare: prepareSuggestion,
     request: {

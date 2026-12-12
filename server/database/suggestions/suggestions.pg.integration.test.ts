@@ -184,4 +184,60 @@ describe("suggestions over PostgreSQL", () => {
       status: "conflict",
     });
   });
+
+  // NAS-PROTO-PODRIJETLO-SRV: the acceptance of the first test recorded its
+  // application; a v4 revision whose canonical hashes are exactly its base
+  // and result binds it, as commit-evidence.ts asks, and only that revision
+  // answers the range.
+  it("binds the accepted suggestion to the v4 revision that holds exactly it, and reads it only there", async () => {
+    const before = snapshot(TEXT);
+    const after = snapshot("Izmišljeni grad ima četiri trga.");
+    const commit = (n: number, initial: string, final: string) =>
+      withActor(ANA, (tx) =>
+        tx.query<{ outcome: string }>(
+          `SELECT outcome FROM app.commit_evidence_segment('pkg-a', $1, $2, $3, $4,
+             jsonb_set(pg_temp.descriptor(p_segment => $5, p_sequence_from => $6::bigint, p_sequence_to => $6::bigint,
+               p_hash => repeat($7, 64), p_predecessor => $8), '{evidenceSchema}', '"ductus-evidence-segment-v4"'),
+             repeat($7, 64), $9, $10, '[]'::jsonb)`,
+          [
+            `pg-${n}`,
+            n - 1,
+            sha(initial),
+            sha(final),
+            `segment-pg-${n}`,
+            n,
+            String(n),
+            n === 1 ? null : String(n - 1).repeat(64),
+            `synthetic://pkg-a/pg-${n}`,
+            final,
+          ],
+        ),
+      );
+    const bind = (token: string, revision: number) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ bound: number }>(
+          "SELECT collaboration.bind_suggestion_application($1, $2) AS bound",
+          ["doc-a", revision],
+        );
+        return rows[0]?.bound;
+      });
+
+    expect((await commit(1, "a".repeat(64), before)).rows).toEqual([{ outcome: "reserved" }]);
+    expect(await bind(ANA, 1)).toBe(0);
+    expect((await commit(2, before, after)).rows).toEqual([{ outcome: "reserved" }]);
+    expect(await bind(VESNA, 2)).toBe(0);
+    expect(await bind(ANA, 2)).toBe(1);
+    expect(await bind(ANA, 2)).toBe(0);
+
+    const range = { nodeId: NODE, start: 20, end: 31 };
+    for (const token of [ANA, VESNA]) {
+      const read = await store.origins(token, "doc-a", 2);
+      expect(read).toMatchObject({ status: "ok", ranges: [range] });
+      expect(await store.origins(token, "doc-a", 1)).toEqual({ status: "ok", ranges: [] });
+    }
+    for (const token of [DORA, MARKO, TOMO]) {
+      expect(await store.origins(token, "doc-a", 2)).toEqual({ status: "not_found" });
+    }
+    expect(await store.origins(ANA, "doc-a", -1)).toEqual({ status: "invalid" });
+  });
 });

@@ -132,23 +132,35 @@ function signer(
   return { provider, calls };
 }
 
-type Script = { commit: unknown[]; keys?: unknown[]; attach?: unknown[] };
+type Script = { commit: unknown[]; keys?: unknown[]; attach?: unknown[]; bind?: unknown[] };
 
 /** A withActor whose transaction answers by statement and records what ran and how it ended. */
-function database(script: Script, failAt?: "commit") {
+function database(script: Script, failAt?: "commit" | "bind") {
   const ran: string[] = [];
   const ended: string[] = [];
+  const bound: unknown[] = [];
   const withActor: WithActor = async (_token, fn) => {
     const tx: ActorTransaction = {
-      async query(text) {
+      async query(text, values) {
+        const savepoint =
+          /^(SAVEPOINT|RELEASE SAVEPOINT|ROLLBACK TO SAVEPOINT) suggestion_application$/u.exec(
+            text,
+          );
+        if (savepoint) {
+          ran.push(savepoint[1]!.toLowerCase());
+          return { rows: [], rowCount: 0 };
+        }
         const kind = text.includes("commit_evidence_segment")
           ? "commit"
           : text.includes("attach_receipt_signature")
             ? "attach"
             : text.includes("signing_key")
               ? "keys"
-              : "context";
+              : text.includes("bind_suggestion_application")
+                ? "bind"
+                : "context";
         ran.push(kind);
+        if (kind === "bind") bound.push(values);
         if (failAt === kind) throw new Error("connection reset: secret detail");
         const rows = (
           kind === "context" ? script.commit : (script[kind as keyof Script] ?? [])
@@ -165,7 +177,7 @@ function database(script: Script, failAt?: "commit") {
       throw error;
     }
   };
-  return { withActor, ran, ended };
+  return { withActor, ran, ended, bound };
 }
 
 const reserved = (extra: Record<string, unknown> = {}) => ({
@@ -782,5 +794,63 @@ describe("statement parameters", () => {
       const call = await commitValues({ ...INPUT, aiTransferLinks: [extra] });
       expect(JSON.parse(call?.values?.[9] as string)).toEqual([LINK]);
     });
+  });
+});
+
+// NAS-PROTO-PODRIJETLO-SRV: a new revision from a v4 segment asks the
+// database to bind an accepted suggestion's application, in a savepoint.
+describe("binding an accepted suggestion", () => {
+  const V4: EvidenceCommitInput = {
+    ...INPUT,
+    descriptor: { ...DESCRIPTOR, evidenceSchema: "ductus-evidence-segment-v4" },
+    aiTransferLinks: [],
+  };
+
+  it("asks for the binding of the new revision of a v4 segment, after the receipt is signed", async () => {
+    const db = database({
+      commit: [reserved()],
+      keys: [KEY_ROW],
+      attach: [{ outcome: "signed" }],
+      bind: [{ bound: 1 }],
+    });
+    const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);
+    expect(outcome).toMatchObject({ status: "committed", revision: 1 });
+    expect(db.ran).toEqual(["commit", "keys", "attach", "savepoint", "bind", "release savepoint"]);
+    expect(db.bound).toEqual([["doc-1", 1]]);
+    expect(db.ended).toEqual(["commit"]);
+  });
+
+  it("never asks for a v2 segment", async () => {
+    const db = database({ commit: [reserved()], keys: [KEY_ROW], attach: [{ outcome: "signed" }] });
+    await createEvidenceCommitter(db.withActor, signer().provider).commit("t", INPUT);
+    expect(db.bound).toEqual([]);
+  });
+
+  it("a failed binding is rolled back to the savepoint and the revision stays committed", async () => {
+    const db = database(
+      { commit: [reserved()], keys: [KEY_ROW], attach: [{ outcome: "signed" }] },
+      "bind",
+    );
+    const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);
+    expect(outcome).toMatchObject({ status: "committed", revision: 1 });
+    expect(db.ran).toEqual([
+      "commit",
+      "keys",
+      "attach",
+      "savepoint",
+      "bind",
+      "rollback to savepoint",
+    ]);
+    expect(db.ended).toEqual(["commit"]);
+  });
+
+  it("a retry of a stored receipt binds nothing again", async () => {
+    const db = database({
+      commit: [reserved({ outcome: "duplicate_signed", signature: await storedSignature() })],
+      keys: [KEY_ROW],
+    });
+    const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);
+    expect(outcome).toMatchObject({ status: "duplicate" });
+    expect(db.bound).toEqual([]);
   });
 });

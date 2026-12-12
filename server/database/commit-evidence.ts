@@ -9,9 +9,19 @@
 // registry, and never a new signature. Every fault is a closed code, never a
 // message. Deferred signing (protocol 2, DAN-518) is ported as it is and off
 // unless the caller asks for it.
+//
+// NAS-PROTO-PODRIJETLO-SRV (20261223200000): a new revision from a v4 segment
+// asks collaboration.bind_suggestion_application, in the same transaction, to
+// bind the recorded application of an accepted teacher's suggestion whose
+// base and result are exactly the canonical hashes of the revision before and
+// of this one. The database reads those hashes itself; nothing here is the
+// client's claim. The binding runs in a savepoint: when it fails the revision
+// stays committed and simply binds nothing, so a suggestion never costs the
+// student a revision.
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
+  EVIDENCE_SEGMENT_SCHEMA_V4,
   type EvidenceReceiptPayloadV2,
   type EvidenceSegmentDescriptorV2,
   isEvidenceReceiptPayloadV2,
@@ -107,6 +117,7 @@ const COMMIT_SQL = `SELECT outcome, committed_revision, receipt_payload, receipt
        current_revision, document_hash, head_segment_hash, last_sequence_to, resolution
   FROM app.commit_evidence_segment($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::jsonb)`;
 const ATTACH_SQL = "SELECT outcome FROM app.attach_receipt_signature($1::uuid, $2, $3::jsonb)";
+const BIND_SQL = "SELECT collaboration.bind_suggestion_application($1, $2) AS bound";
 type Row = Record<string, unknown>;
 /** Thrown inside the transaction, so withActor rolls all of it back. */
 class CommitFault extends Error {
@@ -278,6 +289,25 @@ async function pendingReceipt(
   return { status, revision: payload.revision };
 }
 
+/**
+ * Binds the application of an accepted suggestion the new revision holds; a
+ * v2 or v3 segment never binds. Any failure is rolled back to the savepoint
+ * and ignored: the revision stands without a binding.
+ */
+async function bindSuggestionApplication(
+  tx: ActorTransaction,
+  input: EvidenceCommitInput,
+): Promise<void> {
+  if (input.descriptor.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4) return;
+  await tx.query("SAVEPOINT suggestion_application");
+  try {
+    await tx.query(BIND_SQL, [input.documentId, input.baseRevision + 1]);
+    await tx.query("RELEASE SAVEPOINT suggestion_application");
+  } catch {
+    await tx.query("ROLLBACK TO SAVEPOINT suggestion_application");
+  }
+}
+
 async function runCommit(
   tx: ActorTransaction,
   signer: ReceiptSigner,
@@ -313,10 +343,14 @@ async function runCommit(
   if (row === undefined) return fault("repository", "commit_rows");
   // The closed mapping of 4.13 t. 4; an outcome not named here is never a success.
   switch (row.outcome) {
-    case "reserved":
-      return signing === "deferred"
-        ? pendingReceipt(row, input, "committed_pending")
-        : signReserved(tx, signer, row, input);
+    case "reserved": {
+      const outcome =
+        signing === "deferred"
+          ? await pendingReceipt(row, input, "committed_pending")
+          : await signReserved(tx, signer, row, input);
+      await bindSuggestionApplication(tx, input);
+      return outcome;
+    }
     case "duplicate_signed":
       return storedReceipt(tx, row, input);
     case "unauthorized":

@@ -12,6 +12,12 @@
 // JCS bytes the student publishes with its own live.document.put; the work
 // changes only then. A log line carries the route and one closed code, never
 // a text or an id.
+//
+// NAS-PROTO-PODRIJETLO-SRV (blocker of WEB#1383): the accept also records the
+// application in its transaction (server/database/suggestions), and
+// collaboration.suggestion-origins.post reads the ranges of accepted
+// suggestions bound to exactly one revision: {documentId, revision}; the same
+// relation as the list (owner and teachers, anybody else 404).
 import type { ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -46,6 +52,7 @@ const LIST = find("collaboration.suggestions-list.post");
 const POST = find("collaboration.suggestions.post");
 const ACCEPT = find("collaboration.suggestion-accept.post");
 const REJECT = find("collaboration.suggestion-reject.post");
+const ORIGINS = find("collaboration.suggestion-origins.post");
 const BODY_TIMEOUT_MS = 5_000;
 const BIDI = /[‪-‮⁦-⁩]/u;
 const CONTROL = /\p{Cc}/u;
@@ -219,5 +226,28 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
     },
   };
 
-  return [list, post, accept, reject];
+  const origins: Route = {
+    contract: ORIGINS,
+    async handle(request, response) {
+      const read = await readInput(ORIGINS, request, response);
+      if (read === undefined) return;
+      const { input } = read;
+      // A malformed id is answered like a missing work, before the database.
+      if (Object.hasOwn(input, "documentId") && !isWorkId(input.documentId)) {
+        return sendProblem(response, 404, "not_found");
+      }
+      if (!Value.Check(ORIGINS.request.body!, input)) {
+        return sendProblem(response, 422, "invalid_input");
+      }
+      const revision = input.revision as number;
+      const result = await store.origins(read.token, input.documentId as string, revision);
+      if (result.status !== "ok") return answerRefusal(response, ORIGINS, result);
+      return answer(response, ORIGINS, {
+        revision,
+        ranges: result.ranges.map((range) => ({ ...range, source: "teacher-suggestion" })),
+      });
+    },
+  };
+
+  return [list, post, accept, reject, origins];
 }
