@@ -21,6 +21,9 @@ import { pinsRefusal } from "../../../server/profile/index.ts";
 import { multipartFields } from "../fake-server/index.ts";
 import { ACCOUNT_KEYS, createState, type Account, type AccountKey, type State } from "./state.ts";
 
+/** v1 routes closed after their versioned successor (SRV-PLAN-V1-ZATVORI): no body is read. */
+const RETIRED_ROUTES: ReadonlySet<string> = new Set(["work.plan.put"]);
+
 export const SESSION_COOKIE = "ductura_lazna_sesija";
 export const ERROR_PARAM = "__lazni_greska";
 export const DELAY_PARAM = "__lazni_kasnjenje";
@@ -255,7 +258,11 @@ export async function answerDev(
   const query = fields(url.searchParams);
   if (hasValidator(route, "query") && !validPart(route, "query", query))
     return firstError(route, QUERY_ERRORS) ?? NOT_FOUND;
-  const body = readBody(route, req);
+  // SRV-PLAN-V1-ZATVORI: a retired route never reads its body, as on the server:
+  // 401 and 404 of its handler, then 410, whatever the body or its media type.
+  const body = RETIRED_ROUTES.has(route)
+    ? ({ ok: true, value: undefined } as const)
+    : readBody(route, req);
   if (!body.ok) return body.answer;
   // SRV-ME-PINS: the list's own 422 codes, in the domain's order (shape, count,
   // then href before label), as the real route answers them; a refused list is
@@ -265,7 +272,12 @@ export async function answerDev(
     if (refusal !== null) return errorAnswer(route, refusal) ?? NOT_FOUND;
   }
   const type = bodyType(route);
-  if (type !== null && !LENIENT_BODY_TYPES.has(type) && !validPart(route, "body", body.value))
+  if (
+    type !== null &&
+    !LENIENT_BODY_TYPES.has(type) &&
+    !RETIRED_ROUTES.has(route) &&
+    !validPart(route, "body", body.value)
+  )
     return firstError(route, BODY_ERRORS) ?? NOT_FOUND;
   const handler = handlers[route] as ((ctx: Context<RouteId>) => Reply<RouteId>) | undefined;
   if (handler === undefined) return json(501, { error: "not_implemented" });

@@ -86,6 +86,16 @@ describe("work plan version", () => {
       terms: [],
       updatedAt: null,
     });
+    // The body is never read: malformed JSON, a wrong shape and another media type are 410 too.
+    expect((await put({ question: 1 })).status).toBe(410);
+    const raw = (body: string, type: string) =>
+      send(state, plan, {
+        method: "PUT",
+        headers: { ...headers, "content-type": type },
+        raw: body,
+      });
+    expect((await raw("{", "application/json")).status).toBe(410);
+    expect((await raw("x", "text/plain")).status).toBe(410);
     // Another's or an unknown work stays 404 before the 410.
     expect((await put(FILLED, "/api/v1/works/izmisljeni-tudji-rad/plan")).status).toBe(404);
   });
