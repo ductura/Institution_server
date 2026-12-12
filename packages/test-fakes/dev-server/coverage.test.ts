@@ -3894,6 +3894,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
     },
   },
+  "institution.action-log-export.get": {
+    request: {
+      path: "/api/v1/institution/action-log/export?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z&format=csv",
+      as: "administrator",
+    },
+  },
   "institution.retention.get": {
     request: { path: "/api/v1/institution/retention", as: "administrator" },
   },

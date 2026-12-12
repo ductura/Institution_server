@@ -15,6 +15,9 @@ const MIN_GROUP = 5;
 const USAGE_DAYS = 28;
 /** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
 const ACTION_LOG_WINDOW_MS = 31 * 24 * 60 * 60 * 1000;
+/** The header row of the extract (ACTION_LOG_EXPORT_COLUMNS of the contract). */
+const ACTION_LOG_EXPORT_HEADER =
+  "seq;at;actorKind;actorId;actorRole;actorGivenName;actorFamilyName;systemJob;action;subjectKind;subjectId;requestId;sessionId;deviceLabel";
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 /** The one invented institution of the fake. */
@@ -331,6 +334,26 @@ export const OPS_HANDLERS: Handlers = {
   "student.action-log.get": ({ account, query }) => {
     if (account === null) return { error: "unauthorized" };
     return actionLogPage(query);
+  },
+  // PRAVO-ZAPISNIK-IZVADAK: the administrator's extract as a CSV file; the fake
+  // keeps no record, so a valid window is the header row alone.
+  "institution.action-log-export.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const from = Date.parse(query.from);
+    const to = Date.parse(query.to);
+    if (!(from < to) || to - from > ACTION_LOG_WINDOW_MS) return { error: "invalid_input" };
+    const text = `\uFEFF${ACTION_LOG_EXPORT_HEADER}\r\n`;
+    return {
+      status: 200,
+      headers: {
+        "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="zapisnik-radnji-${query.from.slice(0, 10)}-${query.to.slice(0, 10)}.csv"`,
+      },
+      body: new Blob([new TextEncoder().encode(text)], { type: "text/csv" }),
+    };
   },
   // NF-O-VERZIJA-SRV: the build and its release; the fake is no build, so the
   // release is invented and the administrator stands in for the operator.

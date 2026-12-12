@@ -887,6 +887,7 @@ export {
   type OriginSegmentInput,
   type OriginSegmentsOutcome,
   type OriginSegmentsRecordOutcome,
+  type TypedBound,
 } from "./origin-kind/index.ts";
 export {
   createDeclarationQuestionPort,

@@ -18,6 +18,8 @@ Postavke iz okoline i njihova provjera pri pokretanju. Odbija lažni OIDC i razv
 
 `error-report.ts` (DAN-1567): `SENTRY_DSN`, neobavezan https DSN za GlitchTip ili Sentry. `errorReportSettings(env)` daje endpoint i javni ključ ili `null` (nije postavljen, prazan ili neispravan); `errorReportProblems(env)` problem samo imenom varijable; `errorReportEnvironment(env)` oznaku `production`, `staging` ili `development`. Čita se samo vlastito podatkovno svojstvo.
 
+`origin-typed-bound.ts` (ED-NEMOGUC-UNOS-SRV): granica i rezerva provjere raspona koje klijent označi kao tipkane, iz `ORIGIN_TYPED_BOUND` (cijele kodne točke u sekundi sata poslužitelja) i `ORIGIN_TYPED_RESERVE` (cijele kodne točke uvijek dopuštene povrh toga). Postavljaju se zajedno. Bez obje vrijednosti provjera je isključena: rasponi se zapisuju kako su poslani, bez provjere i bez ikakve oznake o njoj, a pri pokretanju ide jedan redak upozorenja `origin.typed_bound_unset` na stdout (stderr pri urednom pokretanju ostaje prazan), samo s imenima varijabli. Ako je postavljena samo jedna, to je problem pri pokretanju, a ne tiha zadana vrijednost. Vrijednosti postavlja operater. Nikad nisu u repou, logu ni testu; vrijednosti u testovima su izmišljene. Čita se samo vlastito podatkovno svojstvo, getter se ne poziva.
+
 `non-production.ts` (DAN-938-1): `isNonProductionBuild(nodeEnv)` je jedina definicija produkcije: popis dopuštenih, samo `development` i `test`. Premještena je bez promjene iz `server/external/srce-auth/config.ts`, koji je i dalje izvozi pod istim imenom za provjeru lažnog pružatelja (D-09). Ulazna točka i `server/config` ne smiju uvoziti `external/srce-auth`.
 
 ## Tko ga zove
@@ -34,6 +36,7 @@ Varijable okoline i popis ustanova (`institutions-file.ts`, bez tajni: ključevi
 - `SETTINGS_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
 - `SettingsService`: tip servisa bez članova (`service.ts`);
 - `metricsIntervalProblems`, `metricsIntervalMs`, `DEFAULT_METRICS_INTERVAL_MS`, `METRICS_INTERVAL_MIN_MS` i `METRICS_INTERVAL_MAX_MS` (`metrics-interval.ts`);
+- `originTypedBoundProblems`, `originTypedBound`, `originTypedBoundUnsetLine` i tip `OriginTypedBound` (`origin-typed-bound.ts`): granica i rezerva provjere tipkanih raspona iz `ORIGIN_TYPED_BOUND` i `ORIGIN_TYPED_RESERVE`; bez obje vrijednosti provjera je isključena;
 - `institutionsProblems`, `loadInstitutions`, `INSTITUTIONS_ERROR_CODES` i tipovi `InstitutionRecord`, `InstitutionsErrorCode`, `InstitutionsResult` (`institutions.ts`);
 - `testModeProblems` (`test-mode.ts`) i `isNonProductionBuild` (`non-production.ts`);
 - `deploymentProblems`, `stagingDeploymentOrigin`, `isStagingDeployment`, `isProductionHost`, `DEPLOYMENT_VARIABLE` i `PRODUCTION_DOMAIN` (`deployment.ts`);

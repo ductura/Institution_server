@@ -482,6 +482,8 @@ export {
 export {
   ACTION_LOG_ACTIONS,
   ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_EXPORT_COLUMNS,
+  ACTION_LOG_EXPORT_MAX,
   ACTION_LOG_PAGE,
   ACTION_LOG_SUBJECT_KINDS,
   ACTION_LOG_SYSTEM_JOBS,
@@ -489,6 +491,7 @@ export {
   ActionLogEntry,
   ActionLogPage,
   actionLogRoutes,
+  institutionActionLogExportGet,
   institutionActionLogGet,
   opsActionLogGet,
   studentActionLogGet,
