@@ -3480,8 +3480,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   // SRV-F4-PM2-R15: the plan of a work behind the panel Struktura.
   "work.plan.get": { request: { path: PLAN, as: "student" } },
+  // SRV-PLAN-V1-ZATVORI: closed; the owner's request is the shared 410 route_retired.
   "work.plan.put": {
     request: { method: "PUT", path: PLAN, as: "student", headers: ORIGIN, body: PLAN_BODY },
+    refused: "route_retired",
   },
   "work.plan.state.get": { request: { path: `${PLAN}-state`, as: "student" } },
   "work.plan.state.put": {

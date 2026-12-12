@@ -5,7 +5,7 @@
 -- invented: Ana writes doc-a in Vesna's course K1, Tomo writes doc-b in
 -- another institution; Dora, Petra and Boris have no part in Ana's work; Marko
 -- mentors Ana's thesis zm1 (mentorship.inc). SRV-PLAN-VERZIJA (20261221240000):
--- the version of the plan, its conditional write and the old write through it.
+-- the version of the plan, its conditional write and the conditional write that replaced the old one (closed in 20261223260000).
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
@@ -45,10 +45,9 @@ SELECT bag_eq(
         'collaboration.put_work_plan_v(text,text,jsonb,jsonb,bigint)', 'collaboration.write_work_plan(text,text,jsonb,jsonb,bigint)']) AS f
       WHERE has_function_privilege(r, f, 'EXECUTE') $$,
   $$ VALUES ('ductus_app collaboration.get_work_plan(text)'),
-            ('ductus_app collaboration.put_work_plan(text,text,jsonb,jsonb)'),
             ('ductus_app collaboration.put_work_plan_v(text,text,jsonb,jsonb,bigint)'),
             ('ductus_retention collaboration.delete_work_plans(text,uuid)') $$,
-  'the web role calls the three RPCs, the retention role alone deletes, nobody calls the helpers');
+  'the web role calls the two live RPCs (the old unconditional write is closed), the retention role alone deletes, nobody calls the helpers');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.oid IN ('collaboration.get_work_plan(text)'::regprocedure, 'collaboration.put_work_plan(text,text,jsonb,jsonb)'::regprocedure,
@@ -63,7 +62,10 @@ SELECT ok(NOT has_schema_privilege('ductus_identity', 'collaboration', 'CREATE')
   'after the migration the identity role keeps no CREATE on the schema');
 
 CREATE FUNCTION pg_temp.put(p_actor text, p_doc text, p_args text) RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, format($q$ SELECT count(*) FROM collaboration.put_work_plan(%L, %s) $q$, p_doc, p_args))
+  -- The unconditional write is closed (20261223260000): a write is the conditional one at the
+  -- version the work has now (0 for a work never written), read here with the test's own rights.
+  SELECT pg_temp.ask(p_actor, format($q$ SELECT count(*) FROM collaboration.put_work_plan_v(%L, %s, %s) $q$, p_doc, p_args,
+    coalesce((SELECT v.state_version FROM collaboration.work_plan_version v WHERE v.document_id = p_doc), 0)))
 $$;
 CREATE FUNCTION pg_temp.get(p_actor text, p_doc text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format($q$ SELECT coalesce(question, '-') || '|' || jsonb_array_length(purposes) || '|' || jsonb_array_length(terms)
@@ -86,9 +88,9 @@ SELECT is(pg_temp.ver('ana', 'doc-a'), '0|0', 'a work never written reads as ver
 
 -- 3. The owner writes the whole plan and reads it back.
 SELECT is(pg_temp.ask('ana', $$ SELECT question || '|' || jsonb_array_length(purposes) || '|' || jsonb_array_length(terms)
-    FROM collaboration.put_work_plan('doc-a', 'Kako se izmišljeni primjer mijenja?',
+    FROM collaboration.put_work_plan_v('doc-a', 'Kako se izmišljeni primjer mijenja?',
       '[{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "purpose": "Uvesti pitanje."}, {"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111", "purpose": "Opisati metodu."}]',
-      '[{"term": "Primjer", "definition": "Izmišljeni pojam.", "kind": "term"}, {"term": "IP", "definition": "Izmišljena kratica.", "kind": "abbreviation"}]') $$),
+      '[{"term": "Primjer", "definition": "Izmišljeni pojam.", "kind": "term"}, {"term": "IP", "definition": "Izmišljena kratica.", "kind": "abbreviation"}]', 0) $$),
   'Kako se izmišljeni primjer mijenja?|2|2', 'Ana writes the question, two purposes and two terms');
 SELECT is(pg_temp.get('ana', 'doc-a'), 'Kako se izmišljeni primjer mijenja?|2|2', 'and reads them back');
 SELECT is(pg_temp.ask('ana', $$ SELECT purposes->0->>'purpose' FROM collaboration.get_work_plan('doc-a') $$), 'Uvesti pitanje.', 'in the order she wrote them');
@@ -96,7 +98,7 @@ SELECT is(pg_temp.put('ana', 'doc-a', $$NULL, '[]', '[{"term": "Novi", "definiti
   'a second write replaces the whole plan');
 SELECT is(pg_temp.get('ana', 'doc-a'), '-|0|1', 'with no question, no purpose and one term left');
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-a'), 1::bigint, 'still one row per work');
-SELECT is(pg_temp.ver('ana', 'doc-a'), '2|0', 'each write of the old route raised the version once');
+SELECT is(pg_temp.ver('ana', 'doc-a'), '2|0', 'each write raised the version once');
 
 -- 4. Nobody else reads or writes it: another student of the course, the teacher, a stranger,
 -- another institution and a missing work are the same refusal.
@@ -142,10 +144,10 @@ SELECT is(pg_temp.put('ana', 'doc-a', $$NULL, '[]', (SELECT jsonb_agg(jsonb_buil
   'exactly 200 terms are allowed');
 
 -- 6. A plan with nothing in it is deleted, never kept; deleting what is not there changes nothing.
-SELECT is(pg_temp.put('ana', 'doc-a', $$NULL, '[]', '[]'$$), '0', 'an empty plan answers no row');
+SELECT is(pg_temp.put('ana', 'doc-a', $$NULL, '[]', '[]'$$), '1', 'an empty plan answers the cleared state (the conditional write always answers its versions)');
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-a'), 0::bigint, 'and no row is kept');
 SELECT is(pg_temp.ver('ana', 'doc-a'), '4|4', 'the emptying is a write: the version moved and the plan was cleared at it');
-SELECT is(pg_temp.put('ana', 'doc-a', $$NULL, '[]', '[]'$$), '0', 'writing an empty plan again keeps nothing');
+SELECT is(pg_temp.put('ana', 'doc-a', $$NULL, '[]', '[]'$$), '1', 'writing an empty plan again answers the cleared state, keeping nothing');
 SELECT is(pg_temp.ver('ana', 'doc-a'), '5|5', 'but is a write too, clearing again');
 SELECT is(pg_temp.ask('ana', $$ SELECT coalesce(question, '-') || '|' || purposes || '|' || terms || '|' || coalesce(updated_at::text, '-')
     FROM collaboration.get_work_plan('doc-a') $$), '-|[]|[]|-', 'and Ana reads an empty plan with no time');
@@ -217,10 +219,10 @@ SELECT is(pg_temp.putv('ana', pg_temp.mdoc(), $$'Pitanje diplomskog?', '[]', '[]
   'Ana writes the plan of her mentored work from version 0');
 SELECT is(pg_temp.ver('marko', pg_temp.mdoc()), 'ZD403: forbidden', 'her mentor reads nothing of it');
 SELECT is(pg_temp.putv('marko', pg_temp.mdoc(), $$'Mentorovo pitanje?', '[]', '[]'$$, '1'), 'ZD403: forbidden', 'nor writes on it');
-SELECT is(pg_temp.put('marko', pg_temp.mdoc(), $$'Mentorovo pitanje?', '[]', '[]'$$), 'ZD403: forbidden', 'not even through the old write');
+SELECT is(pg_temp.put('marko', pg_temp.mdoc(), $$'Mentorovo pitanje?', '[]', '[]'$$), 'ZD403: forbidden', 'not even through the helper that writes at the current version');
 SELECT is(pg_temp.ver('ana', pg_temp.mdoc()), '1|0', 'and the plan stays at Ana''s version');
 
--- 7c. A version past 2^53 is kept and compared exactly; the old write raises it too.
+-- 7c. A version past 2^53 is kept and compared exactly; every write raises it.
 SET LOCAL ROLE ductus_identity;
 UPDATE collaboration.work_plan_version SET state_version = 9007199254740993, last_cleared_version = 9007199254740992
  WHERE document_id = 'doc-a';
@@ -230,7 +232,7 @@ SELECT is(pg_temp.putv('ana', 'doc-a', $$'Veliko pitanje?', '[]', '[]'$$, '90071
   'a version one below it is refused');
 SELECT is(pg_temp.putv('ana', 'doc-a', $$'Veliko pitanje?', '[]', '[]'$$, '9007199254740993'), 'Veliko pitanje?|0|0|9007199254740994|9007199254740992',
   'the exact version is accepted and raised by one');
-SELECT is(pg_temp.put('ana', 'doc-a', $$'Pitanje rada?', '[]', '[]'$$), '1', 'the old write is accepted at any version');
+SELECT is(pg_temp.put('ana', 'doc-a', $$'Pitanje rada?', '[]', '[]'$$), '1', 'a write at the exact current version is accepted');
 SELECT is(pg_temp.ver('ana', 'doc-a'), '9007199254740995|9007199254740992', 'and raises the version as well');
 SELECT is(pg_temp.evidence_of('doc-a'), (SELECT digest FROM evidence_before), 'the evidence of the work is still the same');
 SELECT matches(pg_temp.ask_as('ductus_identity', 'ana', $$ UPDATE collaboration.work_plan_version SET last_cleared_version = state_version + 1
@@ -281,6 +283,31 @@ SELECT is((SELECT count(*) FROM collaboration.work_plan_version WHERE document_i
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-gone-held'), 1::bigint, 'and so does the plan under it');
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-a'), 1::bigint, 'the plan of a work that exists stays');
 SELECT is(pg_temp.ver('ana', 'doc-a'), '1|0', 'with its version');
+
+-- 10. The old unconditional write is closed (20261223260000): nobody can execute it, and the
+-- conditional write and the read are what is left.
+SELECT is_empty(
+  $$ SELECT r FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence', 'ductus_test_stranger', 'public']) AS r
+      WHERE has_function_privilege(r, 'collaboration.put_work_plan(text,text,jsonb,jsonb)'::regprocedure, 'EXECUTE') $$,
+  'neither ductus_app, the other runtime roles nor PUBLIC can execute put_work_plan(text,text,jsonb,jsonb)');
+SELECT ok(NOT has_function_privilege('ductus_app', 'collaboration.put_work_plan(text,text,jsonb,jsonb)', 'EXECUTE'),
+  'ductus_app has no EXECUTE on the old write');
+CREATE TEMP TABLE closed_before AS SELECT pg_temp.ver('ana', 'doc-a') AS ver,
+  (SELECT string_agg(to_jsonb(p)::text, ',' ORDER BY p.document_id) FROM collaboration.work_plan p WHERE p.document_id = 'doc-a') AS plan,
+  (SELECT string_agg(to_jsonb(v)::text, ',' ORDER BY v.document_id) FROM collaboration.work_plan_version v WHERE v.document_id = 'doc-a') AS version_row;
+SELECT matches(pg_temp.ask('ana', $$ SELECT count(*) FROM collaboration.put_work_plan('doc-a', 'Zatvoreno pitanje?', '[]', '[]') $$),
+  '^42501', 'the owner calling the old write is refused with permission denied');
+SELECT is((SELECT string_agg(to_jsonb(p)::text, ',' ORDER BY p.document_id) FROM collaboration.work_plan p WHERE p.document_id = 'doc-a'),
+  (SELECT plan FROM closed_before), 'and the plan is as it was');
+SELECT is((SELECT string_agg(to_jsonb(v)::text, ',' ORDER BY v.document_id) FROM collaboration.work_plan_version v WHERE v.document_id = 'doc-a'),
+  (SELECT version_row FROM closed_before), 'and so is its version row');
+SELECT is(pg_temp.ver('ana', 'doc-a'), (SELECT ver FROM closed_before), 'and its version as Ana reads it');
+SELECT is(pg_temp.get('ana', 'doc-a'), 'Pitanje rada?|0|0', 'the plan is still read through get_work_plan');
+SELECT is(pg_temp.putv('ana', 'doc-a', $$'Nakon zatvaranja?', '[]', '[]'$$, split_part((SELECT ver FROM closed_before), '|', 1)),
+  'Nakon zatvaranja?|0|0|' || (split_part((SELECT ver FROM closed_before), '|', 1)::bigint + 1) || '|' || split_part((SELECT ver FROM closed_before), '|', 2),
+  'and put_work_plan_v writes at the expected version, raising it by one');
+SELECT is(pg_temp.putv('ana', 'doc-a', $$'Zastarjelo?', '[]', '[]'$$, split_part((SELECT ver FROM closed_before), '|', 1)), 'ZD409: conflict',
+  'and refuses the same version once it is stale');
 
 SELECT * FROM finish();
 ROLLBACK;

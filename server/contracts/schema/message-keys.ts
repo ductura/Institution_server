@@ -65,6 +65,7 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["roster_columns_missing", "errors.rosterColumnsMissing"],
   ["roster_malformed", "errors.rosterMalformed"],
   ["roster_too_many_rows", "errors.rosterTooManyRows"],
+  ["route_retired", "errors.routeRetired"],
   ["session_idle_expired", "errors.sessionIdleExpired"],
   ["stale_base", "errors.staleBase"],
   ["stale_revision", "errors.staleRevision"],

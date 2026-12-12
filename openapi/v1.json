@@ -4,7 +4,7 @@
     "title": "Ductura API",
     "version": "1.319.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
-    "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
+    "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
   "x-fallback": {
     "status": 404,
@@ -30782,7 +30782,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the setting in force",
+            "description": "the setting in force, with its document mode; an assignment that never had one reads separate_parts",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -30823,6 +30823,18 @@
                         },
                         {
                           "const": "teacher_assigned",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "documentMode": {
+                      "anyOf": [
+                        {
+                          "const": "separate_parts",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shared_document",
                           "type": "string"
                         }
                       ]
@@ -31013,6 +31025,18 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "documentMode": {
+                    "anyOf": [
+                      {
+                        "const": "separate_parts",
+                        "type": "string"
+                      },
+                      {
+                        "const": "shared_document",
+                        "type": "string"
+                      }
+                    ]
                   }
                 }
               }
@@ -31022,7 +31046,7 @@
         "x-max-body-bytes": 1024,
         "responses": {
           "200": {
-            "description": "the setting now in force",
+            "description": "the setting now in force, with its document mode (separate_parts or shared_document). Without documentMode in the body the mode in force stays. The mode can change only until a student first acknowledges the notice of the assignment; a change after that is 409 conflict.",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -31063,6 +31087,18 @@
                         },
                         {
                           "const": "teacher_assigned",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "documentMode": {
+                      "anyOf": [
+                        {
+                          "const": "separate_parts",
+                          "type": "string"
+                        },
+                        {
+                          "const": "shared_document",
                           "type": "string"
                         }
                       ]
@@ -175296,7 +175332,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the student's team state",
+            "description": "the student's team state; none and member carry the document mode of the assignment and, with shared_document, the notice shared_document_members_see_changes (the team works in one shared document and its members see each other's changes)",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -175368,6 +175404,22 @@
                               }
                             }
                           }
+                        },
+                        "documentMode": {
+                          "anyOf": [
+                            {
+                              "const": "separate_parts",
+                              "type": "string"
+                            },
+                            {
+                              "const": "shared_document",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "documentNotice": {
+                          "const": "shared_document_members_see_changes",
+                          "type": "string"
                         }
                       }
                     },
@@ -175419,6 +175471,22 @@
                               }
                             }
                           }
+                        },
+                        "documentMode": {
+                          "anyOf": [
+                            {
+                              "const": "separate_parts",
+                              "type": "string"
+                            },
+                            {
+                              "const": "shared_document",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "documentNotice": {
+                          "const": "shared_document_members_see_changes",
+                          "type": "string"
                         }
                       }
                     }
@@ -175700,6 +175768,22 @@
                               }
                             }
                           }
+                        },
+                        "documentMode": {
+                          "anyOf": [
+                            {
+                              "const": "separate_parts",
+                              "type": "string"
+                            },
+                            {
+                              "const": "shared_document",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "documentNotice": {
+                          "const": "shared_document_members_see_changes",
+                          "type": "string"
                         }
                       }
                     },
@@ -175751,6 +175835,22 @@
                               }
                             }
                           }
+                        },
+                        "documentMode": {
+                          "anyOf": [
+                            {
+                              "const": "separate_parts",
+                              "type": "string"
+                            },
+                            {
+                              "const": "shared_document",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "documentNotice": {
+                          "const": "shared_document_members_see_changes",
+                          "type": "string"
                         }
                       }
                     }

@@ -5,6 +5,10 @@
 // id and a term (case aside) appear once (422 otherwise), and a plan with no
 // question, no purpose and no term is not kept.
 //
+// SRV-PLAN-V1-ZATVORI (20261223260000): work.plan.put is closed, 401 and 404
+// first and then 410 route_retired, as on the server; the plan is written only
+// through work.plan.state.put.
+//
 // SRV-ED-ROKOVI (20261221550000): the student's own deadlines of the chapters
 // (dues) are kept with the plan and carried by work.plan.state.* only; a write
 // without dues keeps them, a day that does not exist is 422, and a deadline
@@ -126,14 +130,11 @@ export const WORK_PLAN_HANDLERS: Handlers = {
     if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
     return { status: 200, body: unversioned(plansOf(state).get(params.documentId) ?? null) };
   },
-  "work.plan.put": ({ state, account, params, body, now }) => {
+  // SRV-PLAN-V1-ZATVORI: closed as on the server, 401 and 404 first, then 410.
+  "work.plan.put": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (owned(state, account.id, params.documentId) === null) return { error: "not_found" };
-    const plan = body as Written;
-    if (repeated(plan.purposes.map((p) => p.nodeId)) || repeated(names(plan.terms))) {
-      return { error: "invalid_input" };
-    }
-    return { status: 200, body: unversioned(write(state, params.documentId, plan, now)) };
+    return { error: "route_retired" };
   },
   "work.plan.state.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

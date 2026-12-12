@@ -32,8 +32,12 @@ import { MUTATION_GUARD } from "./shared.ts";
 // arrives late cannot replace or empty a newer plan unseen: it is 409 conflict,
 // with no plan in the answer, and the device reads the plan again. A version is
 // a canonical decimal string up to 2^63 - 1, never a JSON number (it may pass
-// 2^53). work.plan.put stays as it was on the wire and raises the version too
-// (SRV-PLAN-V1-ZATVORI closes it).
+// 2^53).
+//
+// SRV-PLAN-V1-ZATVORI (DAN-622, 20261223260000): work.plan.put is closed. Its
+// definition below stays as published, so v1 is not changed under a client;
+// the server answers its 401 and 404 first and then the shared 410
+// route_retired (routes/platform.ts, ROUTE_RETIRED), and writes nothing.
 //
 // SRV-ED-ROKOVI (ED-CIJELI B103; 20261221550000): the student's own deadline of
 // a chapter ("Rok poglavlja", set by the student alone) is kept with the plan:
