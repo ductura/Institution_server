@@ -135,8 +135,11 @@ it("confirms and revokes a teacher role only for the institution's administrator
     expect(await isTeacher(BORIS)).toBe(true);
 
     // Revoked once; again is false and writes nothing.
-    expect(await revoke("iva", BORIS)).toEqual([200, { revoked: true }]);
-    expect(await revoke("iva", BORIS)).toEqual([200, { revoked: false }]);
+    // NF-A-MENTOR-PRIJENOS-SRV: a person of the own institution also gets what still needs a
+    // transfer (here nothing); another institution's and a missing one above get none.
+    const nothing = { mentorships: [], committees: [], courses: [] };
+    expect(await revoke("iva", BORIS)).toEqual([200, { revoked: true, pendingTransfer: nothing }]);
+    expect(await revoke("iva", BORIS)).toEqual([200, { revoked: false, pendingTransfer: nothing }]);
     expect(await isTeacher(BORIS)).toBe(false);
     expect(await events()).toEqual(["confirmed boris by iva", "revoked boris by iva"]);
 
