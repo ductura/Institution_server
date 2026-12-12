@@ -56,11 +56,14 @@ async function serve(answer: object[] | Error) {
     fetch(`${root}/lekta/faculty-requests`, { method: "POST", headers, body });
   const list = (headers: Record<string, string> = { cookie: COOKIE }) =>
     fetch(`${root}/app-admin/lekta-faculty-requests`, { headers });
-  return { post, list, query };
+  // The sends only; a successful send also records the session's activity.
+  const sends = () =>
+    query.mock.calls.filter(([sql]) => sql.includes("submit_lekta_faculty_request"));
+  return { post, list, query, sends };
 }
 
 it("sends a request through the function and answers 204 without a body", async () => {
-  const { post, query } = await serve([{}]);
+  const { post, query, sends } = await serve([{}]);
   const sent = await post(
     JSON.stringify({ facultyName: "Izmišljeni fakultet", studyName: "Studij" }),
   );
@@ -71,7 +74,7 @@ it("sends a request through the function and answers 204 without a body", async 
     ["Izmišljeni fakultet", "Studij"],
   );
   expect((await post(JSON.stringify({ facultyName: "Fakultet {A} \\ ~ and" }))).status).toBe(204);
-  expect(query.mock.calls[1]?.[1]).toEqual(["Fakultet {A} \\ ~ and", null]);
+  expect(sends()[1]?.[1]).toEqual(["Fakultet {A} \\ ~ and", null]);
 });
 
 it.each([
@@ -97,12 +100,12 @@ it.each([
 });
 
 it("keeps names of exactly 160 characters", async () => {
-  const { post, query } = await serve([{}]);
+  const { post, sends } = await serve([{}]);
   expect(
     (await post(JSON.stringify({ facultyName: "ž".repeat(160), studyName: "😀".repeat(160) })))
       .status,
   ).toBe(204);
-  expect(query).toHaveBeenCalledOnce();
+  expect(sends()).toHaveLength(1);
 });
 
 it.each([
