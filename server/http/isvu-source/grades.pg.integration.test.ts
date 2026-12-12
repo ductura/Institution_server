@@ -109,11 +109,7 @@ beforeAll(async () => {
         slugs.push(slug);
         return sourceOn ? port : null;
       },
-      previews: {
-        hold: (id, p) => previews.hold(id, p),
-        take: (id, c) => previews.take(id, c),
-        forget: (id) => previews.forget(id),
-      },
+      previews,
       recordActivity: async () => undefined,
     }),
   });

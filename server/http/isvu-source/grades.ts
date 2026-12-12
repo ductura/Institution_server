@@ -118,30 +118,54 @@ type HeldPreview = {
   readonly expiresAtMs: number;
   /** Only the ready rows: the ones a confirmation sends. */
   readonly ready: readonly IsvuGradeRow[];
+  /**
+   * The source already received this batch in a confirmation whose
+   * transaction did not commit: a retry records the confirmation and does not
+   * send it again.
+   */
+  readonly delivered?: true;
 };
 
 /**
  * The previews of this process, by export id, each until its expiry. The only
- * place a grade is held; it is never written anywhere.
+ * place a grade is held; it is never written anywhere. Expired previews are
+ * dropped on every hold and by a timer every `sweepEveryMs`, so an abandoned
+ * preview's grades leave memory at most that long after its expiry even when
+ * no request comes.
  */
 export type GradePreviews = {
   hold(exportId: string, preview: HeldPreview): boolean;
   take(exportId: string, courseId: string): HeldPreview | undefined;
+  /** Marks a held preview's batch as received by the source. */
+  delivered(exportId: string): void;
   forget(exportId: string): void;
+  /** Drops every expired preview now. */
+  sweep(): void;
+  /** How many previews are held; for tests. */
+  size(): number;
+  /** Stops the timer. */
+  close(): void;
 };
+
+/** How often expired previews are dropped without a request. */
+export const GRADE_PREVIEWS_SWEEP_MS = 60_000;
 
 export function createGradePreviews(
   now: () => number = Date.now,
   max = GRADE_PREVIEWS_MAX,
+  sweepEveryMs = GRADE_PREVIEWS_SWEEP_MS,
 ): GradePreviews {
   const held = new Map<string, HeldPreview>();
   const sweep = () => {
     const at = now();
     for (const [id, preview] of held) if (preview.expiresAtMs <= at) held.delete(id);
   };
+  // unref: the timer never keeps the process alive on its own.
+  const timer = setInterval(sweep, sweepEveryMs);
+  timer.unref();
   return {
     hold(exportId, preview) {
-      if (held.size >= max) sweep();
+      sweep();
       if (held.size >= max) return false;
       held.set(exportId, preview);
       return true;
@@ -155,9 +179,16 @@ export function createGradePreviews(
       }
       return preview.courseId === courseId ? preview : undefined;
     },
+    delivered(exportId) {
+      const preview = held.get(exportId);
+      if (preview !== undefined) held.set(exportId, { ...preview, delivered: true });
+    },
     forget(exportId) {
       held.delete(exportId);
     },
+    sweep,
+    size: () => held.size,
+    close: () => clearInterval(timer),
   };
 }
 
@@ -316,7 +347,8 @@ export function createIsvuGradeRoutes(options: IsvuGradeRouteOptions): Route[] {
             if (
               confirmation.outcome === "confirmed" &&
               held !== undefined &&
-              held.ready.length > 0
+              held.ready.length > 0 &&
+              held.delivered !== true
             ) {
               const batch = held.ready;
               const outcome = await port.submitGrades(
@@ -330,8 +362,9 @@ export function createIsvuGradeRoutes(options: IsvuGradeRouteOptions): Route[] {
               if (!outcome.ok || outcome.sent !== batch.length) {
                 throw new IsvuGradeRollback<Answer>(REFUSED.unavailable);
               }
+              // Received: should the commit fail now, a retry must not send again.
+              options.previews.delivered(id);
             }
-            if (confirmation.outcome === "confirmed") options.previews.forget(id);
             return {
               body: {
                 sent: confirmation.sentCount,
@@ -342,7 +375,10 @@ export function createIsvuGradeRoutes(options: IsvuGradeRouteOptions): Route[] {
             };
           },
         );
-        send(response, answerOf(step), confirmBody);
+        const answer = answerOf(step);
+        // Only once the confirmation committed: until then a retry needs the preview.
+        if (step.status === "done" && "body" in answer) options.previews.forget(id);
+        send(response, answer, confirmBody);
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), isvuGradesConfirmPost.id);
         return sendProblem(response, 503, "unavailable");

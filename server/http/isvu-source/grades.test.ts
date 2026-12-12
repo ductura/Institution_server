@@ -123,6 +123,27 @@ describe("createGradePreviews", () => {
     expect(previews.take("e", "c")).toBeUndefined();
   });
 
+  it("drops an abandoned preview by its timer, without any request", async () => {
+    let now = 0;
+    const previews = createGradePreviews(() => now, 10, 5);
+    try {
+      previews.hold("e", held(100));
+      now = 100;
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      expect(previews.size()).toBe(0);
+    } finally {
+      previews.close();
+    }
+  });
+
+  it("marks a delivered batch and keeps the rest of the preview", () => {
+    const previews = createGradePreviews(() => 0);
+    previews.hold("e", held(10));
+    previews.delivered("e");
+    expect(previews.take("e", "c")).toMatchObject({ delivered: true, ready: held(10).ready });
+    previews.close();
+  });
+
   it("forgets a confirmed preview", () => {
     const previews = createGradePreviews(() => 0);
     previews.hold("e", held(10));
