@@ -33,6 +33,8 @@ type Answer = {
   settings?: object[] | Error;
   /** The Lekta catalogue; the bundled one by default. */
   packageOf?: (profileId: string | null) => LektaPackage | null;
+  /** institution.work_rules_choice_of rows (SRV-PRAVILA-FAKULTETA); unit by default. */
+  choice?: object[] | Error;
 };
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
@@ -41,11 +43,13 @@ async function serve(answer: Answer) {
   const query = vi.fn(async (sql: string) => {
     const rows = sql.includes("my_assignment_requirements")
       ? answer.requirements
-      : sql.includes("student_workspace")
-        ? [{}]
-        : sql.includes("read_institution_values")
-          ? (answer.settings ?? [])
-          : answer.template;
+      : sql.includes("work_rules_choice_of")
+        ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+        : sql.includes("student_workspace")
+          ? [{}]
+          : sql.includes("read_institution_values")
+            ? (answer.settings ?? [])
+            : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });
@@ -210,6 +214,58 @@ it.each([
   const body = (await (await send(PATH)).json()) as Record<string, unknown>;
   expect(body).toMatchObject({ font: null, size: null, spacing: null });
   expect(body).not.toHaveProperty("facultyRules");
+});
+
+// SRV-PRAVILA-FAKULTETA: the student's choice for the work decides whose package applies.
+it("follows the student's choice of another faculty's profile", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [],
+    settings: profile("efzg-zavrsni"),
+    choice: [{ mode: "other", profileId: PROFILE }],
+    packageOf: INVENTED_CATALOG,
+  });
+  const body = (await (await send(PATH)).json()) as Record<string, unknown>;
+  expect(body).toMatchObject({ font: "Izmisljeni Font", size: 11 });
+  expect((body.facultyRules as { profileId: string }).profileId).toBe(PROFILE);
+});
+
+it("has no faculty rules when the student writes freely, though the institution has a package", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [FROZEN_ROW],
+    settings: profile(PROFILE),
+    choice: [{ mode: "free", profileId: null }],
+    packageOf: INVENTED_CATALOG,
+  });
+  const body = (await (await send(PATH)).json()) as Record<string, unknown>;
+  expect(body).toMatchObject({ requiredSections: ["Uvod", "Zaključak"], font: null, size: null });
+  expect(body).not.toHaveProperty("facultyRules");
+});
+
+it("keeps the institution's package when the read of the choice is refused", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [],
+    settings: profile(PROFILE),
+    choice: failure("ZD403"),
+    packageOf: INVENTED_CATALOG,
+  });
+  const body = (await (await send(PATH)).json()) as { facultyRules?: { profileId: string } };
+  expect(body.facultyRules?.profileId).toBe(PROFILE);
+});
+
+it("answers 503 when the read of the choice fails otherwise, without its detail", async () => {
+  const { send } = await serve({
+    requirements: RANGE,
+    template: [],
+    settings: profile(PROFILE),
+    choice: new Error("secret detail"),
+    packageOf: INVENTED_CATALOG,
+  });
+  const response = await send(PATH);
+  expect(response.status).toBe(503);
+  expect(await response.text()).not.toContain("secret detail");
 });
 
 it("answers 503 when the profile read fails, without its detail", async () => {
