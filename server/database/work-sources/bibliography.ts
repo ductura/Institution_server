@@ -6,8 +6,10 @@ import { IMPORT_FORMATS, type ImportFormat } from "../../domain/index.ts";
 export {
   EXPORT_FILE_NAMES as BIBLIOGRAPHY_FILE_NAMES,
   MAX_IMPORT_TEXT_LENGTH as BIBLIOGRAPHY_TEXT_LIMIT,
+  parseBibliography as parseBibliographyFile,
   planImport as planBibliographyImport,
   serializeBibliography,
+  withId as bibliographyRecordWithId,
   type ImportFormat as BibliographyFormat,
 } from "../../domain/index.ts";
 
