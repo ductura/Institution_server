@@ -428,7 +428,7 @@ export const serviceNoticesGet = defineRoute({
 
 // NF-O-DNEVNIK-SRV (Ductus#2071; orchestrator 6. 12. 2026.): the log of the
 // operator's actions across every institution (audit.operator_action_log,
-// 20261223050000). Append-only; the operator reads all of it or one
+// 20261223120000). Append-only; the operator reads all of it or one
 // institution's rows, a confirmed administrator only its own institution's.
 /** The operator's actions the log knows (the check of audit.operator_action_log). */
 export const OPERATOR_ACTIONS = [

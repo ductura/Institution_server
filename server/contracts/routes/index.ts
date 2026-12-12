@@ -619,8 +619,12 @@ export { STAFF_AFFILIATION_SOURCES, staffAffiliationRoutes } from "./staff-affil
 export { isvuSyncRoutes } from "./isvu-sync.ts";
 export {
   accessLogRoutes,
+  institutionWorkAccessGet,
   WORK_ACCESS_ROLES,
   WORK_ACCESS_SURFACES,
+  WORK_ACCESS_TRAIL_MAX_PAGE,
+  WORK_ACCESS_TRAIL_PAGE_SIZE,
+  WORK_ACCESS_TRAIL_ROLES,
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";

@@ -911,6 +911,13 @@ export type Operations = {
     success: { status: 200; body: { "asOf": string; "minimumGroup": 5; "active": ({ "day": string; "byRole": ({ "role": "institution_admin" | "network_engineer" | "mentor" | "teacher" | "student" | "none"; "users": 0 | number | null })[] })[]; "flows": { "student": ({ "step": "signed_in" | "opened_assignment" | "writing" | "submitted"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[]; "teacher": ({ "step": "submitted" | "reviewed" | "feedback" | "graded"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[] } }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.work-access.get": {
+    params: undefined;
+    query: { "documentId"?: string; "personId"?: string; "since"?: string; "until"?: string; "page"?: string };
+    body: undefined;
+    success: { status: 200; body: { "entries": ({ "id": string; "at": string; "readerRole": "teacher" | "mentor" | "seminar_teacher" | "peer_reviewer" | "unknown"; "surface": "live_view" | "process_summary" | "fast_path" | "replay" | "submitted_text" | "declaration" | "unknown"; "reader": { "id": string; "name": { "givenName": string; "familyName": string } | null } | null; "work": { "documentId": string; "assignmentTitle": string | null; "owner": { "givenName": string; "familyName": string } | null }; "course": { "id": string; "name": string; "academicYear": string } })[]; "page": number; "pageSize": 50; "nextPage": number | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "institution.work-language.post": {
     params: { "assignmentId": string };
     query: undefined;
