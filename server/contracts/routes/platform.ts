@@ -258,6 +258,19 @@ export const SESSION_IDLE_EXPIRED = {
 } as const;
 
 /**
+ * The answer of a v1 route that is closed after its versioned successor took
+ * its place and no supported client calls it any more (SRV-PLAN-V1-ZATVORI,
+ * DAN-622: work.plan.put, replaced by work.plan.state.put). The route stays in
+ * the document, so the published v1 is not changed under an older client; it
+ * still answers its own 401 and 404 first (C-23: another's work is never told
+ * apart), and only then the problem body of `route_retired`. Nothing is read
+ * or written past that point.
+ */
+export const ROUTE_RETIRED = {
+  error: sharedError("route_retired"),
+} as const;
+
+/**
  * Answers every route may give besides its own errors. A new status on an
  * existing route breaks v1 (breaking.ts), so openapi/v1.json publishes them
  * once, in info.description, not under each route (review on DAN-814 b).
@@ -266,6 +279,7 @@ export const SHARED_ERRORS = [
   INTERNAL.error,
   TOO_MANY_REQUESTS.error,
   SESSION_IDLE_EXPIRED.error,
+  ROUTE_RETIRED.error,
 ] as const;
 
 /** Headers a shared error carries, by "status code" (Retry-After on the 429). */

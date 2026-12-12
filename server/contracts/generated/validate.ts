@@ -795,7 +795,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['maxSize'] <= 6 &&
       value['maxSize'] >= 2 &&
       (((value['formation'] === 'student_choice')) || ((value['formation'] === 'teacher_assigned'))) &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['documentMode'] !== undefined ? ((((value['documentMode'] === 'separate_parts')) || ((value['documentMode'] === 'shared_document')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['enabled', 'minSize', 'maxSize', 'formation', 'documentMode'].includes(key))
     )
   }),
   "institution.assignment-versions.post:params": (() => {
@@ -5536,6 +5537,54 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['assignmentId'] === 'string') &&
       local0.test(value['assignmentId']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.feedback-snippets.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['snippetId'] === 'string') &&
+      value['snippetId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.feedback-snippets.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "teacher.feedback-snippets.post:body": (() => {
+  const local0 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['text'] === 'string') &&
+      local0.test(value['text']) &&
+      (value['sharedCourseId'] !== undefined ? ((((typeof value['sharedCourseId'] === 'string') && local1.test(value['sharedCourseId'])) || ((value['sharedCourseId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['text', 'sharedCourseId'].includes(key))
+    )
+  }
+  })(),
+  "teacher.feedback-snippets.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['snippetId'] === 'string') &&
+      value['snippetId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.feedback-snippets.put:body": (() => {
+  const local0 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['text'] === 'string') &&
+      local0.test(value['text']) &&
+      (value['sharedCourseId'] !== undefined ? ((((typeof value['sharedCourseId'] === 'string') && local1.test(value['sharedCourseId'])) || ((value['sharedCourseId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['text', 'sharedCourseId'].includes(key))
     )
   }
   })(),

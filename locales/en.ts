@@ -2063,6 +2063,8 @@ const en = {
       "The request does not say which version of the work it changes. Load the work again.",
     recordChanged: "The record of the work has changed in the meantime. Load it again.",
     refused: "The code does not exist or has expired. Check it with your teacher.",
+    routeRetired:
+      "This version of the application can no longer save the change. Reload the page or update the application.",
     sessionIdleExpired: "Your sign-in expired after a period of inactivity. Please sign in again.",
     staleBase: "The work has changed in the meantime. Load the latest version.",
     staleRevision:
@@ -2177,6 +2179,22 @@ const en = {
     calendarName: "Ductura: deadlines",
     summary: "Deadline: {title}",
     mentorship: "Mentored work",
+  },
+  alarmNotice: {
+    opened: {
+      subject: "Ductura: alarm opened ({label})",
+      body: 'The alarm "{label}" opened at {time}. See its state and acknowledge it on the alarm board in the operator interface.',
+    },
+    closed: {
+      subject: "Ductura: alarm closed ({label})",
+      body: 'The alarm "{label}" closed at {time}. See the alarm history on the alarm board in the operator interface.',
+    },
+    kind: {
+      readyDatabase: "database",
+      readyStorage: "record storage",
+      readyQueue: "background jobs",
+      readySigning: "record signing",
+    },
   },
 } as const satisfies Messages;
 

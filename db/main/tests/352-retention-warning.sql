@@ -1,4 +1,4 @@
--- NF-S-ROK-BRISANJA-SRV (migration 20261223260000): 30 days before an own work
+-- NF-S-ROK-BRISANJA-SRV (migration 20261223320000): 30 days before an own work
 -- is deleted under its retention period, its owner reads one notification
 -- (kind retention_warning), made when the list of the kind is read, once per
 -- work. The days are the owner decision D-30, still open: app.work_retention_days

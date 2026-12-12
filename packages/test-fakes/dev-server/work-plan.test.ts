@@ -69,21 +69,35 @@ describe("work plan version", () => {
     });
   });
 
-  it("is raised by the old work.plan.put too", async () => {
+  it("is never raised by the old work.plan.put: it is closed, 410 after 401 and 404 (SRV-PLAN-V1-ZATVORI)", async () => {
     const { state, headers, documentId } = await setup();
     const plan = `/api/v1/works/${documentId}/plan`;
-    const put = (body: object) => send(state, plan, { method: "PUT", headers, body });
-    await put(FILLED);
+    const put = (body: object, path = plan, h: Record<string, string> = headers) =>
+      send(state, path, { method: "PUT", headers: h, body });
+    const closed = await put(FILLED);
+    expect(closed.status).toBe(410);
+    expect(closed.json).toMatchObject({ code: "route_retired", messageKey: "errors.routeRetired" });
+    expect((await put(EMPTY)).status).toBe(410);
     const read = () => send(state, `${plan}-state`, { headers });
-    expect((await read()).json).toMatchObject({ stateVersion: "1", lastClearedVersion: "0" });
-    await put(EMPTY);
-    expect((await read()).json).toMatchObject({ stateVersion: "2", lastClearedVersion: "2" });
+    expect((await read()).json).toMatchObject({ stateVersion: "0", lastClearedVersion: "0" });
     expect((await send(state, plan, { headers })).json).toEqual({
       question: null,
       purposes: [],
       terms: [],
       updatedAt: null,
     });
+    // The body is never read: malformed JSON, a wrong shape and another media type are 410 too.
+    expect((await put({ question: 1 })).status).toBe(410);
+    const raw = (body: string, type: string) =>
+      send(state, plan, {
+        method: "PUT",
+        headers: { ...headers, "content-type": type },
+        raw: body,
+      });
+    expect((await raw("{", "application/json")).status).toBe(410);
+    expect((await raw("x", "text/plain")).status).toBe(410);
+    // Another's or an unknown work stays 404 before the 410.
+    expect((await put(FILLED, "/api/v1/works/izmisljeni-tudji-rad/plan")).status).toBe(404);
   });
 });
 
@@ -127,10 +141,11 @@ describe("glossary aliases (ED-D-POJMOVNIK-SRV)", () => {
   const write = async (terms: object[]) => {
     const { state, headers, documentId } = await setup();
     const path = `/api/v1/works/${documentId}/plan`;
-    const put = await send(state, path, {
+    // SRV-PLAN-V1-ZATVORI: written through the versioned route, a fresh work at "0".
+    const put = await send(state, `${path}-state`, {
       method: "PUT",
       headers,
-      body: { ...EMPTY, terms },
+      body: { ...EMPTY, terms, expectedStateVersion: "0" },
     });
     return { put, read: () => send(state, path, { headers }) };
   };

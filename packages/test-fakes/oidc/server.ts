@@ -198,6 +198,9 @@ function providerConfiguration(options: FakeOidcOptions): Configuration {
         "hrEduPersonUniqueID",
         "hrEduPersonHomeOrg",
         "hrEduPersonAffiliation",
+        "hrEduPersonStudentCategory",
+        "hrEduPersonStudyYear",
+        "hrEduPersonStudyDuration",
       ],
     },
     // First-party demo client: grant the requested scopes without a consent step.

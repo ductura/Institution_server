@@ -32,7 +32,45 @@
                 "familyName": "Prvi"
               }
             ]
-          }
+          },
+          "documentMode": "separate_parts"
+        }
+      }
+    },
+    {
+      "name": "member-shared-document",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "member",
+          "team": {
+            "teamId": "00000000-0000-4000-8000-00000000b201",
+            "members": [
+              {
+                "givenName": "Student",
+                "familyName": "Drugi"
+              },
+              {
+                "givenName": "Student",
+                "familyName": "Prvi"
+              }
+            ]
+          },
+          "documentMode": "shared_document",
+          "documentNotice": "shared_document_members_see_changes"
         }
       }
     },
@@ -61,7 +99,8 @@
               "teamId": "00000000-0000-4000-8000-00000000b201",
               "memberCount": 2
             }
-          ]
+          ],
+          "documentMode": "separate_parts"
         }
       }
     },
@@ -85,7 +124,8 @@
         "body": {
           "state": "none",
           "formation": "teacher_assigned",
-          "openTeams": []
+          "openTeams": [],
+          "documentMode": "separate_parts"
         }
       }
     },

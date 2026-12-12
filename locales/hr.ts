@@ -2044,6 +2044,8 @@ export const hr = {
     preconditionRequired: "Zahtjev ne navodi koju verziju rada mijenja. Učitajte rad ponovno.",
     recordChanged: "Zapis rada se u međuvremenu promijenio. Učitajte ga ponovno.",
     refused: "Kod ne postoji ili je istekao. Provjerite ga s nastavnikom.",
+    routeRetired:
+      "Ova verzija aplikacije više ne može spremiti promjenu. Osvježite stranicu ili ažurirajte aplikaciju.",
     sessionIdleExpired: "Prijava je istekla zbog neaktivnosti. Prijavite se ponovno.",
     staleBase: "Rad je u međuvremenu promijenjen. Učitajte zadnju verziju.",
     staleRevision: "Na poslužitelju je novija verzija teksta. Učitajte je ponovno prije predaje.",
@@ -2166,6 +2168,25 @@ export const hr = {
     calendarName: "Ductura: rokovi",
     summary: "Rok: {title}",
     mentorship: "Mentorski rad",
+  },
+  // NF-O-ALARMI-DOJAVA-SRV: the mail to the operators when a readiness alarm
+  // opens or closes (server/alarms/alarm-notifier.ts); `{label}` is the kind
+  // below, `{time}` the time in UTC.
+  alarmNotice: {
+    opened: {
+      subject: "Ductura: alarm otvoren ({label})",
+      body: "Alarm „{label}” otvoren je {time}. Stanje i potvrdu alarma vidiš na ploči alarma u operatorskom sučelju.",
+    },
+    closed: {
+      subject: "Ductura: alarm zatvoren ({label})",
+      body: "Alarm „{label}” zatvoren je {time}. Povijest alarma vidiš na ploči alarma u operatorskom sučelju.",
+    },
+    kind: {
+      readyDatabase: "baza podataka",
+      readyStorage: "spremište zapisa",
+      readyQueue: "pozadinski poslovi",
+      readySigning: "potpisivanje zapisa",
+    },
   },
 } as const;
 

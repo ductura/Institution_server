@@ -289,6 +289,12 @@ export type DrainableActionRecorder = ActionRecorder & {
    * waits, is appended or given up, or after `withinMs`; it never rejects.
    */
   readonly drain: (withinMs?: number) => Promise<void>;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: work that records once it is done (the read of
+   * the session's device label before its rows). The drain waits for it as
+   * for the queue, so its rows are queued before the databases close.
+   */
+  readonly hold: (work: PromiseLike<unknown>) => void;
 };
 
 /** One append, given up for the queue (not cancelled) after `ms`. */
@@ -317,6 +323,15 @@ function appendWithin(store: ActionRecordStore, row: ActionRecordRow, ms: number
  */
 export function createActionRecorder({ store }: ActionRecorderOptions): DrainableActionRecorder {
   let tail: Promise<void> = Promise.resolve();
+  const held = new Set<Promise<void>>();
+  const hold = (work: PromiseLike<unknown>): void => {
+    const settled = Promise.resolve(work).then(
+      () => undefined,
+      () => undefined,
+    );
+    held.add(settled);
+    void settled.then(() => held.delete(settled));
+  };
   const record: ActionRecorder = (input) => {
     let checked: ActionRecordResult;
     try {
@@ -340,16 +355,17 @@ export function createActionRecorder({ store }: ActionRecorderOptions): Drainabl
       timer.unref();
     });
     try {
-      // A row recorded while the queue empties joins the same wait.
-      for (let seen: Promise<void> | undefined; !expired && seen !== tail;) {
+      // A row recorded while the queue empties joins the same wait, and so
+      // does the held work that records it.
+      for (let seen: Promise<void> | undefined; !expired && (held.size > 0 || seen !== tail);) {
         seen = tail;
-        await Promise.race([seen, deadline]);
+        await Promise.race([Promise.all([seen, ...held]), deadline]);
       }
     } finally {
       clearTimeout(timer);
     }
   };
-  return Object.assign(record, { drain });
+  return Object.assign(record, { drain, hold });
 }
 
 const INSERT =
