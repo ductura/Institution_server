@@ -4961,6 +4961,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.student_assignment_progress()'),
   -- NF-S-TIM-DOK-SRV-1: every role, relation and institution cell of a team's shared document is in 347-work-team-document.sql.
   ('app.team_document_changes(uuid,uuid)'), ('app.team_document_record_change(uuid,bytea)'),
+  -- NF-S-TIM-DOK-SRV-2: every role, relation and institution cell of the evidence of a team's shared
+  -- document is in 348-team-document-evidence.sql; the two scope functions serve the evidence read policies.
+  ('app.team_document_record(uuid,uuid)'), ('app.evidence_actor_scope(uuid,uuid)'),
+  ('app.evidence_row_visible(uuid,uuid,text,text,jsonb)'),
   -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
   ('institution.student_archive()'),
   -- SRV-TEMPO-PISANJA-RUTA: every role, relation and institution cell is in 343-writing-pace.sql.

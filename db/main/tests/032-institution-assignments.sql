@@ -387,6 +387,9 @@ ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
 -- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
 ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
+-- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
+ALTER TABLE evidence.team_document DISABLE TRIGGER team_document_no_truncate;
+ALTER TABLE evidence.segment_author DISABLE TRIGGER segment_author_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -431,6 +434,8 @@ ALTER TABLE institution.deadline_request ENABLE TRIGGER deadline_request_no_trun
 ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
+ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
+ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
