@@ -21,6 +21,7 @@ const DEFAULT_SETTING: Setting = {
   minSize: 2,
   maxSize: 6,
   formation: "student_choice",
+  documentMode: "separate_parts",
 };
 const RECORDS = new WeakMap<object, TeamRecords>();
 const CATEGORIES = ["written", "ai_transferred", "pasted", "imported", "unattributed"] as const;
@@ -73,6 +74,13 @@ const workState = (
 function studentState(state: State, assignmentId: string, studentId: string) {
   const setting = settingOf(state, assignmentId);
   if (!setting.enabled) return { state: "disabled" as const };
+  const document =
+    setting.documentMode === "shared_document"
+      ? {
+          documentMode: "shared_document" as const,
+          documentNotice: "shared_document_members_see_changes" as const,
+        }
+      : { documentMode: "separate_parts" as const };
   const teams = recordsOf(state).teams.filter((t) => t.assignmentId === assignmentId);
   const own = teams.find((t) => t.memberIds.includes(studentId));
   if (own !== undefined) {
@@ -82,6 +90,7 @@ function studentState(state: State, assignmentId: string, studentId: string) {
         teamId: own.teamId,
         members: [...own.memberIds].sort(byName(state)).map((id) => nameOf(state, id)),
       },
+      ...document,
     };
   }
   return {
@@ -94,6 +103,7 @@ function studentState(state: State, assignmentId: string, studentId: string) {
             .map((t) => ({ teamId: t.teamId, memberCount: t.memberIds.length }))
             .sort((a, b) => a.teamId.localeCompare(b.teamId))
         : [],
+    ...document,
   };
 }
 
@@ -135,8 +145,12 @@ export const WORK_TEAM_HANDLERS: Handlers = {
       (t) => t.assignmentId === id && t.memberIds.length > body.maxSize,
     );
     if (tooBig) return { error: "conflict" };
-    recordsOf(state).settings.set(id, { ...body });
-    return { status: 200, body: { ...body } };
+    const setting: Setting = {
+      ...body,
+      documentMode: body.documentMode ?? settingOf(state, id).documentMode ?? "separate_parts",
+    };
+    recordsOf(state).settings.set(id, setting);
+    return { status: 200, body: { ...setting } };
   },
   "institution.assignment-team-setting.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

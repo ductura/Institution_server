@@ -27,7 +27,9 @@ Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pr
 
 ### Postavka
 
-`{enabled, minSize (2–6), maxSize (2–6), formation: "student_choice" | "teacher_assigned"}`. Svaki poziv dodaje verziju, vrijedi zadnja. `minSize` ne smije biti veći od `maxSize` (422 `invalid_input`). Postavka koja bi ostavila postojeći tim iznad `maxSize` je 409 `conflict`. Zadatak bez postavke čita se kao `{enabled: false, minSize: 2, maxSize: 6, formation: "student_choice"}`.
+`{enabled, minSize (2–6), maxSize (2–6), formation: "student_choice" | "teacher_assigned"}`. Svaki poziv dodaje verziju, vrijedi zadnja. `minSize` ne smije biti veći od `maxSize` (422 `invalid_input`). Postavka koja bi ostavila postojeći tim iznad `maxSize` je 409 `conflict`. Zadatak bez postavke čita se kao `{enabled: false, minSize: 2, maxSize: 6, formation: "student_choice", documentMode: "separate_parts"}`.
+
+`documentMode` (NF-S-TIM-DOK-SRV-1) je `"separate_parts"` (svaki član piše svoj dio, kao dosad) ili `"shared_document"` (tim piše jedan zajednički dokument). U odgovoru je uvijek; u tijelu `put` nije obavezan, a izostavljen zadržava način koji vrijedi. Zadano je `separate_parts`, pa postojeći zadaci ostaju isti. Promjena načina nakon što je ijedan student prvi put potvrdio obavijest zadatka je 409 `conflict` (pravilo 14); ista vrijednost prolazi. Rad zajedničkog dokumenta pripada timu: pišu samo sadašnji članovi, a izlazak iz tima oduzima pravo pisanja, dok ranije promjene ostaju pripisane autoru. Zapisi promjena čitaju se i pišu samo kroz RPC baze; rute za uređivanje uživo dolaze u NF-S-TIM-DOK-SRV-2.
 
 ### Student
 
@@ -36,6 +38,8 @@ Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pr
 - `disabled`: zadatak nema timove;
 - `none`: student nije u timu; nosi `formation` i `openTeams` (`[{teamId, memberCount}]`, samo timovi sa slobodnim mjestom kad studenti sami biraju, inače prazno). **Bez imena**: student vidi imena samo članova vlastitog tima;
 - `member`: `team: {teamId, members:[{givenName, familyName}]}`, članovi abecedno po prezimenu pa imenu.
+
+Stanja `none` i `member` nose i `documentMode`. Kad je `shared_document`, nose i `documentNotice: "shared_document_members_see_changes"`: prije rada student mora znati da se rad piše u zajedničkom dokumentu i da članovi vide promjene jedni drugih (PRODUCT §5, pravilo 6).
 
 `student.work-team.post` tijelo je `{action: "create"}`, `{action: "join", teamId}` ili `{action: "leave"}`; odgovor je stanje nakon radnje, kao `get`. 409 `conflict`: tim iznad `maxSize`, drugi tim na istom zadatku, `create` ili `join` dok timove oblikuje nastavnik ili su timovi isključeni, `leave` bez tima i `leave` nakon što je student predao svoj dio. `leave` je dopušten uz oba načina oblikovanja (tim koji je složio nastavnik student smije napustiti, a ponovno ga dodaje samo nastavnik). Tuđi, nepoznat i još prazan tim je 404 (student otvoren tim vidi tek kad u njemu netko jest). Tim se nikad ne briše.
 

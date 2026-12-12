@@ -25,17 +25,21 @@ export function orderByName<T extends NamedPerson & { readonly id?: string }>(
   return [...people].sort(compareByName);
 }
 
-/** What the teacher may set: 2 to 6 members, the fewest not above the most. */
+/** What the teacher may set: 2 to 6 members, the fewest not above the most; a document mode, when given, of the two. */
 export function isValidTeamSetting(input: {
   minSize: number;
   maxSize: number;
   formation: string;
+  documentMode?: string;
 }): boolean {
   const size = (value: number) => Number.isInteger(value) && value >= 2 && value <= 6;
   return (
     size(input.minSize) &&
     size(input.maxSize) &&
     input.minSize <= input.maxSize &&
-    (input.formation === "student_choice" || input.formation === "teacher_assigned")
+    (input.formation === "student_choice" || input.formation === "teacher_assigned") &&
+    (input.documentMode === undefined ||
+      input.documentMode === "separate_parts" ||
+      input.documentMode === "shared_document")
   );
 }

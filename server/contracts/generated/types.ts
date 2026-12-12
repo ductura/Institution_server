@@ -404,14 +404,14 @@ export type Operations = {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "enabled": boolean; "minSize": number; "maxSize": number; "formation": "student_choice" | "teacher_assigned" }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "enabled": boolean; "minSize": number; "maxSize": number; "formation": "student_choice" | "teacher_assigned"; "documentMode"?: "separate_parts" | "shared_document" }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "institution.assignment-team-setting.put": {
     params: { "assignmentId": string };
     query: undefined;
-    body: { "enabled": boolean; "minSize": number; "maxSize": number; "formation": "student_choice" | "teacher_assigned" };
-    success: { status: 200; body: { "enabled": boolean; "minSize": number; "maxSize": number; "formation": "student_choice" | "teacher_assigned" }; headers: { "cache-control"?: string } };
+    body: { "enabled": boolean; "minSize": number; "maxSize": number; "formation": "student_choice" | "teacher_assigned"; "documentMode"?: "separate_parts" | "shared_document" };
+    success: { status: 200; body: { "enabled": boolean; "minSize": number; "maxSize": number; "formation": "student_choice" | "teacher_assigned"; "documentMode"?: "separate_parts" | "shared_document" }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict";
   };
   "institution.assignment-versions.post": {
@@ -2399,14 +2399,14 @@ export type Operations = {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "state": "disabled" } | { "state": "none"; "formation": "student_choice" | "teacher_assigned"; "openTeams": ({ "teamId": string; "memberCount": number })[] } | { "state": "member"; "team": { "teamId": string; "members": ({ "givenName": string; "familyName": string })[] } }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "state": "disabled" } | { "state": "none"; "formation": "student_choice" | "teacher_assigned"; "openTeams": ({ "teamId": string; "memberCount": number })[]; "documentMode"?: "separate_parts" | "shared_document"; "documentNotice"?: "shared_document_members_see_changes" } | { "state": "member"; "team": { "teamId": string; "members": ({ "givenName": string; "familyName": string })[] }; "documentMode"?: "separate_parts" | "shared_document"; "documentNotice"?: "shared_document_members_see_changes" }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.work-team.post": {
     params: { "assignmentId": string };
     query: undefined;
     body: { "action": "create" } | { "action": "join"; "teamId": string } | { "action": "leave" };
-    success: { status: 200; body: { "state": "disabled" } | { "state": "none"; "formation": "student_choice" | "teacher_assigned"; "openTeams": ({ "teamId": string; "memberCount": number })[] } | { "state": "member"; "team": { "teamId": string; "members": ({ "givenName": string; "familyName": string })[] } }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "state": "disabled" } | { "state": "none"; "formation": "student_choice" | "teacher_assigned"; "openTeams": ({ "teamId": string; "memberCount": number })[]; "documentMode"?: "separate_parts" | "shared_document"; "documentNotice"?: "shared_document_members_see_changes" } | { "state": "member"; "team": { "teamId": string; "members": ({ "givenName": string; "familyName": string })[] }; "documentMode"?: "separate_parts" | "shared_document"; "documentNotice"?: "shared_document_members_see_changes" }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict";
   };
   "student.working-criteria.get": {
