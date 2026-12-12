@@ -993,7 +993,7 @@ export type Operations = {
     query: undefined;
     body: { "facultyName": string; "studyName"?: string | null };
     success: { status: 204; body: undefined; headers: {  } };
-    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_requests" | "unavailable";
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_attempts" | "unavailable";
   };
   "live.document.get": {
     params: { "documentId": string };

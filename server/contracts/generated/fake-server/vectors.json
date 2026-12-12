@@ -54283,9 +54283,9 @@
       "status": 429,
       "contentType": "application/json",
       "body": {
-        "error": "too_many_requests",
-        "code": "too_many_requests",
-        "messageKey": "errors.tooManyRequests",
+        "error": "too_many_attempts",
+        "code": "too_many_attempts",
+        "messageKey": "errors.tooManyAttempts",
         "status": 429,
         "requestId": "00000000-0000-4000-8000-000000001c15"
       }

@@ -4,7 +4,7 @@
 // sends a request (at most three a UTC day); only the application administrator reads the list.
 //
 // Refusals are outcomes, never thrown: ZD401 unauthorized; ZD403 forbidden (the list);
-// ZD422 invalid_input; ZD429 too_many_requests. Anything else is thrown, and so is an answer of
+// ZD422 invalid_input; ZD429 too_many_attempts. Anything else is thrown, and so is an answer of
 // another shape.
 import type { WithActor } from "../index.ts";
 
@@ -24,7 +24,7 @@ type Unauthorized = { readonly status: "unauthorized" };
 export type LektaFacultyRequestSend =
   | { readonly status: "sent" }
   | Unauthorized
-  | { readonly status: "invalid_input" | "too_many_requests" };
+  | { readonly status: "invalid_input" | "too_many_attempts" };
 export type LektaFacultyRequestRead =
   | { readonly status: "listed"; readonly requests: readonly LektaFacultyRequestGroup[] }
   | Unauthorized
@@ -87,7 +87,7 @@ export function createLektaFacultyRequests(withActor: WithActor): LektaFacultyRe
         const code = codeOf(error);
         if (code === "ZD401") return { status: "unauthorized" };
         if (code === "ZD422") return { status: "invalid_input" };
-        if (code === "ZD429") return { status: "too_many_requests" };
+        if (code === "ZD429") return { status: "too_many_attempts" };
         throw error;
       }
     },

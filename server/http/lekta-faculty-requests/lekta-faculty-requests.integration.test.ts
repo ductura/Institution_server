@@ -111,7 +111,7 @@ it("keeps names of exactly 160 characters", async () => {
 it.each([
   ["ZD401", 401, "unauthorized"],
   ["ZD422", 422, "invalid_input"],
-  ["ZD429", 429, "too_many_requests"],
+  ["ZD429", 429, "too_many_attempts"],
 ])("maps %s of the send to %i %s", async (code, status, error) => {
   const { post } = await serve(failure(code));
   const answer = await post(JSON.stringify({ facultyName: "F" }));

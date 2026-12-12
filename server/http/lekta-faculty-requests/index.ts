@@ -82,8 +82,8 @@ export function createLektaFacultyRequestRoutesFor({
           const result = await requests.send(token, body.input);
           if (result.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
           if (result.status === "invalid_input") return sendProblem(response, 422, "invalid_input");
-          if (result.status === "too_many_requests") {
-            return sendProblem(response, 429, "too_many_requests");
+          if (result.status === "too_many_attempts") {
+            return sendProblem(response, 429, "too_many_attempts");
           }
           response.writeHead(204, { "cache-control": "no-store" });
           response.end();

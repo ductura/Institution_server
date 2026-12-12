@@ -22,7 +22,7 @@ export const LEKTA_FACULTY_REQUEST_HANDLERS: Handlers = {
     const day = now.toISOString().slice(0, 10);
     const key = `${account.id}:${day}`;
     const sent = state.lektaFacultyRequestQuota.get(key) ?? 0;
-    if (sent >= LEKTA_FACULTY_REQUEST_DAILY_LIMIT) return { error: "too_many_requests" };
+    if (sent >= LEKTA_FACULTY_REQUEST_DAILY_LIMIT) return { error: "too_many_attempts" };
     state.lektaFacultyRequestQuota.set(key, sent + 1);
     state.lektaFacultyRequests.push({ facultyName, studyName, day });
     return { status: 204 };

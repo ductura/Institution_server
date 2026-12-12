@@ -65,7 +65,7 @@ export const lektaFacultyRequestsPost = defineRoute({
   path: "/api/v1/lekta/faculty-requests",
   inventory: "app/api/lekta/faculty-requests/route.ts",
   access: "signed_in",
-  summary: `Asks for Lekta at a faculty that has no Lekta profile (the waiting list): exactly {facultyName, studyName?}, each 1 to ${LEKTA_FACULTY_REQUEST_NAME_MAX_CHARACTERS} characters, not only white space, one line, no control, zero-width or bidirectional formatting character and no "@"; studyName absent or null for the whole faculty. Any signed-in account may ask. Only the two names, trimmed with runs of white space made one space, and the UTC day are kept: never the account, its institution, an e-mail address or the time. Answers 204. The ${LEKTA_FACULTY_REQUEST_DAILY_LIMIT + 1}th request of one account on one UTC day is 429 too_many_requests; a refused request does not count.`,
+  summary: `Asks for Lekta at a faculty that has no Lekta profile (the waiting list): exactly {facultyName, studyName?}, each 1 to ${LEKTA_FACULTY_REQUEST_NAME_MAX_CHARACTERS} characters, not only white space, one line, no control, zero-width or bidirectional formatting character and no "@"; studyName absent or null for the whole faculty. Any signed-in account may ask. Only the two names, trimmed with runs of white space made one space, and the UTC day are kept: never the account, its institution, an e-mail address or the time. Answers 204. The ${LEKTA_FACULTY_REQUEST_DAILY_LIMIT + 1}th request of one account on one UTC day is 429 too_many_attempts; a refused request does not count.`,
   request: {
     contentType: "application/json",
     maxBodyBytes: 4096,
@@ -78,7 +78,7 @@ export const lektaFacultyRequestsPost = defineRoute({
     error(415, "unsupported_media_type"),
     error(400, "invalid_json"),
     error(422, "invalid_input"),
-    error(429, "too_many_requests"),
+    error(429, "too_many_attempts"),
     error(503, "unavailable"),
   ],
 });

@@ -8,7 +8,7 @@ Status: PRIJEDLOG ugovora do neovisnog pregleda (migracija i prava, `Risk: criti
 
 | Ruta                                   | Što radi                                                                                                                                                                                                                                        |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lekta.faculty-requests.post`          | `POST /api/v1/lekta/faculty-requests`, tijelo točno `{facultyName, studyName?}`. Svaki prijavljeni račun. Odgovor `204` bez tijela. `422 invalid_input` za naziv izvan granica, `429 too_many_requests` za četvrti zahtjev računa u istom danu. |
+| `lekta.faculty-requests.post`          | `POST /api/v1/lekta/faculty-requests`, tijelo točno `{facultyName, studyName?}`. Svaki prijavljeni račun. Odgovor `204` bez tijela. `422 invalid_input` za naziv izvan granica, `429 too_many_attempts` za četvrti zahtjev računa u istom danu. |
 | `app-admin.lekta-faculty-requests.get` | `GET /api/v1/app-admin/lekta-faculty-requests`, odgovor `{requests: [{facultyName, studyName, requestCount, firstRequestedOn, lastRequestedOn}]}`. Samo administrator aplikacije (`identity.app_admin`), svi ostali `403 forbidden`.            |
 
 Obje rute bez sesije daju `401`; `POST` ima zaštitu mutacija (Origin, Sec-Fetch-Site, granice tijela, najviše 4096 bajtova), a `GET` s drugog sjedišta daje `403`.

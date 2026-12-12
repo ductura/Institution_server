@@ -69,7 +69,7 @@ describe("send", () => {
   it.each([
     ["ZD401", "unauthorized"],
     ["ZD422", "invalid_input"],
-    ["ZD429", "too_many_requests"],
+    ["ZD429", "too_many_attempts"],
   ])("maps %s to %s", async (code, status) => {
     const { requests } = fake(failure(code));
     await expect(requests.send(TOKEN, { facultyName: "F" })).resolves.toEqual({ status });

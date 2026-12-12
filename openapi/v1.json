@@ -71025,7 +71025,7 @@
     "/api/v1/lekta/faculty-requests": {
       "post": {
         "operationId": "lekta.faculty-requests.post",
-        "summary": "Asks for Lekta at a faculty that has no Lekta profile (the waiting list): exactly {facultyName, studyName?}, each 1 to 160 characters, not only white space, one line, no control, zero-width or bidirectional formatting character and no \"@\"; studyName absent or null for the whole faculty. Any signed-in account may ask. Only the two names, trimmed with runs of white space made one space, and the UTC day are kept: never the account, its institution, an e-mail address or the time. Answers 204. The 4th request of one account on one UTC day is 429 too_many_requests; a refused request does not count.",
+        "summary": "Asks for Lekta at a faculty that has no Lekta profile (the waiting list): exactly {facultyName, studyName?}, each 1 to 160 characters, not only white space, one line, no control, zero-width or bidirectional formatting character and no \"@\"; studyName absent or null for the whole faculty. Any signed-in account may ask. Only the two names, trimmed with runs of white space made one space, and the UTC day are kept: never the account, its institution, an e-mail address or the time. Answers 204. The 4th request of one account on one UTC day is 429 too_many_attempts; a refused request does not count.",
         "x-access": "signed_in",
         "x-inventory": "app/api/lekta/faculty-requests/route.ts",
         "requestBody": {
@@ -71470,7 +71470,7 @@
             }
           },
           "429": {
-            "description": "too_many_requests",
+            "description": "too_many_attempts",
             "content": {
               "application/json": {
                 "schema": {
@@ -71481,15 +71481,15 @@
                   ],
                   "properties": {
                     "error": {
-                      "const": "too_many_requests",
+                      "const": "too_many_attempts",
                       "type": "string"
                     },
                     "code": {
-                      "const": "too_many_requests",
+                      "const": "too_many_attempts",
                       "type": "string"
                     },
                     "messageKey": {
-                      "const": "errors.tooManyRequests",
+                      "const": "errors.tooManyAttempts",
                       "type": "string"
                     },
                     "status": {
@@ -71605,8 +71605,8 @@
           },
           {
             "status": 429,
-            "code": "too_many_requests",
-            "key": "errors.too_many_requests"
+            "code": "too_many_attempts",
+            "key": "errors.too_many_attempts"
           },
           {
             "status": 503,

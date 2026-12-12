@@ -24,7 +24,7 @@ describe("Lekta's waiting list on the dev fake server", () => {
     expect((await ask({ facultyName: "Izmišljeni fakultet" })).status).toBe(204);
     const fourth = await ask({ facultyName: "Izmišljeni fakultet" });
     expect(fourth.status).toBe(429);
-    expect((fourth.json as { code: string }).code).toBe("too_many_requests");
+    expect((fourth.json as { code: string }).code).toBe("too_many_attempts");
 
     expect((await send(state, LIST, { headers: student })).status).toBe(403);
     const operator = await signIn(state, "operater");
