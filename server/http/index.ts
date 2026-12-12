@@ -104,6 +104,10 @@ export {
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
 export {
+  createInstitutionExitRoutes,
+  createInstitutionExitRoutesFor,
+} from "./institution-exit/index.ts";
+export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";

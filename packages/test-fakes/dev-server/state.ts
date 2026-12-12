@@ -524,6 +524,8 @@ export type State = {
   infrastructureGrants: Map<string, { permissionId: string; grantedAt: string }>;
   /** SRV-DOPUSTENJE-INFRA: the log of grants and revocations, newest last. */
   infrastructureEvents: Operations["ops.infrastructure-permissions.get"]["success"]["body"]["events"];
+  /** PRAVO-IZVOZ-USTANOVA: the exits of the institution, oldest first. */
+  institutionExits: Operations["ops.institution-exits.post"]["success"]["body"]["exit"][];
   /** NF-O-ALARMI-SRV: the alarms of the system, each with its acknowledgment. */
   opsAlarms: Operations["ops.alarms.get"]["success"]["body"]["alarms"];
   /** NF-O-ALARMI-SRV: the incidents, oldest first. */
@@ -838,6 +840,7 @@ export function createState(
     networkToolRuns: [],
     infrastructureGrants: new Map(),
     infrastructureEvents: [],
+    institutionExits: [],
     opsAlarms: [
       {
         alarmId: "00000000-0000-4000-8000-a1a100000001",
