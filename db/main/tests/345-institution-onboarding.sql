@@ -10,6 +10,9 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
+-- The deferred checks of the administrator role (20261104130000) run at each
+-- statement here, as they would at commit.
+SET CONSTRAINTS ALL IMMEDIATE;
 SELECT no_plan();
 
 -- 1. Catalogue: owner, forced RLS, the owner's policy alone, no right for any
@@ -198,6 +201,9 @@ SELECT is(pg_temp.ask('lea', $$ SELECT a.appointed::text FROM app.operator_appoi
 SELECT is(pg_temp.events('admin_appointed'), 1::bigint, 'none of them wrote a log row');
 
 -- 6. The trail's policy: the owner cannot write an administrator's row alone.
+-- The policy alone is under test here: the deferred checks wait for the end
+-- again, so the role row the test writes directly does not stop the probe.
+SET CONSTRAINTS ALL DEFERRED;
 CREATE FUNCTION pg_temp.admin_row_as_owner(p_user uuid, p_ref text) RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -256,6 +262,7 @@ SELECT throws_ok($$ SET LOCAL ROLE ductus_identity; UPDATE audit.teacher_role_ev
   'ZD403', 'append-only row', 'the trail is still append-only');
 RESET ROLE;
 
+SET CONSTRAINTS ALL IMMEDIATE;
 -- 7. Branding by slug.
 SELECT is(pg_temp.ask('lea', $$ SELECT (b.operator_id = {lea}::uuid)::text
                                   FROM app.operator_put_institution_branding('demo-nova', 'DEMO-ZAHTJEV-11', 'DEMO',
@@ -320,7 +327,9 @@ FROM (VALUES ('vesna'), ('marko'), ('petra'), ('ana'), ('tomo'), ('boris'), ('ni
 SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_institution_onboarding(10)'), 'ZD401: not authenticated',
   a.actor || ' has no live session: unauthenticated')
 FROM (VALUES ('anon'), ('closed'), ('expired'), ('unknown')) AS a (actor);
--- A revoked administrator reads nothing.
+-- A revoked administrator reads nothing (the last-administrator check waits
+-- for the end, which this test never reaches).
+SET CONSTRAINTS ALL DEFERRED;
 UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = pg_temp.id('iva') AND role = 'admin';
 SELECT is(pg_temp.ask('iva', 'SELECT count(*)::text FROM app.my_institution_onboarding(10)'), 'ZD403: not allowed', 'a revoked administrator reads nothing');
 
