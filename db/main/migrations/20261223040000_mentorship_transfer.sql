@@ -250,6 +250,7 @@ DECLARE
   v_committees integer := 0;
   v_place record;
   v_change uuid;
+  v_current uuid;
 BEGIN
   SELECT * INTO v_actor FROM institution.require_transfer_admin();
   IF p_from_id IS NULL OR p_to_id IS NULL THEN
@@ -325,11 +326,24 @@ BEGIN
 
   -- Each committee in force that names the person: a new change of the whole list with the new
   -- teacher in the person's place (one chair at most: a new teacher already in the list keeps the
-  -- higher of the two roles).
+  -- higher of the two roles). Each work is locked with the lock of app.set_work_thesis_committee
+  -- and its list in force is read again under that lock, so a change saved meanwhile is never
+  -- overwritten from a stale list; a list that no longer names the person is left as it is.
   FOR v_place IN
-    SELECT p.document_id, p.change_id FROM institution.committee_places_of(p_from_id) p
-     ORDER BY p.document_id
+    SELECT DISTINCT p.document_id FROM institution.committee_places_of(p_from_id) p ORDER BY p.document_id
   LOOP
+    PERFORM pg_advisory_xact_lock(
+      hashtextextended('work_thesis_committee:' || v_actor.institution_id || ':' || v_place.document_id, 0));
+    SELECT c.id INTO v_current
+      FROM institution.work_thesis_committee_change c
+     WHERE c.institution_id = v_actor.institution_id AND c.document_id = v_place.document_id
+     ORDER BY c.seq DESC LIMIT 1;
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM institution.work_thesis_committee_member m
+       WHERE m.change_id = v_current AND m.institution_id = v_actor.institution_id AND m.user_id = p_from_id);
+    IF (SELECT s.principal_id FROM collaboration.document_scope(v_place.document_id) s) = p_to_id THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+    END IF;
     INSERT INTO institution.work_thesis_committee_change (institution_id, document_id, changed_by)
     VALUES (v_actor.institution_id, v_place.document_id, v_actor.user_id)
     RETURNING id INTO v_change;
@@ -338,7 +352,7 @@ BEGIN
            CASE WHEN bool_or(x.role = 'chair') THEN 'chair' ELSE 'member' END
       FROM (SELECT CASE WHEN m.user_id = p_from_id THEN p_to_id ELSE m.user_id END AS user_id, m.role
               FROM institution.work_thesis_committee_member m
-             WHERE m.change_id = v_place.change_id AND m.institution_id = v_actor.institution_id) x
+             WHERE m.change_id = v_current AND m.institution_id = v_actor.institution_id) x
      GROUP BY x.user_id;
     INSERT INTO institution.mentorship_transfer_item (transfer_id, institution_id, part, document_id)
     VALUES (v_transfer, v_actor.institution_id, 'committee', v_place.document_id);
