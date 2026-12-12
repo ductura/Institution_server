@@ -4561,6 +4561,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
   ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
   ('app.my_infrastructure_permission()'),
+  -- APP-ADMIN-PRIJAVA: the application administrator and its answer are in
+  -- 350-app-admin-login.sql; the refusals of every other account are above.
+  ('app.my_app_admin()'),
   -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
   -- 336-ops-alarm-board.sql; the refusals of every other account are above.
   ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),

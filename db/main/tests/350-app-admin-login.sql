@@ -111,7 +111,7 @@ SELECT is(pg_temp.ask('nina', $$ SELECT settings.set_value('system', NULL, 'ui.s
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'ductus\_%' AND NOT rolsuper
-             AND rolname <> 'ductus_identity'
+             AND NOT rolcanlogin AND rolname <> 'ductus_identity'
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.my_app_admin()', 'identity.app_admin_actor()']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
