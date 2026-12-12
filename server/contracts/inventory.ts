@@ -1126,6 +1126,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7602262170",
   },
+  // PRAVO-ZAPISNIK-IZVADAK (Ductus#2071): the administrator's extract of the
+  // action record as a CSV file; no Ductus route.
+  "app/api/institution/action-log/export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641070994",
+  },
   // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
   // switch, read by anyone and switched by an operator; no Ductus route.
   "app/api/app-state/route.ts": {
