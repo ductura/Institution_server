@@ -23,6 +23,32 @@ export type ImportPlan =
     }
   | { readonly ok: false; readonly reason: "unreadable" | "too_many_entries" | "empty" };
 
+/** What becomes of one candidate against a list: a repeat of a source in it, past its bound, or new. */
+export type CandidateVerdict = Duplicate | { readonly reason: "list_full" } | null;
+
+/**
+ * SRV-LIT-UVOZ-ATOM: one candidate against the list as it is now. A repeat (same DOI, else same
+ * title) wins over the bound, as in `planImport`; a list already at `MAX_DOCUMENT_SOURCES` takes
+ * nothing new. `null` means the candidate is new and fits. The importer calls this inside the
+ * transaction that holds the work's lock, on the list read under it.
+ */
+export function judgeCandidate(
+  candidate: { readonly doi: string | null; readonly title: string },
+  existing: readonly KnownSource[],
+): CandidateVerdict {
+  return judge(createDuplicateIndex(existing), existing.length, candidate);
+}
+
+function judge(
+  seen: ReturnType<typeof createDuplicateIndex>,
+  count: number,
+  candidate: { readonly doi: string | null; readonly title: string },
+): CandidateVerdict {
+  const same = seen.find(candidate);
+  if (same !== null) return same;
+  return count >= MAX_DOCUMENT_SOURCES ? { reason: "list_full" } : null;
+}
+
 function parse(format: ImportFormat, text: string, today: string): ParsedFile {
   switch (format) {
     case "bibtex":
@@ -54,13 +80,13 @@ export function planImport(input: {
   const duplicates: (Duplicate & { index: number })[] = [];
   const rejected: EntryRejection[] = [...parsed.rejected];
   for (const { index, entry } of parsed.entries) {
-    const same = seen.find({ doi: entry.doi, title: entry.draft.title });
-    if (same !== null) {
-      duplicates.push({ index, ...same });
+    const verdict = judge(seen, count, { doi: entry.doi, title: entry.draft.title });
+    if (verdict !== null && "of" in verdict) {
+      duplicates.push({ index, ...verdict });
       continue;
     }
-    if (count >= MAX_DOCUMENT_SOURCES) {
-      rejected.push({ index, reason: "list_full" });
+    if (verdict !== null) {
+      rejected.push({ index, reason: verdict.reason });
       continue;
     }
     const record = withId(entry.draft, input.newId());

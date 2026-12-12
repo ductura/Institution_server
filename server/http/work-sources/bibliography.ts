@@ -6,9 +6,10 @@ import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   BIBLIOGRAPHY_FILE_NAMES,
   BIBLIOGRAPHY_TEXT_LIMIT,
+  bibliographyRecordWithId,
   createWorkSources,
   isBibliographyFormat,
-  planBibliographyImport,
+  parseBibliographyFile,
   serializeBibliography,
   type BibliographyFormat,
   type WithActor,
@@ -71,7 +72,7 @@ async function serialized<T>(key: string, run: () => Promise<T>): Promise<T> {
  * SRV-LIT-UVOZ: the literature of a work as a file of a reference manager. Both routes touch the
  * caller's own source list only: an assignment the caller cannot reach is 404, as for the list
  * itself. The file is read in memory and never stored; the sources go in through the same
- * RPC as a source typed by hand (createWorkSources.save).
+ * RPC as a source typed by hand (createWorkSources.importSource, around save_work_source).
  */
 export function createWorkSourceBibliographyRoutesFor({
   withActor,
@@ -105,43 +106,52 @@ export function createWorkSourceBibliographyRoutesFor({
         const { format, text } = json.value as { format: BibliographyFormat; text: string };
         let done = false;
         try {
-          // One import of a work at a time per session: the list read for the duplicates and the
-          // saves of the same upload are not interleaved with a second upload (a double click, a
-          // second tab). Another session or another server instance is the atomic import (SRV-LIT-UVOZ-ATOM).
+          // SRV-LIT-UVOZ-ATOM: each entry is one transaction under the lock of the work's list
+          // (createWorkSources.importSource): the list is read again, a repeat or a full list is
+          // answered, and only a new entry is saved. So two uploads of the same work, from any
+          // session or server instance, never save one source twice and never pass the bound; an
+          // upload stopped by a 503 keeps what it saved, and the same file again finds it as a
+          // repeat. The queue of this process only keeps one session's uploads of a work whole,
+          // one after the other (a double click, a second tab), so each answer reads in file order.
           const refusal = (status: 401 | 404 | 422, code: string): false => {
             sendProblem(response, status, code);
             return false;
           };
           done = await serialized(`${assignmentId}:${token}`, async () => {
+            // The caller's own list first, as before: a work the caller cannot reach is 404 for
+            // every file, also one with no entry to import.
             const list = await workSources.list(token, assignmentId, null);
             if (list.status === "unauthorized") return refusal(401, "unauthorized");
             if (list.status !== "read") return refusal(404, "not_found");
-            const plan = planBibliographyImport({
+            const parsed = parseBibliographyFile(
               format,
               text,
-              today: new Date().toISOString().slice(0, 10),
-              existing: list.sources.map((s) => ({ id: s.id, doi: s.doi, title: s.record.title })),
-              newId: randomUUID,
-            });
-            if (!plan.ok) return refusal(422, "invalid_input");
+              new Date().toISOString().slice(0, 10),
+            );
+            if (!parsed.ok) return refusal(422, "invalid_input");
             const imported: WorkSource[] = [];
-            const rejected = [...plan.rejected];
-            for (const { index, record, entry } of plan.added) {
-              const saved = await workSources.save(token, {
+            const duplicates: { index: number; of: string; by: "doi" | "title" }[] = [];
+            const rejected = [...parsed.rejected];
+            for (const { index, entry } of parsed.entries) {
+              const outcome = await workSources.importSource(token, {
                 assignmentId,
-                record,
+                record: bibliographyRecordWithId(entry.draft, randomUUID()),
                 doi: entry.doi,
                 isbn: entry.isbn,
                 undated: entry.undated,
               });
-              if (saved.status === "saved") imported.push(saved.source);
-              else if (saved.status === "invalid_input")
+              if (outcome.status === "saved") imported.push(outcome.source);
+              else if (outcome.status === "duplicate")
+                duplicates.push({ index, of: outcome.of, by: outcome.by });
+              else if (outcome.status === "list_full")
+                rejected.push({ index, reason: "list_full" });
+              else if (outcome.status === "invalid_input")
                 rejected.push({ index, reason: "invalid_record" });
-              else if (saved.status === "unauthorized") return refusal(401, "unauthorized");
+              else if (outcome.status === "unauthorized") return refusal(401, "unauthorized");
               else return refusal(404, "not_found");
             }
             rejected.sort((a, b) => a.index - b.index);
-            sendJson(response, 200, { imported, duplicates: plan.duplicates, rejected });
+            sendJson(response, 200, { imported, duplicates, rejected });
             return true;
           });
         } catch (error) {

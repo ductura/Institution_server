@@ -10,6 +10,7 @@ import {
   documentWordCount,
   enabledCheckIdsFor,
   EXPORT_FILE_NAMES,
+  lektaProfileOf,
   MAX_IMPORT_TEXT_LENGTH,
   planImport,
   serializeBibliography,
@@ -448,6 +449,30 @@ export const STUDENT_HANDLERS: Handlers = {
         citationStyle: "fpzg",
       },
     };
+  },
+  // SRV-PRAVILA-FAKULTETA: the student's choice of rules for the own work; unit until stored.
+  "student.work-rules.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const choice = state.workRules.get(`${assignment.id}:${account.id}`);
+    return { status: 200, body: choice ?? { mode: "unit", profileId: null } };
+  },
+  "student.work-rules.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const profileId = body.profileId ?? null;
+    if (
+      body.mode === "other"
+        ? profileId === null || lektaProfileOf(profileId) === null
+        : profileId !== null
+    ) {
+      return { error: "invalid_input" };
+    }
+    const choice = { mode: body.mode, profileId };
+    state.workRules.set(`${assignment.id}:${account.id}`, choice);
+    return { status: 200, body: choice };
   },
   "student.work-sources.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

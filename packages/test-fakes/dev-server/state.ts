@@ -438,6 +438,8 @@ export type State = {
     Operations["teacher.submission-withdrawal.get"]["success"]["body"]
   >;
   workSources: WorkSource[];
+  /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
+  workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -797,6 +799,7 @@ export function createState(
     submissionWithdrawals: [],
     withdrawalSettings: new Map(),
     workSources: [],
+    workRules: new Map(),
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
