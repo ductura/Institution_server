@@ -259,11 +259,22 @@ it("keeps private marks out of every student-facing and export contract", () => 
       ),
     )
     .map((route) => route.id);
+  // NF-N-PRIGOVOR-SRV: the student's objection names one published criterion (criterionId) of
+  // the latest publication; it carries no level, mark, note or author.
+  const objections = ["student.assessment-objections.get", "student.assessment-objection.post"];
   expect(found).toEqual([
     "student.exercise-rubric-publication.get",
     "student.assessment-publication.get",
+    ...objections,
   ]);
-  for (const id of found) {
+  for (const id of objections) {
+    const objection = ROUTES.find((route) => route.id === id);
+    expect(objection?.access).toBe("student_owner");
+    expect(JSON.stringify(objection?.responses)).not.toMatch(
+      /"(?:selectedLevels|level|marks|note|private[^"]*|grade|score|points|rank|weight|total|author[^"]*)":/iu,
+    );
+  }
+  for (const id of found.filter((routeId) => !objections.includes(routeId))) {
     const publication = ROUTES.find((route) => route.id === id);
     expect(publication?.access).toBe("student_owner");
     const publicSchema = JSON.stringify(

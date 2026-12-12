@@ -33,6 +33,51 @@ type TeacherBody = {
   readonly history: readonly Entry[];
 };
 
+// What of the later draft (reason "Izmišljeni ponovni pregled.", points 12.5 of 20) or of the
+// teacher-only fields could reach a student body. Walks the parsed body instead of matching the
+// serialised text: a text pattern for 12.5 also matched a publishedAt such as "…T18:53:12.567Z"
+// and failed at random (SRV train #1572, run 49012436258).
+function draftTraces(body: unknown, path = "$"): string[] {
+  if (typeof body === "string") {
+    return /ponovni/iu.test(body) || body.trim() === "12.5" ? [`${path}: ${body}`] : [];
+  }
+  if (typeof body === "number") return body === 12.5 ? [`${path}: ${body}`] : [];
+  if (Array.isArray(body))
+    return body.flatMap((item, index) => draftTraces(item, `${path}[${index}]`));
+  if (body === null || typeof body !== "object") return [];
+  return Object.entries(body).flatMap(([key, value]) => [
+    ...(/^(authorId|published|current|shown)$/u.test(key) ? [`${path}.${key}`] : []),
+    ...draftTraces(value, `${path}.${key}`),
+  ]);
+}
+
+it("finds draft traces by value, never in a timestamp or an id", () => {
+  const clean = {
+    official: false,
+    grade: {
+      id: "12512512-5125-4125-8125-125125125125",
+      grade: "3",
+      reason: "Izmišljeni razlog.",
+      publishedAt: "2026-12-12T18:53:12.567Z",
+      points: { value: 12, max: 20 },
+    },
+    history: [],
+  };
+  expect(draftTraces(clean)).toEqual([]);
+  // The old text pattern found 12.5 in the timestamp of this same clean body.
+  expect(JSON.stringify(clean)).toMatch(/12\.5/u);
+  expect(draftTraces({ grade: { reason: "Izmišljeni ponovni pregled." } })).toEqual([
+    "$.grade.reason: Izmišljeni ponovni pregled.",
+  ]);
+  expect(draftTraces({ history: [{ points: { value: 12.5, max: 20 } }] })).toEqual([
+    "$.history[0].points.value: 12.5",
+  ]);
+  expect(draftTraces({ grade: { authorId: null, published: false } })).toEqual([
+    "$.grade.authorId",
+    "$.grade.published",
+  ]);
+});
+
 it("keeps a working grade with its history and shows the student only what was published", async () => {
   const db = await createTestDatabase("main", { authority: true });
   let running: Awaited<ReturnType<typeof startServer>> | undefined;
@@ -329,9 +374,7 @@ it("keeps a working grade with its history and shows the student only what was p
       previousPoints: null,
     };
     expect(await ownerRead.json()).toEqual({ official: false, grade: shown, history: [shown] });
-    expect(JSON.stringify(await (await read(OWNER)).json())).not.toMatch(
-      /ponovni|authorId|12\.5/iu,
-    );
+    expect(draftTraces(await (await read(OWNER)).json())).toEqual([]);
 
     // The grade was never computed from the rubric mark, and no submission changed.
     expect(

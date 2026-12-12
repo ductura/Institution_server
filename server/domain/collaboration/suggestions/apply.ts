@@ -117,3 +117,21 @@ export function applySuggestion(document: CanonicalDocument, suggestion: Suggest
     },
   };
 }
+
+/**
+ * NAS-PROTO-PODRIJETLO-SRV: where the inserted text of an applied suggestion
+ * stands in the node of the result, in UTF-16 units as the change's offsets
+ * (an empty range is a removal). The server records it with the hashes of the
+ * states before and after (collaboration.suggestion_application); it is the
+ * teacher's origin only once the revision holding exactly that result is
+ * bound to it.
+ */
+export type AppliedRange = {
+  readonly nodeId: NodeId;
+  readonly start: number;
+  readonly end: number;
+};
+
+export function appliedRange(change: SuggestionChange): AppliedRange {
+  return { nodeId: change.nodeId, start: change.start, end: change.start + change.inserted.length };
+}

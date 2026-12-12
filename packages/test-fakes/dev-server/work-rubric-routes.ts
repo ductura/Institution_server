@@ -27,6 +27,37 @@ type Assessment = NonNullable<
 >;
 const assessments = new WeakMap<object, Map<string, Assessment[]>>();
 
+/** NF-N-PRIGOVOR-SRV: the publications of a work, oldest first; the last one is the latest. */
+export const assessmentPublicationsOf = (state: State, documentId: string): readonly Assessment[] =>
+  assessments.get(state.assignments)?.get(documentId) ?? [];
+
+/**
+ * NF-N-PRIGOVOR-SRV: for the dev fake's scenarios, a publication of a work as its teacher made
+ * it (the first one, or a correction of the latest), with a given id and time.
+ */
+export function seedAssessmentPublication(
+  state: State,
+  documentId: string,
+  id: string,
+  publishedAt: string,
+): void {
+  const rows = assessments.get(state.assignments) ?? new Map<string, Assessment[]>();
+  const chain = rows.get(documentId) ?? [];
+  rows.set(documentId, [
+    ...chain,
+    {
+      id,
+      rubricVersion: 0,
+      selectedLevels: [{ criterionId: "sources", level: 1 }],
+      feedback: "Izmišljeno obrazloženje.",
+      replaces: chain.at(-1)?.id ?? null,
+      publishedAt,
+      criteria: null,
+    },
+  ]);
+  assessments.set(state.assignments, rows);
+}
+
 const FEEDBACK_BIDI = /[\u202A-\u202E\u2066-\u2069]/u;
 function badFeedback(feedback: string | null): boolean {
   return (

@@ -54,7 +54,7 @@ Zadatak ED-D-POJMOVNIK-SRV (Ductus#2064). Status: **aditivno, unatrag kompatibil
 
 ## Zatvaranje starog upisa (SRV-PLAN-V1-ZATVORI)
 
-Zadatak SRV-PLAN-V1-ZATVORI `srv-plan-v1-zatvori` (DAN-622; Danielova odluka 1. 12. 2026. o verzioniranom prijelazu, otpuštena 12. 12. 2026. uz dokaz da nijedan podržani klijent više ne piše kroz v1). Status: **v1 dokument nepromijenjen pod rutom**, nova zajednička greška (API 1.316.0). Baza je `20261223260000_close_work_plan_v1_write.sql`.
+Zadatak SRV-PLAN-V1-ZATVORI `srv-plan-v1-zatvori` (DAN-622; Danielova odluka 1. 12. 2026. o verzioniranom prijelazu, otpuštena 12. 12. 2026. uz dokaz da nijedan podržani klijent više ne piše kroz v1). Status: **v1 dokument nepromijenjen pod rutom**, nova zajednička greška (API 1.317.0). Baza je `20261223260000_close_work_plan_v1_write.sql`.
 
 - `work.plan.put` je zatvoren. Ruta ostaje u `openapi/v1.json` kakva je bila (stariji klijent ne dobiva drugi dokument), ali odgovara redom: 401 `unauthorized` bez žive sesije, 404 `not_found` za id koji nije id rada te za tuđi, nepoznati ili tuđe ustanove rad (odnos čita baza, kao `work.plan.get`), tek onda **410 `route_retired`** (`errors.routeRetired`). Tijelo se ne čita, ništa se ne piše, veza se zatvara. Zaštita mutacije (403) je i dalje prije svega.
 - `route_retired` je zajednička greška (`SHARED_ERRORS`, `routes/error-catalog.json`): odgovor v1 rute koju je zamijenio verzionirani nasljednik. Objavljena je u `info.description`, kao 500, 429 i `session_idle_expired`, jer guard nekompatibilnih promjena ne dopušta novi status pod postojećom rutom. Vektor `route-retired` lažnog poslužitelja to pokazuje.

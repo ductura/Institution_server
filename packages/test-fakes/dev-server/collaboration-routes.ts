@@ -592,6 +592,15 @@ export const COLLABORATION_HANDLERS: Handlers = {
       },
     };
   },
+  // NAS-PROTO-PODRIJETLO-SRV: the fake keeps no evidence revisions, so no
+  // acceptance is ever bound to one: the reader gets an empty list, as the
+  // server answers for any revision without a binding.
+  "collaboration.suggestion-origins.post": ({ state, account, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === body.documentId);
+    if (readerOf(state, work, account) === null) return { error: "not_found" };
+    return { status: 200, body: { revision: body.revision, ranges: [] } };
+  },
   "collaboration.suggestion-reject.post": ({ state, account, body, now }) => {
     const decided = decide(state, account, body.suggestionId);
     if (!decided.ok) return { error: decided.error };

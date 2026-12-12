@@ -272,6 +272,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   },
   // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions (20261220190000).
   {
+    // NAS-PROTO-PODRIJETLO-SRV: the evidence commit binds an accepted suggestion's application.
+    fn: "collaboration.bind_suggestion_application",
+    why: "owner_only",
+    note: "only the student owner's evidence commit binds; it compares the hashes of the owner's own revisions and answers 0 or 1, never text",
+    callers: ["server/database/commit-evidence.ts"],
+  },
+  {
     fn: "collaboration.create_suggestion",
     why: "no_content",
     note: "a teacher's suggestion is bound to the hash of the live state; the answer is the new id, never the text",
@@ -297,6 +304,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/database/direct-edit/direct-edit.ts"],
   },
   {
+    // NAS-PROTO-PODRIJETLO-SRV: the accept records how the suggestion applies.
+    fn: "collaboration.record_suggestion_application",
+    why: "owner_only",
+    note: "only the student owner, in the transaction of the acceptance; it compares the hash of the owner's own live state and answers nothing",
+    callers: ["server/database/suggestions/suggestions.ts"],
+  },
+  {
     fn: "collaboration.rereview_revision_request",
     why: "no_content",
     note: "the state of a revision request (outcome, sequence, version, state)",
@@ -304,6 +318,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
       "server/collaboration/revision-requests.ts",
       "server/http/revision-requests/store.ts",
     ],
+  },
+  {
+    // NAS-PROTO-PODRIJETLO-SRV: collaboration.suggestion-origins.post.
+    fn: "collaboration.suggestion_origin_ranges",
+    why: "no_content",
+    note: "suggestion ids, node ids and UTF-16 offsets bound to one revision, never text",
+    callers: ["server/database/suggestions/suggestions.ts"],
   },
   {
     fn: "app.retention_candidates",

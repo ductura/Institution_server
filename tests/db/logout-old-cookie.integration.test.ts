@@ -110,6 +110,7 @@ import {
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
+  createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -196,6 +197,7 @@ import {
   createTeacherRosterRoutesFor,
   createInstitutionReadRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -438,6 +440,12 @@ const SESSION_ROUTES = {
   "collaboration.suggestion-reject.post": {
     path: "/api/v1/suggestions/reject",
     body: () => ({ suggestionId: randomUUID() }),
+    live: 404,
+  },
+  // NAS-PROTO-PODRIJETLO-SRV: the ranges of a work it may not read are 404.
+  "collaboration.suggestion-origins.post": {
+    path: "/api/v1/suggestions/origins",
+    body: () => ({ documentId: randomUUID(), revision: 1 }),
     live: 404,
   },
   // SRV-1105: a work it may not read is 404 for the list and for both writes.
@@ -1640,6 +1648,12 @@ const SESSION_ROUTES = {
   "student.assignment-progress.get": {
     method: "GET",
     path: "/api/v1/student/assignment-progress",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.archive.get": {
+    method: "GET",
+    path: "/api/v1/student/archive",
     body: () => undefined,
     live: 200,
   },
@@ -3754,6 +3768,42 @@ const SESSION_ROUTES = {
     body: () => ({ decision: "decline" }),
     live: 404,
   },
+  // NF-N-PRIGOVOR-SRV: a live session that owns or teaches no such work gets 404; it is no
+  // administrator, so the trail is 403; its own objection notifications are read.
+  "student.assessment-objections.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/assessment-objections",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assessment-objection.post": {
+    path: "/api/v1/works/izmisljeni-rad-0001/assessment-objections",
+    body: () => ({ publicationId: randomUUID(), text: "Izmišljeni prigovor." }),
+    live: 404,
+  },
+  "teacher.assessment-objections.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/assessment-objections`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assessment-objection-answer.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/assessment-objections/${randomUUID()}/answer`,
+    body: () => ({ outcome: "answered", text: "Izmišljeni odgovor." }),
+    live: 404,
+  },
+  "notifications.assessment-objections.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/assessment-objections",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.assessment-objection-trail.get": {
+    method: "GET",
+    path: "/api/v1/institution/assessment-objection-trail",
+    body: () => undefined,
+    live: 403,
+  },
   // NF-N-SKUPNO-SRV: a live session that teaches no such assignment gets 404.
   "teacher.deadline-extension-some.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-extensions/some`,
@@ -4422,6 +4472,7 @@ const FACTORIES = [
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
+  "createStudentArchiveRouteFor",
   "createWritingPaceRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentMaterialsRouteFor",
@@ -4617,6 +4668,7 @@ const FACTORIES = [
   "createTeacherRosterRoutesFor",
   "createInstitutionReadRoutesFor",
   "createDeadlineExtensionRoutesFor",
+  "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
   "createStudentDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -4664,6 +4716,7 @@ const MOUNTED = [
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
+  createStudentArchiveRouteFor(databases.main),
   createWritingPaceRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   createStudentMaterialsRouteFor(databases.main),
@@ -4883,6 +4936,7 @@ const MOUNTED = [
   ...createTeacherRosterRoutesFor(databases.main),
   ...createInstitutionReadRoutesFor(databases.main),
   ...createDeadlineExtensionRoutesFor(databases.main),
+  ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),

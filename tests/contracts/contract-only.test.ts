@@ -63,6 +63,7 @@ import {
   createWorkAccessRouteFor,
   createTeacherRosterRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -813,6 +814,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // NF-N-PRIGOVOR-SRV: the objection to a published assessment, the answer and the trail.
+    call: "...createAssessmentObjectionRoutesFor(databases.main)",
+    ids: [
+      "student.assessment-objections.get",
+      "student.assessment-objection.post",
+      "teacher.assessment-objections.get",
+      "teacher.assessment-objection-answer.post",
+      "institution.assessment-objection-trail.get",
+    ],
+    routes: () => createAssessmentObjectionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // SRV-1306: the legal holds of the institution over the main database.
     call: "...createLegalHoldRoutesFor(databases.main)",
     ids: [
@@ -1116,6 +1129,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
+      "notifications.assessment-objections.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1705,6 +1719,11 @@ describe("routes the entry point mounts itself", () => {
       "student.extension-request.post",
       "teacher.extension-requests.get",
       "teacher.extension-request-decision.post",
+      "student.assessment-objections.get",
+      "student.assessment-objection.post",
+      "teacher.assessment-objections.get",
+      "teacher.assessment-objection-answer.post",
+      "institution.assessment-objection-trail.get",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
@@ -1796,6 +1815,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
+      "notifications.assessment-objections.list.get",
       "notifications.read.post",
       "notifications.archive.post",
       "notifications.restore.post",
