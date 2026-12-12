@@ -26,13 +26,15 @@ import {
   opsInfrastructureRevocationsPost,
 } from "../../contracts/index.ts";
 import {
+  createDeviceLabelReader,
   createInfrastructurePermissions,
+  type DeviceLabelReader,
   type InfrastructurePermissionAction,
   type InfrastructurePermissions,
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { deviceLabel, liveSessionTokenFromCookie } from "../../session/index.ts";
+import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
   INSTITUTION_BODY_TIMEOUT_MS,
@@ -42,6 +44,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  withDeviceLabel,
 } from "../index.ts";
 
 type RouteContract =
@@ -59,6 +62,11 @@ export type InfrastructurePermissionOptions = {
    * (public.action_record); without it nothing is recorded there.
    */
   readonly record?: ActionRecorder;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: the device label stored on the session; without
+   * it the record carries the label of the session token (v1).
+   */
+  readonly deviceLabel?: DeviceLabelReader;
   /** For tests: the clock of the record. */
   readonly now?: () => Date;
   /** For tests: how long a body may take. */
@@ -203,17 +211,24 @@ function changeRoute(
         const sent = answer(response, contract, body);
         if (sent && result.changed && result.permissionId !== null) {
           // The change as one action record: the operator, the permission.
-          options.record?.({
-            actorKind: "account",
-            actorId: result.operatorId,
-            actorRole: "operator",
-            action: `infrastructure_permission_${action}`,
-            subjectKind: "infrastructure_permission",
-            subjectId: result.permissionId,
-            requestId: requestIdOf(response),
-            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
-            deviceLabel: deviceLabel(read.token),
-          });
+          const recordAction = options.record;
+          const permissionId = result.permissionId;
+          const requestId = requestIdOf(response);
+          // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
+          if (recordAction !== undefined) {
+            withDeviceLabel(options.deviceLabel, read.token, (label) =>
+              recordAction({
+                actorKind: "account",
+                actorId: result.operatorId,
+                actorRole: "operator",
+                action: `infrastructure_permission_${action}`,
+                subjectKind: "infrastructure_permission",
+                subjectId: permissionId,
+                requestId,
+                deviceLabel: label,
+              }),
+            );
+          }
         }
         if (sent && result.changed && result.permissionId !== null && options.log !== undefined) {
           const log = options.log;
@@ -293,6 +308,7 @@ export function createInfrastructurePermissionRoutesFor(
   options: Omit<InfrastructurePermissionOptions, "store"> = {},
 ): Route[] {
   return createInfrastructurePermissionRoutes({
+    deviceLabel: createDeviceLabelReader(main.withActor),
     ...options,
     store: createInfrastructurePermissions(main.withActor),
   });

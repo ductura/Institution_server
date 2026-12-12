@@ -107,8 +107,10 @@ const NamePart = Type.String({ minLength: 1, maxLength: 255 });
  * student), actorRole and actorName (only for staff of the reader's own
  * institution, otherwise null); system: systemJob. requestId only in the
  * institution's and the operator's view; sessionId and deviceLabel (the
- * label the server issued for the session, KONZ-UREDJAJ-SRV) there, and in
- * the own view for the reader's own sessions.
+ * label the server derives for the browser and account from its device
+ * cookie, KONZ-UREDJAJ-TRAJNI-SRV, or for a session opened before it from
+ * the session, KONZ-UREDJAJ-SRV) there, and in the own view for the
+ * reader's own sessions.
  */
 export const ActionLogEntry = closed({
   seq: Seq,

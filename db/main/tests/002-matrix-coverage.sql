@@ -206,6 +206,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'app_admin', '130-account-kinds.sql'),
     ('identity', 'infrastructure_permission', '334-infrastructure-permission.sql'),
     ('identity', 'app_state_change', '333-app-state.sql'),
+    ('identity', 'device', '345-device-cookie.sql'),
     ('identity', 'institution', '020-identity-session.sql'),
     ('identity', 'institution_issuer', '023-institution-issuer.sql'),
     ('identity', 'institution_seat', '142-institution-provisioning.sql'),

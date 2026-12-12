@@ -21,6 +21,17 @@ const LEADING_SPACE = /^[ \t]+/u;
 export function sessionTokenFromCookie(
   header: string | readonly string[] | undefined,
 ): string | undefined {
+  return singleCookie(header, SESSION_COOKIE_NAME);
+}
+
+/**
+ * The one value of the cookie `name` in a Cookie header, by the rules above:
+ * exactly one pair with exactly 43 base64url characters, or nothing.
+ */
+export function singleCookie(
+  header: string | readonly string[] | undefined,
+  name: string,
+): string | undefined {
   if (header === undefined) return undefined;
   const text = typeof header === "string" ? header : header.join("; ");
   let found: string | undefined;
@@ -28,7 +39,7 @@ export function sessionTokenFromCookie(
   for (const part of text.split(";")) {
     const pair = part.replace(LEADING_SPACE, "");
     const equals = pair.indexOf("=");
-    if (equals < 0 || pair.slice(0, equals) !== SESSION_COOKIE_NAME) continue;
+    if (equals < 0 || pair.slice(0, equals) !== name) continue;
     seen += 1;
     found = pair.slice(equals + 1);
   }

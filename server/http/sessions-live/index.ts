@@ -20,16 +20,25 @@ import {
   SESSIONS_LIVE_PAGE,
 } from "../../contracts/index.ts";
 import {
+  createDeviceLabelReader,
   createLiveSessionsReader,
+  type DeviceLabelReader,
   type LiveSessionScope,
   type LiveSessionsCursor,
   type LiveSessionsReader,
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { deviceLabel, liveSessionTokenFromCookie } from "../../session/index.ts";
+import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
-import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
+import {
+  reportServerError,
+  requestIdOf,
+  sendJson,
+  sendProblem,
+  type Route,
+  withDeviceLabel,
+} from "../index.ts";
 
 const BODY = opsSessionsLiveGet.responses[0]!.body!;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -67,6 +76,11 @@ export type SessionsLiveOptions = {
    * (public.action_record); without it nothing is recorded there.
    */
   readonly record?: ActionRecorder;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: the device label stored on the session; without
+   * it the record carries the label of the session token (v1).
+   */
+  readonly deviceLabel?: DeviceLabelReader;
   /** For tests: the clock of the record. */
   readonly now?: () => Date;
 };
@@ -140,27 +154,34 @@ function createRoute(
             sendJson(response, 200, answer);
             // The read as one action record: the administrator reads its
             // institution, the operator every one (no subject).
-            const viewed = {
-              actorKind: "account",
-              actorId: result.viewer.userId,
-              actorRole: scope === "institution" ? "institution_admin" : "operator",
-              action: "sessions_viewed",
-              requestId: requestIdOf(response),
-              // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
-              deviceLabel: deviceLabel(token),
-            } as const;
-            options.record?.({
-              ...viewed,
-              ...(scope === "institution"
-                ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
-                : { subjectKind: "none" }),
-            });
-            // KONZ-PREGLED-VIDLJIV-SRV: one more record for each other account
-            // whose session the page showed, so that account finds the read
-            // in its own view of the log. One per account, not per session.
-            for (const userId of new Set(sessions.map((session) => session.userId))) {
-              if (userId === result.viewer.userId) continue;
-              options.record?.({ ...viewed, subjectKind: "account", subjectId: userId });
+            const recordAction = options.record;
+            const requestId = requestIdOf(response);
+            const shown = new Set(sessions.map((session) => session.userId));
+            // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
+            if (recordAction !== undefined) {
+              withDeviceLabel(options.deviceLabel, token, (label) => {
+                const viewed = {
+                  actorKind: "account",
+                  actorId: result.viewer.userId,
+                  actorRole: scope === "institution" ? "institution_admin" : "operator",
+                  action: "sessions_viewed",
+                  requestId,
+                  deviceLabel: label,
+                } as const;
+                recordAction({
+                  ...viewed,
+                  ...(scope === "institution"
+                    ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
+                    : { subjectKind: "none" }),
+                });
+                // KONZ-PREGLED-VIDLJIV-SRV: one more record for each other account
+                // whose session the page showed, so that account finds the read
+                // in its own view of the log. One per account, not per session.
+                for (const userId of shown) {
+                  if (userId === result.viewer.userId) continue;
+                  recordAction({ ...viewed, subjectKind: "account", subjectId: userId });
+                }
+              });
             }
             if (options.log !== undefined) {
               const log = options.log;
@@ -210,5 +231,8 @@ export function createSessionsLiveRoutesFor(
   main: { withActor: WithActor },
   options: SessionsLiveOptions = {},
 ): Route[] {
-  return createSessionsLiveRoutes(createLiveSessionsReader(main.withActor), options);
+  return createSessionsLiveRoutes(createLiveSessionsReader(main.withActor), {
+    deviceLabel: createDeviceLabelReader(main.withActor),
+    ...options,
+  });
 }

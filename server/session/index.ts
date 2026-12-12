@@ -41,6 +41,13 @@ export {
 export { checkSession, type SessionCheck } from "./live-session.ts";
 export { DEVICE_LABEL_LABEL, deviceLabel } from "./device-label.ts";
 export {
+  DEVICE_COOKIE_MAX_AGE_SECONDS,
+  DEVICE_COOKIE_NAME,
+  deviceSetCookie,
+  deviceValueFromCookie,
+  newDeviceValue,
+} from "./device-cookie.ts";
+export {
   createSessionEvents,
   type SessionEvents,
   type SessionEventsOptions,

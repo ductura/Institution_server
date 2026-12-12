@@ -63,6 +63,8 @@ function database(page: unknown[], counts: unknown[]) {
     if (text.includes("app.current_actor()")) {
       return [{ asOf: AS_OF, userId: VIEWER, institutionId: FAK_A }];
     }
+    // KONZ-UREDJAJ-TRAJNI-SRV: a session opened before the device cookie.
+    if (text.includes("app.session_device_label()")) return [{ label: null }];
     return new Error(`unexpected statement: ${text}`);
   });
 }
@@ -144,9 +146,11 @@ it("gives the administrator the counts and a page of the own institution, withou
     "app.institution_live_session_counts",
     "app.institution_live_sessions",
     "app.current_actor",
+    "app.session_device_label",
   ]);
   expect(statements[1]!.values).toEqual([null, null]);
   await vi.waitFor(() => expect(log).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => expect(appended).toHaveLength(4));
   expect(log.mock.calls[0]![0]).toEqual({
     time: "2026-12-03T09:15:00.000Z",
     event: "operator.sessions_viewed",
@@ -202,6 +206,7 @@ it("records each other account once, and never the reader's own account", async 
   const response = await get(INSTITUTION);
   expect(response.status).toBe(200);
   await response.json();
+  await vi.waitFor(() => expect(appended).toHaveLength(3));
   expect(appended.map((row) => (row as { subjectId: string }).subjectId)).toEqual([
     FAK_A,
     session(1, "teacher").userId,
@@ -237,6 +242,7 @@ it("gives the operator every institution and a cursor when the page is full", as
     "app.operator_live_session_counts",
     "app.operator_live_sessions",
     "app.current_actor",
+    "app.session_device_label",
   ]);
   expect(statements[1]!.values).toEqual([
     "2026-12-03T07:59:59.999Z",
