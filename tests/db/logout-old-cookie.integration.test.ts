@@ -168,6 +168,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionExitRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -3407,6 +3408,28 @@ const SESSION_ROUTES = {
     body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
     live: 403,
   },
+  // PRAVO-IZVOZ-USTANOVA: a live session that is no operator lists, records
+  // and starts no exit.
+  "ops.institution-exits.get": {
+    method: "GET",
+    path: "/api/v1/ops/institution-exits",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.institution-exits.post": {
+    path: "/api/v1/ops/institution-exits",
+    body: () => ({
+      institutionId: "00000000-0000-4000-8000-00000000c0e1",
+      writtenRequestRef: "KLASA 7",
+      recipientLabel: "Primatelj (test)",
+    }),
+    live: 403,
+  },
+  "ops.institution-exit-runs.post": {
+    path: "/api/v1/ops/institution-exits/runs",
+    body: () => ({ exitId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
   "infrastructure.permission.get": {
     method: "GET",
     path: "/api/v1/infrastructure/permission",
@@ -4530,6 +4553,7 @@ const FACTORIES = [
   "createWorkAccessTrailRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
+  "createInstitutionExitRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createInfrastructureMetricsRouteFor",
@@ -4783,6 +4807,9 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  // PRAVO-IZVOZ-USTANOVA: the session is asked of the real database; the exit
+  // directory of the test lets the run reach it (no run starts: no operator).
+  ...createInstitutionExitRoutesFor(databases.main, { NODE_ENV: "test" }, process.cwd()),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.

@@ -1491,6 +1491,17 @@ export {
   type InfrastructurePermissionAction,
   type InfrastructurePermissions,
 } from "./infrastructure-permission/index.ts";
+// PRAVO-IZVOZ-USTANOVA: the state of an institution's exit and the operator's reader.
+export {
+  createInstitutionExitStore,
+  INSTITUTION_EXIT_PAGE_ROWS,
+  type InstitutionExitDataRow,
+  type InstitutionExitFailure,
+  type InstitutionExitRow,
+  type InstitutionExitSource,
+  type InstitutionExitState,
+  type InstitutionExitStore,
+} from "./institution-exit/index.ts";
 // NF-O-ALARMI-SRV: the operator's board of alarms and incidents and the notices of an institution.
 export {
   createOpsAlarmBoard,

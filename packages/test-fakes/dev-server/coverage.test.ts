@@ -2481,6 +2481,46 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
   },
+  // PRAVO-IZVOZ-USTANOVA: an administrator stands in for the operator; the
+  // run starts the exit the request before it recorded.
+  "ops.institution-exits.get": {
+    request: { path: "/api/v1/ops/institution-exits", as: "administrator" },
+  },
+  "ops.institution-exits.post": {
+    request: {
+      path: "/api/v1/ops/institution-exits",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        institutionId: "00000000-0000-4000-8000-5e5500000001",
+        writtenRequestRef: "KLASA: 602-04/26-01/7",
+        recipientLabel: "Fakultet A, referada (test)",
+      },
+    },
+  },
+  "ops.institution-exit-runs.post": {
+    prepare: (state) => {
+      state.institutionExits.push({
+        exitId: "00000000-0000-4000-8000-5e550000e201",
+        institutionId: "00000000-0000-4000-8000-5e5500000001",
+        writtenRequestRef: "KLASA: 602-04/26-01/7",
+        recipientLabel: "Fakultet A, referada (test)",
+        state: "requested",
+        requestedBy: IDS.operator,
+        requestedAt: "2026-12-12T09:00:00.000Z",
+        startedAt: null,
+        finishedAt: null,
+        manifestSha256: null,
+        failureCode: null,
+      });
+    },
+    request: {
+      path: "/api/v1/ops/institution-exits/runs",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { exitId: "00000000-0000-4000-8000-5e550000e201" },
+    },
+  },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
   // starts with one open alarm and one open incident.
   "ops.alarms.get": { request: { path: "/api/v1/ops/alarms", as: "administrator" } },
