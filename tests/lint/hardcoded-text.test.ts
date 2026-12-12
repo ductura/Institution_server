@@ -260,6 +260,41 @@ describe("DECODER_ALLOWED", () => {
       expect(await ids(code, sentinel), code).toContain("builder");
   });
 
+  // Owner decision O1 (11 Dec 2026, Institution_server#1502): one narrow exception for the LaTeX
+  // accent table of the BibTeX importer, numeric code points through String.fromCodePoint only.
+  it("allows String.fromCodePoint in the LaTeX table of the bibliography importer only", async () => {
+    const table = "server/domain/bibliography-import/latex.ts";
+    expect(DECODER_ALLOWED[table]).toEqual(["fromCodePoint"]);
+    for (const code of [
+      "export const s = String.fromCodePoint(0x030c);",
+      "const T: Record<string, number> = { v: 0x030c };\nexport const s = (k: string) => String.fromCodePoint(T[k] ?? 0x20);",
+    ])
+      expect(await ids(code, table), code).toEqual([]);
+    for (const code of [
+      'export const s = String.fromCodePoint("x" as unknown as number);',
+      "export const s = String.fromCharCode(0x10d);",
+      "export const s = String.raw`a`;",
+      'export const s = JSON.parse(\'"\\\\u010d"\');\nexport const t = "\\u010d";',
+      "export const d = new TextDecoder().decode(new Uint8Array([0xc4, 0x8d]));",
+      "export const s = atob('xI0=');",
+      "export const s = decodeURIComponent(x);",
+      'export const s = "č";',
+    ])
+      expect((await ids(code, table)).length, code).toBeGreaterThan(0);
+    // Every other file of the importer, and the other builders, stay under the rule.
+    for (const other of [
+      "server/domain/bibliography-import/text.ts",
+      "server/domain/bibliography-import/bibtex.ts",
+      "server/domain/bibliography-import/csl.ts",
+      "server/domain/bibliography-import/ris.ts",
+    ]) {
+      expect(DECODER_ALLOWED[other], other).toBeUndefined();
+      expect(await ids("export const s = String.fromCodePoint(0x030c);", other), other).toContain(
+        "builder",
+      );
+    }
+  });
+
   it("allows a listed decoder on input, never on a literal", async () => {
     const file = "server/contracts/work-id.ts";
     expect(DECODER_ALLOWED[file]).toEqual(["decodeURIComponent"]);
