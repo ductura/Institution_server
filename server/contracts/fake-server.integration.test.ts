@@ -182,6 +182,7 @@ describe("fake server over HTTP", () => {
     // SRV-ADMIN-1: support.problem-report-status.post five.
     // SRV-ADMIN-2: institution.roster-imports.post and institution.roster-import-confirm.post five each.
     // SRV-V22-ISVU-POPIS: institution.isvu-roster-imports.post five.
+    // NF-N-ISVU-OCJ-SRV: teacher.isvu-grades-preview.post and teacher.isvu-grades-confirm.post five each.
     // SRV-MENTOR-1: mentorship.open.post, work.consultation-slot-requests.post,
     // work.consultation-slot-close.post, work.consultation-tasks.post and
     // work.consultation-task-mark.post five each.
@@ -267,7 +268,7 @@ describe("fake server over HTTP", () => {
     // NF-N-PRIGOVOR-SRV: student.assessment-objection.post and teacher.assessment-objection-answer.post five each.
     // NF-O-USTANOVE-SRV: ops.institutions.post, ops.institution-administrators.post and
     // ops.institution-branding.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1417);
+    expect(VECTORS.length - overHttp.length).toBe(1427);
     expect(
       VECTORS.filter(
         (v) =>

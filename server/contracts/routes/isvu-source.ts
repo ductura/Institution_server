@@ -142,3 +142,99 @@ export const isvuRosterImportsPost = defineRoute({
 });
 
 export const isvuSourceRoutes = [isvuCoursesGet, isvuRosterImportsPost] as const;
+
+// NF-N-ISVU-OCJ-SRV (Ductus#2071; docs/contracts/isvu-v1.md §3): a teacher of a
+// course exports the grades they typed to the TRIAL ISVU source, in two steps.
+// Ductura never proposes, computes, sorts or keeps a grade (PG-10): the grades
+// of a preview live only in the server's memory until it expires, the database
+// keeps who, when and how many, and the answers never aggregate grades.
+
+/** At most this many grades in one export (the port's GRADE_BATCH_MAX_ROWS). */
+export const ISVU_GRADES_MAX_ROWS = 1000;
+
+const GradeValue = Type.Integer({ minimum: 1, maximum: 5 });
+const GradeCount = Type.Integer({ minimum: 0, maximum: ISVU_GRADES_MAX_ROWS });
+const GradeRowStatus = literals(["ready", "not_enrolled"] as const);
+
+const GRADE_POST_ERRORS = [
+  ...MUTATION_GUARD,
+  error(401, "unauthorized"),
+  error(422, "invalid_input"),
+  error(415, "unsupported_media_type"),
+  error(400, "invalid_json"),
+  error(403, "forbidden"),
+  error(404, "not_found"),
+  error(503, "disabled"),
+  error(503, "unavailable"),
+] as const;
+
+export const isvuGradesPreviewPost = defineRoute({
+  id: "teacher.isvu-grades-preview.post",
+  method: "POST",
+  path: "/api/v1/teacher/courses/{courseId}/isvu-grades/preview",
+  inventory: "app/api/teacher/courses/[courseId]/isvu-grades/preview/route.ts",
+  access: "course_teacher",
+  summary:
+    "Step one of the export of a course's grades to the TRIAL ISVU source (an invented source with invented students, not ISVU and not any interface of Srce): the preview. Body as application/json, at most 128 KiB: sourceCourseKey (the course of the trial source), optional assignmentId (an assignment of this course whose grades these are; absent or null for the grade of the course) and grades, 1 to 1000 rows of {studentId, grade}, grade a whole number 1 to 5 the teacher typed, each student at most once; anything else is 422. Nothing is sent and no grade is kept: the rows live only in the server's memory until expiresAt (30 minutes) and do not survive a restart. Each row comes back as sent, in the same order, with rowStatus ready (an open student of this course whom the source lists in sourceCourseKey) or not_enrolled (anyone else: not a student of the course, unknown, or not in the source); counts count the statuses, never the grades. Ductura proposes, computes and ranks no grade. Only a teacher of the course (holder or teaching team): a teacher of another course, an administrator and a student are 403; a course of another institution, an assignment of another course and a sourceCourseKey the source does not know are 404; a practice assignment is 409 practice_assignment and is never exported; when the institution's ISVU setting is off (the default, always in production) the answer is 503 disabled.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 131072,
+    params: closed({ courseId: Uuid }),
+    body: closed({
+      sourceCourseKey: SourceCourseKey,
+      assignmentId: Type.Optional(Type.Union([Uuid, Type.Null()])),
+      grades: Type.Array(closed({ studentId: Uuid, grade: GradeValue }), {
+        minItems: 1,
+        maxItems: ISVU_GRADES_MAX_ROWS,
+      }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the preview; nothing sent, no grade kept",
+      body: closed({
+        exportId: LowerUuid,
+        mode: Type.Literal("mock"),
+        expiresAt: Instant,
+        counts: closed({ ready: GradeCount, notEnrolled: GradeCount }),
+        rows: Type.Array(
+          closed({ studentId: LowerUuid, grade: GradeValue, rowStatus: GradeRowStatus }),
+          { minItems: 1, maxItems: ISVU_GRADES_MAX_ROWS },
+        ),
+      }),
+    },
+  ],
+  errors: [...GRADE_POST_ERRORS, error(409, "practice_assignment")],
+});
+
+export const isvuGradesConfirmPost = defineRoute({
+  id: "teacher.isvu-grades-confirm.post",
+  method: "POST",
+  path: "/api/v1/teacher/courses/{courseId}/isvu-grades/{exportId}/confirm",
+  inventory: "app/api/teacher/courses/[courseId]/isvu-grades/[exportId]/confirm/route.ts",
+  access: "course_teacher",
+  summary:
+    "Step two of the export of a course's grades to the TRIAL ISVU source: the teacher's confirmation of their own preview. Exactly {requestKey} (a UUID the client makes once per confirmation) as application/json, at most 1 KiB. The ready rows of the preview are sent to the trial source through its port, and the audit trail records who confirmed, when and how many grades were sent, never a grade. The answer: sent (how many grades went out), mode (always mock), confirmedAt and replayed. The same requestKey again answers the first result with replayed true and sends nothing again; another requestKey for a confirmed preview is 409 already_confirmed. A preview past expiresAt, or one the server no longer holds (after a restart), is 410 import_expired: make a new preview. Only the teacher who made the preview, while a teacher of the course: a teacher of another course, an administrator and a student are 403; another course's or another teacher's preview, or none, is 404; the institution's ISVU setting off (the default, always in production) is 503 disabled. The answer never carries a grade.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    params: closed({ courseId: Uuid, exportId: Uuid }),
+    body: closed({ requestKey: Uuid }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the grades were sent to the trial source, now or by the first confirmation",
+      body: closed({
+        sent: GradeCount,
+        mode: Type.Literal("mock"),
+        confirmedAt: Instant,
+        replayed: Type.Boolean(),
+      }),
+    },
+  ],
+  errors: [...GRADE_POST_ERRORS, error(409, "already_confirmed"), error(410, "import_expired")],
+});
+
+export const isvuGradeRoutes = [isvuGradesPreviewPost, isvuGradesConfirmPost] as const;
