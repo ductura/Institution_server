@@ -33,7 +33,7 @@ export type PersonalSettingsWrite =
   | {
       readonly status: "saved";
       readonly values: readonly PersonalSetting[];
-      /** The keys whose row changed, in the order written. */
+      /** The keys whose row changed, in the order of the request. */
       readonly changed: readonly string[];
     }
   | { readonly status: "unauthenticated" }
@@ -85,16 +85,22 @@ export async function writePersonalSettings(
   writes: readonly PersonalSettingWrite[],
 ): Promise<PersonalSettingsWrite> {
   try {
-    const { rows, changed } = await withActor(token, async (tx) => {
-      const keys: string[] = [];
-      for (const { key, value } of writes) {
+    const { rows, done } = await withActor(token, async (tx) => {
+      // settings.set_value takes a transaction-level advisory lock per key
+      // (not per person): writing in key order means two sets naming the same
+      // keys in another order wait for each other instead of deadlocking.
+      const ordered = [...writes].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      const keys = new Set<string>();
+      for (const { key, value } of ordered) {
         const params = [key, value === null ? null : JSON.stringify(value)];
         const answer = await tx.query<{ change: unknown }>(SET_SQL, params);
         if (answer.rows.length !== 1) throw new Error("malformed settings.set_value answer");
-        if (answer.rows[0]?.change !== null) keys.push(key);
+        if (answer.rows[0]?.change !== null) keys.add(key);
       }
-      return { rows: await readRows(tx), changed: keys };
+      return { rows: await readRows(tx), done: keys };
     });
+    // changed keeps the order of the request.
+    const changed = writes.map(({ key }) => key).filter((key) => done.has(key));
     return { status: "saved", values: personalSettingsOf(rows), changed };
   } catch (error) {
     // Only the code is read; the message never leaves this folder.
