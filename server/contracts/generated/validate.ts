@@ -765,7 +765,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['maxSize'] <= 6 &&
       value['maxSize'] >= 2 &&
       (((value['formation'] === 'student_choice')) || ((value['formation'] === 'teacher_assigned'))) &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['documentMode'] !== undefined ? ((((value['documentMode'] === 'separate_parts')) || ((value['documentMode'] === 'shared_document')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['enabled', 'minSize', 'maxSize', 'formation', 'documentMode'].includes(key))
     )
   }),
   "institution.assignment-versions.post:params": (() => {

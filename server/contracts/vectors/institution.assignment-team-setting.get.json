@@ -22,7 +22,8 @@
           "enabled": true,
           "minSize": 2,
           "maxSize": 4,
-          "formation": "student_choice"
+          "formation": "student_choice",
+          "documentMode": "separate_parts"
         }
       }
     },
@@ -47,7 +48,8 @@
           "enabled": false,
           "minSize": 2,
           "maxSize": 6,
-          "formation": "student_choice"
+          "formation": "student_choice",
+          "documentMode": "separate_parts"
         }
       }
     },

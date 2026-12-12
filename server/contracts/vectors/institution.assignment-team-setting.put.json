@@ -31,7 +31,8 @@
           "enabled": true,
           "minSize": 2,
           "maxSize": 4,
-          "formation": "student_choice"
+          "formation": "student_choice",
+          "documentMode": "separate_parts"
         }
       }
     },
@@ -65,7 +66,44 @@
           "enabled": true,
           "minSize": 3,
           "maxSize": 6,
-          "formation": "teacher_assigned"
+          "formation": "teacher_assigned",
+          "documentMode": "separate_parts"
+        }
+      }
+    },
+    {
+      "name": "set-shared-document",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101"
+        },
+        "body": {
+          "enabled": true,
+          "minSize": 2,
+          "maxSize": 4,
+          "formation": "student_choice",
+          "documentMode": "shared_document"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "enabled": true,
+          "minSize": 2,
+          "maxSize": 4,
+          "formation": "student_choice",
+          "documentMode": "shared_document"
         }
       }
     },
@@ -672,6 +710,74 @@
           "messageKey": "errors.conflict",
           "status": 409,
           "requestId": "00000000-0000-4000-8000-000000007112"
+        }
+      }
+    },
+    {
+      "name": "unknown-document-mode",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101"
+        },
+        "body": {
+          "enabled": true,
+          "minSize": 2,
+          "maxSize": 4,
+          "formation": "student_choice",
+          "documentMode": "together"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000007113"
+        }
+      }
+    },
+    {
+      "name": "mode-after-acknowledgment",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101"
+        },
+        "body": {
+          "enabled": true,
+          "minSize": 2,
+          "maxSize": 4,
+          "formation": "student_choice",
+          "documentMode": "shared_document"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-000000007114"
         }
       }
     }
