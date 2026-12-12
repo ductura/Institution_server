@@ -264,6 +264,7 @@ import {
   createProcessSummaryDetailsRouteFor,
   createTeacherFastPathRouteFor,
   createSettingsReadRoutes,
+  createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
@@ -606,6 +607,8 @@ async function main(): Promise<void> {
       // Settings by level (S-1J-g, DAN-826; SRV-7E).
       createSettingsValuesPutRouteFor(databases.main, operatorTrail),
       ...createSettingsReadRoutes(databases.main),
+      // POST-SRV-OSOBNO-TEMELJ: the caller's personal settings, read and written together.
+      ...createPersonalSettingsRoutesFor(databases.main),
       // The interface language (S-M-1, DAN-851): GET and POST over the profile service.
       ...createInterfaceLocaleRoutesFor(databases.main),
       // The problem report (S-M-2, DAN-851): POST over the support service.

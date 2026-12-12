@@ -1678,8 +1678,22 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "keys": ({ "key": string; "levels": ("personal" | "course" | "institution" | "system" | "network_security")[]; "kind": "boolean" | "integer" | "enum"; "default": boolean | number | string; "min"?: number; "max"?: number; "values"?: (string)[] })[] }; headers: {  } };
+    success: { status: 200; body: { "keys": ({ "key": string; "levels": ("personal" | "course" | "institution" | "system" | "network_security")[]; "kind": "boolean" | "integer" | "enum"; "default": boolean | number | string; "min"?: number; "max"?: number; "values"?: (string)[]; "group"?: string })[] }; headers: {  } };
     errorCode: "unauthorized" | "unavailable";
+  };
+  "settings.personal.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "values": ({ "key": string; "value": boolean | number | string; "source": "personal" | "institution" | "default"; "bound": { "locked": true } | { "min"?: number; "max"?: number } | null; "updatedAt": string | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "settings.personal.patch": {
+    params: undefined;
+    query: undefined;
+    body: { "values": ({ "key": string; "value": boolean | number | string | null })[] };
+    success: { status: 200; body: { "values": ({ "key": string; "value": boolean | number | string; "source": "personal" | "institution" | "default"; "bound": { "locked": true } | { "min"?: number; "max"?: number } | null; "updatedAt": string | null })[]; "changed": (string)[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "unsupported_media_type" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unauthorized" | "bound_crossed" | "invalid_input" | "unavailable";
   };
   "settings.values.get": {
     params: undefined;
