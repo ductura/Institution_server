@@ -109,6 +109,7 @@ import {
   createCourseSyllabusRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
+  createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
@@ -2489,6 +2490,44 @@ const SESSION_ROUTES = {
   },
   // NF-N-OBJAVA-SRV: a live session that is no teacher or student of such a course gets 404 and
   // posts nothing.
+  // PORUKE-SRV: a live session lists its (no) conversations and notices; a conversation it is not a
+  // member of, and an account that is none, are 404 and nothing is written.
+  "messages.conversations.get": {
+    method: "GET",
+    path: "/api/v1/conversations",
+    body: () => undefined,
+    live: 200,
+  },
+  "messages.conversations.post": {
+    method: "POST",
+    path: "/api/v1/conversations",
+    body: () => ({ participantIds: [randomUUID()], body: "Izmišljena poruka." }),
+    live: 404,
+  },
+  "messages.conversation-messages.get": {
+    method: "GET",
+    path: `/api/v1/conversations/${randomUUID()}/messages`,
+    body: () => undefined,
+    live: 404,
+  },
+  "messages.conversation-messages.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/messages`,
+    body: () => ({ body: "Izmišljena poruka." }),
+    live: 404,
+  },
+  "messages.read.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/read`,
+    body: () => undefined,
+    live: 404,
+  },
+  "notifications.conversation-messages.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/conversation-messages",
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.course-announcements.post": {
     method: "POST",
     path: `/api/v1/teacher/courses/${randomUUID()}/announcements`,
@@ -4547,6 +4586,7 @@ const FACTORIES = [
   "createCourseSyllabusRoutesFor",
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
+  "createMessagesRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentArchiveRouteFor",
   "createWritingPaceRouteFor",
@@ -4795,6 +4835,7 @@ const MOUNTED = [
   ...createCourseSyllabusRoutesFor(databases.main),
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
+  ...createMessagesRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentArchiveRouteFor(databases.main),
   createWritingPaceRouteFor(databases.main),
@@ -5336,7 +5377,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
-        id.startsWith("evidence.log-")
+        id.startsWith("evidence.log-") ||
+        // PORUKE-SRV: the conversation routes answer the problem body.
+        id.startsWith("messages.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })
