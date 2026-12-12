@@ -30,6 +30,13 @@ export const YEAR_OF_STUDY_CLAIM = "hrEduPersonStudyYear";
 /** The attribute of the length of the programme in years, 1 to 8 (NEPROVJERENO). */
 export const PROGRAM_YEARS_CLAIM = "hrEduPersonStudyDuration";
 
+/** The three study attributes, each also the scope that releases it (oidc.ts SCOPES). */
+export const STUDY_STATUS_CLAIMS = Object.freeze([
+  STUDY_LEVEL_CLAIM,
+  YEAR_OF_STUDY_CLAIM,
+  PROGRAM_YEARS_CLAIM,
+] as const);
+
 /**
  * The level values (NEPROVJERENO), compared exactly: no case folding or
  * trimming. Both spellings of the undergraduate level count: the older

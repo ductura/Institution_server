@@ -27,7 +27,7 @@ Bez retka nitko nema pravo: ustanova koja ne daje nijedan izvor zatvara zahtjev 
 
 ## Izvori (adapteri)
 
-- **AAI@EduHr:** `server/external/srce-auth/study-status.ts` čita tri atributa (`hrEduPersonStudentCategory`, `hrEduPersonStudyYear`, `hrEduPersonStudyDuration`), samo uz pripadnost studenta. Imena i vrijednosti su NEPROVJERENO; kad se razlikuju od registra shema, mijenjaju se samo konstante i njihov test. Nakon otvaranja sesije login zove `identity.record_login_study_status` (samo `ductus_auth`, sesija po sažetku tokena). Bez atributa briše se samo redak izvora `aai`; redak `isvu` ostaje.
+- **AAI@EduHr:** `server/external/srce-auth/study-status.ts` čita tri atributa (`hrEduPersonStudentCategory`, `hrEduPersonStudyYear`, `hrEduPersonStudyDuration`), samo uz pripadnost studenta. AAI@EduHr svaki atribut otpušta samo uz istoimeni scope, pa ih autorizacijski zahtjev stvarnog pružatelja traži sva tri (`SCOPES["aai-eduhr"]` u `oidc.ts`); pružatelj koji scope ne poznaje zanemaruje ga i prijava prolazi bez statusa studija. Imena i vrijednosti su NEPROVJERENO; kad se razlikuju od registra shema, mijenjaju se samo konstante i njihov test. Nakon otvaranja sesije login zove `identity.record_login_study_status` (samo `ductus_auth`, sesija po sažetku tokena). Bez atributa briše se samo redak izvora `aai`; redak `isvu` ostaje.
 - **ISVU:** tablica prima izvor `isvu`; stvarnog ISVU adaptera još nema (OP-V22-2). Testni podaci su u pgTAP-u i u lažnom OIDC-u (svi demo studenti: prijediplomski, 3. od 3 godine).
 
 Neuspjeh zapisa statusa nikad ne ruši prijavu: sesija ostaje, a vrijedi status prethodne prijave.
