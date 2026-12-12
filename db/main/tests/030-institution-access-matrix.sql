@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8463);
+SELECT plan(8479);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1781,6 +1781,33 @@ FROM (VALUES
   ('app.operator_ops_incidents', $$ SELECT count(*)::text FROM app.operator_ops_incidents(10) $$),
   ('app.operator_ops_journal', $$ SELECT count(*)::text FROM app.operator_ops_journal(10) $$),
   ('app.my_ops_notices', $$ SELECT count(*)::text FROM app.my_ops_notices() $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-DNEVNIK-SRV: the log of the operator's actions. Only the web role
+-- executes the three RPCs, the trigger function is the owner's alone. No
+-- account of this file is an operator, so every account with a session gets
+-- ZD403 from the operator's two; a confirmed administrator (Iva) reads the
+-- rows of its own institution (none here), every other account ZD403, without
+-- a session ZD401. The operator and the rows of either institution are in
+-- 345-operator-action-log.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_action_record(text,uuid,text)', 'app.operator_action_log(uuid,integer)',
+       'app.institution_operator_action_log(integer)', 'identity.operator_action_from_journal()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-DNEVNIK-SRV: only ductus_app executes the three RPCs, the trigger function is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.institution_operator_action_log' AND a.actor = 'iva' THEN '0' ELSE 'ZD403: forbidden' END,
+  format('NF-O-DNEVNIK-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_action_record', $$ SELECT count(*)::text FROM app.operator_action_record('sign_in', NULL, 'succeeded') $$),
+  ('app.operator_action_log', $$ SELECT count(*)::text FROM app.operator_action_log(NULL, 10) $$),
+  ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10) $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
@@ -4434,6 +4461,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
   ('app.operator_ops_incident_open(uuid,uuid,text,text,text)'), ('app.operator_ops_incident_update(uuid,text,text,text)'),
   ('app.operator_ops_incidents(integer)'), ('app.operator_ops_journal(integer)'),
+  -- NF-O-DNEVNIK-SRV: the operator and the rows of either institution are in
+  -- 345-operator-action-log.sql; the refusals of every other account are above
+  -- (the administrator's read is called above and needs no line here).
+  ('app.operator_action_record(text,uuid,text)'), ('app.operator_action_log(uuid,integer)'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
