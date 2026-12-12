@@ -10,6 +10,7 @@ import {
   announcementReadAt,
   DEMO_ANNOUNCEMENT_NOTIFICATION_ID,
 } from "./course-announcements-routes.ts";
+import { readAssessmentObjectionNotice } from "./assessment-objection-routes.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
 export const DEMO_REVISION_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001711";
@@ -165,6 +166,8 @@ export const NOTIFICATION_HANDLERS: Handlers = {
   "notifications.read.post": ({ account, params, state, now }) => {
     if (account === null) return { error: "unauthorized" };
     const id = params.id.toLowerCase();
+    // NF-N-PRIGOVOR-SRV: a notice of an assessment objection, only by its recipient.
+    if (readAssessmentObjectionNotice(state, account.id, id, now)) return { status: 204 };
     // Each demo notification keeps its own read time; reading one never marks another.
     const store =
       id === DEMO_NOTIFICATION_ID

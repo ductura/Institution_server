@@ -737,6 +737,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- SRV-MOJI-ZADACI-NAPREDAK (Ductus#2063): the progress of the caller's own works.
     'student_assignment_progress() definer app',
+    -- NF-S-ARHIVA-SRV (Ductus#2071): the caller's own works, also of a course left (348).
+    'student_archive() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
     -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
@@ -1068,7 +1070,10 @@ SELECT bag_eq(
     'request_deadline_extension(p_assignment_id uuid, p_reason_id text, p_note text, p_proposed_at timestamp with time zone) definer app',
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
-    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app'
+    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
+    'list_assessment_objection_notifications(p_before uuid) definer app',
+    'assessment_objection_trail(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -4838,6 +4843,12 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_course_announcement_notifications(uuid)'),
   -- NF-A-MENTOR-PRIJENOS-SRV: every actor and case is in 345-mentorship-transfer.sql.
   ('institution.list_mentor_change_notifications(uuid)'),
+  -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
+  ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
+  ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
+  ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
+  ('collaboration.teacher_assessment_objections(uuid)'),
+  ('collaboration.answer_assessment_objection(uuid,uuid,text,text,uuid)'),
   ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
   ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
   ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),
@@ -4871,6 +4882,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.student_assignment_progress()'),
   -- NF-S-TIM-DOK-SRV-1: every role, relation and institution cell of a team's shared document is in 347-work-team-document.sql.
   ('app.team_document_changes(uuid,uuid)'), ('app.team_document_record_change(uuid,bytea)'),
+  -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
+  ('institution.student_archive()'),
   -- SRV-TEMPO-PISANJA-RUTA: every role, relation and institution cell is in 343-writing-pace.sql.
   ('institution.student_writing_pace(uuid)'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.

@@ -699,6 +699,63 @@ export const studentSubmissionNotesPost = defineRoute({
 // The note shape, shared with the teacher's read (SRV-F4-NAS-R11).
 export { SubmissionNote };
 
+// NF-S-ARHIVA-SRV (Ductus#2071, NALOG c.7641822794): "Moja arhiva". The
+// existing reads (student-work.works.get, student.my-assignments.get,
+// student.assignment-work.get) keep reading the open memberships only, so a
+// student who leaves a course keeps the list of works here, a route of its
+// own. Only the caller's own works: another student's work is never in the
+// answer, and the per-work routes keep answering 404 for it. Nothing of a
+// teacher (grade, note, criteria) and no text of a work.
+const ArchiveSubmission = closed({
+  /** When the submission was asked for. */
+  submittedAt: Instant,
+  /** It was asked for after the caller's due time of that moment. */
+  afterDeadline: Type.Boolean(),
+  /** The caller withdrew it later; it stays in the list, marked. */
+  withdrawn: Type.Boolean(),
+});
+
+export const studentArchiveGet = defineRoute({
+  id: "student.archive.get",
+  method: "GET",
+  path: "/api/v1/student/archive",
+  inventory: "app/api/student/archive/route.ts",
+  access: "signed_in",
+  summary:
+    "The caller's own works with their submissions, also of a course whose student membership is closed, for as long as the work is kept: a work deleted by the retention period is no longer listed. Ordered by academic year (newest first), course name, assignment title and work id. Per work: course, academic year, assignment, every submission oldest first (when it was asked for, after the deadline or not, withdrawn or not) and the day the retention period deletes it. Nothing of a teacher and no other person; the session alone sets the caller and institution. A row the read cannot vouch for makes the whole answer 503, never a partial list.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the caller's own works, possibly none",
+      headers: ["cache-control"],
+      body: closed({
+        works: Type.Array(
+          closed({
+            workId: Type.String({ minLength: 1, maxLength: 256 }),
+            workKind: WorkKind,
+            assignmentId: LowerUuid,
+            assignmentTitle: Type.String({ minLength: 1 }),
+            courseId: LowerUuid,
+            courseName: Type.String({ minLength: 1 }),
+            /** The academic year, as `2026/2027`. */
+            academicYear: Type.String({ pattern: `^\\d{4}/\\d{4}${END}` }),
+            submissions: Type.Array(ArchiveSubmission),
+            deletesOn: Type.Union(
+              [Type.String({ pattern: `^\\d{4}-\\d{2}-\\d{2}${END}` }), Type.Null()],
+              {
+                description:
+                  "The day (YYYY-MM-DD, UTC) the retention period deletes the work. Null while the period of the work's versions is not decided (D-30); then the work is not deleted by retention.",
+              },
+            ),
+          }),
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
+});
+
 export const studentRoutes = [
   studentAssignmentsGet,
   studentAccessLogGet,
@@ -715,4 +772,5 @@ export const studentRoutes = [
   studentSubmissionConfirmationCodeGet,
   studentSubmissionNotesGet,
   studentSubmissionNotesPost,
+  studentArchiveGet,
 ] as const;

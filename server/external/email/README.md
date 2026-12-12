@@ -1,10 +1,10 @@
 # server/external/email
 
-Područje iz [karte servera](../../../docs/server-map.md). Mapa je za sada prazna (S-1A-a): ima samo prazne izvoze i tipove, bez logike.
+Područje iz [karte servera](../../../docs/server-map.md). Od POG-EMAIL-TRANSAKCIJSKI ima sučelje za slanje i lažni prijenosnik; stvarnog pružatelja uključuje vlasnik ([docs/pogon/posta.md](../../../docs/pogon/posta.md)).
 
 ## Što radi
 
-Slanje e-pošte: lokalno Mailpit, u produkciji usluga u EU-u.
+Slanje e-pošte: lokalno Mailpit, u produkciji usluga u EU-u. Servis (`createEmailService`) provjerava poruku (jedna adresa primatelja, naslov bez prijeloma retka, tekst do 100 000 znakova), šalje uvijek s `noreply@ductura.org` i predaje je prijenosniku. Bez prijenosnika, odnosno bez `EMAIL_API_KEY` u okolini, slanje je isključeno: svaki poziv vraća `EMAIL_DISABLED` i ništa ne izlazi iz servera. Druge sklopke nema. Greške su zatvoreni kodovi bez adrese i teksta pružatelja.
 
 ## Tko ga zove
 
@@ -16,9 +16,10 @@ Ništa trajno. Adresa i predložak postoje samo tijekom slanja.
 
 ## Što izvozi
 
-- `EMAIL_ROUTES`: popis ruta, za sada prazan (`routes.ts`);
-- `EMAIL_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
-- `EmailService`: tip servisa bez članova (`service.ts`).
+- `EMAIL_ROUTES`, `EMAIL_SCHEMAS`: prazni, nijedna HTTP ruta ne šalje poštu (`routes.ts`, `schemas.ts`);
+- `createEmailService`, `createEmailServiceFromEnv`, `EmailService`, `EmailMessage`, `EMAIL_SENDER` i granice duljina (`service.ts`);
+- `EmailTransport`, `OutgoingEmail` i lažni prijenosnik za testove `createFakeEmailTransport` (`transport.ts`);
+- `EMAIL_ERRORS`: šest kodova (`errors.ts`), tekstovi u `locales/hr.json`, odjeljak `email`.
 
 ## Što ne smije uvoziti
 
