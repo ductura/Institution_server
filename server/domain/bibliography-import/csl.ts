@@ -39,20 +39,22 @@ function datePartsOf(value: Json): number[] | undefined {
     : [match[1], match[2], match[3]].filter((p) => p !== undefined).map(Number);
 }
 
-const KIND: Readonly<{ [type: string]: Neutral["kind"] }> = {
-  book: "book",
-  thesis: "book",
-  report: "book",
-  "article-journal": "article",
-  "article-magazine": "article",
-  "article-newspaper": "article",
-  article: "article",
-  chapter: "chapter",
-  "paper-conference": "chapter",
-  webpage: "web",
-  "post-weblog": "web",
-  post: "web",
-};
+// A Map, not an object: a file's type such as "constructor" or "__proto__" must not reach
+// an inherited property; it is an unsupported type like any other unknown one.
+const KIND: ReadonlyMap<string, Neutral["kind"]> = new Map([
+  ["book", "book"],
+  ["thesis", "book"],
+  ["report", "book"],
+  ["article-journal", "article"],
+  ["article-magazine", "article"],
+  ["article-newspaper", "article"],
+  ["article", "article"],
+  ["chapter", "chapter"],
+  ["paper-conference", "chapter"],
+  ["webpage", "web"],
+  ["post-weblog", "web"],
+  ["post", "web"],
+]);
 
 function peopleOf(value: Json): { out: Neutral["authors"]; lost: boolean } {
   const out: Neutral["authors"] = [];
@@ -90,7 +92,7 @@ function peopleOf(value: Json): { out: Neutral["authors"]; lost: boolean } {
 }
 
 function neutralOf(item: { [key: string]: Json }): Neutral {
-  const kind = KIND[str(item.type) ?? ""] ?? null;
+  const kind = KIND.get(str(item.type) ?? "") ?? null;
   const issued = datePartsOf(item.issued);
   const accessed = datePartsOf(item.accessed);
   const dateOf = (parts: number[] | undefined) =>

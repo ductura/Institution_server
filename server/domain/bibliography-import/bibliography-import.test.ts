@@ -245,6 +245,23 @@ describe("reading a file", () => {
     expect(parsed.entries[0]?.entry).toMatchObject({ undated: true, draft: { year: 2026 } });
   });
 
+  it("rejects an entry whose type names an object property and still imports the rest", () => {
+    const good = { type: "book", title: "Valjana knjiga", author: [{ family: "Ime", given: "A" }] };
+    for (const type of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+      const csl = JSON.stringify([{ ...good, type, title: "Lažna vrsta" }, good]);
+      const fromCsl = ok(parseBibliography("csl-json", csl, TODAY));
+      expect(fromCsl.rejected).toEqual([{ index: 0, reason: "unsupported_type" }]);
+      expect(fromCsl.entries.map((e) => e.entry.draft.title)).toEqual(["Valjana knjiga"]);
+    }
+    // BibTeX entry types are letters only and lowercased, so "constructor" is the one that reaches the table.
+    for (const type of ["constructor", "Constructor"]) {
+      const bib = `@${type}{a, title={Lažna vrsta}}\n@book{b, author={Ime, A}, title={Valjana knjiga}}`;
+      const fromBib = ok(parseBibliography("bibtex", bib, TODAY));
+      expect(fromBib.rejected).toEqual([{ index: 0, reason: "unsupported_type" }]);
+      expect(fromBib.entries.map((e) => e.entry.draft.title)).toEqual(["Valjana knjiga"]);
+    }
+  });
+
   it("refuses a file that is not readable, empty or too long, without throwing", () => {
     expect(parseBibliography("bibtex", "@book{x, title = {nezatvoreno", TODAY)).toEqual({
       ok: false,

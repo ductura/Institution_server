@@ -168,27 +168,29 @@ function names(value: string | undefined): {
   return { people, persons, lost };
 }
 
-const KIND: Readonly<Record<string, Neutral["kind"]>> = {
-  book: "book",
-  booklet: "book",
-  manual: "book",
-  proceedings: "book",
-  techreport: "book",
-  phdthesis: "book",
-  mastersthesis: "book",
-  thesis: "book",
-  report: "book",
-  article: "article",
-  incollection: "chapter",
-  inbook: "chapter",
-  inproceedings: "chapter",
-  conference: "chapter",
-  online: "web",
-  electronic: "web",
-  www: "web",
-  webpage: "web",
-  misc: "web",
-};
+// A Map, not an object: a file's type such as "constructor" or "__proto__" must not reach
+// an inherited property; it is an unsupported type like any other unknown one.
+const KIND: ReadonlyMap<string, Neutral["kind"]> = new Map([
+  ["book", "book"],
+  ["booklet", "book"],
+  ["manual", "book"],
+  ["proceedings", "book"],
+  ["techreport", "book"],
+  ["phdthesis", "book"],
+  ["mastersthesis", "book"],
+  ["thesis", "book"],
+  ["report", "book"],
+  ["article", "article"],
+  ["incollection", "chapter"],
+  ["inbook", "chapter"],
+  ["inproceedings", "chapter"],
+  ["conference", "chapter"],
+  ["online", "web"],
+  ["electronic", "web"],
+  ["www", "web"],
+  ["webpage", "web"],
+  ["misc", "web"],
+]);
 
 function neutralOf(entry: RawEntry): Neutral {
   const f = (name: string): string | undefined => {
@@ -196,7 +198,7 @@ function neutralOf(entry: RawEntry): Neutral {
     return value === undefined ? undefined : cleanText(unLatex(value));
   };
   const raw = (name: string) => entry.fields.get(name);
-  const kind = KIND[entry.type] ?? null;
+  const kind = KIND.get(entry.type) ?? null;
   const { people, lost: authorsLost } = names(raw("author"));
   const editorNames = names(raw("editor"));
   const editors = editorNames.persons;
