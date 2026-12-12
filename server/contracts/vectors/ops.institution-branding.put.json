@@ -1,0 +1,829 @@
+{
+  "route": "ops.institution-branding.put",
+  "vectors": [
+    {
+      "name": "with-logo",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/png",
+          "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "logo": {
+            "url": "/api/v1/institution/branding/logo/1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
+            "mediaType": "image/png",
+            "width": 1,
+            "height": 1,
+            "sha256": "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
+            "bytes": 70
+          },
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "updatedAt": "2026-12-03T09:30:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "without-logo",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "logo": null,
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "updatedAt": "2026-12-03T09:30:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "origin-missing",
+      "kind": "error",
+      "code": "origin_missing",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_missing",
+          "code": "origin_missing",
+          "messageKey": "errors.originMissing",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e901"
+        }
+      }
+    },
+    {
+      "name": "origin-mismatch",
+      "kind": "error",
+      "code": "origin_mismatch",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_mismatch",
+          "code": "origin_mismatch",
+          "messageKey": "errors.originMismatch",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e902"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "cross_site",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "cross_site",
+          "code": "cross_site",
+          "messageKey": "errors.crossSite",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e903"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "5282"
+        },
+        "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Izmišljeno sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Izmišljena napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-00000000e904"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "302"
+        },
+        "rawBody": "{\"shortLabel",
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout",
+          "code": "body_timeout",
+          "messageKey": "errors.bodyTimeout",
+          "status": 408,
+          "requestId": "00000000-0000-4000-8000-00000000e905"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "-1"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid",
+          "code": "content_length_invalid",
+          "messageKey": "errors.contentLengthInvalid",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-00000000e906"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "1"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch",
+          "code": "content_length_mismatch",
+          "messageKey": "errors.contentLengthMismatch",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-00000000e907"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "302"
+        },
+        "rawBody": "{\"shortLabel",
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error",
+          "code": "body_stream_error",
+          "messageKey": "errors.bodyStreamError",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-00000000e908"
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "headers": {
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000e909"
+        }
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "text/plain"
+        },
+        "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Izmišljeno sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Izmišljena napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type",
+          "code": "unsupported_media_type",
+          "messageKey": "errors.unsupportedMediaType",
+          "status": 415,
+          "requestId": "00000000-0000-4000-8000-00000000e90a"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"shortLabel\":",
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json",
+          "code": "invalid_json",
+          "messageKey": "errors.invalidJson",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-00000000e90b"
+        }
+      }
+    },
+    {
+      "name": "svg-refused",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/svg+xml",
+          "logoBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e914"
+        }
+      }
+    },
+    {
+      "name": "signature-mismatch",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/webp",
+          "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e915"
+        }
+      }
+    },
+    {
+      "name": "corrupt-image-data",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/png",
+          "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nJxQckn7DwADJAHMeFzbPgAAAABJRU5ErkJggg==",
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e916"
+        }
+      }
+    },
+    {
+      "name": "label-too-long",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "SEDAMZN",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/png",
+          "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e917"
+        }
+      }
+    },
+    {
+      "name": "type-without-bytes",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/png",
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e918"
+        }
+      }
+    },
+    {
+      "name": "unknown-key",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": "image/png",
+          "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+          "institutionId": "00000000-0000-4000-8000-00000000000b",
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e919"
+        }
+      }
+    },
+    {
+      "name": "missing-request-ref",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e91e"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e91f"
+        }
+      }
+    },
+    {
+      "name": "unknown-slug",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-nepoznata"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000000e920"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "shortLabel": "DEMO",
+          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameEn": "Invented University",
+          "sourceUrl": "https://primjer.invalid/znak.png",
+          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "logoMediaType": null,
+          "logoBase64": null,
+          "requestRef": "URBROJ-2026-0125"
+        },
+        "params": {
+          "slug": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000e921"
+        }
+      }
+    }
+  ]
+}

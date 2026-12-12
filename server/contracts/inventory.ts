@@ -1172,6 +1172,24 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7380586175",
   },
+  // NF-O-USTANOVE-SRV (orchestrator 6. 12. 2026.): the operator brings a new
+  // institution in, and its administrator reads the log; no Ductus route.
+  "app/api/ops/institutions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
+  "app/api/ops/institutions/[slug]/administrators/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
+  "app/api/ops/institutions/[slug]/branding/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
+  "app/api/institution/onboarding/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
   // SRV-1706 (plan M10.4): the student's access log in days; no Ductus route.
   "app/api/works/[documentId]/access/route.ts": {
     methods: ["GET"],

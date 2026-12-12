@@ -148,6 +148,12 @@ export { addinReceptionMounted, createAddinLinkRoutesFor } from "./addin-link/in
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
 export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";
+// NF-O-USTANOVE-SRV: the operator brings a new institution in.
+export {
+  createInstitutionOnboardingRoutes,
+  createInstitutionOnboardingRoutesFor,
+  onboardingIssuer,
+} from "./institution-onboarding/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,

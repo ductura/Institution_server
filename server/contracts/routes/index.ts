@@ -547,7 +547,24 @@ export {
   institutionBrandingLogoGet,
   institutionBrandingPut,
   institutionBrandingRoutes,
+  OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
+  OpsInstitutionBrandingInput,
+  opsInstitutionBrandingPut,
 } from "./institution-branding.ts";
+export {
+  INSTITUTION_ONBOARDING_ACTIONS,
+  INSTITUTION_ONBOARDING_PAGE,
+  InstitutionOnboardingEvent,
+  OpsInstitution,
+  OpsInstitutionInput,
+  OpsFirstAdminInput,
+  OpsOnboardingEvent,
+  institutionOnboardingGet,
+  institutionOnboardingRoutes,
+  opsInstitutionAdministratorsPost,
+  opsInstitutionsGet,
+  opsInstitutionsPost,
+} from "./institution-onboarding.ts";
 export { consultationSlotRoutes } from "./consultation-slots.ts";
 export {
   WORK_INTERVIEW_DRAFT_DAYS,

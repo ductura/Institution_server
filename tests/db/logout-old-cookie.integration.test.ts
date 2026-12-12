@@ -168,6 +168,8 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionOnboardingRoutesFor,
+  onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -3424,6 +3426,58 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // NF-O-USTANOVE-SRV: a live session that is no operator lists, creates,
+  // appoints and sets nothing; without a confirmed administrator role it
+  // reads no institution log.
+  "ops.institutions.get": {
+    method: "GET",
+    path: "/api/v1/ops/institutions",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.institutions.post": {
+    path: "/api/v1/ops/institutions",
+    body: () => ({
+      slug: "demo-ustanova",
+      displayName: "Izmišljena ustanova",
+      aaiHomeOrg: "demo-ustanova.example.invalid",
+      studentSeats: 10,
+      teacherSeats: 2,
+      networkEngineerSeats: 1,
+      institutionAdminSeats: 1,
+      requestRef: "URBROJ-2026-0001",
+    }),
+    live: 403,
+  },
+  "ops.institution-administrators.post": {
+    path: "/api/v1/ops/institutions/demo-ustanova/administrators",
+    body: () => ({
+      hrEduPersonUniqueId: "demo-admin@demo-ustanova.example.invalid",
+      requestRef: "URBROJ-2026-0001",
+    }),
+    live: 403,
+  },
+  "ops.institution-branding.put": {
+    method: "PUT",
+    path: "/api/v1/ops/institutions/demo-ustanova/branding",
+    body: () => ({
+      shortLabel: "DEMO",
+      universityNameHr: null,
+      universityNameEn: null,
+      sourceUrl: null,
+      permissionNote: null,
+      logoMediaType: null,
+      logoBase64: null,
+      requestRef: "URBROJ-2026-0001",
+    }),
+    live: 403,
+  },
+  "institution.onboarding.get": {
+    method: "GET",
+    path: "/api/v1/institution/onboarding",
+    body: () => undefined,
+    live: 403,
+  },
   // NF-O-ALARMI-SRV: a live session that is no operator lists, acknowledges,
   // opens and updates nothing; its institution's notices it reads.
   "ops.alarms.get": { method: "GET", path: "/api/v1/ops/alarms", body: () => undefined, live: 403 },
@@ -4477,6 +4531,7 @@ const FACTORIES = [
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createOpsAlarmBoardRoutesFor",
+  "createInstitutionOnboardingRoutesFor",
   "createInfrastructureMetricsRouteFor",
   "createAppStateRoutesFor",
   "createRetentionRouteFor",
@@ -4731,6 +4786,11 @@ const MOUNTED = [
   ...createInfrastructurePermissionRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
+  // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
+  ...createInstitutionOnboardingRoutesFor(databases.main, {
+    trail: operatorTrail,
+    issuer: onboardingIssuer(ENV),
+  }),
   // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
   createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
