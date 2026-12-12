@@ -1886,6 +1886,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "settings.values.put": {
     request: { path: "/api/v1/settings/values", as: "student", method: "PUT", body: SETTING },
   },
+  // POST-SRV-OSOBNO-TEMELJ: the caller's personal settings.
+  "settings.personal.get": { request: { path: "/api/v1/settings/personal", as: "student" } },
+  "settings.personal.patch": {
+    request: {
+      path: "/api/v1/settings/personal",
+      as: "student",
+      method: "PATCH",
+      body: { values: [{ key: "notifications.email", value: false }] },
+    },
+  },
   "sources.lookup.post": {
     request: {
       path: "/api/v1/sources/lookup",
