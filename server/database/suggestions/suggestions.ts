@@ -15,7 +15,7 @@
 // evidence or the live state. The text of the work never reaches a log or an
 // error.
 //
-// NAS-PROTO-PODRIJETLO-SRV (20261223200000): in the same transaction accept
+// NAS-PROTO-PODRIJETLO-SRV (20261223230000): in the same transaction accept
 // records what the application is (record_suggestion_application): the hash
 // of the live state it was decided on, the hash of the exact JCS bytes it
 // answers, the node and the range of the inserted text. The record is refused

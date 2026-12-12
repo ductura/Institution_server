@@ -4,20 +4,21 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 import type { ImportReadLimitsV1 } from "../../contracts/index.ts";
 
 import { readPdf, type PdfRead } from "./read-pdf.ts";
+import { processPdfThreadLimit } from "./thread-limit.ts";
 import { waitForPdfWorker } from "./worker-result.ts";
 
 type PdfWorkerInput = { bytes: Uint8Array; limits: ImportReadLimitsV1 };
 type PdfWorkerData = PdfWorkerInput & { kind: "ductura-pdf-import" };
 
 const PDF_TIMEOUT_MS = 10_000;
-const MAX_CONCURRENT_PDF_WORKERS = 2;
 const PDF_WORKER_MEMORY = { maxOldGenerationSizeMb: 96, maxYoungGenerationSizeMb: 16 };
 let activeWorkers = 0;
 
 export async function readPdfInWorker(
   input: PdfWorkerInput,
 ): Promise<PdfRead | { ok: false; code: "PDF_BUSY" }> {
-  if (activeWorkers >= MAX_CONCURRENT_PDF_WORKERS) return { ok: false, code: "PDF_BUSY" };
+  // POGON-RENDER-WORKER: as many threads as the service has CPU, at most four (thread-limit.ts).
+  if (activeWorkers >= processPdfThreadLimit()) return { ok: false, code: "PDF_BUSY" };
   activeWorkers += 1;
   try {
     const bundled = new URL("./pdf-import-worker.js", import.meta.url);

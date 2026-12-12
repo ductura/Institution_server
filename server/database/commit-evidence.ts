@@ -10,7 +10,7 @@
 // message. Deferred signing (protocol 2, DAN-518) is ported as it is and off
 // unless the caller asks for it.
 //
-// NAS-PROTO-PODRIJETLO-SRV (20261223200000): a new revision from a v4 segment
+// NAS-PROTO-PODRIJETLO-SRV (20261223230000): a new revision from a v4 segment
 // asks collaboration.bind_suggestion_application, in the same transaction, to
 // bind the recorded application of an accepted teacher's suggestion whose
 // base and result are exactly the canonical hashes of the revision before and

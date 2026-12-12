@@ -103,6 +103,8 @@ export const ACCOUNT_HANDLERS: Handlers = {
             institution: { ...INSTITUTION },
             roles: [...account.roles],
             displayName: `${account.givenName} ${account.familyName}`,
+            // SRV-PRAVILA-FAKULTETA: the invented institution is its own unit.
+            unit: { ...INSTITUTION },
             journalScope: fakeJournalScope(account.id),
             sessionTag: fakeSessionTag(token),
           },

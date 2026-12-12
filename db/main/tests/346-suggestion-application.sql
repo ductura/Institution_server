@@ -1,6 +1,6 @@
 -- NAS-PROTO-PODRIJETLO-SRV (blocker of WEB#1383, N-06/N-08; Ductus#2071): an
 -- accepted teacher's suggestion bound to the revision that really holds it
--- (collaboration.suggestion_application, 20261223200000). The table and its
+-- (collaboration.suggestion_application, 20261223230000). The table and its
 -- grants; the record of the application only in the transaction of the
 -- acceptance, by the student owner, on the live state, once; a rolled back
 -- acceptance leaves nothing; the binding at the evidence commit only to the
