@@ -16,7 +16,7 @@ CREATE FUNCTION pg_temp.days(p_days integer) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   EXECUTE format(
     'CREATE OR REPLACE FUNCTION app.work_retention_days() RETURNS integer LANGUAGE sql STABLE '
-    'SET search_path = '''' AS $f$ SELECT %s::integer $f$', coalesce(p_days::text, 'NULL'));
+    'AS $f$ SELECT %s::integer $f$', coalesce(p_days::text, 'NULL'));
 END
 $$;
 -- The list of the kind as p_actor reads it: per row the work and the whole days to
@@ -132,7 +132,7 @@ SELECT is(pg_temp.ask('ana', $$ SELECT app.work_retention_days()::text $$),
           'nor app.work_retention_days');
 
 -- 12. The kind is allowed and ordered; the functions as declared, one grant each.
-SELECT is((SELECT institution.notification_kind_order()[array_upper(institution.notification_kind_order(), 1)]),
+SELECT is((SELECT k[array_upper(k, 1)] FROM (SELECT institution.notification_kind_order() AS k) o),
           'retention_warning', 'the kind is last in the order');
 SELECT is_empty($$
   SELECT p.oid::regprocedure::text FROM pg_proc p
