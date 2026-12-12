@@ -45,6 +45,9 @@ const AAI_SCOPES = [
   "hrEduPersonUniqueID",
   "hrEduPersonAffiliation",
   "hrEduPersonHomeOrg",
+  "hrEduPersonStudentCategory",
+  "hrEduPersonStudyYear",
+  "hrEduPersonStudyDuration",
 ];
 const without = (scope: string) => AAI_SCOPES.filter((s) => s !== scope).join(" ");
 const EXPIRES = new Date("2030-01-01T12:00:00Z");
@@ -201,6 +204,39 @@ describe("login against an AAI@EduHr-shaped provider", () => {
       await expectRefused(await complete(attempt));
     },
   );
+
+  // SRV-MENTOR-PRAVO (#1569 r4899866877): AAI@EduHr releases a study
+  // attribute only for its own scope, so the real request must ask for each.
+  it("SRV-MENTOR-PRAVO asks for the study scopes and hands the released study status to openSession", async () => {
+    idp.state.account = {
+      ...ACCOUNT,
+      affiliation: ["student"],
+      study: {
+        hrEduPersonStudentCategory: "redoviti student:diplomski sveučilišni studij",
+        hrEduPersonStudyYear: "2",
+        hrEduPersonStudyDuration: "2",
+      },
+    };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[0]![0]).toMatchObject({
+      studentEligible: true,
+      studyStatus: { level: "graduate", yearOfStudy: 2, programYears: 2 },
+    });
+    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/diplomski/);
+
+    for (const scope of [
+      "hrEduPersonStudentCategory",
+      "hrEduPersonStudyYear",
+      "hrEduPersonStudyDuration",
+    ]) {
+      deps.openSession.mockClear();
+      const attempt = await begin();
+      attempt.authorize.searchParams.set("scope", without(scope));
+      // Without any one study scope there is no study status, never a refusal.
+      expect((await complete(attempt)).status).toBe(303);
+      expect(deps.openSession.mock.calls[0]![0]).not.toHaveProperty("studyStatus");
+    }
+  });
 
   it("A12 signs in the same way when the affiliation scope is not granted, without the teacher right", async () => {
     idp.state.account = { ...ACCOUNT, affiliation: ["djelatnik"] };

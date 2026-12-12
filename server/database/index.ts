@@ -10,6 +10,7 @@ import {
   type InstitutionProvisioning,
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
+import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
@@ -46,6 +47,11 @@ export { createConsultationSlotStore } from "./consultation-slots/index.ts";
 export { createWorkInterviewStore } from "./work-interview/index.ts";
 export { createMentorshipRequestStore } from "./mentorship/index.ts";
 export { createStudentMentorshipReader } from "./mentorship/index.ts";
+export {
+  createMentorshipEligibilityReader,
+  MENTORSHIP_NOT_ELIGIBLE,
+  type MentorshipEligibilityReader,
+} from "./mentorship/index.ts";
 export {
   createMentorshipConsultationStore,
   type SlotPreparation,
@@ -273,6 +279,8 @@ export { createBackchannelLogout } from "./backchannel-logout.ts";
 export { createActorReader } from "./current-actor.ts";
 export { createDeviceLabelReader } from "./device-label.ts";
 export { createOpenSession } from "./open-session.ts";
+export { createRecordLoginStudyStatus, withStudyStatus } from "./study-status.ts";
+export type { LoginStudyStatus, RecordLoginStudyStatus } from "./study-status.ts";
 export {
   createInstitutionOnboarding,
   createInstitutionProvisioning,
@@ -1125,6 +1133,7 @@ export { createRegistry, POOLS, type Registry } from "./registry.ts";
 let appWithActor: WithActor | undefined;
 let authOpenSession: OpenSession | undefined;
 let authBackchannelLogout: BackchannelLogout | undefined;
+let authRecordStudyStatus: RecordLoginStudyStatus | undefined;
 let authInstitutionProvisioning: InstitutionProvisioning | undefined;
 
 // Limits of the web process pool. Every wait has an end, so a stuck request
@@ -1244,6 +1253,16 @@ export const openSession: OpenSession = async (input) => {
   const pool = registry.pool("auth");
   authOpenSession ??= createOpenSession(pool);
   return authOpenSession(input);
+};
+
+/**
+ * Records the study status of the login whose session was just opened
+ * (SRV-MENTOR-PRAVO); only the login callback calls it, after openSession.
+ */
+export const recordLoginStudyStatus: RecordLoginStudyStatus = async (input) => {
+  const pool = registry.pool("auth");
+  authRecordStudyStatus ??= createRecordLoginStudyStatus(pool);
+  return authRecordStudyStatus(input);
 };
 
 /**

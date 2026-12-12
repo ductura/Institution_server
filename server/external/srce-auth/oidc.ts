@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import * as client from "openid-client";
 
 import type { AuthConfig } from "./config.ts";
+import { STUDY_STATUS_CLAIMS } from "./study-status.ts";
 
 /**
  * The OIDC relying party (B-6; D-09). This is the only file that imports
@@ -86,10 +87,17 @@ export const PROVIDER_TIMEOUT_SECONDS = 10;
  * so the hrEdu scopes of docs/PRODUCT.md §4 are added. `profile` stays: it
  * carries given_name and family_name, which the name parser reads. No e-mail
  * and no OIB. Which set is the smallest is an open owner decision (plan #1104).
- * The local fake provider keeps `openid profile`.
+ * The three study attributes (SRV-MENTOR-PRAVO, study-status.ts) are asked for
+ * by the same rule, under the same names, so studyStatusFromClaims can read
+ * them; a provider that does not know a scope ignores it (RFC 6749 3.3) and
+ * the login goes on without a study status. The local fake provider keeps
+ * `openid profile`.
  */
 export const SCOPES: Readonly<Record<AuthConfig["provider"], string>> = {
-  "aai-eduhr": "openid profile hrEduPersonUniqueID hrEduPersonAffiliation hrEduPersonHomeOrg",
+  "aai-eduhr": [
+    "openid profile hrEduPersonUniqueID hrEduPersonAffiliation hrEduPersonHomeOrg",
+    ...STUDY_STATUS_CLAIMS,
+  ].join(" "),
   "fake-oidc": "openid profile",
 };
 
