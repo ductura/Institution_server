@@ -1241,11 +1241,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // SRV-MENTOR-PRAVO: the live account has no study data, so it may not ask
+  // for a mentor: 403 with reason mentorship_not_eligible.
   "mentorship.student-mentor-candidates.get": {
     method: "GET",
     path: "/api/v1/student/mentor-candidates",
     body: () => undefined,
-    live: 200,
+    live: 403,
   },
   // SRV-1412: an assignment of no course of the account is 404; its own works are none.
   "student-work.start.post": {

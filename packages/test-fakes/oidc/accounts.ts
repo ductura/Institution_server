@@ -24,7 +24,27 @@ export type DemoAccountClaims = {
   hrEduPersonUniqueID: string[];
   hrEduPersonHomeOrg: string[];
   hrEduPersonAffiliation: string[];
+  /**
+   * SRV-MENTOR-PRAVO: the level, year and length of study of a student, as
+   * server/external/srce-auth/study-status.ts reads them (NEPROVJERENO names).
+   * Every demo student is in the last year of a three-year undergraduate
+   * programme, so the request for a mentor is open locally as before.
+   */
+  hrEduPersonStudentCategory?: string[];
+  hrEduPersonStudyYear?: string[];
+  hrEduPersonStudyDuration?: string[];
 };
+
+/** The study claims of a demo student (SRV-MENTOR-PRAVO); none for staff. */
+export function demoStudyClaims(affiliation: string): Partial<DemoAccountClaims> {
+  return affiliation === "student"
+    ? {
+        hrEduPersonStudentCategory: ["prijediplomski"],
+        hrEduPersonStudyYear: ["3"],
+        hrEduPersonStudyDuration: ["3"],
+      }
+    : {};
+}
 
 export const DEMO_HOME_ORG = "demo.ductus.test";
 // The second invented institution of db/local/seed.sql ("Demo fakultet B").
@@ -197,5 +217,6 @@ export function demoAccountClaims(id: unknown): DemoAccountClaims | undefined {
     hrEduPersonUniqueID: [`${id}@${account.homeOrg}`],
     hrEduPersonHomeOrg: [account.homeOrg],
     hrEduPersonAffiliation: [account.affiliation],
+    ...demoStudyClaims(account.affiliation),
   };
 }

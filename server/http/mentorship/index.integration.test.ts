@@ -15,12 +15,16 @@ const MENTORSHIP_ID = "00000000-0000-4000-8000-0000000014b1";
 const TEACHER_ID = "00000000-0000-4000-8000-0000000014c1";
 const PATH = "/api/v1/mentorship-requests";
 const query = vi.fn<(token: string, sql: string, values?: readonly unknown[]) => unknown[]>();
+// SRV-MENTOR-PRAVO: app.actor_mentorship_eligible answers true unless a test says otherwise.
+const eligible = vi.fn<() => unknown[]>();
 const withActor: WithActor = (token, run) =>
   run({
     query: async (sql, values) => {
       const rows = sql.includes("identity.touch_current_session")
         ? [{ touched: false }]
-        : query(token!, sql, values);
+        : sql.includes("app.actor_mentorship_eligible()")
+          ? eligible()
+          : query(token!, sql, values);
       return { rows, rowCount: rows.length };
     },
   } as ActorTransaction);
@@ -40,6 +44,8 @@ beforeAll(async () => {
 afterAll(async () => server.close());
 beforeEach(() => {
   query.mockReset();
+  eligible.mockReset();
+  eligible.mockReturnValue([{ eligible: true }]);
 });
 
 function call(path: string, token?: string, body?: string, contentType = "application/json") {
@@ -52,6 +58,47 @@ function call(path: string, token?: string, body?: string, contentType = "applic
     ...(body === undefined ? {} : { body }),
   });
 }
+
+describe("SRV-MENTOR-PRAVO: only an eligible student asks for a mentor", () => {
+  const body = JSON.stringify({ teacherId: TEACHER_ID, workType: "bachelor_thesis" });
+
+  it("a student who may not ask reads 404 with the reason, and nothing is written", async () => {
+    eligible.mockReturnValue([{ eligible: false }]);
+    const response = await call(PATH, STUDENT, body);
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({
+      error: "not_found",
+      code: "not_found",
+      messageKey: "errors.notFound",
+      status: 404,
+      reason: "mentorship_not_eligible",
+    });
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("the check runs before the request, in the same transaction", async () => {
+    query.mockReturnValueOnce([{ id: REQUEST_ID }]);
+    expect((await call(PATH, STUDENT, body)).status).toBe(201);
+    expect(eligible).toHaveBeenCalledTimes(1);
+    expect(eligible.mock.invocationCallOrder[0]!).toBeLessThan(query.mock.invocationCallOrder[0]!);
+  });
+
+  it("no session is 401, a malformed answer 503, as before", async () => {
+    eligible.mockImplementationOnce(() => {
+      throw refusal("ZD401");
+    });
+    expect((await call(PATH, STUDENT, body)).status).toBe(401);
+    eligible.mockReturnValueOnce([{ eligible: "yes" }]);
+    expect((await call(PATH, STUDENT, body)).status).toBe(503);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("the moves on an existing request ask nothing about eligibility", async () => {
+    query.mockReturnValueOnce([{ done: true }]);
+    expect((await call(`${PATH}/${REQUEST_ID}/withdraw`, STUDENT)).status).toBe(200);
+    expect(eligible).not.toHaveBeenCalled();
+  });
+});
 
 describe("mentorship request moves", () => {
   it("the student's request creates an open request and no mentorship", async () => {

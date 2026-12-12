@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.313.0",
+    "version": "1.314.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -77113,6 +77113,10 @@
                     "requestId": {
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
                       "type": "string"
+                    },
+                    "reason": {
+                      "const": "mentorship_not_eligible",
+                      "type": "string"
                     }
                   }
                 }
@@ -77565,6 +77569,10 @@
                     },
                     "requestId": {
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "const": "mentorship_not_eligible",
                       "type": "string"
                     }
                   }
@@ -105300,6 +105308,9 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "mentorshipEligible": {
+                      "type": "boolean"
                     }
                   }
                 }

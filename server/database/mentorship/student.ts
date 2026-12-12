@@ -1,5 +1,7 @@
 import type { WithActor } from "../index.ts";
 
+import { requireMentorshipEligible } from "./eligible.ts";
+
 // SRV-1414: the two reads of the student's side of mentorship, each one RPC of
 // the main database. The functions decide who may: ZD401 without a session,
 // ZD403 for a caller with a confirmed teacher role, which the HTTP adapter maps.
@@ -62,10 +64,15 @@ export function createStudentMentorshipReader(withActor: WithActor) {
               : null,
         }));
       }),
-    /** The teachers the caller may ask; no source holds a department yet. */
+    /**
+     * The teachers the caller may ask; no source holds a department yet. The
+     * function refuses a teacher (ZD403) first; a student who may not ask for
+     * a mentor (SRV-MENTOR-PRAVO) then gets MENTORSHIP_NOT_ELIGIBLE.
+     */
     candidates: (token: string) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<Record<string, unknown>>(CANDIDATES_SQL);
+        await requireMentorshipEligible(tx);
         return rows.map((row): MentorCandidateRow => ({
           teacherId: row.teacher_id as string,
           name: nameOf(row.given_name, row.family_name),
