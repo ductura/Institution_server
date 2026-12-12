@@ -13,6 +13,12 @@ vi.mock("../external/email/index.ts", () => ({
   }),
 }));
 
+import {
+  ALARM_NOTICE_INTERVAL_VARIABLE as INTERVAL,
+  ALARM_NOTICE_RECIPIENTS_VARIABLE as RECIPIENTS,
+} from "../settings/index.ts";
+
+import { messagesHr } from "../../locales/index.ts";
 import { readinessAlarmsFor } from "./readiness-alarms-for.ts";
 
 describe("readinessAlarmsFor", () => {
@@ -33,10 +39,13 @@ describe("readinessAlarmsFor", () => {
 
   it("writes the alarm and mails the operators from the environment when it opens and closes", async () => {
     database();
-    const alarms = readinessAlarmsFor({
-      ALARM_NOTICE_RECIPIENTS: "op@example.invalid",
-      ALARM_NOTICE_INTERVAL_MINUTES: "1",
-    });
+    const alarms = readinessAlarmsFor(
+      {
+        [RECIPIENTS]: "op@example.invalid",
+        [INTERVAL]: "1",
+      },
+      messagesHr.alarmNotice,
+    );
     await alarms.observe({ database: "ok", storage: "nedostupno" });
     await alarms.drain();
     expect(sent.map((m) => [m.to, m.subject])).toEqual([
@@ -50,8 +59,8 @@ describe("readinessAlarmsFor", () => {
 
   it("mails nobody when no address is set, and when a setting is refused", async () => {
     database();
-    for (const env of [{}, { ALARM_NOTICE_RECIPIENTS: "not an address" }]) {
-      const alarms = readinessAlarmsFor(env);
+    for (const env of [{}, { [RECIPIENTS]: "not an address" }]) {
+      const alarms = readinessAlarmsFor(env, messagesHr.alarmNotice);
       await alarms.observe({ database: "ok", queue: "nedostupno" });
       await alarms.drain();
     }

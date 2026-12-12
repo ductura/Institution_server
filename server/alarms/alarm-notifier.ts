@@ -1,4 +1,4 @@
-import type { OpsAlarmKind } from "../domain/ops/alarm.ts";
+import type { OpsAlarmKind } from "../domain/ops/index.ts";
 
 // NF-O-ALARMI-DOJAVA-SRV: the out-of-app notice of an alarm. One mail to each
 // operator address when an alarm opens and one when it closes, at most one
@@ -27,31 +27,42 @@ export type AlarmNoticeError = (
 /** A state is tried this many rounds before it is dropped, so a mail service that stays off is not retried for ever. */
 export const MAX_NOTICE_ATTEMPTS = 3;
 
-const KIND_LABEL: Readonly<Record<OpsAlarmKind, string>> = Object.freeze({
-  ready_database: "baza podataka",
-  ready_storage: "spremište zapisa",
-  ready_queue: "pozadinski poslovi",
-  ready_signing: "potpisivanje zapisa",
-});
+/**
+ * The words of a notice, as the catalogue has them (locales `alarmNotice`):
+ * `{label}` in subject and body is the kind's name, `{time}` the time in UTC.
+ * The caller passes them in: only a few files may read the catalogue.
+ */
+export type AlarmNoticeTexts = {
+  readonly opened: { readonly subject: string; readonly body: string };
+  readonly closed: { readonly subject: string; readonly body: string };
+  readonly kind: {
+    readonly readyDatabase: string;
+    readonly readyStorage: string;
+    readonly readyQueue: string;
+    readonly readySigning: string;
+  };
+};
+
+// The catalogue key of each kind's name (locales alarmNotice.kind).
+const KIND_KEY: ReadonlyMap<OpsAlarmKind, keyof AlarmNoticeTexts["kind"]> = new Map([
+  ["ready_database", "readyDatabase"],
+  ["ready_storage", "readyStorage"],
+  ["ready_queue", "readyQueue"],
+  ["ready_signing", "readySigning"],
+]);
 
 /** The text of a notice: subject and body, in Croatian, from the closed kind and the time. */
 export function alarmNoticeMessage(
+  texts: AlarmNoticeTexts,
   kind: OpsAlarmKind,
   state: AlarmNoticeState,
   at: Date,
 ): { subject: string; text: string } {
-  const label = KIND_LABEL[kind];
-  const time = at.toISOString();
-  if (state === "opened") {
-    return {
-      subject: `Ductura: alarm otvoren (${label})`,
-      text: `Alarm „${label}” otvoren je ${time}.\nStanje i potvrdu alarma vidiš na ploči alarma u operatorskom sučelju.`,
-    };
-  }
-  return {
-    subject: `Ductura: alarm zatvoren (${label})`,
-    text: `Alarm „${label}” zatvoren je ${time}.\nPovijest alarma vidiš na ploči alarma u operatorskom sučelju.`,
-  };
+  const label = texts.kind[KIND_KEY.get(kind) ?? "readyDatabase"];
+  const fill = (template: string) =>
+    template.replace("{label}", label).replace("{time}", at.toISOString());
+  const chosen = state === "opened" ? texts.opened : texts.closed;
+  return { subject: fill(chosen.subject), text: fill(chosen.body) };
 }
 
 type KindState = {
@@ -64,6 +75,7 @@ type KindState = {
 
 export type AlarmNotifierOptions = {
   mailer: AlarmMailer;
+  texts: AlarmNoticeTexts;
   /** Addresses from the environment; none means no notice. */
   recipients: readonly string[];
   /** The window of one round per alarm. */
@@ -79,7 +91,7 @@ export type AlarmNotifierOptions = {
  * for the rounds in progress (shutdown and tests).
  */
 export function createAlarmNotifier(options: AlarmNotifierOptions) {
-  const { mailer, recipients, intervalMs } = options;
+  const { mailer, texts, recipients, intervalMs } = options;
   const now = options.now ?? Date.now;
   const onError = options.onError ?? (() => {});
   const states = new Map<OpsAlarmKind, KindState>();
@@ -109,7 +121,7 @@ export function createAlarmNotifier(options: AlarmNotifierOptions) {
   }
 
   async function round(kind: OpsAlarmKind, s: KindState, state: AlarmNoticeState, at: number) {
-    const { subject, text } = alarmNoticeMessage(kind, state, new Date(at));
+    const { subject, text } = alarmNoticeMessage(texts, kind, state, new Date(at));
     let delivered = false;
     // Every address is tried even when an earlier one fails; one delivery is enough to count the round.
     for (const to of recipients) {

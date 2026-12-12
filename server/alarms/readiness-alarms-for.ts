@@ -1,8 +1,8 @@
 import { createEmailServiceFromEnv } from "../external/email/index.ts";
-import { logEvent } from "../log/logger.ts";
+import { logEvent } from "../log/index.ts";
 import { alarmNoticeProblems, alarmNoticeSettings } from "../settings/index.ts";
 
-import { createAlarmNotifier } from "./alarm-notifier.ts";
+import { createAlarmNotifier, type AlarmNoticeTexts } from "./alarm-notifier.ts";
 import { createAlarmTracker } from "./readiness-alarms.ts";
 import { readinessAlarmWrites } from "./readiness-store.ts";
 
@@ -16,14 +16,17 @@ type Env = Readonly<Record<string, string | undefined>>;
  * else. Nothing is mailed without addresses, or while the mail service is off
  * (no EMAIL_API_KEY and no provider transport); a refused setting stops the
  * start (alarmNoticeProblems in server.ts), so here it means no notice.
+ * `texts` is the catalogue section `alarmNotice` (locales), passed by a file
+ * that may read the catalogue.
  */
-export function readinessAlarmsFor(env: Env) {
+export function readinessAlarmsFor(env: Env, texts: AlarmNoticeTexts) {
   const settings =
     alarmNoticeProblems(env).length === 0
       ? alarmNoticeSettings(env)
       : { recipients: [], intervalMs: 0 };
   const notifier = createAlarmNotifier({
     mailer: createEmailServiceFromEnv(env),
+    texts,
     recipients: settings.recipients,
     intervalMs: settings.intervalMs,
     onError: (kind, state, reason) =>

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { messagesHr } from "../../locales/index.ts";
 import { createFakeEmailTransport } from "../../test-support/fake-email/index.ts";
 import { createEmailService } from "../external/email/index.ts";
 
@@ -14,6 +15,7 @@ function setup(overrides: { recipients?: readonly string[]; intervalMs?: number 
   const onError = vi.fn();
   const notifier = createAlarmNotifier({
     mailer: createEmailService(transport),
+    texts: messagesHr.alarmNotice,
     recipients: overrides.recipients ?? OPERATORS,
     intervalMs: overrides.intervalMs ?? 15 * MIN,
     now: () => t,
@@ -139,6 +141,7 @@ describe("alarm notifier", () => {
           return Promise.resolve({ ok: true });
         },
       },
+      texts: messagesHr.alarmNotice,
       recipients: ["a@example.invalid", "b@example.invalid"],
       intervalMs: MIN,
       now: () => 1,
@@ -152,6 +155,7 @@ describe("alarm notifier", () => {
 
   it("names only the kind and the time in a message", () => {
     const { subject, text } = alarmNoticeMessage(
+      messagesHr.alarmNotice,
       "ready_signing",
       "opened",
       new Date("2026-12-12T10:00:00Z"),
