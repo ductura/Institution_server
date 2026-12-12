@@ -1,0 +1,306 @@
+// PORUKE-SRV: conversations between the users of one institution, whatever their roles, in the dev
+// fake server. Only a member reads, writes and marks a conversation read; anyone else reads 404, the
+// same as an unknown id. A direct conversation is one per pair (a second start reuses it), a group
+// has a title or three and more members. Messages are text only and append-only; every other member
+// (never the author) gets a notification, listed by notifications.conversation-messages.list.get.
+// The real rules and bounds are in migration 20261223300000.
+import type { Handlers } from "./server.ts";
+import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
+import { IDS, type State } from "./state.ts";
+
+const PAGE = 50;
+const MEMBERS_MAX = 100;
+const PER_MINUTE = 20;
+const PER_DAY = 500;
+const NEW_PER_DAY = 30;
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+
+type Message = {
+  messageId: string;
+  conversationId: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+};
+type Conversation = {
+  conversationId: string;
+  kind: "direct" | "group";
+  title: string | null;
+  createdBy: string;
+  createdAt: string;
+  memberIds: string[];
+  messages: Message[];
+  /** How many messages each member has read (the oldest first). */
+  readCount: Map<string, number>;
+  seq: number;
+};
+type Notice = {
+  id: string;
+  recipientId: string;
+  conversationId: string;
+  messageId: string;
+  createdAt: string;
+  readAt: string | null;
+};
+type Store = { conversations: Conversation[]; notices: Notice[]; counter: number };
+
+const stores = new WeakMap<State, Store>();
+const hex = (prefix: string, n: number) =>
+  `${prefix}-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+
+/** The demo conversation of the student and the teacher, with one unread message of the teacher. */
+export const DEMO_CONVERSATION_ID = "00000000-0000-4000-8000-000000001801";
+
+function storeOf(state: State): Store {
+  let store = stores.get(state);
+  if (store === undefined) {
+    store = { conversations: [], notices: [], counter: 0 };
+    stores.set(state, store);
+    const first = hex("c9100000", ++store.counter);
+    const at = "2026-12-01T09:00:00.000Z";
+    store.conversations.push({
+      conversationId: DEMO_CONVERSATION_ID,
+      kind: "direct",
+      title: null,
+      createdBy: IDS.teacher,
+      createdAt: at,
+      memberIds: [IDS.teacher, IDS.student],
+      messages: [
+        {
+          messageId: first,
+          conversationId: DEMO_CONVERSATION_ID,
+          senderId: IDS.teacher,
+          body: "Izmišljena poruka: konzultacije su u srijedu u 11:00.",
+          createdAt: at,
+        },
+      ],
+      readCount: new Map([[IDS.teacher, 1]]),
+      seq: 0,
+    });
+    store.notices.push({
+      id: "00000000-0000-4000-8000-000000001802",
+      recipientId: IDS.student,
+      conversationId: DEMO_CONVERSATION_ID,
+      messageId: first,
+      createdAt: at,
+      readAt: null,
+    });
+  }
+  return store;
+}
+
+const isMember = (c: Conversation, accountId: string) => c.memberIds.includes(accountId);
+const ownConversation = (state: State, accountId: string, id: string) =>
+  storeOf(state).conversations.find((c) => c.conversationId === id && isMember(c, accountId));
+
+const unreadOf = (c: Conversation, accountId: string) =>
+  c.messages.slice(c.readCount.get(accountId) ?? 0).filter((m) => m.senderId !== accountId).length;
+
+const activityOf = (c: Conversation) => c.messages.at(-1)?.createdAt ?? c.createdAt;
+
+const view = (c: Conversation, accountId: string) => ({
+  conversationId: c.conversationId,
+  kind: c.kind,
+  title: c.title,
+  createdBy: c.createdBy,
+  createdAt: c.createdAt,
+  memberIds: c.memberIds,
+  lastMessage: c.messages.at(-1) ?? null,
+  unreadCount: unreadOf(c, accountId),
+});
+
+function markRead(state: State, c: Conversation, accountId: string, now: Date): void {
+  c.readCount.set(accountId, c.messages.length);
+  for (const n of storeOf(state).notices)
+    if (n.recipientId === accountId && n.conversationId === c.conversationId)
+      n.readAt ??= now.toISOString();
+}
+
+/** Writes a message; the author has read the conversation, every other member is told. */
+function write(state: State, c: Conversation, accountId: string, body: string, now: Date): Message {
+  const store = storeOf(state);
+  const message: Message = {
+    messageId: hex("c9100000", ++store.counter),
+    conversationId: c.conversationId,
+    senderId: accountId,
+    body,
+    createdAt: now.toISOString(),
+  };
+  c.messages.push(message);
+  c.readCount.set(accountId, c.messages.length);
+  for (const memberId of c.memberIds)
+    if (memberId !== accountId)
+      store.notices.push({
+        id: hex("c9200000", ++store.counter),
+        recipientId: memberId,
+        conversationId: c.conversationId,
+        messageId: message.messageId,
+        createdAt: message.createdAt,
+        readAt: null,
+      });
+  return message;
+}
+
+const overMessageLimit = (state: State, accountId: string, now: Date): boolean => {
+  const mine = storeOf(state).conversations.flatMap((c) =>
+    c.messages.filter((m) => m.senderId === accountId),
+  );
+  const since = (ms: number) => mine.filter((m) => Date.parse(m.createdAt) > now.getTime() - ms);
+  return since(MINUTE).length >= PER_MINUTE || since(DAY).length >= PER_DAY;
+};
+
+/** A page, newest first; undefined when the cursor is not in the list. */
+function pageOf<T>(list: readonly T[], idOf: (item: T) => string, before: string | undefined) {
+  let rest = list;
+  if (before !== undefined) {
+    const at = list.findIndex((item) => idOf(item) === before);
+    if (at < 0) return undefined;
+    rest = list.slice(at + 1);
+  }
+  const page = rest.slice(0, PAGE);
+  return {
+    page,
+    nextBefore: rest.length > PAGE ? idOf(page.at(-1) as T) : null,
+  };
+}
+
+const noticesOf = (state: State, accountId: string) =>
+  storeOf(state).notices.filter((n) => n.recipientId === accountId);
+addNotificationOwnerCheck((state, accountId, id) =>
+  noticesOf(state, accountId).some((n) => n.id === id),
+);
+
+/**
+ * notifications.read.post for a notice of this kind: true when it is the caller's own (marked
+ * read once, the first time kept), false when it is not one of them.
+ */
+export function readConversationNotice(
+  state: State,
+  accountId: string,
+  id: string,
+  now: Date,
+): boolean {
+  const notice = noticesOf(state, accountId).find((n) => n.id === id);
+  if (notice === undefined) return false;
+  notice.readAt ??= now.toISOString();
+  return true;
+}
+
+export const CONVERSATION_HANDLERS: Handlers = {
+  "messages.conversations.get": ({ state, account, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const mine = storeOf(state)
+      .conversations.filter((c) => isMember(c, account.id))
+      .sort((a, b) => activityOf(b).localeCompare(activityOf(a)) || b.seq - a.seq);
+    const found = pageOf(mine, (c) => c.conversationId, query.before);
+    if (found === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      body: {
+        conversations: found.page.map((c) => view(c, account.id)),
+        nextBefore: found.nextBefore,
+      },
+    };
+  },
+  "messages.conversations.post": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const store = storeOf(state);
+    const others = [...new Set(body.participantIds)].filter((id) => id !== account.id);
+    if (others.length === 0 || others.length + 1 > MEMBERS_MAX) return { error: "invalid_input" };
+    // An account of another institution (here: the operator) is the same as an unknown one.
+    for (const id of others) {
+      const found = state.accounts.find((a) => a.id === id);
+      if (found === undefined || found.roles.includes("network_engineer"))
+        return { error: "not_found" };
+    }
+    const title = body.title ?? null;
+    const memberIds = [account.id, ...others];
+    const existing =
+      others.length === 1 && title === null
+        ? store.conversations.find(
+            (c) =>
+              c.kind === "direct" && isMember(c, account.id) && c.memberIds.includes(others[0]!),
+          )
+        : undefined;
+    if (existing === undefined) {
+      const since = now.getTime() - DAY;
+      const started = store.conversations.filter(
+        (c) => c.createdBy === account.id && Date.parse(c.createdAt) > since,
+      );
+      if (started.length >= NEW_PER_DAY) return { error: "too_many_requests" };
+    }
+    if (overMessageLimit(state, account.id, now)) return { error: "too_many_requests" };
+    const conversation: Conversation = existing ?? {
+      conversationId: hex("c9000000", ++store.counter),
+      kind: others.length === 1 && title === null ? "direct" : "group",
+      title,
+      createdBy: account.id,
+      createdAt: now.toISOString(),
+      memberIds,
+      messages: [],
+      readCount: new Map(),
+      seq: store.counter,
+    };
+    if (existing === undefined) store.conversations.push(conversation);
+    const message = write(state, conversation, account.id, body.body, now);
+    return {
+      status: 201,
+      body: { conversation: view(conversation, account.id), message },
+    };
+  },
+  "messages.conversation-messages.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const conversation = ownConversation(state, account.id, params.conversationId);
+    if (conversation === undefined) return { error: "not_found" };
+    const found = pageOf([...conversation.messages].reverse(), (m) => m.messageId, query.before);
+    if (found === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      body: {
+        conversationId: conversation.conversationId,
+        messages: found.page,
+        nextBefore: found.nextBefore,
+      },
+    };
+  },
+  "messages.conversation-messages.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const conversation = ownConversation(state, account.id, params.conversationId);
+    if (conversation === undefined) return { error: "not_found" };
+    if (overMessageLimit(state, account.id, now)) return { error: "too_many_requests" };
+    return {
+      status: 201,
+      body: { message: write(state, conversation, account.id, body.body, now) },
+    };
+  },
+  "messages.read.post": ({ state, account, params, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const conversation = ownConversation(state, account.id, params.conversationId);
+    if (conversation === undefined) return { error: "not_found" };
+    markRead(state, conversation, account.id, now);
+    return { status: 204 };
+  },
+  "notifications.conversation-messages.list.get": ({ state, account, query, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const mine = [...noticesOf(state, account.id)].reverse();
+    const found = pageOf(mine, (n) => n.id, query.before);
+    if (found === undefined) return { error: "not_found" };
+    return {
+      status: 200,
+      body: {
+        notifications: found.page.map((n) => ({
+          id: n.id,
+          kind: "conversation_message" as const,
+          targetId: n.conversationId,
+          conversationId: n.conversationId,
+          messageId: n.messageId,
+          createdAt: n.createdAt,
+          readAt: n.readAt,
+          ...stateOf(state, n.id, now),
+        })),
+        nextBefore: found.nextBefore,
+      },
+    };
+  },
+};
