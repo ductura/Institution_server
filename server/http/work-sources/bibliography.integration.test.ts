@@ -68,16 +68,31 @@ const stored = (extra: Row = {}): Row => ({
   ...extra,
 });
 
-async function fixture(initial: Row[], failSaveAt?: number, listDelayMs = 0) {
+async function fixture(
+  initial: Row[],
+  failSaveAt?: number,
+  listDelayMs = 0,
+  // Another session's write that lands just before the n-th read of the list (from 1).
+  beforeList?: (n: number) => Row | undefined,
+) {
   let rows = initial;
   let saves = 0;
+  let lists = 0;
   const calls = vi.fn();
+  // The statements of each transaction, in order.
+  const transactions: string[][] = [];
   const withActor: WithActor = async (token, run) => {
     expect(token).toBe(TOKEN);
+    const statements: string[] = [];
+    transactions.push(statements);
     return run({
       async query<R>(sql: string, values?: readonly unknown[]) {
         calls(sql, values);
+        statements.push(sql);
         if (sql.includes("institution.work_sources(")) {
+          lists += 1;
+          const other = beforeList?.(lists);
+          if (other !== undefined) rows = [...rows, other];
           // The list as it was when the read began, however long the read takes.
           const seen = rows;
           if (listDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, listDelayMs));
@@ -109,7 +124,7 @@ async function fixture(initial: Row[], failSaveAt?: number, listDelayMs = 0) {
     routes: createWorkSourceBibliographyRoutesFor({ withActor }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/student/assignments/${ASSIGNMENT}/bibliography`;
-  return { upload: base, download: base, calls };
+  return { upload: base, download: base, calls, transactions };
 }
 
 const post = (url: string, body: unknown, headers: Record<string, string> = HEADERS) =>
@@ -339,4 +354,80 @@ it("a list just under the limit is exported whole and every file written is impo
   const over = await fixture(bigRows(fit + 1));
   const refused = await fetch(`${over.download}?format=ris`, { headers: { cookie: COOKIE } });
   expect(refused.status).toBe(413);
+});
+
+it("re-reads the list under the work's lock for each entry: another session's save is a repeat, not a second copy", async () => {
+  // SRV-LIT-UVOZ-ATOM: the second session saves the DOI of entry 1 after this upload has read the
+  // list for entry 0. A single read of the list for the whole file (the import before this task)
+  // saves it a second time; here entry 1 finds it as a repeat.
+  const other = stored({
+    id: "00000000-0000-4000-8000-00000000c0b2",
+    record: { ...RECORD, id: "00000000-0000-4000-8000-00000000c0b2", title: "Tuđi spremljeni" },
+    doi: "10.9999/novi.1",
+  });
+  const { upload, calls, transactions } = await fixture([stored()], undefined, 0, (n) =>
+    n === 3 ? other : undefined,
+  );
+  const answer = await post(upload, { format: "ris", text: FILE });
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({
+    imported: [],
+    duplicates: [
+      { index: 0, of: EXISTING, by: "title" },
+      { index: 1, of: other.id, by: "doi" },
+    ],
+    rejected: [{ index: 2, reason: "unsupported_type" }],
+  });
+  expect(calls.mock.calls.filter(([sql]) => String(sql).includes("save_work_source("))).toEqual([]);
+  // The access read, then one transaction per entry: the lock of the student's list first (the key
+  // of save_work_source), then the list, and a save only after both.
+  const perEntry = transactions.filter((t) =>
+    t.some((sql) => sql.includes("pg_advisory_xact_lock")),
+  );
+  expect(perEntry).toHaveLength(2);
+  for (const statements of perEntry) {
+    expect(statements[0]).toContain(
+      "pg_advisory_xact_lock(pg_catalog.hashtextextended('work_source:' || $1::uuid || ':' || app.current_user_id(), 0))",
+    );
+    expect(statements[1]).toContain("institution.work_sources(");
+    expect(statements.slice(2).every((sql) => sql.includes("save_work_source("))).toBe(true);
+  }
+});
+
+it("a list filled by another session between two entries answers list_full, with no save past the bound", async () => {
+  const at499 = Array.from({ length: 499 }, (_, i) =>
+    stored({ id: uuidOf(i), record: { ...RECORD, id: uuidOf(i), title: `Izmišljeni ${i}` } }),
+  );
+  const filler = stored({
+    id: uuidOf(499),
+    record: { ...RECORD, id: uuidOf(499), title: "Tuđi petstoti" },
+  });
+  const file = JSON.stringify([
+    {
+      type: "book",
+      title: "Prvi novi",
+      author: [{ family: "A", given: "B" }],
+      issued: { "date-parts": [[2020]] },
+    },
+    {
+      type: "book",
+      title: "Drugi novi",
+      author: [{ family: "C", given: "D" }],
+      issued: { "date-parts": [[2021]] },
+    },
+  ]);
+  // Read 2 is the first entry's: the other session's 500th source is already there.
+  const { upload, calls } = await fixture(at499, undefined, 0, (n) =>
+    n === 2 ? filler : undefined,
+  );
+  const body = (await (await post(upload, { format: "csl-json", text: file })).json()) as {
+    imported: unknown[];
+    rejected: unknown[];
+  };
+  expect(body.imported).toEqual([]);
+  expect(body.rejected).toEqual([
+    { index: 0, reason: "list_full" },
+    { index: 1, reason: "list_full" },
+  ]);
+  expect(calls.mock.calls.filter(([sql]) => String(sql).includes("save_work_source("))).toEqual([]);
 });
