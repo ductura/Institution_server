@@ -116,7 +116,9 @@ function wholeBraced(name: string): string | null {
   if (!name.startsWith("{") || !name.endsWith("}")) return null;
   let depth = 0;
   for (let i = 0; i < name.length; i += 1) {
-    if (name[i] === "{") depth += 1;
+    // A brace after a backslash is a character of the name, not a group.
+    if (name[i] === "\\") i += 1;
+    else if (name[i] === "{") depth += 1;
     else if (name[i] === "}") {
       depth -= 1;
       if (depth === 0) return i === name.length - 1 ? name.slice(1, -1) : null;
@@ -142,7 +144,8 @@ function names(value: string | undefined): {
   const isSpace = (c: string | undefined) => c !== undefined && /\s/u.test(c);
   for (let i = 0; i < value.length; i += 1) {
     const c = value[i];
-    if (c === "{") depth += 1;
+    if (c === "\\") i += 1;
+    else if (c === "{") depth += 1;
     else if (c === "}") depth -= 1;
     else if (
       depth === 0 &&
@@ -254,11 +257,17 @@ const escapeRaw = (value: string): string => value.replace(/[\\{}]/gu, "\\$&");
 /** The reverse, and the escapes Zotero writes in a DOI or URL (`\_`, `\%`, `\&`, `\#`, `\$`). */
 const unescapeRaw = (value: string): string => value.replace(/\\([\\{}_%&#$])/gu, "$1");
 
-/** A brace or backslash would change the meaning of the entry, so each is written as LaTeX does. */
+/**
+ * A brace or backslash would change the meaning of the entry, so each is written as the LaTeX macro
+ * for it. A macro, not `\{`: BibTeX and biber count the braces of a value whatever stands before
+ * them, so a single `\{` would leave the field open, and the reader of names splits on them too.
+ */
 const escapeBibtex = (value: string): string =>
   value
-    // One pass, so the braces of \textbackslash{} are not escaped again.
-    .replace(/[\\{}]/gu, (c) => (c === "\\" ? "\\textbackslash{}" : `\\${c}`))
+    // One pass, so the braces of \textbackslash{} are not written again.
+    .replace(/[\\{}]/gu, (c) =>
+      c === "\\" ? "\\textbackslash{}" : c === "{" ? "\\textbraceleft{}" : "\\textbraceright{}",
+    )
     .replace(/([&%$#_])/gu, "\\$1")
     // Read back as a space and as an en dash unless they are written so that the reader keeps them.
     .replace(/~/gu, "\\textasciitilde{}")

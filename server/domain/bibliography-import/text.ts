@@ -26,6 +26,8 @@ export function unLatex(raw: string): string {
     .replace(/[\u0001-\u0004]/gu, "")
     .replace(/\\textasciitilde\s*(?:\{\})?/gu, "\u0001")
     .replace(/\\textbackslash\s*(?:\{\})?/gu, "\u0004")
+    .replace(/\\textbraceleft\s*(?:\{\})?/gu, "\u0002")
+    .replace(/\\textbraceright\s*(?:\{\})?/gu, "\u0003")
     .replace(/\\\{/gu, "\u0002")
     .replace(/\\\}/gu, "\u0003")
     // \"{a}  \'e  \v{c}  \c c

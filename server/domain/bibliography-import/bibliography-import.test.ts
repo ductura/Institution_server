@@ -868,7 +868,8 @@ describe("review of the third round", () => {
       undated: false,
     } as unknown as ExportableSource;
     const bib = serializeBibliography("bibtex", [source]);
-    expect(bib).toContain("\\{x\\}");
+    // Braces are written as macros, so every field stays balanced for BibTeX and biber.
+    expect(bib).toContain("\\textbraceleft{}x\\textbraceright{}");
     const first = ok(parseBibliography("bibtex", bib, TODAY));
     expect(first.entries[0]?.entry.draft).toMatchObject({ title: text, publisher: "Naklada {d}" });
     expect(first.entries[0]?.entry.draft).toMatchObject({
@@ -974,4 +975,87 @@ describe("review of the train (#1526): an export fits the import limit", () => {
       expect(back.ok && back.entries).toHaveLength(500);
     },
   );
+});
+
+describe("a brace in an exported name or field", () => {
+  const sourceOf = (authors: unknown[], title: string, publisher = "Naklada") =>
+    ({
+      record: {
+        id: "00000000-0000-4000-8000-0000000000bb",
+        type: "book",
+        authors,
+        year: 2020,
+        title,
+        place: "Grad",
+        publisher,
+      },
+      doi: null,
+      isbn: null,
+      undated: false,
+    }) as unknown as ExportableSource;
+
+  // The braces of every field value stand in pairs, so BibTeX and biber can read the file.
+  const balanced = (file: string): boolean =>
+    file
+      .split("\n")
+      .filter((line) => /^\s+\w+ = /u.test(line))
+      .every((line) => {
+        let depth = 0;
+        for (let i = 0; i < line.length; i += 1) {
+          if (line[i] === "\\") i += 1;
+          else if (line[i] === "{") depth += 1;
+          else if (line[i] === "}") depth -= 1;
+          if (depth < 0) return false;
+        }
+        return depth === 0;
+      });
+
+  it("an unmatched brace in a person's name keeps two authors two authors", () => {
+    const source = sourceOf(
+      [
+        { kind: "person", family: "Prvi {", given: "A" },
+        { kind: "person", family: "Drugi", given: "B" },
+      ],
+      "Naslov",
+    );
+    const file = serializeBibliography("bibtex", [source]);
+    expect(balanced(file)).toBe(true);
+    expect(ok(parseBibliography("bibtex", file, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "person", family: "Prvi {", given: "A" },
+      { kind: "person", family: "Drugi", given: "B" },
+    ]);
+  });
+
+  it("an unmatched brace in an organization stays an organization", () => {
+    const source = sourceOf([{ kind: "organization", name: "Udruga }" }], "Naslov");
+    const file = serializeBibliography("bibtex", [source]);
+    expect(balanced(file)).toBe(true);
+    expect(ok(parseBibliography("bibtex", file, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "organization", name: "Udruga }" },
+    ]);
+  });
+
+  it("braces and backslashes in a title and a publisher are written in pairs and read back", () => {
+    const source = sourceOf(
+      [{ kind: "person", family: "A", given: "B" }],
+      "Jedna { zagrada, par {x} i \\ crta",
+      "Nakl}ada \\{",
+    );
+    const file = serializeBibliography("bibtex", [source]);
+    expect(balanced(file)).toBe(true);
+    expect(ok(parseBibliography("bibtex", file, TODAY)).entries[0]?.entry.draft).toMatchObject({
+      title: "Jedna { zagrada, par {x} i \\ crta",
+      publisher: "Nakl}ada \\{",
+    });
+  });
+
+  it("reads the escaped braces that Zotero writes as before", () => {
+    const text = String.raw`@book{k, author={Prvi \{, A and Drugi, B}, title={Naslov \{x\}}, publisher={P}, address={G}, year={2020}}`;
+    const draft = ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.draft;
+    expect(draft?.authors).toEqual([
+      { kind: "person", family: "Prvi {", given: "A" },
+      { kind: "person", family: "Drugi", given: "B" },
+    ]);
+    expect(draft?.title).toBe("Naslov {x}");
+  });
 });
