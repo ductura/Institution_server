@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   boundOfFields,
+  checkPersonalWrites,
   checkSettingWrite,
   checkWriteOf,
   defaultOf,
   fitsDefinition,
+  PERSONAL_SETTINGS,
+  personalSettingsOf,
   SETTING_LEVELS,
   settingOf,
   SETTINGS_CATALOGUE,
@@ -497,5 +500,69 @@ describe("institution thresholds", () => {
     expect(at(key, LIMITS[key].max)).toBe(null);
     expect(at(key, null, "institution", { locked: true })).toBe(null);
     expect(at(key, null)).toBe(null);
+  });
+});
+
+// POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
+describe("personal settings", () => {
+  it("gives every personal key a section and no other key one", () => {
+    for (const definition of SETTINGS_CATALOGUE) {
+      const personalKey = definition.levels.includes("personal");
+      expect(definition.group !== undefined, definition.key).toBe(personalKey);
+      if (definition.group !== undefined) expect(definition.group).toMatch(/^[a-z][a-z0-9_]*$/);
+    }
+    expect(PERSONAL_SETTINGS.map((definition) => definition.key)).toEqual([
+      "notifications.email",
+      "display.reduced_motion",
+    ]);
+  });
+
+  it("shows the caller's own fitting row, else the default, in catalogue order", () => {
+    const at = "2026-12-12T10:00:00.000Z";
+    expect(
+      personalSettingsOf([
+        { key: "display.reduced_motion", value: true, updatedAt: at },
+        // Outside the personal catalogue, and a value that no longer fits its key.
+        { key: "ui.size", value: 11, updatedAt: at },
+        { key: "notifications.email", value: "yes", updatedAt: at },
+      ]),
+    ).toEqual([
+      { key: "notifications.email", value: true, source: "default", bound: null, updatedAt: null },
+      {
+        key: "display.reduced_motion",
+        value: true,
+        source: "personal",
+        bound: null,
+        updatedAt: at,
+      },
+    ]);
+    expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
+  });
+
+  it("takes several personal keys and refuses the whole set for any wrong item", () => {
+    const code = (writes: Parameters<typeof checkPersonalWrites>[0]) => {
+      const result = checkPersonalWrites(writes);
+      return result.ok ? null : result.error.code;
+    };
+    expect(
+      code([
+        { key: "notifications.email", value: false },
+        { key: "display.reduced_motion", value: null },
+      ]),
+    ).toBeNull();
+    expect(
+      code([
+        { key: "notifications.email", value: false },
+        { key: "notifications.email", value: true },
+      ]),
+    ).toBe("SETTING_DUPLICATE_KEY");
+    expect(
+      code([
+        { key: "notifications.email", value: false },
+        { key: "network.session_idle_minutes", value: 30 },
+      ]),
+    ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    expect(code([{ key: "sounds.volume", value: 1 }])).toBe("SETTING_UNKNOWN_KEY");
+    expect(code([{ key: "display.reduced_motion", value: 1 }])).toBe("SETTING_INVALID_VALUE");
   });
 });

@@ -29,6 +29,8 @@ const CONTRACTS = (() => {
   return { catalogue, values, querySchema, responseSchema };
 })();
 
+export { createPersonalSettingsRoutes, createPersonalSettingsRoutesFor } from "./personal.ts";
+
 type Main = Pick<Databases["main"], "actorReader" | "withActor">;
 const REFUSALS = { 401: "unauthorized", 404: "not_found", 422: "invalid_input" } as const;
 

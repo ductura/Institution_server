@@ -8,7 +8,14 @@ import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
 import type { SettingsWriteOutcome, SettingsWriter, SettingWriteInput } from "../database/index.ts";
-import { type AppError, boundOfFields, checkSettingWrite, type Result } from "../domain/index.ts";
+import {
+  type AppError,
+  boundOfFields,
+  checkPersonalWrites,
+  checkSettingWrite,
+  type PersonalWrite,
+  type Result,
+} from "../domain/index.ts";
 
 const PUT_ID = "settings.values.put";
 const schema = ROUTES.find((route) => route.id === PUT_ID)?.request.body;
@@ -54,4 +61,26 @@ export function createSettingsService(writer: SettingsWriter): SettingsService {
       return { ok: true, value: await writer.setValue(token, write.value) };
     },
   };
+}
+
+// POST-SRV-OSOBNO-TEMELJ: the body of settings.personal.patch is checked
+// against the route's contract and the personal catalogue before the port is
+// called, so a set with any key the catalogue refuses reaches the database
+// with none of its keys.
+const PATCH_ID = "settings.personal.patch";
+const patchSchema = ROUTES.find((route) => route.id === PATCH_ID)?.request.body;
+if (patchSchema === undefined) throw new Error(`no contract body ${PATCH_ID}`);
+const PATCH_BODY = patchSchema;
+
+/** The writes of a parsed settings.personal.patch body, or the code of the first rule it breaks. */
+export function personalWritesOf(body: unknown): Result<readonly PersonalWrite[]> {
+  const plain =
+    typeof body === "object" && body !== null && Object.getPrototypeOf(body) === Object.prototype;
+  if (!plain || !Value.Check(PATCH_BODY, body)) return refuse("SETTING_INVALID_BODY");
+  const writes = (body as { values: PersonalWrite[] }).values.map(({ key, value }) => ({
+    key,
+    value,
+  }));
+  const checked = checkPersonalWrites(writes);
+  return checked.ok ? { ok: true, value: writes } : checked;
 }

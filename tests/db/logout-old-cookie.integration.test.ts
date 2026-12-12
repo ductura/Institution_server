@@ -143,6 +143,7 @@ import {
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createSettingsReadRoutes,
+  createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
@@ -3198,6 +3199,20 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // POST-SRV-OSOBNO-TEMELJ: the live PATCH removes a row the account does not
+  // hold, so it writes nothing and the accounts of this file keep no settings row.
+  "settings.personal.get": {
+    method: "GET",
+    path: "/api/v1/settings/personal",
+    body: () => undefined,
+    live: 200,
+  },
+  "settings.personal.patch": {
+    method: "PATCH",
+    path: "/api/v1/settings/personal",
+    body: () => ({ values: [{ key: "display.reduced_motion", value: null }] }),
+    live: 200,
+  },
   // DAN-851-1d2: the interface language. A live POST saves `en` for the
   // account; the old cookie's POST sends `hr`, which must never land.
   "profile.interface-locale.get": {
@@ -4566,6 +4581,7 @@ const FACTORIES = [
   "createDownloadsManifestRoute",
   "createSettingsValuesPutRouteFor",
   "createSettingsReadRoutes",
+  "createPersonalSettingsRoutesFor",
   "createInterfaceLocaleRoutesFor",
   "createProblemReportRouteFor",
   "createProblemReportsRouteFor",
@@ -4811,6 +4827,7 @@ const MOUNTED = [
   createDownloadsManifestRoute(),
   createSettingsValuesPutRouteFor(databases.main, operatorTrail),
   ...createSettingsReadRoutes(databases.main),
+  ...createPersonalSettingsRoutesFor(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
   createProblemReportsRouteFor(databases.main),
