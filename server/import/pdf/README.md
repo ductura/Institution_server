@@ -6,4 +6,4 @@
 
 Manifest `ductus-import-manifest-v1` veže SHA-256 primljenih bajtova i kanonskog dokumenta. Kanonski manifest ima vlastiti SHA-256 za potvrdu uvoza. Naziv datoteke pohranjuje se zasebno.
 
-Postojeća ruta pokreće čitač u zasebnoj niti nakon provjere dopuštenja. Nit ima vremensko ograničenje od 10 sekundi i ograničenje V8 memorije. Poslužitelj dopušta najviše dva istodobna PDF čitanja.
+Postojeća ruta pokreće čitač u zasebnoj niti nakon provjere dopuštenja. Nit ima vremensko ograničenje od 10 sekundi i ograničenje V8 memorije. Broj istodobnih PDF čitanja određuje CPU usluge (`thread-limit.ts`, POGON-RENDER-WORKER): manji od broja procesora na kojima proces smije raditi i CPU kvote njegove cgroup (v2 `cpu.max`, v1 `cpu.cfs_quota_us`), najmanje jedno i najviše četiri. Sljedeće čitanje iznad toga dobiva 503 `unavailable`.
