@@ -12,7 +12,7 @@
 // Every name here is invented; nothing is a real person.
 import { readFileSync } from "node:fs";
 
-import type { DemoAccountClaims } from "./accounts.ts";
+import { type DemoAccountClaims, demoStudyClaims } from "./accounts.ts";
 
 /** The roles of the form: AAI@EduHr releases `student` or `djelatnik` (hrEdu004). */
 export const SIMULATED_ROLES = Object.freeze({
@@ -93,6 +93,7 @@ export function simulatedAccountClaims(account: SimulatedAccount): DemoAccountCl
     hrEduPersonUniqueID: [`${account.user}@${account.domain}`],
     hrEduPersonHomeOrg: [account.domain],
     hrEduPersonAffiliation: [SIMULATED_ROLES[account.role]],
+    ...demoStudyClaims(SIMULATED_ROLES[account.role]),
   };
 }
 

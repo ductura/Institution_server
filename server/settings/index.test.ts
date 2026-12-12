@@ -5,6 +5,9 @@ import type { SettingsService } from "./index.ts";
 describe("server/settings public interface", () => {
   it("exports the empty routes and schemas, the metrics interval, the institutions check, the test mode check and the deployment check", () => {
     expect(Object.keys(area).sort()).toEqual([
+      "ALARM_NOTICE_INTERVAL_VARIABLE",
+      "ALARM_NOTICE_RECIPIENTS_VARIABLE",
+      "DEFAULT_ALARM_NOTICE_INTERVAL_MINUTES",
       "DEFAULT_METRICS_INTERVAL_MS",
       "DEPLOYMENT_VARIABLE",
       "ERROR_REPORT_VARIABLE",
@@ -14,6 +17,8 @@ describe("server/settings public interface", () => {
       "PRODUCTION_DOMAIN",
       "SETTINGS_ROUTES",
       "SETTINGS_SCHEMAS",
+      "alarmNoticeProblems",
+      "alarmNoticeSettings",
       "deploymentProblems",
       "errorReportEnvironment",
       "errorReportProblems",

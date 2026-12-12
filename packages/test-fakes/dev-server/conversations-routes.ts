@@ -3,7 +3,7 @@
 // same as an unknown id. A direct conversation is one per pair (a second start reuses it), a group
 // has a title or three and more members. Messages are text only and append-only; every other member
 // (never the author) gets a notification, listed by notifications.conversation-messages.list.get.
-// The real rules and bounds are in migration 20261223300000.
+// The real rules and bounds are in migration 20261223330000.
 import type { Handlers } from "./server.ts";
 import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
 import { IDS, type State } from "./state.ts";

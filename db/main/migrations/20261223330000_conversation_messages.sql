@@ -509,6 +509,6 @@ REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
 -- A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'PORUKE-SRV (20261223300000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'PORUKE-SRV (20261223330000) does not go down; recreate the local database';
 END
 $$;

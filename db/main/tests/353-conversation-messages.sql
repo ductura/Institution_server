@@ -1,5 +1,5 @@
 -- PORUKE-SRV poruke-medu-ulogama (Ductus#2071; Daniel 12 Dec 2026): conversations between the users
--- of one institution, whatever their roles (migration 20261223300000). Only a member reads or writes
+-- of one institution, whatever their roles (migration 20261223330000). Only a member reads or writes
 -- a conversation; anyone else, the administrator included, reads ZD404; no conversation crosses an
 -- institution; every other member is told of a message, never the author. Personas of
 -- institution.inc: Iva administrator, Vesna teacher of K1, Marko teacher of K2 (fak-a), Ana and Dora

@@ -1,5 +1,5 @@
 // PORUKE-SRV poruke-medu-ulogama (Ductus#2071): conversations between the users of one institution,
-// whatever their roles. Migration 20261223300000, port ../../database/messages.
+// whatever their roles. Migration 20261223330000, port ../../database/messages.
 //
 //   GET  /api/v1/conversations                              messages.conversations.get
 //   POST /api/v1/conversations                              messages.conversations.post

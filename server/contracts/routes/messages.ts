@@ -8,7 +8,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 
 // PORUKE-SRV poruke-medu-ulogama (Ductus#2071; Daniel 12 Dec 2026): conversations between the users
 // of one institution, whatever their roles (student, teacher, mentor, administrator ...), one to one
-// (direct) or in a group. Migration 20261223300000.
+// (direct) or in a group. Migration 20261223330000.
 //
 // Who may comes from the relation, never the role alone (C-23): only a member of a conversation
 // reads it, writes to it and marks it read; anyone else (another user of the institution, an

@@ -9,7 +9,7 @@ import { createDatabases, createLayers, startServer } from "../index.ts";
 
 import { createMessagesRoutesFor } from "./index.ts";
 
-// PORUKE-SRV over the live database roles (migration 20261223300000): conversations between the users
+// PORUKE-SRV over the live database roles (migration 20261223330000): conversations between the users
 // of one institution, whatever their roles. Only a member reads or writes; every other member is
 // told, never the author; no conversation crosses an institution. Fixture tokens of
 // institution.inc: A Vesna (teacher of K1), B Marko (teacher of K2), C Iva (administrator), D Ana and

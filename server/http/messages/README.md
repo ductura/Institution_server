@@ -1,6 +1,6 @@
 # Poruke među ulogama (HTTP)
 
-PORUKE-SRV (Ductus#2071). Port: `../../database/messages`, migracija 20261223300000.
+PORUKE-SRV (Ductus#2071). Port: `../../database/messages`, migracija 20261223330000.
 
 - `GET /api/v1/conversations`: vlastiti razgovori, najnovija aktivnost prva, stranica od 50 (`?before=`, `nextBefore`); svaki s članovima, najnovijom porukom i brojem nepročitanih.
 - `POST /api/v1/conversations`: novi razgovor s prvom porukom (`participantIds`, neobavezan `title`, `body`). Jedan drugi član bez naslova je izravni razgovor; ako par već ima razgovor, poruka ide u njega. Uspjeh 201 `{conversation, message}`.
