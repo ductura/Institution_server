@@ -78,6 +78,30 @@ describe("assessment objections", () => {
     ).toBe(403);
   });
 
+  it("lets only the recipient read and archive the notice of an objection", async () => {
+    const { state, student, teacher, other } = await setUp();
+    const body = { publicationId: FIRST, text: "Izmišljeni prigovor." };
+    expect((await send(state, OWN_PATH, { headers: student, body })).status).toBe(201);
+    const list = async () =>
+      (
+        (await send(state, "/api/v1/notifications/assessment-objections", { headers: teacher }))
+          .json as {
+          notifications: { id: string; readAt: string | null; archivedAt: string | null }[];
+        }
+      ).notifications[0];
+    const notice = await list();
+    expect(notice?.readAt).toBeNull();
+    const readPath = `/api/v1/notifications/${notice?.id}/read`;
+    const archivePath = `/api/v1/notifications/${notice?.id}/archive`;
+    expect((await send(state, readPath, { method: "POST", headers: other })).status).toBe(404);
+    expect((await send(state, archivePath, { method: "POST", headers: other })).status).toBe(404);
+    expect((await send(state, readPath, { method: "POST", headers: teacher })).status).toBe(204);
+    expect((await list())?.readAt).not.toBeNull();
+    const archived = await send(state, archivePath, { method: "POST", headers: teacher });
+    expect(archived.status).toBeLessThan(300);
+    expect((await list())?.archivedAt).not.toBeNull();
+  });
+
   it("refuses after the period with not_open", async () => {
     const { state, student } = await setUp("2026-01-01T08:00:00.000Z");
     const late = await send(state, OWN_PATH, {

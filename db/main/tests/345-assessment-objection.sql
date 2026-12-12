@@ -316,6 +316,15 @@ SELECT is(pg_temp.teacher_list('marko', 'z1'), 'doc-d:received',
 SELECT is(pg_temp.answer('marko', 'z1', (SELECT id FROM collaboration.assessment_objection WHERE document_id = 'doc-a'
                                           ORDER BY created_at LIMIT 1), 'answered', 'Odgovor.', NULL),
   'ZD404: not found', 'the seminar teacher may not answer for another group''s student');
+SELECT is(pg_temp.answer('vesna', 'z1', pg_temp.open_objection('doc-d'), 'answered', 'Odgovor Dori.', NULL),
+  'answered/Odgovor Dori./false', 'the course teacher answers Dora''s objection');
+SELECT is(pg_temp.object('dora', 'doc-d', pg_temp.latest('doc-d'), 'Novi prigovor.', NULL, NULL),
+  'received/-/-', 'Dora objects again');
+SELECT is(pg_temp.ask('marko', $$ SELECT string_agg(event || ':' || document_id, ',')
+    FROM institution.list_assessment_objection_notifications(NULL) $$),
+  'filed:doc-d', 'the seminar teacher of the student''s group is told of the new objection');
+SELECT is(pg_temp.ask('marko', $$ SELECT count(*)::text FROM institution.list_assessment_objection_notifications(NULL)
+    WHERE document_id = 'doc-a' $$), '0', 'and nothing of another group''s student');
 
 -- The orphan sweep removes the objections and answers of a work that is gone, the trail stays.
 INSERT INTO collaboration.assessment_publication (
@@ -342,6 +351,15 @@ SELECT is((SELECT count(*) FROM audit.assessment_objection_event
   'the trail of the removed objection stays');
 SELECT is(pg_temp.own('ana', 'doc-a'), 'answered:Izvor nije naveden u popisu. corrected:Ispravljeno.',
   'the objections of an existing work stay');
+
+
+-- A student who left the course no longer lists the notices of the work.
+SELECT is(pg_temp.ask('ana', $$ SELECT count(*)::text FROM institution.list_assessment_objection_notifications(NULL) $$),
+  '2', 'the student lists the notices of both answers');
+UPDATE institution.course_member SET member_to = now()
+ WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('ana') AND role = 'student';
+SELECT is(pg_temp.ask('ana', $$ SELECT count(*)::text FROM institution.list_assessment_objection_notifications(NULL) $$),
+  '0', 'after leaving the course the student lists none of them');
 
 SELECT * FROM finish();
 ROLLBACK;

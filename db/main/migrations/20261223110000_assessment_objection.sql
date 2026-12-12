@@ -48,7 +48,7 @@
 -- student's work, ZD404 for the teacher's assignment and objection).
 --
 -- Notifications (identifiers only, D1): every teacher of the work (institution.work_teachers) and
--- the author of the objected publication while still a teacher of the work are told of a new
+-- every open teacher of the student's open seminar group of the course are told of a new
 -- objection, event key the objection id; the student owner is told of the answer, event key the
 -- answer id; the target is the objection. A failed notification never fails the act (C-42): each
 -- insert runs in its own subtransaction. The kind is NOT added to notifications.list.get (a wider
@@ -395,8 +395,20 @@ BEGIN
       FROM (SELECT w.user_id FROM institution.work_teachers(v_scope.assignment_id, v_scope.owner_id,
                                                             v_scope.owner_id) w
             UNION
-            SELECT v_latest.author_id
-             WHERE institution.work_relation(v_latest.author_id, v_scope.assignment_id) = 'teacher') t
+            -- The open teachers of the student's open seminar group in the course of the work,
+            -- with a confirmed, unrevoked teacher role: they publish and answer too.
+            SELECT gt.user_id
+              FROM institution.assignment a
+              JOIN institution.seminar_group_member gm
+                ON gm.course_id = a.course_id AND gm.institution_id = a.institution_id
+               AND gm.user_id = v_scope.owner_id AND gm.valid_to IS NULL
+              JOIN institution.seminar_group_teacher gt
+                ON gt.group_id = gm.group_id AND gt.course_id = gm.course_id
+               AND gt.institution_id = gm.institution_id AND gt.valid_to IS NULL
+              JOIN institution.institution_role r
+                ON r.user_id = gt.user_id AND r.institution_id = gt.institution_id
+               AND r.role = 'teacher' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL
+             WHERE a.id = v_scope.assignment_id AND a.institution_id = v_scope.institution_id) t
      WHERE t.user_id <> v_scope.owner_id
     ON CONFLICT (recipient_id, event_key) DO NOTHING;
   EXCEPTION WHEN OTHERS THEN
@@ -602,8 +614,10 @@ BEGIN
     ON o.id = n.target_id AND o.institution_id = n.institution_id
   WHERE n.recipient_id = actor.user_id AND n.institution_id = actor.institution_id
     AND n.kind = 'assessment_objection'
-    AND (n.recipient_id = o.owner_id
-         OR collaboration.actor_role(o.institution_id, o.assignment_id, o.owner_id) = 'teacher')
+    -- The relation of now: the student owner while still a student of the work, a teacher while
+    -- still a teacher of it.
+    AND collaboration.actor_role(o.institution_id, o.assignment_id, o.owner_id)
+        = CASE WHEN n.recipient_id = o.owner_id THEN 'student' ELSE 'teacher' END
     AND (p_before IS NULL OR (n.created_at, n.id) < (cursor_at, p_before))
   ORDER BY n.created_at DESC, n.id DESC LIMIT 51;
 END

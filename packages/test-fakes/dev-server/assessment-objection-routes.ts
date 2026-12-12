@@ -8,7 +8,7 @@
 // only the trail. Everyone else reads 404. The real rules are in migration 20261223110000.
 import { randomUUID } from "node:crypto";
 
-import { stateOf } from "./notification-archive-routes.ts";
+import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
 import type { Handlers } from "./server.ts";
 import { courseOfWork, courseTeachers, type State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
@@ -44,6 +44,7 @@ type Notice = {
   documentId: string;
   event: "filed" | "answered";
   createdAt: string;
+  readAt: string | null;
 };
 type TrailEvent = {
   id: string;
@@ -65,6 +66,27 @@ const listOf = <T>(map: WeakMap<object, T[]>, state: State): T[] => {
   }
   return list;
 };
+
+const ownNotice = (state: State, accountId: string, id: string): Notice | undefined =>
+  listOf(notices, state).find((n) => n.id === id && n.recipientId === accountId);
+// The recipient may archive, snooze and restore the notice (notifications.*.post).
+addNotificationOwnerCheck((state, accountId, id) => ownNotice(state, accountId, id) !== undefined);
+
+/**
+ * notifications.read.post for a notice of this kind: true when it is the caller's own (marked
+ * read once, the first time kept), false when it is not one of them.
+ */
+export function readAssessmentObjectionNotice(
+  state: State,
+  accountId: string,
+  id: string,
+  now: Date,
+): boolean {
+  const notice = ownNotice(state, accountId, id);
+  if (notice === undefined) return false;
+  notice.readAt ??= now.toISOString();
+  return true;
+}
 
 /** For the dev fake's scenarios: a received objection of a work against its latest publication. */
 export function seedAssessmentObjection(state: State, documentId: string, id: string): void {
@@ -110,6 +132,7 @@ function record(state: State, objection: Objection): void {
       documentId: objection.documentId,
       event: "filed",
       createdAt: objection.createdAt,
+      readAt: null,
     });
   }
 }
@@ -287,6 +310,7 @@ export const ASSESSMENT_OBJECTION_HANDLERS: Handlers = {
       documentId: objection.documentId,
       event: "answered",
       createdAt: now.toISOString(),
+      readAt: null,
     });
     return { status: 200, body: { objection: forTeacher(objection) } };
   },
@@ -308,7 +332,7 @@ export const ASSESSMENT_OBJECTION_HANDLERS: Handlers = {
           documentId: n.documentId,
           event: n.event,
           createdAt: n.createdAt,
-          readAt: null,
+          readAt: n.readAt,
           ...stateOf(state, n.id, now),
         })),
         nextBefore: found.nextBefore,
