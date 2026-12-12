@@ -55541,7 +55541,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the live sessions of the caller's institution",
+            "description": "the live sessions of the caller's institution; the read leaves sessions_viewed action records: one for the read, and one with the subject account for each other account whose sessions the page showed, which that account sees in its own view of the log",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -91615,7 +91615,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the live sessions of every institution, possibly none",
+            "description": "the live sessions of every institution, possibly none; the read leaves sessions_viewed action records: one for the read, and one with the subject account for each other account whose sessions the page showed, which that account sees in its own view of the log",
             "headers": {
               "cache-control": {
                 "schema": {

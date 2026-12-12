@@ -29,11 +29,15 @@ function scan(source: string): RawEntry[] | null {
     const close = head[2] === "(" ? ")" : "}";
     i += head[0].length;
     if (type === "comment" || type === "preamble" || type === "string") {
+      // Only the opening delimiter's own pair nests; the other kind and an
+      // escaped delimiter are plain text.
+      const open = head[2]!;
       let depth = 1;
       while (i < n && depth > 0) {
         const c = source[i++];
-        if (c === "{" || c === "(") depth += 1;
-        else if (c === close || c === "}" || c === ")") depth -= 1;
+        if (c === "\\") i += 1;
+        else if (c === open) depth += 1;
+        else if (c === close) depth -= 1;
       }
       if (depth > 0) return null;
       continue;

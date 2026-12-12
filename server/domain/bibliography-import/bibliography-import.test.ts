@@ -245,6 +245,15 @@ describe("reading a file", () => {
     expect(parsed.entries[0]?.entry).toMatchObject({ undated: true, draft: { year: 2026 } });
   });
 
+  it("skips metadata by its own delimiter, so a stray parenthesis or brace does not eat the next entry", () => {
+    const file =
+      "@comment{Export (draft}\n@comment{escaped \\} and (}\n" +
+      "@book{a1, author = {Horvat, Marta}, title = {Izmišljena knjiga}, year = {2020}, publisher = {Izmišljeni}}";
+    const parsed = ok(parseBibliography("bibtex", file, TODAY));
+    expect(parsed.rejected).toEqual([]);
+    expect(parsed.entries).toHaveLength(1);
+  });
+
   it("rejects an entry whose type names an object property and still imports the rest", () => {
     const good = { type: "book", title: "Valjana knjiga", author: [{ family: "Ime", given: "A" }] };
     for (const type of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
