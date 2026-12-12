@@ -30,12 +30,22 @@ type TeacherTeamRow = {
   familyName: string | null;
   workState: string | null;
 };
-type SettingRow = { enabled: boolean; minSize: number; maxSize: number; formation: string };
+type DocumentMode = "separate_parts" | "shared_document";
+type SettingRow = {
+  enabled: boolean;
+  minSize: number;
+  maxSize: number;
+  formation: string;
+  documentMode: DocumentMode;
+};
 
-const SET_SETTING = `SELECT enabled, min_size AS "minSize", max_size AS "maxSize", formation
-  FROM app.set_assignment_team_setting($1::uuid, $2::boolean, $3::integer, $4::integer, $5::text)`;
-const GET_SETTING = `SELECT enabled, min_size AS "minSize", max_size AS "maxSize", formation
-  FROM app.assignment_team_setting($1::uuid)`;
+const SET_SETTING = `SELECT enabled, min_size AS "minSize", max_size AS "maxSize", formation,
+    document_mode AS "documentMode"
+  FROM app.set_assignment_team_setting($1::uuid, $2::boolean, $3::integer, $4::integer, $5::text, $6::text)`;
+const GET_SETTING = `SELECT s.enabled, s.min_size AS "minSize", s.max_size AS "maxSize", s.formation,
+    app.assignment_team_document_mode($1::uuid) AS "documentMode"
+  FROM app.assignment_team_setting($1::uuid) s`;
+const DOCUMENT_MODE = `SELECT app.assignment_team_document_mode($1::uuid) AS "documentMode"`;
 const TEAM_ACTION = "SELECT app.team_action($1::uuid, $2::text, $3::uuid) AS id";
 const STUDENT_TEAM = `SELECT row_kind AS "rowKind", formation, team_id AS "teamId",
     member_count AS "memberCount", given_name AS "givenName", family_name AS "familyName"
@@ -60,17 +70,23 @@ function named(row: { givenName: string | null; familyName: string | null }) {
   return { givenName: row.givenName, familyName: row.familyName };
 }
 
+/** The mode of the team's work; with a shared document the student is told that the members see each other's changes (§5 rule 6). */
+type DocumentFields = {
+  documentMode: DocumentMode;
+  documentNotice?: "shared_document_members_see_changes";
+};
+
 export type StudentTeamState =
   | { state: "disabled" }
-  | {
+  | ({
       state: "none";
       formation: "student_choice" | "teacher_assigned";
       openTeams: { teamId: string; memberCount: number }[];
-    }
-  | {
+    } & DocumentFields)
+  | ({
       state: "member";
       team: { teamId: string; members: { givenName: string; familyName: string }[] };
-    };
+    } & DocumentFields);
 
 const formationOf = (value: string) => {
   if (value !== "student_choice" && value !== "teacher_assigned")
@@ -78,11 +94,22 @@ const formationOf = (value: string) => {
   return value;
 };
 
+async function documentOf(tx: ActorTransaction, assignmentId: string): Promise<DocumentFields> {
+  const { rows } = await tx.query<{ documentMode: DocumentMode }>(DOCUMENT_MODE, [assignmentId]);
+  const mode = rows[0]?.documentMode;
+  if (mode === "separate_parts") return { documentMode: mode };
+  if (mode === "shared_document") {
+    return { documentMode: mode, documentNotice: "shared_document_members_see_changes" };
+  }
+  throw new Error("unknown document mode");
+}
+
 async function studentState(tx: ActorTransaction, assignmentId: string): Promise<StudentTeamState> {
   const { rows } = await tx.query<StudentTeamRow>(STUDENT_TEAM, [assignmentId]);
   const first = rows[0];
   if (first === undefined) throw new Error("missing team state");
   if (first.rowKind === "disabled") return { state: "disabled" };
+  const document = await documentOf(tx, assignmentId);
   if (first.rowKind === "none") {
     return {
       state: "none",
@@ -91,6 +118,7 @@ async function studentState(tx: ActorTransaction, assignmentId: string): Promise
         .filter((row) => row.rowKind === "open" && row.teamId !== null && row.memberCount !== null)
         .map((row) => ({ teamId: row.teamId!, memberCount: row.memberCount! }))
         .sort((a, b) => a.teamId.localeCompare(b.teamId)),
+      ...document,
     };
   }
   const members = rows.filter((row) => row.rowKind === "member");
@@ -104,6 +132,7 @@ async function studentState(tx: ActorTransaction, assignmentId: string): Promise
         ({ givenName, familyName }) => ({ givenName, familyName }),
       ),
     },
+    ...document,
   };
 }
 
@@ -195,7 +224,13 @@ export function createWorkTeamStore(withActor: WithActor, source: ContributionSo
     setSetting: (
       token: string,
       assignmentId: string,
-      input: { enabled: boolean; minSize: number; maxSize: number; formation: string },
+      input: {
+        enabled: boolean;
+        minSize: number;
+        maxSize: number;
+        formation: string;
+        documentMode?: string;
+      },
     ) =>
       withActor(token, async (tx) => {
         if (!isValidTeamSetting(input)) invalidInput();
@@ -205,6 +240,7 @@ export function createWorkTeamStore(withActor: WithActor, source: ContributionSo
           input.minSize,
           input.maxSize,
           input.formation,
+          input.documentMode ?? null,
         ]);
         if (rows.length !== 1 || !rows[0]) throw new Error("missing setting");
         return rows[0];
