@@ -173,6 +173,7 @@ AS $$
     ('audit.input_rhythm_switch_event', 26, '{}'::text[]),
     ('audit.institution_admin_event', 26, '{}'::text[]),
     ('audit.institution_config_event', 26, '{}'::text[]),
+    ('audit.institution_onboarding_event', 26, '{}'::text[]),
     ('audit.late_submission_exception_event', 26, '{}'::text[]),
     ('audit.mentorship_event', 26, '{}'::text[]),
     ('audit.network_engineer_event', 26, '{}'::text[]),

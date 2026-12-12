@@ -31,7 +31,7 @@ Kod je u [`server/contracts/institution-exit/`](../../server/contracts/instituti
 
 Odluka vlasnika 12. 12. 2026.: nova tablica stanja izlaza i jedan uski SECURITY DEFINER čitač po ustanovi, samo za operatera iza koraka 8 (drugi faktor), ništa šire.
 
-- **Stanje:** `identity.institution_exit` (migracija `20261223120000_institution_exit.sql`): zahtjev, `requested` → `running` → `ready` (s SHA-256 manifesta) ili `failed` (zatvoren kod). Upisano se ne mijenja i ništa se ne briše; `handed_over` ostaje za P03. Jedan otvoren izlaz po ustanovi.
+- **Stanje:** `identity.institution_exit` (migracija `20261223160000_institution_exit.sql`): zahtjev, `requested` → `running` → `ready` (s SHA-256 manifesta) ili `failed` (zatvoren kod). Upisano se ne mijenja i ništa se ne briše; `handed_over` ostaje za P03. Jedan otvoren izlaz po ustanovi.
 - **Čitač:** `app.operator_institution_exit_rows` daje stranicu redaka jednog izvora ustanove izlaza koji radi, po ključu tablice. Ne daje nijedno novo pravo nad tablicama: čita kao vlasnik izvora (`ductus_identity`, ili `ductus_evidence` kroz privatni most). Izvori su zatvoren popis `app.institution_exit_sources()` s klasom (1 do 30) i stupcima koji nikad ne izlaze (hashevi tokena sesija, poveznica i kodova, token pisanja prikaza uživo). pgTAP `345-institution-exit.sql` traži da svaka tablica sa stupcem `institution_id` bude izvor ili izuzeta s razlogom.
 - **Paket:** jedna datoteka po klasi, `data/class-NN.jsonl`, uvijek svih 30 (unutar granice od 200 datoteka); redak je `{"source":"shema.tablica","row":{…}}`. Manifest se provjerava s `checkInstitutionExitManifestV1` prije zapisa, a hash se čuva u `manifest.json.sha256` uz manifest i u bazi.
 - **Rute:** `server/http/institution-exit` (popis, zahtjev, pokretanje).

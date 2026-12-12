@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8502);
+SELECT plan(8534);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1840,6 +1840,41 @@ FROM (VALUES
   ('app.my_ops_notices', $$ SELECT count(*)::text FROM app.my_ops_notices() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-USTANOVE-SRV: the operator brings an institution in. Only the web role
+-- executes the six RPCs, the helpers are the owner's alone. No account of this
+-- file is an operator, so every account with a session gets ZD403 from the
+-- five operator RPCs (the administrators too), without a session ZD401. The
+-- own log is read by a confirmed administrator only: the others get ZD403.
+-- The operator, every case and the log are in 345-institution-onboarding.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_create_institution(text,text,text,text,integer,integer,integer,integer,text)',
+       'app.operator_appoint_first_admin(text,text,text)',
+       'app.operator_put_institution_branding(text,text,text,text,text,bytea,text,integer,integer,text,text)',
+       'app.operator_institutions(integer)', 'app.operator_institution_onboarding(integer)',
+       'app.my_institution_onboarding(integer)',
+       'identity.onboarding_institution(text)', 'identity.onboarding_request(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+       AND NOT (r.rolname = 'ductus_app' AND f LIKE 'app.%') $$,
+  'NF-O-USTANOVE-SRV: only ductus_app executes the six RPCs, the helpers are private to their owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql), CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('NF-O-USTANOVE-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_create_institution', $$ SELECT count(*)::text FROM app.operator_create_institution('demo-srv', 'Demo ustanova', 'demo-srv.invalid', 'https://idp.demo-srv.invalid', 1, 1, 1, 1, 'DEMO-ZAHTJEV-1') $$),
+  ('app.operator_appoint_first_admin', $$ SELECT count(*)::text FROM app.operator_appoint_first_admin('fak-a', 'boris@a.example', 'DEMO-ZAHTJEV-1') $$),
+  ('app.operator_put_institution_branding', $$ SELECT count(*)::text FROM app.operator_put_institution_branding('fak-a', 'DEMO-ZAHTJEV-1', 'DEMO', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL) $$),
+  ('app.operator_institutions', $$ SELECT count(*)::text FROM app.operator_institutions(10) $$),
+  ('app.operator_institution_onboarding', $$ SELECT count(*)::text FROM app.operator_institution_onboarding(10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_institution_onboarding(10)'),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: not allowed' END,
+  format('NF-O-USTANOVE-SRV: app.my_institution_onboarding, %s', a.actor))
+FROM (VALUES ('vesna'), ('ana'), ('tomo'), ('boris'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. No account of this file holds
 -- a network engineer appointment, so only the confirmed administrators (Iva,
@@ -4481,6 +4516,13 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- NF-O-USTANOVE-SRV: the operator, every case and the own log of an administrator are in
+  -- 345-institution-onboarding.sql; the refusals of every other account are above.
+  ('app.operator_create_institution(text,text,text,text,integer,integer,integer,integer,text)'),
+  ('app.operator_appoint_first_admin(text,text,text)'),
+  ('app.operator_put_institution_branding(text,text,text,text,text,bytea,text,integer,integer,text,text)'),
+  ('app.operator_institutions(integer)'), ('app.operator_institution_onboarding(integer)'),
+  ('app.my_institution_onboarding(integer)'),
   -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
   -- 334-infrastructure-permission.sql; the refusals of every other account are above.
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),

@@ -144,6 +144,7 @@ import {
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createInstitutionExitRoutesFor,
+  createInstitutionOnboardingRoutesFor,
   createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -895,6 +896,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   [
     "createOpsAlarmBoardRoutesFor",
     () => createOpsAlarmBoardRoutesFor(STAND_IN, { trail: STAND_IN }),
+  ],
+  [
+    "createInstitutionOnboardingRoutesFor",
+    () => createInstitutionOnboardingRoutesFor(STAND_IN, { trail: STAND_IN, issuer: STAND_IN }),
   ],
   [
     "createInfrastructureMetricsRouteFor",

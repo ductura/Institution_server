@@ -99,6 +99,7 @@ import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_EXIT_HANDLERS } from "./institution-exit-routes.ts";
+import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
 import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
 import { INFRASTRUCTURE_METRICS_HANDLERS } from "./infrastructure-metrics-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
@@ -276,6 +277,7 @@ export const DEV_HANDLERS: Handlers = {
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...INSTITUTION_EXIT_HANDLERS,
+  ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
