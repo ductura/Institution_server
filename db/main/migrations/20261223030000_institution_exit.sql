@@ -79,7 +79,8 @@ CREATE TABLE identity.institution_exit (
   state text NOT NULL DEFAULT 'requested'
     CHECK (state IN ('requested', 'running', 'ready', 'handed_over', 'failed')),
   requested_by uuid NOT NULL,
-  requested_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+  -- Milliseconds, as the start: a start in the same millisecond is not before it.
+  requested_at timestamptz NOT NULL DEFAULT pg_catalog.date_trunc('milliseconds', pg_catalog.clock_timestamp()),
   started_by uuid,
   started_at timestamptz,
   finished_at timestamptz,

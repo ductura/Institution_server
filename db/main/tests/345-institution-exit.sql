@@ -191,7 +191,10 @@ SELECT is(pg_temp.ask('lea', $$ SELECT state || ' ' || (started_by = {lea})::tex
   'running true', 'the operator starts the exit');
 SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_start({exit1}) $$),
   'ZD409: conflict', 'a fresh running exit is not started again');
--- The run names itself by its start, in milliseconds as the server reads it.
+-- The run names itself by its start, in milliseconds as the server reads it;
+-- the request is kept the same way, so a start in its millisecond is never before it.
+SELECT is((SELECT requested_at = date_trunc('milliseconds', requested_at) FROM identity.institution_exit WHERE id = pg_temp.id('exit1')),
+  true, 'the request is kept in milliseconds');
 INSERT INTO ref SELECT 'run1', started_at::text FROM identity.institution_exit WHERE id = pg_temp.id('exit1');
 SELECT is((SELECT started_at = date_trunc('milliseconds', started_at) FROM identity.institution_exit WHERE id = pg_temp.id('exit1')),
   true, 'the start is kept in milliseconds');
