@@ -29,6 +29,13 @@ export type Operations = {
     success: { status: 200; body: { "analysisId": "descriptive" | "frequencies" | "correlation"; "analysisVersion": string; "datasetSha256": string; "resultSha256": string; "rowCount": number; "result": { "kind": "descriptive"; "columns": ({ "name": string; "n": number; "missing": number; "mean": number | null; "sd": number | null; "median": number | null; "min": number | null; "q1": number | null; "q3": number | null; "max": number | null })[] } | { "kind": "frequencies"; "columns": ({ "name": string; "n": number; "missing": number; "values": ({ "value": string; "count": number; "share": number })[]; "otherCount": number })[] } | { "kind": "correlation"; "pairs": ({ "a": string; "b": string; "n": number; "r": number | null })[] } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unknown_analysis_version" | "unavailable";
   };
+  "app-admin.lekta-faculty-requests.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "requests": ({ "facultyName": string; "studyName": string | null; "requestCount": number; "firstRequestedOn": string; "lastRequestedOn": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
   "app-admin.me.get": {
     params: undefined;
     query: { [key: string]: unknown };
@@ -980,6 +987,13 @@ export type Operations = {
     body: { "language": "hr" | "en" | null };
     success: { status: 200; body: { "language": "hr" | "en" }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "conflict" | "unavailable";
+  };
+  "lekta.faculty-requests.post": {
+    params: undefined;
+    query: undefined;
+    body: { "facultyName": string; "studyName"?: string | null };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_requests" | "unavailable";
   };
   "live.document.get": {
     params: { "documentId": string };

@@ -1063,6 +1063,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE (Ductus#2071, c.7636772975): Lekta's waiting
+  // list, "ask for your faculty"; no Ductus route.
+  "app/api/lekta/faculty-requests/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/app-admin/lekta-faculty-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
   // and incidents and the institutions' public messages; no Ductus route.
   "app/api/ops/alarms/route.ts": {

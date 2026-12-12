@@ -161,6 +161,7 @@ import {
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
@@ -2766,6 +2767,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE: a live session sends a request (204); the live
+  // actor is no application administrator, so the list is 403. The old
+  // cookie is still 401.
+  "lekta.faculty-requests.post": {
+    method: "POST",
+    path: "/api/v1/lekta/faculty-requests",
+    body: () => ({ facultyName: "Izmišljeni fakultet" }),
+    live: 204,
+  },
+  "app-admin.lekta-faculty-requests.get": {
+    method: "GET",
+    path: "/api/v1/app-admin/lekta-faculty-requests",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
   "institution.mentor-workload.get": {
@@ -4688,6 +4704,7 @@ const FACTORIES = [
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
   "createFeedbackSnippetRoutesFor",
+  "createLektaFacultyRequestRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -4949,6 +4966,7 @@ const MOUNTED = [
   ...createInfrastructurePermissionRoutesFor(databases.main),
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
+  ...createLektaFacultyRequestRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.

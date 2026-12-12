@@ -107,6 +107,7 @@ export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./session
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
 export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
 export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
+export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
