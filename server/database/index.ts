@@ -3,6 +3,7 @@ import type pg from "pg";
 import { createLogsChainCheck } from "./evidence-chain-check.ts";
 import { createBackchannelLogout, type BackchannelLogout } from "./backchannel-logout.ts";
 import { createActorReader, type ActorReader } from "./current-actor.ts";
+import { createDeviceLabelReader, type DeviceLabelReader } from "./device-label.ts";
 import { assertNoParameterLogging, withLogCheck } from "./log-settings.ts";
 import {
   createInstitutionProvisioning,
@@ -118,6 +119,7 @@ export type {
   BackchannelLogoutResult,
 } from "./backchannel-logout.ts";
 export type { ActorReader, CurrentActor, CurrentActorWithInstitution } from "./current-actor.ts";
+export type { DeviceLabelReader } from "./device-label.ts";
 export type { OpenSession, OpenSessionInput, OpenSessionResult } from "./open-session.ts";
 export type {
   InstitutionProvisioning,
@@ -256,6 +258,7 @@ export { DATABASE_HEALTH_WORDS, handleConnectionErrors } from "./registry.ts";
 // this file (docs/CODE_STYLE.md 6).
 export { createBackchannelLogout } from "./backchannel-logout.ts";
 export { createActorReader } from "./current-actor.ts";
+export { createDeviceLabelReader } from "./device-label.ts";
 export { createOpenSession } from "./open-session.ts";
 export {
   createInstitutionOnboarding,
@@ -1160,6 +1163,9 @@ export const withActor: WithActor = async (token, fn) => {
  * Nothing connects until the first call, as with withActor.
  */
 export const actorReader: ActorReader = createActorReader(withActor);
+
+/** The device label stored on a session (KONZ-UREDJAJ-TRAJNI-SRV), over the application withActor. */
+export const deviceLabelReader: DeviceLabelReader = createDeviceLabelReader(withActor);
 
 /** Opens the student's work over the application withActor (evidence/open, DAN-811). */
 export const workOpener: WorkOpener = createWorkOpener(withActor);

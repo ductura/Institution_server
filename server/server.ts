@@ -30,6 +30,7 @@ import {
   createErrorReporter,
   createUncaughtCapture,
   exitAfterReports,
+  createDeviceLabelReader,
   createIdleMinutesFor,
   createIdleTracker,
   createEvidenceCommitRouteFor,
@@ -461,7 +462,11 @@ async function main(): Promise<void> {
   // settings of institution, network security and system, one trail for every route that needs it.
   const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
-  const recordTeaching = teachingRecordFor(databases.main.actorReader, consoleLog.record);
+  const recordTeaching = teachingRecordFor(
+    databases.main.actorReader,
+    consoleLog.record,
+    createDeviceLabelReader(databases.main.withActor),
+  );
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
   // prices, so ai_disabled. Only metadata is logged, never text, key or identity.
   // The address is checked above, so it is never null here; Europe by default.

@@ -4481,6 +4481,9 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- KONZ-UREDJAJ-TRAJNI-SRV: the own session's label for every account, the anonymous
+  -- caller and a session without a device are in 346-device-cookie.sql.
+  ('app.session_device_label()'),
   -- NF-O-USTANOVE-SRV: the operator, every case and the own log of an administrator are in
   -- 345-institution-onboarding.sql; the refusals of every other account are above.
   ('app.operator_create_institution(text,text,text,text,integer,integer,integer,integer,text)'),

@@ -27,6 +27,10 @@ import {
   clearedSessionSetCookie,
   DEFAULT_RETURN_TO,
   SIGNED_OUT_PATH,
+  deviceSetCookie,
+  deviceValueFromCookie,
+  hashSessionToken,
+  newDeviceValue,
   newSessionToken,
   previousSessionToken,
   safeReturnTo,
@@ -410,9 +414,19 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
   }
 
   const { token, tokenHash } = newSessionToken();
+  // KONZ-UREDJAJ-TRAJNI-SRV: the device cookie the browser has, if any, and a
+  // fresh one; the database keeps the presented one only if it issued it.
+  const presentedDevice = deviceValueFromCookie(request.headers.get("cookie") ?? undefined);
+  const freshDevice = newDeviceValue();
   let opened;
   try {
-    opened = await deps.openSession({ issuer: verified.issuer, ...claims.identity, tokenHash });
+    opened = await deps.openSession({
+      issuer: verified.issuer,
+      ...claims.identity,
+      tokenHash,
+      presentedDeviceHash: presentedDevice === undefined ? null : hashSessionToken(presentedDevice),
+      newDeviceHash: freshDevice.hash,
+    });
   } catch (error) {
     logFailure("open_session", errorCode(error));
     return loginFailure(503, deps, cleared);
@@ -434,6 +448,10 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
   return redirect(new URL(attempt.returnTo, deps.config.redirectUri.origin).href, [
     clearedLoginCookie(),
     sessionSetCookie(token, opened.expires),
+    // Issued or confirmed, so it lives 400 days from this login.
+    deviceSetCookie(
+      opened.deviceKept && presentedDevice !== undefined ? presentedDevice : freshDevice.value,
+    ),
     // The sign-out mark has done its work once an attempt started with it
     // succeeded (INT-20e); a failed callback keeps it for the next attempt.
     ...(attempt.freshSince !== undefined && readCookies(request, SIGNED_OUT_COOKIE_NAME).length > 0

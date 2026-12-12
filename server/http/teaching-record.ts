@@ -1,14 +1,13 @@
 import type { ServerResponse } from "node:http";
 
-import type { ActorReader } from "../database/index.ts";
+import type { ActorReader, DeviceLabelReader } from "../database/index.ts";
 import type {
   ActionRecorder,
   ActionRecordTeachingAction,
   ActionRecordTeachingSubjectKind,
 } from "../log/index.ts";
 
-import { deviceLabel } from "../session/index.ts";
-
+import { withDeviceLabel } from "./device-label.ts";
 import { requestIdOf } from "./request-id.ts";
 
 /**
@@ -43,31 +42,34 @@ export const NO_TEACHING_RECORD: TeachingRecord = () => undefined;
 export function teachingRecordFor(
   actors: Pick<ActorReader, "currentActor">,
   record: ActionRecorder | undefined,
+  /** KONZ-UREDJAJ-TRAJNI-SRV: the label stored on the session; v1 without it. */
+  deviceLabels?: DeviceLabelReader,
 ): TeachingRecord {
   if (record === undefined) return NO_TEACHING_RECORD;
   return (token, response, action, subjectKind, subjectIds) => {
     const subjects = typeof subjectIds === "string" ? [subjectIds] : [...new Set(subjectIds)];
     if (subjects.length === 0) return;
     const requestId = requestIdOf(response);
-    // KONZ-UREDJAJ-SRV: from where, the device of this session, as for the console's actions.
-    const device = deviceLabel(token);
-    void Promise.resolve()
-      .then(() => actors.currentActor(token))
-      .then(({ userId }) => {
-        if (userId === null) return;
-        for (const subjectId of subjects) {
-          record({
-            actorKind: "account",
-            actorId: userId.toLowerCase(),
-            actorRole: "teacher",
-            action,
-            subjectKind,
-            subjectId,
-            requestId,
-            deviceLabel: device,
-          });
-        }
-      })
-      .catch(() => undefined);
+    // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device, as for the console's actions.
+    withDeviceLabel(deviceLabels, token, (device) => {
+      void Promise.resolve()
+        .then(() => actors.currentActor(token))
+        .then(({ userId }) => {
+          if (userId === null) return;
+          for (const subjectId of subjects) {
+            record({
+              actorKind: "account",
+              actorId: userId.toLowerCase(),
+              actorRole: "teacher",
+              action,
+              subjectKind,
+              subjectId,
+              requestId,
+              deviceLabel: device,
+            });
+          }
+        })
+        .catch(() => undefined);
+    });
   };
 }

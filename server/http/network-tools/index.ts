@@ -29,7 +29,9 @@ import {
   RUNNABLE_NETWORK_TOOLS,
 } from "../../contracts/index.ts";
 import {
+  createDeviceLabelReader,
   createNetworkToolTrail,
+  type DeviceLabelReader,
   type DatabaseHealth,
   type HealthReport,
   type NetworkToolActorRole,
@@ -38,7 +40,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder, LogWriter } from "../../log/index.ts";
-import { deviceLabel, liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
+import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
   INSTITUTION_BODY_TIMEOUT_MS,
@@ -48,6 +50,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  withDeviceLabel,
 } from "../index.ts";
 
 /** The longest a connection check waits for the databases, as the health route. */
@@ -106,6 +109,11 @@ export type NetworkToolsOptions = {
    * (public.action_record); without it nothing is recorded there.
    */
   readonly record?: ActionRecorder;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: the device label stored on the session; without
+   * it the record carries the label of the session token (v1).
+   */
+  readonly deviceLabel?: DeviceLabelReader;
   /** For tests: a monotonic clock in milliseconds, performance.now by default. */
   readonly monotonic?: () => number;
   /** For tests: the clock of the log record. */
@@ -278,17 +286,23 @@ function runRoute(options: NetworkToolsOptions): Route {
           sendJson(response, 200, answer);
           void options.recordActivity(read.token).catch(() => undefined);
           // The run as one action record: who ran it, in which role, the run.
-          options.record?.({
-            actorKind: "account",
-            actorId: begun.actorId,
-            actorRole: begun.actorRole,
-            action: "network_tool_run",
-            subjectKind: "network_tool_run",
-            subjectId: begun.runId,
-            requestId: requestIdOf(response),
-            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
-            deviceLabel: deviceLabel(read.token),
-          });
+          const recordAction = options.record;
+          const requestId = requestIdOf(response);
+          // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
+          if (recordAction !== undefined) {
+            withDeviceLabel(options.deviceLabel, read.token, (label) =>
+              recordAction({
+                actorKind: "account",
+                actorId: begun.actorId,
+                actorRole: begun.actorRole,
+                action: "network_tool_run",
+                subjectKind: "network_tool_run",
+                subjectId: begun.runId,
+                requestId,
+                deviceLabel: label,
+              }),
+            );
+          }
           if (options.log !== undefined) {
             const log = options.log;
             const record = {
@@ -336,6 +350,7 @@ export function createNetworkToolsRoutesFor(
   options: Omit<NetworkToolsOptions, "trail" | "recordActivity">,
 ): Route[] {
   return createNetworkToolsRoutes({
+    deviceLabel: createDeviceLabelReader(main.withActor),
     ...options,
     trail: createNetworkToolTrail(main.withActor),
     recordActivity: (token) => recordActivity(token, main.withActor),

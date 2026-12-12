@@ -146,6 +146,9 @@ describe("login against an AAI@EduHr-shaped provider", () => {
       // F4S-V4-STUDENT: the student fact, never the value.
       studentEligible: true,
       tokenHash: hashSessionToken(token),
+      // KONZ-UREDJAJ-TRAJNI-SRV: no device cookie was presented, so only a fresh one.
+      presentedDeviceHash: null,
+      newDeviceHash: expect.any(Buffer),
     });
     expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/"(?:djelatnik|student)"/);
     expect(deps.closeSession).not.toHaveBeenCalled();

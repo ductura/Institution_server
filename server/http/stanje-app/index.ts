@@ -27,14 +27,16 @@ import {
   opsAppStatePut,
 } from "../../contracts/index.ts";
 import {
+  createDeviceLabelReader,
   createAppStateStore,
+  type DeviceLabelReader,
   type AppStateLogRow,
   type AppStateRead,
   type AppStateStore,
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder } from "../../log/index.ts";
-import { deviceLabel, liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
+import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
   parseJson,
@@ -46,6 +48,7 @@ import {
   sendProblem,
   type OperatorTrail,
   type Route,
+  withDeviceLabel,
 } from "../index.ts";
 
 import { isMessage, isReason } from "./rules.ts";
@@ -77,6 +80,11 @@ export type AppStateRoutesOptions = {
    * (public.action_record); without it nothing is recorded there.
    */
   readonly record?: ActionRecorder;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: the device label stored on the session; without
+   * it the record carries the label of the session token (v1).
+   */
+  readonly deviceLabel?: DeviceLabelReader;
   /** For tests: a monotonic clock in milliseconds, performance.now by default. */
   readonly monotonic?: () => number;
   /** For tests: a shorter body deadline. */
@@ -258,17 +266,24 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
             void options.recordActivity(token).catch(() => undefined);
           }
           // The switch as one action record: the operator, the row of the log.
-          options.record?.({
-            actorKind: "account",
-            actorId: result.change.actorId,
-            actorRole: "operator",
-            action: "app_state_changed",
-            subjectKind: "app_state_change",
-            subjectId: result.change.changeId,
-            requestId: requestIdOf(response),
-            // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
-            deviceLabel: deviceLabel(token),
-          });
+          const recordAction = options.record;
+          const change = result.change;
+          const requestId = requestIdOf(response);
+          // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
+          if (recordAction !== undefined) {
+            withDeviceLabel(options.deviceLabel, token, (label) =>
+              recordAction({
+                actorKind: "account",
+                actorId: change.actorId,
+                actorRole: "operator",
+                action: "app_state_changed",
+                subjectKind: "app_state_change",
+                subjectId: change.changeId,
+                requestId,
+                deviceLabel: label,
+              }),
+            );
+          }
           return;
         }
         reportServerError(
@@ -293,6 +308,7 @@ export function createAppStateRoutesFor(
   options: Omit<AppStateRoutesOptions, "store" | "recordActivity">,
 ): Route[] {
   return createAppStateRoutes({
+    deviceLabel: createDeviceLabelReader(main.withActor),
     ...options,
     store: createAppStateStore(main.withActor),
     recordActivity: (token) => recordActivity(token, main.withActor),
