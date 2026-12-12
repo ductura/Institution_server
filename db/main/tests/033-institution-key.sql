@@ -61,13 +61,17 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 -- log of the application switch, one state for the whole system, which names
 -- the operator's institution only as who acted (SRV-STANJE-APP); and the
 -- operator's journal of alarms and incidents, which is about the platform and
--- names an institution only through its incident (NF-O-ALARMI-SRV, 336).
+-- names an institution only through its incident (NF-O-ALARMI-SRV, 336); and
+-- the record of issued device cookies, which belongs to a browser, not an
+-- institution or an account, and is read only by identity.open_session
+-- (KONZ-UREDJAJ-TRAJNI-SRV).
 SELECT bag_eq(
   $$ SELECT name FROM app_class WHERE NOT pg_temp.has_key(oid) $$,
   ARRAY['identity.institution', 'institution.enrollment_attempt', 'identity.logout_token_jti', 'identity.ops_alarm',
         'identity.ops_alarm_fault', 'identity.app_admin', 'identity.maintenance_window',
-        'evidence.chain_check', 'identity.app_state_change', 'audit.ops_journal'],
-  'every application table carries institution_id, but for the ten listed'
+        'evidence.chain_check', 'identity.app_state_change', 'audit.ops_journal',
+        'identity.device'],
+  'every application table carries institution_id, but for the eleven listed'
 );
 SELECT is_empty(
   $$ SELECT f.conrelid::regclass || ' ' || f.conname
