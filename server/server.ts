@@ -135,6 +135,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createProfileSessionsRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createAppAdminRouteFor,
@@ -861,6 +862,10 @@ async function main(): Promise<void> {
       // each read goes to the log as operator.sessions_viewed when the logs
       // database is set.
       ...createSessionsLiveRoutesFor(databases.main, consoleLog),
+      // POST-SRV-MOJE-SESIJE: the signed-in person's own sessions, read and
+      // closed; each close is a session_revoked action record when the logs
+      // database is set.
+      ...createProfileSessionsRoutesFor(databases.main, consoleLog),
       // DAN-843-2: the operator's read of the log, behind step 8, over the
       // reader login of the logs database (LOGS_READER_DATABASE_URL); 503 without it.
       createOpsEventsRouteFor(databases.logsReader, databases.main),
