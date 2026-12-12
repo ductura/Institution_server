@@ -133,7 +133,7 @@ import {
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentAssignmentsProgressRouteFor,
@@ -440,6 +440,7 @@ const FROZEN: readonly string[] = [
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
 const NO_TRAIL: OperatorTrail = () => Promise.reject(new Error("no trail"));
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
+const NO_MAIN = { ...NO_ACTOR, settingsWriter: NO_WRITER };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
 const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredentials };
@@ -491,11 +492,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
+    call: "createSettingsValuesPutRouteFor(databases.main, operatorTrail)",
     ids: ["settings.values.put"],
-    routes: () => [
-      createSettingsValuesPutRoute({ writer: NO_WRITER, trail: NO_TRAIL }).contract.id,
-    ],
+    routes: () => [createSettingsValuesPutRouteFor(NO_MAIN, NO_TRAIL).contract.id],
   },
   {
     call: "createSettingsReadRoutes(databases.main)",
@@ -2000,15 +1999,14 @@ describe("routes the entry point mounts itself", () => {
   });
 
   it("a call commented out, removed or given another writer is not a mount", () => {
-    const call =
-      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })";
+    const call = "createSettingsValuesPutRouteFor(databases.main, operatorTrail)";
     for (const entry of [
       `// ${call},`,
       `/* ${call}, */`,
       "",
-      "createSettingsValuesPutRoute({ writer: fakeWriter, trail: operatorTrail }),",
-      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),",
-      "createSettingsValuesPutRoute(),",
+      "createSettingsValuesPutRouteFor(fakeMain, operatorTrail),",
+      "createSettingsValuesPutRouteFor(databases.main),",
+      "createSettingsValuesPutRouteFor(),",
     ]) {
       expect(entryMounted(entry)).toEqual([]);
     }

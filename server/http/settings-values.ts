@@ -9,9 +9,20 @@
 // record with the outcome, and no write when that record cannot be made. The
 // record names the account kind the level is for (institution_admin,
 // app_admin): the database lets only that kind write it, so a refused write
-// of another account is a failed record with that account's id.
+// of another account is a failed record with that account's id. The
+// network_security level has two writers (institution administrator and, since
+// APP-ADMIN-PRIJAVA, application administrator), so its record names the kind
+// the caller holds: app_admin when app.my_app_admin() says so before the
+// write, institution_admin otherwise (the database then lets only that kind
+// write it, and recordWhen keeps the record only for a write it proved).
 import { ROUTES } from "../contracts/index.ts";
-import type { SettingsWriteOutcome, SettingsWriter } from "../database/index.ts";
+import {
+  type AppAdminReader,
+  createAppAdminReader,
+  type SettingsWriteOutcome,
+  type SettingsWriter,
+  type WithActor,
+} from "../database/index.ts";
 import { createSettingsService } from "../roles/index.ts";
 import { sessionTokenFromCookie } from "../session/index.ts";
 
@@ -36,6 +47,8 @@ export type SettingsValuesPutOptions = {
   readonly writer: SettingsWriter;
   /** The trail of the institution, network_security and system levels (SIG-OPERATER-TRAG). */
   readonly trail: OperatorTrail;
+  /** Whether the caller is an application administrator (app.my_app_admin()). */
+  readonly appAdmin: AppAdminReader;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -48,19 +61,35 @@ const REFUSALS: ReadonlyMap<string, readonly [number, string]> = new Map([
   ["invalid", [422, "invalid_input"]],
 ]);
 
-/** The trail of a level the trail covers: who the record names and the action. */
+type AdminKind = "institution_admin" | "app_admin";
+
+/**
+ * The trail of a level the trail covers: who the record names and the action.
+ * `"by_account"`: the level has more than one writer, and the record names the
+ * kind the caller's account holds (kindOf below).
+ */
 const TRAILED_LEVELS: ReadonlyMap<
   unknown,
-  { readonly accountKind: "institution_admin" | "app_admin"; readonly action: string }
+  { readonly accountKind: AdminKind | "by_account"; readonly action: string }
 > = new Map([
   ["institution", { accountKind: "institution_admin", action: "change_institution_settings" }],
-  // OP-PRAVA-POSTAVKE: the institution administrator writes this level.
-  [
-    "network_security",
-    { accountKind: "institution_admin", action: "change_network_security_settings" },
-  ],
+  // OP-PRAVA-POSTAVKE: the institution administrator writes this level;
+  // APP-ADMIN-PRIJAVA: and the application administrator.
+  ["network_security", { accountKind: "by_account", action: "change_network_security_settings" }],
   ["system", { accountKind: "app_admin", action: "change_system_settings" }],
 ]);
+
+/**
+ * The kind of a level with two writers: app_admin for an application
+ * administrator, institution_admin for any other account (the database lets
+ * only an institution administrator write then, and recordWhen keeps the
+ * record only for a write it proved). No session is undefined: 401.
+ */
+async function kindOf(appAdmin: AppAdminReader, token: string): Promise<AdminKind | undefined> {
+  const answer = await appAdmin(token);
+  if (answer.ok) return "app_admin";
+  return answer.reason === "forbidden" ? "institution_admin" : undefined;
+}
 
 /** Outcomes the database gives only after its role check of the level passed. */
 const PROVEN: ReadonlySet<string> = new Set(["saved", "bound_crossed"]);
@@ -104,11 +133,17 @@ export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions):
         if (level === undefined) {
           result = await put();
         } else {
+          const accountKind =
+            level.accountKind === "by_account"
+              ? await kindOf(options.appAdmin, token)
+              : level.accountKind;
+          if (accountKind === undefined) return sendProblem(response, 401, "unauthorized");
           const traced = await options.trail(
             token,
             response,
             {
-              ...level,
+              accountKind,
+              action: level.action,
               recordWhen: (done: Awaited<ReturnType<typeof put>>) =>
                 done.ok && PROVEN.has(done.value.status),
             },
@@ -136,4 +171,19 @@ export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions):
       sendProblem(response, status, code);
     },
   };
+}
+
+/**
+ * The route server/server.ts mounts: main's settings writer and its
+ * application withActor for the caller's application administrator check.
+ */
+export function createSettingsValuesPutRouteFor(
+  main: { readonly settingsWriter: SettingsWriter; readonly withActor: WithActor },
+  trail: OperatorTrail,
+): Route {
+  return createSettingsValuesPutRoute({
+    writer: main.settingsWriter,
+    trail,
+    appAdmin: createAppAdminReader(main.withActor),
+  });
 }

@@ -218,7 +218,7 @@ describe("server.ts", () => {
 
   it.each([
     "const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);",
-    "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
+    "createSettingsValuesPutRouteFor(databases.main, operatorTrail)",
     "...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail })",
     "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
   ])("mounts %s", (call) => {

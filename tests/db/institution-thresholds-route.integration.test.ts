@@ -14,7 +14,7 @@ import { defaultOf } from "../../server/domain/index.ts";
 import {
   createDatabases,
   createLayers,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   operatorTrailFor,
   type Running,
   startServer,
@@ -129,11 +129,11 @@ beforeAll(async () => {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
     routes: [
-      createSettingsValuesPutRoute({
-        writer: createSettingsWriter(withActor),
+      createSettingsValuesPutRouteFor(
+        { settingsWriter: createSettingsWriter(withActor), withActor },
         // SIG-OPERATER-TRAG: the institution level runs through the trail.
-        trail: operatorTrailFor({ actorReader: createActorReader(withActor) }, undefined),
-      }),
+        operatorTrailFor({ actorReader: createActorReader(withActor) }, undefined),
+      ),
     ],
   });
 });
