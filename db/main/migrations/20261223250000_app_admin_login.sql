@@ -51,10 +51,14 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA identity, app, settings TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
+-- The table is written only by a superuser outside the application and holds
+-- a handful of rows at most, so the scan and the lock below are short.
 ALTER TABLE identity.app_admin
   ADD COLUMN user_id uuid,
   ADD COLUMN institution_id uuid,
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT app_admin_account_pair CHECK ((user_id IS NULL) = (institution_id IS NULL));
+-- squawk-ignore require-concurrent-index-creation
 CREATE UNIQUE INDEX app_admin_active_account
   ON identity.app_admin (user_id, institution_id) WHERE revoked_at IS NULL AND user_id IS NOT NULL;
 
