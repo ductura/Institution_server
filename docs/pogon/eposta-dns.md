@@ -28,4 +28,4 @@ DNS je na Cloudflareu (provjereno javnim upitom 30. 11. 2026.):
 
 - **DKIM ključ od 2048 bita** prije prelaska DMARC-a na `quarantine`: novi selektor u Zohu i Cloudflareu (vlasnik).
 - **DMARC na `quarantine`** oko 20. 12. 2026., nakon pregleda izvješća, kad SPF i DKIM prolaze za sve legitimne pošiljatelje. Kasnije, po potrebi, `p=reject`.
-- **Slanje iz aplikacije** (`noreply@`): besplatni Zoho plan ne daje SMTP za aplikaciju. Kad aplikacija bude slala poštu (M6.6), uvodi se servis za transakcijsku poštu (s DPA-om), njegovi DKIM zapisi i proširen SPF. To je trošak i traži vlasnikovu odluku.
+- **Slanje iz aplikacije** (kod i postupak uključivanja: [posta.md](posta.md)) (`noreply@`): besplatni Zoho plan ne daje SMTP za aplikaciju. Kad aplikacija bude slala poštu (M6.6), uvodi se servis za transakcijsku poštu (s DPA-om), njegovi DKIM zapisi i proširen SPF. To je trošak i traži vlasnikovu odluku.

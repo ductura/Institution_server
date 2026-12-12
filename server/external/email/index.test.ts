@@ -1,16 +1,24 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as area from "./index.ts";
-import type { EmailService } from "./index.ts";
 
 describe("server/external/email public interface", () => {
-  it("exports only the empty routes and schemas", () => {
-    expect(Object.keys(area).sort()).toEqual(["EMAIL_ROUTES", "EMAIL_SCHEMAS"]);
+  it("keeps routes and schemas empty (no HTTP route sends mail)", () => {
     expect(area.EMAIL_ROUTES).toEqual([]);
     expect(area.EMAIL_SCHEMAS).toEqual({});
   });
 
-  it("has a service type without members", () => {
-    expectTypeOf<keyof EmailService>().toEqualTypeOf<string>();
-    expectTypeOf<EmailService[string]>().toEqualTypeOf<never>();
+  it("exports the service and the closed error list", () => {
+    expect(Object.keys(area).sort()).toEqual([
+      "EMAIL_API_KEY_VARIABLE",
+      "EMAIL_BODY_MAX",
+      "EMAIL_ERRORS",
+      "EMAIL_RECIPIENT_MAX",
+      "EMAIL_ROUTES",
+      "EMAIL_SCHEMAS",
+      "EMAIL_SENDER",
+      "EMAIL_SUBJECT_MAX",
+      "createEmailService",
+      "createEmailServiceFromEnv",
+    ]);
   });
 });
