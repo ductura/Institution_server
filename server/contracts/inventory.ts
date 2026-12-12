@@ -500,6 +500,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7037456743",
   },
+  "app/api/student/assignments/[assignmentId]/bibliography/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627839409",
+  },
   "app/api/student/assignments/[assignmentId]/sources/[sourceId]/check/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7598044548",
@@ -2127,6 +2131,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/courses/[courseId]/isvu-roster-imports/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7183812139",
+  },
+  // NF-N-ISVU-OCJ-SRV: a course teacher's grade export to the trial ISVU source; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/isvu-grades/preview/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7640875013",
+  },
+  "app/api/teacher/courses/[courseId]/isvu-grades/[exportId]/confirm/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7640875013",
   },
   // DAN-843-1: Ductus has no operator route; the rows are those of the
   // function public.operator_log of this repository (S-1K.5-a, DAN-835-1).

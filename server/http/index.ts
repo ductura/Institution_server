@@ -10,6 +10,7 @@ export {
 export { createAuthRoutes } from "./auth.ts";
 export { createStudentNotesRoutesFor } from "./student-notes.ts";
 export {
+  createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
@@ -560,7 +561,12 @@ export {
   createRosterImportRoutesFor,
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
-export { createIsvuSourceRoutes, createIsvuSourceRoutesFor } from "./isvu-source/index.ts";
+export {
+  createGradePreviews,
+  createIsvuGradeRoutes,
+  createIsvuSourceRoutes,
+  createIsvuSourceRoutesFor,
+} from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
 export {
   createInstitutionGroupRoutes,
