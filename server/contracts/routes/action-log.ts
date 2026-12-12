@@ -215,9 +215,64 @@ export const studentActionLogGet = defineRoute({
   errors: [error(401, "unauthorized"), error(422, "invalid_input"), error(503, "unavailable")],
 });
 
+// PRAVO-ZAPISNIK-IZVADAK (Ductus#2071; Design Studio's legal review 11. 12.
+// 2026.): the administrator's extract of the same view as a file, for the
+// institution's own records (an inquiry, an incident, a request of a person).
+// It reads the pages of institution.action-log.get one after another and
+// writes them as one CSV; no new database function, no new right.
+
+/** The most entries one extract holds; a window with more is 422 too_large. */
+export const ACTION_LOG_EXPORT_MAX = 50_000;
+
+/** The columns of the extract, in order: the fields of an entry, the name split in two. */
+export const ACTION_LOG_EXPORT_COLUMNS = [
+  "seq",
+  "at",
+  "actorKind",
+  "actorId",
+  "actorRole",
+  "actorGivenName",
+  "actorFamilyName",
+  "systemJob",
+  "action",
+  "subjectKind",
+  "subjectId",
+  "requestId",
+  "sessionId",
+  "deviceLabel",
+] as const;
+
+export const institutionActionLogExportGet = defineRoute({
+  id: "institution.action-log-export.get",
+  method: "GET",
+  path: "/api/v1/institution/action-log/export",
+  inventory: "app/api/institution/action-log/export/route.ts",
+  access: "signed_in",
+  summary: `A confirmed administrator's extract of the action record of the own institution as one CSV file: every entry institution.action-log.get gives for the window, in seq order, the same entries and the same masking (never an action taken as a student, never the text of a work). format=csv is text/csv; charset=utf-8 (RFC 4180, CRLF, UTF-8 byte order mark, ; as the separator); the header row names the columns ${ACTION_LOG_EXPORT_COLUMNS.join(", ")}; codes stay the codes of the contract, an empty cell is null, and a cell a spreadsheet would read as a formula (= + - @, a tab or a carriage return first) starts with an apostrophe. Content-Disposition names the file zapisnik-radnji-<from day>-<to day>.csv. The extract is recorded once as log_read on the institution. 401 without a live session, 403 for an account that is not a confirmed administrator and for a read that is not same-origin. from and to are UTC instants of the calendar, the window is from inclusive to exclusive, from before to and at most 31 days apart (exactly 31 allowed); format is required and only csv; a repeated or unknown parameter, or a window outside these bounds, is 422 invalid_input and reads nothing. A window with more than ${ACTION_LOG_EXPORT_MAX} entries is 422 too_large, to be asked again with a shorter window. An entry the read cannot vouch for makes the whole answer 503, never a shorter file. No count, percentage or mark about a person.`,
+  request: {
+    query: closed({ from: QueryInstant, to: QueryInstant, format: Type.Literal("csv") }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the CSV bytes of the extract, possibly only the header row",
+      contentType: "text/csv",
+      headers: ["content-disposition", "cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(422, "too_large"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const actionLogRoutes = [
   opsActionLogGet,
   institutionActionLogGet,
   teacherCourseActionLogGet,
   studentActionLogGet,
+  institutionActionLogExportGet,
 ] as const;

@@ -323,6 +323,13 @@ export type Operations = {
     success: { status: 200; body: { "acknowledgedAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_assignment_id" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "notice_changed" | "unavailable";
   };
+  "institution.action-log-export.get": {
+    params: undefined;
+    query: { "from": string; "to": string; "format": "csv" };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "too_large" | "unavailable";
+  };
   "institution.action-log.get": {
     params: undefined;
     query: { "from": string; "to": string; "after"?: string };

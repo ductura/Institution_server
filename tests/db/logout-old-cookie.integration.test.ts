@@ -2752,6 +2752,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // PRAVO-ZAPISNIK-IZVADAK: the administrator's extract; the live actor is no
+  // administrator (403).
+  "institution.action-log-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/action-log/export?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z&format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-V15-HTTP: the stateless analysis, mounted switched on in this file; the
   // session is read and nothing else of the database, so the old cookie is 401.
   "analysis.catalogue.get": {

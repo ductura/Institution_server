@@ -234,6 +234,7 @@ describe("route inventory", () => {
       "institution.action-log.get: app/api/institution/action-log/route.ts is not in the inventory",
       "teacher.course-action-log.get: app/api/teacher/courses/[courseId]/action-log/route.ts is not in the inventory",
       "student.action-log.get: app/api/student/action-log/route.ts is not in the inventory",
+      "institution.action-log-export.get: app/api/institution/action-log/export/route.ts is not in the inventory",
       "institution.retention.get: app/api/institution/retention/route.ts is not in the inventory",
       "institution.config.get: app/api/institution/config/route.ts is not in the inventory",
       "institution.config-versions.post: app/api/institution/config/versions/route.ts is not in the inventory",
