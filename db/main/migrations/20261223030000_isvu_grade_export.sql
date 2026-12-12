@@ -53,7 +53,7 @@ CREATE TABLE institution.isvu_grade_export (
   request_key uuid,
   sent_count integer CHECK (sent_count BETWEEN 0 AND row_count),
   FOREIGN KEY (course_id, institution_id) REFERENCES institution.course (id, institution_id),
-  FOREIGN KEY (assignment_id) REFERENCES institution.assignment (id),
+  FOREIGN KEY (assignment_id, institution_id) REFERENCES institution.assignment (id, institution_id),
   FOREIGN KEY (created_by, institution_id) REFERENCES identity.user_account (id, institution_id),
   FOREIGN KEY (confirmed_by, institution_id) REFERENCES identity.user_account (id, institution_id),
   UNIQUE (id, institution_id),
@@ -65,7 +65,7 @@ CREATE TABLE institution.isvu_grade_export (
   )
 );
 CREATE INDEX isvu_grade_export_course_idx ON institution.isvu_grade_export (course_id, institution_id);
-CREATE INDEX isvu_grade_export_assignment_idx ON institution.isvu_grade_export (assignment_id);
+CREATE INDEX isvu_grade_export_assignment_idx ON institution.isvu_grade_export (assignment_id, institution_id);
 CREATE INDEX isvu_grade_export_created_by_idx ON institution.isvu_grade_export (created_by, institution_id);
 CREATE INDEX isvu_grade_export_confirmed_by_idx ON institution.isvu_grade_export (confirmed_by, institution_id);
 
