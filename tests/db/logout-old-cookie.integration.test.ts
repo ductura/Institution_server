@@ -4317,6 +4317,20 @@ const SESSION_ROUTES = {
     body: () => ({ sourceCourseKey: "SYN-101" }),
     live: 403,
   },
+  // NF-N-ISVU-OCJ-SRV: the teacher's export of grades to the trial source; a course the session does not know, so 404.
+  "teacher.isvu-grades-preview.post": {
+    path: `/api/v1/teacher/courses/${COURSE}/isvu-grades/preview`,
+    body: () => ({
+      sourceCourseKey: "SYN-101",
+      grades: [{ studentId: randomUUID(), grade: 4 }],
+    }),
+    live: 404,
+  },
+  "teacher.isvu-grades-confirm.post": {
+    path: `/api/v1/teacher/courses/${COURSE}/isvu-grades/${randomUUID()}/confirm`,
+    body: () => ({ requestKey: randomUUID() }),
+    live: 404,
+  },
   // SRV-1304: the administrator's retention dry run; not an administrator, so 403.
   "institution.retention.get": {
     method: "GET",
