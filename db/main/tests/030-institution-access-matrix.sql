@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8715);
+SELECT plan(8721);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1795,6 +1795,24 @@ FROM (VALUES
   ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- APP-ADMIN-PRIJAVA: the application administrator's own check. Only the web
+-- role executes it, the helper is its owner's alone. No account of this file
+-- has a row in identity.app_admin, so every account with a session gets
+-- ZD403, without a session ZD401. The administrator, the rows and the
+-- settings it opens are in 350-app-admin-login.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.my_app_admin()', 'identity.app_admin_actor()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'APP-ADMIN-PRIJAVA: only ductus_app executes app.my_app_admin, the helper is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_app_admin()'),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('APP-ADMIN-PRIJAVA: app.my_app_admin, %s', a.actor))
+FROM (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- NF-O-ALARMI-SRV: the operator's board of alarms and incidents. Only the web
 -- role executes the seven RPCs, the helpers are the owner's alone. No account
 -- of this file is an operator, so every account with a session gets ZD403 from
