@@ -2546,6 +2546,8 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
   },
+  // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
+  "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
   // starts with one open alarm and one open incident.
   "ops.alarms.get": { request: { path: "/api/v1/ops/alarms", as: "administrator" } },

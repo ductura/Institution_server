@@ -1536,6 +1536,11 @@ export {
   type NetworkToolTrail,
 } from "./network-tools/index.ts";
 export {
+  createAppAdminReader,
+  type AppAdminAnswer,
+  type AppAdminReader,
+} from "./app-admin/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,

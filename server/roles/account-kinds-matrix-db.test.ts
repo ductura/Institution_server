@@ -119,8 +119,14 @@ describe("account kinds x actions in the pgTAP matrix", () => {
     expect(one("teacher", "read_students_work", "refused")).toEqual([
       "teacher x read_students_work: refused on relation",
     ]);
-    expect(one("app_admin", "change_system_settings", "allowed")).toEqual([
-      "app_admin x change_system_settings: the kind has no login",
+    // APP-ADMIN-PRIJAVA: app_admin signs in now, so its rows follow its scopes
+    // like any kind's; "no login" is still caught for an unknown kind below.
+    expect(one("app_admin", "change_system_settings", "allowed")).toEqual([]);
+    expect(one("app_admin", "read_students_work", "allowed")).toEqual([
+      "app_admin x read_students_work: allowed on none",
+    ]);
+    expect(one("app_admin", "change_system_settings", "refused")).toEqual([
+      "app_admin x change_system_settings: refused on all",
     ]);
     expect(one("student", "delete_draft", "not_built")).toEqual([
       "student x delete_draft: reason only on not_built",

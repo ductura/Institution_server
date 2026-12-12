@@ -2179,6 +2179,117 @@
     }
   },
   {
+    "route": "app-admin.me.get",
+    "name": "granted",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-app-admina-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "kind": "app_admin",
+        "since": "2026-12-12T08:00:00.000Z",
+        "rights": [
+          {
+            "action": "change_system_settings",
+            "scope": "all"
+          },
+          {
+            "action": "change_network_security_settings",
+            "scope": "all"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "app-admin.me.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000d6a1"
+      }
+    }
+  },
+  {
+    "route": "app-admin.me.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-app-admina-0000000000000002"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000d6a2"
+      }
+    }
+  },
+  {
+    "route": "app-admin.me.get",
+    "name": "query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-app-admina-0000000000000001"
+      },
+      "query": {
+        "x": "1"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000d6a3"
+      }
+    }
+  },
+  {
+    "route": "app-admin.me.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-app-admina-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000d6a4"
+      }
+    }
+  },
+  {
     "route": "auth.backchannel-logout.post",
     "name": "sessions-closed",
     "request": {
@@ -75368,7 +75479,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.317.0",
+        "apiVersion": "1.318.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -75384,7 +75495,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.317.0",
+        "apiVersion": "1.318.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
