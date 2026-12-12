@@ -23,7 +23,8 @@ const entry = (status: number, code: string, messageKey: string): CatalogError =
 
 /**
  * Every entry: ten statuses, and session_expired and session_idle_expired
- * (SRV-1401), 401s picked by code, not by status.
+ * (SRV-1401), 401s picked by code, not by status, and route_retired
+ * (SRV-PLAN-V1-ZATVORI), a 410 picked by code.
  */
 export const ERROR_CATALOG: readonly CatalogError[] = Object.freeze(
   ERROR_CATALOG_DATA.errors.map(({ status, code, messageKey }) => entry(status, code, messageKey)),
@@ -63,8 +64,12 @@ export function route429Problems(errors: readonly { status: number; code: string
 
 /** The code that is looked up by name only; by status 401 stays unauthenticated. */
 export const SESSION_EXPIRED = "session_expired";
-/** Codes looked up by name only (SRV-1401 adds the idle expiry of a session). */
-const BY_CODE_ONLY: readonly string[] = [SESSION_EXPIRED, "session_idle_expired"];
+/**
+ * Codes looked up by name only (SRV-1401 adds the idle expiry of a session;
+ * SRV-PLAN-V1-ZATVORI the 410 of a retired route, so an expired link or import
+ * known only by its 410 never shows the text of a retired route).
+ */
+const BY_CODE_ONLY: readonly string[] = [SESSION_EXPIRED, "session_idle_expired", "route_retired"];
 
 const BY_STATUS: ReadonlyMap<number, CatalogError> = new Map(
   ERROR_CATALOG.filter((error) => !BY_CODE_ONLY.includes(error.code)).map((error) => [

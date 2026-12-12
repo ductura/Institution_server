@@ -57,33 +57,38 @@ it("reads no plan as a null question, empty lists and a null instant", async () 
   expect(query.mock.calls[1]![1]).toEqual(["izmisljeni-rad"]);
 });
 
-it("writes the whole plan through the RPC and answers it as kept", async () => {
-  query.mockResolvedValueOnce({ rows: [ROW], rowCount: 1 });
-  const written = await put(PLAN);
-  expect(written.status).toBe(200);
-  expect(await written.json()).toEqual(STATE);
-  expect(query.mock.calls[0]![0]).toMatch(
-    /collaboration\.put_work_plan\(\$1, \$2, \$3::jsonb, \$4::jsonb\)/,
-  );
-  expect(query.mock.calls[0]![1]).toEqual([
-    "izmisljeni-rad",
-    PLAN.question,
-    JSON.stringify(PLAN.purposes),
-    JSON.stringify(PLAN.terms),
-  ]);
+// SRV-PLAN-V1-ZATVORI: work.plan.put is closed. 401, then 404 for the relation as
+// the database reads it, and only then 410 route_retired; the body is never read
+// and the old write RPC is never called.
+const RETIRED = {
+  error: "route_retired",
+  code: "route_retired",
+  messageKey: "errors.routeRetired",
+  status: 410,
+};
+
+it("answers the old write 410 route_retired once the relation is read, and writes nothing", async () => {
+  for (const body of [PLAN, { question: null, purposes: [], terms: [] }, "{", { x: 1 }]) {
+    query.mockResolvedValueOnce({ rows: [ROW], rowCount: 1 });
+    const closed = await put(body);
+    expect(closed.status).toBe(410);
+    expect(closed.headers.get("connection")).toBe("close");
+    expect(await closed.json()).toMatchObject(RETIRED);
+  }
+  // A work never written is the owner's too: still 410, never a write.
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect((await put(PLAN)).status).toBe(410);
+  expect(query).toHaveBeenCalledTimes(5);
+  for (const [sql, params] of query.mock.calls) {
+    expect(sql).toMatch(/collaboration\.get_work_plan\(\$1\)/);
+    expect(sql).not.toMatch(/put_work_plan/);
+    expect(params).toEqual(["izmisljeni-rad"]);
+  }
 });
 
-it("an empty plan is written as such and answers no plan", async () => {
-  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
-  const cleared = await put({ question: null, purposes: [], terms: [] });
-  expect(cleared.status).toBe(200);
-  expect(await cleared.json()).toEqual({
-    question: null,
-    purposes: [],
-    terms: [],
-    updatedAt: null,
-  });
-  expect(query.mock.calls[0]![1]).toEqual(["izmisljeni-rad", null, "[]", "[]"]);
+it("the old write is 410 whatever its media type, once the session and the relation hold", async () => {
+  query.mockResolvedValueOnce({ rows: [ROW], rowCount: 1 });
+  expect((await put(PLAN, plan(), { "content-type": "text/plain" })).status).toBe(410);
 });
 
 it.each([
@@ -117,26 +122,33 @@ it.each([
   ],
   ["terms not an array", { ...PLAN, terms: {} }],
 ])("refuses a plan with a %s as 422 and never reaches the database", async (_name, body) => {
-  const refused = await put(body);
+  const refused = await put({ ...body, expectedStateVersion: "1" }, planState());
   expect(refused.status).toBe(422);
   expect(((await refused.json()) as { code: string }).code).toBe("invalid_input");
   expect(query).not.toHaveBeenCalled();
 });
 
 it("answers the closed refusals of the port: 401, 404 for the relation, 422 and 503", async () => {
-  for (const [code, status] of [
-    ["ZD401", 401],
-    ["ZD403", 404],
-    ["ZD422", 422],
-    ["XX000", 503],
+  for (const [code, status, closed] of [
+    ["ZD401", 401, 401],
+    ["ZD403", 404, 404],
+    // The read never refuses a plan; were it to, the closed write is no 422.
+    ["ZD422", 422, 503],
+    ["XX000", 503, 503],
   ] as const) {
     query.mockRejectedValueOnce(Object.assign(new Error("secret text"), { code }));
     const response = await put(PLAN);
-    expect(response.status).toBe(status);
+    // 401 and 404 come before 410: a closed route tells nobody whose work exists.
+    expect(response.status).toBe(closed);
     expect(JSON.stringify(await response.json())).not.toContain("secret text");
     query.mockRejectedValueOnce(Object.assign(new Error("secret text"), { code }));
     expect((await fetch(plan(), { headers: cookie })).status).toBe(status);
   }
+});
+
+it("a read that fails at the edge of the closed write is 503 and reported, never 410", async () => {
+  query.mockResolvedValueOnce({ rows: [{ ...ROW, terms: "x" }], rowCount: 1 });
+  expect((await put(PLAN)).status).toBe(503);
 });
 
 it("a row of an unexpected shape is 503, never passed on", async () => {
@@ -146,11 +158,17 @@ it("a row of an unexpected shape is 503, never passed on", async () => {
   expect((await fetch(plan(), { headers: cookie })).status).toBe(503);
 });
 
-it("needs a session, the media type and a body that is JSON", async () => {
+it("needs a session before anything, the old write included", async () => {
   expect((await fetch(plan())).status).toBe(401);
   expect((await fetch(plan(), { method: "PUT", headers: { origin: ORIGIN } })).status).toBe(401);
-  expect((await put(PLAN, plan(), { "content-type": "text/plain" })).status).toBe(415);
-  expect((await put("{")).status).toBe(400);
+  expect(
+    (
+      await fetch(plan(), {
+        method: "PUT",
+        headers: { origin: ORIGIN, "content-type": "text/plain" },
+      })
+    ).status,
+  ).toBe(401);
   expect(query).not.toHaveBeenCalled();
 });
 
@@ -270,9 +288,9 @@ it.each([
   expect(query).not.toHaveBeenCalled();
 });
 
-it("the old write takes no deadlines: dues there is 422", async () => {
-  expect((await put({ ...PLAN, dues: DUES })).status).toBe(422);
-  expect(query).not.toHaveBeenCalled();
+it("the old write takes no deadlines either: it is closed, 410 after the relation", async () => {
+  query.mockResolvedValueOnce({ rows: [ROW], rowCount: 1 });
+  expect((await put({ ...PLAN, dues: DUES })).status).toBe(410);
 });
 
 it("a write at a version that is no longer the plan's is 409 with no plan in the answer", async () => {
@@ -287,9 +305,11 @@ it("a write at a version that is no longer the plan's is 409 with no plan in the
   expect(text).not.toContain("stateVersion");
 });
 
-it("the old write has no conflict of its own: a ZD409 there is 503", async () => {
+it("the old read has no conflict of its own: a ZD409 there is 503, on the closed write too", async () => {
   query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
   expect((await put(PLAN)).status).toBe(503);
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
+  expect((await fetch(plan(), { headers: cookie })).status).toBe(503);
 });
 
 it.each([

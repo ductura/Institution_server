@@ -63,22 +63,22 @@ SELECT ok(NOT collaboration.is_plan_terms(jsonb_build_array(jsonb_build_object('
   'refused: an alias of 81 characters');
 
 -- 4. Through the RPCs: the owner keeps them, a clash is ZD422, nobody else writes them.
-SELECT is(pg_temp.ask('ana', $$ SELECT terms::text FROM collaboration.put_work_plan('doc-a', NULL, '[]',
-      '[{"term": "Primjer", "definition": "Izmišljeni pojam.", "kind": "term", "aliases": ["Uzorak"]}]') $$),
+SELECT is(pg_temp.ask('ana', $$ SELECT terms::text FROM collaboration.put_work_plan_v('doc-a', NULL, '[]',
+      '[{"term": "Primjer", "definition": "Izmišljeni pojam.", "kind": "term", "aliases": ["Uzorak"]}]', 0) $$),
   '[{"kind": "term", "term": "Primjer", "aliases": ["Uzorak"], "definition": "Izmišljeni pojam."}]',
   'Ana writes a term with an alias and it is kept');
 SELECT is(pg_temp.ask('ana', $$ SELECT terms->0->'aliases'->>0 FROM collaboration.get_work_plan('doc-a') $$), 'Uzorak',
   'and reads it back');
-SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM collaboration.put_work_plan('doc-a', NULL, '[]',
-      '[{"term": "Primjer", "definition": "D.", "kind": "term", "aliases": ["Uzorak"]}, {"term": "uzorak", "definition": "D.", "kind": "term"}]') $$),
-  'ZD422: invalid input', 'a term equal to an alias is refused through the old write');
+SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM collaboration.put_work_plan_v('doc-a', NULL, '[]',
+      '[{"term": "Primjer", "definition": "D.", "kind": "term", "aliases": ["Uzorak"]}, {"term": "uzorak", "definition": "D.", "kind": "term"}]', 1) $$),
+  'ZD422: invalid input', 'a term equal to an alias is refused through the versioned write too');
 SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM collaboration.put_work_plan_v('doc-a', NULL, '[]',
       '[{"term": "Primjer", "definition": "D.", "kind": "term", "aliases": ["primjer"]}]', 1) $$),
   'ZD422: invalid input', 'an alias equal to its term is refused through the versioned write');
 SELECT is(pg_temp.ask('ana', $$ SELECT terms->0->'aliases'->>0 FROM collaboration.get_work_plan('doc-a') $$), 'Uzorak',
   'a refused write changes nothing');
-SELECT is(pg_temp.ask('dora', $$ SELECT count(*) FROM collaboration.put_work_plan('doc-a', NULL, '[]',
-      '[{"term": "Primjer", "definition": "D.", "kind": "term", "aliases": ["Uzorak"]}]') $$),
+SELECT is(pg_temp.ask('dora', $$ SELECT count(*) FROM collaboration.put_work_plan_v('doc-a', NULL, '[]',
+      '[{"term": "Primjer", "definition": "D.", "kind": "term", "aliases": ["Uzorak"]}]', 1) $$),
   'ZD403: forbidden', 'another student of the course does not write Ana''s glossary');
 SELECT throws_ok($$ UPDATE collaboration.work_plan SET terms = '[{"term": "A", "definition": "D.", "kind": "term", "aliases": ["a"]}]'
                     WHERE document_id = 'doc-a' $$,

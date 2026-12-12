@@ -17,6 +17,11 @@
 // student's own deadlines of the chapters (dues), through get_work_plan_state and
 // put_work_plan_dues_v. A versioned write without dues keeps those kept; read and
 // write (the old routes) never see them and keep them too.
+//
+// SRV-PLAN-V1-ZATVORI (20261223260000): the old whole write is gone from the
+// port. Its RPC, collaboration.put_work_plan, is no longer the application's to
+// call, and work.plan.put answers 410 at the HTTP edge; read stays for
+// work.plan.get and for that route's check of the relation before its 410.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export type PlanPurpose = { readonly nodeId: string; readonly purpose: string };
@@ -57,7 +62,6 @@ export type VersionedWorkPlanAnswer =
 
 export type WorkPlanStore = {
   read(token: string, documentId: string): Promise<WorkPlanAnswer>;
-  write(token: string, documentId: string, plan: WorkPlanInput): Promise<WorkPlanAnswer>;
   readVersioned(token: string, documentId: string): Promise<VersionedWorkPlanAnswer>;
   /** Accepted only while the plan is at `expectedStateVersion`; otherwise conflict. */
   writeVersioned(
@@ -72,7 +76,6 @@ const COLUMNS = 'question, purposes, terms, updated_at AS "updatedAt"';
 const VERSIONED = `${COLUMNS}, dues, state_version::text AS "stateVersion", last_cleared_version::text AS "lastClearedVersion"`;
 const SQL = {
   read: `SELECT ${COLUMNS} FROM collaboration.get_work_plan($1)`,
-  write: `SELECT ${COLUMNS} FROM collaboration.put_work_plan($1, $2, $3::jsonb, $4::jsonb)`,
   readVersioned: `SELECT ${VERSIONED} FROM collaboration.get_work_plan_state($1)`,
   writeVersioned: `SELECT ${VERSIONED} FROM collaboration.put_work_plan_dues_v($1, $2, $3::jsonb, $4::jsonb, $5::jsonb, $6::bigint)`,
 } as const;
@@ -208,14 +211,12 @@ export function createWorkPlanStore(withActor: WithActor): WorkPlanStore {
       ),
     ),
   ];
-  /** The old routes have no conflict: a ZD409 there is not theirs. */
+  /** The old read has no conflict: a ZD409 there is not its. */
   const unversioned = (answer: Awaited<ReturnType<typeof run<WorkPlan>>>): WorkPlanAnswer =>
     answer.status === "conflict" ? { status: "unavailable" } : answer;
   return {
     read: async (token, documentId) =>
       unversioned(await run(token, SQL.read, [documentId], toPlan)),
-    write: async (token, documentId, plan) =>
-      unversioned(await run(token, SQL.write, args(documentId, plan), toPlan)),
     readVersioned: (token, documentId) =>
       run(token, SQL.readVersioned, [documentId], toVersionedPlan),
     writeVersioned: async (token, documentId, plan, expectedStateVersion) => {

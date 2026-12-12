@@ -23,11 +23,17 @@ const S5 = "00000000-0000-4000-8000-0000000019d5";
 const S6 = "00000000-0000-4000-8000-0000000019d6";
 const STUDENT = "00000000-0000-4000-8000-0000000019c1";
 const query = vi.fn<(sql: string, values?: readonly unknown[]) => unknown[]>();
+/** The document mode the scripted database gives the student's team state. */
+let documentMode = "separate_parts";
 const withActor: WithActor = (token, run) =>
   run({
     query: async (sql, values) => {
       expect(token).toBe(TOKEN);
-      const rows = sql.includes("identity.touch_current_session") ? [] : query(sql, values);
+      const rows = sql.includes("identity.touch_current_session")
+        ? []
+        : sql.startsWith("SELECT app.assignment_team_document_mode")
+          ? [{ documentMode }]
+          : query(sql, values);
       return { rows, rowCount: rows.length };
     },
   } as ActorTransaction);
@@ -80,6 +86,7 @@ afterAll(async () => {
   await withSource.close();
 });
 beforeEach(() => {
+  documentMode = "separate_parts";
   query.mockReset();
   readParts.mockReset();
   readParts.mockImplementation(parts("ready"));
@@ -238,7 +245,15 @@ it("turns the refusals of the RPCs into 404, 409, 422 and a failure into 503", a
 it("gives the setting and the student's team state in the shape of the contract", async () => {
   query.mockImplementation((sql) => {
     if (sql.includes("assignment_team_setting")) {
-      return [{ enabled: true, minSize: 2, maxSize: 4, formation: "teacher_assigned" }];
+      return [
+        {
+          enabled: true,
+          minSize: 2,
+          maxSize: 4,
+          formation: "teacher_assigned",
+          documentMode: "separate_parts",
+        },
+      ];
     }
     return [
       {
@@ -264,6 +279,7 @@ it("gives the setting and the student's team state in the shape of the contract"
     minSize: 2,
     maxSize: 4,
     formation: "teacher_assigned",
+    documentMode: "separate_parts",
   });
   expect(await (await call(`${STUDENT_BASE}/team`)).json()).toEqual({
     state: "member",
@@ -274,6 +290,7 @@ it("gives the setting and the student's team state in the shape of the contract"
         { givenName: "Ivo", familyName: "Zorić" },
       ],
     },
+    documentMode: "separate_parts",
   });
   query.mockImplementation(() => [
     {
@@ -297,6 +314,7 @@ it("gives the setting and the student's team state in the shape of the contract"
     state: "none",
     formation: "student_choice",
     openTeams: [{ teamId: TEAM, memberCount: 2 }],
+    documentMode: "separate_parts",
   });
   query.mockImplementation(() => [
     {
@@ -549,4 +567,98 @@ it("reads disabled for the teacher too once the teams are switched off, as the s
   expect(teacher).toBe(student);
   expect(JSON.parse(teacher)).toEqual({ state: "disabled" });
   expect(readParts).not.toHaveBeenCalled();
+});
+
+it("passes the document mode to the setter, or null to keep the mode in force", async () => {
+  const setting = { enabled: true, minSize: 2, maxSize: 4, formation: "student_choice" };
+  query.mockImplementation(() => [{ ...setting, documentMode: "shared_document" }]);
+  const put = (body: unknown) => call(SETTING, { method: "PUT", body });
+  expect(await (await put({ ...setting, documentMode: "shared_document" })).json()).toEqual({
+    ...setting,
+    documentMode: "shared_document",
+  });
+  expect(query).toHaveBeenLastCalledWith(expect.stringContaining("$6::text"), [
+    ASSIGNMENT,
+    true,
+    2,
+    4,
+    "student_choice",
+    "shared_document",
+  ]);
+  expect((await put(setting)).status).toBe(200);
+  expect(query).toHaveBeenLastCalledWith(expect.any(String), [
+    ASSIGNMENT,
+    true,
+    2,
+    4,
+    "student_choice",
+    null,
+  ]);
+  query.mockClear();
+  for (const documentMode of ["together", null, 1]) {
+    expect(await problem(await put({ ...setting, documentMode }))).toEqual({
+      status: 422,
+      code: "invalid_input",
+    });
+  }
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("refuses a change of the mode after the first acknowledgment as 409", async () => {
+  query.mockImplementation(() => {
+    throw refuse("ZD409");
+  });
+  expect(
+    await problem(
+      await call(SETTING, {
+        method: "PUT",
+        body: {
+          enabled: true,
+          minSize: 2,
+          maxSize: 4,
+          formation: "student_choice",
+          documentMode: "separate_parts",
+        },
+      }),
+    ),
+  ).toEqual({ status: 409, code: "conflict" });
+});
+
+it("tells the student before the work that the team shares one document and its members see each other's changes", async () => {
+  documentMode = "shared_document";
+  query.mockImplementation(() => [
+    {
+      rowKind: "member",
+      formation: "student_choice",
+      teamId: TEAM,
+      memberCount: null,
+      givenName: "Ana",
+      familyName: "Babić",
+    },
+  ]);
+  expect(await (await call(`${STUDENT_BASE}/team`)).json()).toEqual({
+    state: "member",
+    team: { teamId: TEAM, members: [{ givenName: "Ana", familyName: "Babić" }] },
+    documentMode: "shared_document",
+    documentNotice: "shared_document_members_see_changes",
+  });
+  query.mockImplementation(() => [
+    {
+      rowKind: "none",
+      formation: "teacher_assigned",
+      teamId: null,
+      memberCount: null,
+      givenName: null,
+      familyName: null,
+    },
+  ]);
+  expect(await (await call(`${STUDENT_BASE}/team`)).json()).toEqual({
+    state: "none",
+    formation: "teacher_assigned",
+    openTeams: [],
+    documentMode: "shared_document",
+    documentNotice: "shared_document_members_see_changes",
+  });
+  documentMode = "unknown";
+  expect((await call(`${STUDENT_BASE}/team`)).status).toBe(503);
 });
