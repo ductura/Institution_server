@@ -134,6 +134,9 @@ function raw(path: string, headers: [string, string][], body: string): Buffer {
 // A short body under a longer Content-Length is a wait or a client gone on a
 // real socket; the reader's own 400 is mutation-request.test.ts.
 const UNREACHABLE = new Set(["content-length-mismatch", "body-stream-error"]);
+const NOT_HERE: Step = { rows: [{ found: false, mentorships: [], committees: [], courses: [] }] };
+const PENDING = vectorsOf(REVOCATION_ID).find((v) => v.name === "true-with-pending-transfer")!
+  .response.body.pendingTransfer as Record<string, unknown>;
 /** What the database answers for each vector that reaches it. */
 const SCRIPT: Record<Kind, Record<string, Step[]>> = {
   confirmation: {
@@ -142,9 +145,15 @@ const SCRIPT: Record<Kind, Record<string, Step[]>> = {
     "not-found": [ADMIN, sqlError("ZD403")],
     unavailable: [ADMIN, sqlError("57P01")],
   },
+  // NF-A-MENTOR-PRIJENOS-SRV: after the revocation the same transaction reads what the person
+  // still holds (app.mentorship_transfer_preview); found false leaves pendingTransfer out.
   revocation: {
-    true: [{ rows: [{ revoked: true }] }],
-    false: [{ rows: [{ revoked: false }] }],
+    true: [{ rows: [{ revoked: true }] }, NOT_HERE],
+    false: [{ rows: [{ revoked: false }] }, NOT_HERE],
+    "true-with-pending-transfer": [
+      { rows: [{ revoked: true }] },
+      { rows: [{ found: true, ...PENDING }] },
+    ],
     forbidden: [sqlError("ZD403")],
     unavailable: [sqlError("57P01")],
   },
@@ -199,12 +208,13 @@ describe("what reaches the database", () => {
   });
 
   it("revocation sends only the path's id in lower case", async () => {
-    script = [{ rows: [{ revoked: true }] }];
+    script = [{ rows: [{ revoked: true }] }, NOT_HERE];
     await start();
     const got = await send(raw(ROUTE.revocation.path(TEACHER_ID.toUpperCase()), headers, "{}"));
     expect(JSON.parse(got.body)).toEqual({ revoked: true });
     expect(statements).toEqual([
       { sql: "SELECT institution.revoke_teacher_role($1) AS revoked", args: [TEACHER_ID] },
+      { sql: expect.stringContaining("app.mentorship_transfer_preview($1)"), args: [TEACHER_ID] },
     ]);
   });
 
