@@ -15,13 +15,13 @@ Retke v2 „Ustanove i postavke” i „Brisanje radova” ova tablica rastavlja
 
 ## Vrste računa
 
-| Kod                 | Vrsta računa                                      | Prijava                                                                         |
-| ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `student`           | Student                                           | AAI@EduHr (D-09)                                                                |
-| `teacher`           | Nastavnik ili profesor; nastavnik zadatka, mentor | AAI@EduHr (D-16)                                                                |
-| `institution_admin` | Administrator ustanove                            | AAI@EduHr (D-16)                                                                |
-| `app_admin`         | Administrator aplikacije (razina države)          | zasad se ne gradi (`not_built`); način odlučuje vlasnik, FIDO2 modul je spreman |
-| `network_engineer`  | Mrežni inženjer                                   | AAI@EduHr i FIDO2                                                               |
+| Kod                 | Vrsta računa                                      | Prijava                                                                     |
+| ------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| `student`           | Student                                           | AAI@EduHr (D-09)                                                            |
+| `teacher`           | Nastavnik ili profesor; nastavnik zadatka, mentor | AAI@EduHr (D-16)                                                            |
+| `institution_admin` | Administrator ustanove                            | AAI@EduHr (D-16)                                                            |
+| `app_admin`         | Administrator aplikacije (razina države)          | AAI@EduHr (D-16); postojeći račun koji vlasnik upiše u `identity.app_admin` |
+| `network_engineer`  | Mrežni inženjer                                   | AAI@EduHr i FIDO2                                                           |
 
 ## Opsezi
 
@@ -38,9 +38,9 @@ Opseg je gornja granica. Server uz njega uvijek provjerava odnos ili ustanovu ci
 
 ## Vrste računa u bazi
 
-Gdje je koja vrsta u glavnoj bazi (S-1J.1-b, DAN-798; matrica pristupa je `db/main/tests/130-account-kinds.sql`): student u `institution.course_member` (`role = 'student'`), nastavnik i admin ustanove u `institution.institution_role` (`teacher`, `admin`), mrežni inženjer u `identity.network_engineer_appointment`, admin aplikacije u `identity.app_admin`. U `identity.app_admin` nijedna uloga aplikacije ne piše; upisuje ga samo vlasnik izvan aplikacije (V-7). Mrežnog inženjera imenuje i opoziva samo potvrđeni admin svoje ustanove, kroz `identity.appoint_network_engineer` i `identity.revoke_network_engineer`, s retkom u `audit.network_engineer_event` u istoj naredbi (S-1J-c, DAN-809; `db/main/tests/133-network-engineer-appointment.sql`). Drugog admina svoje ustanove imenuje potvrđeni admin te ustanove kroz `institution.admin_appoint_admin`, s retkom u `audit.institution_admin_event` u istoj naredbi (S-1J-c2, DAN-810; `db/main/tests/134-admin-appoints-admin.sql`). Prvog admina nove ustanove i opoziv admina (i zadnjeg) i dalje radi samo operater, na pisani zahtjev (D-262 Q04, D-297; `db/main/tests/106-institution-admin-appointment.sql`).
+Gdje je koja vrsta u glavnoj bazi (S-1J.1-b, DAN-798; matrica pristupa je `db/main/tests/130-account-kinds.sql`): student u `institution.course_member` (`role = 'student'`), nastavnik i admin ustanove u `institution.institution_role` (`teacher`, `admin`), mrežni inženjer u `identity.network_engineer_appointment`, admin aplikacije u `identity.app_admin`. U `identity.app_admin` nijedna uloga aplikacije ne piše; upisuje ga samo vlasnik izvan aplikacije (V-7). Od APP-ADMIN-PRIJAVA redak u snazi imenuje postojeći račun (`user_id`, `institution_id`), a admin aplikacije se prijavljuje tim računom preko AAI@EduHr kao svaki korisnik ustanove (D-16), bez druge prijave i bez nove tajne; `identity.app_admin_actor()` je jedino mjesto koje to provjerava (`db/main/tests/350-app-admin-login.sql`). Mrežnog inženjera imenuje i opoziva samo potvrđeni admin svoje ustanove, kroz `identity.appoint_network_engineer` i `identity.revoke_network_engineer`, s retkom u `audit.network_engineer_event` u istoj naredbi (S-1J-c, DAN-809; `db/main/tests/133-network-engineer-appointment.sql`). Drugog admina svoje ustanove imenuje potvrđeni admin te ustanove kroz `institution.admin_appoint_admin`, s retkom u `audit.institution_admin_event` u istoj naredbi (S-1J-c2, DAN-810; `db/main/tests/134-admin-appoints-admin.sql`). Prvog admina nove ustanove i opoziv admina (i zadnjeg) i dalje radi samo operater, na pisani zahtjev (D-262 Q04, D-297; `db/main/tests/106-institution-admin-appointment.sql`).
 
-Matrica vrsta računa × radnja (S-1J-d, DAN-825) je `db/main/tests/135-account-kinds-matrix.sql`: jedan redak za svaku vrstu i radnju iz tablice niže. Ishod `allowed` ili `refused` provjerava se pozivom RPC-a kao `ductus_app` sa sesijom osobe te vrste (odbijeno je `ZD403`, ili `not_found` pri čitanju), a svaki se poziv vraća unatrag. `not_built` znači da u glavnoj bazi još nema RPC-a za tu radnju ili da vrsta nema prijavu (`app_admin`, V-7); redak tada navodi razlog. Test `server/roles/account-kinds-matrix-db.test.ts` uspoređuje retke s kodom: nova vrsta ili radnja bez retka, `allowed` na `none`, `refused` na dopuštenom opsegu ili ishod `app_admin` osim `not_built` ruše `pnpm test`.
+Matrica vrsta računa × radnja (S-1J-d, DAN-825) je `db/main/tests/135-account-kinds-matrix.sql`: jedan redak za svaku vrstu i radnju iz tablice niže. Ishod `allowed` ili `refused` provjerava se pozivom RPC-a kao `ductus_app` sa sesijom osobe te vrste (odbijeno je `ZD403`, ili `not_found` pri čitanju), a svaki se poziv vraća unatrag. `not_built` znači da u glavnoj bazi još nema RPC-a za tu radnju ili da vrsta u toj datoteci nema osobu (`app_admin`: redak upisuje samo superuser, pa ga ispituje `db/main/tests/350-app-admin-login.sql`); redak tada navodi razlog. Test `server/roles/account-kinds-matrix-db.test.ts` uspoređuje retke s kodom: nova vrsta ili radnja bez retka, `allowed` na `none`, `refused` na dopuštenom opsegu ili ishod vrste bez prijave osim `not_built` ruše `pnpm test`.
 
 ## Tablica prava
 
