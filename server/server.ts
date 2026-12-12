@@ -134,6 +134,8 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionOnboardingRoutesFor,
+  onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
   createOperatorActionRoutesFor,
   createInfrastructureHostSampler,
@@ -883,6 +885,14 @@ async function main(): Promise<void> {
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
       ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
+      // NF-O-USTANOVE-SRV: the operator brings a new institution in behind
+      // step 8 (institution, first administrator on a written request, display
+      // mark), each change through the operator trail and in the database's
+      // onboarding log; an institution's administrator reads its own log.
+      ...createInstitutionOnboardingRoutesFor(databases.main, {
+        trail: operatorTrail,
+        issuer: onboardingIssuer(process.env),
+      }),
       // NF-O-DNEVNIK-SRV: the log of the operator's actions across every
       // institution: the operator reads all of it behind step 8, a confirmed
       // administrator only its own institution's rows. Written by the database alone.

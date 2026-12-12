@@ -104,6 +104,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'input_rhythm_course_switch_event', '030-institution-access-matrix.sql'),
     ('audit', 'input_rhythm_switch_event', '226-input-rhythm-switch.sql'),
     ('audit', 'institution_admin_event', '134-admin-appoints-admin.sql'),
+    ('audit', 'institution_onboarding_event', '345-institution-onboarding.sql'),
     ('audit', 'institution_config_event', '188-institution-config.sql'),
     ('audit', 'late_submission_exception_event', '252-late-submission-exception.sql'),
     ('audit', 'mentorship_event', '104-mentorship-request.sql'),

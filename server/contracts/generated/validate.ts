@@ -1349,6 +1349,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 3
     )
   }),
+  "institution.onboarding.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "institution.operator-actions.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2306,6 +2312,66 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "ops.institution-administrators.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['slug'] === 'string') &&
+      value['slug'].length <= 64 &&
+      value['slug'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "ops.institution-administrators.post:body": (() => {
+  const local0 = /^\S+$/;
+  const local1 = /^\S(?:.*\S)?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['hrEduPersonUniqueId'] === 'string') &&
+      value['hrEduPersonUniqueId'].length <= 255 &&
+      value['hrEduPersonUniqueId'].length >= 1 &&
+      local0.test(value['hrEduPersonUniqueId']) &&
+      (typeof value['requestRef'] === 'string') &&
+      value['requestRef'].length <= 200 &&
+      value['requestRef'].length >= 1 &&
+      local1.test(value['requestRef']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "ops.institution-branding.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['slug'] === 'string') &&
+      value['slug'].length <= 64 &&
+      value['slug'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "ops.institution-branding.put:body": (() => {
+  const local0 = /^https:\/\/\S+$/;
+  const local1 = /^[A-Za-z0-9+/]+={0,2}$/;
+  const local2 = /^\S(?:.*\S)?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['shortLabel'] === 'string') &&
+      value['shortLabel'].length <= 6 &&
+      value['shortLabel'].length >= 1 &&
+      (((typeof value['universityNameHr'] === 'string') && value['universityNameHr'].length <= 200 && value['universityNameHr'].length >= 1) || ((value['universityNameHr'] === null))) &&
+      (((typeof value['universityNameEn'] === 'string') && value['universityNameEn'].length <= 200 && value['universityNameEn'].length >= 1) || ((value['universityNameEn'] === null))) &&
+      (((typeof value['sourceUrl'] === 'string') && value['sourceUrl'].length <= 2000 && value['sourceUrl'].length >= 9 && local0.test(value['sourceUrl'])) || ((value['sourceUrl'] === null))) &&
+      (((typeof value['permissionNote'] === 'string') && value['permissionNote'].length <= 500 && value['permissionNote'].length >= 1) || ((value['permissionNote'] === null))) &&
+      (((((value['logoMediaType'] === 'image/png')) || ((value['logoMediaType'] === 'image/webp')))) || ((value['logoMediaType'] === null))) &&
+      (((typeof value['logoBase64'] === 'string') && value['logoBase64'].length <= 349528 && value['logoBase64'].length >= 4 && local1.test(value['logoBase64'])) || ((value['logoBase64'] === null))) &&
+      (typeof value['requestRef'] === 'string') &&
+      value['requestRef'].length <= 200 &&
+      value['requestRef'].length >= 1 &&
+      local2.test(value['requestRef']) &&
+      Object.getOwnPropertyNames(value).length === 8
+    )
+  }
+  })(),
   "ops.institution-usage.get:params": (() => {
   const local0 = /^[a-z0-9-]{2,32}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -2324,6 +2390,50 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['month'] !== undefined ? ((typeof value['month'] === 'string') && local0.test(value['month'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['month'].includes(key))
+    )
+  }
+  })(),
+  "ops.institutions.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "ops.institutions.post:body": (() => {
+  const local0 = /^[a-z0-9-]{2,32}$/;
+  const local1 = /^\S(?:.*\S)?$/;
+  const local2 = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+  const local3 = /^\S(?:.*\S)?$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['slug'] === 'string') &&
+      local0.test(value['slug']) &&
+      (typeof value['displayName'] === 'string') &&
+      value['displayName'].length <= 200 &&
+      value['displayName'].length >= 1 &&
+      local1.test(value['displayName']) &&
+      (typeof value['aaiHomeOrg'] === 'string') &&
+      value['aaiHomeOrg'].length <= 253 &&
+      value['aaiHomeOrg'].length >= 3 &&
+      local2.test(value['aaiHomeOrg']) &&
+      (typeof value['studentSeats'] === 'number' && Number.isInteger(value['studentSeats'])) &&
+      value['studentSeats'] <= 1000000 &&
+      value['studentSeats'] >= 0 &&
+      (typeof value['teacherSeats'] === 'number' && Number.isInteger(value['teacherSeats'])) &&
+      value['teacherSeats'] <= 1000000 &&
+      value['teacherSeats'] >= 0 &&
+      (typeof value['networkEngineerSeats'] === 'number' && Number.isInteger(value['networkEngineerSeats'])) &&
+      value['networkEngineerSeats'] <= 1000000 &&
+      value['networkEngineerSeats'] >= 0 &&
+      (typeof value['institutionAdminSeats'] === 'number' && Number.isInteger(value['institutionAdminSeats'])) &&
+      value['institutionAdminSeats'] <= 1000000 &&
+      value['institutionAdminSeats'] >= 0 &&
+      (typeof value['requestRef'] === 'string') &&
+      value['requestRef'].length <= 200 &&
+      value['requestRef'].length >= 1 &&
+      local3.test(value['requestRef']) &&
+      Object.getOwnPropertyNames(value).length === 8
     )
   }
   })(),
