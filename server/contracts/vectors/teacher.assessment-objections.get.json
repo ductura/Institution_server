@@ -1,0 +1,150 @@
+{
+  "route": "teacher.assessment-objections.get",
+  "vectors": [
+    {
+      "name": "list",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "objections": [
+            {
+              "id": "00000000-0000-4000-8000-000000002107",
+              "publicationId": "00000000-0000-4000-8000-000000002101",
+              "criterionId": null,
+              "nodeId": null,
+              "text": "Prvi izmi\u0161ljeni prigovor.",
+              "state": "answered",
+              "answer": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+              "correctedPublicationId": null,
+              "createdAt": "2026-12-09T08:00:00.000Z",
+              "answeredAt": "2026-12-09T12:00:00.000Z",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "studentId": "00000000-0000-4000-8000-000000002104",
+              "answeredBy": "00000000-0000-4000-8000-000000002105"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002102",
+              "publicationId": "00000000-0000-4000-8000-000000002101",
+              "criterionId": "sources",
+              "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+              "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+              "state": "received",
+              "answer": null,
+              "correctedPublicationId": null,
+              "createdAt": "2026-12-10T09:15:00.000Z",
+              "answeredAt": null,
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "studentId": "00000000-0000-4000-8000-000000002104",
+              "answeredBy": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "objections": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000ec001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "assignmentId": "nije-uuid"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000ec002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000ec003"
+        }
+      }
+    }
+  ]
+}
