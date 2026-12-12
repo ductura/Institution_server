@@ -1721,6 +1721,23 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.work-access.get:query": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  const local1 = /^(?:(?!0000)\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|02-(?:0[1-9]|1\d|2[0-8]))|(?!0000)(?:\d\d(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}Z(?![\s\S])/;
+  const local2 = /^(?:(?!0000)\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|02-(?:0[1-9]|1\d|2[0-8]))|(?!0000)(?:\d\d(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}Z(?![\s\S])/;
+  const local3 = /^[1-9]\d{0,4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['documentId'] !== undefined ? ((typeof value['documentId'] === 'string') && value['documentId'].length <= 1024 && value['documentId'].length >= 1) : true) &&
+      (value['personId'] !== undefined ? ((typeof value['personId'] === 'string') && local0.test(value['personId'])) : true) &&
+      (value['since'] !== undefined ? ((typeof value['since'] === 'string') && local1.test(value['since'])) : true) &&
+      (value['until'] !== undefined ? ((typeof value['until'] === 'string') && local2.test(value['until'])) : true) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local3.test(value['page'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'personId', 'since', 'until', 'page'].includes(key))
+    )
+  }
+  })(),
   "institution.work-language.post:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

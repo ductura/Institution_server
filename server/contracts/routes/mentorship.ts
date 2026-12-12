@@ -139,7 +139,7 @@ export const mentorshipRoutes = [
 
 // NF-A-MENTOR-PRIJENOS-SRV (Ductus#2071; orchestrator 6 Dec 2026): the lasting transfer of a
 // leaving mentor's work by an administrator of the institution (migration
-// 20261223040000_mentorship_transfer.sql). The preview lists what a person holds that needs a
+// 20261223120000_mentorship_transfer.sql). The preview lists what a person holds that needs a
 // transfer: the open mentorships, the thesis committee places in force and the courses the person
 // teaches or holds (a course moves with the existing course handover). The transfer moves every open
 // mentorship and committee place to another confirmed teacher of the same institution in one

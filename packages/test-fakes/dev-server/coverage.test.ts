@@ -2422,6 +2422,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "institution.work-access.get": {
+    request: {
+      path: "/api/v1/institution/work-access?since=2026-12-01T00:00:00.000Z&until=2026-12-08T00:00:00.000Z&page=1",
+      as: "administrator",
+    },
+  },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
   "support.network-tool-runs.post": {
