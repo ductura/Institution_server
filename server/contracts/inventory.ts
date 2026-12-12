@@ -1053,6 +1053,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // POST-SRV-PREDLOSCI-KOMENTARA (Daniel 12. 12. 2026.): a teacher's feedback
+  // snippets; no Ductus route.
+  "app/api/teacher/feedback-snippets/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/teacher/feedback-snippets/[snippetId]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026., settings and sounds): the
   // caller's personal settings, read and written together; no Ductus route.
   "app/api/settings/personal/route.ts": {

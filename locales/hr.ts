@@ -2169,6 +2169,25 @@ export const hr = {
     summary: "Rok: {title}",
     mentorship: "Mentorski rad",
   },
+  // NF-O-ALARMI-DOJAVA-SRV: the mail to the operators when a readiness alarm
+  // opens or closes (server/alarms/alarm-notifier.ts); `{label}` is the kind
+  // below, `{time}` the time in UTC.
+  alarmNotice: {
+    opened: {
+      subject: "Ductura: alarm otvoren ({label})",
+      body: "Alarm „{label}” otvoren je {time}. Stanje i potvrdu alarma vidiš na ploči alarma u operatorskom sučelju.",
+    },
+    closed: {
+      subject: "Ductura: alarm zatvoren ({label})",
+      body: "Alarm „{label}” zatvoren je {time}. Povijest alarma vidiš na ploči alarma u operatorskom sučelju.",
+    },
+    kind: {
+      readyDatabase: "baza podataka",
+      readyStorage: "spremište zapisa",
+      readyQueue: "pozadinski poslovi",
+      readySigning: "potpisivanje zapisa",
+    },
+  },
 } as const;
 
 /** A text table with the keys of `hr`, any text in place of each Croatian one. */

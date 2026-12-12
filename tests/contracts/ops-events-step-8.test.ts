@@ -134,6 +134,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
+  createFeedbackSnippetRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -899,6 +900,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createInfrastructurePermissionRoutesFor(STAND_IN),
   ],
   ["createAppAdminRouteFor", () => [createAppAdminRouteFor(STAND_IN)]],
+  ["createFeedbackSnippetRoutesFor", () => createFeedbackSnippetRoutesFor(STAND_IN)],
   [
     "createOpsAlarmBoardRoutesFor",
     () => createOpsAlarmBoardRoutesFor(STAND_IN, { trail: STAND_IN }),

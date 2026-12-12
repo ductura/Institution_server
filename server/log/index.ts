@@ -101,6 +101,7 @@ export {
   type ActionRecordRole,
   type ActionRecordSubjectKind,
   type ActionRecorder,
+  type DrainableActionRecorder,
   type ActionRecorderOptions,
   type ActionRecordResult,
   type ActionRecordRow,

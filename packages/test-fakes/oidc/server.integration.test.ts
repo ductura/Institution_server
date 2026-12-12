@@ -158,6 +158,10 @@ describe("modes", () => {
       hrEduPersonUniqueID: [`demo-student@${DEMO_HOME_ORG}`],
       hrEduPersonHomeOrg: [DEMO_HOME_ORG],
       hrEduPersonAffiliation: ["student"],
+      // SRV-MENTOR-PRAVO: the study claims come through userinfo as well.
+      hrEduPersonStudentCategory: ["redoviti student:preddiplomski sveučilišni studij"],
+      hrEduPersonStudyYear: ["3"],
+      hrEduPersonStudyDuration: ["3"],
     });
   });
 
