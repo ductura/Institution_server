@@ -4,7 +4,7 @@ Zadatak SRV-MENTOR-PRAVO (Ductus#2071). Odluka vlasnika 12. 12. 2026. (odgovor n
 
 Status: PRIJEDLOG ugovora do neovisnog pregleda (migracija i prava, `Risk: critical`).
 
-## Na žici (API 1.318.0)
+## Na žici (API 1.320.0)
 
 | Ruta                                       | Promjena                                                                                                                                                                    |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
