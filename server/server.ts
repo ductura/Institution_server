@@ -46,6 +46,7 @@ import {
   createCourseSyllabusRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
+  createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
@@ -552,6 +553,7 @@ async function main(): Promise<void> {
       ...createCourseSyllabusRoutesFor(databases.main),
       ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
       ...createCourseAnnouncementsRoutesFor(databases.main),
+      ...createMessagesRoutesFor(databases.main),
       createStudentAssignmentsProgressRouteFor(databases.main),
       // NF-S-ARHIVA-SRV: the caller's own works, also of a course left.
       createStudentArchiveRouteFor(databases.main),

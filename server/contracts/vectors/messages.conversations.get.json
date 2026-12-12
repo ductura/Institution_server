@@ -1,0 +1,360 @@
+{
+  "route": "messages.conversations.get",
+  "vectors": [
+    {
+      "name": "direct-and-group",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "kind": "group",
+              "title": "Dogovor oko termina",
+              "createdBy": "00000000-0000-4000-8000-0000003510a3",
+              "createdAt": "2026-12-14T09:55:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2",
+                "00000000-0000-4000-8000-0000003510a3"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351033",
+                "conversationId": "00000000-0000-4000-8000-0000003510c2",
+                "senderId": "00000000-0000-4000-8000-0000003510a3",
+                "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+                "createdAt": "2026-12-14T10:00:00.000Z"
+              },
+              "unreadCount": 1
+            },
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "kind": "direct",
+              "title": null,
+              "createdBy": "00000000-0000-4000-8000-0000003510a2",
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351032",
+                "conversationId": "00000000-0000-4000-8000-0000003510c1",
+                "senderId": "00000000-0000-4000-8000-0000003510a1",
+                "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+                "createdAt": "2026-12-14T09:05:00.000Z"
+              },
+              "unreadCount": 0
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "direct-conversation",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "kind": "direct",
+              "title": null,
+              "createdBy": "00000000-0000-4000-8000-0000003510a2",
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351032",
+                "conversationId": "00000000-0000-4000-8000-0000003510c1",
+                "senderId": "00000000-0000-4000-8000-0000003510a1",
+                "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+                "createdAt": "2026-12-14T09:05:00.000Z"
+              },
+              "unreadCount": 0
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "group-with-title",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "kind": "group",
+              "title": "Dogovor oko termina",
+              "createdBy": "00000000-0000-4000-8000-0000003510a3",
+              "createdAt": "2026-12-14T09:55:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2",
+                "00000000-0000-4000-8000-0000003510a3"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351033",
+                "conversationId": "00000000-0000-4000-8000-0000003510c2",
+                "senderId": "00000000-0000-4000-8000-0000003510a3",
+                "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+                "createdAt": "2026-12-14T10:00:00.000Z"
+              },
+              "unreadCount": 1
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "more-than-a-page",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "kind": "group",
+              "title": "Dogovor oko termina",
+              "createdBy": "00000000-0000-4000-8000-0000003510a3",
+              "createdAt": "2026-12-14T09:55:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2",
+                "00000000-0000-4000-8000-0000003510a3"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351033",
+                "conversationId": "00000000-0000-4000-8000-0000003510c2",
+                "senderId": "00000000-0000-4000-8000-0000003510a3",
+                "body": "Sastanak grupe pomaknut je na petak.\nVidimo se u 10:00.",
+                "createdAt": "2026-12-14T10:00:00.000Z"
+              },
+              "unreadCount": 1
+            }
+          ],
+          "nextBefore": "00000000-0000-4000-8000-0000003510c2"
+        }
+      }
+    },
+    {
+      "name": "next-page",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-0000003510c2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "kind": "direct",
+              "title": null,
+              "createdBy": "00000000-0000-4000-8000-0000003510a2",
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351032",
+                "conversationId": "00000000-0000-4000-8000-0000003510c1",
+                "senderId": "00000000-0000-4000-8000-0000003510a1",
+                "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+                "createdAt": "2026-12-14T09:05:00.000Z"
+              },
+              "unreadCount": 0
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "no-conversations",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000351080"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000351081"
+        }
+      }
+    },
+    {
+      "name": "cursor-not-of-caller",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-0000003510ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000351082"
+        }
+      }
+    },
+    {
+      "name": "invalid-cursor",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        },
+        "query": {
+          "before": "neispravno"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000351083"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000351084"
+        }
+      }
+    }
+  ]
+}
