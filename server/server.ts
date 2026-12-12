@@ -237,6 +237,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
+  createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createAcknowledgmentRouteFor,
   createWebAuthnRoutesFor,
@@ -687,6 +688,8 @@ async function main(): Promise<void> {
       ...createAssignmentTemplateRoutesFor(databases.main),
       // SRV-V17-FORMAT-RULES: the format rules of an assignment for the check before submission.
       ...createFormatRulesRoutesFor(databases.main),
+      // SRV-PRAVILA-FAKULTETA: the student's choice of rules for the own work (unit, other, free).
+      ...createWorkRulesRoutesFor(databases.main),
       // SRV-1606: the teacher returns the whole submitted work for revision.
       ...createReturnForRevisionRoutesFor(databases.main, recordTeaching),
       // The student acknowledges the assignment notice shown by the browser (DAN-306).

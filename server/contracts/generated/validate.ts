@@ -4160,6 +4160,33 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "student.work-rules.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.work-rules.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.work-rules.put:body": (() => {
+  const local0 = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['mode'] === 'unit')) || ((value['mode'] === 'other')) || ((value['mode'] === 'free'))) &&
+      (value['profileId'] !== undefined ? ((((typeof value['profileId'] === 'string') && value['profileId'].length <= 120 && value['profileId'].length >= 1 && local0.test(value['profileId'])) || ((value['profileId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['mode', 'profileId'].includes(key))
+    )
+  }
+  })(),
   "student.work-sources.check.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

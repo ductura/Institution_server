@@ -21,7 +21,8 @@ type Blueprint = {
     region: string;
     dockerfilePath: string;
     dockerContext: string;
-    healthCheckPath: string;
+    healthCheckPath?: string;
+    dockerCommand?: string;
     envVars: EnvVar[];
   }[];
   databases: { name: string; region: string; databaseName: string; postgresMajorVersion: string }[];
@@ -30,6 +31,8 @@ const blueprint = parse(read("render.yaml")) as Blueprint;
 const WEB = "ductura-institution-server";
 /** POGON-BACKUP-RASPORED: the nightly backup, held by infra/backup/render-cron.test.ts. */
 const BACKUP = "ductura-institution-backup";
+/** POGON-RENDER-WORKER: the worker process as its own service, from the same image. */
+const WORKER = "ductura-institution-worker";
 const service = blueprint.services.find((s) => s.name === WEB)!;
 const keys = service.envVars.map((v) => v.key);
 
@@ -53,9 +56,10 @@ const LOGIN_REQUIRED = [
 
 describe("render.yaml", () => {
   it("is one Docker web service of the production stage of infra/web/Dockerfile", () => {
-    // The web service and the backup cron job, nothing else.
+    // The web service, the worker process and the backup cron job, nothing else.
     expect(blueprint.services.map((s) => [s.type, s.name])).toEqual([
       ["web", WEB],
+      ["worker", WORKER],
       ["cron", BACKUP],
     ]);
     expect(service).toMatchObject({
@@ -92,6 +96,10 @@ describe("render.yaml", () => {
     for (const name of [...POOL_VARIABLES, ...LOGIN_REQUIRED, "APP_ORIGIN"]) {
       expect(keys).toContain(name);
     }
+  });
+
+  it("keeps the image's CMD for the web service", () => {
+    expect(Object.keys(service)).not.toContain("dockerCommand");
   });
 
   it("gives the web service no login of the worker process", () => {
@@ -156,5 +164,104 @@ describe("render.yaml", () => {
   it("is described in docs/DEPLOY.md, every variable by name", () => {
     const doc = read("docs/DEPLOY.md");
     for (const name of keys) expect(doc).toContain(`\`${name}\``);
+  });
+});
+
+// POGON-RENDER-WORKER: the API and the background jobs on separate CPU.
+describe("the worker service of render.yaml", () => {
+  const worker = blueprint.services.find((s) => s.name === WORKER)!;
+  const workerKeys = worker.envVars.map((v) => v.key);
+  const composition = read("server/http/worker-composition.ts");
+  /** The exec-form CMD of the image's final stage, the web process. */
+  const imageCmd = [...read("infra/web/Dockerfile").matchAll(/^CMD (\[.*\])$/gmu)].at(-1)![1]!;
+  const webCommand = JSON.parse(imageCmd) as string[];
+
+  it("is a background worker from the same image and stage as the web service", () => {
+    expect(worker).toMatchObject({
+      type: "worker",
+      runtime: "docker",
+      region: service.region,
+      dockerfilePath: service.dockerfilePath,
+      dockerContext: service.dockerContext,
+    });
+    // No target: the production stage, never the test server (D-09); a worker serves no route.
+    expect(Object.keys(worker)).not.toContain("dockerTarget");
+    expect(Object.keys(worker)).not.toContain("healthCheckPath");
+  });
+
+  it("starts dist/worker.js with the node flags of the web process, nothing else", () => {
+    expect(webCommand.at(-1)).toBe("dist/server.js");
+    expect(worker.dockerCommand).toBe([...webCommand.slice(0, -1), "dist/worker.js"].join(" "));
+    // The image carries the worker's bundle, which the build makes from server/worker-main.ts.
+    expect(read("infra/web/Dockerfile")).toContain(
+      "COPY --from=build /src/dist/worker.js dist/worker.js",
+    );
+    expect(read("scripts/build/server.ts")).toContain("worker-main.ts");
+  });
+
+  it("names every variable without a value: each is entered in Render, none is in the repository", () => {
+    for (const variable of worker.envVars) {
+      expect(variable).toEqual({ key: variable.key, sync: false });
+    }
+    expect(new Set(workerKeys).size).toBe(workerKeys.length);
+  });
+
+  it("names every variable the worker process reads, the required ones first", () => {
+    // workerEnvironmentProblems refuses the start without these two; originProblems checks APP_ORIGIN.
+    expect(composition).toContain("const url = env.WORKER_DATABASE_URL;");
+    expect(composition).toContain('WORKER_EVIDENCE_DOMAIN_VARIABLE = "WORKER_EVIDENCE_DOMAIN_ID"');
+    expect(workerKeys.slice(0, 3)).toEqual([
+      "WORKER_DATABASE_URL",
+      "WORKER_EVIDENCE_DOMAIN_ID",
+      "APP_ORIGIN",
+    ]);
+    // Every variable the composition names (WORKER_*, the retention login) is on the service.
+    const named = namesIn(composition, /_VARIABLE = "([A-Z_]+)"/gu);
+    expect(named).toEqual(expect.arrayContaining([RETENTION_VARIABLE, "WORKER_ANCHOR_WITNESSES"]));
+    for (const name of named) expect(workerKeys).toContain(name);
+    expect(composition).toContain("env.LOGS_READER_DATABASE_URL");
+    expect(workerKeys).toContain("LOGS_READER_DATABASE_URL");
+    // The signer and the storage, the same names as on the web service.
+    for (const name of keys.filter(
+      (key) =>
+        key.startsWith("DUCTUS_KMS_") || key.startsWith("EVIDENCE_") || key.startsWith("AWS_"),
+    )) {
+      expect(workerKeys).toContain(name);
+    }
+  });
+
+  it("gets no login or secret only the web process uses", () => {
+    for (const name of [
+      "APP_DATABASE_URL",
+      "AUTH_DATABASE_URL",
+      "LOGS_DATABASE_URL",
+      "LEGAL_DATABASE_URL",
+      "DUCTUS_AUTH_PROVIDER",
+      "OIDC_CLIENT_SECRET",
+      "DUCTURA_PROVISIONING_TOKEN",
+      "TRUSTED_PROXIES",
+    ]) {
+      expect(workerKeys).not.toContain(name);
+    }
+    for (const name of LOGIN_REQUIRED) expect(workerKeys).not.toContain(name);
+  });
+
+  it("never sets a switch of local work, tests or the fake provider", () => {
+    for (const name of [
+      "NODE_ENV",
+      "DUCTURA_MODE",
+      "DUCTURA_DEPLOYMENT",
+      "DUCTUS_DEV_SIGNING_KEY_FILE",
+      "HOST",
+      "PORT",
+    ]) {
+      expect(workerKeys).not.toContain(name);
+    }
+  });
+
+  it("is described in docs/DEPLOY.md, every variable by name", () => {
+    const doc = read("docs/DEPLOY.md");
+    expect(doc).toContain(`\`${WORKER}\``);
+    for (const name of workerKeys) expect(doc).toContain(`\`${name}\``);
   });
 });

@@ -1792,6 +1792,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7149374472",
   },
+  // SRV-PRAVILA-FAKULTETA (ED-PRAVILA-FAKULTETA): the student's choice of rules for the own work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/work-rules/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7655612767",
+  },
   // SRV-1606 (Ductus#2052, WEB-2155): the teacher returns the whole submitted work for revision.
   "app/api/works/[documentId]/return-for-revision/route.ts": {
     methods: ["POST"],
