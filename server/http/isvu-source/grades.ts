@@ -344,18 +344,23 @@ export function createIsvuGradeRoutes(options: IsvuGradeRouteOptions): Route[] {
             if (port === null) throw new IsvuGradeRollback<Answer>(REFUSED.disabled);
             if (confirmation.outcome === "expired") return REFUSED.expired;
             if (confirmation.outcome === "already_confirmed") return REFUSED.alreadyConfirmed;
-            if (
-              confirmation.outcome === "confirmed" &&
-              held !== undefined &&
-              held.ready.length > 0 &&
-              held.delivered !== true
-            ) {
-              const batch = held.ready;
+            // The database holds this export's row locked (FOR UPDATE) from here
+            // to the commit, so the preview is read again: a confirmation that
+            // waited for the lock sees the delivery of one that held it and
+            // rolled back, and does not send the same grades twice.
+            const current =
+              confirmation.outcome === "confirmed" ? options.previews.take(id, course) : undefined;
+            if (confirmation.outcome === "confirmed" && current === undefined) {
+              // Expired in memory since it was read: nothing recorded, nothing sent.
+              throw new IsvuGradeRollback<Answer>(REFUSED.expired);
+            }
+            if (current !== undefined && current.ready.length > 0 && current.delivered !== true) {
+              const batch = current.ready;
               const outcome = await port.submitGrades(
-                held.sourceCourseKey,
+                current.sourceCourseKey,
                 batch,
                 confirmGradeBatch({
-                  sourceCourseKey: held.sourceCourseKey,
+                  sourceCourseKey: current.sourceCourseKey,
                   batchSha256: gradeBatchSha256(batch),
                 }),
               );

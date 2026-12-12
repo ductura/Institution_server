@@ -3,7 +3,9 @@
 // kept until a confirmation commits, so the retry with the same request key
 // records it; the batch, already delivered, is not sent a second time. A fake
 // IsvuGradeExports stands for the database; the source is a counting port. All
-// values are invented.
+// values are invented. Two confirmations that overlap, the first rolling back
+// after its batch was received, send it once: the second reads the delivery
+// state again after it holds the export's lock.
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { IsvuGradeExports } from "../../database/index.ts";
@@ -129,5 +131,121 @@ describe("teacher.isvu-grades-confirm.post when the commit fails after sending",
     const again = await post(confirmPath, { requestKey: KEY });
     expect(again.body).toMatchObject({ sent: 1, replayed: true });
     expect(sends).toBe(1);
+  });
+});
+
+describe("teacher.isvu-grades-confirm.post when two confirmations overlap", () => {
+  it("sends the batch once when the first rolls back after sending and the second waited for the lock", async () => {
+    const overlapPreviews = createGradePreviews();
+    let sends = 0;
+    let commitFails = true;
+    let confirmedAt: string | null = null;
+    let arrived = 0;
+    let secondArrived: () => void = () => undefined;
+    const bothArrived = new Promise<void>((resolve) => {
+      secondArrived = resolve;
+    });
+    // The export row's FOR UPDATE lock: one confirmation from `within` to its
+    // COMMIT or rollback, the other waits for it.
+    let lock: Promise<unknown> = Promise.resolve();
+    const port: IsvuPort = {
+      mode: "mock",
+      listCourses: async () => [],
+      listEnrolled: async () => [
+        { identifier: IDENTIFIER, givenName: "Lana", familyName: "Brezik" },
+      ],
+      submitGrades: async (_key, batch) => {
+        sends += 1;
+        return { ok: true, sent: batch.length, mode: "mock" };
+      },
+    };
+    const exports: IsvuGradeExports = {
+      async preview(_token, _input, within) {
+        const value = await within({
+          institutionSlug: "demo-fakultet",
+          exportId: EXPORT,
+          expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+          students: [{ studentId: STUDENT, identifier: IDENTIFIER }],
+        });
+        return { status: "done", value };
+      },
+      async confirm(_token, input, within) {
+        arrived += 1;
+        // Both handlers read the preview before either holds the lock.
+        if (arrived === 2) secondArrived();
+        else await bothArrived;
+        const run = lock.then(async () => {
+          if (confirmedAt !== null) {
+            return within({
+              institutionSlug: "demo-fakultet",
+              outcome: "already_confirmed",
+              sentCount: 1,
+              confirmedAt,
+            });
+          }
+          const at = new Date().toISOString();
+          const value = await within({
+            institutionSlug: "demo-fakultet",
+            outcome: "confirmed",
+            sentCount: input.sent ?? 0,
+            confirmedAt: at,
+          });
+          if (commitFails) {
+            commitFails = false;
+            throw new Error("commit failed");
+          }
+          confirmedAt = at;
+          return value;
+        });
+        lock = run.catch(() => undefined);
+        return { status: "done", value: await run };
+      },
+    };
+    server = await startServer({
+      host: "127.0.0.1",
+      port: 0,
+      layers: createLayers({ expectedOrigin: ORIGIN }),
+      databases: createDatabases(),
+      routes: createIsvuGradeRoutes({
+        exports,
+        portFor: () => port,
+        previews: overlapPreviews,
+        recordActivity: async () => undefined,
+      }),
+    });
+    const post = async (path: string, body: unknown) => {
+      const got = await fetch(`http://127.0.0.1:${server!.port}${path}`, {
+        method: "POST",
+        headers: {
+          origin: ORIGIN,
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          cookie: `__Host-ductus_session=${TOKEN}`,
+        },
+        body: JSON.stringify(body),
+      });
+      return { status: got.status, body: (await got.json()) as Record<string, unknown> };
+    };
+
+    const preview = await post(`/api/v1/teacher/courses/${COURSE}/isvu-grades/preview`, {
+      sourceCourseKey: "SYN-101",
+      grades: [{ studentId: STUDENT, grade: 4 }],
+    });
+    expect(preview.status).toBe(200);
+    const confirmPath = `/api/v1/teacher/courses/${COURSE}/isvu-grades/${EXPORT}/confirm`;
+
+    // Whichever holds the lock first fails to commit; the other one records.
+    const answers = await Promise.all([
+      post(confirmPath, { requestKey: KEY }),
+      post(confirmPath, { requestKey: "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3da2" }),
+    ]);
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 503]);
+    expect(answers.find((a) => a.status === 200)?.body).toMatchObject({
+      sent: 1,
+      replayed: false,
+    });
+    expect(sends).toBe(1);
+    expect(overlapPreviews.take(EXPORT, COURSE)).toBeUndefined();
+    overlapPreviews.close();
   });
 });
