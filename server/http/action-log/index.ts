@@ -21,6 +21,7 @@ import type { ActionRecorder } from "../../log/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
+import { createActionLogExportRoute } from "./export.ts";
 
 // KONZ-CITANJE-SRV: the four reads of the action record (README.md). Each
 // route asks the main database for the caller's scope (its own relation),
@@ -164,17 +165,23 @@ function createRoute(
   };
 }
 
-/** The four routes over one reader; tests pass a fake reader and a fake recorder. */
+/**
+ * The four reads and the administrator's extract (export.ts) over one reader;
+ * tests pass a fake reader and a fake recorder.
+ */
 export function createActionLogRoutes(
   reader: ActionLogReader,
   options: ActionLogOptions = {},
 ): Route[] {
-  return (["operator", "institution", "course", "own"] as const).map((view) =>
-    createRoute(view, reader, options),
-  );
+  return [
+    ...(["operator", "institution", "course", "own"] as const).map((view) =>
+      createRoute(view, reader, options),
+    ),
+    createActionLogExportRoute(reader, options),
+  ];
 }
 
-/** The four routes over main's withActor and the logs reader; server/server.ts mounts them. */
+/** The five routes over main's withActor and the logs reader; server/server.ts mounts them. */
 export function createActionLogRoutesFor(
   main: { withActor: WithActor },
   logsReader: { actionLog: ActionLogQuery },
