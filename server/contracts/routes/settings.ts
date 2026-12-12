@@ -27,6 +27,8 @@ const Bound = Type.Union([
     { additionalProperties: false, minProperties: 1 },
   ),
 ]);
+// The section of a personal key in the catalogue (POST-SRV-OSOBNO-TEMELJ).
+const Group = Type.String({ maxLength: 32, pattern: "^[a-z][a-z0-9_]*$" });
 /** ISO 8601 UTC, as Date.toISOString. */
 const Instant = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" });
 
@@ -38,6 +40,9 @@ const Definition = closed({
   min: Type.Optional(Type.Integer()),
   max: Type.Optional(Type.Integer()),
   values: Type.Optional(Type.Array(Type.String({ maxLength: 256 }), { minItems: 1 })),
+  // POST-SRV-OSOBNO-TEMELJ: the section of a personal key, so an interface
+  // builds its sections without a list of its own. Only personal keys have it.
+  group: Type.Optional(Group),
 });
 
 // The refusals of the mutation guard and body reader, as profile.ts; under
@@ -162,4 +167,81 @@ export const settingsValuesPut = defineRoute({
   ],
 });
 
-export const settingsRoutes = [settingsCatalogueGet, settingsValuesGet, settingsValuesPut] as const;
+// POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026., settings and sounds): the
+// caller's personal settings in one read and one write of several keys. The
+// store is settings.value at the personal level (no new table); every key is
+// a personal key of the catalogue, with the value that holds for the caller
+// and where it comes from.
+const PersonalState = closed({
+  values: Type.Array(
+    closed({
+      key: Key,
+      value: Value,
+      source: Type.Union([
+        Type.Literal("personal"),
+        Type.Literal("institution"),
+        Type.Literal("default"),
+      ]),
+      bound: Type.Union([Bound, Type.Null()]),
+      updatedAt: Type.Union([Instant, Type.Null()]),
+    }),
+  ),
+});
+
+export const settingsPersonalGet = defineRoute({
+  id: "settings.personal.get",
+  method: "GET",
+  path: "/api/v1/settings/personal",
+  inventory: "app/api/settings/personal/route.ts",
+  access: "signed_in",
+  summary:
+    "The caller's personal settings: every personal key of the catalogue, by catalogue order, with the value that holds for the caller, its source (personal: the caller's own row; institution: the institution's value; default: the catalogue's), the narrowest bound of the institution or null, and the time of the caller's own row or null. Only the caller's own rows are read; nobody reads another person's.",
+  request: {},
+  responses: [{ status: 200, description: "the caller's personal settings", body: PersonalState }],
+  errors: [error(401, "unauthorized"), error(503, "unavailable")],
+});
+
+export const settingsPersonalPatch = defineRoute({
+  id: "settings.personal.patch",
+  method: "PATCH",
+  path: "/api/v1/settings/personal",
+  inventory: "app/api/settings/personal/route.ts",
+  access: "signed_in",
+  summary:
+    "Sets several of the caller's personal settings in one transaction, all or none: each item sets its key's personal value, and a null value removes the caller's row so the institution's value or the default holds again. Every key is a personal key of the catalogue, at most once, with a value of its kind inside its limits; anything else gives 422 and changes nothing. A value outside the institution's bound gives 409 and changes nothing. Every change is kept with its author, time, old and new value. The answer is the state of settings.personal.get after the write, and changed names the keys whose row changed.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 8192,
+    body: closed({
+      values: Type.Array(closed({ key: Key, value: Type.Union([Value, Type.Null()]) }), {
+        minItems: 1,
+        maxItems: 32,
+      }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "saved, all keys together",
+      body: closed({
+        values: PersonalState.properties.values,
+        changed: Type.Array(Key),
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_ERRORS,
+    error(401, "unauthorized"),
+    error(409, "bound_crossed"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const settingsRoutes = [
+  settingsCatalogueGet,
+  settingsValuesGet,
+  settingsValuesPut,
+  settingsPersonalGet,
+  settingsPersonalPatch,
+] as const;

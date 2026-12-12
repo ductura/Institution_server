@@ -58,7 +58,13 @@ it("returns the catalogue only with a live session", async () => {
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toMatchObject({
     keys: expect.arrayContaining([
-      { key: "notifications.email", levels: ["personal"], kind: "boolean", default: true },
+      {
+        key: "notifications.email",
+        levels: ["personal"],
+        kind: "boolean",
+        default: true,
+        group: "notifications",
+      },
     ]),
   });
 });
