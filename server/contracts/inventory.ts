@@ -1069,6 +1069,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
   },
+  // NF-O-DNEVNIK-SRV (orchestrator 6. 12. 2026.): the log of the operator's
+  // actions, for the operator and the institution's administrator; no Ductus route.
+  "app/api/ops/operator-actions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736910",
+  },
+  "app/api/institution/operator-actions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736910",
+  },
   // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
   // the permission infrastructure; no Ductus route.
   "app/api/infrastructure/metrics/route.ts": {
@@ -1481,6 +1491,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/notifications/course-announcements/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
+  // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice;
+  // no Ductus route.
+  "app/api/institution/teachers/[teacherId]/mentorship-transfer/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641738577",
+  },
+  "app/api/notifications/mentor-changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641738577",
   },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],

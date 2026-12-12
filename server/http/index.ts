@@ -91,6 +91,10 @@ export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revisio
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
+export {
+  createMentorshipTransferRoutes,
+  createMentorshipTransferRoutesFor,
+} from "./mentorship-transfer/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export {
   createInstitutionUsageMetricsRouteFor,
@@ -108,6 +112,10 @@ export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";
+export {
+  createOperatorActionRoutes,
+  createOperatorActionRoutesFor,
+} from "./operator-actions/index.ts";
 export {
   createInfrastructureHostSampler,
   createInfrastructureMetricsRoute,
