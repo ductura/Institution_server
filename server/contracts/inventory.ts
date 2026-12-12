@@ -1122,6 +1122,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641070994",
   },
+  // NF-A-TRAG-PRISTUPA-SRV (Ductus#2071): the administrator's trail of the
+  // openings of works over audit.access_log; no Ductus route.
+  "app/api/institution/work-access/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641737697",
+  },
   // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
   // switch, read by anyone and switched by an operator; no Ductus route.
   "app/api/app-state/route.ts": {
@@ -1161,6 +1167,24 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/branding/logo/[hash]/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7380586175",
+  },
+  // NF-O-USTANOVE-SRV (orchestrator 6. 12. 2026.): the operator brings a new
+  // institution in, and its administrator reads the log; no Ductus route.
+  "app/api/ops/institutions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
+  "app/api/ops/institutions/[slug]/administrators/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
+  "app/api/ops/institutions/[slug]/branding/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
+  },
+  "app/api/institution/onboarding/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736146",
   },
   // SRV-1706 (plan M10.4): the student's access log in days; no Ductus route.
   "app/api/works/[documentId]/access/route.ts": {

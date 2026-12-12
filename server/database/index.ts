@@ -125,6 +125,14 @@ export type {
   InstitutionProvisionOutcome,
   InstitutionSeats,
   ProvisionedInstitution,
+  InstitutionOnboarding,
+  OnboardingAction,
+  OnboardingRefusal,
+  OperatorBrandingWrite,
+  OperatorInstitutionInput,
+  OperatorInstitutionRow,
+  OperatorOnboardingEvent,
+  OwnOnboardingEvent,
 } from "./institution-provisioning.ts";
 export type { MyAccount, MyAccountReader, MyAccountResult, MyAccountRole } from "./my-account.ts";
 export type {
@@ -249,7 +257,10 @@ export { DATABASE_HEALTH_WORDS, handleConnectionErrors } from "./registry.ts";
 export { createBackchannelLogout } from "./backchannel-logout.ts";
 export { createActorReader } from "./current-actor.ts";
 export { createOpenSession } from "./open-session.ts";
-export { createInstitutionProvisioning } from "./institution-provisioning.ts";
+export {
+  createInstitutionOnboarding,
+  createInstitutionProvisioning,
+} from "./institution-provisioning.ts";
 export { createMyAccountReader, MY_ACCOUNT_ROLES } from "./my-account.ts";
 // SRV-1403: the caller's own staff affiliation (identity.my_staff_affiliation).
 export {
@@ -1522,10 +1533,14 @@ export {
 } from "./retention-dry-run/index.ts";
 export {
   createWorkAccessReader,
+  createWorkAccessTrail,
   NOT_A_PERSON_READ,
   WORK_READ_PATHS,
   type WorkAccessPage,
   type WorkAccessReader,
+  type WorkAccessTrail,
+  type WorkAccessTrailFilter,
+  type WorkAccessTrailResult,
 } from "./access-log/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {

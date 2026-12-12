@@ -6,3 +6,5 @@
 - `access-log.test.ts` drži pozivatelje u `server/` jednakima popisu i provjerava da navedeni pgTAP dokaz čita `audit.access_log`.
 
 Nova funkcija koja vraća tekst ili sažetak rada ne prolazi test dok se ne upiše u jedan od dva popisa.
+
+- `trail.ts` (NF-A-TRAG-PRISTUPA-SRV): čitač za `institution.work-access.get`, revizijski trag otvaranja radova za potvrđenog administratora ustanove. Jedan poziv `app.institution_work_access` (20261223040000), koji odlučuje tko čita (ZD401, ZD403), provjerava ulaz (ZD422) i filtre (ZD404 za rad ili osobu druge ustanove i nepostojeće), pa u istoj transakciji `app.current_actor()` za zapis čitanja (`log_read`). Stranica se traži za redak dulja, pa odgovor kaže samo postoji li sljedeća, nikad koliko redaka ima (D-274 MQ10). Recenzent ostaje bez identiteta; uloga ili površina koju poslužitelj ne zna čita se kao `unknown`, bez čitatelja. Redak u koji čitanje ne može jamčiti daje `unavailable` za cijeli odgovor.

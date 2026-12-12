@@ -23,6 +23,7 @@ import {
   courseAggregateGet,
   institutionConfigRoutes,
   institutionBrandingRoutes,
+  institutionOnboardingRoutes,
   institutionUsageGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
@@ -357,6 +358,13 @@ export {
   institutionBrandingGet,
   institutionBrandingLogoGet,
   institutionBrandingPut,
+  OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
+  opsInstitutionBrandingPut,
+  INSTITUTION_ONBOARDING_PAGE,
+  institutionOnboardingGet,
+  opsInstitutionAdministratorsPost,
+  opsInstitutionsGet,
+  opsInstitutionsPost,
   institutionSessionsLiveGet,
   LiveSession,
   opsSessionsLiveGet,
@@ -405,7 +413,15 @@ export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/in
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
 export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
 export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./routes/index.ts";
-export { WORK_ACCESS_ROLES, WORK_ACCESS_SURFACES, workAccessGet } from "./routes/index.ts";
+export {
+  institutionWorkAccessGet,
+  WORK_ACCESS_ROLES,
+  WORK_ACCESS_SURFACES,
+  WORK_ACCESS_TRAIL_MAX_PAGE,
+  WORK_ACCESS_TRAIL_PAGE_SIZE,
+  WORK_ACCESS_TRAIL_ROLES,
+  workAccessGet,
+} from "./routes/index.ts";
 export {
   POINT_NAME_MAX,
   RESTORE_MAX_FROM_REVISION,
@@ -758,6 +774,7 @@ export const ROUTES: readonly RouteContract[] = [
   retentionGet,
   ...institutionConfigRoutes,
   ...institutionBrandingRoutes,
+  ...institutionOnboardingRoutes,
   ...accessLogRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
