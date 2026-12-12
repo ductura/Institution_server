@@ -139,6 +139,7 @@ import {
   createMentorWorkloadRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createProfileSessionsRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
@@ -873,6 +874,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createMentorWorkloadRouteFor", () => [createMentorWorkloadRouteFor(STAND_IN)]],
   ["createInstitutionUsageRouteFor", () => [createInstitutionUsageRouteFor(STAND_IN)]],
   ["createSessionsLiveRoutesFor", () => createSessionsLiveRoutesFor(STAND_IN)],
+  ["createProfileSessionsRoutesFor", () => createProfileSessionsRoutesFor(STAND_IN)],
   ["createOpsEventsRouteFor", () => [createOpsEventsRouteFor(STAND_IN, STAND_IN)]],
   ["createActionLogRoutesFor", () => createActionLogRoutesFor(STAND_IN, STAND_IN)],
   [

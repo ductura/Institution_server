@@ -4,7 +4,7 @@ Zadatak SRV-LEKTA-ZAHTJEV-USTANOVE (Ductus#2071). Prijedlog pisca wweblekta-usta
 
 Status: PRIJEDLOG ugovora do neovisnog pregleda (migracija i prava, `Risk: critical`; spajanje uz ODOBRENO).
 
-## Na žici (API 1.322.0)
+## Na žici (API 1.323.0)
 
 | Ruta                                   | Što radi                                                                                                                                                                                                                                        |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
