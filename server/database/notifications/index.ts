@@ -150,6 +150,17 @@ type CourseAnnouncementRow = {
   readAt: Date | null;
 };
 
+type AssessmentObjectionRow = {
+  id: string;
+  kind: string;
+  objectionId: string;
+  assignmentId: string;
+  documentId: string;
+  event: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -272,6 +283,28 @@ export function createNotifications(withActor: WithActor) {
           `SELECT id, kind, target_id AS "targetId", course_id AS "courseId",
                   created_at AS "createdAt", read_at AS "readAt"
              FROM institution.list_course_announcement_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-N-PRIGOVOR-SRV: the notifications of an objection to a published assessment, for the
+    // teacher of the work told of it (filed) and the student owner told of the answer (answered).
+    // Identifiers only (the text is read with the objection routes);
+    // institution.list_assessment_objection_notifications leaves a row out when the caller no
+    // longer has the relation to the work. Up to 51 rows: one more than a page.
+    listAssessmentObjections: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<AssessmentObjectionRow>(
+          `SELECT id, kind, target_id AS "objectionId", assignment_id AS "assignmentId",
+                  document_id AS "documentId", event, created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_assessment_objection_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
         return withStates(

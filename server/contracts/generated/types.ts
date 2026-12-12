@@ -393,6 +393,13 @@ export type Operations = {
     success: { status: 200; body: { "academicYear": string; "courses": ({ "sourceCourseId": string; "courseId": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
   };
+  "institution.assessment-objection-trail.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "events": ({ "id": string; "objectionId": string; "assignmentId": string; "action": "filed" | "answered" | "corrected"; "occurredAt": string })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "institution.assignment-late-submission.put": {
     params: { "assignmentId": string };
     query: undefined;
@@ -1100,6 +1107,13 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error";
   };
+  "notifications.assessment-objections.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "assessment_objection"; "objectionId": string; "assignmentId": string; "documentId": string; "event": "filed" | "answered"; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.course-announcements.list.get": {
     params: undefined;
     query: { "before"?: string };
@@ -1659,6 +1673,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "recordId": string; "linkId": string; "kind": "snapshot" | "paste"; "trigger": "interval" | "save" | null; "characters": number; "source": "addin_word" | "addin_libreoffice"; "receivedAt": string; "text": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "student.assessment-objection.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "publicationId": string; "text": string; "criterionId"?: string | null; "nodeId"?: string | null };
+    success: { status: 201; body: { "objection": { "id": string; "publicationId": string; "criterionId": string | null; "nodeId": string | null; "text": string; "state": "received" | "answered" | "corrected"; "answer": string | null; "correctedPublicationId": string | null; "createdAt": string; "answeredAt": string | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "not_open" | "unavailable";
+  };
+  "student.assessment-objections.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "window": { "publicationId": string; "openUntil": string; "open": boolean } | null; "objections": ({ "id": string; "publicationId": string; "criterionId": string | null; "nodeId": string | null; "text": string; "state": "received" | "answered" | "corrected"; "answer": string | null; "correctedPublicationId": string | null; "createdAt": string; "answeredAt": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.assessment-publication.get": {
     params: { "documentId": string };
@@ -2436,6 +2464,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "access": "allowed" | "denied"; "scope": string }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "teacher.assessment-objection-answer.post": {
+    params: { "assignmentId": string; "objectionId": string };
+    query: undefined;
+    body: { "outcome": "answered"; "text": string } | { "outcome": "corrected"; "text": string; "correctedPublicationId": string };
+    success: { status: 200; body: { "objection": { "id": string; "publicationId": string; "criterionId": string | null; "nodeId": string | null; "text": string; "state": "received" | "answered" | "corrected"; "answer": string | null; "correctedPublicationId": string | null; "createdAt": string; "answeredAt": string | null; "documentId": string; "studentId": string; "answeredBy": string | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
+  };
+  "teacher.assessment-objections.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "objections": ({ "id": string; "publicationId": string; "criterionId": string | null; "nodeId": string | null; "text": string; "state": "received" | "answered" | "corrected"; "answer": string | null; "correctedPublicationId": string | null; "createdAt": string; "answeredAt": string | null; "documentId": string; "studentId": string; "answeredBy": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "teacher.assessment-publication.post": {
     params: { "documentId": string };

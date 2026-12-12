@@ -484,3 +484,83 @@ it("never lets a row outside its contract out of the course-announcements list",
   });
   expect((await get("/course-announcements")).status).toBe(503);
 });
+
+// NF-N-PRIGOVOR-SRV: an objection to a published assessment tells the teacher of the work, its
+// answer tells the student; identifiers only, a list of its own.
+const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
+const objectionRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: "assessment_objection",
+  objectionId: ID,
+  assignmentId: ASSIGNMENT,
+  documentId: "izmisljeni-rad",
+  event: i % 2 === 0 ? "filed" : "answered",
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+
+it("leaves the assessment-objection kind out of the inbox but counts it in the page", async () => {
+  const row = (i: number, kind: string) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  });
+  const rows = [row(1, "assessment_objection"), row(2, "comment_posted")];
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const body = (await (await get()).json()) as { notifications: { id: string }[] };
+  expect(body.notifications.map((n) => n.id)).toEqual([rows[1]?.id]);
+});
+
+it("lists the assessment-objection notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => {
+    const { archivedAt, snoozedUntil, ...row } = objectionRow(i);
+    expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+    return { ...row, createdAt: new Date(AT) };
+  });
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/assessment-objections?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => objectionRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_assessment_objection_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the assessment-objections list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/assessment-objections"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/assessment-objections${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/assessment-objections?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD401" }));
+  expect((await get("/assessment-objections")).status).toBe(401);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/assessment-objections")).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await get("/assessment-objections")).json()).toEqual({
+    notifications: [],
+    nextBefore: null,
+  });
+});
+
+it("never lets a row outside its contract out of the assessment-objections list", async () => {
+  const { archivedAt, snoozedUntil, ...row } = objectionRow(1);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  for (const bad of [{ kind: "comment_posted" }, { event: "corrected" }, { documentId: " rad" }]) {
+    query.mockResolvedValueOnce({
+      rows: [{ ...row, ...bad, createdAt: new Date(AT) }],
+      rowCount: 1,
+    });
+    expect((await get("/assessment-objections")).status).toBe(503);
+  }
+});

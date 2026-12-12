@@ -2119,6 +2119,29 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
   },
+  // NF-N-PRIGOVOR-SRV (Ductus#2071): the student's objection to a published assessment, the
+  // teacher's answer, their notifications and the administrator's trail; Ductus has no such route.
+  "app/api/works/[documentId]/assessment-objections/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/assessment-objections/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/assessment-objections/[objectionId]/answer/route.ts":
+    {
+      methods: ["POST"],
+      source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+    },
+  "app/api/notifications/assessment-objections/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/institution/assessment-objection-trail/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
 };
 
 /**

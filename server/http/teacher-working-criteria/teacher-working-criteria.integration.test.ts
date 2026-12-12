@@ -247,6 +247,14 @@ const STUDENT_ROUTE = "student.working-criteria.get";
 const EXERCISE_PUBLICATION_ROUTE = "student.exercise-rubric-publication.get";
 // NF-N-OBRAZ-SRV: the published levels and justification of a graded work, read the same way.
 const ASSESSMENT_PUBLICATION_ROUTE = "student.assessment-publication.get";
+// NF-N-PRIGOVOR-SRV: the student's objection to that publication names one of its published
+// criteria (criterionId) and the notification names the kind assessment_objection; neither carries
+// a level, a mark, a working note or the teacher's private text.
+const OBJECTION_ROUTES = [
+  "student.assessment-objections.get",
+  "student.assessment-objection.post",
+  "notifications.assessment-objections.list.get",
+];
 
 it("keeps criteria out of every other student-facing and export contract", () => {
   const found = ROUTES.filter(
@@ -262,8 +270,19 @@ it("keeps criteria out of every other student-facing and export contract", () =>
       ),
     )
     .map((route) => route.id);
-  expect(found).toEqual([EXERCISE_PUBLICATION_ROUTE, ASSESSMENT_PUBLICATION_ROUTE]);
-  for (const id of found) {
+  expect(found).toEqual([
+    EXERCISE_PUBLICATION_ROUTE,
+    ASSESSMENT_PUBLICATION_ROUTE,
+    ...OBJECTION_ROUTES,
+  ]);
+  for (const id of OBJECTION_ROUTES) {
+    const objection = ROUTES.find((route) => route.id === id);
+    expect(["student_owner", "signed_in"]).toContain(objection?.access);
+    expect(JSON.stringify(objection?.responses)).not.toMatch(
+      /"(?:selectedLevels|level|feedback|marks|note|private[^"]*|working[^"]*|grade|score|points|rank|weight|total)":/iu,
+    );
+  }
+  for (const id of [EXERCISE_PUBLICATION_ROUTE, ASSESSMENT_PUBLICATION_ROUTE]) {
     const publication = ROUTES.find((route) => route.id === id);
     expect(publication?.access).toBe("student_owner");
     const body = JSON.stringify(publication?.responses.find(({ status }) => status === 200)?.body);

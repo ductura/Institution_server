@@ -9,3 +9,5 @@ Rute koriste kolačić sesije i pokreću pripadajući RPC kroz `withActor`. Odre
 Obavijesti nastavniku (NF-N-OBAV-SRV): `GET /api/v1/notifications/work-events` vraća vlastite obavijesti o predaji rada, doradi poslanoj na pregled i zahtjevu za mentorstvo, s vrstom, ciljem (zadatak ili zahtjev) i studentom, bez sadržaja rada. Opći popis te vrste izostavlja. Utišavanje svih vrsta je na `/api/v1/notifications/muted-kinds/all`; objavljeni par `muted-kinds` novije vrste ne prikazuje i ne briše.
 
 Obavijesti studentu o objavi (NF-N-OBJAVA-SRV): `GET /api/v1/notifications/course-announcements` vraća vlastite obavijesti vrste `course_announcement` (cilj je objava, uz kolegij), bez naslova i teksta; njih student čita na `/api/v1/student/courses/{courseId}/announcements`. Opći popis (`notifications.list.get`) tu vrstu izostavlja.
+
+`GET /api/v1/notifications/assessment-objections` (NF-N-PRIGOVOR-SRV): obavijesti vrste `assessment_objection`, nastavniku o podnesenom prigovoru (`filed`) i studentu o odgovoru (`answered`); samo identifikatori. Opći popis ih izostavlja.
