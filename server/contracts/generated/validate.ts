@@ -2268,6 +2268,44 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "ops.institution-exit-runs.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['exitId'] === 'string') &&
+      local0.test(value['exitId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "ops.institution-exits.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "ops.institution-exits.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^(?=.*[^\u0020\u00A0\u2000-\u200D\u202F\u205F\u3000\uFEFF])[^\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]+$/;
+  const local2 = /^(?=.*[^\u0020\u00A0\u2000-\u200D\u202F\u205F\u3000\uFEFF])[^\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]+$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['institutionId'] === 'string') &&
+      local0.test(value['institutionId']) &&
+      (typeof value['writtenRequestRef'] === 'string') &&
+      value['writtenRequestRef'].length <= 120 &&
+      value['writtenRequestRef'].length >= 1 &&
+      local1.test(value['writtenRequestRef']) &&
+      (typeof value['recipientLabel'] === 'string') &&
+      value['recipientLabel'].length <= 120 &&
+      value['recipientLabel'].length >= 1 &&
+      local2.test(value['recipientLabel']) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
   "ops.institution-usage.get:params": (() => {
   const local0 = /^[a-z0-9-]{2,32}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

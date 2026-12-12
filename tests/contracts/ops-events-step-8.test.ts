@@ -142,6 +142,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionExitRoutesFor,
   createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -884,6 +885,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   [
     "createInfrastructurePermissionRoutesFor",
     () => createInfrastructurePermissionRoutesFor(STAND_IN),
+  ],
+  [
+    "createInstitutionExitRoutesFor",
+    () => createInstitutionExitRoutesFor(STAND_IN, process.env, process.cwd()),
   ],
   [
     "createOpsAlarmBoardRoutesFor",

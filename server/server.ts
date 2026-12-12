@@ -134,6 +134,7 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionExitRoutesFor,
   createOpsAlarmBoardRoutesFor,
   createInfrastructureHostSampler,
   createInfrastructureMetricsRouteFor,
@@ -874,6 +875,10 @@ async function main(): Promise<void> {
       // each change is also logged as operator.infrastructure_permission_changed
       // when the logs database is set. The holder's check is a signed-in route.
       ...createInfrastructurePermissionRoutesFor(databases.main, consoleLog),
+      // PRAVO-IZVOZ-USTANOVA (M10.6-P02): the exit of an institution behind
+      // step 8: the operator records the written request and starts the
+      // export, which writes the package to the private exit directory.
+      ...createInstitutionExitRoutesFor(databases.main, process.env, process.cwd()),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.

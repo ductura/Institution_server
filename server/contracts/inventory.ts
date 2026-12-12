@@ -1037,6 +1037,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // PRAVO-IZVOZ-USTANOVA (Daniel 12. 12. 2026.): the operator's exit of an
+  // institution, M10.6-P02; no Ductus route.
+  "app/api/ops/institution-exits/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641121757",
+  },
+  "app/api/ops/institution-exits/runs/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641121757",
+  },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
   // and incidents and the institutions' public messages; no Ductus route.
   "app/api/ops/alarms/route.ts": {

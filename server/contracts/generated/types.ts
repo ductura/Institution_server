@@ -1282,6 +1282,27 @@ export type Operations = {
     success: { status: 200; body: { "permission": "infrastructure"; "permissionId": string | null; "userId": string; "institutionId": string; "revokedAt": string | null; "changed": boolean }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
+  "ops.institution-exit-runs.post": {
+    params: undefined;
+    query: undefined;
+    body: { "exitId": string };
+    success: { status: 202; body: { "exit": { "exitId": string; "institutionId": string; "writtenRequestRef": string; "recipientLabel": string; "state": "requested" | "running" | "ready" | "handed_over" | "failed"; "requestedBy": string; "requestedAt": string; "startedAt": string | null; "finishedAt": string | null; "manifestSha256": string | null; "failureCode": "read_failed" | "storage_failed" | "manifest_invalid" | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "ops.institution-exits.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "exits": ({ "exitId": string; "institutionId": string; "writtenRequestRef": string; "recipientLabel": string; "state": "requested" | "running" | "ready" | "handed_over" | "failed"; "requestedBy": string; "requestedAt": string; "startedAt": string | null; "finishedAt": string | null; "manifestSha256": string | null; "failureCode": "read_failed" | "storage_failed" | "manifest_invalid" | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "ops.institution-exits.post": {
+    params: undefined;
+    query: undefined;
+    body: { "institutionId": string; "writtenRequestRef": string; "recipientLabel": string };
+    success: { status: 200; body: { "exit": { "exitId": string; "institutionId": string; "writtenRequestRef": string; "recipientLabel": string; "state": "requested" | "running" | "ready" | "handed_over" | "failed"; "requestedBy": string; "requestedAt": string; "startedAt": string | null; "finishedAt": string | null; "manifestSha256": string | null; "failureCode": "read_failed" | "storage_failed" | "manifest_invalid" | null } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "ops.institution-usage.get": {
     params: { "institutionSlug": string };
     query: { "month"?: string };

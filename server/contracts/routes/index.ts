@@ -657,6 +657,15 @@ export {
   opsInfrastructureRevocationsPost,
 } from "./infrastructure-permission.ts";
 export {
+  INSTITUTION_EXIT_FAILURES,
+  INSTITUTION_EXITS_PAGE,
+  InstitutionExit,
+  institutionExitRoutes,
+  opsInstitutionExitRunsPost,
+  opsInstitutionExitsGet,
+  opsInstitutionExitsPost,
+} from "./institution-exit.ts";
+export {
   INFRASTRUCTURE_CONNECTION_STATES,
   INFRASTRUCTURE_DEFAULT_RANGE,
   INFRASTRUCTURE_RANGE_MS,
