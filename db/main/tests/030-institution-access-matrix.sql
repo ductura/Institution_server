@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8463);
+SELECT plan(8490);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1751,6 +1751,41 @@ FROM (VALUES
   ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- PRAVO-IZVOZ-USTANOVA (M10.6-P02): the exit of an institution. Only the web
+-- role executes the five operator RPCs and the constant source list; the
+-- query and the evidence side of the reader stay with the two owners. No
+-- account of this file is an operator, so every account with a session gets
+-- ZD403 (the administrators too), without a session ZD401. The operator, the
+-- reader and the table are in 345-institution-exit.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin
+             AND rolname NOT IN ('ductus_app', 'ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_institution_exit_request(uuid,text,text)',
+       'app.operator_institution_exits(integer)', 'app.operator_institution_exit_start(uuid)',
+       'app.operator_institution_exit_finish(uuid,text,text)',
+       'app.operator_institution_exit_rows(uuid,text,jsonb,integer)', 'app.institution_exit_sources()',
+       'app.institution_exit_query(uuid,regclass,text[],jsonb,integer)',
+       'app.institution_exit_evidence_rows(uuid,text,jsonb,integer)',
+       'identity.institution_exit_guard()', 'identity.institution_exit_refuse(uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+       AND NOT (r.rolname = 'ductus_app' AND (f LIKE 'app.operator\_%' OR f = 'app.institution_exit_sources()')) $$,
+  'PRAVO-IZVOZ-USTANOVA: only ductus_app executes the five RPCs and the source list, the reader''s helpers are private to their owners'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql), CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('PRAVO-IZVOZ-USTANOVA: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_institution_exit_request', $$ SELECT count(*)::text FROM app.operator_institution_exit_request({fak_a}, 'KLASA 1', 'Primatelj') $$),
+  ('app.operator_institution_exits', $$ SELECT count(*)::text FROM app.operator_institution_exits(10) $$),
+  ('app.operator_institution_exit_start', $$ SELECT count(*)::text FROM app.operator_institution_exit_start({nobody}) $$),
+  ('app.operator_institution_exit_finish', $$ SELECT count(*)::text FROM app.operator_institution_exit_finish({nobody}, NULL, 'read_failed') $$),
+  ('app.operator_institution_exit_rows', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({nobody}, 'institution.course', NULL, 10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+SELECT is(pg_temp.ask('tomo', $$ SELECT (count(*) > 0 AND bool_and(source LIKE '%.%'))::text FROM app.institution_exit_sources() $$),
+  'true', 'PRAVO-IZVOZ-USTANOVA: the source list is a constant of table names, the same for anyone, with no row of any institution');
 -- NF-O-ALARMI-SRV: the operator's board of alarms and incidents. Only the web
 -- role executes the seven RPCs, the helpers are the owner's alone. No account
 -- of this file is an operator, so every account with a session gets ZD403 from
@@ -4429,6 +4464,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
   ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
   ('app.my_infrastructure_permission()'),
+  -- PRAVO-IZVOZ-USTANOVA: the operator, the reader and every state of an exit are in
+  -- 345-institution-exit.sql; the refusals of every other account are above.
+  ('app.operator_institution_exit_request(uuid,text,text)'), ('app.operator_institution_exits(integer)'),
+  ('app.operator_institution_exit_start(uuid)'), ('app.operator_institution_exit_finish(uuid,text,text)'),
+  ('app.operator_institution_exit_rows(uuid,text,jsonb,integer)'),
   -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
   -- 336-ops-alarm-board.sql; the refusals of every other account are above.
   ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
