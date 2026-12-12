@@ -1041,6 +1041,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // APP-ADMIN-PRIJAVA (Daniel 10. and 12. 12. 2026.): the application
+  // administrator's own check; no Ductus route.
+  "app/api/app-admin/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
   // and incidents and the institutions' public messages; no Ductus route.
   "app/api/ops/alarms/route.ts": {

@@ -135,6 +135,7 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createAppAdminRouteFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -887,6 +888,9 @@ async function main(): Promise<void> {
       // each change is also logged as operator.infrastructure_permission_changed
       // when the logs database is set. The holder's check is a signed-in route.
       ...createInfrastructurePermissionRoutesFor(databases.main, consoleLog),
+      // APP-ADMIN-PRIJAVA: the application administrator's own check, a
+      // signed-in route; the database decides who is one.
+      createAppAdminRouteFor(databases.main),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.

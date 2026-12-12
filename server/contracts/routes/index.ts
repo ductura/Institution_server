@@ -692,6 +692,7 @@ export {
   networkToolsRoutes,
   RUNNABLE_NETWORK_TOOLS,
 } from "./network-tools.ts";
+export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,

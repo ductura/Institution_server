@@ -169,6 +169,7 @@ import {
   addinLinkRoutes,
   networkToolsRoutes,
   infrastructurePermissionRoutes,
+  appAdminRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -222,6 +223,8 @@ export {
   type InfrastructurePoint,
   type InfrastructureRange,
 } from "./routes/index.ts";
+// APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
+export { appAdminGet } from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
   INFRASTRUCTURE_PERMISSION,
@@ -882,6 +885,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...addinLinkRoutes,
   ...networkToolsRoutes,
   ...infrastructurePermissionRoutes,
+  ...appAdminRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
