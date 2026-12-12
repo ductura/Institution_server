@@ -5,7 +5,7 @@ import { parseRis, toRis } from "./ris.ts";
 import type { ExportableSource, ImportFormat, ParsedFile } from "./types.ts";
 
 export { NO_PLACE, NO_PUBLISHER, withId } from "./build.ts";
-export { planImport, type ImportPlan } from "./plan.ts";
+export { judgeCandidate, planImport, type CandidateVerdict, type ImportPlan } from "./plan.ts";
 export {
   createDuplicateIndex,
   findDuplicate,
