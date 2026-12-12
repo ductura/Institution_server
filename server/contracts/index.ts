@@ -175,6 +175,7 @@ import {
   infrastructurePermissionRoutes,
   appAdminRoutes,
   feedbackSnippetRoutes,
+  lektaFacultyRequestRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -242,6 +243,17 @@ export {
   teacherFeedbackSnippetsGet,
   teacherFeedbackSnippetsPost,
   teacherFeedbackSnippetsPut,
+} from "./routes/index.ts";
+// SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list, for server/http/lekta-faculty-requests.
+export {
+  LEKTA_FACULTY_REQUEST_DAILY_LIMIT,
+  LEKTA_FACULTY_REQUEST_LIST_MAX,
+  LEKTA_FACULTY_REQUEST_NAME_MAX_CHARACTERS,
+  LektaFacultyRequestGroup,
+  LektaFacultyRequestInput,
+  LektaFacultyRequestList,
+  appAdminLektaFacultyRequestsGet,
+  lektaFacultyRequestsPost,
 } from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
@@ -967,6 +979,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...infrastructurePermissionRoutes,
   ...appAdminRoutes,
   ...feedbackSnippetRoutes,
+  ...lektaFacultyRequestRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
