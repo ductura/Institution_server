@@ -1,6 +1,6 @@
 // PRAVO-IZVOZ-USTANOVA, plan M10.6-P02 (Ductus#2071 c.7641121757): the state
 // of an institution's exit and the one operator reader of all data of one
-// institution (migration 20261223030000_institution_exit.sql). Who may call
+// institution (migration 20261223120000_institution_exit.sql). Who may call
 // (the platform operator) and which rows leave is the database's; this
 // adapter only maps rows and refusals. ZD401, ZD403, ZD404, ZD409 and ZD422
 // become refusals; anything else, or a row outside its class, is

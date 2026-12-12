@@ -174,6 +174,7 @@ import {
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createWorkAccessTrailRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -3506,6 +3507,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of openings; the live
+  // actor is no administrator (403).
+  "institution.work-access.get": {
+    method: "GET",
+    path: "/api/v1/institution/work-access",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -4473,6 +4482,7 @@ const FACTORIES = [
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
+  "createWorkAccessTrailRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createInstitutionExitRoutesFor",
@@ -4723,6 +4733,7 @@ const MOUNTED = [
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
+  createWorkAccessTrailRouteFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.

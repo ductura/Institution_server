@@ -1,6 +1,6 @@
 -- PRAVO-IZVOZ-USTANOVA, plan M10.6-P02 (Ductus#2071 c.7641121757): the state
 -- of an institution's exit and the one narrow reader of all data of one
--- institution (20261223030000_institution_exit.sql). Only the platform
+-- institution (20261223120000_institution_exit.sql). Only the platform
 -- operator (a row in identity.platform_operator in force; Lea below) records
 -- the written request, starts and finishes the exit and, while it runs, reads
 -- its institution's rows, source by source. All people are invented

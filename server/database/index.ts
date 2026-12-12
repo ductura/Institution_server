@@ -1521,10 +1521,14 @@ export {
 } from "./retention-dry-run/index.ts";
 export {
   createWorkAccessReader,
+  createWorkAccessTrail,
   NOT_A_PERSON_READ,
   WORK_READ_PATHS,
   type WorkAccessPage,
   type WorkAccessReader,
+  type WorkAccessTrail,
+  type WorkAccessTrailFilter,
+  type WorkAccessTrailResult,
 } from "./access-log/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
