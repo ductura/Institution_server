@@ -2097,6 +2097,9 @@ export const hr = {
     workNotSubmitted: "Rad još nije predan.",
     aiBudgetExceeded:
       "Današnja granica zahtjeva Asistentu je dosegnuta. Pokušajte sutra ili se obratite svojoj ustanovi.",
+    // NF-N-ISVU-OCJ-SRV: izvoz ocjena u probni ISVU.
+    alreadyConfirmed: "Ovaj izvoz već je potvrđen.",
+    disabled: "Izvor nije uključen za ovu ustanovu.",
   },
   // Texts of the error catalogue that the server's contract does not answer
   // (server/http/error-catalog.ts, S-1M-c, DAN-802); added after the port.
