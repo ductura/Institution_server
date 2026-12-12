@@ -1,5 +1,5 @@
 // NF-A-MENTOR-PRIJENOS-SRV (Ductus#2071): the transfer of a leaving mentor's work, only through the
-// RPCs of 20261223060000_mentorship_transfer.sql. The RPCs decide who may (a confirmed
+// RPCs of 20261223170000_mentorship_transfer.sql. The RPCs decide who may (a confirmed
 // administrator of the session's institution) and raise ZD401, ZD403, ZD404 or ZD422; this file
 // only checks the shape of their answers and maps rows to the contract shapes. Nothing here reads a
 // text of a work, a grade or a measure of the writing.

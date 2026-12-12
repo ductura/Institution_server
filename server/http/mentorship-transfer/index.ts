@@ -2,7 +2,7 @@
 // (mentorship.transfer-preview.get, mentorship.transfer.post) and of the student's notices
 // (mentorship.mentor-changes.list.get), exactly as their contracts stand. The person comes only
 // from the path, the new teacher only from the body, the caller and the institution only from the
-// session; who may is the SECURITY DEFINER RPC's (migration 20261223060000). The administrator
+// session; who may is the SECURITY DEFINER RPC's (migration 20261223170000). The administrator
 // routes: the session cookie (401), the path id a UUID (422), then for the transfer the media type
 // (415), the bounded body (413, 408, 400), strict JSON (400) and exactly {toTeacherId} (422); origin
 // is pipeline step 7. A caller who is not an administrator is 403; a person who is not of the
