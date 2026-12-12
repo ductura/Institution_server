@@ -176,6 +176,13 @@ export type Operations = {
     success: { status: 200; body: { "suggestionId": string; "state": "accepted"; "baseHash": string; "text": string; "change": { "source": "teacher-suggestion"; "suggestionId": string; "nodeId": string; "start": number; "end": number; "removed": string; "inserted": string } }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden" | "conflict";
   };
+  "collaboration.suggestion-origins.post": {
+    params: undefined;
+    query: undefined;
+    body: { "documentId": string; "revision": number };
+    success: { status: 200; body: { "revision": number; "ranges": ({ "suggestionId": string; "nodeId": string; "start": number; "end": number; "source": "teacher-suggestion" })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
+  };
   "collaboration.suggestion-reject.post": {
     params: undefined;
     query: undefined;

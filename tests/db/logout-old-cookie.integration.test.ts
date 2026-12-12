@@ -442,6 +442,12 @@ const SESSION_ROUTES = {
     body: () => ({ suggestionId: randomUUID() }),
     live: 404,
   },
+  // NAS-PROTO-PODRIJETLO-SRV: the ranges of a work it may not read are 404.
+  "collaboration.suggestion-origins.post": {
+    path: "/api/v1/suggestions/origins",
+    body: () => ({ documentId: randomUUID(), revision: 1 }),
+    live: 404,
+  },
   // SRV-1105: a work it may not read is 404 for the list and for both writes.
   "work.consultation-records.get": {
     method: "GET",

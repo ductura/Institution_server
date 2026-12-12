@@ -7,6 +7,7 @@ import { newNodeId, verifyDocumentSnapshot, type CanonicalDocument } from "../..
 import { canonicalizeJcs } from "../../forensics/index.ts";
 
 import {
+  appliedRange,
   applySuggestion,
   attributeChange,
   isSuggestionInput,
@@ -206,5 +207,67 @@ describe("attributeChange", () => {
     expect(
       attributeChange(WORK, work(), accepted().document, { ...stored, state: "accepted" }),
     ).toEqual({ source: "student" });
+  });
+});
+
+// NAS-PROTO-PODRIJETLO-SRV: the range of the inserted text in the result.
+describe("appliedRange", () => {
+  const one = (text: string): CanonicalDocument => ({
+    schemaVersion: 1,
+    nodes: [{ type: "paragraph", id: P1, children: [{ type: "text", text, marks: [] }] }],
+  });
+  const at = (text: string, start: number, end: number, inserted: string): Suggestion => ({
+    suggestionId: SUGGESTION_ID,
+    documentId: WORK,
+    anchor: createTextAnchor({ nodeId: P1, nodeText: text, start, end }),
+    text: inserted,
+    state: "pending",
+  });
+  const rangeIn = (text: string, start: number, end: number, inserted: string) => {
+    const applied = applySuggestion(one(text), at(text, start, end, inserted));
+    if (!applied.ok) throw new Error(applied.reason);
+    const range = appliedRange(applied.change);
+    const node = applied.document.nodes[0]!;
+    const result = node.children.map((child) => child.text).join("");
+    return { range, marked: result.slice(range.start, range.end), result };
+  };
+
+  it("marks exactly the inserted text, in UTF-16 units", () => {
+    const { range, marked } = rangeIn(FIRST, 20, 28, "četiri trga");
+    expect(range).toEqual({ nodeId: P1, start: 20, end: 31 });
+    expect(marked).toBe("četiri trga");
+  });
+
+  it("keeps Unicode spaces of the quote and of the text as they are", () => {
+    // No-break, narrow no-break and thin spaces are text, never normalised away.
+    const text = "Izmišljeni\u00A0grad\u202Fima\u2009tri trga.";
+    const start = text.indexOf("tri trga");
+    const { range, marked, result } = rangeIn(text, start, start + 8, "četiri\u00A0trga");
+    expect(range).toEqual({ nodeId: P1, start, end: start + 11 });
+    expect(marked).toBe("četiri\u00A0trga");
+    expect(result).toBe("Izmišljeni\u00A0grad\u202Fima\u2009četiri\u00A0trga.");
+  });
+
+  it("counts a character outside the BMP as two units", () => {
+    const text = "Grb \u{1F3DB} ima tri trga.";
+    const start = text.indexOf("tri");
+    const { range, marked } = rangeIn(text, start, start + 3, "\u{1F3DB}\u{1F3DB} četiri");
+    expect(range.end - range.start).toBe(11);
+    expect(marked).toBe("\u{1F3DB}\u{1F3DB} četiri");
+  });
+
+  it("marks the anchored one of the same text in several places", () => {
+    const text = "tri trga, tri trga i opet tri trga.";
+    for (const start of [0, 10, 26]) {
+      const { range, marked, result } = rangeIn(text, start, start + 8, "dva trga");
+      expect(range.start).toBe(start);
+      expect(marked).toBe("dva trga");
+      expect(result.indexOf("dva trga")).toBe(start);
+    }
+  });
+
+  it("is empty for a removal", () => {
+    const { range } = rangeIn(FIRST, 20, 29, "");
+    expect(range).toEqual({ nodeId: P1, start: 20, end: 20 });
   });
 });
