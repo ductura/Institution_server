@@ -148,6 +148,7 @@ import {
   createProblemReportInboxRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createWorkAccessTrailRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -864,6 +865,9 @@ async function main(): Promise<void> {
       createAdminActionLogRouteFor(databases.main),
       // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
       createAdminActionLogPageRouteFor(databases.main),
+      // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
+      // works (audit.access_log), by pages; each read is recorded as log_read.
+      createWorkAccessTrailRouteFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.

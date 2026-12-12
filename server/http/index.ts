@@ -150,6 +150,11 @@ export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts"
 export { createInstitutionBrandingRoutesFor } from "./institution-branding/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
+  createWorkAccessTrailRoute,
+  createWorkAccessTrailRouteFor,
+  workAccessTrailFilterOf,
+} from "./access-log/index.ts";
+export {
   createDeadlineExtensionRoutes,
   createDeadlineExtensionRoutesFor,
 } from "./deadline-extensions/index.ts";

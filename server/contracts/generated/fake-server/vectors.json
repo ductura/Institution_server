@@ -49665,6 +49665,304 @@
     }
   },
   {
+    "route": "institution.work-access.get",
+    "name": "first-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "id": "00000000-0000-4000-8000-0000000e0002",
+            "at": "2026-12-04T07:15:00.000Z",
+            "readerRole": "peer_reviewer",
+            "surface": "live_view",
+            "reader": null,
+            "work": {
+              "documentId": "doc-izmisljeni-rad-1",
+              "assignmentTitle": "Izmišljeni esej",
+              "owner": {
+                "givenName": "Ana",
+                "familyName": "Studentić"
+              }
+            },
+            "course": {
+              "id": "00000000-0000-4000-8000-0000000000c1",
+              "name": "Izmišljeni kolegij",
+              "academicYear": "2026/2027"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000e0001",
+            "at": "2026-12-01T10:05:00.000Z",
+            "readerRole": "teacher",
+            "surface": "replay",
+            "reader": {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": {
+                "givenName": "Vesna",
+                "familyName": "Nastavnić"
+              }
+            },
+            "work": {
+              "documentId": "doc-izmisljeni-rad-1",
+              "assignmentTitle": "Izmišljeni esej",
+              "owner": {
+                "givenName": "Ana",
+                "familyName": "Studentić"
+              }
+            },
+            "course": {
+              "id": "00000000-0000-4000-8000-0000000000c1",
+              "name": "Izmišljeni kolegij",
+              "academicYear": "2026/2027"
+            }
+          }
+        ],
+        "page": 1,
+        "pageSize": 50,
+        "nextPage": null
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "filtered-by-work-person-and-period",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "documentId": "doc-izmisljeni-rad-1",
+        "personId": "00000000-0000-4000-8000-000000000101",
+        "since": "2026-12-01T00:00:00.000Z",
+        "until": "2026-12-08T00:00:00.000Z",
+        "page": "2"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "id": "00000000-0000-4000-8000-0000000e0003",
+            "at": "2026-12-01T09:00:00.000Z",
+            "readerRole": "mentor",
+            "surface": "submitted_text",
+            "reader": {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": {
+                "givenName": "Vesna",
+                "familyName": "Nastavnić"
+              }
+            },
+            "work": {
+              "documentId": "doc-izmisljeni-rad-1",
+              "assignmentTitle": "Izmišljeni esej",
+              "owner": {
+                "givenName": "Ana",
+                "familyName": "Studentić"
+              }
+            },
+            "course": {
+              "id": "00000000-0000-4000-8000-0000000000c1",
+              "name": "Izmišljeni kolegij",
+              "academicYear": "2026/2027"
+            }
+          }
+        ],
+        "page": 2,
+        "pageSize": 50,
+        "nextPage": 3
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [],
+        "page": 1,
+        "pageSize": 50,
+        "nextPage": null
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000ba01"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "forbidden-teacher",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000ba02"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "work-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "documentId": "doc-druge-ustanove"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000ba03"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "person-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "personId": "00000000-0000-4000-8000-000000000109"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000ba04"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "unknown-parameter",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "sort": "reader"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000ba05"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "since-not-before-until",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "since": "2026-12-08T00:00:00.000Z",
+        "until": "2026-12-01T00:00:00.000Z"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000ba06"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000ba07"
+      }
+    }
+  },
+  {
     "route": "institution.work-language.post",
     "name": "set",
     "request": {

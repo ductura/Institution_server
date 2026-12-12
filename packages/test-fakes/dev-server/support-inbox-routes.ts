@@ -138,4 +138,19 @@ export const SUPPORT_INBOX_HANDLERS: Handlers = {
     if (page > 1 && entries.length === 0) return { error: "not_found" };
     return { status: 200, body: { entries, page, pageSize: 50, total: matching.length } };
   },
+  // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
+  // works. The fake keeps no access log, so every valid query is an empty
+  // page (the shape of the query is checked by the fake's validator).
+  "institution.work-access.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const { since: from, until: to } = query;
+    if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) {
+      return { error: "invalid_input" };
+    }
+    const page = Number(query.page ?? "1");
+    return { status: 200, body: { entries: [], page, pageSize: 50, nextPage: null } };
+  },
 };
