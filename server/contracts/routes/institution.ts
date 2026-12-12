@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { assignmentGradeGet } from "./assignments.ts";
+import { MentorshipTransferPreview } from "./mentorship.ts";
 import { Name } from "./teacher.ts";
 
 // Literal port of Ductus 078c780: src/server/institution/create-course.ts,
@@ -296,9 +297,21 @@ export const roleRevocationPost = defineRoute({
   access: "institution_admin",
   summary:
     "An administrator of the institution ends one person's confirmed teacher role. The body is exactly {}; revoked is false when that person holds no active confirmed teacher role in the caller's institution, so another institution's person looks the same as a missing one.",
+  // NF-A-MENTOR-PRIJENOS-SRV: pendingTransfer (optional, so additive) is what the person still holds
+  // that needs a transfer, as mentorship.transfer-preview.get gives it, instead of leaving it
+  // silently; absent for a person who is not an account of the caller's institution.
+  description:
+    "Since 1.309.0 the answer carries pendingTransfer for a person of the caller's institution: the open mentorships, the thesis committee places in force and the courses the person still holds, as mentorship.transfer-preview.get gives them; move them with mentorship.transfer.post and the course handover. It is absent for a person of another institution or a missing one.",
   request: { params: closed({ teacherId: Uuid }), ...EMPTY_BODY },
   responses: [
-    { status: 200, description: "revoked or not", body: closed({ revoked: Type.Boolean() }) },
+    {
+      status: 200,
+      description: "revoked or not",
+      body: closed({
+        revoked: Type.Boolean(),
+        pendingTransfer: Type.Optional(MentorshipTransferPreview),
+      }),
+    },
   ],
   errors: [...MUTATION_ERRORS],
 });

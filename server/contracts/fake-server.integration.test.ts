@@ -266,7 +266,8 @@ describe("fake server over HTTP", () => {
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
     // NF-O-USTANOVE-SRV: ops.institutions.post, ops.institution-administrators.post and
     // ops.institution-branding.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1407);
+    // NF-A-MENTOR-PRIJENOS-SRV: mentorship.transfer.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1412);
     expect(
       VECTORS.filter(
         (v) =>

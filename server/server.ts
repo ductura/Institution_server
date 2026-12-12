@@ -189,6 +189,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
   createInstitutionGroupRoutesFor,
@@ -599,6 +600,8 @@ async function main(): Promise<void> {
       createEnrollmentCodeStateRouteFor(databases.main),
       // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role (Ductus#2058).
       ...createTeacherRoleRoutesFor(databases.main),
+      // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+      ...createMentorshipTransferRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
       ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),

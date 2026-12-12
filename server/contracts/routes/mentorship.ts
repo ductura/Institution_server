@@ -8,6 +8,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { NotificationId, NotificationState } from "./notifications.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -133,5 +134,159 @@ export const mentorshipRoutes = [
       },
     ],
     errors: BASE_ERRORS,
+  }),
+] as const;
+
+// NF-A-MENTOR-PRIJENOS-SRV (Ductus#2071; orchestrator 6 Dec 2026): the lasting transfer of a
+// leaving mentor's work by an administrator of the institution (migration
+// 20261223170000_mentorship_transfer.sql). The preview lists what a person holds that needs a
+// transfer: the open mentorships, the thesis committee places in force and the courses the person
+// teaches or holds (a course moves with the existing course handover). The transfer moves every open
+// mentorship and committee place to another confirmed teacher of the same institution in one
+// transaction; from the commit on the old mentor reads nothing of the work and the new one reads it
+// as its mentor, the mentor's working records stay with their author (D-130), each student is told
+// (mentorship.mentor-changes.list.get) and the administrators' action log gains one entry. Who may
+// is the SECURITY DEFINER RPC's; the caller and the institution come only from the session. Nothing
+// here carries a text of a work, a grade or a measure of the writing (PRODUCT §5 rules 1-4, §3).
+const TRANSFER_PATH = "/api/v1/institution/teachers/{teacherId}/mentorship-transfer";
+const TRANSFER_INVENTORY = "app/api/institution/teachers/[teacherId]/mentorship-transfer/route.ts";
+/** An instant as the server writes it: UTC with milliseconds. */
+const Instant = Type.String({
+  pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z${END}`,
+});
+/** A work (document) id as the committee of a thesis names it. */
+const DocumentId = Type.String({
+  pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)${END}`,
+});
+const Count = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+/** What a person holds that needs a transfer, each list in a fixed order. */
+export const MentorshipTransferPreview = closed({
+  /** The open mentorships the person is the mentor of, oldest first. */
+  mentorships: Type.Array(closed({ mentorshipId: Uuid, workType: WorkType, startedAt: Instant })),
+  /** The thesis committees in force that name the person, by work. */
+  committees: Type.Array(
+    closed({
+      documentId: DocumentId,
+      role: Type.Union([Type.Literal("chair"), Type.Literal("member")]),
+    }),
+  ),
+  /** The courses the person is an open teacher or the holder of; listed, not moved here. */
+  courses: Type.Array(
+    closed({
+      courseId: Uuid,
+      name: Type.String({ minLength: 1, maxLength: 200 }),
+      academicYear: Type.String({ pattern: `^[0-9]{4}/[0-9]{4}${END}` }),
+      holder: Type.Boolean(),
+    }),
+  ),
+});
+const teacherParams = closed({ teacherId: Type.String({ minLength: 1 }) });
+const ADMIN_READ_ERRORS = [
+  error(401, "unauthorized"),
+  error(403, "forbidden"),
+  error(404, "not_found"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+] as const;
+const ADMIN_WRITE_ERRORS = [
+  ...MUTATION_GUARD,
+  ...ADMIN_READ_ERRORS,
+  error(415, "unsupported_media_type"),
+  error(400, "invalid_json"),
+] as const;
+
+/** The mentor of a student's mentorship changed: the mentorship and the new mentor's name. */
+const MentorChangeNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("mentor_changed"),
+  /** The mentorship; it carries no access to anything. */
+  targetId: NotificationId,
+  workType: WorkType,
+  /** The new mentor; null when the institution holds no name. */
+  mentorName: Type.Union([
+    closed({ givenName: Type.String({ minLength: 1 }), familyName: Type.String({ minLength: 1 }) }),
+    Type.Null(),
+  ]),
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const MENTOR_CHANGES_PAGE_SIZE = 50;
+export const MentorChangeNotificationsPage = closed({
+  notifications: Type.Array(MentorChangeNotification, { maxItems: MENTOR_CHANGES_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+
+export const mentorshipTransferRoutes = [
+  defineRoute({
+    id: "mentorship.transfer-preview.get",
+    method: "GET",
+    path: TRANSFER_PATH,
+    inventory: TRANSFER_INVENTORY,
+    access: "institution_admin",
+    summary:
+      "A confirmed administrator of the institution reads what one person holds that needs a transfer before leaving: the open mentorships (id, kind of work, start), the thesis committee places in force (work, role) and the courses the person teaches or holds (a course moves with the course handover). No text of a work, grade or measure of the writing. A caller who is not an administrator is 403; a person of another institution and a missing one are 404; a malformed id is 422.",
+    request: { params: teacherParams },
+    responses: [
+      {
+        status: 200,
+        description: "what the person holds",
+        body: MentorshipTransferPreview,
+        headers: ["cache-control"],
+      },
+    ],
+    errors: ADMIN_READ_ERRORS,
+  }),
+  defineRoute({
+    id: "mentorship.transfer.post",
+    method: "POST",
+    path: TRANSFER_PATH,
+    inventory: TRANSFER_INVENTORY,
+    access: "institution_admin",
+    summary:
+      "A confirmed administrator of the institution moves every open mentorship and every thesis committee place in force of the person in the path to toTeacherId, a teacher confirmed in the same institution and not revoked, in one transaction: from then on the previous mentor has no access to those works and the new one has it; the previous mentor's working notes stay with their author and do not pass on. Each student is told (mentorship.mentor-changes.list.get) and the administrators' action log gains one entry. Nothing to move answers transferId null and writes nothing, so a retry changes nothing. A caller who is not an administrator is 403; a person or a new teacher of another institution, missing, unconfirmed or revoked is 404; the same person, the administrator themself or the student of a moved work as the new teacher is 422.",
+    request: {
+      ...json,
+      maxBodyBytes: 1024,
+      params: teacherParams,
+      body: closed({ toTeacherId: AnyCaseUuid }),
+    },
+    responses: [
+      {
+        status: 200,
+        description: "the transfer, or none when there was nothing to move",
+        body: closed({
+          transferId: Type.Union([Uuid, Type.Null()]),
+          mentorships: Count,
+          committees: Count,
+        }),
+        headers: ["cache-control"],
+      },
+    ],
+    errors: ADMIN_WRITE_ERRORS,
+  }),
+  defineRoute({
+    id: "mentorship.mentor-changes.list.get",
+    method: "GET",
+    path: "/api/v1/notifications/mentor-changes",
+    inventory: "app/api/notifications/mentor-changes/route.ts",
+    access: "signed_in",
+    summary:
+      "The signed-in student's notifications that an administrator moved one of their mentorships to another mentor, newest first, each with the mentorship, its kind of work and the new mentor's name. Only the student of the mentorship is told. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post; archive, snooze and restore it with the notification routes. notifications.list.get leaves these out.",
+    request: { query: closed({ before: Type.Optional(NotificationId) }) },
+    responses: [
+      {
+        status: 200,
+        description: "one page of notifications",
+        body: MentorChangeNotificationsPage,
+        headers: ["cache-control"],
+      },
+    ],
+    errors: [
+      error(401, "unauthorized"),
+      error(404, "not_found"),
+      error(422, "invalid_input"),
+      error(503, "unavailable"),
+    ],
   }),
 ] as const;

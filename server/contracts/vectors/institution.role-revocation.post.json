@@ -48,6 +48,52 @@
       }
     },
     {
+      "name": "true-with-pending-transfer",
+      "kind": "success",
+      "request": {
+        "params": {
+          "teacherId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f1a01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "revoked": true,
+          "pendingTransfer": {
+            "mentorships": [
+              {
+                "mentorshipId": "00000000-0000-4000-8000-0000023041a1",
+                "workType": "master_thesis",
+                "startedAt": "2026-10-01T08:00:00.000Z"
+              }
+            ],
+            "committees": [
+              {
+                "documentId": "izmisljeni-rad-diplomski-01",
+                "role": "chair"
+              }
+            ],
+            "courses": [
+              {
+                "courseId": "00000000-0000-4000-8000-0000023041c1",
+                "name": "Izmišljeni kolegij",
+                "academicYear": "2026/2027",
+                "holder": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",
