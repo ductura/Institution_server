@@ -30,6 +30,11 @@
 --   app.evidence_commit_context    \  a current member commits as the holder;
 --   app.commit_evidence_segment    /  the segment records the member (10 args;
 --                                     the 11-argument wrapper calls it)
+--   app.attach_receipt_signature   the member signs the receipt of the own
+--                                  acceptance, which names the holder
+--   evidence.segment (trigger)     every acceptance (9, 10, 11 arguments): a
+--                                  segment of the team's document only from
+--                                  a current member
 --   collaboration.actor_role       the holder's work is the team's: a current
 --   institution.can                member is its student, the holder after
 --                                  leaving is not
@@ -927,6 +932,102 @@ BEGIN
 END
 $$;
 
+-- Is the actor a current member of the team whose shared document this
+-- package is? For the signature of the member's own acceptance below.
+CREATE FUNCTION evidence.team_member_writes(p_evidence_package_id text, p_institution_id uuid, p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM evidence.package k
+      JOIN evidence.team_document t ON t.document_id = k.document_id AND t.institution_id = k.institution_id
+     WHERE k.id = p_evidence_package_id AND k.institution_id = p_institution_id
+       AND app.shared_document_team_of(t.assignment_id, p_user_id) = t.team_id)
+$$;
+REVOKE ALL ON FUNCTION evidence.team_member_writes(text, uuid, uuid) FROM PUBLIC;
+
+-- The signature of an acceptance with the team's document (20261019170000,
+-- unchanged but for the receipt of a current member, which names the holder;
+-- it is still only a receipt this transaction wrote).
+CREATE OR REPLACE FUNCTION app.attach_receipt_signature(
+  p_receipt_id uuid, p_payload_digest_sha256 text, p_signature jsonb
+) RETURNS TABLE (outcome text)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+  v_receipt record;
+  v_key evidence.signing_key%ROWTYPE;
+  v_accepted_at timestamptz;
+BEGIN
+  SELECT * INTO v_actor FROM app.current_actor();
+  IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
+    RETURN QUERY SELECT 'unauthorized'::text; RETURN;
+  END IF;
+  -- One check per statement, so no part runs on a value of the wrong type.
+  IF p_receipt_id IS NULL OR p_payload_digest_sha256 IS NULL OR p_payload_digest_sha256 !~ '^[0-9a-f]{64}$'
+     OR p_signature IS NULL OR pg_catalog.jsonb_typeof(p_signature) <> 'object' THEN
+    RETURN QUERY SELECT 'invalid'::text; RETURN;
+  END IF;
+  -- The envelope of the receipt verifier: exactly these keys, Ed25519, raw,
+  -- and 64 signature bytes in canonical unpadded base64url.
+  IF (SELECT pg_catalog.array_agg(k ORDER BY k COLLATE "C") FROM pg_catalog.jsonb_object_keys(p_signature) AS k)
+     IS DISTINCT FROM ARRAY['algorithm', 'keyId', 'keyVersion', 'signatureBase64Url', 'signatureEncoding'] THEN
+    RETURN QUERY SELECT 'invalid'::text; RETURN;
+  END IF;
+  IF p_signature->'algorithm' <> '"Ed25519"'::jsonb OR p_signature->'signatureEncoding' <> '"raw"'::jsonb
+     OR pg_catalog.jsonb_typeof(p_signature->'keyId') <> 'string'
+     OR pg_catalog.jsonb_typeof(p_signature->'keyVersion') <> 'string'
+     OR pg_catalog.jsonb_typeof(p_signature->'signatureBase64Url') <> 'string'
+     OR (p_signature->>'signatureBase64Url') !~ '^[A-Za-z0-9_-]{85}[AQgw]$' THEN
+    RETURN QUERY SELECT 'invalid'::text; RETURN;
+  END IF;
+
+  SELECT r.id, r.institution_id, r.evidence_domain_id, r.status, r.receipt_payload, r.xmin AS written_by
+    INTO v_receipt
+    FROM evidence.receipt r
+   WHERE r.id = p_receipt_id AND r.institution_id = v_actor.institution_id
+     AND (r.principal_id = v_actor.user_id
+          OR evidence.team_member_writes(r.evidence_package_id, r.institution_id, v_actor.user_id))
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT 'not_found'::text; RETURN;
+  END IF;
+  IF v_receipt.status <> 'pending_signature' THEN
+    RETURN QUERY SELECT 'already_signed'::text; RETURN;
+  END IF;
+  IF NOT evidence.inserted_by_current_transaction(v_receipt.written_by) THEN
+    RETURN QUERY SELECT 'other_transaction'::text; RETURN;
+  END IF;
+  IF pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(v_receipt.receipt_payload, 'UTF8')), 'hex')
+     <> p_payload_digest_sha256 THEN
+    RETURN QUERY SELECT 'digest_mismatch'::text; RETURN;
+  END IF;
+
+  -- Held until commit, so a revocation waits for this signature.
+  SELECT k.* INTO v_key FROM evidence.signing_key k WHERE k.key_id = p_signature->>'keyId' FOR SHARE;
+  IF NOT FOUND OR v_key.key_version <> p_signature->>'keyVersion' THEN
+    RETURN QUERY SELECT 'key_unknown'::text; RETURN;
+  END IF;
+  IF v_key.algorithm <> 'Ed25519' OR v_key.purpose <> 'receipt'
+     OR v_key.evidence_domain_id <> v_receipt.evidence_domain_id OR v_key.institution_id <> v_receipt.institution_id THEN
+    RETURN QUERY SELECT 'key_scope'::text; RETURN;
+  END IF;
+  IF v_key.revoked_at IS NOT NULL THEN
+    RETURN QUERY SELECT 'key_revoked'::text; RETURN;
+  END IF;
+  v_accepted_at := (v_receipt.receipt_payload::jsonb->>'acceptedAt')::timestamptz;
+  IF pg_catalog.clock_timestamp() < v_key.valid_from
+     OR (v_key.valid_to IS NOT NULL AND v_accepted_at >= v_key.valid_to) THEN
+    RETURN QUERY SELECT 'key_not_valid'::text; RETURN;
+  END IF;
+
+  UPDATE evidence.receipt
+     SET status = 'signed', signature = p_signature, key_id = v_key.key_id
+   WHERE id = v_receipt.id AND institution_id = v_receipt.institution_id;
+  RETURN QUERY SELECT 'signed'::text;
+END
+$$;
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
@@ -1722,6 +1823,84 @@ BEGIN
 END
 $$;
 
+CREATE OR REPLACE FUNCTION app.attach_receipt_signature(
+  p_receipt_id uuid, p_payload_digest_sha256 text, p_signature jsonb
+) RETURNS TABLE (outcome text)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+  v_receipt record;
+  v_key evidence.signing_key%ROWTYPE;
+  v_accepted_at timestamptz;
+BEGIN
+  SELECT * INTO v_actor FROM app.current_actor();
+  IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
+    RETURN QUERY SELECT 'unauthorized'::text; RETURN;
+  END IF;
+  -- One check per statement, so no part runs on a value of the wrong type.
+  IF p_receipt_id IS NULL OR p_payload_digest_sha256 IS NULL OR p_payload_digest_sha256 !~ '^[0-9a-f]{64}$'
+     OR p_signature IS NULL OR pg_catalog.jsonb_typeof(p_signature) <> 'object' THEN
+    RETURN QUERY SELECT 'invalid'::text; RETURN;
+  END IF;
+  -- The envelope of the receipt verifier: exactly these keys, Ed25519, raw,
+  -- and 64 signature bytes in canonical unpadded base64url.
+  IF (SELECT pg_catalog.array_agg(k ORDER BY k COLLATE "C") FROM pg_catalog.jsonb_object_keys(p_signature) AS k)
+     IS DISTINCT FROM ARRAY['algorithm', 'keyId', 'keyVersion', 'signatureBase64Url', 'signatureEncoding'] THEN
+    RETURN QUERY SELECT 'invalid'::text; RETURN;
+  END IF;
+  IF p_signature->'algorithm' <> '"Ed25519"'::jsonb OR p_signature->'signatureEncoding' <> '"raw"'::jsonb
+     OR pg_catalog.jsonb_typeof(p_signature->'keyId') <> 'string'
+     OR pg_catalog.jsonb_typeof(p_signature->'keyVersion') <> 'string'
+     OR pg_catalog.jsonb_typeof(p_signature->'signatureBase64Url') <> 'string'
+     OR (p_signature->>'signatureBase64Url') !~ '^[A-Za-z0-9_-]{85}[AQgw]$' THEN
+    RETURN QUERY SELECT 'invalid'::text; RETURN;
+  END IF;
+
+  SELECT r.id, r.institution_id, r.evidence_domain_id, r.status, r.receipt_payload, r.xmin AS written_by
+    INTO v_receipt
+    FROM evidence.receipt r
+   WHERE r.id = p_receipt_id AND r.institution_id = v_actor.institution_id AND r.principal_id = v_actor.user_id
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT 'not_found'::text; RETURN;
+  END IF;
+  IF v_receipt.status <> 'pending_signature' THEN
+    RETURN QUERY SELECT 'already_signed'::text; RETURN;
+  END IF;
+  IF NOT evidence.inserted_by_current_transaction(v_receipt.written_by) THEN
+    RETURN QUERY SELECT 'other_transaction'::text; RETURN;
+  END IF;
+  IF pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(v_receipt.receipt_payload, 'UTF8')), 'hex')
+     <> p_payload_digest_sha256 THEN
+    RETURN QUERY SELECT 'digest_mismatch'::text; RETURN;
+  END IF;
+
+  -- Held until commit, so a revocation waits for this signature.
+  SELECT k.* INTO v_key FROM evidence.signing_key k WHERE k.key_id = p_signature->>'keyId' FOR SHARE;
+  IF NOT FOUND OR v_key.key_version <> p_signature->>'keyVersion' THEN
+    RETURN QUERY SELECT 'key_unknown'::text; RETURN;
+  END IF;
+  IF v_key.algorithm <> 'Ed25519' OR v_key.purpose <> 'receipt'
+     OR v_key.evidence_domain_id <> v_receipt.evidence_domain_id OR v_key.institution_id <> v_receipt.institution_id THEN
+    RETURN QUERY SELECT 'key_scope'::text; RETURN;
+  END IF;
+  IF v_key.revoked_at IS NOT NULL THEN
+    RETURN QUERY SELECT 'key_revoked'::text; RETURN;
+  END IF;
+  v_accepted_at := (v_receipt.receipt_payload::jsonb->>'acceptedAt')::timestamptz;
+  IF pg_catalog.clock_timestamp() < v_key.valid_from
+     OR (v_key.valid_to IS NOT NULL AND v_accepted_at >= v_key.valid_to) THEN
+    RETURN QUERY SELECT 'key_not_valid'::text; RETURN;
+  END IF;
+
+  UPDATE evidence.receipt
+     SET status = 'signed', signature = p_signature, key_id = v_key.key_id
+   WHERE id = v_receipt.id AND institution_id = v_receipt.institution_id;
+  RETURN QUERY SELECT 'signed'::text;
+END
+$$;
+DROP FUNCTION evidence.team_member_writes(text, uuid, uuid);
 DROP FUNCTION app.team_document_segment_authors(uuid, uuid);
 ALTER POLICY evidence_document_read ON evidence.document
   USING ((institution_id, principal_id) = (

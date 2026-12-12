@@ -1,0 +1,175 @@
+{
+  "route": "teacher.work-team-document.get",
+  "vectors": [
+    {
+      "name": "ready",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101",
+          "teamId": "00000000-0000-4000-8000-00000000b201"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "ready",
+          "documentId": "00000000-0000-4000-8000-00000000d301",
+          "changes": [
+            {
+              "revision": 1,
+              "author": {
+                "givenName": "Student",
+                "familyName": "Prvi"
+              },
+              "acceptedAt": "2026-12-10T09:14:00.000Z"
+            },
+            {
+              "revision": 2,
+              "author": {
+                "givenName": "Student",
+                "familyName": "Drugi"
+              },
+              "acceptedAt": "2026-12-10T09:15:00.000Z"
+            },
+            {
+              "revision": 3,
+              "author": {
+                "givenName": "Student",
+                "familyName": "Prvi"
+              },
+              "acceptedAt": "2026-12-10T09:15:00.000Z"
+            }
+          ],
+          "notice": "not_authorship_evidence"
+        }
+      }
+    },
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101",
+          "teamId": "00000000-0000-4000-8000-00000000b201"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "none"
+        }
+      }
+    },
+    {
+      "name": "disabled",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101",
+          "teamId": "00000000-0000-4000-8000-00000000b201"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "state": "disabled"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {},
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101",
+          "teamId": "00000000-0000-4000-8000-00000000b201"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000d257"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101",
+          "teamId": "00000000-0000-4000-8000-00000000b202"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000000d258"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+        },
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-00000000b101",
+          "teamId": "00000000-0000-4000-8000-00000000b201"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000d259"
+        }
+      }
+    }
+  ]
+}

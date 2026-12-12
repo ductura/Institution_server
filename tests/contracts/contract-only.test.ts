@@ -345,6 +345,8 @@ const SRV_V19_GRUPA = [
   "teacher.work-team-member.post",
   "student.work-team-contribution.get",
   "teacher.work-team-contribution.get",
+  "student.work-team-document.get",
+  "teacher.work-team-document.get",
 ];
 // SRV-V19-RECENZIJA-RUTE: the nine routes of the anonymous peer review.
 const SRV_V19_RECENZIJA = [

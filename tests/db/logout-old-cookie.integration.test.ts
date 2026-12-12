@@ -1435,6 +1435,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-S-TIM-DOK-SRV-2: a live session with no part in the assignment or team reads 404.
+  "student.work-team-document.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/team/document`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-team-document.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/teams/${randomUUID()}/document`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V19-RECENZIJA-RUTE: a live session with no part in any peer review reads 404.
   "peer-review.round.put": {
     method: "PUT",
