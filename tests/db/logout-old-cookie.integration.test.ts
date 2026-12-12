@@ -63,6 +63,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
+  createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createDatabases,
   createDownloadsManifestRoute,
@@ -2015,6 +2016,19 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/format-rules`,
     body: () => undefined,
+    live: 404,
+  },
+  // SRV-PRAVILA-FAKULTETA: the live actor is not the student of an unknown work (404).
+  "student.work-rules.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/work-rules`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work-rules.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${randomUUID()}/work-rules`,
+    body: () => ({ mode: "free" }),
     live: 404,
   },
   "work.milestone-plan.get": {
@@ -4496,6 +4510,7 @@ const FACTORIES = [
   "createWorkTemplateRoutesFor",
   "createAssignmentTemplateRoutesFor",
   "createFormatRulesRoutesFor",
+  "createWorkRulesRoutesFor",
   "createReturnForRevisionRoutesFor",
   "createAcknowledgmentRouteFor",
   "createWebAuthnRoutesFor",
@@ -4743,6 +4758,7 @@ const MOUNTED = [
   ...createWorkTemplateRoutesFor(databases.main),
   ...createAssignmentTemplateRoutesFor(databases.main),
   ...createFormatRulesRoutesFor(databases.main),
+  ...createWorkRulesRoutesFor(databases.main),
   ...createReturnForRevisionRoutesFor(databases.main),
   createAcknowledgmentRouteFor(databases.main),
   ...createWebAuthnRoutesFor(databases.main, ORIGIN),

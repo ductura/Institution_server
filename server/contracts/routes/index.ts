@@ -204,6 +204,16 @@ export {
 export { AssignmentTemplateInput, assignmentTemplateRoutes } from "./assignment-template.ts";
 export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
 export {
+  LektaProfileId,
+  studentWorkRulesGet,
+  studentWorkRulesPut,
+  WORK_RULES_MODES,
+  WorkRulesChoice,
+  WorkRulesChoiceInput,
+  WorkRulesMode,
+  workRulesRoutes,
+} from "./work-rules.ts";
+export {
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,

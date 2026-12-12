@@ -124,6 +124,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
+  createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
@@ -1273,6 +1274,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createWorkRulesRoutesFor(databases.main)",
+    ids: ["student.work-rules.get", "student.work-rules.put"],
+    routes: () => createWorkRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "...createReturnForRevisionRoutesFor(databases.main, recordTeaching)",
     // NF-N-SKUPNO-SRV: the return and the publishing of drafts on several works of one assignment.
     ids: [
@@ -1863,6 +1869,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.assignment-template.put",
       "student.assignment-template.get",
       "student.assignment-format-rules.get",
+      "student.work-rules.get",
+      "student.work-rules.put",
       "work.return-for-revision.post",
       "teacher.returns-for-revision.post",
       "teacher.comments-publish.post",

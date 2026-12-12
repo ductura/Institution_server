@@ -125,6 +125,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
+  createWorkRulesRoutesFor,
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createOperatorDenialLog,
@@ -753,6 +754,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createWorkTemplateRoutesFor", () => createWorkTemplateRoutesFor(STAND_IN)],
   ["createAssignmentTemplateRoutesFor", () => createAssignmentTemplateRoutesFor(STAND_IN)],
   ["createFormatRulesRoutesFor", () => createFormatRulesRoutesFor(STAND_IN)],
+  ["createWorkRulesRoutesFor", () => createWorkRulesRoutesFor(STAND_IN)],
   ["createReturnForRevisionRoutesFor", () => createReturnForRevisionRoutesFor(STAND_IN)],
   ["createAcknowledgmentRouteFor", () => [createAcknowledgmentRouteFor(STAND_IN)]],
   [
