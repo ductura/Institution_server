@@ -143,7 +143,7 @@ import {
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
@@ -159,6 +159,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createAppAdminRouteFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
@@ -2727,6 +2728,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // APP-ADMIN-PRIJAVA: the database checks identity.app_admin and the actor is
+  // on no such row, so a live session is 403 and the old cookie still 401.
+  "app-admin.me.get": {
+    method: "GET",
+    path: "/api/v1/app-admin",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
   "institution.mentor-workload.get": {
@@ -4503,7 +4512,7 @@ const FACTORIES = [
   "createCitationCheckRoutesFor",
   "createPublicVerificationRoutesFor",
   "createDownloadsManifestRoute",
-  "createSettingsValuesPutRoute",
+  "createSettingsValuesPutRouteFor",
   "createSettingsReadRoutes",
   "createInterfaceLocaleRoutesFor",
   "createProblemReportRouteFor",
@@ -4647,6 +4656,7 @@ const FACTORIES = [
   "createWorkAccessTrailRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
+  "createAppAdminRouteFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -4745,7 +4755,7 @@ const MOUNTED = [
   ...createCitationCheckRoutesFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
   createDownloadsManifestRoute(),
-  createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
+  createSettingsValuesPutRouteFor(databases.main, operatorTrail),
   ...createSettingsReadRoutes(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
@@ -4906,6 +4916,7 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  createAppAdminRouteFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
@@ -5221,6 +5232,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
+        // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
+        id === "app-admin.me.get" ||
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
