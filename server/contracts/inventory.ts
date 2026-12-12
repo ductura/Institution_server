@@ -802,6 +802,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
   },
+  // POST-SRV-MOJE-SESIJE (Ductus#2071): the own sessions of the signed-in person; Ductus has no such route.
+  "app/api/profile/sessions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
+  "app/api/profile/sessions/[sessionId]/close/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
+  "app/api/profile/sessions/close-others/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
   // STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student; Ductus has no such route.
   "app/api/student/calendar-feed/route.ts": {
     methods: ["GET", "POST", "DELETE"],
