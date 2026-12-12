@@ -24,6 +24,7 @@ import {
   createAcknowledgmentRouteFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createWorkAccessTrailRouteFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
@@ -143,6 +144,7 @@ import {
   createProblemReportInboxRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionOnboardingRoutesFor,
   createOpsAlarmBoardRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -879,6 +881,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
   ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
+  ["createWorkAccessTrailRouteFor", () => [createWorkAccessTrailRouteFor(STAND_IN)]],
   [
     "createNetworkToolsRoutesFor",
     () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),
@@ -890,6 +893,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   [
     "createOpsAlarmBoardRoutesFor",
     () => createOpsAlarmBoardRoutesFor(STAND_IN, { trail: STAND_IN }),
+  ],
+  [
+    "createInstitutionOnboardingRoutesFor",
+    () => createInstitutionOnboardingRoutesFor(STAND_IN, { trail: STAND_IN, issuer: STAND_IN }),
   ],
   [
     "createInfrastructureMetricsRouteFor",

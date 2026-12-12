@@ -108,6 +108,16 @@ const BRANDING_BODY = {
   logoBase64:
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
 };
+const ONBOARDING_BODY = {
+  slug: "demo-fakultet",
+  displayName: "Izmišljena ustanova C",
+  aaiHomeOrg: "demo-fakultet.invalid",
+  studentSeats: 500,
+  teacherSeats: 40,
+  networkEngineerSeats: 2,
+  institutionAdminSeats: 3,
+  requestRef: "URBROJ-2026-0123",
+};
 const BRANDING_LOGO_SHA256 = "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817";
 const commit = (txid: string, baseRevision: number): Step => ({
   path: "/api/v1/evidence/commit",
@@ -2422,6 +2432,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "institution.work-access.get": {
+    request: {
+      path: "/api/v1/institution/work-access?since=2026-12-01T00:00:00.000Z&until=2026-12-08T00:00:00.000Z&page=1",
+      as: "administrator",
+    },
+  },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
   "support.network-tool-runs.post": {
@@ -2513,6 +2529,73 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: "/api/v1/infrastructure/metrics?range=1h", as: "operater" },
+  },
+  // NF-O-USTANOVE-SRV: an administrator stands in for the operator; the institution is created first.
+  "ops.institutions.get": {
+    before: [
+      {
+        path: "/api/v1/ops/institutions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: ONBOARDING_BODY,
+      },
+    ],
+    request: { path: "/api/v1/ops/institutions", as: "administrator" },
+  },
+  "ops.institutions.post": {
+    request: {
+      path: "/api/v1/ops/institutions",
+      as: "administrator",
+      headers: ORIGIN,
+      body: ONBOARDING_BODY,
+    },
+  },
+  "ops.institution-administrators.post": {
+    before: [
+      {
+        path: "/api/v1/ops/institutions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: ONBOARDING_BODY,
+      },
+    ],
+    request: {
+      path: "/api/v1/ops/institutions/demo-fakultet/administrators",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        hrEduPersonUniqueId: "student@demo-fakultet.invalid",
+        requestRef: "URBROJ-2026-0124",
+      },
+    },
+  },
+  "ops.institution-branding.put": {
+    before: [
+      {
+        path: "/api/v1/ops/institutions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: ONBOARDING_BODY,
+      },
+    ],
+    request: {
+      path: "/api/v1/ops/institutions/demo-fakultet/branding",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { ...BRANDING_BODY, requestRef: "URBROJ-2026-0125" },
+    },
+  },
+  "institution.onboarding.get": {
+    before: [
+      {
+        path: "/api/v1/ops/institutions",
+        as: "administrator",
+        headers: ORIGIN,
+        body: ONBOARDING_BODY,
+      },
+    ],
+    request: { path: "/api/v1/institution/onboarding", as: "administrator" },
   },
   "teacher.access.get": { request: { path: "/api/v1/teacher/access", as: "nastavnik" } },
   "work.milestones.get": {

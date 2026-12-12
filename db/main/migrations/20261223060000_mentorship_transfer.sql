@@ -520,6 +520,6 @@ REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 -- A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'NF-A-MENTOR-PRIJENOS-SRV (20261223040000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'NF-A-MENTOR-PRIJENOS-SRV (20261223060000) does not go down; recreate the local database';
 END
 $$;

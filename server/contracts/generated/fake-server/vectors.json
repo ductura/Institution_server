@@ -36905,6 +36905,149 @@
     }
   },
   {
+    "route": "institution.onboarding.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "events": [
+          {
+            "eventId": "00000000-0000-4000-8000-00000000e203",
+            "action": "branding_set",
+            "requestRef": "URBROJ-2026-0125",
+            "userId": null,
+            "at": "2026-12-11T10:20:00.000Z"
+          },
+          {
+            "eventId": "00000000-0000-4000-8000-00000000e202",
+            "action": "admin_appointed",
+            "requestRef": "URBROJ-2026-0124",
+            "userId": "00000000-0000-4000-8000-00000000c0e1",
+            "at": "2026-12-11T10:10:00.000Z"
+          },
+          {
+            "eventId": "00000000-0000-4000-8000-00000000e201",
+            "action": "created",
+            "requestRef": "URBROJ-2026-0123",
+            "userId": null,
+            "at": "2026-12-11T10:00:00.000Z"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.onboarding.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "events": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.onboarding.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e601"
+      }
+    }
+  },
+  {
+    "route": "institution.onboarding.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e602"
+      }
+    }
+  },
+  {
+    "route": "institution.onboarding.get",
+    "name": "query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      },
+      "query": {
+        "ustanova": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e603"
+      }
+    }
+  },
+  {
+    "route": "institution.onboarding.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e604"
+      }
+    }
+  },
+  {
     "route": "institution.origin-threshold.delete",
     "name": "removed",
     "request": {
@@ -49707,6 +49850,304 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000007a5005"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "first-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "id": "00000000-0000-4000-8000-0000000e0002",
+            "at": "2026-12-04T07:15:00.000Z",
+            "readerRole": "peer_reviewer",
+            "surface": "live_view",
+            "reader": null,
+            "work": {
+              "documentId": "doc-izmisljeni-rad-1",
+              "assignmentTitle": "Izmišljeni esej",
+              "owner": {
+                "givenName": "Ana",
+                "familyName": "Studentić"
+              }
+            },
+            "course": {
+              "id": "00000000-0000-4000-8000-0000000000c1",
+              "name": "Izmišljeni kolegij",
+              "academicYear": "2026/2027"
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000e0001",
+            "at": "2026-12-01T10:05:00.000Z",
+            "readerRole": "teacher",
+            "surface": "replay",
+            "reader": {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": {
+                "givenName": "Vesna",
+                "familyName": "Nastavnić"
+              }
+            },
+            "work": {
+              "documentId": "doc-izmisljeni-rad-1",
+              "assignmentTitle": "Izmišljeni esej",
+              "owner": {
+                "givenName": "Ana",
+                "familyName": "Studentić"
+              }
+            },
+            "course": {
+              "id": "00000000-0000-4000-8000-0000000000c1",
+              "name": "Izmišljeni kolegij",
+              "academicYear": "2026/2027"
+            }
+          }
+        ],
+        "page": 1,
+        "pageSize": 50,
+        "nextPage": null
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "filtered-by-work-person-and-period",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "documentId": "doc-izmisljeni-rad-1",
+        "personId": "00000000-0000-4000-8000-000000000101",
+        "since": "2026-12-01T00:00:00.000Z",
+        "until": "2026-12-08T00:00:00.000Z",
+        "page": "2"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "id": "00000000-0000-4000-8000-0000000e0003",
+            "at": "2026-12-01T09:00:00.000Z",
+            "readerRole": "mentor",
+            "surface": "submitted_text",
+            "reader": {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": {
+                "givenName": "Vesna",
+                "familyName": "Nastavnić"
+              }
+            },
+            "work": {
+              "documentId": "doc-izmisljeni-rad-1",
+              "assignmentTitle": "Izmišljeni esej",
+              "owner": {
+                "givenName": "Ana",
+                "familyName": "Studentić"
+              }
+            },
+            "course": {
+              "id": "00000000-0000-4000-8000-0000000000c1",
+              "name": "Izmišljeni kolegij",
+              "academicYear": "2026/2027"
+            }
+          }
+        ],
+        "page": 2,
+        "pageSize": 50,
+        "nextPage": 3
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [],
+        "page": 1,
+        "pageSize": 50,
+        "nextPage": null
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000ba01"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "forbidden-teacher",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000ba02"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "work-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "documentId": "doc-druge-ustanove"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000ba03"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "person-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "personId": "00000000-0000-4000-8000-000000000109"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000ba04"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "unknown-parameter",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "sort": "reader"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000ba05"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "since-not-before-until",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "since": "2026-12-08T00:00:00.000Z",
+        "until": "2026-12-01T00:00:00.000Z"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000ba06"
+      }
+    }
+  },
+  {
+    "route": "institution.work-access.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000ba07"
       }
     }
   },
@@ -67482,6 +67923,1372 @@
     }
   },
   {
+    "route": "ops.institution-administrators.post",
+    "name": "appointed",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "userId": "00000000-0000-4000-8000-00000000c0e1",
+        "appointed": true,
+        "appointedAt": "2026-12-11T10:10:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "already-in-office",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "userId": "00000000-0000-4000-8000-00000000c0e1",
+        "appointed": false,
+        "appointedAt": null
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e801"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e802"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e803"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "5092"
+      },
+      "rawBody": "{\"hrEduPersonUniqueId\":\"demo.admin@demo-ustanova-c.invalid\",\"requestRef\":\"URBROJ-2026-0124\"}",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000000e804"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "112"
+      },
+      "rawBody": "{\"hrEduPerso",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000000e805"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e806"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e807"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "112"
+      },
+      "rawBody": "{\"hrEduPerso",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e808"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "unauthenticated",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e809"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"hrEduPersonUniqueId\":\"demo.admin@demo-ustanova-c.invalid\",\"requestRef\":\"URBROJ-2026-0124\"}",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000e80a"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"hrEduPersonUniqueId\":",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e80b"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "whitespace-in-identifier",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo admin",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e814"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "unknown-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124",
+        "role": "admin"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e815"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e816"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "unknown-slug-or-account",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-nepoznata"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000e817"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "administrator-already-in-office",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.drugi@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-00000000e818"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-administrators.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "hrEduPersonUniqueId": "demo.admin@demo-ustanova-c.invalid",
+        "requestRef": "URBROJ-2026-0124"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e819"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "with-logo",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/png",
+        "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "logo": {
+          "url": "/api/v1/institution/branding/logo/1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
+          "mediaType": "image/png",
+          "width": 1,
+          "height": 1,
+          "sha256": "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
+          "bytes": 70
+        },
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "updatedAt": "2026-12-03T09:30:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "without-logo",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "logo": null,
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "updatedAt": "2026-12-03T09:30:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e901"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e902"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e903"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "5282"
+      },
+      "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Izmišljeno sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Izmišljena napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000000e904"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "302"
+      },
+      "rawBody": "{\"shortLabel",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000000e905"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e906"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e907"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "302"
+      },
+      "rawBody": "{\"shortLabel",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e908"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "unauthenticated",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e909"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Izmišljeno sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Izmišljena napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000e90a"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"shortLabel\":",
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e90b"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "svg-refused",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/svg+xml",
+        "logoBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e914"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "signature-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/webp",
+        "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e915"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "corrupt-image-data",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/png",
+        "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nJxQckn7DwADJAHMeFzbPgAAAABJRU5ErkJggg==",
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e916"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "label-too-long",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "SEDAMZN",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/png",
+        "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e917"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "type-without-bytes",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/png",
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e918"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "unknown-key",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": "image/png",
+        "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
+        "institutionId": "00000000-0000-4000-8000-00000000000b",
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e919"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "missing-request-ref",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e91e"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e91f"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "unknown-slug",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-nepoznata"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000e920"
+      }
+    }
+  },
+  {
+    "route": "ops.institution-branding.put",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "shortLabel": "DEMO",
+        "universityNameHr": "Izmišljeno sveučilište",
+        "universityNameEn": "Invented University",
+        "sourceUrl": "https://primjer.invalid/znak.png",
+        "permissionNote": "Izmišljena napomena o dopuštenju.",
+        "logoMediaType": null,
+        "logoBase64": null,
+        "requestRef": "URBROJ-2026-0125"
+      },
+      "params": {
+        "slug": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e921"
+      }
+    }
+  },
+  {
     "route": "ops.institution-usage.get",
     "name": "current-month",
     "request": {
@@ -67695,6 +69502,737 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000a5a00005"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "institutions": [
+          {
+            "slug": "demo-ustanova-c",
+            "displayName": "Izmišljena ustanova C",
+            "aaiHomeOrg": "demo-ustanova-c.invalid",
+            "studentSeats": 500,
+            "teacherSeats": 40,
+            "networkEngineerSeats": 2,
+            "institutionAdminSeats": 3,
+            "administrators": 1,
+            "branded": true,
+            "createdAt": "2026-12-11T10:00:00.000Z"
+          },
+          {
+            "slug": "demo-ustanova-d",
+            "displayName": null,
+            "aaiHomeOrg": null,
+            "studentSeats": 0,
+            "teacherSeats": 0,
+            "networkEngineerSeats": 0,
+            "institutionAdminSeats": 0,
+            "administrators": 0,
+            "branded": false,
+            "createdAt": "2026-12-01T08:00:00.000Z"
+          }
+        ],
+        "events": [
+          {
+            "eventId": "00000000-0000-4000-8000-00000000e203",
+            "action": "branding_set",
+            "slug": "demo-ustanova-c",
+            "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+            "requestRef": "URBROJ-2026-0125",
+            "userId": null,
+            "at": "2026-12-11T10:20:00.000Z"
+          },
+          {
+            "eventId": "00000000-0000-4000-8000-00000000e202",
+            "action": "admin_appointed",
+            "slug": "demo-ustanova-c",
+            "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+            "requestRef": "URBROJ-2026-0124",
+            "userId": "00000000-0000-4000-8000-00000000c0e1",
+            "at": "2026-12-11T10:10:00.000Z"
+          },
+          {
+            "eventId": "00000000-0000-4000-8000-00000000e201",
+            "action": "created",
+            "slug": "demo-ustanova-c",
+            "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+            "requestRef": "URBROJ-2026-0123",
+            "userId": null,
+            "at": "2026-12-11T10:00:00.000Z"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "institutions": [],
+        "events": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.get",
+    "name": "unauthenticated",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e501"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e502"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.get",
+    "name": "query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+      },
+      "query": {
+        "ustanova": "demo-ustanova-c"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e503"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e504"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "created",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "created": true,
+        "createdAt": "2026-12-11T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "already-there",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "created": false,
+        "createdAt": "2026-12-11T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e701"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e702"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e703"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "5224"
+      },
+      "rawBody": "{\"slug\":\"demo-ustanova-c\",\"displayName\":\"Izmišljena ustanova C\",\"aaiHomeOrg\":\"demo-ustanova-c.invalid\",\"studentSeats\":500,\"teacherSeats\":40,\"networkEngineerSeats\":2,\"institutionAdminSeats\":3,\"requestRef\":\"URBROJ-2026-0123\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000000e704"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "244"
+      },
+      "rawBody": "{\"slug\":\"dem"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000000e705"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e706"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e707"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "244"
+      },
+      "rawBody": "{\"slug\":\"dem"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e708"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "unauthenticated",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e709"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"slug\":\"demo-ustanova-c\",\"displayName\":\"Izmišljena ustanova C\",\"aaiHomeOrg\":\"demo-ustanova-c.invalid\",\"studentSeats\":500,\"teacherSeats\":40,\"networkEngineerSeats\":2,\"institutionAdminSeats\":3,\"requestRef\":\"URBROJ-2026-0123\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000000e70a"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"slug\":"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000000e70b"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "bad-home-org",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "Demo Ustanova C",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e714"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "unknown-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123",
+        "rector": "izmisljeno"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e715"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e716"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "slug-or-home-org-taken",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 900,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-00000000e717"
+      }
+    }
+  },
+  {
+    "route": "ops.institutions.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "slug": "demo-ustanova-c",
+        "displayName": "Izmišljena ustanova C",
+        "aaiHomeOrg": "demo-ustanova-c.invalid",
+        "studentSeats": 500,
+        "teacherSeats": 40,
+        "networkEngineerSeats": 2,
+        "institutionAdminSeats": 3,
+        "requestRef": "URBROJ-2026-0123"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e718"
       }
     }
   },
@@ -70643,7 +73181,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.307.0",
+        "apiVersion": "1.309.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -70659,7 +73197,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.307.0",
+        "apiVersion": "1.309.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

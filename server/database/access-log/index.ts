@@ -14,6 +14,14 @@ import { type WorkAccessDay, workAccessDaysOf } from "./days.ts";
 export { workAccessDaysOf, zagrebDateOf } from "./days.ts";
 export type { WorkAccessDay, WorkAccessRow, WorkAccessSurface } from "./days.ts";
 export {
+  createWorkAccessTrail,
+  workAccessTrailRowOf,
+  type WorkAccessTrail,
+  type WorkAccessTrailFilter,
+  type WorkAccessTrailResult,
+  type WorkAccessTrailRow,
+} from "./trail.ts";
+export {
   NOT_A_PERSON_READ,
   WORK_READ_PATHS,
   type NotAPersonRead,
