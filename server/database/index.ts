@@ -1566,6 +1566,12 @@ export {
   type AppAdminReader,
 } from "./app-admin/index.ts";
 export {
+  createFeedbackSnippets,
+  type FeedbackSnippet,
+  type FeedbackSnippetInput,
+  type FeedbackSnippets,
+} from "./feedback-snippets/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,

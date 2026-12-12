@@ -106,6 +106,7 @@ export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
 export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
+export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,

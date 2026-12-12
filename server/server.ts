@@ -138,6 +138,7 @@ import {
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createAppAdminRouteFor,
+  createFeedbackSnippetRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -903,6 +904,9 @@ async function main(): Promise<void> {
       // APP-ADMIN-PRIJAVA: the application administrator's own check, a
       // signed-in route; the database decides who is one.
       createAppAdminRouteFor(databases.main),
+      // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets; the
+      // database decides who reads, changes and removes each one.
+      ...createFeedbackSnippetRoutesFor(databases.main),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
