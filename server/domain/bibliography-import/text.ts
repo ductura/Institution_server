@@ -134,21 +134,34 @@ export function authorOf(
   if (name === "") return null;
   if (organization) return name.length <= MAX.name ? { kind: "organization", name } : null;
   const comma = name.indexOf(",");
-  let family: string;
-  let given: string;
-  if (comma >= 0) {
-    family = name.slice(0, comma).trim();
-    given = name.slice(comma + 1).trim();
-  } else {
-    const words = name.split(" ");
-    family = words.pop() ?? "";
-    given = words.join(" ");
-  }
+  if (comma >= 0) return personOf(name.slice(0, comma), name.slice(comma + 1));
+  const words = name.split(" ");
+  const family = words.pop() ?? "";
+  return personOf(family, words.join(" "));
+}
+
+/**
+ * One person from its family and given name, each already plain text (no LaTeX), kept whole: a
+ * comma in either part stays in it. Null when there is no family name or a part is too long.
+ */
+export function personOf(familyRaw: string, givenRaw: string): SourceAuthorLike | null {
+  const family = cleanText(familyRaw);
+  let given = cleanText(givenRaw);
   if (family === "") return null;
   // The record wants a given name; an author known by one name only keeps it in `given` as well.
   if (given === "") given = family;
   if (codePoints(family) > MAX.family || codePoints(given) > MAX.given) return null;
   return { kind: "person", family, given };
+}
+
+/** `personOf` with the fact that a name that was there could not be kept. */
+export function personResult(
+  family: string,
+  given: string,
+): { author: SourceAuthorLike | null; lost: boolean } {
+  if (cleanText(family) === "" && cleanText(given) === "") return { author: null, lost: false };
+  const author = personOf(family, given);
+  return { author, lost: author === null };
 }
 
 /** `author` with the fact that a name that was there could not be kept (so the entry is refused). */

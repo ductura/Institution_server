@@ -1059,3 +1059,72 @@ describe("a brace in an exported name or field", () => {
     expect(draft?.title).toBe("Naslov {x}");
   });
 });
+
+describe("review of the train (#1545): a person's name parts survive a BibTeX round trip", () => {
+  const people = [
+    { kind: "person", family: "Kovač, ml.", given: "Ana" },
+    { kind: "person", family: "Novak", given: "Ivo, st." },
+    { kind: "person", family: "Horvat and Babić", given: "Marta" },
+    { kind: "person", family: "van der Izmišljen", given: "Jan and Ivo" },
+    { kind: "person", family: "Perić {x}", given: "Luka \\ } and" },
+    { kind: "person", family: "Others", given: "Others" },
+  ] as const;
+  const chapter = {
+    record: {
+      id: "00000000-0000-4000-8000-0000000000cc",
+      type: "chapter",
+      authors: [...people, { kind: "organization", name: "Udruga, and Drugi" }],
+      year: 2018,
+      title: "Poglavlje",
+      editors: people,
+      bookTitle: "Zbornik",
+      place: "Grad",
+      publisher: "Naklada",
+    },
+    doi: null,
+    isbn: null,
+    undated: false,
+  } as unknown as ExportableSource;
+
+  it("exports and imports the same authors and chapter editors in BibTeX and CSL JSON", () => {
+    // Every name here is one the record accepts.
+    const errors: { path: string; code: string }[] = [];
+    validateSources([chapter.record], errors as never);
+    expect(errors).toEqual([]);
+    for (const format of ["bibtex", "csl-json"] as const) {
+      const back = ok(parseBibliography(format, serializeBibliography(format, [chapter]), TODAY));
+      expect(back.rejected, format).toEqual([]);
+      expect(back.entries[0]?.entry.draft, format).toMatchObject({
+        authors: chapter.record.authors,
+        editors: people,
+      });
+    }
+  });
+
+  it("writes each part of a person in its own braces", () => {
+    const file = serializeBibliography("bibtex", [chapter]);
+    expect(file).toContain("author = {{Kovač, ml.}, {Ana} and {Novak}, {Ivo, st.} and ");
+  });
+
+  it("reads commas and words inside braces as part of one name part", () => {
+    const text = String.raw`@book{k, author={{Kova{\v c}, ml.}, Ana and Izmišljen, Jr., Ivo and Ana {Van Izmišljen} and Ana \v {C} and Prvi, A and others}, title={T}, year={2020}}`;
+    expect(ok(parseBibliography("bibtex", text, TODAY)).entries[0]?.entry.draft.authors).toEqual([
+      { kind: "person", family: "Kovač, ml.", given: "Ana" },
+      // "von Last, Jr, First": the record has no suffix, so it stays with the family name.
+      { kind: "person", family: "Izmišljen, Jr.", given: "Ivo" },
+      { kind: "person", family: "Van Izmišljen", given: "Ana" },
+      { kind: "person", family: "Č", given: "Ana" },
+      { kind: "person", family: "Prvi", given: "A" },
+    ]);
+  });
+
+  it("RIS has no grouping: a comma in a family name is read at the first comma (format boundary)", () => {
+    const ris = serializeBibliography("ris", [chapter]);
+    expect(ris).toContain("AU  - Kovač, ml., Ana");
+    expect(ok(parseBibliography("ris", ris, TODAY)).entries[0]?.entry.draft.authors[0]).toEqual({
+      kind: "person",
+      family: "Kovač",
+      given: "ml., Ana",
+    });
+  });
+});

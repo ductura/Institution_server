@@ -1,7 +1,15 @@
 // BibTeX (Zotero "BibTeX", Mendeley "BibTeX"): reading and writing. Pure: no I/O.
 import { finish } from "./build.ts";
 import { NO_PLACE, NO_PUBLISHER } from "./build.ts";
-import { authorResult, cleanText, isoDateOf, pagesOf, unLatex, yearOf } from "./text.ts";
+import {
+  authorResult,
+  cleanText,
+  isoDateOf,
+  pagesOf,
+  personResult,
+  unLatex,
+  yearOf,
+} from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type EntryRejection,
@@ -127,6 +135,48 @@ function wholeBraced(name: string): string | null {
   return null;
 }
 
+/** The pieces of a name split at each separator outside braces; an escaped character is skipped. */
+function splitTop(name: string, isSeparator: (c: string) => boolean): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    const c = name[i] ?? "";
+    if (c === "\\") i += 1;
+    else if (c === "{") depth += 1;
+    else if (c === "}") depth -= 1;
+    else if (depth === 0 && isSeparator(c)) {
+      parts.push(name.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(name.slice(start));
+  return parts;
+}
+
+/**
+ * One person as BibTeX reads a name: commas and braces first, LaTeX after, so a comma or a word
+ * inside braces stays in its part ("{Kovač, ml.}, {Ana}" is the family name "Kovač, ml.").
+ * "von Last, First" and "von Last, Jr, First" keep everything before the last comma as the family
+ * name (the record has no suffix field); "First {Two Words}" keeps a braced last group whole.
+ */
+function personPart(raw: string): ReturnType<typeof personResult> {
+  const pieces = splitTop(raw, (c) => c === ",");
+  if (pieces.length > 1) {
+    const given = pieces.pop() ?? "";
+    return personResult(pieces.map((p) => cleanText(unLatex(p))).join(", "), unLatex(given));
+  }
+  const words = splitTop(raw, (c) => /\s/u.test(c)).filter((w) => w !== "");
+  const last = words.at(-1);
+  const before = words.slice(0, -1).join(" ");
+  // Not when the group is the argument of an accent command before it ("\v {C}").
+  const accentArgument = /\\(?:[A-Za-z]+|[`'^~"=.])$/u.test(before);
+  if (words.length > 1 && last !== undefined && wholeBraced(last) !== null && !accentArgument) {
+    return personResult(unLatex(last), unLatex(before));
+  }
+  return authorResult(raw, false, true);
+}
+
 /** "A and B and {Organization}" to authors; a name in one group of braces is an organization. */
 function names(value: string | undefined): {
   people: Neutral["authors"];
@@ -162,10 +212,11 @@ function names(value: string | undefined): {
   for (const part of parts) {
     const trimmed = part.trim();
     if (trimmed === "") continue;
-    const inner = wholeBraced(trimmed);
+    // "and others" is BibTeX for "et al.": no person of that name.
+    if (trimmed === "others") continue;
     // One group of braces holds one name whole, a comma in it included: it is an organization.
-    const organization = inner !== null;
-    const result = authorResult(trimmed, organization, true);
+    const result =
+      wholeBraced(trimmed) !== null ? authorResult(trimmed, true, true) : personPart(trimmed);
     lost ||= result.lost;
     const author = result.author;
     if (author === null) continue;
@@ -273,7 +324,11 @@ const escapeBibtex = (value: string): string =>
     .replace(/~/gu, "\\textasciitilde{}")
     .replace(/--/gu, "-{}-");
 
-const personName = (p: SourcePerson) => `${p.family}, ${p.given}`;
+/**
+ * "{Family}, {Given}": each part in its own braces, so a comma, the word "and" or white space in a
+ * part is read back in that part and the person is the same after export and import.
+ */
+const personName = (p: SourcePerson) => `{${escapeBibtex(p.family)}}, {${escapeBibtex(p.given)}}`;
 
 /** A citation key that is the same for the same list: family name, year, then a letter on a clash. */
 function keyOf(source: ExportableSource, used: Set<string>): string {
@@ -316,7 +371,7 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
       if (r.pages !== undefined) fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
     } else if (r.type === "book" || r.type === "chapter") {
       if (r.type === "chapter") {
-        fields.push(["editor", r.editors.map((e) => escapeBibtex(personName(e))).join(" and ")]);
+        fields.push(["editor", r.editors.map(personName).join(" and ")]);
         fields.push(["booktitle", escapeBibtex(r.bookTitle)]);
         if (r.pages !== undefined)
           fields.push(["pages", escapeBibtex(r.pages.replace(/-/gu, "--"))]);
@@ -338,6 +393,6 @@ export function toBibtex(sources: readonly ExportableSource[]): string {
 
 function escapeAuthors(r: ExportableSource["record"]): string {
   return r.authors
-    .map((a) => (a.kind === "person" ? escapeBibtex(personName(a)) : `{${escapeBibtex(a.name)}}`))
+    .map((a) => (a.kind === "person" ? personName(a) : `{${escapeBibtex(a.name)}}`))
     .join(" and ");
 }

@@ -1,6 +1,6 @@
 // CSL JSON (Zotero "CSL JSON", Mendeley and Pandoc): reading and writing. Pure: no I/O.
 import { NO_PLACE, NO_PUBLISHER, finish } from "./build.ts";
-import { authorResult, cleanText, isoDateOf, pagesOf } from "./text.ts";
+import { authorResult, cleanText, isoDateOf, pagesOf, personResult } from "./text.ts";
 import {
   MAX_IMPORT_ENTRIES,
   type EntryRejection,
@@ -84,7 +84,8 @@ function peopleOf(value: Json): { out: Neutral["authors"]; lost: boolean } {
         ? authorResult(literal, true)
         : family === undefined
           ? { author: null, lost: true }
-          : authorResult(`${cleanText(family)}, ${given}`);
+          : // Family and given are separate fields: a comma in either stays in it.
+            personResult(family, given);
     lost ||= result.lost;
     if (result.author !== null) out.push(result.author);
   }
