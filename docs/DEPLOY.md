@@ -2,11 +2,11 @@
 
 Ovo je produkcija (`render.yaml`, grana `main`). Staging se diže s migracijske grane iz zasebnog Blueprinta `render.staging.yaml`; koraci, vrijednosti i otvorene stavke su u [STAGING.md](STAGING.md).
 
-Institution_server ide na **Render** kao Docker web usluga. Slika je postojeći `infra/web/Dockerfile` (završna, produkcijska faza), bez izmjena. `render.yaml` ga samo koristi. Na Vercelu nije: proces stalno drži veze na tri baze i pozadinske poslove.
+Institution_server ide na **Render** kao dvije Docker usluge iz iste slike: web usluga (API, `dist/server.js`) i pozadinski worker (`dist/worker.js`). Slika je postojeći `infra/web/Dockerfile` (završna, produkcijska faza). `render.yaml` ga samo koristi. Na Vercelu nije: proces stalno drži veze na tri baze i pozadinske poslove.
 
 ## Datoteke
 
-- `render.yaml`: Blueprint s web uslugom `ductura-institution-server` (regija frankfurt, `dockerfilePath: ./infra/web/Dockerfile`, kontekst korijen repoa, health check `GET /api/v1/health`) i dvije baze PostgreSQL 17: `ductura-institution-db` (baza `ductura`) i `ductura-institution-logs-db` (baza `ductus_logs`). Plan nije zadan, pa ga biraš u Renderu.
+- `render.yaml`: Blueprint s web uslugom `ductura-institution-server` (regija frankfurt, `dockerfilePath: ./infra/web/Dockerfile`, kontekst korijen repoa, health check `GET /api/v1/health`), worker uslugom `ductura-institution-worker` (niže, „Worker proces”) i dvije baze PostgreSQL 17: `ductura-institution-db` (baza `ductura`) i `ductura-institution-logs-db` (baza `ductus_logs`). Plan nije zadan ni za jednu uslugu, pa ga biraš u Renderu.
 - `infra/web/Dockerfile` (postojeći, [README](../infra/web/README.md)): korisnik `node`, `HOST=0.0.0.0`, `PORT` zadano 4000. Render postavlja svoj `PORT` pri pokretanju, a server ga slijedi. `HEALTHCHECK` je na `/api/v1/health`. U slici nema tajni ni `NODE_ENV`, a neodređen znači produkcija.
 - `infra/web/Dockerfile.dockerignore`: Render gradi s BuildKitom, koji čita `.dockerignore` uz Dockerfile. Provjeri u prvom logu gradnje da `.env*` ne ulazi u kontekst.
 - `infra/postgres/Dockerfile` je samo za lokalni rad i CI (pgTAP), ne ide na Render.
@@ -46,15 +46,35 @@ Pravila koja server provjerava (`server/config`, `server/external/srce-auth/conf
 
 Neobavezne varijable (ne treba ih upisivati):
 
-| Ime                             | Zadano     | Značenje                                                                                      |
-| ------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
-| `OIDC_ID_TOKEN_ALG`             | `RS256`    | algoritam potpisa ID tokena (samo asimetrični)                                                |
-| `OIDC_CLOCK_TOLERANCE_SECONDS`  | `30`       | dopušteni pomak sata, 0 do 120                                                                |
-| `SHUTDOWN_GRACE_MS`             | `8000`     | rok urednog gašenja, 100 do 30000 ([server/config](../server/config/README.md))               |
-| `METRICS_INTERVAL_MS`           | `60000`    | razmak uzorkovanja metrike, 5000 do 3600000 ([server/settings](../server/settings/README.md)) |
-| `DUCTUS_EVIDENCE_ASYNC_SIGNING` | isključeno | samo `1` uključuje protokol 2 (potpisuje worker); worker ovdje još ne postoji                 |
+| Ime                             | Zadano     | Značenje                                                                                                               |
+| ------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `OIDC_ID_TOKEN_ALG`             | `RS256`    | algoritam potpisa ID tokena (samo asimetrični)                                                                         |
+| `OIDC_CLOCK_TOLERANCE_SECONDS`  | `30`       | dopušteni pomak sata, 0 do 120                                                                                         |
+| `SHUTDOWN_GRACE_MS`             | `8000`     | rok urednog gašenja, 100 do 30000 ([server/config](../server/config/README.md))                                        |
+| `METRICS_INTERVAL_MS`           | `60000`    | razmak uzorkovanja metrike, 5000 do 3600000 ([server/settings](../server/settings/README.md))                          |
+| `DUCTUS_EVIDENCE_ASYNC_SIGNING` | isključeno | samo `1` uključuje protokol 2 (potpisuje worker); uključi tek kad usluga `ductura-institution-worker` radi i potpisuje |
 
 **Potpis dokaza rada u produkciji još ne radi.** Razvojni potpisnik radi samo uz `NODE_ENV` `development` ili `test`. Inače je potpisnik odbijajući, pa `POST /api/v1/evidence/commit` odgovara 503 `signing` i ništa ne sprema (`server/http/evidence-deps.ts`). Potpisni ključ ustanove u KMS-u (D-71) treba priključiti prije prve objave u kojoj studenti pišu. Isto vrijedi za pohranu: bez `EVIDENCE_STORAGE_DOMAINS` commit daje 503 `storage`.
+
+### Worker proces (zasebna usluga)
+
+Pozadinski poslovi (potpis potvrda, kontrolne točke rekonstrukcije, presude predaja, noćna provjera lanca, dnevna kontrolna točka, izvoz podataka studenta, poslovi čuvanja; `server/worker-main.ts`) rade u zasebnoj Render usluzi `ductura-institution-worker` (`type: worker`, POGON-RENDER-WORKER). Slika je ista kao za web uslugu, a `dockerCommand: node --disallow-code-generation-from-strings dist/worker.js` zamjenjuje samo naredbu slike (`CMD` ostaje web proces). Tako API ne dijeli CPU s pozadinskim poslovima. Web proces nikad ne pokreće worker, a worker ne sluša ni na jednom portu, pa nema health check. Broj istodobnih dretvi PDF uvoza svaki proces računa iz CPU-a svoje usluge: manji od broja dostupnih procesora i CPU kvote cgroup, najmanje 1, najviše 4 ([server/import/pdf](../server/import/pdf/README.md)). Plan worker usluge biraš u Renderu kao i za web uslugu.
+
+Varijable workera, sve `sync: false`, upisuju se samo na worker uslugu. Web usluga nikad ne dobiva `WORKER_DATABASE_URL` ni `RETENTION_DATABASE_URL`, a worker ne dobiva prijave web procesa (`APP_DATABASE_URL`, `AUTH_DATABASE_URL`, `LOGS_DATABASE_URL`, `LEGAL_DATABASE_URL`) ni `OIDC_*`:
+
+| Ime                                                                                                           | Vrijednost                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WORKER_DATABASE_URL`                                                                                         | obvezno: prijava uloge `ductus_worker` u bazu `ductura` (niže, „Što Daniel radi ručno”, korak 2); bez nje worker ne kreće (kod 78)                   |
+| `WORKER_EVIDENCE_DOMAIN_ID`                                                                                   | obvezno: uuid domene dokaza čije potvrde ovaj proces potpisuje                                                                                       |
+| `APP_ORIGIN`                                                                                                  | isto javno podrijetlo kao na web usluzi; na njega vode PDF potvrde u izvozu podataka studenta                                                        |
+| `RETENTION_DATABASE_URL`                                                                                      | neobavezno: prijava člana `ductus_retention`; bez nje poslovi čuvanja ne rade, a worker to javlja pri pokretanju (`worker.retention.not_configured`) |
+| `LOGS_READER_DATABASE_URL`                                                                                    | neobavezno: ista prijava čitača kao na web usluzi; bez nje noćna provjera ne čita lanac zapisa                                                       |
+| `EVIDENCE_STORAGE_DOMAINS`, `EVIDENCE_S3_PROD_KEY_ID`, `EVIDENCE_S3_PROD_SECRET`                              | iste kao na web usluzi: pohrana dokaza                                                                                                               |
+| `DUCTUS_KMS_PROVIDER`, `DUCTUS_KMS_KEY_ID`, `DUCTUS_KMS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | iste kao na web usluzi: potpisni ključ ustanove; sve tri KMS varijable ili nijedna, inače worker ne kreće                                            |
+| `WORKER_DAILY_ROOT_ORIGIN`                                                                                    | neobavezno: podrijetlo dnevnika dokaza ustanove; dok nije postavljeno, dnevna kontrolna točka piše `not_configured`                                  |
+| `WORKER_ANCHOR_PUBLISH_URL`, `WORKER_ANCHOR_PUBLISH_TOKEN`, `WORKER_ANCHOR_WITNESSES`                         | neobavezno: javno sidro dnevne kontrolne točke (https prefiks, token, JSON svjedoka); dok URL nije postavljen ništa se ne objavljuje                 |
+
+Worker ne šalje greške u nadzor (`SENTRY_DSN` čita samo web proces).
 
 ### Noćna kopija (cron job)
 
@@ -74,10 +94,11 @@ Postupak i ručni koraci: [pogon/backup.md](pogon/backup.md), „Noćno pokretan
 ## Što Daniel radi ručno
 
 1. U Renderu: **New → Blueprint**, repo `ductura/Institution_server`, grana `main`. Render stvori uslugu i obje baze i pita za varijable sa `sync: false`.
-2. U instanci `ductura-institution-db` stvaraš bazu `ductus_legal`. Zatim, s računala s repoom i vanjskim URL-om baze, pokrećeš skripte uloga i migracija kao lokalno (`db/*/local/migrator.sql`, `scripts/db/migrate-locked.ts`). `pnpm db:migrate` koristi `docker compose`, pa na Renderu ne radi izravno. Slika ima samo `dist/server.js` i ne može migrirati. Prijave procesa (`app-login.sql`, `auth-login.sql`, `worker-login.sql`) odbijaju TCP i nose lokalne lozinke. Na Renderu zato iste uloge stvaraš ručno, s vlastitim lozinkama, koje ne idu u repo.
+2. U instanci `ductura-institution-db` stvaraš bazu `ductus_legal`. Zatim, s računala s repoom i vanjskim URL-om baze, pokrećeš skripte uloga i migracija kao lokalno (`db/*/local/migrator.sql`, `scripts/db/migrate-locked.ts`). `pnpm db:migrate` koristi `docker compose`, pa na Renderu ne radi izravno. Slika ima samo `dist/server.js` i ne može migrirati. Prijave procesa (`app-login.sql`, `auth-login.sql`, `worker-login.sql`) odbijaju TCP i nose lokalne lozinke. Na Renderu zato iste uloge stvaraš ručno, s vlastitim lozinkama, koje ne idu u repo. Za worker je to prijava s istim atributima kao `db/main/local/worker-login.sql`: `LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, jedino članstvo u `ductus_worker` (bez `SET`), nikad prijava web procesa ni vlasnik baze. Njezin URL ide u `WORKER_DATABASE_URL` worker usluge, ni u jednu varijablu web usluge.
 3. Prijava radi tek s pravom registracijom kod Srca. Slika testnog servera (`--target test-server`, lažni OIDC) nikad ne ide na Render ni na javni URL (D-09).
-4. Varijable cron joba `ductura-institution-backup` i bucket postavljaš prema [pogon/backup.md](pogon/backup.md), „Noćno pokretanje (Render cron job)”.
-5. Adresu usluge upisuješ u `INSTITUTION_SERVER_URL` Aplication_servera i umjesto rezerviranog hosta u `vercel.json` Preloadera i fronta institucije.
+4. Varijable worker usluge `ductura-institution-worker` upisuješ prema tablici „Worker proces”. Blueprint sync stvara worker uslugu i može pokrenuti deploy, pa se PR s ovom izmjenom spaja tek uz Danielov pristanak.
+5. Varijable cron joba `ductura-institution-backup` i bucket postavljaš prema [pogon/backup.md](pogon/backup.md), „Noćno pokretanje (Render cron job)”.
+6. Adresu usluge upisuješ u `INSTITUTION_SERVER_URL` Aplication_servera i umjesto rezerviranog hosta u `vercel.json` Preloadera i fronta institucije.
 
 ## Gradnja lokalno
 
@@ -90,10 +111,18 @@ Postavljanje usluga i baza, registry i deploy nisu dio ovog PR-a.
 ## Provjera bez Rendera
 
 - `infra/web/render-blueprint.test.ts` (u `pnpm test`) drži `render.yaml` usklađenim s kodom. Provjerava:
-  - jednu Docker uslugu produkcijske faze s health checkom na postojećoj ruti;
+  - jednu Docker web uslugu produkcijske faze s health checkom na postojećoj ruti;
+  - worker uslugu iz iste slike i faze, s naredbom `dist/worker.js` i istim zastavicama nodea kao `CMD` slike, sa svim varijablama koje worker čita i bez prijava web procesa;
   - da svaka varijabla nosi samo ime (`sync: false`, bez vrijednosti);
   - da su navedene sve četiri baze iz `server/database/registry.ts`, sve varijable koje prijava traži i `APP_ORIGIN`;
   - da nijedna varijabla nije prekidač lokalnog rada ili testova (`NODE_ENV`, `DUCTURA_MODE`, `DUCTUS_DEV_SIGNING_KEY_FILE`);
   - da su baze u regiji usluge, na glavnoj verziji PostgreSQL-a iz CI-ja;
-  - da je svaka varijabla opisana u ovom dokumentu.
+  - da je svaka varijabla obiju usluga opisana u ovom dokumentu.
 - Pokretanje kao na Renderu, bez Dockera: `pnpm build`, zatim `node --disallow-code-generation-from-strings dist/server.js` s varijablama iz tablice (lokalne prijave baze i izmišljene vrijednosti, bez `NODE_ENV`). Proces se diže i `GET /api/v1/health` vraća 200. Prijava odgovara 503 dok `OIDC_*` ne vode na pravog pružatelja.
+- Worker kao na Renderu, bez Dockera: `node --disallow-code-generation-from-strings dist/worker.js` s `WORKER_DATABASE_URL`, `WORKER_EVIDENCE_DOMAIN_ID` i `APP_ORIGIN`. Proces piše `worker.started` i gasi se na SIGTERM.
+
+## Otvoreno
+
+- Izvoz podataka studenta: worker paket sprema u `DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY`, a preuzimanje ga čita na web usluzi. Dvije Render usluge ne dijele disk, pa ta varijabla ovdje nije zadana i izvoz se u produkciji ne sprema dok paket ne ide u zajedničku pohranu (zaseban zadatak).
+- Staging Blueprint (`render.staging.yaml`) još nema worker uslugu.
+- `HEALTHCHECK` slike gađa `/api/v1/health`; Render ga za worker ne koristi, ali `docker run` slike s naredbom workera kontejner označi `unhealthy`.

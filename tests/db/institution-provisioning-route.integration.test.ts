@@ -222,6 +222,8 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
         institution: { slug: BODY.slug, displayName: BODY.displayName },
         roles: ["student"],
         displayName: "Ana Primjer",
+        // SRV-PRAVILA-FAKULTETA: a new institution has set no Lekta profile, so no unit.
+        unit: null,
         journalScope: expect.stringMatching(/^[0-9a-f]{64}$/),
         sessionTag: expect.stringMatching(/^[0-9a-f]{64}$/),
       },
