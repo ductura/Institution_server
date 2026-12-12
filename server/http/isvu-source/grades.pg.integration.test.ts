@@ -1,6 +1,6 @@
 // NF-N-ISVU-OCJ-SRV on real PostgreSQL: the teacher's grade export to the
 // trial ISVU source over app.isvu_grade_export_preview / _confirm
-// (20261223030000). Personas of db/main/tests/fixtures/institution.inc
+// (20261223120000). Personas of db/main/tests/fixtures/institution.inc
 // (fak-a: Vesna teacher of K1, Marko teacher of K2, Iva administrator, Ana and
 // Dora students of K1, Boris in no course; fak-b: Petra teacher of K3). The
 // source is a test port that lists Ana and Dora for the invented key SYN-K1

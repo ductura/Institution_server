@@ -54,7 +54,7 @@ export function createMyIsvuSyncReader(withActor: WithActor): MyIsvuSyncReader {
 
 // NF-N-ISVU-OCJ-SRV (Ductus#2071): the teacher's grade export to the trial
 // ISVU source, over app.isvu_grade_export_preview and
-// app.isvu_grade_export_confirm (20261223030000). No grade reaches the
+// app.isvu_grade_export_confirm (20261223120000). No grade reaches the
 // database: the preview names only the students, the confirmation only how
 // many grades go out. Each step is ONE withActor transaction in which the
 // caller's `within` runs after the database answered; when `within` throws an

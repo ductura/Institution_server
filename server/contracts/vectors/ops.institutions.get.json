@@ -1,0 +1,185 @@
+{
+  "route": "ops.institutions.get",
+  "vectors": [
+    {
+      "name": "list",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "institutions": [
+            {
+              "slug": "demo-ustanova-c",
+              "displayName": "Izmišljena ustanova C",
+              "aaiHomeOrg": "demo-ustanova-c.invalid",
+              "studentSeats": 500,
+              "teacherSeats": 40,
+              "networkEngineerSeats": 2,
+              "institutionAdminSeats": 3,
+              "administrators": 1,
+              "branded": true,
+              "createdAt": "2026-12-11T10:00:00.000Z"
+            },
+            {
+              "slug": "demo-ustanova-d",
+              "displayName": null,
+              "aaiHomeOrg": null,
+              "studentSeats": 0,
+              "teacherSeats": 0,
+              "networkEngineerSeats": 0,
+              "institutionAdminSeats": 0,
+              "administrators": 0,
+              "branded": false,
+              "createdAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "events": [
+            {
+              "eventId": "00000000-0000-4000-8000-00000000e203",
+              "action": "branding_set",
+              "slug": "demo-ustanova-c",
+              "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+              "requestRef": "URBROJ-2026-0125",
+              "userId": null,
+              "at": "2026-12-11T10:20:00.000Z"
+            },
+            {
+              "eventId": "00000000-0000-4000-8000-00000000e202",
+              "action": "admin_appointed",
+              "slug": "demo-ustanova-c",
+              "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+              "requestRef": "URBROJ-2026-0124",
+              "userId": "00000000-0000-4000-8000-00000000c0e1",
+              "at": "2026-12-11T10:10:00.000Z"
+            },
+            {
+              "eventId": "00000000-0000-4000-8000-00000000e201",
+              "action": "created",
+              "slug": "demo-ustanova-c",
+              "operatorId": "00000000-0000-4000-8000-00000000c0f1",
+              "requestRef": "URBROJ-2026-0123",
+              "userId": null,
+              "at": "2026-12-11T10:00:00.000Z"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "institutions": [],
+          "events": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000e501"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e502"
+        }
+      }
+    },
+    {
+      "name": "query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        },
+        "query": {
+          "ustanova": "demo-ustanova-c"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e503"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000e504"
+        }
+      }
+    }
+  ]
+}

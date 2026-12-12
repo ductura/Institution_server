@@ -61,3 +61,10 @@ export function createWorkAccessRoute(
 export function createWorkAccessRouteFor(main: { withActor: WithActor }): Route {
   return createWorkAccessRoute(createWorkAccessReader(main.withActor));
 }
+
+export {
+  createWorkAccessTrailRoute,
+  createWorkAccessTrailRouteFor,
+  workAccessTrailFilterOf,
+  type WorkAccessTrailOptions,
+} from "./trail.ts";

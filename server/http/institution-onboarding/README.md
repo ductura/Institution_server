@@ -1,0 +1,11 @@
+# institution-onboarding
+
+Uvođenje nove ustanove (NF-O-USTANOVE-SRV, Ductus#2071): operater kroz `/api/v1/ops` umjesto ljuske.
+
+- `GET /api/v1/ops/institutions`: operaterov popis ustanova (po slugu) i dnevnik uvođenja.
+- `POST /api/v1/ops/institutions`: operater stvara ustanovu (naziv, AAI domena `hrEduPersonHomeOrg`, mjesta po ulozi, referenca zahtjeva); izdavatelj je serverov AAI@EduHr (`OIDC_ISSUER`).
+- `POST /api/v1/ops/institutions/{slug}/administrators`: prvi administrator na pisani zahtjev ustanove (PRODUCT §6); dok je drugi administrator na dužnosti, 409.
+- `PUT /api/v1/ops/institutions/{slug}/branding`: znak odabrane ustanove, uz referencu zahtjeva.
+- `GET /api/v1/institution/onboarding`: potvrđeni administrator čita dnevnik vlastite ustanove, bez operatera.
+
+Operaterske putanje prolaze korake 3 i 8 (mreža, popis operatera, drugi faktor), a baza odbija račun bez operaterskog retka na snazi. Svaka promjena ide kroz operaterski trag (SIG-OPERATER-TRAG) i u `audit.institution_onboarding_event` (samo dodavanje). Operater ne dobiva pristup sadržaju. Interna ruta `POST /internal/v1/institutions` i datoteka ustanova ostaju. Montira ih `server/server.ts`.

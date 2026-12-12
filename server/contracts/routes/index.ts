@@ -541,7 +541,24 @@ export {
   institutionBrandingLogoGet,
   institutionBrandingPut,
   institutionBrandingRoutes,
+  OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
+  OpsInstitutionBrandingInput,
+  opsInstitutionBrandingPut,
 } from "./institution-branding.ts";
+export {
+  INSTITUTION_ONBOARDING_ACTIONS,
+  INSTITUTION_ONBOARDING_PAGE,
+  InstitutionOnboardingEvent,
+  OpsInstitution,
+  OpsInstitutionInput,
+  OpsFirstAdminInput,
+  OpsOnboardingEvent,
+  institutionOnboardingGet,
+  institutionOnboardingRoutes,
+  opsInstitutionAdministratorsPost,
+  opsInstitutionsGet,
+  opsInstitutionsPost,
+} from "./institution-onboarding.ts";
 export { consultationSlotRoutes } from "./consultation-slots.ts";
 export {
   WORK_INTERVIEW_DRAFT_DAYS,
@@ -616,8 +633,12 @@ export { STAFF_AFFILIATION_SOURCES, staffAffiliationRoutes } from "./staff-affil
 export { isvuSyncRoutes } from "./isvu-sync.ts";
 export {
   accessLogRoutes,
+  institutionWorkAccessGet,
   WORK_ACCESS_ROLES,
   WORK_ACCESS_SURFACES,
+  WORK_ACCESS_TRAIL_MAX_PAGE,
+  WORK_ACCESS_TRAIL_PAGE_SIZE,
+  WORK_ACCESS_TRAIL_ROLES,
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
