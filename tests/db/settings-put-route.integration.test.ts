@@ -14,7 +14,7 @@ import {
 import {
   createDatabases,
   createLayers,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   operatorTrailFor,
   type Running,
   startServer,
@@ -148,13 +148,10 @@ beforeAll(async () => {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
     routes: [
-      createSettingsValuesPutRoute({
-        writer,
-        trail: operatorTrailFor(
-          { actorReader: createActorReader(createWithActor(app)) },
-          undefined,
-        ),
-      }),
+      createSettingsValuesPutRouteFor(
+        { settingsWriter: writer, withActor: createWithActor(app) },
+        operatorTrailFor({ actorReader: createActorReader(createWithActor(app)) }, undefined),
+      ),
     ],
   });
 });
