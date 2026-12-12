@@ -34,6 +34,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
   createAssistantRoutesFor,
@@ -680,6 +681,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createInstitutionCourseRoutesFor", () => createInstitutionCourseRoutesFor(STAND_IN)],
   ["createEnrollmentCodeStateRouteFor", () => [createEnrollmentCodeStateRouteFor(STAND_IN)]],
   ["createTeacherRoleRoutesFor", () => createTeacherRoleRoutesFor(STAND_IN)],
+  ["createMentorshipTransferRoutesFor", () => createMentorshipTransferRoutesFor(STAND_IN)],
   ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
   [
     "createAssignmentCurrentVersionRouteFor",
