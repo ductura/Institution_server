@@ -187,6 +187,9 @@ export const DECODER_ALLOWED: Readonly<Record<string, readonly string[]>> = {
   "server/domain/collaboration/revision-input.ts": ["fromCodePoint"],
   // Character references of an imported DOCX part, decoded once (SRV-1803, attack X1).
   "server/import/docx/xml.ts": ["fromCodePoint"],
+  // The LaTeX accent table of the BibTeX importer, built from numeric code points; only this file,
+  // only fromCodePoint (owner decision O1 of 11 Dec 2026 on Institution_server#1502, SRV-LIT-UVOZ).
+  "server/domain/bibliography-import/latex.ts": ["fromCodePoint"],
   // The contract fake server reads request bodies and paths (test code, U8).
   "server/contracts/generated/fake-server/index.ts": ["TextDecoder", "decodeURIComponent"],
 };

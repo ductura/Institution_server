@@ -1,4 +1,12 @@
 export {
+  BIBLIOGRAPHY_FILE_NAMES,
+  BIBLIOGRAPHY_TEXT_LIMIT,
+  isBibliographyFormat,
+  planBibliographyImport,
+  serializeBibliography,
+  type BibliographyFormat,
+} from "./bibliography.ts";
+export {
   compareWithCatalogue,
   type CatalogueRecord,
   type SourceDifference,
