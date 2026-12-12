@@ -2,7 +2,8 @@
 -- NF-A-MENTOR-PRIJENOS-SRV nf-a-mentor-prijenos-srv (Ductus#2071; orchestrator 6 Dec 2026 after
 -- Daniel's „napravi apsolutno sve”): the lasting transfer of a leaving mentor's work. An
 -- administrator of the institution moves every open mentorship of one person, and every place of
--- that person in a thesis committee in force, to another confirmed teacher of the same institution,
+-- that person in the thesis committee in force of a work whose mentorship is open (an ended work's
+-- committee is history and stays), to another confirmed teacher of the same institution,
 -- in one transaction.
 --
 --   institution.mentorship_transfer        one row per transfer: from, to, the administrator, when
@@ -166,7 +167,8 @@ $$;
 REVOKE ALL ON FUNCTION institution.require_transfer_admin() FROM PUBLIC;
 
 -- The committees in force of the works of the session's institution (never an argument, U1) that
--- name p_user: the work, the change in force and the person's role in it. Internal.
+-- name p_user, only of a work whose mentorship is still open: the work, the change in force and the
+-- person's role in it. The committee of an ended mentorship's work stays as it was, history. Internal.
 CREATE FUNCTION institution.committee_places_of(p_user_id uuid)
 RETURNS TABLE (document_id text, change_id uuid, role text)
 LANGUAGE sql STABLE SET search_path = ''
@@ -180,6 +182,10 @@ AS $$
        ORDER BY x.document_id, x.seq DESC) c
     JOIN institution.work_thesis_committee_member m
       ON m.change_id = c.id AND m.institution_id = a.institution_id AND m.user_id = p_user_id
+    CROSS JOIN LATERAL collaboration.document_scope(c.document_id) s
+    JOIN institution.assignment w ON w.id = s.assignment_id AND w.institution_id = a.institution_id
+    JOIN institution.mentorship ms
+      ON ms.id = w.mentorship_id AND ms.institution_id = a.institution_id AND ms.ended_at IS NULL
 $$;
 REVOKE ALL ON FUNCTION institution.committee_places_of(uuid) FROM PUBLIC;
 

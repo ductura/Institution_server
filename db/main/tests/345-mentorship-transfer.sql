@@ -88,6 +88,19 @@ SELECT is(pg_temp.ask('iva', format($q$ SELECT count(*)::text FROM app.set_work_
   '1', 'Iva names Marko chair of the committee');
 INSERT INTO institution.mentor_note (mentorship_id, institution_id, mentor_id, body)
 VALUES (pg_temp.id('ms1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'Izmišljena bilješka mentora.');
+-- Dora's work of the ended ms2 also has a committee naming Marko: written while ms2 was still
+-- open, then ms2 ends again. An ended work's committee is history: neither listed nor moved.
+UPDATE institution.mentorship SET ended_at = NULL WHERE id = pg_temp.id('ms2');
+CREATE FUNCTION pg_temp.ddoc() RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT d.id FROM evidence.document d JOIN evidence.project p ON p.id = d.project_id
+   WHERE p.principal_id = pg_temp.id('dora') AND p.assignment_id = pg_temp.id('zm2')
+$$;
+SELECT is(substr(pg_temp.ask('dora', format('SELECT outcome FROM app.open_student_work(%L::uuid)', pg_temp.id('zm2'))), 1, 8),
+  'opened', 'Dora opens her work while ms2 is open');
+SELECT is(pg_temp.ask('iva', format($q$ SELECT count(*)::text FROM app.set_work_thesis_committee(%L, %L::jsonb) $q$,
+  pg_temp.ddoc(), jsonb_build_array(jsonb_build_object('userId', pg_temp.id('marko')::text, 'role', 'member'))::text)),
+  '1', 'Iva names Marko a member of the committee of Dora''s work');
+UPDATE institution.mentorship SET ended_at = now() - interval '1 day' WHERE id = pg_temp.id('ms2');
 
 SELECT is(pg_temp.ask('iva', 'SELECT jsonb_array_length(mentorships)::text || jsonb_array_length(committees)::text FROM app.mentorship_transfer_preview({marko})'),
   '11', 'the preview shows one mentorship and one committee place');
@@ -128,7 +141,13 @@ SELECT is(pg_temp.ask('dora', format('SELECT count(*)::text FROM institution.lis
 SELECT is(pg_temp.ask('ana', format($q$ SELECT string_agg(m ->> 'role' || ':' || (m -> 'name' ->> 'familyName'), ',')
   FROM app.read_work_thesis_committee(%L), jsonb_array_elements(members) m $q$, pg_temp.mdoc())),
   'chair:Izmišljanić', 'the committee in force names Vesna as chair instead of Marko');
-SELECT is((SELECT count(*)::int FROM institution.work_thesis_committee_change), 2, 'a new change, the old one kept');
+SELECT is((SELECT count(*)::int FROM institution.work_thesis_committee_change), 3,
+  'one new change, the two old ones kept');
+SELECT is(pg_temp.ask('iva', format($q$ SELECT string_agg(m ->> 'role' || ':' || (m -> 'name' ->> 'familyName'), ',')
+  FROM app.read_work_thesis_committee(%L), jsonb_array_elements(members) m $q$, pg_temp.ddoc())),
+  'member:Izmišljenić', 'the committee of the ended work still names Marko: history is not rewritten');
+SELECT is((SELECT count(*)::int FROM institution.mentorship_transfer_item WHERE document_id = pg_temp.ddoc()), 0,
+  'and no item names that work');
 
 -- The log of the administrator.
 SELECT is(pg_temp.ask('iva', 'SELECT count(*)::text FROM app.admin_action_log() WHERE action = ''mentorship_transferred'''), '1',
