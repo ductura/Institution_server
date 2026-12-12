@@ -85,3 +85,15 @@ export function createOperatorLogReader(query: OperatorLogQuery): OperatorLogRea
     });
   };
 }
+
+// NF-O-DNEVNIK-SRV: the log of the operator's actions in the main database
+// (audit.operator_action_log), beside the read of the logs database above.
+export {
+  createOperatorActionLog,
+  OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_LOG_LIMIT,
+  OPERATOR_ACTION_RESULTS,
+  type OperatorActionLog,
+  type OperatorActionLogRefusal,
+  type OperatorActionRow,
+} from "./operator-actions.ts";

@@ -28,6 +28,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
   createAdminCourseRouteFor,
@@ -41,6 +42,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createOperatorActionRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
@@ -312,6 +314,12 @@ const SRV_1408 = [
   "institution.teaching-group-members.put",
 ];
 const SRV_1413 = ["mentorship.notes.get", "mentorship.notes.post"];
+// NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+const NF_A_MENTOR_PRIJENOS = [
+  "mentorship.transfer-preview.get",
+  "mentorship.transfer.post",
+  "mentorship.mentor-changes.list.get",
+];
 const SRV_F4_MEN_R09 = ["mentorship.working-style.get", "mentorship.working-style.put"];
 // SRV-V19-DNEVNIK-RUTE: the six routes of the practice journal.
 const SRV_V19_DNEVNIK = [
@@ -534,6 +542,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createTeacherRoleRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createMentorshipTransferRoutesFor(databases.main)",
+    ids: NF_A_MENTOR_PRIJENOS,
+    routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // SRV-14: a course's new assignment and an assignment's next version.
     call: "createInstitutionAssignmentRoutesFor(databases.main, recordTeaching)",
     ids: ["institution.course-assignments.post", "institution.assignment-versions.post"],
@@ -705,6 +718,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createOperatorActionRoutesFor(databases.main)",
+    ids: ["ops.operator-actions.get", "institution.operator-actions.get"],
+    routes: () => createOperatorActionRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
@@ -1594,6 +1612,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.enrollment-code-state.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
+      ...NF_A_MENTOR_PRIJENOS,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",
@@ -1648,6 +1667,8 @@ describe("routes the entry point mounts itself", () => {
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
+      "ops.operator-actions.get",
+      "institution.operator-actions.get",
       "platform.app-state.get",
       "ops.app-state.get",
       "ops.app-state.put",

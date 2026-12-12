@@ -62,7 +62,14 @@ export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnair
 export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
 export { createWorkTeamStore, type ContributionSource } from "./work-team/index.ts";
 export { createPeerReviewStore } from "./peer-review/index.ts";
-export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
+export {
+  createThesisStore,
+  type ThesisStore,
+  createMentorshipTransferStore,
+  readTransferPreview,
+  type MentorshipTransferStore,
+  type TransferPreview,
+} from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
@@ -1504,6 +1511,16 @@ export {
   type OpsAlarmBoard,
   type OpsBoardRefusal,
 } from "./ops-alarm-board/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions across every institution.
+export {
+  createOperatorActionLog,
+  OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_RESULTS,
+  OPERATOR_ACTION_LOG_LIMIT,
+  type OperatorActionRow,
+  type OperatorActionLog,
+  type OperatorActionLogRefusal,
+} from "./operator-log/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,
