@@ -55,9 +55,18 @@ SELECT is(
   'the procedures and the shared check run as their caller, not as the owner (QA, PR #1526)');
 SELECT is(
   (SELECT string_agg(p.policyname || ' ' || p.cmd || ' ' || array_to_string(p.roles, ',') || ' ' || p.with_check, '; ')
-     FROM pg_policies p WHERE p.schemaname = 'audit' AND p.tablename = 'teacher_role_event'),
+     FROM pg_policies p WHERE p.schemaname = 'audit' AND p.tablename = 'teacher_role_event'
+      AND p.policyname = 'teacher_role_event_owner'),
   'teacher_role_event_owner ALL ductus_identity (role = ''teacher''::text)',
   'the owner writes only teacher rows of the trail');
+-- NF-O-USTANOVE-SRV: the trail has a second policy, INSERT only for the owner,
+-- which admits an administrator''s row beside the operator''s log row
+-- (345-institution-onboarding.sql).
+SELECT is(
+  (SELECT string_agg(p.policyname || ' ' || p.cmd || ' ' || array_to_string(p.roles, ','), '; ' ORDER BY p.policyname)
+     FROM pg_policies p WHERE p.schemaname = 'audit' AND p.tablename = 'teacher_role_event'),
+  'teacher_role_event_operator_appointment INSERT ductus_identity; teacher_role_event_owner ALL ductus_identity',
+  'the trail has two policies, both the owner''s, the second for INSERT only');
 SELECT is_empty(
   $$ SELECT r.rolname || ' ' || f.fn
        FROM pg_roles r,

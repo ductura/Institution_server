@@ -104,6 +104,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'input_rhythm_course_switch_event', '030-institution-access-matrix.sql'),
     ('audit', 'input_rhythm_switch_event', '226-input-rhythm-switch.sql'),
     ('audit', 'institution_admin_event', '134-admin-appoints-admin.sql'),
+    ('audit', 'institution_onboarding_event', '345-institution-onboarding.sql'),
     ('audit', 'institution_config_event', '188-institution-config.sql'),
     ('audit', 'late_submission_exception_event', '252-late-submission-exception.sql'),
     ('audit', 'mentorship_event', '104-mentorship-request.sql'),
@@ -206,7 +207,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'app_admin', '130-account-kinds.sql'),
     ('identity', 'infrastructure_permission', '334-infrastructure-permission.sql'),
     ('identity', 'app_state_change', '333-app-state.sql'),
-    ('identity', 'device', '345-device-cookie.sql'),
+    ('identity', 'device', '346-device-cookie.sql'),
     ('identity', 'institution', '020-identity-session.sql'),
     ('identity', 'institution_issuer', '023-institution-issuer.sql'),
     ('identity', 'institution_seat', '142-institution-provisioning.sql'),
@@ -374,7 +375,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 277, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 278, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

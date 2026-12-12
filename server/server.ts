@@ -135,6 +135,8 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionOnboardingRoutesFor,
+  onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
   createInfrastructureHostSampler,
   createInfrastructureMetricsRouteFor,
@@ -148,6 +150,7 @@ import {
   createProblemReportInboxRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createWorkAccessTrailRouteFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -866,6 +869,9 @@ async function main(): Promise<void> {
       createAdminActionLogRouteFor(databases.main),
       // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
       createAdminActionLogPageRouteFor(databases.main),
+      // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
+      // works (audit.access_log), by pages; each read is recorded as log_read.
+      createWorkAccessTrailRouteFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
@@ -883,6 +889,14 @@ async function main(): Promise<void> {
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
       ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
+      // NF-O-USTANOVE-SRV: the operator brings a new institution in behind
+      // step 8 (institution, first administrator on a written request, display
+      // mark), each change through the operator trail and in the database's
+      // onboarding log; an institution's administrator reads its own log.
+      ...createInstitutionOnboardingRoutesFor(databases.main, {
+        trail: operatorTrail,
+        issuer: onboardingIssuer(process.env),
+      }),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.

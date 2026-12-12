@@ -245,7 +245,7 @@ SELECT ok(
 -- browser or device, and a closed session never holds it.
 SELECT columns_are('identity', 'session',
   ARRAY['id', 'token_hash', 'user_id', 'institution_id', 'created_at', 'expires_at', 'closed_at', 'close_reason', 'last_seen_at', 'oidc_sid_hash', 'device_label'],
-  'a session row holds no address or browser, and its device only as a one-way label (345)');
+  'a session row holds no address or browser, and its device only as a one-way label (346)');
 SELECT col_not_null('identity', 'session', 'last_seen_at', 'last_seen_at is NOT NULL');
 SELECT col_default_is('identity', 'session', 'last_seen_at', 'now()', 'a new row starts its idle time at the database clock');
 SELECT throws_ok(
