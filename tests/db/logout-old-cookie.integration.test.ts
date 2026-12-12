@@ -160,6 +160,7 @@ import {
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
+  createFeedbackSnippetRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
@@ -2738,6 +2739,33 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // POST-SRV-PREDLOSCI-KOMENTARA: the live actor has no confirmed teacher role,
+  // so the list and an add are 403, a change and a removal of an unknown
+  // snippet 404; the old cookie is still 401.
+  "teacher.feedback-snippets.get": {
+    method: "GET",
+    path: "/api/v1/teacher/feedback-snippets",
+    body: () => undefined,
+    live: 403,
+  },
+  "teacher.feedback-snippets.post": {
+    method: "POST",
+    path: "/api/v1/teacher/feedback-snippets",
+    body: () => ({ text: "Izmišljeni predložak." }),
+    live: 403,
+  },
+  "teacher.feedback-snippets.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/feedback-snippets/${randomUUID()}`,
+    body: () => ({ text: "Izmišljeni predložak." }),
+    live: 404,
+  },
+  "teacher.feedback-snippets.delete": {
+    method: "DELETE",
+    path: `/api/v1/teacher/feedback-snippets/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
   "institution.mentor-workload.get": {
@@ -4659,6 +4687,7 @@ const FACTORIES = [
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
+  "createFeedbackSnippetRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -4919,6 +4948,7 @@ const MOUNTED = [
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
   createAppAdminRouteFor(databases.main),
+  ...createFeedbackSnippetRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
