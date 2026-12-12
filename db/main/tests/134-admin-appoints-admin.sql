@@ -75,8 +75,14 @@ SELECT bag_eq(
   'the table has its two append-only triggers and the check of the appointing administrator');
 -- The operator's trail is as 106 left it: the owner writes teacher rows only.
 SELECT is(
-  (SELECT with_check FROM pg_policies WHERE schemaname = 'audit' AND tablename = 'teacher_role_event'),
-  '(role = ''teacher''::text)', 'the operator''s trail still admits no administrator row from the owner');
+  (SELECT with_check FROM pg_policies WHERE schemaname = 'audit' AND tablename = 'teacher_role_event'
+      AND policyname = 'teacher_role_event_owner'),
+  '(role = ''teacher''::text)', 'the owner''s policy of the operator''s trail still admits no administrator row');
+-- Since NF-O-USTANOVE-SRV the second policy admits one only beside the operator''s log row (345).
+SELECT is(
+  (SELECT count(*) FROM pg_policies WHERE schemaname = 'audit' AND tablename = 'teacher_role_event'
+      AND cmd = 'INSERT' AND roles = '{ductus_identity}'),
+  1::bigint, 'the one other policy of the trail is the owner''s, for INSERT only');
 
 -- 2. The access matrix of the table: nobody but the owner, PUBLIC and login
 -- roles included, holds any right on it, not even on a column.

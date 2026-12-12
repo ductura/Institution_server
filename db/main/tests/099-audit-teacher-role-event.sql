@@ -54,7 +54,9 @@ SELECT row_eq(
   ROW('ductus_identity'::text, true, true), 'the identity role owns the table and RLS is enabled and forced');
 SELECT bag_eq(
   $$ SELECT polname::text, polroles::regrole[]::text FROM pg_policy WHERE polrelid = 'audit.teacher_role_event'::regclass $$,
-  $$ VALUES ('teacher_role_event_owner', '{ductus_identity}') $$, 'the only policy is the owner''s');
+  $$ VALUES ('teacher_role_event_owner', '{ductus_identity}'),
+            ('teacher_role_event_operator_appointment', '{ductus_identity}') $$,
+  'the policies are the owner''s and, since NF-O-USTANOVE-SRV, the owner''s INSERT-only one for the operator''s appointment (345)');
 SELECT columns_are('audit', 'teacher_role_event', ARRAY[
   'id', 'institution_id', 'role_id', 'teacher_id', 'role', 'kind', 'actor_id', 'request_ref', 'occurred_at'
 ], 'the table has exactly the listed columns: no session, no address, no reason');
