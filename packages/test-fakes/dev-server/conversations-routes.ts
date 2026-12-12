@@ -45,7 +45,9 @@ type Notice = {
 };
 type Store = { conversations: Conversation[]; notices: Notice[]; counter: number };
 
-const stores = new WeakMap<State, Store>();
+// Keyed by the courses array, which a reset of the state (POST /__lazni/ponovno) replaces while the
+// State object stays, so a reset also forgets every conversation, notice and bound (as the syllabus).
+const stores = new WeakMap<object, Store>();
 const hex = (prefix: string, n: number) =>
   `${prefix}-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
 
@@ -53,10 +55,10 @@ const hex = (prefix: string, n: number) =>
 export const DEMO_CONVERSATION_ID = "00000000-0000-4000-8000-000000001801";
 
 function storeOf(state: State): Store {
-  let store = stores.get(state);
+  let store = stores.get(state.courses);
   if (store === undefined) {
     store = { conversations: [], notices: [], counter: 0 };
-    stores.set(state, store);
+    stores.set(state.courses, store);
     const first = hex("c9100000", ++store.counter);
     const at = "2026-12-01T09:00:00.000Z";
     store.conversations.push({

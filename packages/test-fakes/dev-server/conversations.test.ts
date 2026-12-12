@@ -33,6 +33,24 @@ async function setUp() {
 }
 
 describe("conversations", () => {
+  it("a reset of the fake state forgets every conversation the session started", async () => {
+    const { state, student } = await setUp();
+    const started = await send(state, CONVERSATIONS, {
+      method: "POST",
+      headers: student,
+      body: { participantIds: [IDS.teacher], title: "Izmišljena tema", body: "Izmišljeno." },
+    });
+    expect(started.status).toBe(201);
+    expect((await send(state, "/__lazni/ponovno", { method: "POST" })).status).toBe(200);
+    const again = { ...(await signIn(state, "student")), ...ORIGIN };
+    const list = await send(state, CONVERSATIONS, { headers: again });
+    const titles = (list.json as { conversations: Conversation[] }).conversations.map(
+      (c) => c.title,
+    );
+    expect(titles).not.toContain("Izmišljena tema");
+    expect(titles).toEqual([null]);
+  });
+
   it("the student reads the demo conversation, its message and its notification", async () => {
     const { state, student } = await setUp();
     const list = await send(state, CONVERSATIONS, { headers: student });

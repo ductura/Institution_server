@@ -153,7 +153,9 @@ describe("writes", () => {
       fakeWithActor((sql) =>
         sql.includes("start_conversation")
           ? [{ conversationId: CONVERSATION, messageId: MESSAGE }]
-          : [conversationRow()],
+          : sql.includes("conversation_messages")
+            ? [messageRow(1, { id: MESSAGE })]
+            : [conversationRow()],
       ),
     );
     const result = await port.start("t", { participantIds: [OTHER], title: null, body: "x" });
@@ -161,16 +163,50 @@ describe("writes", () => {
     expect(result.status === "created" && result.conversation.conversationId).toBe(CONVERSATION);
   });
 
-  it("start throws when the new message is not the newest one read back", async () => {
+  it("start finds its message by id when another member wrote a newer one meanwhile", async () => {
+    const newer = idOf(88);
     const port = createMessagesPort(
       fakeWithActor((sql) =>
         sql.includes("start_conversation")
+          ? [{ conversationId: CONVERSATION, messageId: MESSAGE }]
+          : sql.includes("conversation_messages")
+            ? [messageRow(88, { senderId: OTHER }), messageRow(1, { id: MESSAGE })]
+            : [conversationRow({ lastMessageId: newer, lastSenderId: OTHER })],
+      ),
+    );
+    const result = await port.start("t", { participantIds: [OTHER], title: null, body: "x" });
+    expect(result.status === "created" && result.message.messageId).toBe(MESSAGE);
+    expect(result.status === "created" && result.conversation.lastMessage?.messageId).toBe(newer);
+  });
+
+  it("start pages back to its message, and throws when it is not there at all", async () => {
+    const page = (from: number) =>
+      Array.from({ length: 51 }, (_, i) => messageRow(from + i, { senderId: OTHER }));
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(
+      fakeWithActor((sql, args) => {
+        if (sql.includes("start_conversation"))
+          return [{ conversationId: CONVERSATION, messageId: MESSAGE }];
+        if (!sql.includes("conversation_messages")) return [conversationRow()];
+        return args[1] === null ? page(1000) : [messageRow(1, { id: MESSAGE })];
+      }, seen),
+    );
+    const result = await port.start("t", { participantIds: [OTHER], title: null, body: "x" });
+    expect(result.status === "created" && result.message.messageId).toBe(MESSAGE);
+    expect(
+      seen.filter((q) => q.sql.includes("conversation_messages")).map((q) => q.args[1]),
+    ).toEqual([null, idOf(1049)]);
+    const lost = createMessagesPort(
+      fakeWithActor((sql) =>
+        sql.includes("start_conversation")
           ? [{ conversationId: CONVERSATION, messageId: idOf(77) }]
-          : [conversationRow()],
+          : sql.includes("conversation_messages")
+            ? [messageRow(1)]
+            : [conversationRow()],
       ),
     );
     await expect(
-      port.start("t", { participantIds: [OTHER], title: null, body: "x" }),
+      lost.start("t", { participantIds: [OTHER], title: null, body: "x" }),
     ).rejects.toThrow();
   });
 

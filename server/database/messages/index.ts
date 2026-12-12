@@ -208,6 +208,22 @@ async function findConversation(tx: Tx, conversationId: string): Promise<Convers
   }
 }
 
+/** Finds one message of a conversation by reading its pages (newest first) until it is there. */
+async function findMessage(
+  tx: Tx,
+  conversationId: string,
+  messageId: string,
+): Promise<ConversationMessageRow> {
+  let before: string | null = null;
+  for (;;) {
+    const read: ConversationMessagesPageRead = await messagesOf(tx, conversationId, before);
+    const found = read.messages.find((m) => m.messageId === messageId);
+    if (found !== undefined) return found;
+    if (read.nextBefore === null) throw invalid();
+    before = read.nextBefore;
+  }
+}
+
 async function guarded<T>(writing: boolean, run: () => Promise<T>): Promise<T | MessagesRefusal> {
   try {
     return await run();
@@ -249,10 +265,10 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
           if (row === undefined) throw invalid();
           const conversationId = idOf(row.conversationId);
           const messageId = idOf(row.messageId);
-          // The conversation was just written to, so it is on the caller's first page.
+          // Read back by id: another member may commit a newer message in between (READ
+          // COMMITTED), so the new message need not be the conversation's latest one.
           const conversation = await findConversation(tx, conversationId);
-          const message = conversation.lastMessage;
-          if (message === null || message.messageId !== messageId) throw invalid();
+          const message = await findMessage(tx, conversationId, messageId);
           return { status: "created" as const, conversation, message };
         }),
       );
@@ -263,10 +279,8 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
         withActor(token, async (tx) => {
           const { rows } = await tx.query<Row>(POST_SQL, [conversationId, body]);
           const id = idOf(rows.length === 1 ? rows[0]?.id : undefined);
-          // The message just written is the newest of the conversation.
-          const { messages } = await messagesOf(tx, conversationId, null);
-          const message = messages.find((m) => m.messageId === id);
-          if (message === undefined) throw invalid();
+          // Read back by id, as start does: newer messages of others may come first.
+          const message = await findMessage(tx, conversationId, id);
           return { status: "created" as const, message };
         }),
       );
