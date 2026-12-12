@@ -145,10 +145,14 @@ export const WORK_TEAM_HANDLERS: Handlers = {
       (t) => t.assignmentId === id && t.memberIds.length > body.maxSize,
     );
     if (tooBig) return { error: "conflict" };
-    const setting: Setting = {
-      ...body,
-      documentMode: body.documentMode ?? settingOf(state, id).documentMode ?? "separate_parts",
-    };
+    const inForce = settingOf(state, id).documentMode ?? "separate_parts";
+    // Once a student has acknowledged the notice, the mode stays (409), as the
+    // database setter does; an omitted or unchanged mode is still accepted.
+    const acknowledged = state.assignments.find((a) => a.id === id)?.acknowledged.size ?? 0;
+    if (body.documentMode !== undefined && body.documentMode !== inForce && acknowledged > 0) {
+      return { error: "conflict" };
+    }
+    const setting: Setting = { ...body, documentMode: body.documentMode ?? inForce };
     recordsOf(state).settings.set(id, setting);
     return { status: 200, body: { ...setting } };
   },

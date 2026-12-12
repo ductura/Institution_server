@@ -133,10 +133,13 @@ BEGIN
      OR p_document_mode NOT IN ('separate_parts', 'shared_document') THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  -- The assignment row first: an acknowledgment of the notice holds it FOR
-  -- SHARE, so it cannot slip in between the check below and the new version.
-  PERFORM 1 FROM institution.assignment a WHERE a.id = p_assignment_id FOR UPDATE;
+  -- The team lock first, in the same order as app.team_action (which takes it
+  -- before its insert locks the assignment row KEY SHARE), so the two never
+  -- deadlock. Then the assignment row: an acknowledgment of the notice holds
+  -- it FOR SHARE, so it cannot slip in between the check below and the new
+  -- version.
   PERFORM institution.work_team_lock(p_assignment_id);
+  PERFORM 1 FROM institution.assignment a WHERE a.id = p_assignment_id FOR UPDATE;
   v_mode := institution.work_team_document_mode_of(p_assignment_id);
   IF p_document_mode IS NOT NULL AND p_document_mode <> v_mode THEN
     -- Once a student has acknowledged the notice, the mode stays.
