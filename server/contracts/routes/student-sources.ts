@@ -286,8 +286,11 @@ export const BIBLIOGRAPHY_REJECTIONS = [
   "invalid_record",
   "list_full",
 ] as const;
-/** The text of one file, in UTF-16 units. */
-export const BIBLIOGRAPHY_TEXT_MAX = 500_000;
+/**
+ * The text of one file, in UTF-16 units: the most an export may hold (the export's `text`) and so
+ * the most an import takes, so a file this server exported is never too big to import again.
+ */
+export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
 const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
 
 export const studentWorkSourcesImportPost = defineRoute({
@@ -301,7 +304,7 @@ export const studentWorkSourcesImportPost = defineRoute({
   request: {
     params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
     contentType: "application/json",
-    maxBodyBytes: 2_000_000,
+    maxBodyBytes: 6_000_000,
     body: closed({
       format: BibliographyFormat,
       text: Type.String({ minLength: 1, maxLength: BIBLIOGRAPHY_TEXT_MAX }),
@@ -361,7 +364,7 @@ export const studentWorkSourcesExportGet = defineRoute({
         format: BibliographyFormat,
         fileName: Type.String({ minLength: 1, maxLength: 40 }),
         count: Type.Integer({ minimum: 0, maximum: 500 }),
-        text: Type.String({ maxLength: 2_000_000 }),
+        text: Type.String({ maxLength: BIBLIOGRAPHY_TEXT_MAX }),
       }),
     },
   ],

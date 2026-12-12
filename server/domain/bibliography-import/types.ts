@@ -6,8 +6,8 @@ export type ImportFormat = (typeof IMPORT_FORMATS)[number];
 
 /** At most as many entries in one file as a work may hold sources. */
 export const MAX_IMPORT_ENTRIES = 500;
-/** The text of one import file, in UTF-16 units; the route's body limit is above it. */
-export const MAX_IMPORT_TEXT_LENGTH = 500_000;
+/** The text of one import file, in UTF-16 units: the most an export holds; the route's body limit is above it. */
+export const MAX_IMPORT_TEXT_LENGTH = 2_000_000;
 
 /** A source record before the server gives it an id. */
 export type SourceDraft = DocumentSource extends infer S

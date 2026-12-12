@@ -160581,7 +160581,7 @@
                   },
                   "text": {
                     "minLength": 1,
-                    "maxLength": 500000,
+                    "maxLength": 2000000,
                     "type": "string"
                   }
                 }
@@ -160589,7 +160589,7 @@
             }
           }
         },
-        "x-max-body-bytes": 2000000,
+        "x-max-body-bytes": 6000000,
         "responses": {
           "200": {
             "description": "what was added, what was skipped as a duplicate and what was rejected",

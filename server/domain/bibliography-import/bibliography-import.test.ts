@@ -5,6 +5,7 @@ import {
   createDuplicateIndex,
   findDuplicate,
   normalizeDoi,
+  MAX_IMPORT_TEXT_LENGTH,
   normalizeIsbn,
   parseBibliography,
   planImport,
@@ -915,4 +916,37 @@ describe("review of the train (#1521)", () => {
     expect(parsed.entries).toHaveLength(2);
     expect(parsed.entries[0]?.entry.draft).toMatchObject({ publisher: "N".repeat(300) });
   });
+});
+
+describe("review of the train (#1526): an export fits the import limit", () => {
+  const sources: ExportableSource[] = Array.from({ length: 500 }, (_, i) => ({
+    record: withId(
+      {
+        type: "article" as const,
+        authors: Array.from({ length: 10 }, (_, a) => ({
+          kind: "person" as const,
+          family: `Izmišljenoprezime${a}`,
+          given: `Izmišljenoime${a}`,
+        })),
+        year: 2000 + (i % 25),
+        title: `Izmišljeni naslov broj ${i}`,
+        journal: "Časopis za izmišljeno",
+      },
+      `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    ),
+    doi: null,
+    isbn: null,
+    undated: false,
+  }));
+
+  it.each(["bibtex", "ris", "csl-json"] as const)(
+    "reads %s back although the file is longer than the old limit of 500 000",
+    (format) => {
+      const file = serializeBibliography(format, sources);
+      if (format === "csl-json") expect(file.length).toBeGreaterThan(500_000);
+      expect(file.length).toBeLessThanOrEqual(MAX_IMPORT_TEXT_LENGTH);
+      const back = parseBibliography(format, file, TODAY);
+      expect(back.ok && back.entries).toHaveLength(500);
+    },
+  );
 });
