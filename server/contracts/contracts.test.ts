@@ -242,6 +242,7 @@ describe("route inventory", () => {
       "institution.branding-logo.get: app/api/institution/branding/logo/[hash]/route.ts is not in the inventory",
       "institution.branding.put: app/api/institution/branding/route.ts is not in the inventory",
       "work.access.get: app/api/works/[documentId]/access/route.ts is not in the inventory",
+      "institution.work-access.get: app/api/institution/work-access/route.ts is not in the inventory",
       "teacher.deadline-extensions.get: app/api/teacher/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
       "teacher.deadline-extension.post: app/api/teacher/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
       "student.deadline-history.get: app/api/student/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
