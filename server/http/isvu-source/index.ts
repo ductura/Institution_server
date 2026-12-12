@@ -42,6 +42,8 @@ import { parseRosterCsv } from "../../institution/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import { createGradePreviews, createIsvuGradeRoutes } from "./grades.ts";
+
+export { createGradePreviews, createIsvuGradeRoutes } from "./grades.ts";
 import {
   decodeOnce,
   INSTITUTION_BODY_TIMEOUT_MS,

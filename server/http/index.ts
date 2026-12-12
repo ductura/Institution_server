@@ -548,8 +548,12 @@ export {
   createRosterImportRoutesFor,
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
-export { createIsvuSourceRoutes, createIsvuSourceRoutesFor } from "./isvu-source/index.ts";
-export { createGradePreviews, createIsvuGradeRoutes } from "./isvu-source/grades.ts";
+export {
+  createGradePreviews,
+  createIsvuGradeRoutes,
+  createIsvuSourceRoutes,
+  createIsvuSourceRoutesFor,
+} from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
 export {
   createInstitutionGroupRoutes,
