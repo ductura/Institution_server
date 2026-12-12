@@ -92,6 +92,8 @@ const quiet = () => new Promise((resolve) => setTimeout(resolve, 30));
 let server: Running;
 let closed: Running;
 let noIssuer: Running;
+/** The routes as server/server.ts builds them: no recordActivity passed. */
+let defaults: Running;
 
 const institutionRow = (over: Record<string, unknown> = {}) => ({
   slug: SLUG,
@@ -159,13 +161,14 @@ function database(rows: Refusals = {}, outcome: "created" | "existing" = "create
 async function start(
   layers: Parameters<typeof createLayers>[0],
   issuer: string | undefined,
+  activity: { recordActivity?: typeof recordActivity } = { recordActivity },
 ): Promise<Running> {
   return startServer({
     host: "127.0.0.1",
     port: 0,
     layers: createLayers(layers),
     databases: createDatabases(),
-    routes: createInstitutionOnboardingRoutesFor({ withActor }, { trail, issuer, recordActivity }),
+    routes: createInstitutionOnboardingRoutesFor({ withActor }, { trail, issuer, ...activity }),
   });
 }
 
@@ -177,12 +180,14 @@ beforeAll(async () => {
   };
   server = await start(listed, ISSUER);
   noIssuer = await start(listed, undefined);
+  defaults = await start(listed, ISSUER, {});
   closed = await start({ expectedOrigin: ORIGIN }, ISSUER);
 });
 afterAll(async () => {
   await server.close();
   await closed.close();
   await noIssuer.close();
+  await defaults.close();
 });
 beforeEach(() => {
   answer.mockReset();
@@ -394,6 +399,13 @@ describe("ops.institutions.get", () => {
 });
 
 describe("ops.institutions.post", () => {
+  it("records the session's activity over main by default, as the server mounts it", async () => {
+    database();
+    const response = await post(OPS, INSTITUTION, defaults);
+    expect(response.status).toBe(200);
+    await vi.waitFor(() => expect(called("identity.touch_current_session")).toHaveLength(1));
+  });
+
   it("creates the institution with the server's issuer, seats in order, and logs it", async () => {
     database();
     const response = await post(OPS, INSTITUTION);

@@ -36,7 +36,7 @@ import {
 } from "../../database/index.ts";
 import { accountIssuer } from "../../external/srce-auth/index.ts";
 import { parseBrandingBody } from "../../institution/index.ts";
-import { liveSessionTokenFromCookie } from "../../session/index.ts";
+import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
   INSTITUTION_BODY_TIMEOUT_MS,
@@ -375,6 +375,8 @@ export function createInstitutionOnboardingRoutesFor(
   options: Omit<InstitutionOnboardingOptions, "store">,
 ): Route[] {
   return createInstitutionOnboardingRoutes({
+    // An accepted change is session activity, as for every other write (tests may replace it).
+    recordActivity: (token) => recordActivity(token, main.withActor),
     ...options,
     store: createInstitutionOnboarding(main.withActor),
   });
