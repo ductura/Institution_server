@@ -216,17 +216,21 @@ function changeRoute(
           const requestId = requestIdOf(response);
           // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
           if (recordAction !== undefined) {
-            withDeviceLabel(options.deviceLabel, read.token, (label) =>
-              recordAction({
-                actorKind: "account",
-                actorId: result.operatorId,
-                actorRole: "operator",
-                action: `infrastructure_permission_${action}`,
-                subjectKind: "infrastructure_permission",
-                subjectId: permissionId,
-                requestId,
-                deviceLabel: label,
-              }),
+            withDeviceLabel(
+              options.deviceLabel,
+              read.token,
+              (label) =>
+                recordAction({
+                  actorKind: "account",
+                  actorId: result.operatorId,
+                  actorRole: "operator",
+                  action: `infrastructure_permission_${action}`,
+                  subjectKind: "infrastructure_permission",
+                  subjectId: permissionId,
+                  requestId,
+                  deviceLabel: label,
+                }),
+              recordAction,
             );
           }
         }

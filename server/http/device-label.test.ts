@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createDeviceLabelReader } from "../database/index.ts";
+import { createActionRecorder } from "../log/index.ts";
 import { deviceLabel } from "../session/index.ts";
 import { withDeviceLabel } from "./device-label.ts";
 
@@ -32,6 +33,79 @@ describe("withDeviceLabel", () => {
     withDeviceLabel(undefined, TOKEN, write);
     withDeviceLabel(async () => STORED, undefined, write);
     expect(write.mock.calls).toStrictEqual([[deviceLabel(TOKEN)], [null]]);
+  });
+});
+
+describe("withDeviceLabel and the shutdown's drain", () => {
+  const ROW = {
+    actorKind: "account",
+    actorId: "acc00000-0000-4000-8000-000000000001",
+    actorRole: "operator",
+    action: "sessions_viewed",
+    subjectKind: "none",
+    requestId: "0e0e0e0e-0000-4000-8000-000000000001",
+  } as const;
+
+  it("the drain waits for a label still being read, so its row is appended", async () => {
+    const appended: (string | null | undefined)[] = [];
+    const recorder = createActionRecorder({
+      store: {
+        append: async (row) => {
+          appended.push(row.deviceLabel);
+        },
+      },
+    });
+    let answer!: (label: string | null) => void;
+    const reader = () =>
+      new Promise<string | null>((resolve) => {
+        answer = resolve;
+      });
+    withDeviceLabel(
+      reader,
+      TOKEN,
+      (label) => expect(recorder({ ...ROW, deviceLabel: label }).ok).toBe(true),
+      recorder,
+    );
+    let drained = false;
+    const done = recorder.drain().then(() => {
+      drained = true;
+    });
+    await settle();
+    // Without the hold the drain had nothing queued and ended here.
+    expect(drained).toBe(false);
+    answer(STORED);
+    await done;
+    expect(appended).toStrictEqual([STORED]);
+  });
+
+  it("holds a write that records later, also without a reader", async () => {
+    const appended: (string | null | undefined)[] = [];
+    const recorder = createActionRecorder({
+      store: {
+        append: async (row) => {
+          appended.push(row.deviceLabel);
+        },
+      },
+    });
+    let go!: () => void;
+    const later = new Promise<void>((resolve) => {
+      go = resolve;
+    });
+    withDeviceLabel(
+      undefined,
+      TOKEN,
+      (label) => later.then(() => expect(recorder({ ...ROW, deviceLabel: label }).ok).toBe(true)),
+      recorder,
+    );
+    let drained = false;
+    const done = recorder.drain().then(() => {
+      drained = true;
+    });
+    await settle();
+    expect(drained).toBe(false);
+    go();
+    await done;
+    expect(appended).toStrictEqual([deviceLabel(TOKEN)]);
   });
 });
 

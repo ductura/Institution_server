@@ -51,25 +51,30 @@ export function teachingRecordFor(
     if (subjects.length === 0) return;
     const requestId = requestIdOf(response);
     // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device, as for the console's actions.
-    withDeviceLabel(deviceLabels, token, (device) => {
-      void Promise.resolve()
-        .then(() => actors.currentActor(token))
-        .then(({ userId }) => {
-          if (userId === null) return;
-          for (const subjectId of subjects) {
-            record({
-              actorKind: "account",
-              actorId: userId.toLowerCase(),
-              actorRole: "teacher",
-              action,
-              subjectKind,
-              subjectId,
-              requestId,
-              deviceLabel: device,
-            });
-          }
-        })
-        .catch(() => undefined);
-    });
+    // The actor's read is part of the held work, so the drain waits for it too.
+    withDeviceLabel(
+      deviceLabels,
+      token,
+      (device) =>
+        Promise.resolve()
+          .then(() => actors.currentActor(token))
+          .then(({ userId }) => {
+            if (userId === null) return;
+            for (const subjectId of subjects) {
+              record({
+                actorKind: "account",
+                actorId: userId.toLowerCase(),
+                actorRole: "teacher",
+                action,
+                subjectKind,
+                subjectId,
+                requestId,
+                deviceLabel: device,
+              });
+            }
+          })
+          .catch(() => undefined),
+      record,
+    );
   };
 }

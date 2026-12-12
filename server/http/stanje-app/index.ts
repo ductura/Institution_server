@@ -271,17 +271,21 @@ export function createAppStateRoutes(options: AppStateRoutesOptions): Route[] {
           const requestId = requestIdOf(response);
           // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
           if (recordAction !== undefined) {
-            withDeviceLabel(options.deviceLabel, token, (label) =>
-              recordAction({
-                actorKind: "account",
-                actorId: change.actorId,
-                actorRole: "operator",
-                action: "app_state_changed",
-                subjectKind: "app_state_change",
-                subjectId: change.changeId,
-                requestId,
-                deviceLabel: label,
-              }),
+            withDeviceLabel(
+              options.deviceLabel,
+              token,
+              (label) =>
+                recordAction({
+                  actorKind: "account",
+                  actorId: change.actorId,
+                  actorRole: "operator",
+                  action: "app_state_changed",
+                  subjectKind: "app_state_change",
+                  subjectId: change.changeId,
+                  requestId,
+                  deviceLabel: label,
+                }),
+              recordAction,
             );
           }
           return;

@@ -159,29 +159,34 @@ function createRoute(
             const shown = new Set(sessions.map((session) => session.userId));
             // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
             if (recordAction !== undefined) {
-              withDeviceLabel(options.deviceLabel, token, (label) => {
-                const viewed = {
-                  actorKind: "account",
-                  actorId: result.viewer.userId,
-                  actorRole: scope === "institution" ? "institution_admin" : "operator",
-                  action: "sessions_viewed",
-                  requestId,
-                  deviceLabel: label,
-                } as const;
-                recordAction({
-                  ...viewed,
-                  ...(scope === "institution"
-                    ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
-                    : { subjectKind: "none" }),
-                });
-                // KONZ-PREGLED-VIDLJIV-SRV: one more record for each other account
-                // whose session the page showed, so that account finds the read
-                // in its own view of the log. One per account, not per session.
-                for (const userId of shown) {
-                  if (userId === result.viewer.userId) continue;
-                  recordAction({ ...viewed, subjectKind: "account", subjectId: userId });
-                }
-              });
+              withDeviceLabel(
+                options.deviceLabel,
+                token,
+                (label) => {
+                  const viewed = {
+                    actorKind: "account",
+                    actorId: result.viewer.userId,
+                    actorRole: scope === "institution" ? "institution_admin" : "operator",
+                    action: "sessions_viewed",
+                    requestId,
+                    deviceLabel: label,
+                  } as const;
+                  recordAction({
+                    ...viewed,
+                    ...(scope === "institution"
+                      ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
+                      : { subjectKind: "none" }),
+                  });
+                  // KONZ-PREGLED-VIDLJIV-SRV: one more record for each other account
+                  // whose session the page showed, so that account finds the read
+                  // in its own view of the log. One per account, not per session.
+                  for (const userId of shown) {
+                    if (userId === result.viewer.userId) continue;
+                    recordAction({ ...viewed, subjectKind: "account", subjectId: userId });
+                  }
+                },
+                recordAction,
+              );
             }
             if (options.log !== undefined) {
               const log = options.log;

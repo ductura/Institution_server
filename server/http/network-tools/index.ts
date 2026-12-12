@@ -290,17 +290,21 @@ function runRoute(options: NetworkToolsOptions): Route {
           const requestId = requestIdOf(response);
           // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device as the server labelled it.
           if (recordAction !== undefined) {
-            withDeviceLabel(options.deviceLabel, read.token, (label) =>
-              recordAction({
-                actorKind: "account",
-                actorId: begun.actorId,
-                actorRole: begun.actorRole,
-                action: "network_tool_run",
-                subjectKind: "network_tool_run",
-                subjectId: begun.runId,
-                requestId,
-                deviceLabel: label,
-              }),
+            withDeviceLabel(
+              options.deviceLabel,
+              read.token,
+              (label) =>
+                recordAction({
+                  actorKind: "account",
+                  actorId: begun.actorId,
+                  actorRole: begun.actorRole,
+                  action: "network_tool_run",
+                  subjectKind: "network_tool_run",
+                  subjectId: begun.runId,
+                  requestId,
+                  deviceLabel: label,
+                }),
+              recordAction,
             );
           }
           if (options.log !== undefined) {
