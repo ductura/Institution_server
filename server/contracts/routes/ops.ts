@@ -426,6 +426,97 @@ export const serviceNoticesGet = defineRoute({
   ],
 });
 
+// NF-O-DNEVNIK-SRV (Ductus#2071; orchestrator 6. 12. 2026.): the log of the
+// operator's actions across every institution (audit.operator_action_log,
+// 20261223120000). Append-only; the operator reads all of it or one
+// institution's rows, a confirmed administrator only its own institution's.
+/** The operator's actions the log knows (the check of audit.operator_action_log). */
+export const OPERATOR_ACTIONS = [
+  "institution_onboarding",
+  "first_admin",
+  "institution_key",
+  "alarm",
+  "sign_in",
+  "support_access",
+  "institution_exit",
+] as const;
+export const OPERATOR_ACTION_OUTCOMES = ["succeeded", "refused", "failed"] as const;
+/** The most rows one read of the log gives; truncated says more exist. */
+export const OPERATOR_ACTIONS_PAGE = 1000;
+
+const operatorActionFields = {
+  entryId: BoardUuid,
+  /** The internal id of the operator's account that acted. */
+  operatorId: BoardUuid,
+  action: literalsOf(OPERATOR_ACTIONS),
+  outcome: literalsOf(OPERATOR_ACTION_OUTCOMES),
+  at: Instant,
+};
+/** A row of the operator's read: null when the action concerned no institution. */
+export const OperatorActionEntry = closed({ ...operatorActionFields, institutionId: NullableUuid });
+/** A row of the administrator's read: always the caller's own institution. */
+export const InstitutionOperatorActionEntry = closed({
+  ...operatorActionFields,
+  institutionId: BoardUuid,
+});
+const OPERATOR_LOG_ROW =
+  "Each row has the operator's internal account id, the action (institution_onboarding, first_admin, institution_key, alarm, sign_in, support_access, institution_exit), the institution it concerned, the outcome (succeeded, refused, failed) and the time; never a student, a work, a submission or its content. The log is append-only: nothing in it is changed or deleted.";
+
+export const opsOperatorActionsGet = defineRoute({
+  id: "ops.operator-actions.get",
+  method: "GET",
+  path: "/api/v1/ops/operator-actions",
+  inventory: "app/api/ops/operator-actions/route.ts",
+  access: "operator",
+  summary: `The log of the operator's actions across every institution, newest first, at most ${OPERATOR_ACTIONS_PAGE} rows (truncated says more exist). ${OPERATOR_LOG_ROW} An action that concerned no institution (an alarm of the platform, a sign-in) has institutionId null. The optional query institutionId (once, a lowercase UUID) gives only that institution's rows; an unknown institution is 404, any other query, a repeated or malformed one is 422. ${BOARD_DOOR}`,
+  request: { query: closed({ institutionId: Type.Optional(BoardUuid) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the log, possibly empty",
+      body: closed({
+        entries: Type.Array(OperatorActionEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const institutionOperatorActionsGet = defineRoute({
+  id: "institution.operator-actions.get",
+  method: "GET",
+  path: "/api/v1/institution/operator-actions",
+  inventory: "app/api/institution/operator-actions/route.ts",
+  access: "institution_admin",
+  summary: `The rows of the log of the operator's actions that concern the caller's own institution, newest first, at most ${OPERATOR_ACTIONS_PAGE} (truncated says more exist). ${OPERATOR_LOG_ROW} Never a row of another institution, nor one that concerned no institution. The institution is the session's, never an input; a query is 422. Read only; without a live session 401, a cross-site read or a caller who is not a confirmed administrator 403.`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: "the institution's rows, possibly none",
+      body: closed({
+        entries: Type.Array(InstitutionOperatorActionEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const opsRoutes = [
   opsEventsGet,
   opsAlarmsGet,
@@ -434,4 +525,6 @@ export const opsRoutes = [
   opsIncidentsPost,
   opsIncidentUpdatesPost,
   serviceNoticesGet,
+  opsOperatorActionsGet,
+  institutionOperatorActionsGet,
 ] as const;

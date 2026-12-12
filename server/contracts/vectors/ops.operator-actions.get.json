@@ -1,0 +1,261 @@
+{
+  "route": "ops.operator-actions.get",
+  "vectors": [
+    {
+      "name": "list",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entries": [
+            {
+              "entryId": "00000000-0000-4000-8000-00000000d004",
+              "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+              "action": "alarm",
+              "outcome": "succeeded",
+              "at": "2026-12-10T11:00:00.000Z",
+              "institutionId": null
+            },
+            {
+              "entryId": "00000000-0000-4000-8000-00000000d003",
+              "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+              "action": "support_access",
+              "outcome": "succeeded",
+              "at": "2026-12-10T10:30:00.000Z",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02"
+            },
+            {
+              "entryId": "00000000-0000-4000-8000-00000000d002",
+              "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+              "action": "first_admin",
+              "outcome": "refused",
+              "at": "2026-12-10T10:00:00.000Z",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            },
+            {
+              "entryId": "00000000-0000-4000-8000-00000000d001",
+              "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+              "action": "institution_onboarding",
+              "outcome": "succeeded",
+              "at": "2026-12-10T09:00:00.000Z",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "one-institution",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        },
+        "query": {
+          "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entries": [
+            {
+              "entryId": "00000000-0000-4000-8000-00000000d002",
+              "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+              "action": "first_admin",
+              "outcome": "refused",
+              "at": "2026-12-10T10:00:00.000Z",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            },
+            {
+              "entryId": "00000000-0000-4000-8000-00000000d001",
+              "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+              "action": "institution_onboarding",
+              "outcome": "succeeded",
+              "at": "2026-12-10T09:00:00.000Z",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entries": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "headers": {
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000e2d01"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e2d02"
+        }
+      }
+    },
+    {
+      "name": "unknown-institution",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        },
+        "query": {
+          "institutionId": "00000000-0000-4000-8000-0000000000ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000e2d03"
+        }
+      }
+    },
+    {
+      "name": "malformed-institution",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        },
+        "query": {
+          "institutionId": "FAK-A"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e2d04"
+        }
+      }
+    },
+    {
+      "name": "unknown-query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        },
+        "query": {
+          "limit": "5"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e2d05"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000e2d06"
+        }
+      }
+    }
+  ]
+}

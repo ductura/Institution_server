@@ -1488,6 +1488,16 @@ export {
   type OpsAlarmBoard,
   type OpsBoardRefusal,
 } from "./ops-alarm-board/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions across every institution.
+export {
+  createOperatorActionLog,
+  OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_RESULTS,
+  OPERATOR_ACTION_LOG_LIMIT,
+  type OperatorActionRow,
+  type OperatorActionLog,
+  type OperatorActionLogRefusal,
+} from "./operator-log/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,

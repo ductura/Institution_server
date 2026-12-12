@@ -2471,6 +2471,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "ops.incidents.get": { request: { path: "/api/v1/ops/incidents", as: "administrator" } },
+  "ops.operator-actions.get": {
+    request: {
+      path: "/api/v1/ops/operator-actions?institutionId=00000000-0000-4000-8000-5e5500000001",
+      as: "administrator",
+    },
+  },
+  "institution.operator-actions.get": {
+    request: { path: "/api/v1/institution/operator-actions", as: "administrator" },
+  },
   "ops.incidents.post": {
     request: {
       path: "/api/v1/ops/incidents",

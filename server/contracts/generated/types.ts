@@ -701,6 +701,13 @@ export type Operations = {
     success: { status: 200; body: { "events": ({ "eventId": string; "action": "created" | "admin_appointed" | "branding_set"; "requestRef": string; "userId": string | null; "at": string })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.operator-actions.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "entries": ({ "entryId": string; "operatorId": string; "action": "institution_onboarding" | "first_admin" | "institution_key" | "alarm" | "sign_in" | "support_access" | "institution_exit"; "outcome": "succeeded" | "refused" | "failed"; "at": string; "institutionId": string })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.origin-threshold.delete": {
     params: { "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown" };
     query: undefined;
@@ -1337,6 +1344,13 @@ export type Operations = {
     body: { "slug": string; "displayName": string; "aaiHomeOrg": string; "studentSeats": number; "teacherSeats": number; "networkEngineerSeats": number; "institutionAdminSeats": number; "requestRef": string };
     success: { status: 200; body: { "slug": string; "created": boolean; "createdAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "unavailable";
+  };
+  "ops.operator-actions.get": {
+    params: undefined;
+    query: { "institutionId"?: string };
+    body: undefined;
+    success: { status: 200; body: { "entries": ({ "entryId": string; "operatorId": string; "action": "institution_onboarding" | "first_admin" | "institution_key" | "alarm" | "sign_in" | "support_access" | "institution_exit"; "outcome": "succeeded" | "refused" | "failed"; "at": string; "institutionId": string | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "ops.pilot-metrics.get": {
     params: undefined;

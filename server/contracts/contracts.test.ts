@@ -611,6 +611,8 @@ describe("route inventory", () => {
       "ops.incidents.post: app/api/ops/incidents/route.ts is not in the inventory",
       "ops.incident-updates.post: app/api/ops/incidents/updates/route.ts is not in the inventory",
       "platform.service-notices.get: app/api/service-notices/route.ts is not in the inventory",
+      "ops.operator-actions.get: app/api/ops/operator-actions/route.ts is not in the inventory",
+      "institution.operator-actions.get: app/api/institution/operator-actions/route.ts is not in the inventory",
       "institution.assignment-late-submission.put: app/api/institution/assignments/[assignmentId]/late-submission/route.ts is not in the inventory",
       "student.assignment-late-submission.get: app/api/student/assignments/[assignmentId]/late-submission/route.ts is not in the inventory",
       "teacher.assignment-late-submission.get: app/api/teacher/assignments/[assignmentId]/late-submission/route.ts is not in the inventory",
