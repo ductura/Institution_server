@@ -16,7 +16,7 @@ Nijedne: čiste funkcije bez I/O-a. Mentorov unos ne ulazi u hash lanac rada ni 
 
 ## Što izvozi
 
-`applySuggestion`, `attributeChange`, `isSuggestionInput`, `isSuggestionText`, `nextState`, `SUGGESTION_STATES`, `SUGGESTION_TEXT_MAX` i tipove iz `index.ts`.
+`appliedRange`, `applySuggestion`, `attributeChange`, `isSuggestionInput`, `isSuggestionText`, `nextState`, `SUGGESTION_STATES`, `SUGGESTION_TEXT_MAX` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

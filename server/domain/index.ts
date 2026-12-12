@@ -4,7 +4,9 @@ export * from "./document/index.ts";
 export * from "./collaboration/index.ts";
 // SRV-ED42-PRIJEDLOZI: a teacher's suggestion applied to the live state on the student's acceptance.
 export {
+  appliedRange,
   applySuggestion,
+  type AppliedRange,
   type Suggestion,
   type SuggestionChange,
 } from "./collaboration/suggestions/index.ts";

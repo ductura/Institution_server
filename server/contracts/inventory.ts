@@ -1846,6 +1846,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7182025130",
   },
+  // NAS-PROTO-PODRIJETLO-SRV (Ductus#2071): the ranges of accepted suggestions bound to one revision.
+  "app/api/suggestions/origins/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7655751212",
+  },
   "app/api/works/[documentId]/consultation-records/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7047671233",
