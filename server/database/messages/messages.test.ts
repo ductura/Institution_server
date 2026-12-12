@@ -1,0 +1,221 @@
+// PORUKE-SRV: the messages adapter asks the start, post, read and list functions, reads the written
+// row back in the same transaction, maps the database's refusals to outcomes, pages by 50 with the
+// 51st row only telling there is more, and throws on anything the database does not promise. All
+// values are invented.
+import { describe, expect, it } from "vitest";
+
+import type { WithActor } from "../index.ts";
+
+import { createMessagesPort } from "./index.ts";
+
+const ME = "00000000-0000-4000-8000-000000000104";
+const OTHER = "00000000-0000-4000-8000-000000000102";
+const CONVERSATION = "00000000-0000-4000-8000-0000003510c1";
+const MESSAGE = "00000000-0000-4000-8000-0000003510a1";
+const AT = new Date("2026-12-12T08:00:00.123Z");
+const idOf = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+
+const conversationRow = (over: Record<string, unknown> = {}) => ({
+  id: CONVERSATION,
+  kind: "direct",
+  title: null,
+  createdBy: ME,
+  createdAt: AT,
+  memberIds: [OTHER, ME],
+  lastMessageId: MESSAGE,
+  lastSenderId: ME,
+  lastBody: "Izmišljena poruka.",
+  lastAt: AT,
+  unreadCount: 0,
+  ...over,
+});
+const messageRow = (i: number, over: Record<string, unknown> = {}) => ({
+  id: idOf(i),
+  senderId: ME,
+  body: `Izmišljena poruka ${i}.`,
+  createdAt: AT,
+  ...over,
+});
+
+type Answer = (sql: string, args: readonly unknown[]) => unknown[];
+function fakeWithActor(answer: Answer, seen: { sql: string; args: readonly unknown[] }[] = []) {
+  const withActor: WithActor = async (_token, run) =>
+    run({
+      async query<R>(sql: string, args?: readonly unknown[]) {
+        seen.push({ sql, args: args ?? [] });
+        const rows = answer(sql, args ?? []) as R[];
+        return { rows, rowCount: rows.length };
+      },
+    });
+  return withActor;
+}
+const failing =
+  (code: string): WithActor =>
+  async () => {
+    throw Object.assign(new Error("refused"), { code });
+  };
+
+describe("conversations", () => {
+  it("maps the rows, the newest message and the unread count", async () => {
+    const port = createMessagesPort(fakeWithActor(() => [conversationRow({ unreadCount: 2 })]));
+    expect(await port.conversations("t", null)).toEqual({
+      status: "read",
+      page: {
+        conversations: [
+          {
+            conversationId: CONVERSATION,
+            kind: "direct",
+            title: null,
+            createdBy: ME,
+            createdAt: "2026-12-12T08:00:00.123Z",
+            memberIds: [OTHER, ME],
+            lastMessage: {
+              messageId: MESSAGE,
+              conversationId: CONVERSATION,
+              senderId: ME,
+              body: "Izmišljena poruka.",
+              createdAt: "2026-12-12T08:00:00.123Z",
+            },
+            unreadCount: 2,
+          },
+        ],
+        nextBefore: null,
+      },
+    });
+  });
+
+  it("pages by 50: the 51st row only gives the cursor", async () => {
+    const rows = Array.from({ length: 51 }, (_, i) => conversationRow({ id: idOf(i + 1) }));
+    const result = await createMessagesPort(fakeWithActor(() => rows)).conversations("t", null);
+    expect(result.status === "read" && result.page.conversations.length).toBe(50);
+    expect(result.status === "read" && result.page.nextBefore).toBe(idOf(50));
+  });
+
+  it("throws on more than 51 rows, a bad kind or a negative count", async () => {
+    const many = Array.from({ length: 52 }, (_, i) => conversationRow({ id: idOf(i + 1) }));
+    await expect(
+      createMessagesPort(fakeWithActor(() => many)).conversations("t", null),
+    ).rejects.toThrow();
+    for (const over of [{ kind: "other" }, { unreadCount: -1 }, { memberIds: ["x"] }]) {
+      const port = createMessagesPort(fakeWithActor(() => [conversationRow(over)]));
+      await expect(port.conversations("t", null)).rejects.toThrow();
+    }
+  });
+
+  it("a malformed cursor is not_found before the database", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(() => [], seen));
+    expect(await port.conversations("t", "nope")).toEqual({ status: "not_found" });
+    expect(seen).toEqual([]);
+  });
+});
+
+describe("messages", () => {
+  it("passes the conversation and cursor, newest first", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(() => [messageRow(2), messageRow(1)], seen));
+    const result = await port.messages("t", CONVERSATION, idOf(9));
+    expect(seen[0]?.args).toEqual([CONVERSATION, idOf(9)]);
+    expect(result.status === "read" && result.page.messages.map((m) => m.messageId)).toEqual([
+      idOf(2),
+      idOf(1),
+    ]);
+  });
+
+  it("maps every refusal to an outcome and rethrows anything else", async () => {
+    const cases = [
+      ["ZD401", "unauthorized"],
+      ["ZD404", "not_found"],
+      ["ZD422", "invalid_input"],
+      ["ZD429", "too_many_requests"],
+    ] as const;
+    for (const [code, status] of cases) {
+      expect(await createMessagesPort(failing(code)).messages("t", CONVERSATION, null)).toEqual({
+        status,
+      });
+    }
+    await expect(
+      createMessagesPort(failing("XX000")).messages("t", CONVERSATION, null),
+    ).rejects.toThrow();
+    // A NUL in a text is invalid input only when writing.
+    await expect(
+      createMessagesPort(failing("22P05")).messages("t", CONVERSATION, null),
+    ).rejects.toThrow();
+    expect(await createMessagesPort(failing("22P05")).post("t", CONVERSATION, "x")).toEqual({
+      status: "invalid_input",
+    });
+  });
+});
+
+describe("writes", () => {
+  it("start reads the conversation and its new message back", async () => {
+    const port = createMessagesPort(
+      fakeWithActor((sql) =>
+        sql.includes("start_conversation")
+          ? [{ conversationId: CONVERSATION, messageId: MESSAGE }]
+          : [conversationRow()],
+      ),
+    );
+    const result = await port.start("t", { participantIds: [OTHER], title: null, body: "x" });
+    expect(result.status === "created" && result.message.messageId).toBe(MESSAGE);
+    expect(result.status === "created" && result.conversation.conversationId).toBe(CONVERSATION);
+  });
+
+  it("start throws when the new message is not the newest one read back", async () => {
+    const port = createMessagesPort(
+      fakeWithActor((sql) =>
+        sql.includes("start_conversation")
+          ? [{ conversationId: CONVERSATION, messageId: idOf(77) }]
+          : [conversationRow()],
+      ),
+    );
+    await expect(
+      port.start("t", { participantIds: [OTHER], title: null, body: "x" }),
+    ).rejects.toThrow();
+  });
+
+  it("start refuses a malformed participant before the database", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(() => [], seen));
+    expect(await port.start("t", { participantIds: ["NOPE"], title: null, body: "x" })).toEqual({
+      status: "not_found",
+    });
+    expect(seen).toEqual([]);
+  });
+
+  it("post reads the written message back", async () => {
+    const port = createMessagesPort(
+      fakeWithActor((sql) =>
+        sql.includes("post_conversation_message")
+          ? [{ id: idOf(3) }]
+          : [messageRow(3), messageRow(2)],
+      ),
+    );
+    expect(await port.post("t", CONVERSATION, "Izmišljena poruka 3.")).toEqual({
+      status: "created",
+      message: {
+        messageId: idOf(3),
+        conversationId: CONVERSATION,
+        senderId: ME,
+        body: "Izmišljena poruka 3.",
+        createdAt: "2026-12-12T08:00:00.123Z",
+      },
+    });
+  });
+
+  it("markRead calls read_conversation; a refusal is an outcome", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    expect(
+      await createMessagesPort(fakeWithActor(() => [{}], seen)).markRead("t", CONVERSATION),
+    ).toEqual({
+      status: "read",
+    });
+    expect(seen[0]?.sql).toContain("read_conversation");
+    expect(await createMessagesPort(failing("ZD404")).markRead("t", CONVERSATION)).toEqual({
+      status: "not_found",
+    });
+    expect(await createMessagesPort(failing("ZD404")).markRead("t", "nope")).toEqual({
+      status: "not_found",
+    });
+  });
+});

@@ -1,0 +1,282 @@
+// PORUKE-SRV poruke-medu-ulogama (Ductus#2071): migration 20261223300000. Conversations between the
+// users of one institution, whatever their roles: start one with the first message, write, list,
+// read and mark read.
+//
+// The database decides who may (C-23): institution.start_conversation, post_conversation_message,
+// my_conversations, conversation_messages and read_conversation; only a member reads or writes.
+// Refusals are outcomes, never thrown: ZD401 unauthorized, ZD404 not_found, ZD422 invalid_input,
+// ZD429 too_many_requests. Any other error, and an answer that is not what the database promises,
+// is thrown. A page is 50 rows: the database gives at most 51, the 51st only tells there is more
+// (nextBefore is the id of the 50th).
+import type { ActorTransaction, WithActor } from "../index.ts";
+
+export const MESSAGES_PAGE = 50;
+
+export type ConversationMessageRow = {
+  readonly messageId: string;
+  readonly conversationId: string;
+  readonly senderId: string;
+  readonly body: string;
+  readonly createdAt: string;
+};
+
+export type ConversationRow = {
+  readonly conversationId: string;
+  readonly kind: "direct" | "group";
+  readonly title: string | null;
+  readonly createdBy: string;
+  readonly createdAt: string;
+  readonly memberIds: readonly string[];
+  readonly lastMessage: ConversationMessageRow | null;
+  readonly unreadCount: number;
+};
+
+export type ConversationsPageRead = {
+  readonly conversations: readonly ConversationRow[];
+  readonly nextBefore: string | null;
+};
+
+export type ConversationMessagesPageRead = {
+  readonly conversationId: string;
+  readonly messages: readonly ConversationMessageRow[];
+  readonly nextBefore: string | null;
+};
+
+export type ConversationDraft = {
+  readonly participantIds: readonly string[];
+  readonly title: string | null;
+  readonly body: string;
+};
+
+export type MessagesRefusal = {
+  readonly status: "unauthorized" | "not_found" | "invalid_input" | "too_many_requests";
+};
+export type ConversationsResult =
+  { readonly status: "read"; readonly page: ConversationsPageRead } | MessagesRefusal;
+export type ConversationMessagesResult =
+  { readonly status: "read"; readonly page: ConversationMessagesPageRead } | MessagesRefusal;
+export type ConversationStartResult =
+  | {
+      readonly status: "created";
+      readonly conversation: ConversationRow;
+      readonly message: ConversationMessageRow;
+    }
+  | MessagesRefusal;
+export type ConversationMessagePostResult =
+  { readonly status: "created"; readonly message: ConversationMessageRow } | MessagesRefusal;
+export type ConversationReadResult = { readonly status: "read" } | MessagesRefusal;
+
+export type MessagesPort = {
+  /** The caller's own conversations, latest activity first. */
+  conversations(token: string, before: string | null): Promise<ConversationsResult>;
+  /** The messages of a conversation for a member, newest first; anyone else not_found. */
+  messages(
+    token: string,
+    conversationId: string,
+    before: string | null,
+  ): Promise<ConversationMessagesResult>;
+  /** Starts a conversation (or reuses the direct one of the pair) with the first message. */
+  start(token: string, draft: ConversationDraft): Promise<ConversationStartResult>;
+  /** A member writes a message. */
+  post(token: string, conversationId: string, body: string): Promise<ConversationMessagePostResult>;
+  /** A member has read the conversation up to its newest message. */
+  markRead(token: string, conversationId: string): Promise<ConversationReadResult>;
+};
+
+const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const CONVERSATIONS_SQL = `SELECT id, kind, title, created_by AS "createdBy", created_at AS "createdAt",
+  member_ids AS "memberIds", last_message_id AS "lastMessageId", last_sender_id AS "lastSenderId",
+  last_body AS "lastBody", last_at AS "lastAt", unread_count AS "unreadCount"
+  FROM institution.my_conversations($1::uuid)`;
+const MESSAGES_SQL = `SELECT id, sender_id AS "senderId", body, created_at AS "createdAt"
+  FROM institution.conversation_messages($1::uuid, $2::uuid)`;
+const START_SQL = `SELECT conversation_id AS "conversationId", message_id AS "messageId"
+  FROM institution.start_conversation($1::uuid[], $2::text, $3::text)`;
+const POST_SQL = "SELECT institution.post_conversation_message($1::uuid, $2::text) AS id";
+const READ_SQL = "SELECT institution.read_conversation($1::uuid)";
+
+type Row = Readonly<Record<string, unknown>>;
+type Tx = ActorTransaction;
+
+const invalid = () => new Error("Invalid conversation response");
+
+// An escaped NUL (22P05) or a lone surrogate (22P02) in a text: PostgreSQL refuses both.
+const INPUT_REFUSALS = new Set(["22P05", "22P02"]);
+
+function refusalOf(error: unknown, writing: boolean): MessagesRefusal | undefined {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === "ZD401") return { status: "unauthorized" };
+  if (code === "ZD404") return { status: "not_found" };
+  if (code === "ZD422") return { status: "invalid_input" };
+  if (code === "ZD429") return { status: "too_many_requests" };
+  if (writing && typeof code === "string" && INPUT_REFUSALS.has(code)) {
+    return { status: "invalid_input" };
+  }
+  return undefined;
+}
+
+const idOf = (value: unknown): string => {
+  if (typeof value !== "string" || !LOWER_UUID.test(value)) throw invalid();
+  return value;
+};
+
+const instantOf = (value: unknown): string => {
+  const at =
+    value instanceof Date ? value : typeof value === "string" ? new Date(value) : undefined;
+  if (at === undefined || !Number.isFinite(at.getTime())) throw invalid();
+  return at.toISOString();
+};
+
+function messageOf(conversationId: string, row: Row): ConversationMessageRow {
+  if (typeof row.body !== "string") throw invalid();
+  return {
+    messageId: idOf(row.id),
+    conversationId,
+    senderId: idOf(row.senderId),
+    body: row.body,
+    createdAt: instantOf(row.createdAt),
+  };
+}
+
+function conversationOf(row: Row): ConversationRow {
+  const conversationId = idOf(row.id);
+  if (
+    (row.kind !== "direct" && row.kind !== "group") ||
+    (row.title !== null && typeof row.title !== "string") ||
+    !Array.isArray(row.memberIds) ||
+    typeof row.unreadCount !== "number" ||
+    !Number.isInteger(row.unreadCount) ||
+    row.unreadCount < 0
+  ) {
+    throw invalid();
+  }
+  const lastMessage =
+    row.lastMessageId === null
+      ? null
+      : messageOf(conversationId, {
+          id: row.lastMessageId,
+          senderId: row.lastSenderId,
+          body: row.lastBody,
+          createdAt: row.lastAt,
+        });
+  return {
+    conversationId,
+    kind: row.kind,
+    title: row.title,
+    createdBy: idOf(row.createdBy),
+    createdAt: instantOf(row.createdAt),
+    memberIds: (row.memberIds as unknown[]).map(idOf),
+    lastMessage,
+    unreadCount: row.unreadCount,
+  };
+}
+
+function paged<T>(rows: readonly T[], idOfRow: (row: T) => string) {
+  if (rows.length > MESSAGES_PAGE + 1) throw invalid();
+  const page = rows.slice(0, MESSAGES_PAGE);
+  const last = page.at(-1);
+  const nextBefore = rows.length > page.length && last !== undefined ? idOfRow(last) : null;
+  return { page, nextBefore };
+}
+
+async function conversationsOf(tx: Tx, before: string | null): Promise<ConversationsPageRead> {
+  const { rows } = await tx.query<Row>(CONVERSATIONS_SQL, [before]);
+  const { page, nextBefore } = paged(rows.map(conversationOf), (c) => c.conversationId);
+  return { conversations: page, nextBefore };
+}
+
+async function messagesOf(
+  tx: Tx,
+  conversationId: string,
+  before: string | null,
+): Promise<ConversationMessagesPageRead> {
+  const { rows } = await tx.query<Row>(MESSAGES_SQL, [conversationId, before]);
+  const all = rows.map((row) => messageOf(conversationId, row));
+  const { page, nextBefore } = paged(all, (m) => m.messageId);
+  return { conversationId, messages: page, nextBefore };
+}
+
+/** Finds one conversation of the caller by reading the pages until it is there. */
+async function findConversation(tx: Tx, conversationId: string): Promise<ConversationRow> {
+  let before: string | null = null;
+  for (;;) {
+    const read: ConversationsPageRead = await conversationsOf(tx, before);
+    const found = read.conversations.find((c) => c.conversationId === conversationId);
+    if (found !== undefined) return found;
+    if (read.nextBefore === null) throw invalid();
+    before = read.nextBefore;
+  }
+}
+
+async function guarded<T>(writing: boolean, run: () => Promise<T>): Promise<T | MessagesRefusal> {
+  try {
+    return await run();
+  } catch (error) {
+    const refusal = refusalOf(error, writing);
+    if (refusal !== undefined) return refusal;
+    throw error;
+  }
+}
+
+export function createMessagesPort(withActor: WithActor): MessagesPort {
+  return {
+    async conversations(token, before) {
+      if (before !== null && !LOWER_UUID.test(before)) return { status: "not_found" };
+      return guarded(false, async () => ({
+        status: "read" as const,
+        page: await withActor(token, (tx) => conversationsOf(tx, before)),
+      }));
+    },
+    async messages(token, conversationId, before) {
+      if (!LOWER_UUID.test(conversationId) || (before !== null && !LOWER_UUID.test(before))) {
+        return { status: "not_found" };
+      }
+      return guarded(false, async () => ({
+        status: "read" as const,
+        page: await withActor(token, (tx) => messagesOf(tx, conversationId, before)),
+      }));
+    },
+    async start(token, draft) {
+      if (draft.participantIds.some((id) => !LOWER_UUID.test(id))) return { status: "not_found" };
+      return guarded(true, () =>
+        withActor(token, async (tx) => {
+          const { rows } = await tx.query<Row>(START_SQL, [
+            draft.participantIds,
+            draft.title,
+            draft.body,
+          ]);
+          const row = rows.length === 1 ? rows[0] : undefined;
+          if (row === undefined) throw invalid();
+          const conversationId = idOf(row.conversationId);
+          const messageId = idOf(row.messageId);
+          // The conversation was just written to, so it is on the caller's first page.
+          const conversation = await findConversation(tx, conversationId);
+          const message = conversation.lastMessage;
+          if (message === null || message.messageId !== messageId) throw invalid();
+          return { status: "created" as const, conversation, message };
+        }),
+      );
+    },
+    async post(token, conversationId, body) {
+      if (!LOWER_UUID.test(conversationId)) return { status: "not_found" };
+      return guarded(true, () =>
+        withActor(token, async (tx) => {
+          const { rows } = await tx.query<Row>(POST_SQL, [conversationId, body]);
+          const id = idOf(rows.length === 1 ? rows[0]?.id : undefined);
+          // The message just written is the newest of the conversation.
+          const { messages } = await messagesOf(tx, conversationId, null);
+          const message = messages.find((m) => m.messageId === id);
+          if (message === undefined) throw invalid();
+          return { status: "created" as const, message };
+        }),
+      );
+    },
+    async markRead(token, conversationId) {
+      if (!LOWER_UUID.test(conversationId)) return { status: "not_found" };
+      return guarded(true, async () => {
+        await withActor(token, (tx) => tx.query(READ_SQL, [conversationId]));
+        return { status: "read" as const };
+      });
+    },
+  };
+}
