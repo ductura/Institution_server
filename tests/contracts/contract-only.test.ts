@@ -41,6 +41,7 @@ import {
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createOperatorActionRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
@@ -705,6 +706,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createOperatorActionRoutesFor(databases.main)",
+    ids: ["ops.operator-actions.get", "institution.operator-actions.get"],
+    routes: () => createOperatorActionRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
@@ -1648,6 +1654,8 @@ describe("routes the entry point mounts itself", () => {
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
+      "ops.operator-actions.get",
+      "institution.operator-actions.get",
       "platform.app-state.get",
       "ops.app-state.get",
       "ops.app-state.put",

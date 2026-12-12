@@ -285,6 +285,12 @@ export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
 export {
+  institutionOperatorActionsGet,
+  InstitutionOperatorActionEntry,
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_PAGE,
+  OperatorActionEntry,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -292,6 +298,7 @@ export {
   opsIncidentsGet,
   opsIncidentsPost,
   opsIncidentUpdatesPost,
+  opsOperatorActionsGet,
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
