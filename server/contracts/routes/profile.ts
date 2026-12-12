@@ -97,6 +97,28 @@ export const meGet = defineRoute({
         displayName: Type.Union([Type.String(), Type.Null()]),
         journalScope: JournalScope,
         sessionTag: SessionTag,
+        /**
+         * SRV-PRAVILA-FAKULTETA (ED-PRAVILA-FAKULTETA, Daniel 9. 12. 2026.): the unit
+         * (sastavnica) of the signed-in person, whose rules a work follows by default
+         * (student.work-rules.get, mode unit). It is the faculty of the Lekta profile that the
+         * institution chosen by the AAI@EduHr home organisation has set, never the student's
+         * input; displayName is the institution's. Null when the institution has set no
+         * profile or the catalogue has no package for it. Optional only because a new
+         * required response field breaks API v1; the server always sends it.
+         */
+        unit: Type.Optional(
+          Type.Union([
+            closed({
+              slug: Type.String({
+                minLength: 1,
+                maxLength: 120,
+                pattern: "^[a-z0-9]+(-[a-z0-9]+)*$",
+              }),
+              displayName: Type.Union([Type.String(), Type.Null()]),
+            }),
+            Type.Null(),
+          ]),
+        ),
         // SRV-MENTOR-PRAVO (Daniel 12. 12. 2026.): whether the caller may ask
         // for a mentor: a student in the last year of an undergraduate or
         // integrated programme, or in a graduate one (AAI attribute or ISVU).
