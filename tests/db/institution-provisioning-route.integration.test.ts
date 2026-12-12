@@ -17,7 +17,10 @@ import {
   type Running,
   startServer,
 } from "../../server/http/index.ts";
-import { createMyAccountReader } from "../../server/database/index.ts";
+import {
+  createMentorshipEligibilityReader,
+  createMyAccountReader,
+} from "../../server/database/index.ts";
 
 // Contract Ductus#2028 c.6993786629 §2 and §3.3 on real PostgreSQL: POST and
 // GET /internal/v1/institutions over identity.provision_institution and a
@@ -81,7 +84,10 @@ beforeAll(async () => {
         env: { DUCTURA_PROVISIONING_TOKEN: TOKEN },
         provisioning: createInstitutionProvisioning(auth),
       }),
-      createMeRoute(createMyAccountReader(createWithActor(app))),
+      createMeRoute(
+        createMyAccountReader(createWithActor(app)),
+        createMentorshipEligibilityReader(createWithActor(app)),
+      ),
     ],
   });
 });
@@ -224,6 +230,8 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
         displayName: "Ana Primjer",
         journalScope: expect.stringMatching(/^[0-9a-f]{64}$/),
         sessionTag: expect.stringMatching(/^[0-9a-f]{64}$/),
+        // SRV-MENTOR-PRAVO: no study data from either source, so not eligible.
+        mentorshipEligible: false,
       },
     ]);
 

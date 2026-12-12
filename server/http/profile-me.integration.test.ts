@@ -34,11 +34,13 @@ const INSTITUTION = "00000000-0000-4000-8000-0000000000f1";
 const PERSON: Record<string, string> = {
   student: "00000000-0000-4000-8000-0000000000a1",
   "teacher-without-name": "00000000-0000-4000-8000-0000000000b2",
+  // SRV-MENTOR-PRAVO: the same student, not in a last year.
+  "student-not-eligible": "00000000-0000-4000-8000-0000000000a1",
 };
 const signedIn = (v: Vector, userId: string, institutionId = INSTITUTION): MyAccountResult => {
   const account = Object.fromEntries(
     Object.entries(v.response.body).filter(
-      ([key]) => key !== "journalScope" && key !== "sessionTag",
+      ([key]) => key !== "journalScope" && key !== "sessionTag" && key !== "mentorshipEligible",
     ),
   );
   return { ok: true, value: account as MyAccount, userId, institutionId };
@@ -47,6 +49,9 @@ const signedIn = (v: Vector, userId: string, institutionId = INSTITUTION): MyAcc
 let server: Running | undefined;
 const reads: string[] = [];
 let answer: () => Promise<MyAccountResult>;
+// SRV-MENTOR-PRAVO: app.actor_mentorship_eligible() of the session, true unless a test says otherwise.
+const eligibleReads: string[] = [];
+let eligible: () => Promise<boolean> = async () => true;
 
 async function start(next: () => Promise<MyAccountResult>) {
   answer = next;
@@ -56,15 +61,23 @@ async function start(next: () => Promise<MyAccountResult>) {
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     databases: createDatabases(),
     routes: [
-      createMeRoute(async (token) => {
-        reads.push(token);
-        return answer();
-      }),
+      createMeRoute(
+        async (token) => {
+          reads.push(token);
+          return answer();
+        },
+        async (token) => {
+          eligibleReads.push(token);
+          return eligible();
+        },
+      ),
     ],
   });
 }
 afterEach(async () => {
   reads.length = 0;
+  eligibleReads.length = 0;
+  eligible = async () => true;
   vi.restoreAllMocks();
   await server?.close();
   server = undefined;
@@ -92,14 +105,33 @@ const withoutRequestId = (body: unknown) =>
   );
 
 describe("GET /api/v1/me", () => {
-  it.each(["student", "teacher-without-name"])("answers the %s vector", async (name) => {
-    const v = vector(name);
-    await start(async () => signedIn(v, PERSON[name]!));
-    const got = await get(v.request.headers);
-    expect(got).toEqual({ status: 200, body: v.response.body });
-    expect(v.response.body.journalScope).toBe(principalScope(PERSON[name]!, INSTITUTION));
-    expect(v.response.body.sessionTag).toBe(accountSessionTag(tokenOf(v)));
-    expect(reads).toEqual([tokenOf(v)]);
+  it.each(["student", "student-not-eligible", "teacher-without-name"])(
+    "answers the %s vector",
+    async (name) => {
+      const v = vector(name);
+      eligible = async () => v.response.body.mentorshipEligible as boolean;
+      await start(async () => signedIn(v, PERSON[name]!));
+      const got = await get(v.request.headers);
+      expect(got).toEqual({ status: 200, body: v.response.body });
+      expect(eligibleReads).toEqual([tokenOf(v)]);
+      expect(v.response.body.journalScope).toBe(principalScope(PERSON[name]!, INSTITUTION));
+      expect(v.response.body.sessionTag).toBe(accountSessionTag(tokenOf(v)));
+      expect(reads).toEqual([tokenOf(v)]);
+    },
+  );
+
+  it("SRV-MENTOR-PRAVO: no eligibility read without a session, and a failed one is 503", async () => {
+    const v = vector("student");
+    await start(async () => ({ ok: false, reason: "unauthenticated" }));
+    expect((await get(v.request.headers)).status).toBe(401);
+    expect(eligibleReads).toEqual([]);
+    await server?.close();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    eligible = async () => {
+      throw new Error("connection lost");
+    };
+    await start(async () => signedIn(v, PERSON.student!));
+    expect((await get(v.request.headers)).status).toBe(503);
   });
 
   it("journalScope is 64 lowercase hex and names no internal id", async () => {

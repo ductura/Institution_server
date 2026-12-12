@@ -8,7 +8,9 @@ import { type ErrorSpec, ROUTES, type RouteContract } from "../contracts/index.t
 import {
   backchannelLogout as closeNamedSessions,
   openSession,
+  recordLoginStudyStatus,
   withActor,
+  withStudyStatus,
 } from "../database/index.ts";
 import {
   createCachedKeySource,
@@ -16,6 +18,7 @@ import {
   createOidcClient,
   loadAuthConfig,
 } from "../external/srce-auth/index.ts";
+import { logEvent } from "../log/index.ts";
 import {
   backchannelLogout,
   type BackchannelDeps,
@@ -67,7 +70,16 @@ export function loadAuthDeps(env: Readonly<Record<string, string | undefined>>):
   return {
     config,
     oidc: createOidcClient(config),
-    openSession,
+    // SRV-MENTOR-PRAVO: the study status of the login follows the session.
+    openSession: withStudyStatus(openSession, recordLoginStudyStatus, (error) =>
+      // Only the SQLSTATE, never the message or an input.
+      logEvent("error", "login_study_status_failed", {
+        code:
+          typeof (error as { code?: unknown })?.code === "string"
+            ? (error as { code: string }).code
+            : null,
+      }),
+    ),
     closeSession,
     retryClose: (token) => void retry.schedule(token),
     closeAllSessions: (token) =>

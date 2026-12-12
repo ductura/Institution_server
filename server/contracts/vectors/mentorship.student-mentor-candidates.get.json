@@ -92,6 +92,28 @@
       }
     },
     {
+      "name": "student-not-eligible",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000000005",
+          "reason": "mentorship_not_eligible"
+        }
+      }
+    },
+    {
       "name": "unavailable",
       "kind": "error",
       "code": "unavailable",

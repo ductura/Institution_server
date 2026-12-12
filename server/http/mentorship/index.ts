@@ -1,7 +1,11 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
-import { createMentorshipRequestStore, type WithActor } from "../../database/index.ts";
+import {
+  createMentorshipRequestStore,
+  MENTORSHIP_NOT_ELIGIBLE,
+  type WithActor,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -12,6 +16,7 @@ import {
   requestIdOf,
   sendJson,
   sendProblem,
+  sendProblemWith,
   type Route,
 } from "../index.ts";
 
@@ -23,6 +28,9 @@ const REQUEST = find("mentorship.requests.post");
 const APPROVE = find("mentorship.request-approve.post");
 const DECLINE = find("mentorship.request-decline.post");
 const WITHDRAW = find("mentorship.request-withdraw.post");
+// SRV-MENTOR-PRAVO: a student who may not ask for a mentor reads the 404 of
+// mentorship.requests.post with the reason (a new 403 code would break v1).
+const NOT_ELIGIBLE = REQUEST.errors.find((e) => e.status === 404 && e.code === "not_found")!;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
@@ -103,6 +111,9 @@ export function createMentorshipRequestRoutesFor({ withActor }: { withActor: Wit
         } catch (error) {
           const code =
             error && typeof error === "object" && "code" in error ? error.code : undefined;
+          if (code === MENTORSHIP_NOT_ELIGIBLE) {
+            return sendProblemWith(response, NOT_ELIGIBLE, { reason: MENTORSHIP_NOT_ELIGIBLE });
+          }
           const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
           if (refusal !== undefined) return sendProblem(response, ...refusal);
           reportServerError("route", error, requestIdOf(response), contract.id);
