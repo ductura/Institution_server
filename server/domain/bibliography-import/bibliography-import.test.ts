@@ -4,6 +4,7 @@ import {
   NO_PLACE,
   createDuplicateIndex,
   findDuplicate,
+  judgeCandidate,
   normalizeDoi,
   MAX_IMPORT_TEXT_LENGTH,
   normalizeIsbn,
@@ -1125,6 +1126,45 @@ describe("review of the train (#1545): a person's name parts survive a BibTeX ro
       kind: "person",
       family: "Kovač",
       given: "ml., Ana",
+    });
+  });
+});
+
+describe("judgeCandidate (SRV-LIT-UVOZ-ATOM: one candidate against the list read under the lock)", () => {
+  const known = (n: number) => ({
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    doi: n === 0 ? "10.9999/izmisljeno.0" : null,
+    title: `Izmišljeni izvor ${n}`,
+  });
+  const full = Array.from({ length: MAX_DOCUMENT_SOURCES }, (_, n) => known(n));
+
+  it("is new while the list has room and nothing repeats", () => {
+    expect(judgeCandidate({ doi: null, title: "Posve nov izvor" }, [])).toBeNull();
+    expect(
+      judgeCandidate({ doi: "10.9999/novo", title: "Posve nov izvor" }, full.slice(0, -1)),
+    ).toBeNull();
+  });
+
+  it("finds a repeat by DOI before title, in the spelling of the list", () => {
+    expect(
+      judgeCandidate(
+        { doi: "10.9999/IZMISLJENO.0", title: "Izmišljeni izvor 3" },
+        full.slice(0, 5),
+      ),
+    ).toEqual({ of: known(0).id, by: "doi" });
+    expect(judgeCandidate({ doi: null, title: "IZMIŠLJENI izvor 3!" }, full.slice(0, 5))).toEqual({
+      of: known(3).id,
+      by: "title",
+    });
+  });
+
+  it("answers list_full only at the bound, and a repeat still wins over a full list", () => {
+    expect(judgeCandidate({ doi: null, title: "Posve nov izvor" }, full)).toEqual({
+      reason: "list_full",
+    });
+    expect(judgeCandidate({ doi: null, title: "Izmišljeni izvor 499" }, full)).toEqual({
+      of: known(499).id,
+      by: "title",
     });
   });
 });
