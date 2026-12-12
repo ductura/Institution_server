@@ -720,6 +720,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.action-log.get",
       "teacher.course-action-log.get",
       "student.action-log.get",
+      "institution.action-log-export.get",
     ],
     routes: () =>
       createActionLogRoutesFor(NO_ACTOR, {
@@ -1648,6 +1649,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.action-log.get",
       "teacher.course-action-log.get",
       "student.action-log.get",
+      "institution.action-log-export.get",
       "ops.status.get",
       "ops.backups.get",
       "institution.retention.get",

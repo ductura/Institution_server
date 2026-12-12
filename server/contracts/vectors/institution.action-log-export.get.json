@@ -1,0 +1,231 @@
+{
+  "route": "institution.action-log-export.get",
+  "vectors": [
+    {
+      "name": "extract",
+      "kind": "success",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/csv",
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-disposition": "attachment; filename=\"zapisnik-radnji-2026-12-01-2026-12-08.csv\""
+        },
+        "body": "77u/c2VxO2F0O2FjdG9yS2luZDthY3RvcklkO2FjdG9yUm9sZTthY3RvckdpdmVuTmFtZTthY3RvckZhbWlseU5hbWU7c3lzdGVtSm9iO2FjdGlvbjtzdWJqZWN0S2luZDtzdWJqZWN0SWQ7cmVxdWVzdElkO3Nlc3Npb25JZDtkZXZpY2VMYWJlbA0KNzsyMDI2LTEyLTAyVDA5OjAwOjAwLjAwMFo7YWNjb3VudDswMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYTM7dGVhY2hlcjtWZXNuYTtJem1pxaFsamVuYTs7d29ya19yZWFkO3dvcms7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGYyOzAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBjMTswMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwZDM7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDhiDQo5OzIwMjYtMTItMDJUMTA6MDA6MDAuMDAwWjtzeXN0ZW07Ozs7O2RhaWx5X3Jvb3Q7am9iX2NvbXBsZXRlZDtub25lOzs7Ow0K"
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/csv",
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-disposition": "attachment; filename=\"zapisnik-radnji-2026-12-01-2026-12-08.csv\""
+        },
+        "body": "77u/c2VxO2F0O2FjdG9yS2luZDthY3RvcklkO2FjdG9yUm9sZTthY3RvckdpdmVuTmFtZTthY3RvckZhbWlseU5hbWU7c3lzdGVtSm9iO2FjdGlvbjtzdWJqZWN0S2luZDtzdWJqZWN0SWQ7cmVxdWVzdElkO3Nlc3Npb25JZDtkZXZpY2VMYWJlbA0K"
+      }
+    },
+    {
+      "name": "no-session",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000e001"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e002"
+        }
+      }
+    },
+    {
+      "name": "not-an-administrator",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e003"
+        }
+      }
+    },
+    {
+      "name": "window-over-31-days",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2027-01-02T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e004"
+        }
+      }
+    },
+    {
+      "name": "no-format",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e005"
+        }
+      }
+    },
+    {
+      "name": "more-than-50000-entries",
+      "kind": "error",
+      "code": "too_large",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "too_large",
+          "code": "too_large",
+          "messageKey": "errors.tooLarge",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e006"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z",
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000e007"
+        }
+      }
+    }
+  ]
+}
