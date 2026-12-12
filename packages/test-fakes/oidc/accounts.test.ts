@@ -43,6 +43,9 @@ test("fake OIDC provides two distinct synthetic student accounts", () => {
       hrEduPersonUniqueID: [`${id}@${account.homeOrg}`],
       hrEduPersonHomeOrg: [account.homeOrg],
       hrEduPersonAffiliation: ["student"],
+      hrEduPersonStudentCategory: ["redoviti student:preddiplomski sveučilišni studij"],
+      hrEduPersonStudyYear: ["3"],
+      hrEduPersonStudyDuration: ["3"],
     });
   }
 });

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { withActor } from "../database/index.ts";
+import type { OpsAlarmKind } from "../domain/ops/alarm.ts";
 import { logEvent } from "../log/logger.ts";
 
 import { createAlarmTracker } from "./readiness-alarms.ts";
@@ -32,6 +33,22 @@ function resolve(kind: string): Promise<boolean> {
 }
 
 /**
+ * What a process's readiness alarms write to and how: shared by readinessAlarms
+ * and by the alarms of the running server (readinessAlarmsFor).
+ */
+export const readinessAlarmWrites = {
+  store: { raise, resolve },
+  onError: (op: "raise" | "resolve", kind: OpsAlarmKind) =>
+    logEvent("error", "ops_alarm_write_failed", { op, kind }),
+  // The channel is a table: with the database probe not "ok" a write could
+  // only hang or fail and would take one more connection during the outage.
+  reachable: (capabilities: unknown) =>
+    typeof capabilities === "object" &&
+    capabilities !== null &&
+    (capabilities as Record<string, unknown>).database === "ok",
+};
+
+/**
  * The process's readiness alarms (DAN-184), delivered to identity.ops_alarm.
  * A failed write is logged with its closed kind only and retried on the next
  * readiness check; nothing is written while the database probe is not "ok".
@@ -39,15 +56,7 @@ function resolve(kind: string): Promise<boolean> {
  * another replica is tried again, at most every REFRESH_MS.
  */
 export const readinessAlarms = createAlarmTracker(
-  {
-    raise,
-    resolve,
-  },
-  (op, kind) => logEvent("error", "ops_alarm_write_failed", { op, kind }),
-  // The channel is a table: with the database probe not "ok" a write could
-  // only hang or fail and would take one more connection during the outage.
-  (capabilities) =>
-    typeof capabilities === "object" &&
-    capabilities !== null &&
-    (capabilities as Record<string, unknown>).database === "ok",
+  readinessAlarmWrites.store,
+  readinessAlarmWrites.onError,
+  readinessAlarmWrites.reachable,
 );

@@ -397,6 +397,16 @@ export type SettingValue = {
   updatedAt: string;
 };
 
+/** A feedback snippet as the fake keeps it; `mine` is derived per caller. */
+export type FakeFeedbackSnippet = {
+  id: string;
+  ownerId: string;
+  text: string;
+  sharedCourseId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type State = {
   readonly receiptSigner: ReceiptSigner;
   accounts: Account[];
@@ -440,6 +450,10 @@ export type State = {
   workSources: WorkSource[];
   /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
   workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
+  /** POST-SRV-PREDLOSCI-KOMENTARA: the teachers' feedback snippets, with their owner's account id. */
+  feedbackSnippets: FakeFeedbackSnippet[];
+  /** How many snippets were ever added: the next id, never reused after a removal. */
+  feedbackSnippetsAdded: number;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -800,6 +814,8 @@ export function createState(
     withdrawalSettings: new Map(),
     workSources: [],
     workRules: new Map(),
+    feedbackSnippets: [],
+    feedbackSnippetsAdded: 0,
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],

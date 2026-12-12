@@ -23,6 +23,12 @@ it("serves the student's side of mentorship only along the student's own relatio
     await db.exec(`INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
       VALUES (pg_temp.id('vesna'), pg_temp.id('fak_a'), 'Vesna', 'Izmišljena'),
              (pg_temp.id('petra'), pg_temp.id('fak_b'), 'Petra', 'Izmišljenić')`);
+    // SRV-MENTOR-PRAVO: Ana is in the last undergraduate year, Tomo a graduate
+    // student; Dora has no study data and may not ask for a mentor.
+    await db.exec(`INSERT INTO identity.student_study_status
+        (user_id, institution_id, source, study_level, year_of_study, program_years)
+      VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'aai', 'undergraduate', 3, 3),
+             (pg_temp.id('tomo'), pg_temp.id('fak_b'), 'isvu', 'graduate', 1, 2)`);
     const asked = await db.query<{ ana: string; tomo: string }>(`
       SELECT pg_temp.ask('ana', $$ SELECT institution.request_mentorship({vesna}, 'bachelor_thesis') $$) AS ana,
              pg_temp.ask('tomo', $$ SELECT institution.request_mentorship({petra}, 'master_thesis') $$) AS tomo`);
@@ -164,6 +170,17 @@ it("serves the student's side of mentorship only along the student's own relatio
         },
       });
       expect(JSON.stringify((await get("mentor-candidates", "G")).body)).not.toContain(ids.petra);
+
+      // (2b) SRV-MENTOR-PRAVO: Dora, a student of the same course without study
+      // data, reads 403 with the reason and no candidate; her own list stays.
+      const notEligible = await get("mentor-candidates", "E");
+      expect(notEligible.status).toBe(403);
+      expect(notEligible.body).toMatchObject({
+        error: "forbidden",
+        reason: "mentorship_not_eligible",
+      });
+      expect(JSON.stringify(notEligible.body)).not.toContain(ids.vesna);
+      expect((await get("mentorship-requests", "E")).status).toBe(200);
 
       // (3) A teacher on either student route is 403; no session is 401.
       for (const path of ["mentorship-requests", "mentor-candidates"]) {

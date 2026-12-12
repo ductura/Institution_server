@@ -119,6 +119,12 @@ export const meGet = defineRoute({
             Type.Null(),
           ]),
         ),
+        // SRV-MENTOR-PRAVO (Daniel 12. 12. 2026.): whether the caller may ask
+        // for a mentor: a student in the last year of an undergraduate or
+        // integrated programme, or in a graduate one (AAI attribute or ISVU).
+        // Only the boolean, never the level or the year. The server always
+        // sends it; optional only because v1 adds no required response field.
+        mentorshipEligible: Type.Optional(Type.Boolean()),
       }),
     },
   ],
