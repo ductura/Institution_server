@@ -89,6 +89,10 @@ export const OPERATOR_LOG_ACTIONS = Object.freeze([
   "open_incident",
   "update_incident",
   "change_app_state",
+  // NF-O-USTANOVE-SRV: bringing a new institution in.
+  "create_institution",
+  "appoint_institution_admin",
+  "set_institution_branding",
 ] as const);
 
 /**

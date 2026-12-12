@@ -33,7 +33,8 @@
 --
 -- The administrator's row of the trail (audit.teacher_role_event) could come
 -- until now only from a role the owner's policy does not bind (the superuser
--- operator, docs/PRVI-ADMINISTRATOR.md). A second policy, for INSERT only,
+-- operator in a shell, the first administrator's procedure of the operations
+-- documents). A second policy, for INSERT only,
 -- admits an administrator's 'confirmed' row from the owner when the same
 -- transaction has already logged the operator's appointment of that person in
 -- that institution under the same request: only app.operator_appoint_first_admin

@@ -694,6 +694,13 @@ export type Operations = {
     success: { status: 200; body: { "version": number; "effectiveFrom": string; "requireFinalStageApproval": boolean; "milestones": ({ "title": string; "relativeDue"?: number; "submits": "topic_text" | "current_version" })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "conflict" | "unavailable";
   };
+  "institution.onboarding.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "events": ({ "eventId": string; "action": "created" | "admin_appointed" | "branding_set"; "requestRef": string; "userId": string | null; "at": string })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.origin-threshold.delete": {
     params: { "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown" };
     query: undefined;
@@ -1289,12 +1296,40 @@ export type Operations = {
     success: { status: 200; body: { "permission": "infrastructure"; "permissionId": string | null; "userId": string; "institutionId": string; "revokedAt": string | null; "changed": boolean }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
+  "ops.institution-administrators.post": {
+    params: { "slug": string };
+    query: undefined;
+    body: { "hrEduPersonUniqueId": string; "requestRef": string };
+    success: { status: 200; body: { "slug": string; "userId": string; "appointed": boolean; "appointedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "ops.institution-branding.put": {
+    params: { "slug": string };
+    query: undefined;
+    body: { "shortLabel": string; "universityNameHr": string | null; "universityNameEn": string | null; "sourceUrl": string | null; "permissionNote": string | null; "logoMediaType": "image/png" | "image/webp" | null; "logoBase64": string | null; "requestRef": string };
+    success: { status: 200; body: { "shortLabel": string | null; "universityNameHr": string | null; "universityNameEn": string | null; "logo": { "url": string; "mediaType": "image/png" | "image/webp"; "width": number; "height": number; "sha256": string; "bytes": number } | null; "sourceUrl": string | null; "permissionNote": string | null; "updatedAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
   "ops.institution-usage.get": {
     params: { "institutionSlug": string };
     query: { "month"?: string };
     body: undefined;
     success: { status: 200; body: { "month": string; "asOf": string; "seats": ({ "role": "student" | "teacher" | "network_engineer" | "institution_admin"; "allowed": number | null; "occupied": number })[] | null; "assistant": { "providers": ({ "providerId": string; "requests": number; "estimatedCostMicroEur": number })[]; "refusedRequests": number }; "storage": { "serverDatabaseBytes": number | null; "objectBytes": null; "objectSource": "not_available" } }; headers: {  } };
     errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "ops.institutions.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "institutions": ({ "slug": string; "displayName": string | null; "aaiHomeOrg": string | null; "studentSeats": number; "teacherSeats": number; "networkEngineerSeats": number; "institutionAdminSeats": number; "administrators": number; "branded": boolean; "createdAt": string })[]; "events": ({ "eventId": string; "action": "created" | "admin_appointed" | "branding_set"; "slug": string; "operatorId": string; "requestRef": string; "userId": string | null; "at": string })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "ops.institutions.post": {
+    params: undefined;
+    query: undefined;
+    body: { "slug": string; "displayName": string; "aaiHomeOrg": string; "studentSeats": number; "teacherSeats": number; "networkEngineerSeats": number; "institutionAdminSeats": number; "requestRef": string };
+    success: { status: 200; body: { "slug": string; "created": boolean; "createdAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "unavailable";
   };
   "ops.pilot-metrics.get": {
     params: undefined;
