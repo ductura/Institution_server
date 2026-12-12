@@ -2180,6 +2180,22 @@ const en = {
     summary: "Deadline: {title}",
     mentorship: "Mentored work",
   },
+  alarmNotice: {
+    opened: {
+      subject: "Ductura: alarm opened ({label})",
+      body: 'The alarm "{label}" opened at {time}. See its state and acknowledge it on the alarm board in the operator interface.',
+    },
+    closed: {
+      subject: "Ductura: alarm closed ({label})",
+      body: 'The alarm "{label}" closed at {time}. See the alarm history on the alarm board in the operator interface.',
+    },
+    kind: {
+      readyDatabase: "database",
+      readyStorage: "record storage",
+      readyQueue: "background jobs",
+      readySigning: "record signing",
+    },
+  },
 } as const satisfies Messages;
 
 export const messagesEn: Messages = en;
