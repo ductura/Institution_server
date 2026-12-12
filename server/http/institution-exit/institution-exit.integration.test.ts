@@ -389,6 +389,56 @@ it("does not take a leftover whose manifest does not hash to its name; it export
   expect(called("app.operator_institution_exit_rows(").length).toBeGreaterThan(0);
 });
 
+it.each([
+  ["short", (file: string) => writeFile(file, "")],
+  ["missing", (file: string) => rm(file)],
+  [
+    "changed",
+    (file: string) => writeFile(file, '{"source":"institution.course","row":{"id":"cX"}}\n'),
+  ],
+])(
+  "does not take a whole manifest whose data file is %s; it exports again (codex 4899108733)",
+  async (_kind, spoil) => {
+    // A first run writes the package, then its finish fails (as after a crash).
+    database({ finish: coded("XX000") });
+    expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
+    expect(await jobs[0]!).toEqual({ outcome: "unfinished" });
+    const [written] = await readdir(join(directory, EXIT_ID));
+    // The crash lost a data file the manifest lists.
+    await spoil(join(directory, EXIT_ID, written!, "data", "class-04.jsonl"));
+    statements.length = 0;
+    jobs.length = 0;
+    database();
+    expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
+    const done = await jobs[0]!;
+    expect(done.outcome).toBe("ready");
+    // The rows are read again and the exit is not finished with the spoiled package.
+    expect(called("app.operator_institution_exit_rows(").length).toBeGreaterThan(0);
+    expect(called("app.operator_institution_exit_finish(").map((s) => s.values?.[2])).toEqual([
+      (done as { manifestSha256: string }).manifestSha256,
+    ]);
+    const root = join(directory, EXIT_ID, (done as { manifestSha256: string }).manifestSha256);
+    const class4 = await readFile(join(root, "data", "class-04.jsonl"));
+    const manifest = JSON.parse(await readFile(join(root, "manifest.json"), "utf8"));
+    const file4 = manifest.files.find((f: { dataClass: number }) => f.dataClass === 4);
+    expect(file4).toMatchObject({ byteLength: class4.length, sha256: sha256(class4), rowCount: 3 });
+  },
+);
+
+it("does not take a whole manifest with a data file it does not list; it exports again", async () => {
+  database({ finish: coded("XX000") });
+  expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
+  expect(await jobs[0]!).toEqual({ outcome: "unfinished" });
+  const [written] = await readdir(join(directory, EXIT_ID));
+  await writeFile(join(directory, EXIT_ID, written!, "data", "extra.jsonl"), "{}\n");
+  statements.length = 0;
+  jobs.length = 0;
+  database();
+  expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
+  expect((await jobs[0]!).outcome).toBe("ready");
+  expect(called("app.operator_institution_exit_rows(").length).toBeGreaterThan(0);
+});
+
 it("keeps two runs of one exit apart: the one left behind cannot touch the new run's files (codex 4896194321)", async () => {
   const storage = institutionExitStorage(directory);
   const old = await storage.open(EXIT_ID);

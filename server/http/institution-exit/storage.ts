@@ -73,7 +73,24 @@ export function institutionExitStorage(directory: string): InstitutionExitStorag
       const kept = await readFile(join(at, "manifest.json.sha256"), "utf8");
       if (sha256(manifestJson) !== name || kept !== `${name}\n`) return false;
       const checked = checkInstitutionExitManifestV1(JSON.parse(manifestJson));
-      return checked.ok && checked.manifest.exitId === exitId;
+      if (!checked.ok || checked.manifest.exitId !== exitId) return false;
+      // The data files are written without a forced flush, so a crash can
+      // leave the manifest whole and a file short or missing (codex
+      // 4899108733): every file the manifest lists must be there with its
+      // length and hash, and nothing else may be in data/.
+      const listed = checked.manifest.files;
+      const present = (await readdir(join(at, "data"))).map((n) => `data/${n}`).sort();
+      const expected = listed.map((f) => f.path).sort();
+      if (present.length !== expected.length || present.some((p, i) => p !== expected[i])) {
+        return false;
+      }
+      for (const file of listed) {
+        if (!DATA_FILE.test(file.path)) return false;
+        const bytes = await readFile(join(at, file.path));
+        if (bytes.length !== file.byteLength) return false;
+        if (createHash("sha256").update(bytes).digest("hex") !== file.sha256) return false;
+      }
+      return true;
     } catch {
       return false;
     }
@@ -130,14 +147,18 @@ export function institutionExitStorage(directory: string): InstitutionExitStorag
           } catch (error) {
             // The same manifest hash is the same package: keep the one there.
             const code = (error as NodeJS.ErrnoException).code;
-            if (
-              (code === "ENOTEMPTY" || code === "EEXIST") &&
-              (await whole(exitId, target, manifestSha256))
-            ) {
+            if (code !== "ENOTEMPTY" && code !== "EEXIST") throw error;
+            if (await whole(exitId, target, manifestSha256)) {
               await rm(attempt, { recursive: true, force: true });
               return;
             }
-            throw error;
+            // A directory of that name that is not a whole package (a crash
+            // lost one of its data files) is moved aside and removed, so the
+            // package just written takes its place.
+            const spoiled = join(root, `.spoiled-${randomUUID()}`);
+            await rename(target, spoiled);
+            await rm(spoiled, { recursive: true, force: true });
+            await rename(attempt, target);
           }
         },
         async abort() {
