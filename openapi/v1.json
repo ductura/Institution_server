@@ -160282,7 +160282,7 @@
     "/api/v1/student/assignments/{assignmentId}/bibliography": {
       "get": {
         "operationId": "student.work-sources.export.get",
-        "summary": "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. Read only; nothing is stored.",
+        "summary": "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A list whose file would be longer than the import takes (2 000 000 characters, only for a list of very many sources with very many authors) is 413 too_large, so no file is written that cannot be imported again. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. Read only; nothing is stored.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
         "parameters": [
@@ -160439,6 +160439,42 @@
               }
             }
           },
+          "413": {
+            "description": "too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "too_large",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "too_large",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.tooLarge",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 413,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "invalid_input",
             "content": {
@@ -160527,6 +160563,11 @@
             "status": 503,
             "code": "unavailable",
             "key": "errors.unavailable"
+          },
+          {
+            "status": 413,
+            "code": "too_large",
+            "key": "errors.too_large"
           },
           {
             "status": 422,

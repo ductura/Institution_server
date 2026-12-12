@@ -10,6 +10,7 @@ import {
   documentWordCount,
   enabledCheckIdsFor,
   EXPORT_FILE_NAMES,
+  MAX_IMPORT_TEXT_LENGTH,
   planImport,
   serializeBibliography,
   validateVersionedDocument,
@@ -533,13 +534,16 @@ export const STUDENT_HANDLERS: Handlers = {
     const mine = state.workSources
       .filter((s) => s.assignmentId === assignment.id && s.studentId === account.id)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    const text = serializeBibliography(query.format, mine as never);
+    // As the real route: a file the import would refuse is not written.
+    if (text.length > MAX_IMPORT_TEXT_LENGTH) return { error: "too_large" };
     return {
       status: 200 as const,
       body: {
         format: query.format,
         fileName: EXPORT_FILE_NAMES[query.format],
         count: mine.length,
-        text: serializeBibliography(query.format, mine as never),
+        text,
       },
     };
   },

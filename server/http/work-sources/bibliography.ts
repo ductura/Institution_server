@@ -5,6 +5,7 @@ import { Value } from "@sinclair/typebox/value";
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   BIBLIOGRAPHY_FILE_NAMES,
+  BIBLIOGRAPHY_TEXT_LIMIT,
   createWorkSources,
   isBibliographyFormat,
   planBibliographyImport,
@@ -162,11 +163,14 @@ export function createWorkSourceBibliographyRoutesFor({
           const list = await workSources.list(token, assignmentId, null);
           if (list.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
           if (list.status !== "read") return sendProblem(response, 404, "not_found");
+          const text = serializeBibliography(format, list.sources);
+          // A file the import would refuse is not written: the export keeps to the same limit.
+          if (text.length > BIBLIOGRAPHY_TEXT_LIMIT) return sendProblem(response, 413, "too_large");
           sendJson(response, 200, {
             format,
             fileName: BIBLIOGRAPHY_FILE_NAMES[format],
             count: list.sources.length,
-            text: serializeBibliography(format, list.sources),
+            text,
           });
         } catch (error) {
           unavailable(response, DOWNLOAD.id, error);

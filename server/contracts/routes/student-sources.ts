@@ -287,8 +287,10 @@ export const BIBLIOGRAPHY_REJECTIONS = [
   "list_full",
 ] as const;
 /**
- * The text of one file, in UTF-16 units: the most an export may hold (the export's `text`) and so
- * the most an import takes, so a file this server exported is never too big to import again.
+ * The text of one file, in UTF-16 units: the most an import takes and the most an export holds. An
+ * export that would pass it is refused (413 too_large) instead of written, so every file this
+ * server does write can be imported again; a list of 500 sources of the largest allowed shape can
+ * be longer than this in CSL JSON, and is the case that is refused.
  */
 export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
 const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
@@ -351,7 +353,7 @@ export const studentWorkSourcesExportGet = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
   access: "student_enrolled",
   summary:
-    "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. Read only; nothing is stored.",
+    "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A list whose file would be longer than the import takes (2 000 000 characters, only for a list of very many sources with very many authors) is 413 too_large, so no file is written that cannot be imported again. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. Read only; nothing is stored.",
   request: {
     params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
     query: closed({ format: BibliographyFormat }),
@@ -368,7 +370,7 @@ export const studentWorkSourcesExportGet = defineRoute({
       }),
     },
   ],
-  errors: [...READ_ERRORS, error(422, "invalid_input")],
+  errors: [...READ_ERRORS, error(413, "too_large"), error(422, "invalid_input")],
 });
 
 export const studentSourcesRoutes = [

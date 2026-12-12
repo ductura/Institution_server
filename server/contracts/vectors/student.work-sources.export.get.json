@@ -161,6 +161,33 @@
           "requestId": "00000000-0000-4000-8000-000000002010"
         }
       }
+    },
+    {
+      "name": "too-large",
+      "kind": "error",
+      "code": "too_large",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "query": {
+          "format": "csl-json"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-predaje-000000000000000000"
+        }
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "too_large",
+          "code": "too_large",
+          "messageKey": "errors.tooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-000000002050"
+        }
+      }
     }
   ]
 }

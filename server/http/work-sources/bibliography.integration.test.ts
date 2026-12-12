@@ -3,6 +3,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
+import { BIBLIOGRAPHY_TEXT_LIMIT, planBibliographyImport } from "../../database/index.ts";
+
 import { createWorkSourceBibliographyRoutesFor } from "./bibliography.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
@@ -255,4 +257,53 @@ it("two uploads of the same file at the same time add each source once", async (
   expect(second.duplicates.length + first.duplicates.length).toBeGreaterThanOrEqual(2);
   const saves = calls.mock.calls.filter(([sql]) => String(sql).includes("save_work_source("));
   expect(saves).toHaveLength(2);
+});
+
+it("a list of the largest allowed sources is exported whole or refused, never past what the import takes", async () => {
+  // 500 articles of the largest shape: 50 authors with the longest names, the longest title and journal.
+  const uuid = (i: number) => `00000000-0000-4000-8000-${String(0xc000 + i).padStart(12, "0")}`;
+  const rows = Array.from({ length: 500 }, (_, i) =>
+    stored({
+      id: uuid(i),
+      record: {
+        id: uuid(i),
+        type: "article",
+        authors: Array.from({ length: 50 }, () => ({
+          kind: "person",
+          family: "F".repeat(200),
+          given: "G".repeat(200),
+        })),
+        year: 2020,
+        title: `${"T".repeat(990)} ${String(i).padStart(5, "0")}`,
+        journal: "J".repeat(500),
+        volume: "V".repeat(50),
+        issue: "I".repeat(50),
+        pages: "1-9",
+      },
+    }),
+  );
+  const { download } = await fixture(rows);
+  let refused = 0;
+  for (const format of ["bibtex", "ris", "csl-json"] as const) {
+    const answer = await fetch(`${download}?format=${format}`, { headers: { cookie: COOKIE } });
+    if (answer.status === 413) {
+      refused += 1;
+      expect(((await answer.json()) as { code: string }).code).toBe("too_large");
+      continue;
+    }
+    expect(answer.status).toBe(200);
+    const { text } = (await answer.json()) as { text: string };
+    expect(text.length).toBeLessThanOrEqual(BIBLIOGRAPHY_TEXT_LIMIT);
+    const plan = planBibliographyImport({
+      format,
+      text,
+      today: "2026-12-12",
+      existing: [],
+      newId: () =>
+        `00000000-0000-4000-8000-${String(1 + Math.floor(Math.random() * 1e11)).padStart(12, "0")}`,
+    });
+    expect(plan).toMatchObject({ ok: true, rejected: [] });
+  }
+  // The largest shape is longer than the limit in at least one format, so the refusal is real.
+  expect(refused).toBeGreaterThan(0);
 });
