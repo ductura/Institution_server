@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8957);
+SELECT plan(8964);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -4614,6 +4614,19 @@ SELECT is(coalesce(substr(pg_temp.ask(a.actor,
   format('F4S-PRISTUP: collaboration.list_comments_v2, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- SRV-MENTOR-PRAVO: app.actor_mentorship_eligible answers only the caller's
+-- own boolean. Ana gets a study row of the last undergraduate year; nobody
+-- else of the fixture has one, so every other account reads false, and a
+-- request without a live session ZD401 (346-student-study-status.sql).
+INSERT INTO identity.student_study_status (user_id, institution_id, source, study_level, year_of_study, program_years)
+VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'isvu', 'undergraduate', 3, 3);
+SELECT is(pg_temp.ask(a.actor, 'SELECT app.actor_mentorship_eligible()::text'), a.result,
+  format('SRV-MENTOR-PRAVO: app.actor_mentorship_eligible, %s', a.actor))
+FROM (VALUES (1, 'ana', 'true'), (2, 'dora', 'false'), (3, 'vesna', 'false'), (4, 'iva', 'false'),
+             (5, 'tomo', 'false'), (6, 'closed', 'ZD401: unauthenticated'), (7, 'anon', 'ZD401: unauthenticated'))
+  AS a (k, actor, result)
 ORDER BY a.k;
 
 -- 9. F4S-PRISTUP: every function the application may execute is called by

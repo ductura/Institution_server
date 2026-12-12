@@ -3,7 +3,7 @@
 // mentorship.requests.post and the per-request routes in mentorship.ts.
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { closed, defineRoute, error, problemFields } from "../schema/index.ts";
 
 import { END, Name } from "./teacher.ts";
 
@@ -83,6 +83,30 @@ export const MentorCandidate = closed({
   department: Type.Union([Type.String({ minLength: 1, maxLength: 200 }), Type.Null()]),
 });
 
+/**
+ * SRV-MENTOR-PRAVO (Daniel 12. 12. 2026.): the request for a mentor is open
+ * only to a student in the last year of an undergraduate or integrated
+ * programme, or in a graduate one (profile.me.get mentorshipEligible). A
+ * student who is not reads 403 forbidden with reason mentorship_not_eligible;
+ * a teacher reads 403 forbidden without a reason, as before. The reason is
+ * optional because v1 adds no required response field and no new code on an
+ * existing route (scripts/check-breaking.ts).
+ */
+export const MENTORSHIP_NOT_ELIGIBLE = "mentorship_not_eligible";
+const CANDIDATE_ERRORS = [
+  error(401, "unauthorized"),
+  error(
+    403,
+    "forbidden",
+    closed({
+      error: Type.Literal("forbidden"),
+      ...problemFields("forbidden", 403),
+      reason: Type.Optional(Type.Literal(MENTORSHIP_NOT_ELIGIBLE)),
+    }),
+  ),
+  error(503, "unavailable"),
+] as const;
+
 export const mentorshipStudentRoutes = [
   defineRoute({
     id: "mentorship.student-requests.get",
@@ -120,6 +144,6 @@ export const mentorshipStudentRoutes = [
         headers: ["cache-control"],
       },
     ],
-    errors: ERRORS,
+    errors: CANDIDATE_ERRORS,
   }),
 ] as const;

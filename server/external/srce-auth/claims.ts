@@ -11,6 +11,7 @@ import {
   staffAffiliationFromClaims,
   studentAffiliationFromClaims,
 } from "./affiliation.ts";
+import { type StudyStatus, studyStatusFromClaims } from "./study-status.ts";
 
 export { TEACHER_AFFILIATIONS } from "./affiliation.ts";
 
@@ -42,6 +43,13 @@ export type LoginIdentity = {
    * the login, but the database then enrols the person in no course as a student.
    */
   studentEligible: boolean;
+  /**
+   * The level and year of study the institution released at this login
+   * (SRV-MENTOR-PRAVO, study-status.ts), only with the student affiliation.
+   * Absent when the attributes are missing or invalid; never refuses the
+   * login. The database turns it into the one boolean mentorshipEligible.
+   */
+  studyStatus?: StudyStatus;
   /**
    * The provider's login session id from the ID token (Back-Channel Logout
    * 1.0 2.1), kept so a back-channel logout can name this session (DAN-474).
@@ -140,6 +148,8 @@ export function identityFromClaims(idToken: Claims, userinfo?: Claims): ClaimsRe
     identity.teacherEligible = true;
     identity.staffAffiliation = affiliation;
   }
+  const studyStatus = identity.studentEligible ? studyStatusFromClaims(merged) : undefined;
+  if (studyStatus !== undefined) identity.studyStatus = studyStatus;
   const names = nameFromClaims(merged);
   if (names) Object.assign(identity, names);
   // Only the ID token names the provider's session; userinfo never does.
