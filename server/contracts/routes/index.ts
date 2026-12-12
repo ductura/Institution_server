@@ -185,6 +185,27 @@ export {
   teacherCourseAnnouncementsGet,
   teacherCourseAnnouncementsPost,
 } from "./course-announcements.ts";
+// PORUKE-SRV: conversations between the users of one institution.
+export {
+  CONVERSATION_MEMBERS_MAX,
+  CONVERSATION_TITLE_MAX,
+  Conversation,
+  ConversationInput,
+  ConversationMessage,
+  ConversationMessageInput,
+  ConversationMessageNotificationsPage,
+  ConversationMessagesPage,
+  ConversationsPage,
+  MESSAGE_BODY_MAX,
+  MESSAGES_PAGE_SIZE,
+  messagesConversationMessagesGet,
+  messagesConversationMessagesPost,
+  messagesConversationsGet,
+  messagesConversationsPost,
+  messagesReadPost,
+  messagesRoutes,
+  notificationsConversationMessagesGet,
+} from "./messages.ts";
 export { workCompareRoutes } from "./work-compare.ts";
 export { directEditRoutes } from "./direct-edit.ts";
 export { importRoutes } from "./import.ts";

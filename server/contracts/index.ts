@@ -151,6 +151,7 @@ import {
   courseWeeklyPlanRoutes,
   studentMaterialsRoutes,
   courseAnnouncementsRoutes,
+  messagesRoutes,
   workCompareRoutes,
   directEditRoutes,
   importRoutes,
@@ -345,6 +346,26 @@ export {
   studentCourseAnnouncementsGet,
   teacherCourseAnnouncementsGet,
   teacherCourseAnnouncementsPost,
+} from "./routes/index.ts";
+// PORUKE-SRV: conversations between the users of one institution.
+export {
+  CONVERSATION_MEMBERS_MAX,
+  CONVERSATION_TITLE_MAX,
+  Conversation,
+  ConversationInput,
+  ConversationMessage,
+  ConversationMessageInput,
+  ConversationMessageNotificationsPage,
+  ConversationMessagesPage,
+  ConversationsPage,
+  MESSAGE_BODY_MAX,
+  MESSAGES_PAGE_SIZE,
+  messagesConversationMessagesGet,
+  messagesConversationMessagesPost,
+  messagesConversationsGet,
+  messagesConversationsPost,
+  messagesReadPost,
+  notificationsConversationMessagesGet,
 } from "./routes/index.ts";
 export {
   mentorshipFollowRoutes,
@@ -927,6 +948,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseWeeklyPlanRoutes,
   ...studentMaterialsRoutes,
   ...courseAnnouncementsRoutes,
+  ...messagesRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
   ...importRoutes,

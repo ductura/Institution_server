@@ -565,6 +565,7 @@ export {
   createCourseAnnouncementsRoutes,
   createCourseAnnouncementsRoutesFor,
 } from "./course-announcements/index.ts";
+export { createMessagesRoutes, createMessagesRoutesFor } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   createAssessmentObjectionRoutes,
