@@ -11,6 +11,7 @@ import {
   workInterviewPdfRoutes,
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
+  mentorshipTransferRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
   mentorshipConsultationRoutes,
@@ -79,6 +80,7 @@ import {
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
+  isvuGradeRoutes,
   isvuRosterImportsPost,
   isvuSourceRoutes,
   merlinPackageRoutes,
@@ -123,6 +125,7 @@ import {
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
   researchAttachmentRoutes,
+  assessmentObjectionRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
@@ -157,6 +160,7 @@ import {
   workTemplateRoutes,
   assignmentTemplateRoutes,
   formatRulesRoutes,
+  workRulesRoutes,
   returnForRevisionRoutes,
   thesisRoutes,
   thesisRepositoryRoutes,
@@ -167,6 +171,7 @@ import {
   addinLinkRoutes,
   networkToolsRoutes,
   infrastructurePermissionRoutes,
+  appAdminRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -220,6 +225,8 @@ export {
   type InfrastructurePoint,
   type InfrastructureRange,
 } from "./routes/index.ts";
+// APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
+export { appAdminGet } from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
   INFRASTRUCTURE_PERMISSION,
@@ -238,6 +245,16 @@ export {
   opsIncidentsPost,
   opsIncidentUpdatesPost,
   serviceNoticesGet,
+} from "./routes/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions, for server/http/operator-log.
+export {
+  institutionOperatorActionsGet,
+  InstitutionOperatorActionEntry,
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_PAGE,
+  OperatorActionEntry,
+  opsOperatorActionsGet,
 } from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
@@ -374,6 +391,13 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
+// NF-A-MENTOR-PRIJENOS-SRV: for server/http/mentorship-transfer and the role revocation.
+export {
+  mentorshipTransferRoutes,
+  MentorshipTransferPreview,
+  MentorChangeNotificationsPage,
+  MENTOR_CHANGES_PAGE_SIZE,
+} from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -410,7 +434,12 @@ export {
 } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
-export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
+export {
+  isvuCoursesGet,
+  isvuGradesConfirmPost,
+  isvuGradesPreviewPost,
+  isvuRosterImportsPost,
+} from "./routes/index.ts";
 export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./routes/index.ts";
 export {
   institutionWorkAccessGet,
@@ -463,6 +492,14 @@ export {
   FormatRules,
   formatRulesRoutes,
   studentAssignmentFormatRulesGet,
+  LektaProfileId,
+  studentWorkRulesGet,
+  studentWorkRulesPut,
+  WORK_RULES_MODES,
+  WorkRulesChoice,
+  WorkRulesChoiceInput,
+  WorkRulesMode,
+  workRulesRoutes,
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,
@@ -541,7 +578,14 @@ export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./r
 export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
-export { SourceProof, WORKING_CRITERION_IDS, WorkSourceRecord } from "./routes/index.ts";
+export {
+  BIBLIOGRAPHY_FORMATS,
+  BIBLIOGRAPHY_REJECTIONS,
+  BIBLIOGRAPHY_TEXT_MAX,
+  SourceProof,
+  WORKING_CRITERION_IDS,
+  WorkSourceRecord,
+} from "./routes/index.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,
@@ -661,6 +705,29 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./routes/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  ASSESSMENT_OBJECTION_DEFAULT_DAYS,
+  ASSESSMENT_OBJECTION_EVENTS,
+  ASSESSMENT_OBJECTION_STATES,
+  ASSESSMENT_OBJECTION_TRAIL_ACTIONS,
+  ASSESSMENT_OBJECTION_TRAIL_PAGE_SIZE,
+  ASSESSMENT_OBJECTIONS_PER_WORK,
+  AssessmentObjection,
+  AssessmentObjectionAnswerInput,
+  AssessmentObjectionInput,
+  AssessmentObjectionNotificationsPage,
+  assessmentObjectionRoutes,
+  AssessmentObjectionTrailPage,
+  AssessmentObjectionWindow,
+  institutionAssessmentObjectionTrailGet,
+  notificationsAssessmentObjectionsGet,
+  studentAssessmentObjectionPost,
+  studentAssessmentObjectionsGet,
+  TeacherAssessmentObjection,
+  teacherAssessmentObjectionAnswerPost,
+  teacherAssessmentObjectionsGet,
+} from "./routes/index.ts";
 export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
@@ -762,6 +829,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,
+  ...isvuGradeRoutes,
   ...merlinPackageRoutes,
   ...supportRoutes,
   problemReportsPost,
@@ -776,6 +844,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewPdfRoutes,
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
+  ...mentorshipTransferRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
   ...mentorshipConsultationRoutes,
@@ -839,6 +908,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workTemplateRoutes,
   ...assignmentTemplateRoutes,
   ...formatRulesRoutes,
+  ...workRulesRoutes,
   ...returnForRevisionRoutes,
   ...thesisRoutes,
   ...thesisRepositoryRoutes,
@@ -849,6 +919,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...addinLinkRoutes,
   ...networkToolsRoutes,
   ...infrastructurePermissionRoutes,
+  ...appAdminRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
@@ -868,6 +939,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
+  ...assessmentObjectionRoutes,
 ];
 
 /**

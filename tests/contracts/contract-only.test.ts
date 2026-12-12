@@ -28,6 +28,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
   createAdminCourseRouteFor,
@@ -37,10 +38,12 @@ import {
   createTeacherSubmissionDetailRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createAppAdminRouteFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createOperatorActionRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
@@ -61,6 +64,7 @@ import {
   createWorkAccessRouteFor,
   createTeacherRosterRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -121,6 +125,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
+  createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
@@ -128,7 +133,7 @@ import {
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentAssignmentsProgressRouteFor,
@@ -312,6 +317,12 @@ const SRV_1408 = [
   "institution.teaching-group-members.put",
 ];
 const SRV_1413 = ["mentorship.notes.get", "mentorship.notes.post"];
+// NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+const NF_A_MENTOR_PRIJENOS = [
+  "mentorship.transfer-preview.get",
+  "mentorship.transfer.post",
+  "mentorship.mentor-changes.list.get",
+];
 const SRV_F4_MEN_R09 = ["mentorship.working-style.get", "mentorship.working-style.put"];
 // SRV-V19-DNEVNIK-RUTE: the six routes of the practice journal.
 const SRV_V19_DNEVNIK = [
@@ -429,6 +440,7 @@ const FROZEN: readonly string[] = [
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
 const NO_TRAIL: OperatorTrail = () => Promise.reject(new Error("no trail"));
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
+const NO_MAIN = { ...NO_ACTOR, settingsWriter: NO_WRITER };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
 const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredentials };
@@ -480,11 +492,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
+    call: "createSettingsValuesPutRouteFor(databases.main, operatorTrail)",
     ids: ["settings.values.put"],
-    routes: () => [
-      createSettingsValuesPutRoute({ writer: NO_WRITER, trail: NO_TRAIL }).contract.id,
-    ],
+    routes: () => [createSettingsValuesPutRouteFor(NO_MAIN, NO_TRAIL).contract.id],
   },
   {
     call: "createSettingsReadRoutes(databases.main)",
@@ -534,6 +544,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createTeacherRoleRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createMentorshipTransferRoutesFor(databases.main)",
+    ids: NF_A_MENTOR_PRIJENOS,
+    routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // SRV-14: a course's new assignment and an assignment's next version.
     call: "createInstitutionAssignmentRoutesFor(databases.main, recordTeaching)",
     ids: ["institution.course-assignments.post", "institution.assignment-versions.post"],
@@ -564,7 +579,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-V22-ISVU-POPIS: the trial ISVU source's courses and the preview of a course's students.
     call: "...createIsvuSourceRoutesFor(databases.main, { local: SECURITY.local })",
-    ids: ["institution.isvu-courses.get", "institution.isvu-roster-imports.post"],
+    ids: [
+      "institution.isvu-courses.get",
+      "institution.isvu-roster-imports.post",
+      "teacher.isvu-grades-preview.post",
+      "teacher.isvu-grades-confirm.post",
+    ],
     routes: () => createIsvuSourceRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -692,6 +712,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createMentorWorkloadRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createAppAdminRouteFor(databases.main)",
+    ids: ["app-admin.me.get"],
+    routes: () => [createAppAdminRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createInstitutionUsageRouteFor(databases.main)",
     ids: ["ops.institution-usage.get"],
     routes: () => [createInstitutionUsageRouteFor(NO_ACTOR).contract.id],
@@ -700,6 +725,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createSessionsLiveRoutesFor(databases.main, consoleLog)",
     ids: ["ops.sessions-live.get", "institution.sessions-live.get"],
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createOperatorActionRoutesFor(databases.main)",
+    ids: ["ops.operator-actions.get", "institution.operator-actions.get"],
+    routes: () => createOperatorActionRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     call: "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
@@ -787,6 +817,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.extension-request-decision.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-N-PRIGOVOR-SRV: the objection to a published assessment, the answer and the trail.
+    call: "...createAssessmentObjectionRoutesFor(databases.main)",
+    ids: [
+      "student.assessment-objections.get",
+      "student.assessment-objection.post",
+      "teacher.assessment-objections.get",
+      "teacher.assessment-objection-answer.post",
+      "institution.assessment-objection-trail.get",
+    ],
+    routes: () => createAssessmentObjectionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1306: the legal holds of the institution over the main database.
@@ -1092,6 +1134,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
+      "notifications.assessment-objections.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1242,6 +1285,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createFormatRulesRoutesFor(databases.main)",
     ids: ["student.assignment-format-rules.get"],
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createWorkRulesRoutesFor(databases.main)",
+    ids: ["student.work-rules.get", "student.work-rules.put"],
+    routes: () => createWorkRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createReturnForRevisionRoutesFor(databases.main, recordTeaching)",
@@ -1589,6 +1637,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.enrollment-code-state.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
+      ...NF_A_MENTOR_PRIJENOS,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",
@@ -1598,6 +1647,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.roster-import-confirm.post",
       "institution.isvu-courses.get",
       "institution.isvu-roster-imports.post",
+      "teacher.isvu-grades-preview.post",
+      "teacher.isvu-grades-confirm.post",
       "institution.course-groups.get",
       "institution.course-groups.post",
       "institution.course-group-teachers.post",
@@ -1638,9 +1689,12 @@ describe("routes the entry point mounts itself", () => {
       "ops.pilot-metrics.get",
       "institution.usage-metrics.get",
       "institution.mentor-workload.get",
+      "app-admin.me.get",
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
+      "ops.operator-actions.get",
+      "institution.operator-actions.get",
       "platform.app-state.get",
       "ops.app-state.get",
       "ops.app-state.put",
@@ -1671,6 +1725,11 @@ describe("routes the entry point mounts itself", () => {
       "student.extension-request.post",
       "teacher.extension-requests.get",
       "teacher.extension-request-decision.post",
+      "student.assessment-objections.get",
+      "student.assessment-objection.post",
+      "teacher.assessment-objections.get",
+      "teacher.assessment-objection-answer.post",
+      "institution.assessment-objection-trail.get",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
@@ -1762,6 +1821,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
+      "notifications.assessment-objections.list.get",
       "notifications.read.post",
       "notifications.archive.post",
       "notifications.restore.post",
@@ -1828,6 +1888,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.assignment-template.put",
       "student.assignment-template.get",
       "student.assignment-format-rules.get",
+      "student.work-rules.get",
+      "student.work-rules.put",
       "work.return-for-revision.post",
       "teacher.returns-for-revision.post",
       "teacher.comments-publish.post",
@@ -1937,15 +1999,14 @@ describe("routes the entry point mounts itself", () => {
   });
 
   it("a call commented out, removed or given another writer is not a mount", () => {
-    const call =
-      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })";
+    const call = "createSettingsValuesPutRouteFor(databases.main, operatorTrail)";
     for (const entry of [
       `// ${call},`,
       `/* ${call}, */`,
       "",
-      "createSettingsValuesPutRoute({ writer: fakeWriter, trail: operatorTrail }),",
-      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),",
-      "createSettingsValuesPutRoute(),",
+      "createSettingsValuesPutRouteFor(fakeMain, operatorTrail),",
+      "createSettingsValuesPutRouteFor(databases.main),",
+      "createSettingsValuesPutRouteFor(),",
     ]) {
       expect(entryMounted(entry)).toEqual([]);
     }

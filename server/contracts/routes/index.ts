@@ -48,7 +48,13 @@ export {
   profilePresenceRoutes,
 } from "./profile-presence.ts";
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
-export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
+export {
+  BIBLIOGRAPHY_FORMATS,
+  BIBLIOGRAPHY_REJECTIONS,
+  BIBLIOGRAPHY_TEXT_MAX,
+  studentSourcesRoutes,
+  WorkSourceRecord,
+} from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
 export {
   SourceAnnotation,
@@ -198,6 +204,16 @@ export {
 export { AssignmentTemplateInput, assignmentTemplateRoutes } from "./assignment-template.ts";
 export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
 export {
+  LektaProfileId,
+  studentWorkRulesGet,
+  studentWorkRulesPut,
+  WORK_RULES_MODES,
+  WorkRulesChoice,
+  WorkRulesChoiceInput,
+  WorkRulesMode,
+  workRulesRoutes,
+} from "./work-rules.ts";
+export {
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,
@@ -279,6 +295,12 @@ export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
 export {
+  institutionOperatorActionsGet,
+  InstitutionOperatorActionEntry,
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_PAGE,
+  OperatorActionEntry,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -286,6 +308,7 @@ export {
   opsIncidentsGet,
   opsIncidentsPost,
   opsIncidentUpdatesPost,
+  opsOperatorActionsGet,
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
@@ -376,6 +399,29 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./research-attachments.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  ASSESSMENT_OBJECTION_DEFAULT_DAYS,
+  ASSESSMENT_OBJECTION_EVENTS,
+  ASSESSMENT_OBJECTION_STATES,
+  ASSESSMENT_OBJECTION_TRAIL_ACTIONS,
+  ASSESSMENT_OBJECTION_TRAIL_PAGE_SIZE,
+  ASSESSMENT_OBJECTIONS_PER_WORK,
+  AssessmentObjection,
+  AssessmentObjectionAnswerInput,
+  AssessmentObjectionInput,
+  AssessmentObjectionNotificationsPage,
+  assessmentObjectionRoutes,
+  AssessmentObjectionTrailPage,
+  AssessmentObjectionWindow,
+  institutionAssessmentObjectionTrailGet,
+  notificationsAssessmentObjectionsGet,
+  studentAssessmentObjectionPost,
+  studentAssessmentObjectionsGet,
+  TeacherAssessmentObjection,
+  teacherAssessmentObjectionAnswerPost,
+  teacherAssessmentObjectionsGet,
+} from "./assessment-objections.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
@@ -571,7 +617,14 @@ export {
   INTERVIEW_SUGGESTION_MAX_QUESTIONS,
   workInterviewQuestionSuggestionRoutes,
 } from "./interview-question-suggestions.ts";
-export { mentorshipRoutes } from "./mentorship.ts";
+export {
+  mentorshipRoutes,
+  // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+  mentorshipTransferRoutes,
+  MentorshipTransferPreview,
+  MentorChangeNotificationsPage,
+  MENTOR_CHANGES_PAGE_SIZE,
+} from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
@@ -618,7 +671,11 @@ export {
 } from "./roster-import.ts";
 export {
   ISVU_COURSES_MAX,
+  ISVU_GRADES_MAX_ROWS,
   isvuCoursesGet,
+  isvuGradeRoutes,
+  isvuGradesConfirmPost,
+  isvuGradesPreviewPost,
   isvuRosterImportsPost,
   isvuSourceRoutes,
 } from "./isvu-source.ts";
@@ -668,6 +725,7 @@ export {
   networkToolsRoutes,
   RUNNABLE_NETWORK_TOOLS,
 } from "./network-tools.ts";
+export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,

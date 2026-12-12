@@ -63,7 +63,14 @@ export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnair
 export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
 export { createWorkTeamStore, type ContributionSource } from "./work-team/index.ts";
 export { createPeerReviewStore } from "./peer-review/index.ts";
-export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
+export {
+  createThesisStore,
+  type ThesisStore,
+  createMentorshipTransferStore,
+  readTransferPreview,
+  type MentorshipTransferStore,
+  type TransferPreview,
+} from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
@@ -136,7 +143,13 @@ export type {
   OperatorOnboardingEvent,
   OwnOnboardingEvent,
 } from "./institution-provisioning.ts";
-export type { MyAccount, MyAccountReader, MyAccountResult, MyAccountRole } from "./my-account.ts";
+export type {
+  MyAccount,
+  MyAccountReader,
+  MyAccountResult,
+  MyAccountRole,
+  MyUnit,
+} from "./my-account.ts";
 export type {
   CommitContextReader,
   EvidenceCommitContext,
@@ -264,7 +277,7 @@ export {
   createInstitutionOnboarding,
   createInstitutionProvisioning,
 } from "./institution-provisioning.ts";
-export { createMyAccountReader, MY_ACCOUNT_ROLES } from "./my-account.ts";
+export { createMyAccountReader, MY_ACCOUNT_ROLES, unitOf } from "./my-account.ts";
 // SRV-1403: the caller's own staff affiliation (identity.my_staff_affiliation).
 export {
   createMyStaffAffiliationReader,
@@ -280,6 +293,16 @@ export {
   type MyIsvuSync,
   type MyIsvuSyncReader,
   type MyIsvuSyncResult,
+  // NF-N-ISVU-OCJ-SRV: the teacher's grade export to the trial ISVU source.
+  createIsvuGradeExports,
+  IsvuGradeRollback,
+  isvuGradeConfirmationOf,
+  isvuGradePreviewOf,
+  type IsvuGradeConfirmation,
+  type IsvuGradeExports,
+  type IsvuGradePreviewed,
+  type IsvuGradeRefusal,
+  type IsvuGradeStep,
 } from "./isvu-sync.ts";
 export {
   createSchemaReadinessReader,
@@ -385,6 +408,14 @@ export {
   type StudentAssignmentsProgressReader,
 } from "./student-assignments-progress.ts";
 export {
+  archiveDeletesOn,
+  createStudentArchiveReader,
+  type StudentArchiveRead,
+  type StudentArchiveReader,
+  type StudentArchiveSubmission,
+  type StudentArchiveWork,
+} from "./student-archive.ts";
+export {
   readStudentEnrollments,
   type StudentEnrollment,
   type StudentEnrollmentsRead,
@@ -469,6 +500,14 @@ export {
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
+  BIBLIOGRAPHY_FILE_NAMES,
+  BIBLIOGRAPHY_TEXT_LIMIT,
+  bibliographyRecordWithId,
+  isBibliographyFormat,
+  parseBibliographyFile,
+  planBibliographyImport,
+  serializeBibliography,
+  type BibliographyFormat,
   compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,
@@ -477,6 +516,7 @@ export {
   type SourceExistence,
   type StoredSource,
   type WorkSource,
+  type WorkSourceImport,
   type WorkSourceInput,
   type WorkSourceList,
   type WorkSourceRemove,
@@ -484,6 +524,14 @@ export {
   type WorkSourceSave,
   type WorkSources,
 } from "./work-sources/index.ts";
+export {
+  createWorkRules,
+  type WorkRules,
+  type WorkRulesChoice,
+  type WorkRulesChoiceInput,
+  type WorkRulesRead,
+  type WorkRulesSave,
+} from "./work-rules/index.ts";
 export {
   createTeacherSources,
   type ProofImage,
@@ -940,6 +988,18 @@ export {
   type CourseAnnouncementsResult,
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  type AssessmentObjectionAnswer,
+  type AssessmentObjectionAnswerInput,
+  type AssessmentObjectionFile,
+  type AssessmentObjectionInput,
+  type AssessmentObjections,
+  type AssessmentObjectionTrailRead,
+  createAssessmentObjections,
+  type OwnAssessmentObjectionsRead,
+  type TeacherAssessmentObjectionsRead,
+} from "./assessment-objections/index.ts";
 export {
   type CourseSyllabusPort,
   type CourseSyllabusResult,
@@ -1414,6 +1474,7 @@ export {
   applySuggestionToLive,
   createSuggestions,
   type SuggestionAnchorInput,
+  type SuggestionOriginRange,
   type SuggestionRefusal,
   type SuggestionRow,
   type Suggestions,
@@ -1481,6 +1542,11 @@ export {
   type NetworkToolTrail,
 } from "./network-tools/index.ts";
 export {
+  createAppAdminReader,
+  type AppAdminAnswer,
+  type AppAdminReader,
+} from "./app-admin/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,
@@ -1494,6 +1560,16 @@ export {
   type OpsAlarmBoard,
   type OpsBoardRefusal,
 } from "./ops-alarm-board/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions across every institution.
+export {
+  createOperatorActionLog,
+  OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_RESULTS,
+  OPERATOR_ACTION_LOG_LIMIT,
+  type OperatorActionRow,
+  type OperatorActionLog,
+  type OperatorActionLogRefusal,
+} from "./operator-log/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,

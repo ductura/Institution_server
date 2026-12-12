@@ -182,6 +182,7 @@ describe("fake server over HTTP", () => {
     // SRV-ADMIN-1: support.problem-report-status.post five.
     // SRV-ADMIN-2: institution.roster-imports.post and institution.roster-import-confirm.post five each.
     // SRV-V22-ISVU-POPIS: institution.isvu-roster-imports.post five.
+    // NF-N-ISVU-OCJ-SRV: teacher.isvu-grades-preview.post and teacher.isvu-grades-confirm.post five each.
     // SRV-MENTOR-1: mentorship.open.post, work.consultation-slot-requests.post,
     // work.consultation-slot-close.post, work.consultation-tasks.post and
     // work.consultation-task-mark.post five each.
@@ -262,11 +263,16 @@ describe("fake server over HTTP", () => {
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
+    // SRV-LIT-UVOZ: student.work-sources.import.post five.
     // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
+    // NF-N-PRIGOVOR-SRV: student.assessment-objection.post and teacher.assessment-objection-answer.post five each.
     // NF-O-USTANOVE-SRV: ops.institutions.post, ops.institution-administrators.post and
     // ops.institution-branding.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1407);
+    // NF-A-MENTOR-PRIJENOS-SRV: mentorship.transfer.post five.
+    // SRV-PRAVILA-FAKULTETA: student.work-rules.put five.
+    // NAS-PROTO-PODRIJETLO-SRV: collaboration.suggestion-origins.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1447);
     expect(
       VECTORS.filter(
         (v) =>

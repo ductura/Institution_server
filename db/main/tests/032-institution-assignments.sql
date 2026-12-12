@@ -316,6 +316,8 @@ ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no
 -- A late-submission exception (SRV-NF4-IZNIMKA-ZAPIS) and its audit event reference the assignment and are append-only.
 ALTER TABLE institution.late_submission_exception DISABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event DISABLE TRIGGER late_submission_exception_event_no_truncate;
+-- NF-N-PRIGOVOR-SRV: the trail of an objection references the assignment and is append-only.
+ALTER TABLE audit.assessment_objection_event DISABLE TRIGGER assessment_objection_event_no_truncate;
 -- The Merlin package (SRV-1110) and the record of its downloads reference the assignment and refuse TRUNCATE.
 ALTER TABLE institution.merlin_package DISABLE TRIGGER merlin_package_no_truncate;
 ALTER TABLE institution.merlin_package_download DISABLE TRIGGER merlin_package_download_no_truncate;
@@ -410,6 +412,9 @@ ALTER TABLE institution.deadline_request DISABLE TRIGGER deadline_request_no_tru
 ALTER TABLE audit.deadline_request_event DISABLE TRIGGER deadline_request_event_no_truncate;
 -- The trail of the teacher's export of submission states (NF-N-IZVOZ-SRV) references the assignment; it is append only.
 ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_truncate;
+-- The teacher's grade export to the trial ISVU source (NF-N-ISVU-OCJ-SRV) may name the assignment; it and its trail are fixed.
+ALTER TABLE institution.isvu_grade_export DISABLE TRIGGER isvu_grade_export_no_truncate;
+ALTER TABLE audit.isvu_grade_export_event DISABLE TRIGGER isvu_grade_export_event_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',
@@ -437,6 +442,7 @@ ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_atta
 ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
 ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event ENABLE TRIGGER late_submission_exception_event_no_truncate;
+ALTER TABLE audit.assessment_objection_event ENABLE TRIGGER assessment_objection_event_no_truncate;
 ALTER TABLE assistant.cost_ledger ENABLE TRIGGER cost_ledger_no_truncate;
 ALTER TABLE assistant.assignment_tool_setting ENABLE TRIGGER assignment_tool_setting_no_truncate;
 ALTER TABLE audit.assistant_tool_setting_event ENABLE TRIGGER assistant_tool_setting_event_no_truncate;

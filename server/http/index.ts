@@ -10,6 +10,7 @@ export {
 export { createAuthRoutes } from "./auth.ts";
 export { createStudentNotesRoutesFor } from "./student-notes.ts";
 export {
+  createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
@@ -74,6 +75,7 @@ export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
 export { createFormatRulesRoutesFor } from "./format-rules/index.ts";
+export { createWorkRulesRoutesFor } from "./work-rules/index.ts";
 export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts";
 export { createTextCheckConfigRoute } from "./text-check-config/index.ts";
 export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
@@ -90,6 +92,10 @@ export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revisio
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
+export {
+  createMentorshipTransferRoutes,
+  createMentorshipTransferRoutesFor,
+} from "./mentorship-transfer/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export {
   createInstitutionUsageMetricsRouteFor,
@@ -99,6 +105,7 @@ export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
+export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
@@ -107,6 +114,10 @@ export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";
+export {
+  createOperatorActionRoutes,
+  createOperatorActionRoutesFor,
+} from "./operator-actions/index.ts";
 export {
   createInfrastructureHostSampler,
   createInfrastructureMetricsRoute,
@@ -518,6 +529,7 @@ export {
 } from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   SETTINGS_PUT_MAX_BYTES,
   SETTINGS_PUT_TIMEOUT_MS,
   type SettingsValuesPutOptions,
@@ -543,6 +555,11 @@ export {
   createCourseAnnouncementsRoutes,
   createCourseAnnouncementsRoutesFor,
 } from "./course-announcements/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  createAssessmentObjectionRoutes,
+  createAssessmentObjectionRoutesFor,
+} from "./assessment-objections/index.ts";
 export {
   createCourseWeeklyPlanRoutes,
   createCourseWeeklyPlanRoutesFor,
@@ -556,6 +573,7 @@ export {
   createCourseSyllabusRoutesFor,
 } from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
+export { createStudentArchiveRouteFor } from "./student-archive.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
 export { createStudentMaterialsRouteFor } from "./student-materials/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
@@ -564,7 +582,12 @@ export {
   createRosterImportRoutesFor,
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
-export { createIsvuSourceRoutes, createIsvuSourceRoutesFor } from "./isvu-source/index.ts";
+export {
+  createGradePreviews,
+  createIsvuGradeRoutes,
+  createIsvuSourceRoutes,
+  createIsvuSourceRoutesFor,
+} from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
 export {
   createInstitutionGroupRoutes,

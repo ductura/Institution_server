@@ -1,4 +1,14 @@
 export {
+  BIBLIOGRAPHY_FILE_NAMES,
+  BIBLIOGRAPHY_TEXT_LIMIT,
+  bibliographyRecordWithId,
+  isBibliographyFormat,
+  parseBibliographyFile,
+  planBibliographyImport,
+  serializeBibliography,
+  type BibliographyFormat,
+} from "./bibliography.ts";
+export {
   compareWithCatalogue,
   type CatalogueRecord,
   type SourceDifference,
@@ -10,6 +20,7 @@ export {
   isWorkSourceDoi,
   isWorkSourceIsbn,
   type WorkSource,
+  type WorkSourceImport,
   type WorkSourceInput,
   type WorkSourceList,
   type WorkSourceRemove,

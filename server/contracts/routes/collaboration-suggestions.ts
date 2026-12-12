@@ -183,9 +183,52 @@ export const suggestionsReject = defineRoute({
   errors: [...COMMON_ERRORS, error(403, "forbidden"), error(409, "conflict")],
 });
 
+/** A revision of the work, as the evidence numbers it. */
+const Revision = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+
+/**
+ * NAS-PROTO-PODRIJETLO-SRV (blocker of WEB#1383, N-06/N-08): one range of an
+ * accepted suggestion in exactly one revision, UTF-16 offsets in the text of
+ * the node; source is always "teacher-suggestion". An empty range is a removal.
+ */
+const SuggestionOriginRange = closed({
+  suggestionId: SuggestionId,
+  nodeId: NodeId,
+  start: ChangeOffset,
+  end: ChangeOffset,
+  source: Type.Literal("teacher-suggestion"),
+});
+
+export const suggestionsOrigins = defineRoute({
+  id: "collaboration.suggestion-origins.post",
+  method: "POST",
+  path: "/api/v1/suggestions/origins",
+  inventory: "app/api/suggestions/origins/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The ranges of accepted teacher's suggestions in exactly one revision of a work (NAS-PROTO-PODRIJETLO-SRV, N-06/N-08), the same rows for its student owner and every teacher of it: {revision, ranges: [{suggestionId, nodeId, start, end, source: \"teacher-suggestion\"}]}, offsets in UTF-16 units of the node's text, at most 500. A range is answered only when that revision came with a v4 segment whose canonical hashes before and after are exactly the state the suggestion was accepted on and the bytes the acceptance answered; an accepted suggestion that was never published that way, or published together with other changes, has no range. Any other revision answers an empty list. The body is {documentId, revision}, at most 1 KiB. Another's, an unknown and a malformed work are 404.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ documentId: WorkId, revision: Revision }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the ranges of accepted suggestions bound to that revision",
+      body: closed({
+        revision: Revision,
+        ranges: Type.Array(SuggestionOriginRange, { maxItems: 500 }),
+      }),
+    },
+  ],
+  errors: COMMON_ERRORS,
+});
+
 export const collaborationSuggestionsRoutes = [
   suggestionsList,
   suggestionsPost,
   suggestionsAccept,
   suggestionsReject,
+  suggestionsOrigins,
 ] as const;

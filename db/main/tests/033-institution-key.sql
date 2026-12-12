@@ -45,7 +45,9 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 
 -- 2. The catalogue guard. A new table without the key, a foreign key that
 -- leaves the institution out or a cascade changes one of these, so it cannot
--- arrive without a row here. The nine tables listed carry no key: the
+-- arrive without a row here. The nine tables listed carry no key (since
+-- APP-ADMIN-PRIJAVA identity.app_admin names the administrator's account
+-- with its institution, 350): the
 -- institution itself; the record of enrollment attempts, which counts
 -- the attempts of one person and is read only by the function that limits
 -- them (DAN-442 left it so, PR description); and the record of used logout
@@ -54,9 +56,7 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 -- and the replicas' fault records behind them, which are about the
 -- platform, not an institution, and must name none (DAN-184, PRODUCT 5);
 -- maintenance_window records platform-wide maintenance and outages (P-D5);
--- and the application administrators, who act above every institution
--- (D-297, the national level) and are written only outside the application
--- (DAN-798, 130); and the nightly chain check, whose counts are about the
+-- and the nightly chain check, whose counts are about the
 -- whole evidence store, never one institution (EVID-ULOGE-BAZE); and the
 -- log of the application switch, one state for the whole system, which names
 -- the operator's institution only as who acted (SRV-STANJE-APP); and the
@@ -68,10 +68,10 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 SELECT bag_eq(
   $$ SELECT name FROM app_class WHERE NOT pg_temp.has_key(oid) $$,
   ARRAY['identity.institution', 'institution.enrollment_attempt', 'identity.logout_token_jti', 'identity.ops_alarm',
-        'identity.ops_alarm_fault', 'identity.app_admin', 'identity.maintenance_window',
+        'identity.ops_alarm_fault', 'identity.maintenance_window',
         'evidence.chain_check', 'identity.app_state_change', 'audit.ops_journal',
         'identity.device'],
-  'every application table carries institution_id, but for the eleven listed'
+  'every application table carries institution_id, but for the ten listed'
 );
 SELECT is_empty(
   $$ SELECT f.conrelid::regclass || ' ' || f.conname

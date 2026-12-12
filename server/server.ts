@@ -47,6 +47,7 @@ import {
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
+  createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -78,6 +79,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
+  createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
@@ -135,9 +137,11 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createAppAdminRouteFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
+  createOperatorActionRoutesFor,
   createInfrastructureHostSampler,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -168,6 +172,7 @@ import {
   createTeacherRosterRoutesFor,
   createInstitutionReadRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -190,6 +195,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
   createInstitutionGroupRoutesFor,
@@ -234,6 +240,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createFormatRulesRoutesFor,
+  createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createAcknowledgmentRouteFor,
   createWebAuthnRoutesFor,
@@ -255,7 +262,7 @@ import {
   createProcessSummaryDetailsRouteFor,
   createTeacherFastPathRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
   evidenceIngestDependencies,
@@ -544,12 +551,16 @@ async function main(): Promise<void> {
       ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
       ...createCourseAnnouncementsRoutesFor(databases.main),
       createStudentAssignmentsProgressRouteFor(databases.main),
+      // NF-S-ARHIVA-SRV: the caller's own works, also of a course left.
+      createStudentArchiveRouteFor(databases.main),
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
       ...createWorkSourceRoutesFor(databases.main),
+      // SRV-LIT-UVOZ: the literature of a work as BibTeX, RIS or CSL JSON.
+      ...createWorkSourceBibliographyRoutesFor(databases.main),
       // NF-IZVORI-PROVJERA: does the source exist in a public catalogue (a fact, no verdict).
       createWorkSourceCheckRouteFor(databases.main, process.env),
       // SRV-LEKTA-REFERENCA-RUTA: a source without DOI or ISBN, searched by title, names and year.
@@ -591,7 +602,7 @@ async function main(): Promise<void> {
       // The desktop packages over the release configuration built in (S-1H.5-b, DAN-932).
       createDownloadsManifestRoute(),
       // Settings by level (S-1J-g, DAN-826; SRV-7E).
-      createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
+      createSettingsValuesPutRouteFor(databases.main, operatorTrail),
       ...createSettingsReadRoutes(databases.main),
       // The interface language (S-M-1, DAN-851): GET and POST over the profile service.
       ...createInterfaceLocaleRoutesFor(databases.main),
@@ -604,6 +615,8 @@ async function main(): Promise<void> {
       createEnrollmentCodeStateRouteFor(databases.main),
       // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role (Ductus#2058).
       ...createTeacherRoleRoutesFor(databases.main),
+      // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+      ...createMentorshipTransferRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
       ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),
@@ -684,6 +697,8 @@ async function main(): Promise<void> {
       ...createAssignmentTemplateRoutesFor(databases.main),
       // SRV-V17-FORMAT-RULES: the format rules of an assignment for the check before submission.
       ...createFormatRulesRoutesFor(databases.main),
+      // SRV-PRAVILA-FAKULTETA: the student's choice of rules for the own work (unit, other, free).
+      ...createWorkRulesRoutesFor(databases.main),
       // SRV-1606: the teacher returns the whole submitted work for revision.
       ...createReturnForRevisionRoutesFor(databases.main, recordTeaching),
       // The student acknowledges the assignment notice shown by the browser (DAN-306).
@@ -885,6 +900,9 @@ async function main(): Promise<void> {
       // each change is also logged as operator.infrastructure_permission_changed
       // when the logs database is set. The holder's check is a signed-in route.
       ...createInfrastructurePermissionRoutesFor(databases.main, consoleLog),
+      // APP-ADMIN-PRIJAVA: the application administrator's own check, a
+      // signed-in route; the database decides who is one.
+      createAppAdminRouteFor(databases.main),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
@@ -897,6 +915,10 @@ async function main(): Promise<void> {
         trail: operatorTrail,
         issuer: onboardingIssuer(process.env),
       }),
+      // NF-O-DNEVNIK-SRV: the log of the operator's actions across every
+      // institution: the operator reads all of it behind step 8, a confirmed
+      // administrator only its own institution's rows. Written by the database alone.
+      ...createOperatorActionRoutesFor(databases.main),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.
@@ -939,6 +961,8 @@ async function main(): Promise<void> {
       ...createInstitutionReadRoutesFor(databases.main),
       // SRV-1108: the deadline extensions of an assignment for its teacher.
       ...createDeadlineExtensionRoutesFor(databases.main, recordTeaching),
+      // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment, the answer, the trail.
+      ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),
