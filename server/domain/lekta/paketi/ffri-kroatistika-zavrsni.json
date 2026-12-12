@@ -1,0 +1,197 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-kroatistika-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-kroatistika-zavrsni.json",
+      "sha256": "2478b74c75c430f356d99258ec411ce7fe4f9e6e4460fc706ea22c7b5d0adf5b"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+      "sha256": "8b198fa9e6e2d43b2e8b2178abef7cfa2cd3acb03fae59da6cb4ccee2fa9b446",
+      "sourceId": "ffri-hjk-upute-zavrsni"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+      "sha256": "2d34e70f1497f6bd1e5b14a5291cf427a0b0f9bab1aed20e50b922bc7a3bcc80",
+      "sourceId": "ffri-pravilnik-zavrsni-2026"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-kroatistika-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
+      "vrijednost": [14],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (podnozje desno, od Uvoda)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "Postava stranice"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica (podnozje desno, od Uvoda)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Postava stranice: sve margine 2,5 cm. Font za tijelo teksta: Times New Roman 14 pt (po potrebi i u dogovoru s mentorom moguca je uporaba i drugih fontova). Font za biljeske (fusnote): Times New Roman 10 pt. Prored: 1,5 i u tijelu teksta i u biljeskama. Poravnanje: obostrano. Obrojcavanje stranica: u podnozju stranice, desno (obrojcavanje stranica pocinje od prve stranice poglavlja Uvoda).",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "Postava stranice",
+      "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Clanak 8(2)"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Velicina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojcavanje stranica: u podnozju, desno, pocevsi od Uvoda.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Clanak 8(2)",
+      "scored": true
+    }
+  ]
+}

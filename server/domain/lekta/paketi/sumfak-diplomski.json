@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "sumfak",
   "profil": "sumfak-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "sumfak-graduate",
+  "izjavaId": null,
   "izvori": [
     {
       "datoteka": "data/profiles/sumfak/drafts/sumfak.json",
-      "sha256": "e6a738eb6e0227d5df8961491193cd017fae8f61eecf8c99952c622d6735ba21"
+      "sha256": "26710180f9b913a367b3b4d3a53c0b83f6337446edbb58d3b7fcd2096c10cf3a"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
@@ -21,54 +28,60 @@
       "podrucje": "format",
       "opis": "Font",
       "vrijednost": ["Arial", "Times New Roman", "Calibri"],
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada"
+        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-diplomski--font",
       "checkId": "font",
       "label": "Font",
       "category": "format",
+      "modality": "obligation",
       "quote": "preporučuju se fontovi Arial, Times New Roman, Calibri",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
-      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada"
+      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)",
+      "scored": true
     },
     {
       "id": "sumfak-diplomski--font-size",
       "podrucje": "format",
-      "opis": "Velicina slova",
-      "vrijednost": [12],
-      "status": "nepotvrdeno",
+      "opis": "Velicina slova (11 ili 12 pt)",
+      "vrijednost": [11, 12],
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada"
+        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-diplomski--font-size",
       "checkId": "font-size",
-      "label": "Velicina slova",
+      "label": "Velicina slova (11 ili 12 pt)",
       "category": "format",
+      "modality": "obligation",
       "quote": "rad se piše veličinom slova 11 ili 12 pt, prored 1,15",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
-      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada"
+      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)",
+      "scored": true
     },
     {
       "id": "sumfak-diplomski--line-spacing",
       "podrucje": "format",
       "opis": "Prored",
       "vrijednost": 1.15,
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada"
+        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-diplomski--line-spacing",
       "checkId": "line-spacing",
       "label": "Prored",
       "category": "format",
+      "modality": "obligation",
       "quote": "rad se piše veličinom slova 11 ili 12 pt, prored 1,15",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
-      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada"
+      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)",
+      "scored": true
     },
     {
       "id": "sumfak-diplomski--margins",
@@ -80,36 +93,40 @@
         "left": 2.5,
         "right": 2.5
       },
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada"
+        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-diplomski--margins",
       "checkId": "margins",
       "label": "Margine",
       "category": "format",
+      "modality": "obligation",
       "quote": "margine rada trebaju iznositi 2,5 cm",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
-      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada"
+      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)",
+      "scored": true
     },
     {
       "id": "sumfak-diplomski--justify",
       "podrucje": "format",
       "opis": "Obostrano poravnanje (justify)",
       "vrijednost": true,
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada"
+        "lokator": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)"
       },
       "ruleId": "sumfak-diplomski--justify",
       "checkId": "justify",
       "label": "Obostrano poravnanje (justify)",
       "category": "format",
+      "modality": "obligation",
       "quote": "treba obostrano poravnati tekst (justify)",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
-      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada"
+      "sourcePage": "odjeljak Preporuke za tehnicko oblikovanje rada (docx bez stranica)",
+      "scored": true
     },
     {
       "id": "sumfak-diplomski--paper-size",
@@ -136,18 +153,20 @@
       "vrijednost": {
         "min": 30
       },
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
-        "lokator": "odjeljak Diplomski rad"
+        "lokator": "odjeljak Diplomski rad (docx bez stranica)"
       },
       "ruleId": "sumfak-diplomski--page-count",
       "checkId": "page-count",
       "label": "Opseg osnovnog teksta (stranice)",
       "category": "scope",
+      "modality": "obligation",
       "quote": "Preporuka je da diplomski rad bude opsega najmanje 30 stranica osnovnoga teksta na papiru formata A4 bez naslovnice, sadržaja, popisa literature i priloga.",
       "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
-      "sourcePage": "odjeljak Diplomski rad"
+      "sourcePage": "odjeljak Diplomski rad (docx bez stranica)",
+      "scored": true
     },
     {
       "id": "sumfak-diplomski--citation-style",

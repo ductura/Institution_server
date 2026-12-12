@@ -1,0 +1,175 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "fdmri",
+  "profil": "fdmri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/fdmri/drafts/fdmri-diplomski.json",
+      "sha256": "3f4041f879b6e016f17316c4b544ed17dad59bef8f1bba5723994f97d6ff83fa"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+      "sha256": "c78532eee79d38d3e83c40fb0c9ead33aeeb4f84248c7f269394efb6681bd794",
+      "sourceId": "fdmri-naputak-diplomski-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "fdmri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada (tehnicki dio)"
+      },
+      "ruleId": "fdmri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada (tehnicki dio)",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "fdmri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 2,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "fdmri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "fdmri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "fdmri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "fdmri-diplomski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg",
+      "vrijednost": {
+        "min": 15,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak o oblikovanju diplomskog rada"
+      },
+      "ruleId": "fdmri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Diplomski rad treba biti pisan na računalu u standardnoj veličini stranice (A4, 210x297 mm), s marginama od 2,5 cm i dvostrukim proredom. U pisanju je potrebno koristiti font Times New Roman, veličine 12. Osim uvodnih, sve stranice teksta (počine od Uvoda) moraju biti numerirane u donjem desnom kutu. Diplomski rad mora biti napisan u rasponu od 15-50 stranica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak o oblikovanju diplomskog rada",
+      "scored": true
+    }
+  ]
+}

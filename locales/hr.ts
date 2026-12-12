@@ -2070,6 +2070,7 @@ export const hr = {
     closed: "Rok za ovu radnju je istekao.",
     cloudImportDisabled: "Uvoz iz oblaka trenutačno nije uključen.",
     cloudNotConnected: "Veza s oblakom nije otvorena ili je istekla. Povežite se ponovno.",
+    gdocsDisabled: "Uvoz iz Google Docsa i izvoz u Google Docs trenutačno nisu uključeni.",
     unknownAnalysisVersion: "Ta verzija analize više nije dostupna. Odaberite analizu iz popisa.",
     tooFewSubmissions:
       "Predanih radova je premalo da bi recenzija ostala anonimna. Pričekajte više predaja.",
@@ -2155,6 +2156,13 @@ export const hr = {
       "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda i Vaša objašnjenja događaja. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
+  },
+  // STU-KALENDAR-VEZA: the words of the student's calendar feed
+  // (server/domain/calendar, iCalendar); {title} is the assignment's title.
+  calendarFeed: {
+    calendarName: "Ductura: rokovi",
+    summary: "Rok: {title}",
+    mentorship: "Mentorski rad",
   },
 } as const;
 

@@ -308,6 +308,9 @@ ALTER TABLE evidence.assistant_match_attachment DISABLE TRIGGER assistant_match_
 ALTER TABLE evidence.assistant_match_explanation DISABLE TRIGGER assistant_match_explanation_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
+-- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
+ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_no_truncate;
+ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
 -- A deadline extension (SRV-1108) references the assignment and is append-only.
 ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no_truncate;
 -- A late-submission exception (SRV-NF4-IZNIMKA-ZAPIS) and its audit event reference the assignment and are append-only.
@@ -354,6 +357,8 @@ ALTER TABLE collaboration.milestone_version_confirmation DISABLE TRIGGER milesto
 ALTER TABLE collaboration.milestone_version_share DISABLE TRIGGER milestone_version_share_no_truncate;
 -- The file facts of a version (PROC-META-SRV) reference the version; append only.
 ALTER TABLE collaboration.milestone_file_facts DISABLE TRIGGER milestone_file_facts_no_truncate;
+-- The cloud source of a version (PROC-DRIVE-SRV) references the version; append only.
+ALTER TABLE collaboration.milestone_version_cloud_source DISABLE TRIGGER milestone_version_cloud_source_no_truncate;
 -- The events of a milestone (SRV-1520) reference the assignment through work_milestone; append only.
 ALTER TABLE institution.work_milestone_event DISABLE TRIGGER work_milestone_event_no_truncate;
 -- The trail of an interview preparation (SRV-1530) references the assignment through the interview; it is append only.
@@ -401,6 +406,8 @@ ALTER TABLE institution.addin_link DISABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record DISABLE TRIGGER addin_record_no_truncate;
 -- A student's deadline request (NF-S-PRODULJ-SRV) references the assignment; only the retention role removes it.
 ALTER TABLE institution.deadline_request DISABLE TRIGGER deadline_request_no_truncate;
+-- Its trail (STU-PRODUZENJE-ZAHTJEV) references the assignment too and is append only.
+ALTER TABLE audit.deadline_request_event DISABLE TRIGGER deadline_request_event_no_truncate;
 -- The trail of the teacher's export of submission states (NF-N-IZVOZ-SRV) references the assignment; it is append only.
 ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_truncate;
 SELECT is(
@@ -413,6 +420,7 @@ ALTER TABLE evidence.revision_point ENABLE TRIGGER revision_point_no_truncate;
 ALTER TABLE institution.addin_link ENABLE TRIGGER addin_link_no_truncate;
 ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
 ALTER TABLE institution.deadline_request ENABLE TRIGGER deadline_request_no_truncate;
+ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
@@ -424,6 +432,8 @@ ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_find
 ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
+ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
+ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
 ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
 ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event ENABLE TRIGGER late_submission_exception_event_no_truncate;
@@ -443,6 +453,7 @@ ALTER TABLE collaboration.milestone_version ENABLE TRIGGER milestone_version_no_
 ALTER TABLE collaboration.milestone_version_confirmation ENABLE TRIGGER milestone_version_confirmation_no_truncate;
 ALTER TABLE collaboration.milestone_version_share ENABLE TRIGGER milestone_version_share_no_truncate;
 ALTER TABLE collaboration.milestone_file_facts ENABLE TRIGGER milestone_file_facts_no_truncate;
+ALTER TABLE collaboration.milestone_version_cloud_source ENABLE TRIGGER milestone_version_cloud_source_no_truncate;
 ALTER TABLE audit.work_interview_event ENABLE TRIGGER work_interview_event_no_truncate;
 ALTER TABLE audit.source_proof_removal_event ENABLE TRIGGER source_proof_removal_event_no_truncate;
 ALTER TABLE audit.input_rhythm_switch_event ENABLE TRIGGER input_rhythm_switch_event_no_truncate;

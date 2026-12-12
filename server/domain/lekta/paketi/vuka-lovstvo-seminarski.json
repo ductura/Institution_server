@@ -1,0 +1,110 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuka",
+  "profil": "vuka-lovstvo-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuka/drafts/vuka-lovstvo-seminarski.json",
+      "sha256": "0d0f73b4be386a63c477984144e5286e432adde65003343be2742f2fa54c9f10"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+      "sha256": "4d73f33fdd210a54a5bcb6ca0a729250c2d979c0ae2cec220c4c52ab6ac8e618",
+      "sourceId": "vuka-lovstvo-upute-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuka-lovstvo-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Seminarski rad"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Visina teksta mora biti 12 točaka razumljivog fonta (Arial ili Times New Roman).",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Seminarski rad",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Seminarski rad"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Prored među redovima mora biti 1.5.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Seminarski rad",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 5,
+        "max": 10
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Seminarski rad"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Uobičajeni opseg seminarskog rada je između 5 i 10 stranica.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Seminarski rad",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Seminarski rad"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice u radu moraju biti obrojčane počevši od UVODA. Brojevi stranica nalaze se u donjem desnom uglu",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Seminarski rad",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "grafos",
+  "fakultet": "grafos",
+  "naziv": "Gradevinski i arhitektonski fakultet Osijek: naslovnica",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.gfos.unios.hr/download/zavrsni-rad-naslovne-stranice.pdf",
+  "margineCm": {
+    "top": 2.5,
+    "right": 2.5,
+    "bottom": 2.5,
+    "left": 2.5
+  },
+  "zadaniFont": "Times New Roman",
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE JOSIPA JURJA STROSSMAYERA U OSIJEKU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12,
+      "uppercase": true,
+      "fixedText": "GRAĐEVINSKI I ARHITEKTONSKI FAKULTET OSIJEK"
+    },
+    {
+      "role": "study",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "sizePt": 12,
+      "uppercase": true
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "sizePt": 16,
+      "bold": true
+    },
+    {
+      "role": "author",
+      "required": false,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "sizePt": 12
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "sizePt": 12
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/grafos/grafos-obrazac-naslovnica.pdf",
+      "sha256": "95be88d5371314d196693d50503da231a456c9d986781d91c7fbe558f4942007",
+      "sourceId": "grafos-obrazac-naslovnica"
+    }
+  ],
+  "lokator": "grafos"
+}

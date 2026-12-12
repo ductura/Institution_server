@@ -1,0 +1,188 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pmf",
+  "profil": "pmf-fizika-graduate",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pmf-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pmf/drafts/pmf-fizika-graduate.json",
+      "sha256": "43df147b7eecc282a1284b540f00c5c78686738cef8a90cd0110325769306f7f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+      "sha256": "e7fc10240bac403404d760e3275708aaff546e123ef3625e4202bbc275e48683",
+      "sourceId": "pmf-phy-upute-diplomski-2014"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pmf-fizika-graduate--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Formatiranje teksta"
+      },
+      "ruleId": "pmf-fizika-graduate--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo: Times New Roman",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Formatiranje teksta",
+      "scored": true
+    },
+    {
+      "id": "pmf-fizika-graduate--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Formatiranje teksta"
+      },
+      "ruleId": "pmf-fizika-graduate--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za tijelo teksta koristiti veličinu 12 pt",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Formatiranje teksta",
+      "scored": true
+    },
+    {
+      "id": "pmf-fizika-graduate--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Formatiranje teksta"
+      },
+      "ruleId": "pmf-fizika-graduate--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored: 1,5",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Formatiranje teksta",
+      "scored": true
+    },
+    {
+      "id": "pmf-fizika-graduate--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 3,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Formatiranje teksta"
+      },
+      "ruleId": "pmf-fizika-graduate--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine: lijevo: 3,0 cm,  gore, dolje i desno: 2,5 cm",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Formatiranje teksta",
+      "scored": true
+    },
+    {
+      "id": "pmf-fizika-graduate--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Formatiranje teksta"
+      },
+      "ruleId": "pmf-fizika-graduate--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za numeraciju stranica koristiti arapske",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Formatiranje teksta",
+      "scored": true
+    },
+    {
+      "id": "pmf-fizika-graduate--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje teksta (obostrano)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Formatiranje teksta"
+      },
+      "ruleId": "pmf-fizika-graduate--justify",
+      "checkId": "justify",
+      "label": "Poravnanje teksta (obostrano)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst pisati s obostranim poravnanjem (\"justified\")",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Formatiranje teksta",
+      "scored": true
+    },
+    {
+      "id": "pmf-fizika-graduate--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (numericki, Prilog br. 5)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "Prilog br. 5 Pravila za citiranje literature"
+      },
+      "ruleId": "pmf-fizika-graduate--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (numericki, Prilog br. 5)",
+      "category": "citation",
+      "quote": "Svaki citat u tekstu mora biti zastupljen u popisu literature i obrnuto.",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "Prilog br. 5 Pravila za citiranje literature"
+    },
+    {
+      "id": "pmf-fizika-graduate--required-sections",
+      "podrucje": "structure",
+      "opis": "Osnovni dijelovi diplomskog rada",
+      "vrijednost": ["sazetak", "uvod", "zakljucak", "literatura"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-phy-diplomski-upute.doc",
+        "lokator": "odjeljak Struktura diplomskog rada"
+      },
+      "ruleId": "pmf-fizika-graduate--required-sections",
+      "checkId": "required-sections",
+      "label": "Osnovni dijelovi diplomskog rada",
+      "category": "structure",
+      "quote": "Osnovni dijelovi diplomskog rada su",
+      "sourceId": "pmf-phy-upute-diplomski-2014",
+      "sourcePage": "odjeljak Struktura diplomskog rada"
+    }
+  ]
+}

@@ -95,6 +95,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'assistant_tool_setting_event', '173-assistant-tools.sql'),
     ('audit', 'course_handover', '123-course-handover.sql'),
     ('audit', 'course_member_event', '083-audit-course-member-event.sql'),
+    ('audit', 'deadline_request_event', '344-deadline-extension-request.sql'),
     ('audit', 'declaration_question_event', '232-declaration-question.sql'),
     ('audit', 'declaration_required_event', '228-declaration-required.sql'),
     ('audit', 'enrollment_code_event', '082-audit-enrollment-code-event.sql'),
@@ -138,6 +139,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'milestone_version', '326-milestone-version.sql'),
     ('collaboration', 'milestone_version_confirmation', '326-milestone-version.sql'),
     ('collaboration', 'milestone_version_share', '326-milestone-version.sql'),
+    ('collaboration', 'milestone_version_cloud_source', '336-milestone-cloud-source.sql'),
     ('collaboration', 'revision_request', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_request_version', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_response', '110-collaboration-revision-request.sql'),
@@ -302,14 +304,18 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'seminar_group_member', '030-institution-access-matrix.sql'),
     ('institution', 'seminar_group_teacher', '030-institution-access-matrix.sql'),
     ('institution', 'source_note', '030-institution-access-matrix.sql'),
+    ('institution', 'source_annotation', '030-institution-access-matrix.sql'),
     ('institution', 'source_proof', '030-institution-access-matrix.sql'),
     ('institution', 'source_proof_request', '030-institution-access-matrix.sql'),
+    ('institution', 'student_calendar_feed', '030-institution-access-matrix.sql'),
     ('institution', 'submission_withdrawal_setting', '030-institution-access-matrix.sql'),
     ('institution', 'team_substitution', '030-institution-access-matrix.sql'),
     ('institution', 'thesis_form', '030-institution-access-matrix.sql'),
     ('institution', 'thesis_setting', '030-institution-access-matrix.sql'),
     ('institution', 'work_accommodation', '030-institution-access-matrix.sql'),
     ('institution', 'work_attachment', '030-institution-access-matrix.sql'),
+    ('institution', 'research_attachment', '030-institution-access-matrix.sql'),
+    ('institution', 'research_attachment_version', '030-institution-access-matrix.sql'),
     ('institution', 'work_grant', '030-institution-access-matrix.sql'),
     ('institution', 'work_interview', '030-institution-access-matrix.sql'),
     ('institution', 'work_interview_explanation', '030-institution-access-matrix.sql'),
@@ -367,7 +373,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 271, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 277, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

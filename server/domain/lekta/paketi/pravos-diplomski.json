@@ -1,0 +1,154 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravos",
+  "profil": "pravos-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "pravos-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravos/drafts/pravos-diplomski.json",
+      "sha256": "2865d886ef62745926b5830eef478d5db4aad7f490ae46c79cfcde0ee6f86b4f"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+      "sha256": "dd87604c56a2b15c0565167bd0213b7d383d44f6ebda3afe431915b514029f89",
+      "sourceId": "pravos-upute-radovi"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "pravos-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "dio II Tekst rada"
+      },
+      "ruleId": "pravos-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "dio II Tekst rada",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "dio II Tekst rada"
+      },
+      "ruleId": "pravos-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "dio II Tekst rada",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "dio II Tekst rada"
+      },
+      "ruleId": "pravos-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "dio II Tekst rada",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "dio II Tekst rada"
+      },
+      "ruleId": "pravos-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "dio II Tekst rada",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "dio II Tekst rada"
+      },
+      "ruleId": "pravos-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina stranice A4 (210x297 mm). Rubnice (margine) trebaju biti sljedeće veličine: lijeva 25 mm, desna 20 mm, gornja i donja po 25 mm. Rad treba pisati fontom Times New Roman veličine 12 točaka uz prored 1,5.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "dio II Tekst rada",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 20 str.)",
+      "vrijednost": {
+        "min": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "dio II Tekst rada"
+      },
+      "ruleId": "pravos-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (najmanje 20 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski/završni rad treba imati najmanje 20 stranica ne računajući naslovnu stranicu, sažetak, sadržaj, popis literature i priloge.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "dio II Tekst rada",
+      "scored": true
+    }
+  ]
+}

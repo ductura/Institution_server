@@ -1,0 +1,79 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "efzg-seminar",
+  "fakultet": "efzg",
+  "razina": "seminar",
+  "naziv": "Ekonomski fakultet: seminarski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://www.efzg.unizg.hr/UserDocsImages/dokumenti/efzg_diplomski_seminarski_upute.pdf?vel=216027",
+  "sourcePage": 10,
+  "polja": [
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "label": "Ime i prezime autora"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "uppercase": true,
+      "label": "Naslov rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "uppercase": true,
+      "fixedText": "SEMINARSKI RAD"
+    },
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "fixedText": "Sveučilište u Zagrebu"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "fixedText": "Ekonomski fakultet - Zagreb"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "label": "Mentor: titula, ime i prezime mentora"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "label": "Mjesto i mjesec predaje rada (npr. Zagreb, svibanj 2002.)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+      "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
+      "sourceId": "efzg-upute-diplomski-seminarski"
+    }
+  ],
+  "lokator": "efzg-seminar"
+}

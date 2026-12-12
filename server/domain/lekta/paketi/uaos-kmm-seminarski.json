@@ -1,0 +1,192 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "uaos",
+  "profil": "uaos-kmm-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/uaos/drafts/uaos-kmm-seminarski.json",
+      "sha256": "24bb74585e450423594dd947e6b2f560251c06d070bf250f34a3df20a4e57f1a"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+      "sha256": "29c9464a04f8529a418f040756b541f688efaa16e8d5ef422e2ddfc04e6067f1",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "uaos-kmm-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Format"
+      },
+      "ruleId": "uaos-kmm-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba biti ispisan na papiru formata A4 (210x297)",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Format",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine (2,5 cm, osim naslovnice)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Format"
+      },
+      "ruleId": "uaos-kmm-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine (2,5 cm, osim naslovnice)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve margine teksta iznose 2,5 cm (osim na naslovnoj stranici rada).",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Format",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Format"
+      },
+      "ruleId": "uaos-kmm-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Koristiti se treba slovima Times New Roman.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Format",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (tekst 12; naslovi 14)",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Format"
+      },
+      "ruleId": "uaos-kmm-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (tekst 12; naslovi 14)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je slova za naslove 14, za tekst 12, a za fusnote 10.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Format",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova u fusnotama",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Format"
+      },
+      "ruleId": "uaos-kmm-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova u fusnotama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina je slova za naslove 14, za tekst 12, a za fusnote 10.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Format",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Format"
+      },
+      "ruleId": "uaos-kmm-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Treba koristiti prored 1,5.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Format",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica (od uvoda do kraja rada, dolje desno)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1. Opće upute, Jezik"
+      },
+      "ruleId": "uaos-kmm-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica (od uvoda do kraja rada, dolje desno)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice trebaju biti numerirane, pri čemu se broje sve stranice od uvoda do kraja rada (bez priloga). Numeracija se piše u donjem desnom kutu.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1. Opće upute, Jezik",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Nacin citiranja (harvardski sustav, preporuka)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "2. Navođenje izvora"
+      },
+      "ruleId": "uaos-kmm-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Nacin citiranja (harvardski sustav, preporuka)",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Kao preporučeni se način navođenja preporuča harvardski sustav.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "2. Navođenje izvora",
+      "scored": true
+    }
+  ]
+}

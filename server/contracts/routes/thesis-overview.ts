@@ -85,4 +85,108 @@ export const institutionThesisOverviewGet = defineRoute({
   ],
 });
 
-export const thesisOverviewRoutes = [institutionThesisOverviewGet] as const;
+// NF-A-IZVJESCE-DEKANAT-SRV (Ductus#2064): the report for the dean's office.
+// Counts per group only: by academic year, kind of work, stage of the theses and
+// exam term. No student, no mentor, no AI indicator, no ranking and no measure
+// of time (PRODUCT section 5). A group below five is the text "<5", and the
+// schema refuses any other count below five, so no answer carries a small group.
+// A count that would let a reader work a "<5" out by subtraction is null
+// (hidden to protect it; at least five).
+export const THESIS_REPORT_MIN_GROUP = 5;
+export const THESIS_REPORT_SMALL = "<5";
+
+const Count = Type.Union([
+  Type.Integer({ minimum: THESIS_REPORT_MIN_GROUP, maximum: 2_147_483_647 }),
+  Type.Literal(THESIS_REPORT_SMALL),
+  Type.Null(),
+]);
+const AcademicYear = Type.String({ pattern: "^[0-9]{4}/[0-9]{4}$" });
+
+const ThesisReport = closed({
+  minimumGroup: Type.Literal(THESIS_REPORT_MIN_GROUP),
+  academicYears: Type.Array(
+    closed({
+      academicYear: AcademicYear,
+      works: Count,
+      submitted: Count,
+      defended: Count,
+      courses: Count,
+      activeAssignments: Count,
+    }),
+    { maxItems: 200 },
+  ),
+  workTypes: Type.Array(
+    closed({
+      workType: Type.Union(THESIS_OVERVIEW_WORK_TYPES.map((type) => Type.Literal(type))),
+      works: Count,
+      submitted: Count,
+      defended: Count,
+    }),
+    { maxItems: 4 },
+  ),
+  stages: Type.Array(closed({ stage: Stage, works: Count }), { maxItems: 4 }),
+  examTerms: Type.Array(
+    closed({
+      name: Type.String({ minLength: 1, maxLength: 120 }),
+      startsOn: Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" }),
+      works: Count,
+      defended: Count,
+    }),
+    { maxItems: 500 },
+  ),
+});
+
+const reportQuery = closed({ academicYear: Type.Optional(AcademicYear) });
+const reportErrors = [
+  error(401, "unauthorized"),
+  error(403, "forbidden"),
+  error(404, "not_found"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+];
+const REPORT_NOTE =
+  "Counts per group for the dean's office: by academic year (works, handed in, defended, courses, active assignments), by kind of work, by stage and by exam term. Only sums per group; a group below five is the text \"<5\", and a count that would let a reader work one out by subtraction (within one answer or between the answers for each year and for all years) is null. No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404, a malformed one and any other or repeated parameter are 422. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403.";
+
+export const institutionThesisReportGet = defineRoute({
+  id: "institution.thesis-report.get",
+  method: "GET",
+  path: "/api/v1/institution/thesis-overview/report",
+  inventory: "app/api/institution/thesis-overview/report/route.ts",
+  access: "institution_admin",
+  summary: REPORT_NOTE,
+  request: { query: reportQuery },
+  responses: [
+    {
+      status: 200,
+      description: "The counts per group, possibly none",
+      body: ThesisReport,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: reportErrors,
+});
+
+export const institutionThesisReportCsvGet = defineRoute({
+  id: "institution.thesis-report-csv.get",
+  method: "GET",
+  path: "/api/v1/institution/thesis-overview/report/csv",
+  inventory: "app/api/institution/thesis-overview/report/csv/route.ts",
+  access: "institution_admin",
+  summary: `The same counts as institution.thesis-report.get as CSV: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns dimension;group;startsOn;works;submitted;defended;courses;activeAssignments (a cell that does not apply is empty, a count hidden to protect a \"<5\" is x). ${REPORT_NOTE}`,
+  request: { query: reportQuery },
+  responses: [
+    {
+      status: 200,
+      description: "the CSV bytes of the report",
+      contentType: "text/csv",
+      headers: ["content-disposition", "cache-control"],
+    },
+  ],
+  errors: reportErrors,
+});
+
+export const thesisOverviewRoutes = [
+  institutionThesisOverviewGet,
+  institutionThesisReportGet,
+  institutionThesisReportCsvGet,
+] as const;

@@ -52,6 +52,8 @@ export type BinaryContentType =
   | "image/webp"
   | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   | "text/csv"
+  /** STU-KALENDAR-VEZA: an iCalendar feed (RFC 5545). */
+  | "text/calendar"
   | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
   | "application/pdf";

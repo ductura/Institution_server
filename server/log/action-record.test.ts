@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ACTION_RECORD_ACTIONS,
   ACTION_RECORD_ACTOR_ROLES,
+  ACTION_RECORD_DRAIN_MS,
   ACTION_RECORD_JOB_ACTIONS,
+  ACTION_RECORD_QUEUE_WAIT_MS,
   ACTION_RECORD_SESSION_ACTIONS,
   ACTION_RECORD_SUBJECT_KINDS,
   ACTION_RECORD_SYSTEM_JOBS,
@@ -56,6 +58,16 @@ const grade = {
   actorRole: "teacher",
   action: "grade_changed",
   subjectKind: "work",
+  subjectId: SUBJECT,
+  requestId: REQUEST,
+};
+
+const viewerRead = {
+  actorKind: "account",
+  actorId: ACCOUNT,
+  actorRole: "institution_admin",
+  action: "sessions_viewed",
+  subjectKind: "account",
   subjectId: SUBJECT,
   requestId: REQUEST,
 };
@@ -281,6 +293,151 @@ describe("createActionRecorder", () => {
     expect(throwing(job)).toMatchObject({ ok: true });
     expect(rejecting(job)).toMatchObject({ ok: true });
     await new Promise((resolve) => setImmediate(resolve));
+  });
+
+  // KONZ-PREGLED-VIDLJIV-SRV: one read may record a row per account it showed.
+  it("appends one row at a time, in the order of the calls, after a failed one too", async () => {
+    const pending: (() => void)[] = [];
+    const started: string[] = [];
+    const append = vi.fn((row: { subjectId: string | null }) => {
+      started.push(row.subjectId!);
+      if (started.length === 2) return Promise.reject(new Error("down"));
+      return new Promise<void>((resolve) => pending.push(resolve));
+    });
+    const record = createActionRecorder({ store: { append } });
+    const at = (n: number) => `acc00000-0000-4000-8000-00000000000${n}`;
+    for (const n of [1, 2, 3]) {
+      expect(record({ ...viewerRead, subjectKind: "account", subjectId: at(n) })).toMatchObject({
+        ok: true,
+      });
+    }
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+    await settle();
+    expect(started).toEqual([at(1)]);
+    pending.shift()!();
+    await settle();
+    // The second fails; the third still follows it.
+    expect(started).toEqual([at(1), at(2), at(3)]);
+  });
+
+  it("waits for the row before at most ACTION_RECORD_QUEUE_WAIT_MS", async () => {
+    vi.useFakeTimers();
+    try {
+      const started: string[] = [];
+      const append = vi.fn((row: { subjectId: string | null }) => {
+        started.push(row.subjectId!);
+        return new Promise<never>(() => undefined);
+      });
+      const record = createActionRecorder({ store: { append } });
+      const first = "acc00000-0000-4000-8000-000000000001";
+      const second = "acc00000-0000-4000-8000-000000000002";
+      record({ ...viewerRead, subjectKind: "account", subjectId: first });
+      record({ ...viewerRead, subjectKind: "account", subjectId: second });
+      await vi.advanceTimersByTimeAsync(ACTION_RECORD_QUEUE_WAIT_MS - 1);
+      expect(started).toEqual([first]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(started).toEqual([first, second]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // KONZ-PREGLED-VIDLJIV-SRV review: the bound runs from the append before, not from the call.
+  it("sends one append at a time when each one lasts longer than half the bound", async () => {
+    vi.useFakeTimers();
+    try {
+      const lasts = Math.ceil(ACTION_RECORD_QUEUE_WAIT_MS * 0.6);
+      const started: string[] = [];
+      let inFlight = 0;
+      let most = 0;
+      const append = vi.fn((row: { subjectId: string | null }) => {
+        started.push(row.subjectId!);
+        inFlight += 1;
+        most = Math.max(most, inFlight);
+        return new Promise<void>((resolve) =>
+          setTimeout(() => {
+            inFlight -= 1;
+            resolve();
+          }, lasts),
+        );
+      });
+      const record = createActionRecorder({ store: { append } });
+      const at = (n: number) => `acc00000-0000-4000-8000-00000000000${n}`;
+      for (const n of [1, 2, 3]) {
+        record({ ...viewerRead, subjectKind: "account", subjectId: at(n) });
+      }
+      await vi.advanceTimersByTimeAsync(0);
+      expect(started).toEqual([at(1)]);
+      await vi.advanceTimersByTimeAsync(lasts);
+      expect(started).toEqual([at(1), at(2)]);
+      // Past the bound counted from the call, the third still waits for the second.
+      await vi.advanceTimersByTimeAsync(ACTION_RECORD_QUEUE_WAIT_MS - lasts + 1);
+      expect(started).toEqual([at(1), at(2)]);
+      await vi.advanceTimersByTimeAsync(2 * lasts - ACTION_RECORD_QUEUE_WAIT_MS - 1);
+      expect(started).toEqual([at(1), at(2), at(3)]);
+      await vi.advanceTimersByTimeAsync(lasts);
+      expect(most).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("drain waits for every queued row, also one recorded while it waits", async () => {
+    const pending: (() => void)[] = [];
+    const appended: string[] = [];
+    const record = createActionRecorder({
+      store: {
+        append: (row) =>
+          new Promise<void>((resolve) =>
+            pending.push(() => {
+              appended.push(row.subjectId!);
+              resolve();
+            }),
+          ),
+      },
+    });
+    const at = (n: number) => `acc00000-0000-4000-8000-00000000000${n}`;
+    record({ ...viewerRead, subjectKind: "account", subjectId: at(1) });
+    let drained = false;
+    const done = record.drain().then(() => {
+      drained = true;
+    });
+    record({ ...viewerRead, subjectKind: "account", subjectId: at(2) });
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+    await settle();
+    pending.shift()!();
+    await settle();
+    expect(drained).toBe(false);
+    pending.shift()!();
+    await done;
+    expect(appended).toEqual([at(1), at(2)]);
+  });
+
+  it("drain gives up after its bound for a store that never answers, and never rejects", async () => {
+    vi.useFakeTimers();
+    try {
+      const record = createActionRecorder({
+        store: { append: () => new Promise<never>(() => undefined) },
+      });
+      record({ ...viewerRead });
+      let drained = false;
+      void record.drain(1_000).then(() => {
+        drained = true;
+      });
+      await vi.advanceTimersByTimeAsync(999);
+      expect(drained).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(drained).toBe(true);
+      // Without a bound of its own it still ends within ACTION_RECORD_DRAIN_MS.
+      let defaulted = false;
+      void record.drain().then(() => {
+        defaulted = true;
+      });
+      await vi.advanceTimersByTimeAsync(ACTION_RECORD_DRAIN_MS);
+      expect(defaulted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

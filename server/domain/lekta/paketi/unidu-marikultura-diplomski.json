@@ -1,0 +1,130 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unidu",
+  "profil": "unidu-marikultura-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unidu-umjetnost-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unidu/drafts/unidu-marikultura-diplomski.json",
+      "sha256": "a4acbb45dd56d0092ddd58e082f097f833951bb6b402fc1bce4d039ae3999627"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+      "sha256": "b8e5ee56c2504e975326d0de450cef712618b0fe6da6fbe8afdfc43e5ea1a0b5",
+      "sourceId": "unidu-marikultura-upute-diplomski"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unidu-marikultura-diplomski--lines-per-page",
+      "podrucje": "format",
+      "opis": "Redaka po stranici (kapacitet)",
+      "vrijednost": {
+        "min": null,
+        "max": 33
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--lines-per-page",
+      "checkId": "lines-per-page",
+      "label": "Redaka po stranici (kapacitet)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad je potrebno pisati racunalom na hrvatskom jeziku, do 33 retka po stranici, proredom 1,5, velicinom znakova 12, koristeci font Times New Roman ili Arial. Tekst mora biti obostrano poravnan.",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)",
+      "scored": false
+    },
+    {
+      "id": "unidu-marikultura-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman", "Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad je potrebno pisati racunalom na hrvatskom jeziku, do 33 retka po stranici, proredom 1,5, velicinom znakova 12, koristeci font Times New Roman ili Arial. Tekst mora biti obostrano poravnan.",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)",
+      "scored": true
+    },
+    {
+      "id": "unidu-marikultura-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad je potrebno pisati racunalom na hrvatskom jeziku, do 33 retka po stranici, proredom 1,5, velicinom znakova 12, koristeci font Times New Roman ili Arial. Tekst mora biti obostrano poravnan.",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)",
+      "scored": true
+    },
+    {
+      "id": "unidu-marikultura-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad je potrebno pisati racunalom na hrvatskom jeziku, do 33 retka po stranici, proredom 1,5, velicinom znakova 12, koristeci font Times New Roman ili Arial. Tekst mora biti obostrano poravnan.",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)",
+      "scored": true
+    },
+    {
+      "id": "unidu-marikultura-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad je potrebno pisati racunalom na hrvatskom jeziku, do 33 retka po stranici, proredom 1,5, velicinom znakova 12, koristeci font Times New Roman ili Arial. Tekst mora biti obostrano poravnan.",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vuka",
+  "profil": "vuka-poslovni-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vuka/drafts/vuka-poslovni-specijalisticki.json",
+      "sha256": "3c72f68c7fc3d4e010a7bc3a215645f6d7546b708acbe07fe4a755752ee5e09c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+      "sha256": "cdd389a04f661585bb47dd26b7d36bb2c4ff3fce7a00ddf87091a9a485fbd64f",
+      "sourceId": "vuka-poslovni-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vuka-poslovni-specijalisticki--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (preporuka)",
+      "vrijednost": {
+        "min": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "str. 27"
+      },
+      "ruleId": "vuka-poslovni-specijalisticki--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (preporuka)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Preporučljivi opseg završnog rada stručnog studija jest 40 do 50 stranica, a specijalističkog diplomskog studija 60 do 80 stranica iako on ovisi o samoj temi, ciljevima koji se žele postići i području iz kojeg se piše završni rad pa opseg može biti i veći, ali nikako manji.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "str. 27",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "str. 27"
+      },
+      "ruleId": "vuka-poslovni-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "odabrati veličinu slova teksta 12 (Arial ili Times New Roman)",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "str. 27",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "str. 27"
+      },
+      "ruleId": "vuka-poslovni-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni radovi pišu se računalom na papiru formata A4 (210 x 297 mm) s proredom 1,5.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "str. 27",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "str. 27"
+      },
+      "ruleId": "vuka-poslovni-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Završni radovi pišu se računalom na papiru formata A4 (210 x 297 mm) s proredom 1,5.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "str. 27",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-specijalisticki--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova u bilješkama",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "str. 27"
+      },
+      "ruleId": "vuka-poslovni-specijalisticki--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova u bilješkama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "za bilješke (“fusnote“ ) odabrati veličinu slova 10",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "str. 27",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-specijalisticki--heading-rules",
+      "podrucje": "format",
+      "opis": "Oblikovanje naslova po razinama",
+      "vrijednost": {
+        "levels": {
+          "1": {
+            "size": 16,
+            "bold": true,
+            "uppercase": true
+          },
+          "2": {
+            "size": 14,
+            "bold": true,
+            "uppercase": false
+          },
+          "3": {
+            "size": 12,
+            "bold": true,
+            "uppercase": false
+          }
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "str. 27"
+      },
+      "ruleId": "vuka-poslovni-specijalisticki--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Oblikovanje naslova po razinama",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "za naslove glava 16 bold te ih je potrebno pisati štampano, velikim slovima, a naslove poglavlja potrebno je pisati malim, pisanim slovima veličinom 14 bold, a potpoglavlja veličinom slova 12 bold također malim, pisanim slovima",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "str. 27",
+      "scored": true
+    }
+  ]
+}

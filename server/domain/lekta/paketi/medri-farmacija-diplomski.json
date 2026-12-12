@@ -1,0 +1,135 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "medri",
+  "profil": "medri-farmacija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "medri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/medri/drafts/medri-farmacija-diplomski.json",
+      "sha256": "05e2028e820caef7c2027d3d6cc5aa85f0b2fe2461006c7e797b331807005daa"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+      "sha256": "ea0173f92c1e687c8ce60f8867784639145672ba1b73050904f905a163b28801",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "medri-farmacija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "Tehnicke upute o izradi diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pripremljen u pisanom obliku na računalu, sukladno Uputama, na stranici standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu. Potrebno je rabiti pismo veličine 12 tipografskih točaka, čitljive vrste, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "Tehnicke upute o izradi diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "Tehnicke upute o izradi diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pripremljen u pisanom obliku na računalu, sukladno Uputama, na stranici standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu. Potrebno je rabiti pismo veličine 12 tipografskih točaka, čitljive vrste, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "Tehnicke upute o izradi diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (dvostruki)",
+      "vrijednost": 2,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "Tehnicke upute o izradi diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (dvostruki)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pripremljen u pisanom obliku na računalu, sukladno Uputama, na stranici standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu. Potrebno je rabiti pismo veličine 12 tipografskih točaka, čitljive vrste, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "Tehnicke upute o izradi diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "Tehnicke upute o izradi diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti pripremljen u pisanom obliku na računalu, sukladno Uputama, na stranici standardne veličine (A4, 210x297 mm), sa slobodnim rubnicima od 2,5 cm i u dvostrukom proredu. Potrebno je rabiti pismo veličine 12 tipografskih točaka, čitljive vrste, s obvezatnom potporom svih hrvatskih znakova.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "Tehnicke upute o izradi diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "medri-farmacija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (15-50 str.)",
+      "vrijednost": {
+        "min": 15,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-diplomski-farmacija-2025.docx",
+        "lokator": "Tehnicke upute o izradi diplomskog rada"
+      },
+      "ruleId": "medri-farmacija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (15-50 str.)",
+      "category": "scope",
+      "modality": "prohibition",
+      "quote": "Diplomski rad ne može sadržavati manje od 15 niti više od 50 stranica. Broje se sve stranice počevši od Uvoda, a broj se ispisuje u donjem desnom kutu.",
+      "sourceId": "medri-naputak-diplomski-farmacija-2025",
+      "sourcePage": "Tehnicke upute o izradi diplomskog rada",
+      "scored": true
+    }
+  ]
+}

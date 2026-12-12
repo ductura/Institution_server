@@ -1,0 +1,270 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffri",
+  "profil": "ffri-kulturalni-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffri/drafts/ffri-kulturalni-diplomski.json",
+      "sha256": "984dd463fa784d5aab295981476515976aae72ef231171caf89af1317b4b4344"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+      "sha256": "5497e20bc8b063fce733ab100671956ea835898eaa8dd38ca43c2f1e9a9ca4dd",
+      "sourceId": "ffri-kulturalni-upute-2021"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffri-kulturalni-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina fusnota",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "cijeli dokument, uskladjeno s Pravilnikom 2021"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina fusnota",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom: Diplomski rad otisnut je na papiru A4 formata. Margine: 2,5 cm. Font: Times New Roman. Velicina: 12pt, za fusnote 10pt. Prored: 1,5. Poravnanje: obostrano.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "cijeli dokument, uskladjeno s Pravilnikom 2021",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--required-section-rules",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": {
+        "order": ["originality-statement", "summary-hr", "appendices"],
+        "labels": {
+          "originality-statement": "Izjava o autorstvu, vlastoručno potpisana",
+          "summary-hr": "Sažetak i ključne riječi",
+          "appendices": "Prilozi (npr. slikovni grafički, zvučni zapisi i sl.)"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "str. 4 do 5"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--required-section-rules",
+      "checkId": "required-section-rules",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "quote": "Diplomski rad treba sadržavati sljedeće formalne elemente i sadržajne cjeline: 1. Prozirne folije i meke stražnje korice (meki spiralni uvez) 2. Naslovna stranica sadrži... 3. Unutarnja naslovna stranica sadrži... 4. lzjava o autorstvu vlastoručno potpisana (privitak) 5. Sadržaj 6. Sažetak i ključne riječi i (na hrvatskom jeziku odnosno na jeziku na kojem se diplomski rad piše te na engleskom jeziku) 7. Uvod 8. Glavni dio 9. Zaključak 10. Popis literature 11. Prilozi (npr. slikovni grafički, zvučni zapisi i sl.)",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "str. 4 do 5",
+      "scored": false
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--section-surgery-rules",
+      "podrucje": "format",
+      "opis": "Numeracija stranica (bez broja do Uvoda, arapski od Uvoda)",
+      "vrijednost": {
+        "frontMatter": {
+          "numbering": "none",
+          "removePageNumberFromTitlePage": true
+        },
+        "mainMatter": {
+          "numbering": "decimal",
+          "startAt": 1
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "str. 4"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--section-surgery-rules",
+      "checkId": "section-surgery-rules",
+      "label": "Numeracija stranica (bez broja do Uvoda, arapski od Uvoda)",
+      "category": "format",
+      "quote": "Izgled diplomskoga rada i oblikovanje teksta definirani su Pravilnikom o diplomskom radu i diplomskom ispitu na diplomskim sveučilišnim studijima Filozofskoga fakulteta Sveučilišta u Rijeci kako slijedi: ... Obrojčavanje stranica: u podnožju, desno, počevši od Uvoda",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "str. 4",
+      "scored": false
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--citation-sync-rules",
+      "podrucje": "citation",
+      "opis": "Unutartekstno citiranje autor-godina, stranica obvezna kod doslovnog navoda",
+      "vrijednost": {
+        "mode": "author-year",
+        "requirePageForDirectQuotes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "str. 7 do 8 (Treci dio, odjeljak 3. Citiranje)"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--citation-sync-rules",
+      "checkId": "citation-sync-rules",
+      "label": "Unutartekstno citiranje autor-godina, stranica obvezna kod doslovnog navoda",
+      "category": "citation",
+      "quote": "U diplomskome se radu koriste isključivo unutartekstne citatnice. Kada se u tekstu referencira na rad nekog autora uz autorovo ime navedeno u tekstu tada se navodi prezime autora i u zagradi godina objave rada. ... Kod doslovnog preuzimanja dijela teksta drugih autora (citiranje) vrijede sva do sada navedena pravila s tim da se dio koji se doslovno preuzima navodi unutar navodnih znakova... Za ovaj slučaj posebno je važan prošireni način označavanja referenci dodavanjem broja stranica kako bi se omogućilo što lakše praćenje upotrijebljenih izvora.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "str. 7 do 8 (Treci dio, odjeljak 3. Citiranje)",
+      "scored": false
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature (abecedno, sufiksi za isti autor/godinu)",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "str. 9 do 10 (Treci dio, odjeljak 4. Sastavljanje popisa literature)"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature (abecedno, sufiksi za isti autor/godinu)",
+      "category": "citation",
+      "quote": "4. Sastavljanje popisa literature Osnovno pravilo je da se abecednim redom navedu svi izvori navedeni u radu prema prezimenu prvog autora ili prema naslovu, ukoliko autor nije poznat. ... Ako se navodi više radova istog autora koji imaju istu godinu izdanja, treba ih razlikovati slovima (a, b, c, itd.)",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "str. 9 do 10 (Treci dio, odjeljak 4. Sastavljanje popisa literature)",
+      "scored": false
+    }
+  ]
+}

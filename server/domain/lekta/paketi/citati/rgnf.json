@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/rgnf.json",
+      "sha256": "812f8dcbe164a4e3965d84c4b3a338b6a719669978fcc04bc7cbe691f7b4069e"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "rgnf",
+  "fakultet": "rgnf",
+  "stil": "rgnf-harvard",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Harvard autor-godina (službene upute RGNF)",
+  "sourceId": "rgnf-predlozak-2022",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": null
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} {year}. {title}.[[ {volume}. izdanje.]] {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "title", "year", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} {year}. {title}. U: {editor} (ur.) {container}. {place}: {publisher}[[, str. {pages}]].",
+      "obaveznaPolja": ["authors", "title", "year", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} {year}. {title}. {container}, {volume}[[({issue})]], str. {pages}.",
+      "obaveznaPolja": ["authors", "title", "year", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} {year}. {title}. URL: {url} ({accessed})",
+      "obaveznaPolja": ["authors", "title", "year", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} {year}. {title}.[[ {container}.]] {place}: {institution}[[, {issue}]].",
+      "obaveznaPolja": ["authors", "title", "year", "place", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{container} br. {issue}. {title}. {place}: {publisher}",
+      "obaveznaPolja": ["container", "issue", "title", "place", "publisher"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/rgnf.json"
+}

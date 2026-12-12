@@ -1,0 +1,160 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "pravo",
+  "profil": "sociologija",
+  "izvori": [
+    {
+      "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
+      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+    },
+    {
+      "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+      "sha256": "0424f92d6d076358b23720f41447adbea162538f9b17432550d109b1aa471a0a",
+      "sourceId": "pravo-katedra-sociologija-upute"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "sociologija--font",
+      "podrucje": "format",
+      "opis": "Font glavnog teksta",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+        "lokator": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+      },
+      "ruleId": "sociologija--font",
+      "checkId": "font",
+      "label": "Font glavnog teksta",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane, font Times New Roman, velicina 12, obostrano poravnanje, prored 1,5.",
+      "sourceId": "pravo-katedra-sociologija-upute",
+      "sourcePage": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+    },
+    {
+      "id": "sociologija--font-size",
+      "podrucje": "format",
+      "opis": "Velicina fonta glavnog teksta",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+        "lokator": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+      },
+      "ruleId": "sociologija--font-size",
+      "checkId": "font-size",
+      "label": "Velicina fonta glavnog teksta",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane, font Times New Roman, velicina 12, obostrano poravnanje, prored 1,5.",
+      "sourceId": "pravo-katedra-sociologija-upute",
+      "sourcePage": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+    },
+    {
+      "id": "sociologija--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnog teksta",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+        "lokator": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+      },
+      "ruleId": "sociologija--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnog teksta",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane, font Times New Roman, velicina 12, obostrano poravnanje, prored 1,5.",
+      "sourceId": "pravo-katedra-sociologija-upute",
+      "sourcePage": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+    },
+    {
+      "id": "sociologija--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "kratak sadržaj",
+          "terms": ["sadržaj", "kratak sadržaj"]
+        },
+        {
+          "key": "intro",
+          "label": "uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "body",
+          "label": "razrada rada po poglavljima",
+          "terms": ["razrada", "sredisnji dio", "poglavlje", "glava", "chapter"]
+        },
+        {
+          "key": "conclusion",
+          "label": "zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "refs",
+          "label": "popis literature",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+        "lokator": "odjeljak 'Opcenita struktura rada' (obvezni dijelovi rada)"
+      },
+      "ruleId": "sociologija--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Pisani rad mora imati: naslovnicu, kratak sadrzaj, uvod, razradu rada po poglavljima, zakljucak, popis literature i popis priloga (ukoliko ih ima).",
+      "sourceId": "pravo-katedra-sociologija-upute",
+      "sourcePage": "odjeljak 'Opcenita struktura rada' (obvezni dijelovi rada)"
+    },
+    {
+      "id": "sociologija--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+        "lokator": "odjeljak 'Opcenita struktura rada' (obvezni dijelovi rada)"
+      },
+      "ruleId": "sociologija--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Kratak sadrzaj mora imati popis svih naslova poglavlja i potpoglavlja s odgovarajucom stranicom na kojoj poglavlje/potpoglavlje pocinje.",
+      "sourceId": "pravo-katedra-sociologija-upute",
+      "sourcePage": "odjeljak 'Opcenita struktura rada' (obvezni dijelovi rada)"
+    },
+    {
+      "id": "sociologija--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-sociologija-upute-20260702.html",
+        "lokator": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+      },
+      "ruleId": "sociologija--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane, font Times New Roman, velicina 12, obostrano poravnanje, prored 1,5.",
+      "sourceId": "pravo-katedra-sociologija-upute",
+      "sourcePage": "odjeljak 'Opcenita struktura rada', recenica o oblikovanju rada"
+    }
+  ]
+}

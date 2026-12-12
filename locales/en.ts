@@ -2088,6 +2088,7 @@ const en = {
     closed: "The time for this action has passed.",
     cloudImportDisabled: "Importing from the cloud is not switched on.",
     cloudNotConnected: "The connection to the cloud is not open or has expired. Connect again.",
+    gdocsDisabled: "Import from and export to Google Docs are not switched on.",
     unknownAnalysisVersion:
       "This version of the analysis is no longer available. Choose an analysis from the list.",
     tooFewSubmissions:
@@ -2168,6 +2169,11 @@ const en = {
       "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys and your explanations of events. The time of a single change and your own history of the work are not in the record.",
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
+  },
+  calendarFeed: {
+    calendarName: "Ductura: deadlines",
+    summary: "Deadline: {title}",
+    mentorship: "Mentored work",
   },
 } as const satisfies Messages;
 

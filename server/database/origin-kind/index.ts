@@ -89,7 +89,10 @@ export type OriginKind = {
     documentId: string,
     revision: number | null,
   ): Promise<OriginSegmentsOutcome>;
-  /** The student owner records the ranges of a saved revision, once. */
+  /**
+   * The student owner records the ranges of a saved revision, once. The
+   * database checks the ranges declared typed against the bound (ED-NEMOGUC-UNOS-SRV).
+   */
   recordSegments(
     token: string,
     documentId: string,
@@ -191,7 +194,10 @@ function toSegments(rows: readonly Record<string, unknown>[]): {
   return { revision, segments };
 }
 
-export function createOriginKind(withActor: WithActor): OriginKind {
+/** The bound of typed ranges (server/settings/origin-typed-bound.ts); null when the check is off. */
+export type TypedBound = { readonly perSecond: number; readonly reserve: number } | null;
+
+export function createOriginKind(withActor: WithActor, typedBound: TypedBound = null): OriginKind {
   return {
     async composition(token, documentId) {
       try {
@@ -263,8 +269,14 @@ export function createOriginKind(withActor: WithActor): OriginKind {
         return await withActor(token, async (tx): Promise<OriginSegmentsRecordOutcome> => {
           const rows = (
             await tx.query<Record<string, unknown>>(
-              "SELECT app.work_origin_segments_record($1, $2::bigint, $3::jsonb) AS recorded",
-              [documentId, String(revision), JSON.stringify(segments)],
+              "SELECT app.work_origin_segments_record($1, $2::bigint, $3::jsonb, $4::integer, $5::integer) AS recorded",
+              [
+                documentId,
+                String(revision),
+                JSON.stringify(segments),
+                typedBound?.perSecond ?? null,
+                typedBound?.reserve ?? null,
+              ],
             )
           ).rows;
           const recorded = rows[0]?.recorded;

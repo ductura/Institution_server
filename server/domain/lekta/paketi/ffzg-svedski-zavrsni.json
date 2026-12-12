@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-svedski-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ffzg-final",
+  "izjavaId": "ffzg-final",
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-svedski-zavrsni.json",
-      "sha256": "ade9041f0bab7803e5aed771ca72a84ce8015293a2b963259c636e2bac070eab"
+      "sha256": "0f959b52678e25891f3ccb7ec291ce9a5a1d1d351cf0c0b1016a2925c7e9130e"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
@@ -26,7 +33,7 @@
       "podrucje": "format",
       "opis": "Vrsta slova",
       "vrijednost": ["Arial", "Calibri", "Times New Roman"],
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
         "lokator": "PDF str. 18, Formatiranje rada"
@@ -35,18 +42,18 @@
       "checkId": "font",
       "label": "Vrsta slova",
       "category": "format",
-      "modality": "recommendation",
+      "modality": "obligation",
       "quote": "font: preporučuju se npr. Arial, Calibri ili Times New Roman",
       "sourceId": "ffzg-skandi-general-writing-2023",
       "sourcePage": "PDF str. 18, Formatiranje rada",
-      "scored": false
+      "scored": true
     },
     {
       "id": "ffzg-svedski-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
       "vrijednost": [12],
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
         "lokator": "PDF str. 18, Formatiranje rada"
@@ -59,14 +66,14 @@
       "quote": "veličina fonta: 12",
       "sourceId": "ffzg-skandi-general-writing-2023",
       "sourcePage": "PDF str. 18, Formatiranje rada",
-      "scored": false
+      "scored": true
     },
     {
       "id": "ffzg-svedski-zavrsni--line-spacing",
       "podrucje": "format",
       "opis": "Prored",
       "vrijednost": 1.5,
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
         "lokator": "PDF str. 18, Formatiranje rada"
@@ -79,7 +86,7 @@
       "quote": "prored među redovima treba biti 1,5",
       "sourceId": "ffzg-skandi-general-writing-2023",
       "sourcePage": "PDF str. 18, Formatiranje rada",
-      "scored": false
+      "scored": true
     },
     {
       "id": "ffzg-svedski-zavrsni--margins",
@@ -91,7 +98,7 @@
         "bottom": 2.5,
         "left": 2.5
       },
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-skandi-general-writing-2023.pdf",
         "lokator": "PDF str. 18, Formatiranje rada"
@@ -104,14 +111,14 @@
       "quote": "širina svih margina: 2,5 cm",
       "sourceId": "ffzg-skandi-general-writing-2023",
       "sourcePage": "PDF str. 18, Formatiranje rada",
-      "scored": false
+      "scored": true
     },
     {
       "id": "ffzg-svedski-zavrsni--required-abstracts",
       "podrucje": "structure",
       "opis": "Sažeci na hrvatskom i engleskom jeziku",
       "vrijednost": ["sažetak na hrvatskom", "sažetak na engleskom"],
-      "status": "nepotvrdeno",
+      "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-skandi-final-work-2025-26.pdf",
         "lokator": "PDF str. 1"
@@ -124,7 +131,7 @@
       "quote": "Na kraju dokumenta s radom, nakon popisa literature, treba priložiti sažetak na hrvatskom i engleskom (oko 1000 znakova svaki, s naslovom rada na odgovarajućem jeziku). Sažeci se ne ubrajaju u opseg rada.",
       "sourceId": "ffzg-skandi-final-work-2025-26",
       "sourcePage": "PDF str. 1",
-      "scored": false
+      "scored": true
     }
   ]
 }

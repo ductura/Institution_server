@@ -50,6 +50,11 @@ export {
 export { StudentSubmissionState, studentRoutes } from "./student.ts";
 export { studentSourcesRoutes, WorkSourceRecord } from "./student-sources.ts";
 export { sourceNotebookRoutes } from "./source-notebook.ts";
+export {
+  SourceAnnotation,
+  SourceAnnotations,
+  sourceAnnotationRoutes,
+} from "./source-annotations.ts";
 export { SourceProof, sourceProofsRoutes } from "./source-proofs.ts";
 export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
@@ -140,6 +145,13 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./course-weekly-plan.ts";
+// SRV-STU-GRADIVO-SVE: every material of the student's courses, for the student's search.
+export {
+  STUDENT_MATERIAL_FILE_URL,
+  StudentMaterial,
+  studentMaterialsListGet,
+  studentMaterialsRoutes,
+} from "./student-materials.ts";
 // NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
 export {
   COURSE_ANNOUNCEMENT_BODY_MAX,
@@ -219,7 +231,11 @@ export {
 export {
   THESIS_OVERVIEW_DEFAULT_LIMIT,
   THESIS_OVERVIEW_MAX_LIMIT,
+  THESIS_REPORT_MIN_GROUP,
+  THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  institutionThesisReportCsvGet,
+  institutionThesisReportGet,
   thesisOverviewRoutes,
 } from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";
@@ -248,6 +264,11 @@ export {
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
 export {
+  citationCheckRoutes,
+  citationEnrichGet,
+  citationVerifyExistenceGet,
+} from "./citation-check.ts";
+export {
   publicVerificationCodePost,
   publicVerificationPost,
   publicVerificationRoutes,
@@ -268,7 +289,7 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsStatus } from "./platform.ts";
+export { opsBackupsGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";
@@ -301,6 +322,20 @@ export {
   upcomingDeadlinesGet,
   upcomingDeadlinesRoutes,
 } from "./upcoming-deadlines.ts";
+// STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student.
+export {
+  CALENDAR_FEED_MAX_EVENTS,
+  CALENDAR_FEED_PAST_DAYS,
+  CALENDAR_FEED_PUBLIC_PATH,
+  CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCreated,
+  CalendarFeedState,
+  calendarFeedRoutes,
+  publicCalendarFeedGet,
+  studentCalendarFeedDelete,
+  studentCalendarFeedGet,
+  studentCalendarFeedPost,
+} from "./calendar-feed.ts";
 // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
 export {
   DEADLINE_CALENDAR_KINDS,
@@ -333,6 +368,14 @@ export {
   studentQualSegmentsGet,
   studentQualSegmentsPost,
 } from "./qualitative-segments.ts";
+export {
+  researchAttachmentGet,
+  researchAttachmentRoutes,
+  studentResearchAttachmentPut,
+  studentResearchAttachmentsGet,
+  studentResearchAttachmentsPost,
+  teacherResearchAttachmentsGet,
+} from "./research-attachments.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
@@ -357,6 +400,12 @@ export {
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+export {
+  studentAssignmentWritingPaceGet,
+  WRITING_PACE_HISTORY_DAYS,
+  WritingPace,
+  writingPaceRoutes,
+} from "./writing-pace.ts";
 export {
   AssignmentMilestone,
   AssignmentMilestoneInput,
@@ -414,6 +463,12 @@ export {
   USAGE_TEACHER_STEPS,
 } from "./pilot-metrics.ts";
 export {
+  InstitutionMentorWorkload,
+  institutionMentorWorkloadGet,
+  MENTOR_WORKLOAD_MAX_MENTORS,
+  MentorWorkloadRow,
+} from "./mentor-workload.ts";
+export {
   institutionSessionsLiveGet,
   LiveSession,
   opsSessionsLiveGet,
@@ -427,6 +482,8 @@ export {
 export {
   ACTION_LOG_ACTIONS,
   ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_EXPORT_COLUMNS,
+  ACTION_LOG_EXPORT_MAX,
   ACTION_LOG_PAGE,
   ACTION_LOG_SUBJECT_KINDS,
   ACTION_LOG_SYSTEM_JOBS,
@@ -434,6 +491,7 @@ export {
   ActionLogEntry,
   ActionLogPage,
   actionLogRoutes,
+  institutionActionLogExportGet,
   institutionActionLogGet,
   opsActionLogGet,
   studentActionLogGet,
@@ -677,3 +735,5 @@ export {
   opsAppStatePut,
   PublicAppState,
 } from "./stanje-app.ts";
+// SRV-GDOCS: import from and export to Google Docs, off behind a switch.
+export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";

@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vub",
+  "profil": "vub-zavrsni-tehnicki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "vub-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vub/drafts/vub-zavrsni-tehnicki.json",
+      "sha256": "35230b7d07bc711647ec978760bb642a3bff8052417ffccfc51dcf87d0500e48"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+      "sha256": "7f8f563f810296031468437757e51393a0a567abb672a076f96393574d6d939c",
+      "sourceId": "vub-tehnicki-upute-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vub-zavrsni-tehnicki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.1. Opce upute"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.1. Opce upute",
+      "scored": true
+    }
+  ]
+}

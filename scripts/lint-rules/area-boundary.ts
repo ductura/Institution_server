@@ -180,6 +180,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "messagesHr",
   }),
+  // STU-KALENDAR-VEZA: the words of the student's calendar feed.
+  "server/http/calendar-feed.ts": Object.freeze({
+    specifier: "../../locales/index.ts",
+    name: "messagesHr",
+  }),
   // The teacher's fast path also renders citations in excerpts of the saved work.
   "server/teacher/fast-path.ts": Object.freeze({
     specifier: "../../locales/index.ts",

@@ -10,6 +10,20 @@ export const REQUEST_ID_HEADER = "X-Request-Id";
 
 const ids = new WeakMap<ServerResponse, string>();
 
+/**
+ * The id of this response's request without setting the header: a record made
+ * before the answer (the operator trail, SIG-OPERATER-TRAG) carries the same id
+ * a later problem answer sends, while a success answer stays as it was.
+ */
+export function requestIdQuiet(response: ServerResponse): string {
+  let id = ids.get(response);
+  if (id === undefined) {
+    id = randomUUID();
+    ids.set(response, id);
+  }
+  return id;
+}
+
 /** The id of this response's request; the first call makes it and sets the header. */
 export function requestIdOf(response: ServerResponse): string {
   let id = ids.get(response);

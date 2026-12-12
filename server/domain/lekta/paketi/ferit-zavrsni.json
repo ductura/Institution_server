@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ferit",
+  "profil": "ferit-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "ferit-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ferit/drafts/ferit-zavrsni.json",
+      "sha256": "4a41c05f6206eba7c7e5c7fa458fac072f503d81cf0e42feade5afb9ab8915f7"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+      "sha256": "e0d591463e3e452f77ddec8d9f66c25a834acc573f7b4ca72fb2bb397390e9ca",
+      "sourceId": "ferit-upute-zavrsni-2010"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ferit-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "t. 2.1"
+      },
+      "ruleId": "ferit-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Format rada je A4 (210 x 297 mm).",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "t. 2.1",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Rad se piše na računalu (preporuča se MS Word) uz prored od 1,5. Pri obradi teksta potrebno je koristiti font Times Roman 12 pt (ili 10opi).",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "t. 2.4"
+      },
+      "ruleId": "ferit-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "t. 2.4",
+      "scored": true
+    }
+  ]
+}

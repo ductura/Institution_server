@@ -26,4 +26,5 @@ export {
   type RetentionClient,
 } from "./ended-sessions.ts";
 export { createOrphanWorkDataPurge, type OrphanWorkDataPurge } from "./orphan-work-data.ts";
+export { createProblemReportsPurge, type ProblemReportsPurge } from "./problem-reports.ts";
 export { slotId, slotOf, slotStart } from "./slot.ts";

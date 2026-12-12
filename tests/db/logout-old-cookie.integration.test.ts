@@ -19,6 +19,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createAssignmentGradeRouteFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
   createClientErrorRoute,
@@ -82,6 +83,8 @@ import {
   createImportRoutesFor,
   createMilestoneVersionRoutesFor,
   createCloudImportRoutesFor,
+  createCloudSessionStore,
+  createGdocsRoutesFor,
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
@@ -105,7 +108,9 @@ import {
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
+  createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
+  createStudentMaterialsRouteFor,
   createStudentNotesRoutesFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
@@ -114,6 +119,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
   createStudentConversationsRouteFor,
@@ -137,6 +143,7 @@ import {
   createSettingsValuesPutRoute,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
+  createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -149,11 +156,13 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -200,8 +209,10 @@ import {
   createWebAuthnRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceCheckRouteFor,
+  createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createTextCheckConfigRoute,
   createTeacherWorkRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
@@ -229,6 +240,7 @@ import {
   routesOf,
   startServer,
   createWorkAccommodationRoutesFor,
+  operatorTrailFor,
 } from "../../server/http/index.ts";
 import { issuePackageLink } from "../../server/downloads/index.ts";
 import { newSessionToken } from "../../server/session/index.ts";
@@ -260,6 +272,7 @@ const issuer = `https://issuer-loc-${suffix}.test`;
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 const databases = createDatabases();
+const operatorTrail = operatorTrailFor(databases.main, undefined);
 let auth: pg.Pool;
 let server: Running;
 
@@ -293,6 +306,7 @@ const WORK_SOURCE = {
 };
 const SOURCE_NOTES = `/api/v1/works/doc-izmisljeni-rad/sources/${WORK_SOURCE.id}/notes`;
 const SOURCE_NOTE_ID = "00000000-0000-4000-8000-00000000b001";
+const SOURCE_ANNOTATIONS = `/api/v1/works/doc-izmisljeni-rad/sources/${WORK_SOURCE.id}/annotations`;
 
 const IMPORT_ID = randomUUID();
 /** A submission that does not exist; the package link is signed for it (SRV-1807). */
@@ -910,6 +924,36 @@ const SESSION_ROUTES = {
     path: "/api/v1/cloud-imports/google/disconnect",
     body: () => undefined,
     live: 204,
+  },
+  // PROC-DRIVE-SRV: a work it does not own is 404 before the provider is asked.
+  "work.cloud-imports.milestone-versions.post": {
+    path: `/api/v1/works/${randomUUID()}/cloud-imports/google/milestones/${randomUUID()}/versions`,
+    body: () => ({ fileRef: "izmisljenaDatoteka", versionIds: ["r1"] }),
+    live: 404,
+  },
+  "work.milestone-versions.cloud-source.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/milestone-versions/${IMPORT_ID}/cloud-source`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-GDOCS: the switch is off in production, so a live session reads enabled false
+  // and the consent and the export are 503 gdocs_disabled.
+  "gdocs.status.get": {
+    method: "GET",
+    path: "/api/v1/gdocs",
+    body: () => undefined,
+    live: 200,
+  },
+  "gdocs.connect.post": {
+    path: "/api/v1/gdocs/connect",
+    body: () => ({ returnPath: "/" }),
+    live: 503,
+  },
+  "work.gdocs-export.post": {
+    path: `/api/v1/works/${randomUUID()}/gdocs-export`,
+    body: () => ({}),
+    live: 503,
   },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
@@ -1567,6 +1611,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // NF-A-IZVJESCE-DEKANAT-SRV: the same, for the report and its CSV.
+  "institution.thesis-report.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.thesis-report-csv.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/csv",
+    body: () => undefined,
+    live: 403,
+  },
   "student.my-assignments.get": {
     method: "GET",
     path: "/api/v1/student/my-assignments",
@@ -1579,9 +1636,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "student.assignment-writing-pace.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/writing-pace`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.enrollments.get": {
     method: "GET",
     path: "/api/v1/student/enrollments",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.materials.list.get": {
+    method: "GET",
+    path: "/api/v1/student/materials",
     body: () => undefined,
     live: 200,
   },
@@ -1623,6 +1692,25 @@ const SESSION_ROUTES = {
   "profile.upcoming-deadlines.get": {
     method: "GET",
     path: "/api/v1/me/upcoming-deadlines",
+    body: () => undefined,
+    live: 200,
+  },
+  // STU-KALENDAR-VEZA: the student's calendar link (the public feed has no 401).
+  "student.calendar-feed.get": {
+    method: "GET",
+    path: "/api/v1/student/calendar-feed",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.calendar-feed.post": {
+    method: "POST",
+    path: "/api/v1/student/calendar-feed",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.calendar-feed.delete": {
+    method: "DELETE",
+    path: "/api/v1/student/calendar-feed",
     body: () => undefined,
     live: 200,
   },
@@ -1698,6 +1786,57 @@ const SESSION_ROUTES = {
   "work.attachments.get": {
     method: "GET",
     path: `/api/v1/work-attachments/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-PRILOZI-ISTR: the research attachments of a work; a live session that is no party to the work gets 404.
+  "student.research-attachments.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/research-attachments`,
+    body: () => ({
+      kind: "dataset",
+      fileName: "anketa.csv",
+      contentBase64: Buffer.from("a;b\n1;2\n").toString("base64"),
+      title: "Izmišljena anketa",
+      authors: ["Horvat, A."],
+      year: 2026,
+      versionLabel: null,
+      description: null,
+      license: null,
+      includeInSubmission: true,
+    }),
+    live: 404,
+  },
+  "student.research-attachments.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/research-attachments`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.research-attachment.put": {
+    method: "PUT",
+    path: `/api/v1/student/research-attachments/${randomUUID()}`,
+    body: () => ({
+      expectedVersion: 1,
+      title: "Izmišljena anketa",
+      authors: ["Horvat, A."],
+      year: 2026,
+      versionLabel: null,
+      description: null,
+      license: null,
+      includeInSubmission: true,
+    }),
+    live: 404,
+  },
+  "work.research-attachment.get": {
+    method: "GET",
+    path: `/api/v1/research-attachments/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.research-attachments.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/research-attachments`,
     body: () => undefined,
     live: 404,
   },
@@ -2526,6 +2665,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-O-KOPIJE-SRV: the same door as ops.status.get, and this server names no
+  // backup journal, so a live session is 404 and the old cookie still 401.
+  "ops.backups.get": {
+    method: "GET",
+    path: "/api/v1/ops/backups",
+    body: () => undefined,
+    live: 404,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -2543,6 +2690,14 @@ const SESSION_ROUTES = {
   "institution.usage-metrics.get": {
     method: "GET",
     path: "/api/v1/institution/usage-metrics",
+    body: () => undefined,
+    live: 403,
+  },
+  // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
+  // none, so a live session is 403 and the old cookie still 401.
+  "institution.mentor-workload.get": {
+    method: "GET",
+    path: "/api/v1/institution/mentor-workload",
     body: () => undefined,
     live: 403,
   },
@@ -2596,6 +2751,14 @@ const SESSION_ROUTES = {
     path: "/api/v1/student/action-log?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z",
     body: () => undefined,
     live: 200,
+  },
+  // PRAVO-ZAPISNIK-IZVADAK: the administrator's extract; the live actor is no
+  // administrator (403).
+  "institution.action-log-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/action-log/export?from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z&format=csv",
+    body: () => undefined,
+    live: 403,
   },
   // SRV-V15-HTTP: the stateless analysis, mounted switched on in this file; the
   // session is read and nothing else of the database, so the old cookie is 401.
@@ -2746,6 +2909,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.work-sources.existence.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/sources/${WORK_SOURCE.id}/existence`,
+    body: () => undefined,
+    live: 404,
+  },
   "work.source-notes.get": { method: "GET", path: SOURCE_NOTES, body: () => undefined, live: 404 },
   "work.source-notes.post": {
     method: "POST",
@@ -2762,6 +2931,32 @@ const SESSION_ROUTES = {
   "work.source-notes.delete": {
     method: "DELETE",
     path: `${SOURCE_NOTES}?noteId=${SOURCE_NOTE_ID}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-PDF-CITAC: only the student of the work; a live session without the
+  // work gets 404, the old cookie 401.
+  "work.source-annotations.get": {
+    method: "GET",
+    path: SOURCE_ANNOTATIONS,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.source-annotations.post": {
+    method: "POST",
+    path: SOURCE_ANNOTATIONS,
+    body: () => ({ page: 3, quote: "Izmišljeni označeni odlomak." }),
+    live: 404,
+  },
+  "work.source-annotations.patch": {
+    method: "PATCH",
+    path: SOURCE_ANNOTATIONS,
+    body: () => ({ annotationId: SOURCE_NOTE_ID, note: "Izmišljena bilješka." }),
+    live: 404,
+  },
+  "work.source-annotations.delete": {
+    method: "DELETE",
+    path: `${SOURCE_ANNOTATIONS}?annotationId=${SOURCE_NOTE_ID}`,
     body: () => undefined,
     live: 404,
   },
@@ -3406,6 +3601,33 @@ const SESSION_ROUTES = {
     body: () => ({ decision: "decline" }),
     live: 404,
   },
+  // STU-PRODUZENJE-ZAHTJEV: a live session that studies or teaches no such assignment gets 404.
+  "student.extension-requests.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.extension-request.post": {
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
+    body: () => ({
+      reasonId: "technical",
+      note: "Napomena.",
+      proposedAt: "2030-01-01T12:00:00.000Z",
+    }),
+    live: 404,
+  },
+  "teacher.extension-requests.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.extension-request-decision.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests/${randomUUID()}/decision`,
+    body: () => ({ decision: "decline" }),
+    live: 404,
+  },
   // NF-N-SKUPNO-SRV: a live session that teaches no such assignment gets 404.
   "teacher.deadline-extension-some.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-extensions/some`,
@@ -3745,6 +3967,18 @@ const SESSION_ROUTES = {
     body: () => ({ query: "izmisljeni rad" }),
     live: 503,
   },
+  "citations.verify-existence.get": {
+    method: "GET",
+    path: "/api/v1/citations/verify-existence?doi=10.99999%2Fizmisljeni",
+    body: () => undefined,
+    live: 503,
+  },
+  "citations.enrich.get": {
+    method: "GET",
+    path: "/api/v1/citations/enrich?doi=10.99999%2Fizmisljeni",
+    body: () => undefined,
+    live: 503,
+  },
   "institution.assignment.get": {
     method: "GET",
     path: `/api/v1/institution/assignments/${ASSIGNMENT}`,
@@ -4048,11 +4282,15 @@ const FACTORIES = [
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
+  "createWritingPaceRouteFor",
   "createStudentEnrollmentsRouteFor",
+  "createStudentMaterialsRouteFor",
   "createStudentNotesRoutesFor",
   "createWorkSourceRoutesFor",
   "createWorkSourceCheckRouteFor",
+  "createWorkSourceExistenceRouteFor",
   "createSourceNotebookRoutesFor",
+  "createSourceAnnotationRoutesFor",
   "createSourceProofRoutesFor",
   "createTextCheckConfigRoute",
   "createTeacherWorkRoutesFor",
@@ -4070,6 +4308,7 @@ const FACTORIES = [
   "createWorkRevisionDueRoutesFor",
   "createSourceLookupRouteFor",
   "createSourceSearchRouteFor",
+  "createCitationCheckRoutesFor",
   "createPublicVerificationRoutesFor",
   "createDownloadsManifestRoute",
   "createSettingsValuesPutRoute",
@@ -4106,6 +4345,7 @@ const FACTORIES = [
   "createImportRoutesFor",
   "createMilestoneVersionRoutesFor",
   "createCloudImportRoutesFor",
+  "createGdocsRoutesFor",
   "createConsultationRecordRoutesFor",
   "createEventDisputeRoutesFor",
   "createEventExplanationRoutesFor",
@@ -4158,6 +4398,7 @@ const FACTORIES = [
   "createThesisCommitteeRoutesFor",
   "createThesisOverviewRoutesFor",
   "createAttachmentRoutesFor",
+  "createResearchAttachmentRoutesFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
@@ -4180,6 +4421,7 @@ const FACTORIES = [
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
   "createTeacherDeadlineCalendarRouteFor",
+  "createCalendarFeedRoutesFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
   "createStudentWriteRoutesFor",
@@ -4197,11 +4439,13 @@ const FACTORIES = [
   "createCourseAggregateRouteFor",
   "createPilotMetricsRouteFor",
   "createInstitutionUsageMetricsRouteFor",
+  "createMentorWorkloadRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
+  "createOpsBackupsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createAdminActionLogRouteFor",
@@ -4274,11 +4518,15 @@ const MOUNTED = [
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
+  createWritingPaceRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
+  createStudentMaterialsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
   ...createWorkSourceRoutesFor(databases.main),
   createWorkSourceCheckRouteFor(databases.main, process.env),
+  createWorkSourceExistenceRouteFor(databases.main, process.env),
   ...createSourceNotebookRoutesFor(databases.main),
+  ...createSourceAnnotationRoutesFor(databases.main),
   ...createSourceProofRoutesFor(databases.main),
   createTextCheckConfigRoute(databases.main),
   ...createTeacherWorkRoutesFor(databases.main),
@@ -4294,9 +4542,10 @@ const MOUNTED = [
   ...createWorkRevisionDueRoutesFor(databases.main),
   createSourceLookupRouteFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
+  ...createCitationCheckRoutesFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
   createDownloadsManifestRoute(),
-  createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),
+  createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
   ...createSettingsReadRoutes(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
@@ -4332,6 +4581,11 @@ const MOUNTED = [
   ...createCloudImportRoutesFor(databases.main, ENV, {
     fetch: () => Promise.reject(new Error("no provider in this test")),
     appOrigin: ORIGIN,
+  }),
+  ...createGdocsRoutesFor(databases.main, ENV, {
+    fetch: () => Promise.reject(new Error("no provider in this test")),
+    appOrigin: ORIGIN,
+    store: createCloudSessionStore(),
   }),
   ...createConsultationRecordRoutesFor(databases.main),
   ...createEventDisputeRoutesFor(databases.main),
@@ -4386,6 +4640,7 @@ const MOUNTED = [
   ...createThesisCommitteeRoutesFor(databases.main),
   ...createThesisOverviewRoutesFor(databases.main),
   ...createAttachmentRoutesFor(databases.main, ENV, ROOT),
+  ...createResearchAttachmentRoutesFor(databases.main, ENV, ROOT),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
   ...createDeclarationRequiredRoutesFor(databases.main),
@@ -4408,6 +4663,7 @@ const MOUNTED = [
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
   createTeacherDeadlineCalendarRouteFor(databases.main),
+  ...createCalendarFeedRoutesFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
   ...createStudentWriteRoutesFor(databases.main),
@@ -4425,6 +4681,7 @@ const MOUNTED = [
   createCourseAggregateRouteFor(databases.main),
   createPilotMetricsRouteFor(databases.main),
   createInstitutionUsageMetricsRouteFor(databases.main),
+  createMentorWorkloadRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
@@ -4436,6 +4693,8 @@ const MOUNTED = [
     serverVersion: "0.0.0",
     release: { tag: null, commit: null, builtAt: null },
   }),
+  // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
+  createOpsBackupsRouteFor(databases.main, {}),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
@@ -4445,11 +4704,11 @@ const MOUNTED = [
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
-  ...createOpsAlarmBoardRoutesFor(databases.main),
+  ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // SRV-INFRA-METRIKE: no sampler here; the session is asked of the real database.
   createInfrastructureMetricsRouteFor(databases.main, { health: databases.health }),
   // SRV-STANJE-APP: the public read has no 401; the two operator routes do.
-  ...createAppStateRoutesFor(databases.main),
+  ...createAppStateRoutesFor(databases.main, { trail: operatorTrail }),
   createRetentionRouteFor(databases.main),
   ...createFacultyRuleRoutesFor(databases.main),
   ...createFacultyExamTermRoutesFor(databases.main),
@@ -4755,6 +5014,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
         id === "sources.search.post" ||
+        id.startsWith("citations.") ||
         id === "course.aggregate.get" ||
         id.startsWith("analysis.") ||
         id.startsWith("institution.") ||
@@ -4767,6 +5027,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("student-work.") ||
         id.startsWith("work.") ||
         id.startsWith("cloud-imports.") ||
+        id.startsWith("gdocs.") ||
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||

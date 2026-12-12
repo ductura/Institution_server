@@ -1,0 +1,172 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-knjizevnost-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-knjizevnost-doktorski.json",
+      "sha256": "f89abdde280a13ce39bb3bb7a645cdaa51d0613fb0cca632479fa0c3af3bf032"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+      "sha256": "0939805ada78a2a585b8256f745296b9099260460f50e4dede11b3135a766237",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-knjizevnost-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ffos-knjizevnost-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "osim gdje je drugačije navedeno, upotrebljava se Times New Roman 12",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ffos-knjizevnost-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "osim gdje je drugačije navedeno, upotrebljava se Times New Roman 12",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ffos-knjizevnost-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ffos-knjizevnost-doktorski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje: obostrano.",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "ffos-knjizevnost-doktorski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Disertacija treba biti ispisana na papiru formata A4 (210x297).",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "ffos-knjizevnost-doktorski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-knjizevnost-upute-doktorski-2022.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "ffos-knjizevnost-doktorski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Stranice moraju biti numerirane. Broje se stranice od uvoda do kraja rada.",
+      "sourceId": "ffos-knjizevnost-upute-doktorski-2022",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    }
+  ]
+}

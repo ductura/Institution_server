@@ -90,15 +90,37 @@ describe("lefthook pre-commit", () => {
     return execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   }
 
-  it("formats staged files, re-stages them and leaves unstaged files alone", () => {
-    const dir = workspace({ "server/staged.ts": UNFORMATTED, "server/unstaged.ts": UNFORMATTED });
+  function hookWorkspace(files: Record<string, string>): string {
+    const dir = workspace(files);
     copyFileSync(path.join(ROOT, "lefthook.yml"), path.join(dir, "lefthook.yml"));
+    mkdirSync(path.join(dir, "scripts"));
+    copyFileSync(
+      path.join(ROOT, "scripts/format-staged.ts"),
+      path.join(dir, "scripts/format-staged.ts"),
+    );
     writeFileSync(
       path.join(dir, "package.json"),
       '{ "name": "format-hook-check", "private": true }\n',
     );
     symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"), "dir");
     git(dir, "init", "-q");
+    return dir;
+  }
+
+  function runHook(dir: string): { status: number | null; output: string } {
+    const run = spawnSync(path.join(BIN, "lefthook"), ["run", "pre-commit"], {
+      cwd: dir,
+      encoding: "utf8",
+      env: Object.fromEntries([...Object.entries(process.env), ["LEFTHOOK_QUIET", "meta,summary"]]),
+    });
+    return { status: run.status, output: `${run.stdout}${run.stderr}` };
+  }
+
+  it("formats staged files, re-stages them and leaves unstaged files alone", () => {
+    const dir = hookWorkspace({
+      "server/staged.ts": UNFORMATTED,
+      "server/unstaged.ts": UNFORMATTED,
+    });
     git(dir, "add", "server/staged.ts");
 
     execFileSync(path.join(BIN, "lefthook"), ["run", "pre-commit"], {
@@ -110,6 +132,47 @@ describe("lefthook pre-commit", () => {
     expect(git(dir, "show", ":server/staged.ts")).toBe(FORMATTED);
     expect(readFileSync(path.join(dir, "server/staged.ts"), "utf8")).toBe(FORMATTED);
     expect(readFileSync(path.join(dir, "server/unstaged.ts"), "utf8")).toBe(UNFORMATTED);
+  });
+
+  // SRV-LEFTHOOK-DUGI-RED: a merge of main can stage hundreds of files; on Windows the
+  // `prettier {staged_files}` command then passed cmd's limit of about 8 000 characters.
+  it("formats 1000 staged files whose paths together are far past that limit", () => {
+    const names = Array.from(
+      { length: 1000 },
+      (_, i) =>
+        `server/generated-folder-with-a-long-name/module-number-${String(i).padStart(4, "0")}.ts`,
+    );
+    expect(names.join(" ").length).toBeGreaterThan(60_000);
+    const dir = hookWorkspace(Object.fromEntries(names.map((name) => [name, UNFORMATTED])));
+    git(dir, "add", "--", ...names);
+
+    const { status, output } = runHook(dir);
+
+    expect(output).not.toContain("too long");
+    expect(status).toBe(0);
+    const first = names[0] as string;
+    const last = names[names.length - 1] as string;
+    for (const name of [first, last, names[500] as string]) {
+      expect(git(dir, "show", `:${name}`)).toBe(FORMATTED);
+      expect(readFileSync(path.join(dir, name), "utf8")).toBe(FORMATTED);
+    }
+    expect(git(dir, "diff", "--name-only").trim()).toBe("");
+  }, 60_000);
+
+  it("stops the commit on a staged file Prettier cannot parse, even among many", () => {
+    const good = Array.from(
+      { length: 300 },
+      (_, i) => `server/ok-${String(i).padStart(3, "0")}.ts`,
+    );
+    const files = Object.fromEntries(good.map((name) => [name, UNFORMATTED]));
+    files["server/broken.ts"] = "export const = ;\n";
+    const dir = hookWorkspace(files);
+    git(dir, "add", "--", ...good, "server/broken.ts");
+
+    const { status, output } = runHook(dir);
+
+    expect(status).not.toBe(0);
+    expect(output).toContain("broken.ts");
   });
 });
 

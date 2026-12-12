@@ -1,0 +1,141 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "math-uniri",
+  "profil": "math-uniri-diplomski",
+  "statusProfila": "potvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/math-uniri/drafts/math-uniri-diplomski.json",
+      "sha256": "887ca9838f95223472301febeb363df503d2a607915c43cb7b9f957218d384c0"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/math-uniri/math-uniri-pravilnik-diplomski-2023.pdf",
+      "sha256": "afe96bb4cd1811b5744449bb5f4a0628121f874302ad2a092b82dc1c70e99b0f",
+      "sourceId": "math-uniri-pravilnik-diplomski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "math-uniri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/math-uniri/math-uniri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 8. stavak 1."
+      },
+      "ruleId": "math-uniri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30, a najviše 90 stranica teksta. Jedna stranica sadrži 30 redova po 60 otisnutih znakova, a sastoji se od: 1. korica (meki ili tvrdi uvez) 2. naslovnice [...] 4. sažetaka i ključnih riječi 5. uvoda, razrade teme i zaključka 6. popisa literature 7. popisa izvora 8. popisa priloga (slikovnih, grafičkih, zvučnih zapisa i sl.) 9. sadržaja (na početku ili na kraju rada).",
+      "sourceId": "math-uniri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 8. stavak 1.",
+      "scored": true
+    },
+    {
+      "id": "math-uniri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 30,
+        "max": 90
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/math-uniri/math-uniri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 8. stavak 1."
+      },
+      "ruleId": "math-uniri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30, a najviše 90 stranica teksta. Jedna stranica sadrži 30 redova po 60 otisnutih znakova, a sastoji se od: 1. korica (meki ili tvrdi uvez) 2. naslovnice [...] 4. sažetaka i ključnih riječi 5. uvoda, razrade teme i zaključka 6. popisa literature 7. popisa izvora 8. popisa priloga (slikovnih, grafičkih, zvučnih zapisa i sl.) 9. sadržaja (na početku ili na kraju rada).",
+      "sourceId": "math-uniri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 8. stavak 1.",
+      "scored": true
+    },
+    {
+      "id": "math-uniri-diplomski--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/math-uniri/math-uniri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 8. stavak 1."
+      },
+      "ruleId": "math-uniri-diplomski--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Diplomski rad mora biti otisnut na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30, a najviše 90 stranica teksta. Jedna stranica sadrži 30 redova po 60 otisnutih znakova, a sastoji se od: 1. korica (meki ili tvrdi uvez) 2. naslovnice [...] 4. sažetaka i ključnih riječi 5. uvoda, razrade teme i zaključka 6. popisa literature 7. popisa izvora 8. popisa priloga (slikovnih, grafičkih, zvučnih zapisa i sl.) 9. sadržaja (na početku ili na kraju rada).",
+      "sourceId": "math-uniri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 8. stavak 1.",
+      "scored": true
+    },
+    {
+      "id": "math-uniri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak i ključne riječi",
+          "terms": ["Sažetak"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        },
+        {
+          "key": "razrada",
+          "label": "Razrada teme",
+          "terms": ["Razrada"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["Zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Popis literature",
+          "terms": ["Literatura", "Popis literature"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["Sadržaj"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/math-uniri/math-uniri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 8. stavak 1."
+      },
+      "ruleId": "math-uniri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad mora biti otisnut na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30, a najviše 90 stranica teksta. Jedna stranica sadrži 30 redova po 60 otisnutih znakova, a sastoji se od: 1. korica (meki ili tvrdi uvez) 2. naslovnice [...] 4. sažetaka i ključnih riječi 5. uvoda, razrade teme i zaključka 6. popisa literature 7. popisa izvora 8. popisa priloga (slikovnih, grafičkih, zvučnih zapisa i sl.) 9. sadržaja (na početku ili na kraju rada).",
+      "sourceId": "math-uniri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 8. stavak 1.",
+      "scored": true
+    }
+  ]
+}

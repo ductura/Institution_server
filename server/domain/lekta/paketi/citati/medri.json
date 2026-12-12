@@ -1,0 +1,73 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/medri.json",
+      "sha256": "7896b781c09c8e4cf33346d73683cd04131d4d203a6d48f3a4cfa0c6cdbe7cb1"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "medri",
+  "fakultet": "medri",
+  "stil": "medri",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Vancouver numeričko (službeni Naputak MEDRI)",
+  "sourceId": "medri-naputak-diplomski-farmacija-2025",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": true,
+  "autori": {
+    "order": "family-first",
+    "initials": "plain-compact",
+    "separator": ", ",
+    "finalJoiner": null,
+    "etAlAfter": 6,
+    "etAlKeep": 6,
+    "etAlJoiner": ", ",
+    "etAlText": "et al."
+  },
+  "uTekstu": {
+    "nacin": "paren-number"
+  },
+  "numeriranje": {
+    "referenceMarker": "({n})"
+  },
+  "literatura": {
+    "sort": "appearance"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors}. {title}.[[ {volume}. izd.]] {place}: {publisher}; {year}.",
+      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors}. {title}. U: {editor}, eds. {container}.[[ {volume}.]] {place}: {publisher}; {year}.[[ p. {pages}.]]",
+      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "publisher", "year"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors}. {title}. {container}. {year}; {volume}[[({issue})]]: {pages}.",
+      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "[[{authors}. ]]{title} [Internet].[[ {place}: {publisher};]] {year}[[ [ažurirano {volume}; citirano {accessed}] ]].[[ Dostupno na: {url}]]",
+      "obaveznaPolja": ["title", "year", "url", "accessed"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors}. {title} [diplomski rad].[[ {place}:]] {institution}; {year}.",
+      "obaveznaPolja": ["authors", "title", "institution", "year"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}[[ {issue}]].",
+      "obaveznaPolja": ["title", "container"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/medri.json"
+}

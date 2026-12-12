@@ -1,0 +1,109 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "vrsta": "naslovnica",
+  "id": "mefst-graduate",
+  "fakultet": "mefst",
+  "razina": "graduate",
+  "vrstaRada": "diplomski",
+  "naziv": "Medicinski fakultet u Splitu: diplomski rad",
+  "status": "potvrdeno",
+  "porijeklo": "official",
+  "sourceUrl": "https://neuron.mefst.hr/docs/katedre/diplomski_ispit/Uputa%20za%20oblikovanje%20diplomskoga%20rada.pdf",
+  "sourcePage": 2,
+  "polja": [
+    {
+      "role": "university",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "SVEUČILIŠTE U SPLITU"
+    },
+    {
+      "role": "faculty",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 0,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "fixedText": "MEDICINSKI FAKULTET"
+    },
+    {
+      "role": "author",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 1,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Ime i prezime studenta"
+    },
+    {
+      "role": "title",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 2,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "uppercase": true,
+      "label": "Naslov diplomskoga rada"
+    },
+    {
+      "role": "worktype",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 3,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "fixedText": "Diplomski rad"
+    },
+    {
+      "role": "mentor",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 4,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mentor: titula te ime i prezime mentora"
+    },
+    {
+      "role": "placeyear",
+      "required": true,
+      "elementProvenance": "official-template",
+      "group": 5,
+      "align": "center",
+      "font": "Times New Roman",
+      "sizePt": 12,
+      "bold": true,
+      "label": "Mjesto, mjesec i godina (npr. Split, lipanj 2020.)"
+    }
+  ],
+  "izvori": [
+    {
+      "datoteka": "data/title-pages/templates.json",
+      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+    },
+    {
+      "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
+      "sha256": "cf9fae26b6356a4cfd8fec89e423c68ad04ee166acd102ec410c728e1c5f5544",
+      "sourceId": "mefst-uputa-diplomski-2021"
+    }
+  ],
+  "lokator": "mefst-graduate"
+}

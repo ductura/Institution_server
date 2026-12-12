@@ -15,6 +15,7 @@ import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/
 import type { ActionLogQuery } from "./action-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
+import type { RetentionPool } from "./problem-report-retention.ts";
 
 export {
   ACTION_LOG_NAMES_MAX,
@@ -71,6 +72,10 @@ export {
 } from "./repository-package/index.ts";
 export {
   createThesisOverviewStore,
+  reportCount,
+  type ReportCount,
+  shapeReport,
+  type ThesisReport,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,
@@ -371,6 +376,14 @@ export {
   type StudentEnrollmentsRead,
 } from "./student-enrollments.ts";
 export {
+  materialFileUrl,
+  readStudentMaterials,
+  STUDENT_MATERIALS_SQL,
+  type StudentCourseMaterials,
+  type StudentMaterial,
+  type StudentMaterialsRead,
+} from "./student-materials.ts";
+export {
   createMySubmissionStateReader,
   MY_SUBMISSION_STATE_DATABASE_ERROR,
   MY_SUBMISSION_STATE_ERRORS,
@@ -466,6 +479,7 @@ export {
   type TeacherSources,
 } from "./teacher-sources/index.ts";
 export { createSourceNotebook, type SourceNoteFields } from "./source-notebook/index.ts";
+export { createSourceAnnotations } from "./source-annotations/index.ts";
 export {
   createSourceProofs,
   isSourceProofJpeg,
@@ -488,6 +502,28 @@ export {
   type WorkAttachments,
 } from "./work-attachments/index.ts";
 export {
+  createResearchAttachments,
+  type ResearchAttachment,
+  type ResearchAttachmentAdd,
+  type ResearchAttachmentDescribe,
+  type ResearchAttachmentInput,
+  type ResearchAttachmentList,
+  type ResearchAttachmentRead,
+  type ResearchAttachmentRecord,
+  type ResearchAttachments,
+  type ResearchPackage,
+  type ResearchPackageItem,
+  bytesMatchMediaType,
+  checkResearchAttachmentDescription,
+  isResearchAttachmentKind,
+  mediaTypeOfFileName,
+  RESEARCH_ATTACHMENT_MAX_BYTES,
+  researchAttachmentCitation,
+  researchAttachmentManifestSha256,
+  type ResearchAttachmentDescription,
+  type ResearchAttachmentKind,
+} from "./research-attachments/index.ts";
+export {
   createDeadlineExtensions,
   type DeadlineExtension,
   type DeadlineExtensionAdd,
@@ -498,6 +534,19 @@ export {
 export {
   createDeadlineExtensionsSome,
   type DeadlineExtensionsSome,
+} from "./deadline-extensions/index.ts";
+export {
+  createExtensionRequests,
+  type ExtensionRequest,
+  type ExtensionRequestCreate,
+  type ExtensionRequestDecision,
+  type ExtensionRequestDecisionInput,
+  type ExtensionRequestInput,
+  type ExtensionRequestList,
+  type ExtensionRequests,
+  type ExtensionRequestState,
+  type OwnExtensionRequest,
+  type OwnExtensionRequestList,
 } from "./deadline-extensions/index.ts";
 export {
   createDeadlineRequests,
@@ -631,6 +680,13 @@ export {
   type RubricCriterion,
 } from "./assignment-rubric/index.ts";
 export {
+  createWritingPaceReader,
+  type WritingPace,
+  type WritingPacePlan,
+  type WritingPaceRead,
+  type WritingPaceReader,
+} from "./writing-pace/index.ts";
+export {
   createAssignmentMilestonesStore,
   type AssignmentMilestoneChange,
   type AssignmentMilestoneRow,
@@ -758,6 +814,13 @@ export {
   type UpcomingDeadlinesRead,
   type UpcomingDeadlinesReader,
 } from "./upcoming-deadlines.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  calendarFeedEventOf,
+  createCalendarFeedStore,
+  type CalendarFeedEvent,
+  type CalendarFeedStore,
+} from "./calendar-feed.ts";
 // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
 export {
   createDeadlineCalendarReader,
@@ -821,6 +884,7 @@ export {
   type OriginSegmentInput,
   type OriginSegmentsOutcome,
   type OriginSegmentsRecordOutcome,
+  type TypedBound,
 } from "./origin-kind/index.ts";
 export {
   createDeclarationQuestionPort,
@@ -1143,6 +1207,24 @@ export function workerDatabase(): Pick<pg.Pool, "query"> {
 }
 
 /**
+ * The pool of the retention login (RETENTION_DATABASE_URL, a member of
+ * ductus_retention only; PIL-PRIJAVA-PROBLEMA-SRV): only the worker
+ * composition reaches it, and only when the variable is set. Asked on every
+ * call, so that after closePools nothing reaches the pool.
+ */
+export function retentionDatabase(): RetentionPool {
+  return registry.pool("retention");
+}
+export {
+  createProblemReportRetention,
+  ProblemReportRetentionError,
+  PURGE_PROBLEM_REPORTS_SQL,
+  type ProblemReportRetention,
+  type ProblemReportRetentionCode,
+  type RetentionPool,
+} from "./problem-report-retention.ts";
+
+/**
  * The metric_sample port of the metrics collector over the logs database
  * (LOGS_DATABASE_URL, a login of ductus_logs_writer; DAN-834-5a). The pool
  * opens on the first write; without the variable, or after closePools, the
@@ -1342,6 +1424,12 @@ export {
   type MilestoneFileFactsRefusal,
   type MilestoneFileFactsRow,
 } from "./milestone-file-facts/index.ts";
+export {
+  createMilestoneCloudSources,
+  type CloudMilestoneVersionInput,
+  type MilestoneCloudSources,
+  type MilestoneCloudSourceRefusal,
+} from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {
@@ -1350,6 +1438,7 @@ export {
   type PilotMetricsResult,
   type UsageMetricsResult,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
@@ -1433,4 +1522,16 @@ export {
   DATASET_LIMITS,
   runAnalysis,
   type AnalysisRunOutcome,
+} from "../domain/index.ts";
+// SRV-LEKTA-REFERENCA-RUTA: the pure reference verdict, for the HTTP adapter (http may not import domain).
+export { referenceQuery, verdictFromCandidates, type ReferenceToCheck } from "../domain/index.ts";
+// SRV-GDOCS: the pure rules of the export to Google Docs, for the HTTP adapter (http may not import domain).
+export {
+  GDOCS_ENABLED,
+  GDOCS_UPLOAD_URL,
+  gdocsExportName,
+  gdocsUploadBody,
+  gdocsUploadOutcome,
+  MAX_GDOCS_UPLOAD_BYTES,
+  type GdocsUploadOutcome,
 } from "../domain/index.ts";

@@ -6,10 +6,12 @@ export {
   checkEvent,
   EVENT_CATALOG,
   EVENT_KINDS,
+  INSTITUTION_ADMIN_LOG_ACTIONS,
   isEventKind,
   LOG_ACCOUNT_KINDS,
   LOG_ACTIONS,
   LOG_ACTORS,
+  OPERATOR_LOG_ACTIONS,
 } from "./catalog.ts";
 export type {
   CatalogErrorCode,

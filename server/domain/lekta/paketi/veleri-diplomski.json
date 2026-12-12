@@ -1,0 +1,214 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "veleri",
+  "profil": "veleri-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "veleri-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/veleri/drafts/veleri-diplomski.json",
+      "sha256": "c6addef4866eddf8467931805a904bd2f9f20559611e5bfbb029baa9759e554c"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/veleri/veleri.pdf",
+      "sha256": "bcd508baf14574b8955a1d06dc4179f79bfa509903b543e30ccad6894a0959fb",
+      "sourceId": "veleri-upute-formalni-izgled"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "veleri-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad piše se u A 4 formatu; tekst se piše u fontu Times New Roman veličine 12 točaka, razmak 1,5 redak, poravnan s obje strane, posebno uvučen prvi redak za veličinu jednog tabulatora (1,25), margine od 30 mm gore, dolje i lijevo te 20 mm desno.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad piše se u A 4 formatu; tekst se piše u fontu Times New Roman veličine 12 točaka, razmak 1,5 redak, poravnan s obje strane, posebno uvučen prvi redak za veličinu jednog tabulatora (1,25), margine od 30 mm gore, dolje i lijevo te 20 mm desno.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad piše se u A 4 formatu; tekst se piše u fontu Times New Roman veličine 12 točaka, razmak 1,5 redak, poravnan s obje strane, posebno uvučen prvi redak za veličinu jednog tabulatora (1,25), margine od 30 mm gore, dolje i lijevo te 20 mm desno.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad piše se u A 4 formatu; tekst se piše u fontu Times New Roman veličine 12 točaka, razmak 1,5 redak, poravnan s obje strane, posebno uvučen prvi redak za veličinu jednog tabulatora (1,25), margine od 30 mm gore, dolje i lijevo te 20 mm desno.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad piše se u A 4 formatu; tekst se piše u fontu Times New Roman veličine 12 točaka, razmak 1,5 redak, poravnan s obje strane, posebno uvučen prvi redak za veličinu jednog tabulatora (1,25), margine od 30 mm gore, dolje i lijevo te 20 mm desno.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 3,
+        "right": 2,
+        "bottom": 3,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Završni/diplomski rad piše se u A 4 formatu; tekst se piše u fontu Times New Roman veličine 12 točaka, razmak 1,5 redak, poravnan s obje strane, posebno uvučen prvi redak za veličinu jednog tabulatora (1,25), margine od 30 mm gore, dolje i lijevo te 20 mm desno.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--footnote-font",
+      "podrucje": "format",
+      "opis": "Vrsta slova biljeske",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--footnote-font",
+      "checkId": "footnote-font",
+      "label": "Vrsta slova biljeske",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font koji se koristi za bilješke je Times New Roman veličine 10 točaka.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova biljeske",
+      "vrijednost": [10],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, t. 3 Oblikovanje teksta"
+      },
+      "ruleId": "veleri-diplomski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova biljeske",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font koji se koristi za bilješke je Times New Roman veličine 10 točaka.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, t. 3 Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "veleri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (min 40 str.)",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "Upute, opseg"
+      },
+      "ruleId": "veleri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (min 40 str.)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg završnog/diplomskog rada na prijediplomskim studijima treba biti minimalno 30 stranica teksta bez priloga, a na diplomskim studijima minimalno 40 stranica teksta bez priloga.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "Upute, opseg",
+      "scored": true
+    }
+  ]
+}

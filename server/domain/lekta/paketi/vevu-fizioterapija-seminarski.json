@@ -1,0 +1,112 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vevu",
+  "profil": "vevu-fizioterapija-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vevu/drafts/vevu-fizioterapija-seminarski.json",
+      "sha256": "b7c9e59bef82aff02601ec8be93ad66797d462397b473c2dd079ca2614dbf878"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+      "sha256": "19d78b1ea8de951e97fc86b5940995e630d2107d24bc8d086830455424c793d9",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vevu-fizioterapija-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "lokator": "font"
+      },
+      "ruleId": "vevu-fizioterapija-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font rada je Times New Roman.",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vevu-fizioterapija-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "lokator": "margins"
+      },
+      "ruleId": "vevu-fizioterapija-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine 25 mm.",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vevu-fizioterapija-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "lokator": "font-size"
+      },
+      "ruleId": "vevu-fizioterapija-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše veličinom slova 12, prored 1,5.",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vevu-fizioterapija-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "lokator": "line-spacing"
+      },
+      "ruleId": "vevu-fizioterapija-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst se piše veličinom slova 12, prored 1,5.",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
+      "sourcePage": null,
+      "scored": false
+    }
+  ]
+}

@@ -87,6 +87,8 @@ export async function readFormatRules(
               profileId: format.profileId,
               packageVersion: format.packageVersion,
               citationStyle: format.citationStyle,
+              titlePageTemplateId: format.titlePageTemplateId,
+              declarationId: format.declarationId,
               rules: format.rules,
             },
           }),

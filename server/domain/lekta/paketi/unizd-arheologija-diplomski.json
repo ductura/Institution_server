@@ -1,0 +1,146 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-arheologija-diplomski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-graduate",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-arheologija-diplomski.json",
+      "sha256": "9c7a4d4e2951b5eb64a80b125cfd3784865e11943701b6aed8e538f18f3696e4"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+      "sha256": "725a5fda8628067c100a56419ac8a6f33bbdaf8a0d052fad3752540f1aa8f376",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-arheologija-diplomski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 7 (diplomski)"
+      },
+      "ruleId": "unizd-arheologija-diplomski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti ispisan racunalnim pisacem na papiru formata A4 uz standardne margine od 3 cm za lijevu i 2,5 cm za ostale strane. Tekst treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 7 (diplomski)",
+      "scored": true
+    },
+    {
+      "id": "unizd-arheologija-diplomski--margins",
+      "podrucje": "format",
+      "opis": "Margine (lijeva 3cm)",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 7 (diplomski)"
+      },
+      "ruleId": "unizd-arheologija-diplomski--margins",
+      "checkId": "margins",
+      "label": "Margine (lijeva 3cm)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti ispisan racunalnim pisacem na papiru formata A4 uz standardne margine od 3 cm za lijevu i 2,5 cm za ostale strane. Tekst treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 7 (diplomski)",
+      "scored": true
+    },
+    {
+      "id": "unizd-arheologija-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 7 (diplomski)"
+      },
+      "ruleId": "unizd-arheologija-diplomski--justify",
+      "checkId": "justify",
+      "label": "Poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Diplomski rad treba biti ispisan racunalnim pisacem na papiru formata A4 uz standardne margine od 3 cm za lijevu i 2,5 cm za ostale strane. Tekst treba pisati s obostranim poravnanjem (,,justify\").",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 7 (diplomski)",
+      "scored": true
+    },
+    {
+      "id": "unizd-arheologija-diplomski--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 7"
+      },
+      "ruleId": "unizd-arheologija-diplomski--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se vrsta slova Times New Roman, velicina slova 12 i prored 1.5.",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 7"
+    },
+    {
+      "id": "unizd-arheologija-diplomski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 7"
+      },
+      "ruleId": "unizd-arheologija-diplomski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se vrsta slova Times New Roman, velicina slova 12 i prored 1.5.",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 7"
+    },
+    {
+      "id": "unizd-arheologija-diplomski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Clanak 7"
+      },
+      "ruleId": "unizd-arheologija-diplomski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se vrsta slova Times New Roman, velicina slova 12 i prored 1.5.",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Clanak 7"
+    }
+  ]
+}

@@ -15,6 +15,9 @@ const MIN_GROUP = 5;
 const USAGE_DAYS = 28;
 /** The longest window of the action-log reads: 31 days, exactly 31 allowed. */
 const ACTION_LOG_WINDOW_MS = 31 * 24 * 60 * 60 * 1000;
+/** The header row of the extract (ACTION_LOG_EXPORT_COLUMNS of the contract). */
+const ACTION_LOG_EXPORT_HEADER =
+  "seq;at;actorKind;actorId;actorRole;actorGivenName;actorFamilyName;systemJob;action;subjectKind;subjectId;requestId;sessionId;deviceLabel";
 /** The longest window of ops.events.get: 24 hours, exactly 24 allowed. */
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 /** The one invented institution of the fake. */
@@ -332,6 +335,26 @@ export const OPS_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     return actionLogPage(query);
   },
+  // PRAVO-ZAPISNIK-IZVADAK: the administrator's extract as a CSV file; the fake
+  // keeps no record, so a valid window is the header row alone.
+  "institution.action-log-export.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const from = Date.parse(query.from);
+    const to = Date.parse(query.to);
+    if (!(from < to) || to - from > ACTION_LOG_WINDOW_MS) return { error: "invalid_input" };
+    const text = `\uFEFF${ACTION_LOG_EXPORT_HEADER}\r\n`;
+    return {
+      status: 200,
+      headers: {
+        "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="zapisnik-radnji-${query.from.slice(0, 10)}-${query.to.slice(0, 10)}.csv"`,
+      },
+      body: new Blob([new TextEncoder().encode(text)], { type: "text/csv" }),
+    };
+  },
   // NF-O-VERZIJA-SRV: the build and its release; the fake is no build, so the
   // release is invented and the administrator stands in for the operator.
   "ops.status.get": ({ account, header, query }) => {
@@ -353,6 +376,31 @@ export const OPS_HANDLERS: Handlers = {
       },
     };
   },
+  // NF-O-KOPIJE-SRV: the backups; the fake makes none, so everything is
+  // invented and the administrator stands in for the operator.
+  "ops.backups.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    if (Object.keys((query as object | undefined) ?? {}).length > 0) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 200,
+      body: {
+        lastSuccess: {
+          at: "2026-12-11T03:15:00.000Z",
+          bytes: 52428800,
+          durationMs: 184000,
+          databases: 3,
+        },
+        offsite: { state: "verified", at: "2026-12-11T03:15:00.000Z" },
+        lastFailure: null,
+        lastRestore: { at: "2026-12-01T04:00:00.000Z", ok: true, durationMs: 95000 },
+      },
+    };
+  },
   // SRV-OP-SESIJE-UZIVO: the live sessions (sessionsLive below).
   "ops.sessions-live.get": (ctx) => {
     const answer = sessionsLive(ctx);
@@ -363,6 +411,47 @@ export const OPS_HANDLERS: Handlers = {
   // institution routes). The fake keeps no history of sessions, so every day
   // is 0; the flows come from the invented works before the start of today
   // (UTC here) and keep the real rule: 1 to 4 null, the rest rounded down.
+  // SRV-MENTOR-OPTEREC: the mentor workload. Only an account with the
+  // institution_admin role reads. Every teacher and every mentor of the one
+  // invented institution, by name; the fake records no review mark, so every
+  // submitted work of a mentorship waits.
+  "institution.mentor-workload.get": ({ state, account, header, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    const mentors = state.accounts
+      .filter(
+        (candidate) =>
+          candidate.roles.includes("teacher") ||
+          state.mentorships.some((m) => m.mentorId === candidate.id),
+      )
+      .sort(
+        (a, b) =>
+          a.familyName.localeCompare(b.familyName, "hr") ||
+          a.givenName.localeCompare(b.givenName, "hr") ||
+          a.id.localeCompare(b.id),
+      )
+      .map((mentor) => {
+        const own = state.mentorships.filter((m) => m.mentorId === mentor.id);
+        const waiting = own.filter((m) =>
+          state.works.some(
+            (work) =>
+              work.assignmentId === m.assignmentId &&
+              work.studentId === m.studentId &&
+              work.state === "submitted",
+          ),
+        );
+        return {
+          mentorId: mentor.id,
+          name: { givenName: mentor.givenName, familyName: mentor.familyName },
+          mentees: new Set(own.map((m) => m.studentId)).size,
+          awaitingReview: waiting.length,
+        };
+      });
+    return { status: 200, body: { asOf: new Date(now).toISOString(), mentors } };
+  },
   "institution.usage-metrics.get": ({ state, account, header, query, now }) => {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };

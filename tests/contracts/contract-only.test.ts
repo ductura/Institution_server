@@ -37,12 +37,14 @@ import {
   createTeacherSubmissionDetailRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
   createAppStateRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
+  createOpsBackupsRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -106,6 +108,7 @@ import {
   createNotificationsRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
+  createResearchAttachmentRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createWorkMilestonesRoutesFor,
@@ -120,6 +123,7 @@ import {
   createFormatRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createSourceNotebookRoutesFor,
+  createSourceAnnotationRoutesFor,
   createWorkVersionRouteFor,
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
@@ -128,7 +132,9 @@ import {
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentAssignmentsProgressRouteFor,
+  createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
+  createStudentMaterialsRouteFor,
   createStudentSubmissionRoutesFor,
   createReceiptPdfRoutesFor,
   createStudentNoticeRouteFor,
@@ -141,6 +147,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
@@ -148,6 +155,7 @@ import {
   REFUSING_SIGNER,
   routesOf,
   STORAGE_NOT_CONFIGURED,
+  type OperatorTrail,
 } from "../../server/http/index.ts";
 
 // The operations of DAN-803 (c.6905207008, tables of PR1 to PR6), frozen: the
@@ -384,7 +392,12 @@ const SRV_V16_TEMA = [
   "work.thesis-topic-decision.post",
 ];
 const SRV_V16_POVJERENSTVO = ["work.thesis-committee.get", "work.thesis-committee.put"];
-const SRV_V16_POPIS = ["institution.thesis-overview.get"];
+const SRV_V16_POPIS = [
+  // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
+  "institution.thesis-report.get",
+  "institution.thesis-report-csv.get",
+  "institution.thesis-overview.get",
+];
 // The teacher contracts of SRV-27 (Ductus#2028 c.7009405737): contract now,
 // handlers in SRV-29, SRV-30 and SRV-31.
 const SRV_27 = [
@@ -414,6 +427,7 @@ const FROZEN: readonly string[] = [
 // route id its factory gives. A call with another writer, or one commented
 // out, is not a mount.
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
+const NO_TRAIL: OperatorTrail = () => Promise.reject(new Error("no trail"));
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
@@ -446,9 +460,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createStudentAssignmentsProgressRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createWritingPaceRouteFor(databases.main)",
+    ids: ["student.assignment-writing-pace.get"],
+    routes: () => [createWritingPaceRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createStudentEnrollmentsRouteFor(databases.main)",
     ids: ["student.enrollments.get"],
     routes: () => [createStudentEnrollmentsRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "createStudentMaterialsRouteFor(databases.main)",
+    ids: ["student.materials.list.get"],
+    routes: () => [createStudentMaterialsRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createStudentNotesRoutesFor(databases.main)",
@@ -456,9 +480,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter })",
+    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
     ids: ["settings.values.put"],
-    routes: () => [createSettingsValuesPutRoute({ writer: NO_WRITER }).contract.id],
+    routes: () => [
+      createSettingsValuesPutRoute({ writer: NO_WRITER, trail: NO_TRAIL }).contract.id,
+    ],
   },
   {
     call: "createSettingsReadRoutes(databases.main)",
@@ -661,6 +687,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createInstitutionUsageMetricsRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createMentorWorkloadRouteFor(databases.main)",
+    ids: ["institution.mentor-workload.get"],
+    routes: () => [createMentorWorkloadRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createInstitutionUsageRouteFor(databases.main)",
     ids: ["ops.institution-usage.get"],
     routes: () => [createInstitutionUsageRouteFor(NO_ACTOR).contract.id],
@@ -671,9 +702,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createSessionsLiveRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
-    call: "...createAppStateRoutesFor(databases.main, consoleLog)",
+    call: "...createAppStateRoutesFor(databases.main, { ...consoleLog, trail: operatorTrail })",
     ids: ["platform.app-state.get", "ops.app-state.get", "ops.app-state.put"],
-    routes: () => createAppStateRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+    routes: () => createAppStateRoutesFor(NO_ACTOR, { trail: NO_TRAIL }).map((r) => r.contract.id),
   },
   {
     call: "createOpsEventsRouteFor(databases.logsReader, databases.main)",
@@ -689,6 +720,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.action-log.get",
       "teacher.course-action-log.get",
       "student.action-log.get",
+      "institution.action-log-export.get",
     ],
     routes: () =>
       createActionLogRoutesFor(NO_ACTOR, {
@@ -704,6 +736,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
         { serverVersion: "0.0.0", release: { tag: null, commit: null, builtAt: null } },
       ).contract.id,
     ],
+  },
+  {
+    call: "createOpsBackupsRouteFor(databases.main, process.env)",
+    ids: ["ops.backups.get"],
+    routes: () => [createOpsBackupsRouteFor({ actorReader: NO_READER }, {}).contract.id],
   },
   {
     call: "createRetentionRouteFor(databases.main)",
@@ -743,6 +780,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.deadline-request-decision.post",
       // NF-N-SKUPNO-SRV: the extension for hand-picked students over the same database.
       "teacher.deadline-extension-some.post",
+      // STU-PRODUZENJE-ZAHTJEV: the requests for a longer deadline with a reason of N-13.
+      "student.extension-requests.get",
+      "student.extension-request.post",
+      "teacher.extension-requests.get",
+      "teacher.extension-request-decision.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1074,6 +1116,20 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
   },
   {
+    call: "...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd())",
+    ids: [
+      "student.research-attachments.post",
+      "student.research-attachments.get",
+      "student.research-attachment.put",
+      "work.research-attachment.get",
+      "teacher.research-attachments.get",
+    ],
+    routes: () =>
+      createResearchAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map(
+        (route) => route.contract.id,
+      ),
+  },
+  {
     call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
     ids: [
       "teacher.course-weekly-plan.get",
@@ -1208,6 +1264,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createSourceNotebookRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "createSourceAnnotationRoutesFor(databases.main)",
+    ids: [
+      "work.source-annotations.get",
+      "work.source-annotations.post",
+      "work.source-annotations.patch",
+      "work.source-annotations.delete",
+    ],
+    routes: () => createSourceAnnotationRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     call: "createWorkVersionRouteFor(databases.main, evidenceDeps)",
     ids: ["work.version.get"],
     routes: () => [
@@ -1326,6 +1392,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createTeacherDeadlineCalendarRouteFor(databases.main)",
     ids: ["teacher.deadline-calendar.get"],
     routes: () => [createTeacherDeadlineCalendarRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+    call: "...createCalendarFeedRoutesFor(databases.main)",
+    ids: [
+      "student.calendar-feed.get",
+      "student.calendar-feed.post",
+      "student.calendar-feed.delete",
+      "public.calendar-feed.get",
+    ],
+    routes: () => createCalendarFeedRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
@@ -1495,7 +1572,9 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
+      "student.assignment-writing-pace.get",
       "student.enrollments.get",
+      "student.materials.list.get",
       "student.submission-notes.get",
       "student.submission-notes.post",
       "settings.values.put",
@@ -1558,6 +1637,7 @@ describe("routes the entry point mounts itself", () => {
       "analysis.runs.post",
       "ops.pilot-metrics.get",
       "institution.usage-metrics.get",
+      "institution.mentor-workload.get",
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
@@ -1569,7 +1649,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.action-log.get",
       "teacher.course-action-log.get",
       "student.action-log.get",
+      "institution.action-log-export.get",
       "ops.status.get",
+      "ops.backups.get",
       "institution.retention.get",
       "work.access.get",
       ...TEACHER_ROSTER_ROUTES,
@@ -1585,6 +1667,10 @@ describe("routes the entry point mounts itself", () => {
       "teacher.deadline-requests.get",
       "teacher.deadline-request-decision.post",
       "teacher.deadline-extension-some.post",
+      "student.extension-requests.get",
+      "student.extension-request.post",
+      "teacher.extension-requests.get",
+      "teacher.extension-request-decision.post",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
@@ -1686,6 +1772,11 @@ describe("routes the entry point mounts itself", () => {
       "notifications.muted-kinds-all.put",
       "work.attachments.post",
       "work.attachments.get",
+      "student.research-attachments.post",
+      "student.research-attachments.get",
+      "student.research-attachment.put",
+      "work.research-attachment.get",
+      "teacher.research-attachments.get",
       "teacher.course-weekly-plan.get",
       "teacher.course-week.put",
       "teacher.course-week-materials.post",
@@ -1744,6 +1835,10 @@ describe("routes the entry point mounts itself", () => {
       "work.source-notes.post",
       "work.source-notes.patch",
       "work.source-notes.delete",
+      "work.source-annotations.get",
+      "work.source-annotations.post",
+      "work.source-annotations.patch",
+      "work.source-annotations.delete",
       "work.version.get",
       "work.compare.get",
       "institution.acknowledgment.post",
@@ -1769,6 +1864,10 @@ describe("routes the entry point mounts itself", () => {
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
+      "student.calendar-feed.get",
+      "student.calendar-feed.post",
+      "student.calendar-feed.delete",
+      "public.calendar-feed.get",
       "evidence.log-inclusion.get",
       "evidence.log-consistency.get",
       "evidence.log-keys.get",
@@ -1838,12 +1937,14 @@ describe("routes the entry point mounts itself", () => {
   });
 
   it("a call commented out, removed or given another writer is not a mount", () => {
-    const call = "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter })";
+    const call =
+      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })";
     for (const entry of [
       `// ${call},`,
       `/* ${call}, */`,
       "",
-      "createSettingsValuesPutRoute({ writer: fakeWriter }),",
+      "createSettingsValuesPutRoute({ writer: fakeWriter, trail: operatorTrail }),",
+      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),",
       "createSettingsValuesPutRoute(),",
     ]) {
       expect(entryMounted(entry)).toEqual([]);

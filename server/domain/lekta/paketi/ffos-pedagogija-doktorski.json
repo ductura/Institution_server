@@ -1,0 +1,132 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "ffos",
+  "profil": "ffos-pedagogija-doktorski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/ffos/drafts/ffos-pedagogija-doktorski.json",
+      "sha256": "3a8770baa5a5faa17a2635a2ffd18ec28e2e98fa477f677b64714d118eeb17e8"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+      "sha256": "30ff44a6c1e1a7dfdec5600ab084ab15e1fefb495cbdb6d91d59e9158f9ea4f7",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "ffos-pedagogija-doktorski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Lijeva i desna margina: 2,5 cm Gornja i donja margina: 2,5 cm",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "osim gdje je drugačije navedeno, upotrebljava se Times New Roman 12",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "osim gdje je drugačije navedeno, upotrebljava se Times New Roman 12",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored: 1,5 redak",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Poravnanje: obostrano.",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)",
+      "scored": true
+    }
+  ]
+}

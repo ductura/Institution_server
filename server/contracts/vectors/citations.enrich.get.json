@@ -1,0 +1,180 @@
+{
+  "route": "citations.enrich.get",
+  "vectors": [
+    {
+      "name": "doi-candidate",
+      "kind": "success",
+      "request": {
+        "query": {
+          "doi": "10.99999/izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "candidate": {
+            "provider": "crossref",
+            "score": 1,
+            "fields": {
+              "authors": "Izmišljenić, Roko",
+              "title": "Izmišljeni rad",
+              "year": "2025",
+              "container": "Izmišljeni časopis",
+              "doi": "10.99999/izmisljeni"
+            },
+            "provenance": {
+              "url": "https://doi.org/10.99999/izmisljeni",
+              "label": "Crossref"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "no-candidate",
+      "kind": "success",
+      "request": {
+        "query": {
+          "title": "Nepostojeći izmišljeni naslov"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "candidate": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "query": {
+          "doi": "10.99999/izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "query": {
+          "doi": "10.99999/izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "year": "2025"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input"
+        }
+      }
+    },
+    {
+      "name": "too-many-requests",
+      "kind": "error",
+      "code": "too_many_requests",
+      "request": {
+        "query": {
+          "doi": "10.99999/izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 429,
+        "contentType": "application/json",
+        "body": {
+          "error": "too_many_requests"
+        },
+        "headers": {
+          "retry-after": "1"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "query": {
+          "doi": "10.99999/izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable"
+        }
+      }
+    },
+    {
+      "name": "timeout",
+      "kind": "error",
+      "code": "timeout",
+      "request": {
+        "query": {
+          "doi": "10.99999/izmisljeni"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "timeout"
+        }
+      }
+    }
+  ]
+}

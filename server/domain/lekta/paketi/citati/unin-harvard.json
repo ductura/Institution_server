@@ -1,0 +1,22 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/unin-harvard.json",
+      "sha256": "1918f85079d6e9e50b8d92cd3391c3e0e4988c107b2499d611caf8a7fb06c0fb"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "unin-harvard",
+  "fakultet": "unin",
+  "stil": "harvard",
+  "status": "potvrdeno",
+  "ishod": "style-pin",
+  "naziv": "Harvard (službene upute UNIN, društvene znanosti)",
+  "sourceId": "unin-upute-radovi-2026",
+  "potvrdeno": "2026-07-10",
+  "vrsteIzvora": [],
+  "lokator": "data/tools/citation-specs/verified/unin-harvard.json"
+}

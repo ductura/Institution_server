@@ -1,0 +1,235 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "algebra",
+  "profil": "algebra-bernays-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/algebra/drafts/algebra-bernays-seminarski.json",
+      "sha256": "70bceb4bca0cc52d3306ad5b4ff75854806acf0c535ad9bdebdec1089a4c6fdd"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+      "sha256": "0783562022f7ac7fca02cc35dd6fdf47adf939f871e3b02bed2f6237dd6e2d3f",
+      "sourceId": "algebra-bernays-upute-seminarski-2015"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "algebra-bernays-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "veličina slova u tekstu (font size) treba biti 12 točaka",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "prored (line spacing) treba biti 1,5 u glavnom tekstu rada",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored fusnota",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored fusnota",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "jednostruki (1) u bilješkama (fusnotama)",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "font"
+      },
+      "ruleId": "algebra-bernays-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "permission",
+      "quote": "vrsta slova (font) može biti Times New Roman",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "algebra-bernays-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "tekst treba biti formatiran u blok (justify) s uvučenim prvim retkom odlomka",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "margine trebaju biti po 2,5 centimetara sa svake strane (gore/dolje, lijevo/desno)",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeracija stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeracija stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "stranice u radu treba označiti rednim (arapskim) brojevima. Preporučuje se da se brojevi stranica stavljaju u donji desni kut.",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Papir kojim se koristi treba biti standardni bijeli, A4 formata (kopirni papir).",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 15,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "algebra-bernays-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "preporučuje se opseg seminarskoga rada od 15 do 20 stranica teksta",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Nacin citiranja",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "algebra-bernays-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Nacin citiranja",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Pri izradi seminarskoga rada studenti se trebaju koristiti harvardskim stilom citiranja.",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    }
+  ]
+}

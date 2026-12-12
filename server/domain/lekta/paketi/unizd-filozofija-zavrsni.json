@@ -1,0 +1,81 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "unizd",
+  "profil": "unizd-filozofija-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "unizd-final",
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/unizd/drafts/unizd-filozofija-zavrsni.json",
+      "sha256": "237ddbf94ff5434c4d78214e0eebe46196dc542b5f1f64af1230fe8a6f761705"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
+      "sha256": "f50c5276e73217bcb2f711516204cd167365a514f24654cd145a773a21eb8afb",
+      "sourceId": "unizd-filozofija-preporuke-zavrsni"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "unizd-filozofija-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Font (preporuka)",
+      "vrijednost": ["Times New Roman"],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
+        "lokator": "Preporuke Strucnog vijeca (zavrsni)"
+      },
+      "ruleId": "unizd-filozofija-zavrsni--font",
+      "checkId": "font",
+      "label": "Font (preporuka)",
+      "category": "format",
+      "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
+      "sourceId": "unizd-filozofija-preporuke-zavrsni",
+      "sourcePage": "Preporuke Strucnog vijeca (zavrsni)"
+    },
+    {
+      "id": "unizd-filozofija-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova (preporuka)",
+      "vrijednost": [12],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
+        "lokator": "Preporuke Strucnog vijeca (zavrsni)"
+      },
+      "ruleId": "unizd-filozofija-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova (preporuka)",
+      "category": "format",
+      "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
+      "sourceId": "unizd-filozofija-preporuke-zavrsni",
+      "sourcePage": "Preporuke Strucnog vijeca (zavrsni)"
+    },
+    {
+      "id": "unizd-filozofija-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored (preporuka)",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
+        "lokator": "Preporuke Strucnog vijeca (zavrsni)"
+      },
+      "ruleId": "unizd-filozofija-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored (preporuka)",
+      "category": "format",
+      "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
+      "sourceId": "unizd-filozofija-preporuke-zavrsni",
+      "sourcePage": "Preporuke Strucnog vijeca (zavrsni)"
+    }
+  ]
+}

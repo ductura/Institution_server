@@ -1,0 +1,333 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "foozpu",
+  "profil": "foozpu-seminarski",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/foozpu/drafts/foozpu-seminarski.json",
+      "sha256": "57e3864685f2f061b0d1349f0a08dc609cec61fcbaf56a028aae0a4e86655b33"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+      "sha256": "a1e273dbb25df236c81fba2fec3def3626acc9403a7532b94aac0d3fa31da920",
+      "sourceId": "fooz-upute-seminarski-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "foozpu-seminarski--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Arial"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "vrsta slova (font) treba biti Arial;",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": 12,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "veličina slova u tekstu (font size) treba biti 12 točaka, podrubne bilješke (fusnote) trebaju biti 10 točaka, a naslovi i podnaslovi 14 točaka;",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--footnote-size",
+      "podrucje": "format",
+      "opis": "Velicina slova u fusnotama",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--footnote-size",
+      "checkId": "footnote-size",
+      "label": "Velicina slova u fusnotama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "veličina slova u tekstu (font size) treba biti 12 točaka, podrubne bilješke (fusnote) trebaju biti 10 točaka, a naslovi i podnaslovi 14 točaka;",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored treba biti 1,5 u glavnom tekstu rada, a jednostruki (1) u podrubnim bilješkama (fusnotama);",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--footnote-spacing",
+      "podrucje": "format",
+      "opis": "Prored u fusnotama",
+      "vrijednost": 1,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--footnote-spacing",
+      "checkId": "footnote-spacing",
+      "label": "Prored u fusnotama",
+      "category": "format",
+      "modality": "directive",
+      "quote": "prored treba biti 1,5 u glavnom tekstu rada, a jednostruki (1) u podrubnim bilješkama (fusnotama);",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "tekst treba biti obostrano poravnan (justify) s uvučenim prvim retkom odlomka (1 centimetar);",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "margine trebaju biti po 2,5 centimetara sa svake strane (gore/dolje, lijevo/ desno);",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "stranice u radu trebaju se označiti rednim (arapskim) brojevima u donjem desnom kutu.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (preporuceno 12 do 15 str.)",
+      "vrijednost": {
+        "min": 12,
+        "max": 15
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (preporuceno 12 do 15 str.)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Ovisno o temi, preporučuje se opseg rada od 12 do 15 stranica, odnosno 21.600 do 27.000 slovnih mjesta uključujući razmake.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 3 izvora literature",
+      "vrijednost": 3,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 4"
+      },
+      "ruleId": "foozpu-seminarski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje 3 izvora literature",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Za izradu seminara student je obvezan koristiti najmanje 3 različita izvora literature.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--toc",
+      "podrucje": "structure",
+      "opis": "Sadrzaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "foozpu-seminarski--toc",
+      "checkId": "toc",
+      "label": "Sadrzaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj koji odražava strukturu seminarskog rada tako što prikazuje tematske dijelove rada (poglavlja)",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 6",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--required-sections-intro",
+      "podrucje": "structure",
+      "opis": "Uvod",
+      "vrijednost": [
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": ["Uvod"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "foozpu-seminarski--required-sections-intro",
+      "checkId": "required-sections",
+      "label": "Uvod",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Uvod u kojem su navedene osnovne naznake teme koja se obrađuje u radu",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 6",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--required-sections-conclusion",
+      "podrucje": "structure",
+      "opis": "Zakljucak",
+      "vrijednost": [
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": ["Zaključak", "Zakljucak"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "foozpu-seminarski--required-sections-conclusion",
+      "checkId": "required-sections",
+      "label": "Zakljucak",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Zaključak koji je završni dio teksta u kojem se na temelju prethodne rasprave",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 6",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--required-sections-references",
+      "podrucje": "structure",
+      "opis": "Popis literature",
+      "vrijednost": [
+        {
+          "key": "references",
+          "label": "Popis literature",
+          "terms": ["Popis literature", "Literatura"]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PDF str. 6"
+      },
+      "ruleId": "foozpu-seminarski--required-sections-references",
+      "checkId": "required-sections",
+      "label": "Popis literature",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Popis literature koji sadrži bibliografske podatke o djelima i izvorima korištenim",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PDF str. 6",
+      "scored": true
+    }
+  ]
+}

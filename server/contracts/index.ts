@@ -26,8 +26,10 @@ import {
   institutionUsageGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionMentorWorkloadGet,
   sessionsLiveRoutes,
   appStateRoutes,
+  gdocsRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -59,9 +61,11 @@ import {
   settingsRoutes,
   sourceLookupPost,
   sourceSearchPost,
+  citationCheckRoutes,
   studentRoutes,
   studentSourcesRoutes,
   sourceNotebookRoutes,
+  sourceAnnotationRoutes,
   sourceProofsRoutes,
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
@@ -86,6 +90,7 @@ import {
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
   assignmentRubricRoutes,
+  writingPaceRoutes,
   assignmentMilestonesRoutes,
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
@@ -108,6 +113,7 @@ import {
   courseAssistantRoutes,
   practiceFeedbackRoutes,
   upcomingDeadlinesRoutes,
+  calendarFeedRoutes,
   teacherDeadlineCalendarRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
@@ -115,6 +121,7 @@ import {
   collaborationSuggestionsRoutes,
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
+  researchAttachmentRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
@@ -137,6 +144,7 @@ import {
   teacherCoursePassingRulesRoutes,
   courseSyllabusRoutes,
   courseWeeklyPlanRoutes,
+  studentMaterialsRoutes,
   courseAnnouncementsRoutes,
   workCompareRoutes,
   directEditRoutes,
@@ -270,6 +278,8 @@ export {
   teacherCourseWeekPut,
   teacherCourseWeeklyPlanGet,
 } from "./routes/index.ts";
+// SRV-STU-GRADIVO-SVE: every material of the student's courses.
+export { StudentMaterial, studentMaterialsListGet } from "./routes/index.ts";
 // NF-N-OBJAVA-SRV: announcements of a teacher to a course or a seminar group.
 export {
   COURSE_ANNOUNCEMENT_BODY_MAX,
@@ -330,6 +340,10 @@ export {
   USAGE_METRICS_DAYS,
   USAGE_STUDENT_STEPS,
   USAGE_TEACHER_STEPS,
+  InstitutionMentorWorkload,
+  institutionMentorWorkloadGet,
+  MENTOR_WORKLOAD_MAX_MENTORS,
+  MentorWorkloadRow,
 } from "./routes/index.ts";
 export {
   INSTITUTION_BRANDING_MAX_BODY_BYTES,
@@ -351,17 +365,20 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsEventsGet, opsStatus } from "./routes/index.ts";
+export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
   ACTION_LOG_ACTOR_ROLES,
+  ACTION_LOG_EXPORT_COLUMNS,
+  ACTION_LOG_EXPORT_MAX,
   ACTION_LOG_PAGE,
   ACTION_LOG_SUBJECT_KINDS,
   ACTION_LOG_SYSTEM_JOBS,
   ACTION_LOG_WINDOW_DAYS,
   ActionLogEntry,
   ActionLogPage,
+  institutionActionLogExportGet,
   institutionActionLogGet,
   opsActionLogGet,
   studentActionLogGet,
@@ -452,7 +469,11 @@ export {
   ThesisCommitteeInput,
   thesisCommitteeRoutes,
   THESIS_OVERVIEW_DEFAULT_LIMIT,
+  THESIS_REPORT_MIN_GROUP,
+  THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  institutionThesisReportCsvGet,
+  institutionThesisReportGet,
   thesisOverviewRoutes,
   practiceJournalRoutes,
   peerReviewRoutes,
@@ -473,6 +494,20 @@ export {
   UpcomingDeadlinesBody,
   upcomingDeadlinesGet,
 } from "./routes/index.ts";
+// STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student.
+export {
+  CALENDAR_FEED_MAX_EVENTS,
+  CALENDAR_FEED_PAST_DAYS,
+  CALENDAR_FEED_PUBLIC_PATH,
+  CALENDAR_FEED_TOKEN_PATTERN,
+  CalendarFeedCreated,
+  CalendarFeedState,
+  calendarFeedRoutes,
+  publicCalendarFeedGet,
+  studentCalendarFeedDelete,
+  studentCalendarFeedGet,
+  studentCalendarFeedPost,
+} from "./routes/index.ts";
 export {
   DEADLINE_CALENDAR_KINDS,
   DEADLINE_CALENDAR_LIMITS,
@@ -486,6 +521,7 @@ export {
   evidenceLogKeysGet,
 } from "./routes/index.ts";
 export { sourceNotebookRoutes };
+export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./routes/index.ts";
 export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
@@ -495,6 +531,12 @@ export {
   assignmentRubricRoutes,
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
+} from "./routes/index.ts";
+export {
+  studentAssignmentWritingPaceGet,
+  WRITING_PACE_HISTORY_DAYS,
+  WritingPace,
+  writingPaceRoutes,
 } from "./routes/index.ts";
 export {
   AssignmentMilestone,
@@ -593,7 +635,16 @@ export {
   RoutedProblemReport,
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
+export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
+export {
+  researchAttachmentGet,
+  researchAttachmentRoutes,
+  studentResearchAttachmentPut,
+  studentResearchAttachmentsGet,
+  studentResearchAttachmentsPost,
+  teacherResearchAttachmentsGet,
+} from "./routes/index.ts";
 export {
   CLIENT_APP_VERSION_PATTERN,
   CLIENT_CONTEXT_VALUES,
@@ -646,6 +697,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studentRoutes,
   ...studentSourcesRoutes,
   ...sourceNotebookRoutes,
+  ...sourceAnnotationRoutes,
   ...attachmentRoutes,
   ...sourceProofsRoutes,
   ...textCheckConfigRoutes,
@@ -664,6 +716,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...assignmentRubricRoutes,
+  ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,
@@ -672,9 +725,11 @@ export const ROUTES: readonly RouteContract[] = [
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
+  institutionMentorWorkloadGet,
   institutionUsageGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
+  ...gdocsRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
@@ -726,6 +781,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workExportRoutes,
   sourceLookupPost,
   sourceSearchPost,
+  ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
@@ -747,6 +803,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherCoursePassingRulesRoutes,
   ...courseSyllabusRoutes,
   ...courseWeeklyPlanRoutes,
+  ...studentMaterialsRoutes,
   ...courseAnnouncementsRoutes,
   ...workCompareRoutes,
   ...directEditRoutes,
@@ -785,6 +842,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseAssistantRoutes,
   ...practiceFeedbackRoutes,
   ...upcomingDeadlinesRoutes,
+  ...calendarFeedRoutes,
   ...teacherDeadlineCalendarRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
@@ -792,6 +850,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...collaborationSuggestionsRoutes,
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
+  ...researchAttachmentRoutes,
 ];
 
 /**

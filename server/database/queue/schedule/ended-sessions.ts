@@ -40,10 +40,19 @@ function refusal(thrown: unknown): ScheduledJobError {
 }
 
 export function createEndedSessionsPurge(client: RetentionClient): EndedSessionsPurge {
+  return createCutPurge(client, PURGE_SQL);
+}
+
+/**
+ * A purge by a cut over one retention function that takes the cut as its only
+ * parameter and answers one row with `deleted` (PIL-PRIJAVA-PROBLEMA-SRV: the
+ * problem reports use the same shape, problem-reports.ts).
+ */
+export function createCutPurge(client: RetentionClient, purgeSql: string): EndedSessionsPurge {
   async function call(before: Date): Promise<number> {
     const time = before.getTime();
     if (!Number.isFinite(time)) throw new ScheduledJobError("invalid_cut");
-    const { rows } = await client.query(PURGE_SQL, [before.toISOString()]);
+    const { rows } = await client.query(purgeSql, [before.toISOString()]);
     const deleted: unknown = rows.length === 1 ? rows[0]?.["deleted"] : undefined;
     if (typeof deleted !== "number" || !Number.isSafeInteger(deleted) || deleted < 0)
       throw new ScheduledJobError("invalid_count");

@@ -9,9 +9,14 @@ export {
 } from "../log/index.ts";
 export { createAuthRoutes } from "./auth.ts";
 export { createStudentNotesRoutesFor } from "./student-notes.ts";
-export { createWorkSourceCheckRouteFor, createWorkSourceRoutesFor } from "./work-sources/index.ts";
+export {
+  createWorkSourceCheckRouteFor,
+  createWorkSourceExistenceRouteFor,
+  createWorkSourceRoutesFor,
+} from "./work-sources/index.ts";
 export { CROSSREF_GATE } from "./crossref-gate.ts";
 export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
+export { createSourceAnnotationRoutesFor } from "./source-annotations/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
 export { createCollaborationCommentsRouteFor } from "./collaboration-comments/index.ts";
 export { createCommentConfirmationRouteFor } from "./collaboration-comments/index.ts";
@@ -49,6 +54,7 @@ export {
   createEventExplanationRoutesFor,
 } from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
@@ -57,6 +63,7 @@ export {
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createWritingPaceRouteFor } from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesRoutes,
   createAssignmentMilestonesRoutesFor,
@@ -88,6 +95,7 @@ export {
   createInstitutionUsageMetricsRouteFor,
   createPilotMetricsRouteFor,
 } from "./pilot-metrics/index.ts";
+export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
@@ -107,6 +115,7 @@ export {
 export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/index.ts";
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
+export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,
@@ -200,6 +209,7 @@ export {
 export { openAiBaseUrlOf, openAiBaseUrlProblems } from "../external/assistant/index.ts";
 export { createSourceLookupRouteFor } from "./source-lookup.ts";
 export { createSourceSearchRouteFor } from "./source-search.ts";
+export { createCitationCheckRoutesFor } from "./citation-check.ts";
 export { createPublicVerificationRoutesFor } from "./public-verification.ts";
 export {
   CLIENT_CONTEXT_MAX_BYTES,
@@ -430,7 +440,15 @@ export {
   workerEnvironmentProblems,
   type WorkerProcess,
 } from "./worker-composition.ts";
-export { REQUEST_ID_HEADER, requestIdOf } from "./request-id.ts";
+export { REQUEST_ID_HEADER, requestIdOf, requestIdQuiet } from "./request-id.ts";
+export {
+  createOperatorTrail,
+  operatorTrailFor,
+  type OperatorTrail,
+  type OperatorTrailOptions,
+  type TrailRefusal,
+} from "./operator-trail.ts";
+export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
@@ -523,6 +541,7 @@ export {
 } from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
+export { createStudentMaterialsRouteFor } from "./student-materials/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
 export {
   createRosterImportRoutes,
@@ -570,6 +589,12 @@ export {
   createTeacherDeadlineCalendarRoute,
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
+// STU-KALENDAR-VEZA: the student's calendar link and its public feed.
+export {
+  CALENDAR_CONTENT_TYPE,
+  createCalendarFeedRoutes,
+  createCalendarFeedRoutesFor,
+} from "./calendar-feed.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export { createEvidenceLogRoutes, createEvidenceLogRoutesFor } from "./evidence-log.ts";
 export {
@@ -650,6 +675,8 @@ export {
   type CloudImportDeps,
   type CloudSessionStore,
 } from "./cloud-import/index.ts";
+// SRV-GDOCS: import from and export to Google Docs, off behind GDOCS_ENABLED.
+export { createGdocsRoutes, createGdocsRoutesFor, type GdocsDeps } from "./gdocs/index.ts";
 export {
   createStudentSubmissionRoutes,
   createStudentSubmissionRoutesFor,

@@ -1,0 +1,67 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "izvori": [
+    {
+      "datoteka": "data/tools/citation-specs/verified/fhs.json",
+      "sha256": "1d18bc20be7c62c95ce26df0a49e0cce41363051dc526b751d09bdc58e4ea9fc"
+    }
+  ],
+  "vrsta": "citati",
+  "id": "fhs",
+  "fakultet": "fhs",
+  "stil": "fhs-apa",
+  "status": "potvrdeno",
+  "ishod": "custom-spec",
+  "naziv": "Prilagođeni APA 7 autor-godina (službene upute FHS za diplomski rad)",
+  "sourceId": "fhs-upute-diplomski-2026",
+  "potvrdeno": "2026-07-10",
+  "datumPristupa": false,
+  "autori": {
+    "order": "family-first",
+    "initials": "dotted-spaced",
+    "separator": ", ",
+    "finalJoiner": " i "
+  },
+  "uTekstu": {
+    "nacin": "author-year"
+  },
+  "numeriranje": null,
+  "literatura": {
+    "sort": "alphabetical"
+  },
+  "vrsteIzvora": [
+    {
+      "vrsta": "knjiga",
+      "predlozak": "{authors} ({year}). {title}. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "publisher"]
+    },
+    {
+      "vrsta": "poglavlje",
+      "predlozak": "{authors} ({year}). {title}. U {editor} (ur.), {container}[[ (str. {pages})]]. {place}: {publisher}.",
+      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "place", "publisher"]
+    },
+    {
+      "vrsta": "clanak",
+      "predlozak": "{authors} ({year}). {title}. {container}, {volume}[[({issue})]], {pages}.",
+      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+    },
+    {
+      "vrsta": "mrezni",
+      "predlozak": "{authors} ({year}). {title}.[[ {container}.]] {url}",
+      "obaveznaPolja": ["authors", "year", "title", "url"]
+    },
+    {
+      "vrsta": "zavrsni",
+      "predlozak": "{authors} ({year}). {title}. {place}: {institution}.",
+      "obaveznaPolja": ["authors", "year", "title", "place", "institution"]
+    },
+    {
+      "vrsta": "propis",
+      "predlozak": "{title}. {container}, br. {issue}.",
+      "obaveznaPolja": ["title", "container", "issue"]
+    }
+  ],
+  "lokator": "data/tools/citation-specs/verified/fhs.json"
+}

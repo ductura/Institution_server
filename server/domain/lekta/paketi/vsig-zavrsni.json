@@ -1,0 +1,197 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vsig",
+  "profil": "vsig-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vsig/drafts/vsig-zavrsni.json",
+      "sha256": "12a58050c4811932a4e4c874f859838e0d49cd1eda8cd88d872bb2c977c1d5b0"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+      "sha256": "153d6b271e89d4959e39cfda51852fcbcdf221dbfa8e84c4fba0676a49e73c0b",
+      "sourceId": "vsig-pravilnik-2023"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vsig-zavrsni--font",
+      "podrucje": "format",
+      "opis": "Vrsta slova",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
+      },
+      "ruleId": "vsig-zavrsni--font",
+      "checkId": "font",
+      "label": "Vrsta slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Font — Times New Roman",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)",
+      "scored": true
+    },
+    {
+      "id": "vsig-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Velicina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
+      },
+      "ruleId": "vsig-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Velicina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Veličina fonta — 12",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)",
+      "scored": true
+    },
+    {
+      "id": "vsig-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
+      },
+      "ruleId": "vsig-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Margine — margina 2,5 cm sa svake strane",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)",
+      "scored": true
+    },
+    {
+      "id": "vsig-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 1.5,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)"
+      },
+      "ruleId": "vsig-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Prored — 1,5 redak",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'Općenito — oblikovanje', str. 17/41 (PDF str. 17)",
+      "scored": true
+    },
+    {
+      "id": "vsig-zavrsni--page-numbers",
+      "podrucje": "format",
+      "opis": "Numeriranje stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, str. 24/41 (PDF str. 24)"
+      },
+      "ruleId": "vsig-zavrsni--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Numeriranje stranica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst Rada počinje UVODOM. Ovo je prva stranica koja je numerirana (broj 1). Kako se stranice broje od naslovne stranice (1. stranice knjižnoga bloka, ne od korica), ali se NE označavaju, ne pišu se (naslovna stranica, sažeci, sadržaj), UVOD počinje najranije na 4. stranici.",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, str. 24/41 (PDF str. 24)",
+      "scored": true
+    },
+    {
+      "id": "vsig-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "custom",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, odjeljak 'NAVOĐENJE IZVORA', str. 26/41 (PDF str. 26)"
+      },
+      "ruleId": "vsig-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U ovoj uputi je sadržano samo nekoliko primjera navođenja izvora koji se najčešće koriste. Zaostale izvore možete konzultirati ovu stranicu ili priručnik Publication Manual of the American Psychological Association prema kojem su i rađene ove upute.",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'NAVOĐENJE IZVORA', str. 26/41 (PDF str. 26)",
+      "scored": true
+    },
+    {
+      "id": "vsig-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": ["sažetak", "abstract"]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "Sadržaj",
+          "terms": ["sadržaj"]
+        },
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": ["uvod"]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": ["zaključak"]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": ["literatura", "popis literature"]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute za izradu Rada, odjeljak 'STRUKTURA RADA', str. 21-24/41 (PDF str. 21-24)"
+      },
+      "ruleId": "vsig-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "quote": "TEORIJSKI RAD (STRUČNI) Rad treba sadržavati sljedeća poglavlja: - Sadržaj - Uvod (teorijska pozadina, dosadašnje spoznaje, problem) - Razrada teme po poglavljima i potpoglavljima - Zaključak - Literatura (minimalno 15 referenci) - Prilozi. [Uz to, str. 21: 'Nakon naslovne stranice, slijedi stranica na kojoj se nalaze naslovi, sažeci (250 — 300 riječi) i ključne riječi, na hrvatskom i engleskom jeziku.' Eksperimentalni rad dodatno traži Ciljeve i hipoteze, Metode istraživanja, Rezultate i Raspravu — struktura je dualna, ovisno o vrsti rada, pa je popis dan kao zajednička okosnica.]",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'STRUKTURA RADA', str. 21-24/41 (PDF str. 21-24)",
+      "scored": false
+    }
+  ]
+}

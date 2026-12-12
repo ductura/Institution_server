@@ -1,0 +1,195 @@
+{
+  "packageVersion": "1.0.0",
+  "lektaCommit": "272ea0f90c42",
+  "jezik": "hr",
+  "fakultet": "vef",
+  "profil": "vef-specijalisticki",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": null,
+  "izjavaId": null,
+  "izvori": [
+    {
+      "datoteka": "data/profiles/vef/drafts/vef-specijalisticki.json",
+      "sha256": "c683cb18f6f9a504cd62312d9120cd5c0bb310a3293e6724b5830d735a838d09"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+    },
+    {
+      "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+      "sha256": "beade216bc460543083c30262355e52503a09335366acc3b2b08593a7c3ece5d",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018"
+    }
+  ],
+  "pravila": [
+    {
+      "id": "vef-specijalisticki--font",
+      "podrucje": "format",
+      "opis": "Font",
+      "vrijednost": ["Times New Roman"],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--font",
+      "checkId": "font",
+      "label": "Font",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo veličine 12 tipografskih točaka tipa Times New Roman s obvezatnom potporom svih hrvatskih znakova",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova",
+      "vrijednost": [12],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pismo veličine 12 tipografskih točaka",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--lines-per-page",
+      "podrucje": "format",
+      "opis": "Redaka po stranici (kapacitet)",
+      "vrijednost": {
+        "min": 28,
+        "max": 32
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--lines-per-page",
+      "checkId": "lines-per-page",
+      "label": "Redaka po stranici (kapacitet)",
+      "category": "format",
+      "modality": "directive",
+      "quote": "u dvostrukom proredu (28-32 retka po stranici; pismo veličine 12 tipografskih točaka tipa Times New Roman",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored",
+      "vrijednost": 2,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored",
+      "category": "format",
+      "modality": "directive",
+      "quote": "u dvostrukom proredu",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--margins",
+      "podrucje": "format",
+      "opis": "Margine",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 2.5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--margins",
+      "checkId": "margins",
+      "label": "Margine",
+      "category": "format",
+      "modality": "directive",
+      "quote": "sa slobodnim rubnicima od 2,5 cm",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira",
+      "vrijednost": "A4",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira",
+      "category": "format",
+      "modality": "directive",
+      "quote": "papiru standardne veličine (A4, 210x297 mm)",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--page-numbers",
+      "podrucje": "format",
+      "opis": "Brojevi stranica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 1, uvodni odlomak"
+      },
+      "ruleId": "vef-specijalisticki--page-numbers",
+      "checkId": "page-numbers",
+      "label": "Brojevi stranica",
+      "category": "format",
+      "modality": "obligation",
+      "quote": "Sve stranice osim naslovnice moraju biti numerirane",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 1, uvodni odlomak",
+      "scored": true
+    },
+    {
+      "id": "vef-specijalisticki--toc",
+      "podrucje": "structure",
+      "opis": "Sadržaj",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-specijalisticki-2018.pdf",
+        "lokator": "PDF, str. 2, odjeljak 4. Sadržaj specijalističkog rada"
+      },
+      "ruleId": "vef-specijalisticki--toc",
+      "checkId": "toc",
+      "label": "Sadržaj",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj specijalističkog rada navodi poglavlja i brojeve stranica na kojima poglavlja započinju",
+      "sourceId": "vef-specijalisticki-oblikovanje-2018",
+      "sourcePage": "PDF, str. 2, odjeljak 4. Sadržaj specijalističkog rada",
+      "scored": true
+    }
+  ]
+}

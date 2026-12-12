@@ -11,7 +11,7 @@
 // enters through the same reader, manifest and RPC as a file upload, marked
 // importKind cloud-version and evidence kind imported, and is confirmed with
 // work.imports.confirm.post.
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -25,15 +25,19 @@ import {
   isWorkId,
   MAX_IMPORT_RAW_BYTES,
   ROUTES,
+  UUID_V4_PATTERN,
   workIdFromPath,
   type CloudImportProvider,
 } from "../../contracts/index.ts";
 import {
   createActorReader,
   createImports,
+  createMilestoneCloudSources,
   type ActorReader,
+  type CloudMilestoneVersionInput,
   type ImportRefusal,
   type Imports,
+  type MilestoneCloudSources,
   type WithActor,
 } from "../../database/index.ts";
 import {
@@ -58,6 +62,7 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+import { readVersion } from "../import/index.ts";
 
 import { createCloudSessionStore, type CloudSessionStore } from "./store.ts";
 
@@ -76,13 +81,21 @@ const CALLBACK_CONTRACT = find("cloud-imports.callback.get");
 const VERSIONS_CONTRACT = find("work.cloud-imports.versions.get");
 const READ_CONTRACT = find("work.cloud-imports.versions.post");
 const DISCONNECT_CONTRACT = find("cloud-imports.disconnect.post");
+const MILESTONE_IMPORT_CONTRACT = find("work.cloud-imports.milestone-versions.post");
+const CLOUD_SOURCE_CONTRACT = find("work.milestone-versions.cloud-source.get");
 const BODY_TIMEOUT_MS = 15_000;
+const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
+/** A milestone id as the contract takes it (WorkMilestoneId): any case, kept lower case. */
+const MILESTONE_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
+const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 /** A token is dropped this long before the provider's own end. */
 const TOKEN_SKEW_MS = 60_000;
 const CALLBACK_PAGE = '<!doctype html><html lang="hr"><title>Ductura</title></html>';
 
 export type CloudImportDeps = {
   readonly imports: Imports;
+  /** The versions imported against a milestone, with their provider (PROC-DRIVE-SRV); without it those routes are 503. */
+  readonly milestones?: MilestoneCloudSources;
   /** Whether the session is live, for the routes without a work (app.current_actor()). */
   readonly actors: Pick<ActorReader, "currentActor" | "currentActorWithInstitution">;
   /** The institution's own switch per source (default off); a source needs it and the client. */
@@ -505,11 +518,177 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
     },
   };
 
-  return [providers, connect, callback, versions, read, disconnect];
+  /**
+   * Asks the provider to revoke a token this route took; never fails the answer. The report
+   * carries a fixed message only: a provider's error could name the token.
+   */
+  const revokeQuietly = async (
+    provider: CloudImportProvider,
+    accessToken: string,
+    requestId: string,
+  ): Promise<void> => {
+    try {
+      await deps.drive.revoke(provider, accessToken);
+    } catch {
+      reportServerError(
+        "route",
+        new Error("cloud token not revoked"),
+        requestId,
+        MILESTONE_IMPORT_CONTRACT.id,
+      );
+    }
+  };
+
+  const importMilestoneVersions: Route = {
+    contract: MILESTONE_IMPORT_CONTRACT,
+    async handle(request, response, params) {
+      const scope = workScope(request, response, params);
+      if (scope === undefined) return;
+      const milestoneId = params?.milestoneId ?? "";
+      if (!MILESTONE_ID.test(milestoneId)) return refuse(response, 404, "not_found");
+      const body = (await jsonBody(request, response, MILESTONE_IMPORT_CONTRACT)) as
+        { fileRef: string; versionIds: string[] } | undefined;
+      if (body === undefined) return;
+      if (new Set(body.versionIds).size !== body.versionIds.length) {
+        return refuse(response, 422, "invalid_input");
+      }
+      const milestones = deps.milestones;
+      if (milestones === undefined) return sendProblem(response, 503, "unavailable");
+      const { provider } = scope;
+      let accessToken: string | undefined;
+      try {
+        // Only the student owner passes the gate's scope, so another's work costs no call
+        // to the provider. As for an uploaded version (PROC-KT-SRV), whether the assignment
+        // allows an import into the editor does not decide; the database does at prepare.
+        const gate = await deps.imports.gate(scope.token, scope.documentId);
+        if (gate.status !== "allowed" && gate.status !== "not_allowed") {
+          return refusalOf(response, gate.status);
+        }
+        if (!enabled(provider) || !(await institutionAllows(scope.token, provider)))
+          return sendProblem(response, 503, "cloud_import_disabled");
+        const sessionKey = sessionKeyOf(scope.token);
+        accessToken = deps.store.token(sessionKey, provider, now());
+        if (accessToken === undefined) return sendProblem(response, 409, "cloud_not_connected");
+        // One import per consent (C-14): the token is forgotten now and revoked at the end.
+        deps.store.dropToken(sessionKey, provider);
+        const kept: CloudMilestoneVersionInput[] = [];
+        const contents: unknown[] = [];
+        for (const versionId of body.versionIds) {
+          const version = await deps.drive.readVersion(
+            provider,
+            accessToken,
+            body.fileRef,
+            versionId,
+            MAX_IMPORT_RAW_BYTES,
+          );
+          if (!version.ok) {
+            if (version.reason === "invalid") return sendProblem(response, 422, "invalid_document");
+            return answerRefusal(response, version.reason, sessionKey, provider);
+          }
+          const read = readVersion(version.value.bytes);
+          if (!read.ok) {
+            return read.tooLarge
+              ? sendProblem(response, 413, "body_too_large")
+              : sendProblem(response, 422, "invalid_document");
+          }
+          kept.push({
+            versionId: randomUUID(),
+            fileFormat: read.format,
+            rawByteLength: version.value.bytes.length,
+            content: read.canonical,
+            contentSha256: sha256Hex(read.canonical),
+            providerSavedAt: version.value.savedAt,
+          });
+          contents.push(read.content);
+        }
+        const lowerMilestoneId = milestoneId.toLowerCase();
+        const stored = await milestones.prepareAll(scope.token, {
+          documentId: scope.documentId,
+          milestoneId: lowerMilestoneId,
+          provider,
+          versions: kept,
+        });
+        if (stored.status === "not_allowed")
+          return sendProblem(response, 403, "import_not_allowed");
+        if (stored.status !== "prepared") return refusalOf(response, stored.status);
+        if (stored.preparedAt.length !== kept.length) {
+          throw new Error("prepared versions do not match the versions read");
+        }
+        return sendJson(response, 201, {
+          versions: kept.map((version, index) => ({
+            versionId: version.versionId,
+            milestoneId: lowerMilestoneId,
+            contentSha256: version.contentSha256,
+            source: "import",
+            evidenceKind: "imported",
+            provider,
+            providerSavedAt: version.providerSavedAt,
+            fileFormat: version.fileFormat,
+            content: contents[index],
+            rawByteLength: version.rawByteLength,
+            // Each version expires from its own prepare time, as confirm enforces.
+            expiresAt: new Date(
+              Date.parse(stored.preparedAt[index]!) + IMPORT_PENDING_LIFETIME_MS,
+            ).toISOString(),
+          })),
+        });
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), MILESTONE_IMPORT_CONTRACT.id);
+        return sendProblem(response, 503, "unavailable");
+      } finally {
+        if (accessToken !== undefined) {
+          await revokeQuietly(provider, accessToken, requestIdOf(response));
+        }
+      }
+    },
+  };
+
+  const cloudSource: Route = {
+    contract: CLOUD_SOURCE_CONTRACT,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const documentId = workIdFromPath(params?.documentId ?? "");
+      const versionId = params?.versionId ?? "";
+      if (documentId === null || !isWorkId(documentId) || !UUID_V4.test(versionId)) {
+        return refuse(response, 404, "not_found");
+      }
+      const milestones = deps.milestones;
+      if (milestones === undefined) return sendProblem(response, 503, "unavailable");
+      try {
+        const answer = await milestones.read(token, documentId, versionId);
+        if (answer.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (answer.status === "unavailable") return sendProblem(response, 503, "unavailable");
+        if (answer.status !== "read" || answer.source === null) {
+          return sendProblem(response, 404, "not_found");
+        }
+        return sendJson(response, 200, {
+          versionId,
+          source: "import",
+          provider: answer.source.provider,
+          providerSavedAt: answer.source.providerSavedAt,
+        });
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), CLOUD_SOURCE_CONTRACT.id);
+        return sendProblem(response, 503, "unavailable");
+      }
+    },
+  };
+
+  return [
+    providers,
+    connect,
+    callback,
+    versions,
+    read,
+    disconnect,
+    importMilestoneVersions,
+    cloudSource,
+  ];
 }
 
 /**
- * The six routes over main's withActor, the environment's OAuth clients and
+ * The eight routes over main's withActor, the environment's OAuth clients and
  * the given fetch; one store per process. Without APP_ORIGIN or a client, the
  * provider is off.
  */
@@ -521,14 +700,17 @@ export function createCloudImportRoutesFor(
     readonly appOrigin: string | null;
     /** The institutions' switches; read from config/faculties when not given (tests give theirs). */
     readonly sources?: InstitutionImportSources;
+    /** SRV-GDOCS: the process's one store, shared with the gdocs routes; a fresh one when not given. */
+    readonly store?: CloudSessionStore;
   },
 ): Route[] {
   return createCloudImportRoutes({
     imports: createImports(main.withActor),
+    milestones: createMilestoneCloudSources(main.withActor),
     actors: createActorReader(main.withActor),
     sources: options.sources ?? readInstitutionImportSources(resolve("config/faculties")),
     drive: createCloudDrive(cloudDriveConfigOf(env), options.fetch),
-    store: createCloudSessionStore(),
+    store: options.store ?? createCloudSessionStore(),
     appOrigin: options.appOrigin,
   });
 }

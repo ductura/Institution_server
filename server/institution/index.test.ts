@@ -24,6 +24,7 @@ describe("server/institution public interface", () => {
       "ROSTER_IMPORT_MAX_ROWS",
       "WORK_TYPES",
       "accessLogCursorOf",
+      "createCalendarLinks",
       "createInstitutionService",
       "createStudentNotes",
       // NF-PRAVEDNOST: the signals of the evidence that accommodation kinds explain.

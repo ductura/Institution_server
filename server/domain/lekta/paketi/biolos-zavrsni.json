@@ -1,13 +1,20 @@
 {
   "packageVersion": "1.0.0",
-  "lektaCommit": "d340aca91352",
+  "lektaCommit": "272ea0f90c42",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-zavrsni",
+  "statusProfila": "nepotvrdeno",
+  "naslovnicaId": "biolos-final",
+  "izjavaId": "biolos-official",
   "izvori": [
     {
       "datoteka": "data/profiles/biolos/drafts/biolos-zavrsni.json",
       "sha256": "806a295941b9e78c973ab84ed0972a7a254badf3cbcf1b9d077f86d20e631a32"
+    },
+    {
+      "datoteka": "data/profiles/verified-profiles.json",
+      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
     },
     {
       "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
