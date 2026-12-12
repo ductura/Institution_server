@@ -2,6 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { OPERATOR_DOOR, RequestRef } from "./institution-onboarding.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-USTANOVA-ZNAK (Ductus#2063, Daniel 3 Dec 2026): the display mark of the
@@ -66,7 +67,7 @@ export type InstitutionBranding = Static<typeof InstitutionBranding>;
  * texts: the contract generator compiles one level of nested object only.
  * logoMediaType and logoBase64 are both null (no logo) or both set.
  */
-export const InstitutionBrandingInput = closed({
+const BRANDING_INPUT = {
   shortLabel: ShortLabel,
   universityNameHr: UniversityName,
   universityNameEn: UniversityName,
@@ -77,7 +78,8 @@ export const InstitutionBrandingInput = closed({
     Type.String({ minLength: 4, maxLength: 349_528, pattern: "^[A-Za-z0-9+/]+={0,2}$" }),
     Type.Null(),
   ]),
-});
+};
+export const InstitutionBrandingInput = closed(BRANDING_INPUT);
 export type InstitutionBrandingInput = Static<typeof InstitutionBrandingInput>;
 
 export const institutionBrandingGet = defineRoute({
@@ -152,8 +154,50 @@ export const institutionBrandingPut = defineRoute({
   ],
 });
 
+/** The body limit of the operator's PUT: the administrator's and the reference. */
+export const OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES = INSTITUTION_BRANDING_MAX_BODY_BYTES + 512;
+
+/** The administrator's body and the reference of the written request. */
+export const OpsInstitutionBrandingInput = closed({ ...BRANDING_INPUT, requestRef: RequestRef });
+
+// NF-O-USTANOVE-SRV: the platform operator sets the mark of the chosen
+// institution, named by its slug, when it is brought in.
+export const opsInstitutionBrandingPut = defineRoute({
+  id: "ops.institution-branding.put",
+  method: "PUT",
+  path: "/api/v1/ops/institutions/{slug}/branding",
+  inventory: "app/api/ops/institutions/[slug]/branding/route.ts",
+  access: "operator",
+  summary: `The operator replaces the display mark of the institution named by its slug: exactly the body of institution.branding.put and requestRef, the reference of the institution's written request, sent as application/json, at most 360512 bytes, under the same rules (PNG or WebP only, never SVG; 422 otherwise). An unknown slug is 404. The row keeps the request's reference in place of an administrator, and every accepted write is logged with the operator's account. The answer is the stored mark, as institution.branding.get gives it to the institution. ${OPERATOR_DOOR}`,
+  request: {
+    params: closed({ slug: Type.String({ minLength: 1, maxLength: 64 }) }),
+    contentType: "application/json",
+    maxBodyBytes: OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
+    body: OpsInstitutionBrandingInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the stored mark",
+      body: InstitutionBranding,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthenticated"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const institutionBrandingRoutes = [
   institutionBrandingGet,
   institutionBrandingLogoGet,
   institutionBrandingPut,
+  opsInstitutionBrandingPut,
 ] as const;
