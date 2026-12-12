@@ -85,7 +85,7 @@ INSERT INTO settings.value (level, institution_id, key, value) VALUES
 SELECT is(pg_temp.ask(actor, $$ SELECT coalesce(app.my_lekta_profile()::text, '-') $$), expected, description)
 FROM (VALUES ('ana', '"demo-profil-a"', 'a student reads the profile of the own institution'),
              ('vesna', '"demo-profil-a"', 'a teacher reads it'),
-             ('boris', '-', 'an account without a course or role reads none, without a refusal'),
+             ('nina', '-', 'an account without a course, mentorship or confirmed role reads none, without a refusal'),
              ('tomo', '-', 'another institution without a profile reads none')) AS cases(actor, expected, description);
 SELECT is(pg_temp.ask('anon', $$ SELECT coalesce(app.my_lekta_profile()::text, '-') $$), '-',
   'anonymous reads no profile');
