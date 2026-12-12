@@ -65,8 +65,10 @@ export function createMyIsvuSyncReader(withActor: WithActor): MyIsvuSyncReader {
 
 /** Thrown by `within` to roll the step back and answer `answer`. */
 export class IsvuGradeRollback<T> extends Error {
-  constructor(readonly answer: T) {
+  readonly answer: T;
+  constructor(answer: T) {
     super("isvu grade export rolled back");
+    this.answer = answer;
   }
 }
 
