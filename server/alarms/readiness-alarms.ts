@@ -58,6 +58,21 @@ type KindState = {
   // one or on nothing. A repeated resolve changes nothing in the store; a
   // repeated raise lands on the open episode and only counts it again.
   endUnsure: boolean;
+  // The opening was passed to events.opened and no close was confirmed since.
+  announced: boolean;
+};
+
+/**
+ * What the tracker tells the out-of-app notice (NF-O-ALARMI-DOJAVA-SRV):
+ * opened when this replica's raise reaches the store for an alarm it has not
+ * announced, closed when the store confirms the close of an announced alarm.
+ * settle runs on every report, so a notice held back by the window goes out
+ * later. None of them may throw or wait; a throw is swallowed here.
+ */
+export type AlarmEvents = {
+  opened?(kind: OpsAlarmKind): void;
+  closed?(kind: OpsAlarmKind): void;
+  settle?(): void;
 };
 
 /**
@@ -77,6 +92,7 @@ export function createAlarmTracker(
   onError: AlarmStoreError = () => {},
   reachable: StoreReachable = () => true,
   now: () => number = Date.now,
+  events: AlarmEvents = {},
 ) {
   const state = new Map<OpsAlarmKind, KindState>(
     OPS_ALARM_KINDS.map((kind) => [
@@ -88,6 +104,7 @@ export function createAlarmTracker(
         owedRaise: false,
         resolving: false,
         endUnsure: false,
+        announced: false,
       },
     ]),
   );
@@ -97,6 +114,14 @@ export function createAlarmTracker(
   // What the latest report said of the store. A run in progress checks it
   // before every write, so a report of an outage stops the writes left in it.
   let up = true;
+
+  function tell(event: "opened" | "closed", kind: OpsAlarmKind): void {
+    try {
+      events[event]?.(kind);
+    } catch {
+      // The notice is only a report; its failure changes nothing.
+    }
+  }
 
   // null when the write failed; otherwise true, except a resolve the store
   // refused, which is false. Anything but true from resolve counts as refused,
@@ -126,6 +151,10 @@ export function createAlarmTracker(
     s.endUnsure = closed === null;
     s.stored = closed === null ? undefined : closed ? "resolved" : "held";
     s.writtenAt = now();
+    if (closed === true && s.announced) {
+      s.announced = false;
+      tell("closed", kind);
+    }
     return closed !== null;
   }
 
@@ -140,6 +169,10 @@ export function createAlarmTracker(
         s.stored = "raised";
         s.writtenAt = now();
         s.owedRaise = false;
+        if (!s.announced) {
+          s.announced = true;
+          tell("opened", kind);
+        }
       }
       if (s.wanted === "resolved" && (s.stored === undefined || s.stored === "raised" || due)) {
         if (!up) return;
@@ -168,6 +201,11 @@ export function createAlarmTracker(
 
   return {
     observe(capabilities: unknown): Promise<void> {
+      try {
+        events.settle?.();
+      } catch {
+        // See tell.
+      }
       for (const [kind, target] of Object.entries(readinessAlarmTargets(capabilities)) as Array<
         [OpsAlarmKind, OpsAlarmTarget]
       >) {

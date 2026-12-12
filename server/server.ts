@@ -287,12 +287,14 @@ import {
   createWorkAccommodationRoutesFor,
   actionRecorderFor,
   teachingRecordFor,
+  readinessAlarmsFor,
 } from "./http/index.ts";
 import {
   deploymentProblems,
   errorReportEnvironment,
   errorReportProblems,
   errorReportSettings,
+  alarmNoticeProblems,
   institutionsProblems,
   isNonProductionBuild,
   isStagingDeployment,
@@ -361,6 +363,7 @@ const problems = [
   ...deploymentProblems(process.env),
   ...rateLimitConfig.problems,
   ...kmsProblems(process.env),
+  ...alarmNoticeProblems(process.env),
   // AI-EU-ADRESA: OPENAI_BASE_URL unset is Europe; a value outside the closed
   // list refuses the start instead of falling back to the US.
   ...openAiBaseUrlProblems(process.env),
@@ -506,7 +509,21 @@ async function main(): Promise<void> {
   // One reader of session idle limits per process: the idle tracker reads
   // through it and the network engineer's cache_clear empties its cache.
   const idleMinutesFor = createIdleMinutesFor(databases.main.withActor);
-  const checkReadiness = readinessCheckFor(databases.main, evidenceDeps);
+  // NF-O-ALARMI-DOJAVA-SRV: each readiness report also goes to the alarm
+  // channel, which opens and closes the alarms of identity.ops_alarm and tells
+  // the operators outside the app (mail, addresses from the environment).
+  // observe never rejects and never changes what readiness answers.
+  const readinessAlarms = readinessAlarmsFor(process.env);
+  const probeReadiness = readinessCheckFor(databases.main, evidenceDeps);
+  const checkReadiness: typeof probeReadiness = async () => {
+    const report = await probeReadiness();
+    void readinessAlarms.observe(
+      typeof report === "object" && report !== null
+        ? Object.getOwnPropertyDescriptor(report, "capabilities")?.value
+        : undefined,
+    );
+    return report;
+  };
   // SRV-INFRA-METRIKE: the numbers of the host and of this process for the
   // infrastructure view, one reading of /proc and the cgroup every 15 s, the
   // newest hour kept in memory; the timer never keeps the process alive.

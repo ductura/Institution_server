@@ -1,5 +1,5 @@
 import { fc, test } from "@fast-check/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { OpsAlarmKind } from "../domain/ops/alarm.ts";
 
@@ -607,3 +607,57 @@ async function unsettled(promises: Array<Promise<unknown>>): Promise<number> {
   await new Promise((resolve) => setTimeout(resolve, 0));
   return promises.length - done;
 }
+
+// NF-O-ALARMI-DOJAVA-SRV: what the tracker tells the notice.
+describe("createAlarmTracker events", () => {
+  function store() {
+    return {
+      raise: vi.fn(() => Promise.resolve()),
+      resolve: vi.fn(() => Promise.resolve(true)),
+    };
+  }
+
+  it("announces an opening once, however often the raise is refreshed, and its close once", async () => {
+    let t = 0;
+    const events = { opened: vi.fn(), closed: vi.fn(), settle: vi.fn() };
+    const tracker = createAlarmTracker(store(), undefined, undefined, () => t, events);
+    await tracker.observe({ database: "nedostupno" });
+    t += 31_000;
+    await tracker.observe({ database: "nedostupno" });
+    expect(events.opened.mock.calls).toEqual([["ready_database"]]);
+    await tracker.observe({ database: "ok" });
+    t += 31_000;
+    await tracker.observe({ database: "ok" });
+    expect(events.closed.mock.calls).toEqual([["ready_database"]]);
+    expect(events.settle).toHaveBeenCalledTimes(4);
+  });
+
+  it("announces a new opening after a close, not a close nobody saw open, and not a refused close", async () => {
+    const events = { opened: vi.fn(), closed: vi.fn() };
+    const s = store();
+    const tracker = createAlarmTracker(s, undefined, undefined, Date.now, events);
+    await tracker.observe({ storage: "ok" });
+    expect(events.closed).not.toHaveBeenCalled();
+    await tracker.observe({ storage: "nedostupno" });
+    s.resolve.mockResolvedValueOnce(false);
+    await tracker.observe({ storage: "ok" });
+    expect(events.closed).not.toHaveBeenCalled(); // another replica still holds it
+    await tracker.observe({ storage: "nedostupno" });
+    expect(events.opened).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not changed by a notice that throws", async () => {
+    const events = {
+      opened: vi.fn(() => {
+        throw new Error("x");
+      }),
+      settle: vi.fn(() => {
+        throw new Error("y");
+      }),
+    };
+    const s = store();
+    const tracker = createAlarmTracker(s, undefined, undefined, Date.now, events);
+    await expect(tracker.observe({ queue: "nedostupno" })).resolves.toBeUndefined();
+    expect(s.raise).toHaveBeenCalledWith("ready_queue");
+  });
+});

@@ -110,6 +110,8 @@ export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
+// NF-O-ALARMI-DOJAVA-SRV: the readiness alarm channel, mounted by server.ts.
+export { readinessAlarmsFor } from "../alarms/index.ts";
 export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,

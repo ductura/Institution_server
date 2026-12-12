@@ -1,0 +1,168 @@
+import type { OpsAlarmKind } from "../domain/ops/alarm.ts";
+
+// NF-O-ALARMI-DOJAVA-SRV: the out-of-app notice of an alarm. One mail to each
+// operator address when an alarm opens and one when it closes, at most one
+// round of mails per alarm in intervalMs. A change that falls inside the
+// window is not lost: the alarm's latest state is kept, and the round that is
+// owed goes out on the first call after the window, with the state the alarm
+// is in then. So an alarm that flaps sends one mail per window, never two
+// that contradict each other, and a close that was held back still arrives.
+// A mail names the kind of the alarm and the time, never a person, an
+// institution, an address or an error text (PRODUCT 5).
+
+/** The slice of the mail service the notice needs; the service has it. */
+export type AlarmMailer = {
+  send(message: { to: string; subject: string; text: string }): Promise<{ ok: boolean }>;
+};
+
+export type AlarmNoticeState = "opened" | "closed";
+
+/** Told the kind, the state and the closed reason of a failed round, never the address. */
+export type AlarmNoticeError = (
+  kind: OpsAlarmKind,
+  state: AlarmNoticeState,
+  reason: "unavailable" | "gave_up",
+) => void;
+
+/** A state is tried this many rounds before it is dropped, so a mail service that stays off is not retried for ever. */
+export const MAX_NOTICE_ATTEMPTS = 3;
+
+const KIND_LABEL: Readonly<Record<OpsAlarmKind, string>> = Object.freeze({
+  ready_database: "baza podataka",
+  ready_storage: "spremište zapisa",
+  ready_queue: "pozadinski poslovi",
+  ready_signing: "potpisivanje zapisa",
+});
+
+/** The text of a notice: subject and body, in Croatian, from the closed kind and the time. */
+export function alarmNoticeMessage(
+  kind: OpsAlarmKind,
+  state: AlarmNoticeState,
+  at: Date,
+): { subject: string; text: string } {
+  const label = KIND_LABEL[kind];
+  const time = at.toISOString();
+  if (state === "opened") {
+    return {
+      subject: `Ductura: alarm otvoren (${label})`,
+      text: `Alarm „${label}” otvoren je ${time}.\nStanje i potvrdu alarma vidiš na ploči alarma u operatorskom sučelju.`,
+    };
+  }
+  return {
+    subject: `Ductura: alarm zatvoren (${label})`,
+    text: `Alarm „${label}” zatvoren je ${time}.\nPovijest alarma vidiš na ploči alarma u operatorskom sučelju.`,
+  };
+}
+
+type KindState = {
+  desired: AlarmNoticeState | undefined;
+  sent: AlarmNoticeState | undefined;
+  lastRoundAt: number | undefined;
+  attempts: number;
+  inFlight: boolean;
+};
+
+export type AlarmNotifierOptions = {
+  mailer: AlarmMailer;
+  /** Addresses from the environment; none means no notice. */
+  recipients: readonly string[];
+  /** The window of one round per alarm. */
+  intervalMs: number;
+  now?: () => number;
+  onError?: AlarmNoticeError;
+};
+
+/**
+ * Notices for one process. opened/closed record what the alarm now is and
+ * settle() is called on every report so a held-back round goes out once the
+ * window is over; neither ever rejects or waits for the mail. drain() waits
+ * for the rounds in progress (shutdown and tests).
+ */
+export function createAlarmNotifier(options: AlarmNotifierOptions) {
+  const { mailer, recipients, intervalMs } = options;
+  const now = options.now ?? Date.now;
+  const onError = options.onError ?? (() => {});
+  const states = new Map<OpsAlarmKind, KindState>();
+  const running = new Set<Promise<void>>();
+
+  function stateOf(kind: OpsAlarmKind): KindState {
+    let s = states.get(kind);
+    if (s === undefined) {
+      s = {
+        desired: undefined,
+        sent: undefined,
+        lastRoundAt: undefined,
+        attempts: 0,
+        inFlight: false,
+      };
+      states.set(kind, s);
+    }
+    return s;
+  }
+
+  function report(kind: OpsAlarmKind, state: AlarmNoticeState, reason: "unavailable" | "gave_up") {
+    try {
+      onError(kind, state, reason);
+    } catch {
+      // The hook is only a report; its failure changes nothing.
+    }
+  }
+
+  async function round(kind: OpsAlarmKind, s: KindState, state: AlarmNoticeState, at: number) {
+    const { subject, text } = alarmNoticeMessage(kind, state, new Date(at));
+    let delivered = false;
+    // Every address is tried even when an earlier one fails; one delivery is enough to count the round.
+    for (const to of recipients) {
+      try {
+        if ((await mailer.send({ to, subject, text })).ok) delivered = true;
+      } catch {
+        // A throwing mailer is a failed delivery, nothing more.
+      }
+    }
+    s.inFlight = false;
+    if (delivered) {
+      s.sent = state;
+      s.attempts = 0;
+    } else {
+      s.attempts += 1;
+      if (s.attempts >= MAX_NOTICE_ATTEMPTS) {
+        s.sent = state;
+        s.attempts = 0;
+        report(kind, state, "gave_up");
+      } else {
+        report(kind, state, "unavailable");
+      }
+    }
+  }
+
+  function consider(kind: OpsAlarmKind): void {
+    const s = states.get(kind);
+    if (s === undefined || s.inFlight || recipients.length === 0) return;
+    const state = s.desired;
+    if (state === undefined || state === s.sent) return;
+    // An alarm that was never announced and is already closed needs no notice.
+    if (state === "closed" && s.sent === undefined) return;
+    const at = now();
+    if (s.lastRoundAt !== undefined && at - s.lastRoundAt < intervalMs) return;
+    s.inFlight = true;
+    s.lastRoundAt = at;
+    const run = round(kind, s, state, at).finally(() => running.delete(run));
+    running.add(run);
+  }
+
+  function record(kind: OpsAlarmKind, state: AlarmNoticeState): void {
+    stateOf(kind).desired = state;
+    consider(kind);
+  }
+
+  return {
+    opened: (kind: OpsAlarmKind) => record(kind, "opened"),
+    closed: (kind: OpsAlarmKind) => record(kind, "closed"),
+    settle(): void {
+      for (const kind of [...states.keys()]) consider(kind);
+    },
+    async drain(): Promise<void> {
+      while (running.size > 0) await Promise.all([...running]);
+    },
+  };
+}

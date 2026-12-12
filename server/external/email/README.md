@@ -8,7 +8,7 @@ Slanje e-pošte: lokalno Mailpit, u produkciji usluga u EU-u. Servis (`createEma
 
 ## Tko ga zove
 
-`legal`, `deletion` i `http`. Adapter stvara `http` i predaje ga područjima kao port; ona ga uvoze samo s `import type`.
+`legal`, `deletion` i `http`. `alarms` (NF-O-ALARMI-DOJAVA-SRV) dobiva servis kao port (`AlarmMailer`) iz `http`. Adapter stvara `http` i predaje ga područjima kao port; ona ga uvoze samo s `import type`.
 
 ## Koje podatke dira
 
