@@ -165,21 +165,23 @@ END
 $$;
 REVOKE ALL ON FUNCTION institution.require_transfer_admin() FROM PUBLIC;
 
--- The committees in force of the institution's works that name p_user: the work, the change in
--- force and the person's role in it. Internal.
-CREATE FUNCTION institution.committee_places_of(p_institution_id uuid, p_user_id uuid)
+-- The committees in force of the works of the session's institution (never an argument, U1) that
+-- name p_user: the work, the change in force and the person's role in it. Internal.
+CREATE FUNCTION institution.committee_places_of(p_user_id uuid)
 RETURNS TABLE (document_id text, change_id uuid, role text)
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT c.document_id, c.id, m.role
-    FROM (SELECT DISTINCT ON (x.document_id) x.document_id, x.id
-            FROM institution.work_thesis_committee_change x
-           WHERE x.institution_id = p_institution_id
-           ORDER BY x.document_id, x.seq DESC) c
+    FROM app.current_actor() a
+    CROSS JOIN LATERAL (
+      SELECT DISTINCT ON (x.document_id) x.document_id, x.id
+        FROM institution.work_thesis_committee_change x
+       WHERE x.institution_id = a.institution_id
+       ORDER BY x.document_id, x.seq DESC) c
     JOIN institution.work_thesis_committee_member m
-      ON m.change_id = c.id AND m.institution_id = p_institution_id AND m.user_id = p_user_id
+      ON m.change_id = c.id AND m.institution_id = a.institution_id AND m.user_id = p_user_id
 $$;
-REVOKE ALL ON FUNCTION institution.committee_places_of(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.committee_places_of(uuid) FROM PUBLIC;
 
 -- An instant as the contracts write it: UTC, milliseconds, Z.
 CREATE FUNCTION institution.transfer_instant(p_at timestamptz) RETURNS text
@@ -214,7 +216,7 @@ BEGIN
                  AND m.ended_at IS NULL), '[]'::jsonb),
     coalesce((SELECT jsonb_agg(jsonb_build_object('documentId', p.document_id, 'role', p.role)
                      ORDER BY p.document_id)
-                FROM institution.committee_places_of(v_actor.institution_id, p_teacher_id) p), '[]'::jsonb),
+                FROM institution.committee_places_of(p_teacher_id) p), '[]'::jsonb),
     coalesce((SELECT jsonb_agg(jsonb_build_object(
                        'courseId', c.id, 'name', c.name, 'academicYear', c.academic_year,
                        'holder', h.holder)
@@ -273,13 +275,13 @@ BEGIN
    ORDER BY m.id FOR UPDATE;
   PERFORM pg_advisory_xact_lock(
             hashtextextended('work_thesis_committee:' || v_actor.institution_id || ':' || p.document_id, 0))
-     FROM (SELECT DISTINCT x.document_id FROM institution.committee_places_of(v_actor.institution_id, p_from_id) x
+     FROM (SELECT DISTINCT x.document_id FROM institution.committee_places_of(p_from_id) x
             ORDER BY x.document_id) p;
 
   IF EXISTS (SELECT 1 FROM institution.mentorship m
               WHERE m.institution_id = v_actor.institution_id AND m.mentor_id = p_from_id
                 AND m.ended_at IS NULL AND m.student_id = p_to_id)
-     OR EXISTS (SELECT 1 FROM institution.committee_places_of(v_actor.institution_id, p_from_id) p
+     OR EXISTS (SELECT 1 FROM institution.committee_places_of(p_from_id) p
                  CROSS JOIN LATERAL collaboration.document_scope(p.document_id) s
                  WHERE s.principal_id = p_to_id) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
@@ -288,7 +290,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM institution.mentorship m
                   WHERE m.institution_id = v_actor.institution_id AND m.mentor_id = p_from_id
                     AND m.ended_at IS NULL)
-     AND NOT EXISTS (SELECT 1 FROM institution.committee_places_of(v_actor.institution_id, p_from_id)) THEN
+     AND NOT EXISTS (SELECT 1 FROM institution.committee_places_of(p_from_id)) THEN
     RETURN QUERY SELECT NULL::uuid, 0, 0;
     RETURN;
   END IF;
@@ -325,7 +327,7 @@ BEGIN
   -- teacher in the person's place (one chair at most: a new teacher already in the list keeps the
   -- higher of the two roles).
   FOR v_place IN
-    SELECT p.document_id, p.change_id FROM institution.committee_places_of(v_actor.institution_id, p_from_id) p
+    SELECT p.document_id, p.change_id FROM institution.committee_places_of(p_from_id) p
      ORDER BY p.document_id
   LOOP
     INSERT INTO institution.work_thesis_committee_change (institution_id, document_id, changed_by)

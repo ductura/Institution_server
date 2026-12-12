@@ -181,3 +181,11 @@ export function createThesisStore(withActor: WithActor) {
 }
 
 export type ThesisStore = ReturnType<typeof createThesisStore>;
+
+// NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work (./transfer.ts).
+export {
+  createMentorshipTransferStore,
+  readTransferPreview,
+  type MentorshipTransferStore,
+  type TransferPreview,
+} from "./transfer.ts";

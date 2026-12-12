@@ -28,7 +28,11 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
-import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import {
+  readTransferPreview,
+  type ActorTransaction,
+  type WithActor,
+} from "../../database/index.ts";
 import { recordActivity } from "../../session/index.ts";
 
 import {
@@ -124,9 +128,13 @@ function revoke(withActor: WithActor): Run {
         if (rows.length !== 1 || typeof outcome !== "boolean") {
           throw new Error("invalid teacher role revocation result");
         }
-        return outcome;
+        // NF-A-MENTOR-PRIJENOS-SRV: what the person still holds, in the same transaction, instead
+        // of leaving it silently; none for a person who is not of the caller's institution.
+        return { outcome, pending: await readTransferPreview(tx, teacherId) };
       });
-      return { ok: true, body: { revoked } };
+      const body: Record<string, unknown> = { revoked: revoked.outcome };
+      if (revoked.pending !== null) body.pendingTransfer = revoked.pending;
+      return { ok: true, body };
     } catch (error) {
       const code = codeOf(error);
       if (code === "ZD401") return REFUSED.unauthorized;

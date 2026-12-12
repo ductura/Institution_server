@@ -50,6 +50,8 @@ const OWN_LIST_KINDS = new Set([
   "revision_sent",
   "mentorship_requested",
   "course_announcement",
+  // NF-A-MENTOR-PRIJENOS-SRV: mentor_changed has its own list (mentorship.mentor-changes.list.get).
+  "mentor_changed",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;

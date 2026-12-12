@@ -64,11 +64,14 @@ const LISTS: readonly (readonly [string, string | null])[] = [
   ["notifications.mentorship-opened.list.get", "mentorship_opened"],
   ["notifications.work-events.list.get", null],
   ["notifications.course-announcements.list.get", null],
+  // NF-A-MENTOR-PRIJENOS-SRV: the student's notice that the mentor changed.
+  ["mentorship.mentor-changes.list.get", null],
 ];
 // NF-N-OBJAVA-SRV: the kind of notifications.course-announcements.list.get is in neither
 // NOTIFICATION_KINDS nor NOTIFICATION_KINDS_ALL (a wider enum in notifications.muted-kinds-*
 // would break clients); the store keeps its archive and snooze all the same.
-const UNMUTABLE_KINDS = ["course_announcement"] as const;
+// NF-A-MENTOR-PRIJENOS-SRV: mentor_changed likewise.
+const UNMUTABLE_KINDS = ["course_announcement", "mentor_changed"] as const;
 
 describe("the kinds that keep an archive and a snooze", () => {
   it("are the kinds of the store, mentorship_opened included, in the fixed order", () => {
