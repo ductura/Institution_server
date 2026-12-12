@@ -289,8 +289,8 @@ export const BIBLIOGRAPHY_REJECTIONS = [
 /**
  * The text of one file, in UTF-16 units: the most an import takes and the most an export holds. An
  * export that would pass it is refused (413 too_large) instead of written, so every file this
- * server does write can be imported again; a list of 500 sources of the largest allowed shape can
- * be longer than this in CSL JSON, and is the case that is refused.
+ * server does write can be imported again. A list of 500 sources of the largest allowed shape is
+ * longer than this in every format, and is refused.
  */
 export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
 const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);

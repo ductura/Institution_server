@@ -1,9 +1,15 @@
+import { randomUUID } from "node:crypto";
+
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { BIBLIOGRAPHY_TEXT_LIMIT, planBibliographyImport } from "../../database/index.ts";
+import {
+  BIBLIOGRAPHY_TEXT_LIMIT,
+  planBibliographyImport,
+  serializeBibliography,
+} from "../../database/index.ts";
 
 import { createWorkSourceBibliographyRoutesFor } from "./bibliography.ts";
 
@@ -259,16 +265,16 @@ it("two uploads of the same file at the same time add each source once", async (
   expect(saves).toHaveLength(2);
 });
 
-it("a list of the largest allowed sources is exported whole or refused, never past what the import takes", async () => {
-  // 500 articles of the largest shape: 50 authors with the longest names, the longest title and journal.
-  const uuid = (i: number) => `00000000-0000-4000-8000-${String(0xc000 + i).padStart(12, "0")}`;
-  const rows = Array.from({ length: 500 }, (_, i) =>
+// 500 articles of one shape: `authors` authors with the longest names, the longest title and journal.
+const uuidOf = (i: number) => `00000000-0000-4000-8000-${String(0xc000 + i).padStart(12, "0")}`;
+const bigRows = (authors: number): Row[] =>
+  Array.from({ length: 500 }, (_, i) =>
     stored({
-      id: uuid(i),
+      id: uuidOf(i),
       record: {
-        id: uuid(i),
+        id: uuidOf(i),
         type: "article",
-        authors: Array.from({ length: 50 }, () => ({
+        authors: Array.from({ length: authors }, () => ({
           kind: "person",
           family: "F".repeat(200),
           given: "G".repeat(200),
@@ -282,28 +288,55 @@ it("a list of the largest allowed sources is exported whole or refused, never pa
       },
     }),
   );
-  const { download } = await fixture(rows);
-  let refused = 0;
+const exportedLength = (format: "bibtex" | "ris" | "csl-json", rows: Row[]) =>
+  serializeBibliography(
+    format,
+    rows.map((row) => ({ ...row, record: row.record }) as never),
+  ).length;
+
+it("the largest allowed list is refused in every format, and nothing is written past what the import takes", async () => {
+  const { download } = await fixture(bigRows(50));
   for (const format of ["bibtex", "ris", "csl-json"] as const) {
     const answer = await fetch(`${download}?format=${format}`, { headers: { cookie: COOKIE } });
-    if (answer.status === 413) {
-      refused += 1;
-      expect(((await answer.json()) as { code: string }).code).toBe("too_large");
-      continue;
-    }
-    expect(answer.status).toBe(200);
-    const { text } = (await answer.json()) as { text: string };
-    expect(text.length).toBeLessThanOrEqual(BIBLIOGRAPHY_TEXT_LIMIT);
-    const plan = planBibliographyImport({
-      format,
-      text,
-      today: "2026-12-12",
-      existing: [],
-      newId: () =>
-        `00000000-0000-4000-8000-${String(1 + Math.floor(Math.random() * 1e11)).padStart(12, "0")}`,
-    });
-    expect(plan).toMatchObject({ ok: true, rejected: [] });
+    expect(answer.status, format).toBe(413);
+    expect(((await answer.json()) as { code: string }).code).toBe("too_large");
   }
-  // The largest shape is longer than the limit in at least one format, so the refusal is real.
-  expect(refused).toBeGreaterThan(0);
+});
+
+it("a list just under the limit is exported whole and every file written is imported again", async () => {
+  // The most authors per source for which the RIS file still fits: found by measuring, not assumed.
+  let fit = 0;
+  for (let authors = 1; authors <= 50; authors += 1) {
+    if (exportedLength("ris", bigRows(authors)) > BIBLIOGRAPHY_TEXT_LIMIT) break;
+    fit = authors;
+  }
+  expect(fit).toBeGreaterThan(0);
+  expect(fit).toBeLessThan(50);
+  for (const format of ["bibtex", "ris", "csl-json"] as const) {
+    const rows = bigRows(fit);
+    const { download } = await fixture(rows);
+    const answer = await fetch(`${download}?format=${format}`, { headers: { cookie: COOKIE } });
+    if (exportedLength(format, rows) > BIBLIOGRAPHY_TEXT_LIMIT) {
+      expect(answer.status, format).toBe(413);
+    } else {
+      expect(answer.status, format).toBe(200);
+      const { text, count } = (await answer.json()) as { text: string; count: number };
+      expect(text.length).toBeLessThanOrEqual(BIBLIOGRAPHY_TEXT_LIMIT);
+      const plan = planBibliographyImport({
+        format,
+        text,
+        today: "2026-12-12",
+        existing: [],
+        newId: randomUUID,
+      });
+      expect(plan).toMatchObject({ ok: true, rejected: [], duplicates: [] });
+      expect(plan.ok && plan.added.length).toBe(count);
+    }
+    await running?.close();
+    running = undefined;
+  }
+  // One author more and RIS no longer fits: the refusal is the limit, not the shape.
+  const over = await fixture(bigRows(fit + 1));
+  const refused = await fetch(`${over.download}?format=ris`, { headers: { cookie: COOKIE } });
+  expect(refused.status).toBe(413);
 });
