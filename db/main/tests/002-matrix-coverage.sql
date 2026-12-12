@@ -98,6 +98,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'deadline_request_event', '344-deadline-extension-request.sql'),
     ('audit', 'declaration_question_event', '232-declaration-question.sql'),
     ('audit', 'declaration_required_event', '228-declaration-required.sql'),
+    ('audit', 'isvu_grade_export_event', '345-isvu-grade-export.sql'),
     ('audit', 'enrollment_code_event', '082-audit-enrollment-code-event.sql'),
     ('audit', 'faculty_rule_event', '105-faculty-rule-version.sql'),
     ('audit', 'infrastructure_permission_event', '334-infrastructure-permission.sql'),
@@ -287,6 +288,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'peer_review_allocation', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_round', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_withdrawal', '030-institution-access-matrix.sql'),
+    ('institution', 'isvu_grade_export', '345-isvu-grade-export.sql'),
     ('institution', 'practice_entry', '030-institution-access-matrix.sql'),
     ('institution', 'practice_placement', '030-institution-access-matrix.sql'),
     ('institution', 'practice_signoff', '030-institution-access-matrix.sql'),
@@ -373,7 +375,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 277, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 279, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

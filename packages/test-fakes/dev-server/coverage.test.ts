@@ -36,6 +36,7 @@ import { FAKE_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
 import { studentDataExportTokenHashOf } from "./student-data-export-routes.ts";
 import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
+import { fakeGradeExportId } from "./isvu-source-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
@@ -59,6 +60,17 @@ type Scenario = {
   readonly refused?: string;
 };
 
+const GRADES_PREVIEW = {
+  path: `/api/v1/teacher/courses/${IDS.course}/isvu-grades/preview`,
+  as: "nastavnik",
+  body: {
+    sourceCourseKey: "SYN-101",
+    grades: [
+      { studentId: IDS.student, grade: 4 },
+      { studentId: IDS.student2, grade: 5 },
+    ],
+  },
+} as const satisfies Step;
 const ADDIN_RECORD = "00000000-0000-4000-8000-0000000ad001";
 const ADDIN_TOKEN = "T".repeat(43);
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
@@ -1553,6 +1565,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/courses/${IDS.course}/isvu-roster-imports`,
       as: "administrator",
       body: { sourceCourseKey: "SYN-101" },
+    },
+  },
+  // NF-N-ISVU-OCJ-SRV: the teacher's export of grades to the trial source, preview and confirmation.
+  "teacher.isvu-grades-preview.post": { request: GRADES_PREVIEW },
+  "teacher.isvu-grades-confirm.post": {
+    before: [GRADES_PREVIEW],
+    request: {
+      path: `/api/v1/teacher/courses/${IDS.course}/isvu-grades/${fakeGradeExportId(1)}/confirm`,
+      as: "nastavnik",
+      body: { requestKey: "4b1d2c3e-5f6a-4b7c-8d9e-0a1b2c3d4e5f" },
     },
   },
   "institution.admin-courses.get": {
