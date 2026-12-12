@@ -81,6 +81,19 @@ SELECT is(pg_temp.mark(3), 'unknown_input', 'a burst beyond the bound is stored 
 SELECT is(pg_temp.mark(2), 'typed', 'the earlier revision does not change');
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(kind, ',') FROM app.work_origin_segments('doc-a', 3) $$),
   'unknown_input', 'the reader returns the stored kind');
+-- A range linked to a typed change of the work: the link does not make it typed again.
+SAVEPOINT linked;
+CREATE TEMP TABLE ch AS SELECT pg_temp.ask('ana', $$ SELECT app.work_origin_record('doc-a', 'typed', 600) $$) AS id;
+SELECT matches((SELECT id FROM ch), '^[0-9a-f-]{36}$', 'Ana records a typed change');
+SELECT is(pg_temp.record(4, jsonb_build_array(pg_temp.typed(1180) || jsonb_build_object('changeId', (SELECT id FROM ch)))),
+  '1', 'revision 4 with a range linked to the typed change gets the same answer');
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(kind, ',') FROM app.work_origin_segments('doc-a', 4) $$),
+  'unknown_input', 'the reader returns unknown input, not the kind of the linked change');
+SELECT is((SELECT count(*) FROM evidence.origin_segment s
+            WHERE s.document_id = 'doc-a' AND s.revision = 4 AND s.change_id IS NOT NULL),
+  0::bigint, 'the range stored as unknown input keeps no link to the typed change');
+ROLLBACK TO SAVEPOINT linked;
+SELECT is(pg_temp.mark(4), '-', 'the try is undone');
 SELECT is(pg_temp.record(4, jsonb_build_array(pg_temp.typed(1180))), '1', 'revision 4 is recorded');
 SELECT is(pg_temp.mark(4), 'unknown_input',
   'the next revision, still above the bound, is unknown input too: converted ranges never raise the highest total');

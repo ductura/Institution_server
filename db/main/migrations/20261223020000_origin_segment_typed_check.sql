@@ -190,8 +190,11 @@ BEGIN
       END IF;
     END IF;
     -- A typed range of a revision the bound cannot explain is stored as unknown input.
+    -- Its link to a typed change is dropped: the reader takes the kind of a linked
+    -- change before the stored one, and would report the range as typed again.
     IF v_unknown AND v_kind = 'typed' THEN
       v_kind := 'unknown_input';
+      v_change := NULL;
     END IF;
     INSERT INTO evidence.origin_segment
       (document_id, institution_id, revision, ord, block_id, start_at, end_at, kind, change_id, segment_ref)
