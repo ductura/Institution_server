@@ -26,7 +26,8 @@ export type DemoAccountClaims = {
   hrEduPersonAffiliation: string[];
   /**
    * SRV-MENTOR-PRAVO: the level, year and length of study of a student, as
-   * server/external/srce-auth/study-status.ts reads them (NEPROVJERENO names).
+   * server/external/srce-auth/study-status.ts reads them (the category from the
+   * hrEdu register code list; year and length NEPROVJERENO names).
    * Every demo student is in the last year of a three-year undergraduate
    * programme, so the request for a mentor is open locally as before.
    */
@@ -39,7 +40,7 @@ export type DemoAccountClaims = {
 export function demoStudyClaims(affiliation: string): Partial<DemoAccountClaims> {
   return affiliation === "student"
     ? {
-        hrEduPersonStudentCategory: ["prijediplomski"],
+        hrEduPersonStudentCategory: ["redoviti student:preddiplomski sveučilišni studij"],
         hrEduPersonStudyYear: ["3"],
         hrEduPersonStudyDuration: ["3"],
       }

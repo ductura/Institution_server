@@ -209,7 +209,7 @@ describe("login against an AAI@EduHr-shaped provider", () => {
       ...ACCOUNT,
       affiliation: ["student"],
       study: {
-        hrEduPersonStudentCategory: "diplomski",
+        hrEduPersonStudentCategory: "redoviti student:diplomski sveučilišni studij",
         hrEduPersonStudyYear: "2",
         hrEduPersonStudyDuration: "2",
       },

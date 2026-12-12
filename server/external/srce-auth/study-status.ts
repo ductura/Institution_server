@@ -9,9 +9,12 @@
  * A missing, malformed or unknown attribute gives no status and never refuses
  * the login; the institution may give the same data through ISVU instead.
  *
- * NEPROVJERENO: the attribute names and the level values are not yet read in
- * the hrEdu schema register (www.aaiedu.hr/sheme). When they differ, only the
- * constants below and their test change.
+ * The level comes from hrEduPersonStudentCategory, whose values are the
+ * closed code list of the hrEdu schema register (read 12 Dec 2026 at
+ * www.aaiedu.hr/sheme/atributi/person/hrEduPersonStudentCategory).
+ * NEPROVJERENO: the register has no attribute for the year of study or for
+ * the length of the programme; the two names below are the port an
+ * institution releases them under, otherwise they come through ISVU.
  */
 
 export const STUDY_LEVELS = Object.freeze(["undergraduate", "graduate", "integrated"] as const);
@@ -23,7 +26,7 @@ export type StudyStatus = {
   readonly programYears: number;
 };
 
-/** The attribute of the level of the programme (NEPROVJERENO). */
+/** The attribute of the kind of student and of the programme (hrEdu register). */
 export const STUDY_LEVEL_CLAIM = "hrEduPersonStudentCategory";
 /** The attribute of the year of study, 1 to 8 (NEPROVJERENO). */
 export const YEAR_OF_STUDY_CLAIM = "hrEduPersonStudyYear";
@@ -38,16 +41,42 @@ export const STUDY_STATUS_CLAIMS = Object.freeze([
 ] as const);
 
 /**
- * The level values (NEPROVJERENO), compared exactly: no case folding or
- * trimming. Both spellings of the undergraduate level count: the older
- * „preddiplomski” and „prijediplomski” of the 2022 act.
+ * The programmes of the register's code list that lead to a final or a
+ * graduate thesis, by level. Every value is „<kind of student>:<programme>”.
+ * The keys are written without diacritics (local/no-hardcoded-text allows no
+ * letter outside ASCII in server code) and a value is compared after its
+ * diacritics are dropped (foldDiacritics); everything else is compared
+ * exactly: no case folding or trimming. Doctoral, specialist postgraduate and
+ * pre-Bologna study, a paused status and pupils give no level.
  */
-export const STUDY_LEVEL_VALUES: Readonly<Record<string, StudyLevel>> = Object.freeze({
-  preddiplomski: "undergraduate",
-  prijediplomski: "undergraduate",
-  diplomski: "graduate",
-  integrirani: "integrated",
+const PROGRAM_LEVELS: Readonly<Record<string, StudyLevel>> = Object.freeze({
+  "preddiplomski sveucilisni studij": "undergraduate",
+  "preddiplomski strucni studij": "undergraduate",
+  "diplomski sveucilisni studij": "graduate",
+  "specijalisticki diplomski strucni studij": "graduate",
+  "integrirani studij": "integrated",
 });
+
+/** Both kinds of student of the register: full-time and part-time. */
+const STUDENT_KINDS = Object.freeze(["redoviti student", "izvanredni student"] as const);
+
+/**
+ * The register's values that give a level, without diacritics: the key of
+ * „redoviti student:diplomski sveučilišni studij” is
+ * "redoviti student:diplomski sveucilisni studij".
+ */
+export const STUDY_LEVEL_VALUES: Readonly<Record<string, StudyLevel>> = Object.freeze(
+  Object.fromEntries(
+    STUDENT_KINDS.flatMap((kind) =>
+      Object.entries(PROGRAM_LEVELS).map(([program, level]) => [`${kind}:${program}`, level]),
+    ),
+  ),
+);
+
+/** The text without its combining marks; canonical decomposition only, so no compatibility mapping. */
+export function foldDiacritics(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "");
+}
 
 const MAX_YEARS = 8;
 const YEAR = /^[1-8]$/;
@@ -72,9 +101,10 @@ function yearOf(value: unknown): number | undefined {
 /** The study status the claims give, or undefined when any part is missing or invalid. */
 export function studyStatusFromClaims(claims: Claims): StudyStatus | undefined {
   const levelText = single(claims[STUDY_LEVEL_CLAIM]);
+  const levelKey = levelText === undefined ? undefined : foldDiacritics(levelText);
   const level =
-    levelText !== undefined && Object.hasOwn(STUDY_LEVEL_VALUES, levelText)
-      ? STUDY_LEVEL_VALUES[levelText]
+    levelKey !== undefined && Object.hasOwn(STUDY_LEVEL_VALUES, levelKey)
+      ? STUDY_LEVEL_VALUES[levelKey]
       : undefined;
   const yearOfStudy = yearOf(claims[YEAR_OF_STUDY_CLAIM]);
   const programYears = yearOf(claims[PROGRAM_YEARS_CLAIM]);
