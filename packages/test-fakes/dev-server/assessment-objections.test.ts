@@ -4,6 +4,7 @@
 // trail; everyone else reads 404. All values are invented.
 import { describe, expect, it } from "vitest";
 
+import { assessmentObjectionUntil } from "./assessment-objection-routes.ts";
 import { createState, IDS } from "./index.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
@@ -21,7 +22,8 @@ async function setUp(publishedAt = new Date().toISOString()) {
   const teacher = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
   const admin = { ...(await signIn(state, "administrator")), ...ORIGIN };
   const other = { ...(await signIn(state, "student-2")), ...ORIGIN };
-  return { state, student, teacher, admin, other };
+  const otherGroup = { ...(await signIn(state, "nastavnik-2")), ...ORIGIN };
+  return { state, student, teacher, admin, other, otherGroup };
 }
 
 describe("assessment objections", () => {
@@ -113,5 +115,51 @@ describe("assessment objections", () => {
     expect((await send(state, OWN_PATH, { headers: student })).json).toMatchObject({
       window: { open: false },
     });
+  });
+
+  it("tells only a teacher of the work, and lists a notice only while the relation lasts", async () => {
+    const { state, student, teacher, otherGroup } = await setUp();
+    const notices = async (headers: Record<string, string>) =>
+      (
+        (await send(state, "/api/v1/notifications/assessment-objections", { headers })).json as {
+          notifications: { event: string }[];
+        }
+      ).notifications;
+    const filed = await send(state, OWN_PATH, {
+      headers: student,
+      body: { publicationId: FIRST, text: "Izmišljeni prigovor." },
+    });
+    expect(filed.status).toBe(201);
+    // The teacher of seminar group B does not teach the student of group A: no notice, no access.
+    expect(await notices(otherGroup)).toEqual([]);
+    expect((await send(state, TEACHER_PATH, { headers: otherGroup })).status).toBe(404);
+    expect(await notices(teacher)).toMatchObject([{ event: "filed" }]);
+
+    const id = (filed.json as { objection: { id: string } }).objection.id;
+    const answered = await send(state, `${TEACHER_PATH}/${id}/answer`, {
+      headers: teacher,
+      body: { outcome: "answered", text: "Izmišljeni odgovor." },
+    });
+    expect(answered.status).toBe(200);
+    expect(await notices(student)).toMatchObject([{ event: "answered" }]);
+    // The student leaves the course: the answer is no longer listed to them.
+    const course = state.courses.find((c) => c.id === IDS.course);
+    if (course === undefined) throw new Error("no course");
+    course.studentIds = course.studentIds.filter((s) => s !== IDS.student);
+    expect(await notices(student)).toEqual([]);
+  });
+
+  it("counts the period in Europe/Zagreb calendar days across a change of the clock", () => {
+    // Invented publications: 25. 3. 2026 11:00 CET ends 2. 4. 2026 11:00 CEST; 20. 10. 2026
+    // 12:00 CEST ends 28. 10. 2026 12:00 CET.
+    expect(assessmentObjectionUntil("2026-03-25T10:00:00.000Z")).toBe(
+      Date.parse("2026-04-02T09:00:00.000Z"),
+    );
+    expect(assessmentObjectionUntil("2026-10-20T10:00:00.000Z")).toBe(
+      Date.parse("2026-10-28T11:00:00.000Z"),
+    );
+    expect(assessmentObjectionUntil("2026-06-01T10:00:00.000Z")).toBe(
+      Date.parse("2026-06-09T10:00:00.000Z"),
+    );
   });
 });
