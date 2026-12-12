@@ -10,7 +10,7 @@ BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(30);
+SELECT plan(31);
 
 -- The matrix. One row per account kind: the relation and the condition that
 -- picks the kind's rows out of it.
@@ -140,7 +140,9 @@ SELECT is_empty(
 -- identity.network_tool_actor (MI-ALATI-SRV, 328) and
 -- app.institution_usage (NF-O-POTROSNJA-SRV, 338) and
 -- identity.usage_account_role (PIL-KORISTENJE-SRV, 339), which read it
--- to know a network engineer; no SECURITY
+-- to know a network engineer, and identity.app_admin_actor with the three
+-- functions that call it (APP-ADMIN-PRIJAVA, 350), which read app_admin to
+-- know an application administrator (the call names it); no SECURITY
 -- DEFINER function runs dynamic SQL, which could name a table without
 -- spelling it; and no view, rule or materialised view reads one. Each
 -- function and table it names is one row, marked "writes" when the source
@@ -176,8 +178,12 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.network_tool_actor() network_engineer_appointment reads',
         'identity.infrastructure_eligible(uuid,uuid) network_engineer_appointment reads',
         'app.institution_usage(text,date) network_engineer_appointment reads',
-        'identity.usage_account_role(uuid) network_engineer_appointment reads'],
-  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and none names app_admin');
+        'identity.usage_account_role(uuid) network_engineer_appointment reads',
+        'identity.app_admin_actor() app_admin reads',
+        'app.my_app_admin() app_admin reads',
+        'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
+        'settings.read_values(text,uuid) app_admin reads'],
+  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin');
 SELECT is_empty('SELECT found FROM pg_temp.dynamic_definer',
   'no SECURITY DEFINER function runs dynamic SQL');
 CREATE FUNCTION identity.test_atomic_write(p_institution uuid, p_user uuid, p_by uuid) RETURNS void
@@ -206,6 +212,10 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.infrastructure_eligible(uuid,uuid) network_engineer_appointment reads',
         'app.institution_usage(text,date) network_engineer_appointment reads',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
+        'identity.app_admin_actor() app_admin reads',
+        'app.my_app_admin() app_admin reads',
+        'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
+        'settings.read_values(text,uuid) app_admin reads',
         'identity.test_atomic_write(uuid,uuid,uuid) network_engineer_appointment writes',
         'identity.test_plain_read() app_admin reads',
         'identity.test_plain_write() network_engineer_appointment writes'],
@@ -240,11 +250,19 @@ SELECT is(pg_temp.try_as('ductus_app', 'SELECT count(*) FROM identity.network_en
 
 -- 5. A superuser outside the application may write app_admin (the positive
 -- control; this file rolls back). One row stays for the controls below.
-SELECT lives_ok('INSERT INTO identity.app_admin DEFAULT VALUES', 'a superuser may add an application administrator');
+-- APP-ADMIN-PRIJAVA: a row in force names an existing account (350 has the
+-- rest of the account checks).
+SELECT lives_ok(format('INSERT INTO identity.app_admin (user_id, institution_id) VALUES (%L, %L)',
+                       pg_temp.id('nina'), pg_temp.id('fak_a')),
+  'a superuser may add an application administrator');
 SELECT lives_ok('UPDATE identity.app_admin SET revoked_at = created_at', 'a superuser may revoke one');
 SELECT throws_ok('UPDATE identity.app_admin SET revoked_at = created_at - interval ''1 second''', '23514', NULL,
   'a revocation before the row was made is refused');
-SELECT lives_ok('INSERT INTO identity.app_admin DEFAULT VALUES', 'a second row for the controls');
+SELECT throws_ok('INSERT INTO identity.app_admin DEFAULT VALUES', '23503', NULL,
+  'a row in force without an account is refused, for a superuser too');
+SELECT lives_ok(format('INSERT INTO identity.app_admin (user_id, institution_id) VALUES (%L, %L)',
+                       pg_temp.id('nina'), pg_temp.id('fak_a')),
+  'a second row for the controls');
 
 -- 6. The owner, layer by layer. First with the rights as the migration left
 -- them: every write is refused for want of a right.

@@ -17,14 +17,20 @@ export const LOGIN_METHODS_KNOWN = Object.freeze(["aai_eduhr", "fido2"] as const
 
 export type LoginMethod = (typeof LOGIN_METHODS_KNOWN)[number];
 
-/** Login of one kind; `not_built`: the app admin login is not built yet (D-297, question 8). */
+/**
+ * Login of one kind; `not_built`: no login (only for an unknown kind since
+ * APP-ADMIN-PRIJAVA, so nothing signs in by mistake).
+ */
 export type Login = readonly LoginMethod[] | "not_built";
 
 const LOGIN_ROWS = [
   ["student", ["aai_eduhr"]],
   ["teacher", ["aai_eduhr"]],
   ["institution_admin", ["aai_eduhr"]],
-  ["app_admin", "not_built"],
+  // APP-ADMIN-PRIJAVA (D-297 question 8 decided): an existing AAI@EduHr account
+  // (D-16) that a row of identity.app_admin names, written only by the owner
+  // outside the application (V-7). No second login, no new secret.
+  ["app_admin", ["aai_eduhr"]],
   ["network_engineer", ["aai_eduhr", "fido2"]],
 ] as const satisfies readonly (readonly [AccountKind, Login])[];
 
