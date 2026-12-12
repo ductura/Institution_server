@@ -75,6 +75,11 @@ export type TestAccount = {
   familyName?: string;
   /** hrEduPersonAffiliation; may hold several values, which nothing parses. */
   affiliation?: string[];
+  /**
+   * The study attributes (SRV-MENTOR-PRAVO), by claim name, released by the
+   * AAI shape each for its own scope, as a one-member array.
+   */
+  study?: Readonly<Record<string, string>>;
 };
 
 /** What the AAI shape releases per scope; the values are filled in per account. */
@@ -233,6 +238,8 @@ export function createTestIdp(
           body = { sub: state.account.sub };
           for (const scope of AAI_ATTRIBUTE_SCOPES)
             if (grant.scopes.includes(scope)) body[scope] = values[scope];
+          for (const [claim, value] of Object.entries(state.account.study ?? {}))
+            if (grant.scopes.includes(claim)) body[claim] = [value];
           if (grant.scopes.includes("profile")) {
             if (state.account.givenName !== undefined) body.given_name = state.account.givenName;
             if (state.account.familyName !== undefined) body.family_name = state.account.familyName;
