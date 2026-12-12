@@ -646,6 +646,26 @@ describe("createAlarmTracker events", () => {
     expect(events.opened).toHaveBeenCalledTimes(1);
   });
 
+  it("judges a held-back notice by the state of the report that arrives, not the one before", async () => {
+    let t = 0;
+    const order: string[] = [];
+    const events = {
+      opened: (kind: string) => order.push(`opened ${kind}`),
+      closed: (kind: string) => order.push(`closed ${kind}`),
+      settle: () => order.push("settle"),
+    };
+    const tracker = createAlarmTracker(store(), undefined, undefined, () => t, events);
+    await tracker.observe({ database: "nedostupno" });
+    t += 5_000;
+    await tracker.observe({ database: "ok" });
+    t += 60_000;
+    order.length = 0;
+    await tracker.observe({ database: "nedostupno" });
+    // settle comes after what the report changed, never before it.
+    expect(order.at(-1)).toBe("settle");
+    expect(order.indexOf("settle")).toBe(order.length - 1);
+  });
+
   it("is not changed by a notice that throws", async () => {
     const events = {
       opened: vi.fn(() => {

@@ -181,6 +181,14 @@ export function createAlarmTracker(
     }
   }
 
+  function settle(): void {
+    try {
+      events.settle?.();
+    } catch {
+      // See tell.
+    }
+  }
+
   function run(): Promise<void> {
     if (running) {
       again = true;
@@ -192,6 +200,9 @@ export function createAlarmTracker(
           again = false;
           await flush();
         } while (again && up);
+        // After the report is processed, so a held-back notice is judged by the
+        // state this report left, not the one before it.
+        settle();
       } finally {
         running = null;
       }
@@ -201,11 +212,6 @@ export function createAlarmTracker(
 
   return {
     observe(capabilities: unknown): Promise<void> {
-      try {
-        events.settle?.();
-      } catch {
-        // See tell.
-      }
       for (const [kind, target] of Object.entries(readinessAlarmTargets(capabilities)) as Array<
         [OpsAlarmKind, OpsAlarmTarget]
       >) {
@@ -214,7 +220,10 @@ export function createAlarmTracker(
         if (target === "raised" && (s.stored !== "raised" || s.resolving)) s.owedRaise = true;
       }
       up = reachable(capabilities);
-      if (!up) return settled;
+      if (!up) {
+        settle();
+        return settled;
+      }
       return run();
     },
   };

@@ -67,6 +67,8 @@ export function alarmNoticeMessage(
 
 type KindState = {
   desired: AlarmNoticeState | undefined;
+  // When the alarm went into `desired`: the time the mail names, whenever it is sent.
+  desiredAt: number;
   sent: AlarmNoticeState | undefined;
   lastRoundAt: number | undefined;
   attempts: number;
@@ -102,6 +104,7 @@ export function createAlarmNotifier(options: AlarmNotifierOptions) {
     if (s === undefined) {
       s = {
         desired: undefined,
+        desiredAt: 0,
         sent: undefined,
         lastRoundAt: undefined,
         attempts: 0,
@@ -120,8 +123,8 @@ export function createAlarmNotifier(options: AlarmNotifierOptions) {
     }
   }
 
-  async function round(kind: OpsAlarmKind, s: KindState, state: AlarmNoticeState, at: number) {
-    const { subject, text } = alarmNoticeMessage(texts, kind, state, new Date(at));
+  async function round(kind: OpsAlarmKind, s: KindState, state: AlarmNoticeState, since: number) {
+    const { subject, text } = alarmNoticeMessage(texts, kind, state, new Date(since));
     let delivered = false;
     // Every address is tried even when an earlier one fails; one delivery is enough to count the round.
     for (const to of recipients) {
@@ -158,12 +161,16 @@ export function createAlarmNotifier(options: AlarmNotifierOptions) {
     if (s.lastRoundAt !== undefined && at - s.lastRoundAt < intervalMs) return;
     s.inFlight = true;
     s.lastRoundAt = at;
-    const run = round(kind, s, state, at).finally(() => running.delete(run));
+    const run = round(kind, s, state, s.desiredAt).finally(() => running.delete(run));
     running.add(run);
   }
 
   function record(kind: OpsAlarmKind, state: AlarmNoticeState): void {
-    stateOf(kind).desired = state;
+    const s = stateOf(kind);
+    if (s.desired !== state) {
+      s.desired = state;
+      s.desiredAt = now();
+    }
     consider(kind);
   }
 

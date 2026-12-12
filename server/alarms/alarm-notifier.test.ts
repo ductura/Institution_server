@@ -153,6 +153,20 @@ describe("alarm notifier", () => {
     expect(calls).toEqual(["a@example.invalid", "b@example.invalid"]);
   });
 
+  it("names the time of the change in a held-back mail, not the time it is sent", async () => {
+    const { notifier, transport, advance } = setup();
+    notifier.opened("ready_database");
+    await notifier.drain();
+    advance(MIN);
+    const closedAt = new Date(1_800_000_000_000 + MIN).toISOString();
+    notifier.closed("ready_database");
+    advance(20 * MIN);
+    notifier.settle();
+    await notifier.drain();
+    const last = transport.outbox().at(-1);
+    expect(last?.text).toContain(closedAt);
+  });
+
   it("names only the kind and the time in a message", () => {
     const { subject, text } = alarmNoticeMessage(
       messagesHr.alarmNotice,
