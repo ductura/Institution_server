@@ -1640,6 +1640,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "student.archive.get": {
+    method: "GET",
+    path: "/api/v1/student/archive",
+    body: () => undefined,
+    live: 200,
+  },
   "student.assignment-writing-pace.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/writing-pace`,
