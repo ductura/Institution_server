@@ -655,6 +655,12 @@ describe("route inventory", () => {
       "student.research-attachment.put: app/api/student/research-attachments/[attachmentId]/route.ts is not in the inventory",
       "work.research-attachment.get: app/api/research-attachments/[attachmentId]/route.ts is not in the inventory",
       "teacher.research-attachments.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/research-attachments/route.ts is not in the inventory",
+      "student.assessment-objections.get: app/api/works/[documentId]/assessment-objections/route.ts is not in the inventory",
+      "student.assessment-objection.post: app/api/works/[documentId]/assessment-objections/route.ts is not in the inventory",
+      "teacher.assessment-objections.get: app/api/teacher/assignments/[assignmentId]/assessment-objections/route.ts is not in the inventory",
+      "teacher.assessment-objection-answer.post: app/api/teacher/assignments/[assignmentId]/assessment-objections/[objectionId]/answer/route.ts is not in the inventory",
+      "notifications.assessment-objections.list.get: app/api/notifications/assessment-objections/route.ts is not in the inventory",
+      "institution.assessment-objection-trail.get: app/api/institution/assessment-objection-trail/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(

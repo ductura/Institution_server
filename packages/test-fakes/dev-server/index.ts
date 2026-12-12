@@ -81,6 +81,7 @@ import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-
 import { COURSE_SYLLABUS_HANDLERS } from "./course-syllabus-routes.ts";
 import { COURSE_WEEKLY_PLAN_HANDLERS } from "./course-weekly-plan-routes.ts";
 import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
+import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -255,6 +256,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_SYLLABUS_HANDLERS,
   ...COURSE_WEEKLY_PLAN_HANDLERS,
   ...COURSE_ANNOUNCEMENT_HANDLERS,
+  ...ASSESSMENT_OBJECTION_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,

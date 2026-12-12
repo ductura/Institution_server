@@ -1,0 +1,800 @@
+{
+  "route": "student.assessment-objection.post",
+  "vectors": [
+    {
+      "name": "object",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "objection": {
+            "id": "00000000-0000-4000-8000-000000002102",
+            "publicationId": "00000000-0000-4000-8000-000000002101",
+            "criterionId": "sources",
+            "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "state": "received",
+            "answer": null,
+            "correctedPublicationId": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "answeredAt": null
+          }
+        }
+      }
+    },
+    {
+      "name": "text-only",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer."
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "objection": {
+            "id": "00000000-0000-4000-8000-000000002102",
+            "publicationId": "00000000-0000-4000-8000-000000002101",
+            "criterionId": null,
+            "nodeId": null,
+            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "state": "received",
+            "answer": null,
+            "correctedPublicationId": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "answeredAt": null
+          }
+        }
+      }
+    },
+    {
+      "name": "text-empty",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb001"
+        }
+      }
+    },
+    {
+      "name": "text-blank",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "   ",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb002"
+        }
+      }
+    },
+    {
+      "name": "text-too-long",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb003"
+        }
+      }
+    },
+    {
+      "name": "criterion-malformed",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "Tema!",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb004"
+        }
+      }
+    },
+    {
+      "name": "criterion-not-published",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "method",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb005"
+        }
+      }
+    },
+    {
+      "name": "too-many",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Dvadeset prvi izmi\u0161ljeni prigovor.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb006"
+        }
+      }
+    },
+    {
+      "name": "unknown-field",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+          "grade": "5"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000eb007"
+        }
+      }
+    },
+    {
+      "name": "stale-publication",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002107",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-0000000eb008"
+        }
+      }
+    },
+    {
+      "name": "conflict",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Jo\u0161 jedan izmi\u0161ljeni prigovor.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-0000000eb009"
+        }
+      }
+    },
+    {
+      "name": "not-open",
+      "kind": "error",
+      "code": "not_open",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Prekasni izmi\u0161ljeni prigovor.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_open",
+          "code": "not_open",
+          "messageKey": "errors.notOpen",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-0000000eb00a"
+        }
+      }
+    },
+    {
+      "name": "origin-missing",
+      "kind": "error",
+      "code": "origin_missing",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_missing",
+          "code": "origin_missing",
+          "messageKey": "errors.originMissing",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000eb00b"
+        }
+      }
+    },
+    {
+      "name": "origin-mismatch",
+      "kind": "error",
+      "code": "origin_mismatch",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_mismatch",
+          "code": "origin_mismatch",
+          "messageKey": "errors.originMismatch",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000eb00c"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "cross_site",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "cross_site",
+          "code": "cross_site",
+          "messageKey": "errors.crossSite",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000eb00d"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "16385"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-0000000eb00e"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "237"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout",
+          "code": "body_timeout",
+          "messageKey": "errors.bodyTimeout",
+          "status": 408,
+          "requestId": "00000000-0000-4000-8000-0000000eb00f"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "-1"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid",
+          "code": "content_length_invalid",
+          "messageKey": "errors.contentLengthInvalid",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000eb010"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "1"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch",
+          "code": "content_length_mismatch",
+          "messageKey": "errors.contentLengthMismatch",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000eb011"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "237"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error",
+          "code": "body_stream_error",
+          "messageKey": "errors.bodyStreamError",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000eb012"
+        }
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "text/plain"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type",
+          "code": "unsupported_media_type",
+          "messageKey": "errors.unsupportedMediaType",
+          "status": 415,
+          "requestId": "00000000-0000-4000-8000-0000000eb013"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\""
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json",
+          "code": "invalid_json",
+          "messageKey": "errors.invalidJson",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000eb014"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000eb015"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000eb016"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "rad-drugog-studenta"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "publicationId": "00000000-0000-4000-8000-000000002101",
+          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "criterionId": "sources",
+          "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000eb017"
+        }
+      }
+    }
+  ]
+}

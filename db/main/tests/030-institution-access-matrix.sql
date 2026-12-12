@@ -1034,7 +1034,10 @@ SELECT bag_eq(
     'request_deadline_extension(p_assignment_id uuid, p_reason_id text, p_note text, p_proposed_at timestamp with time zone) definer app',
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
-    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app'
+    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
+    'list_assessment_objection_notifications(p_before uuid) definer app',
+    'assessment_objection_trail(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -4734,6 +4737,12 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_work_event_notifications(uuid)'),
   -- NF-N-OBJAVA-SRV: every actor and case is in 336-course-announcement.sql.
   ('institution.list_course_announcement_notifications(uuid)'),
+  -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
+  ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
+  ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
+  ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
+  ('collaboration.teacher_assessment_objections(uuid)'),
+  ('collaboration.answer_assessment_objection(uuid,uuid,text,text,uuid)'),
   ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
   ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
   ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),

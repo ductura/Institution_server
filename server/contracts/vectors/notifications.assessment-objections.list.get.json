@@ -1,0 +1,812 @@
+{
+  "route": "notifications.assessment-objections.list.get",
+  "vectors": [
+    {
+      "name": "inbox",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-obavijesti-01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000000002201",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002102",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T09:15:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002202",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002107",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-09T08:00:00.000Z",
+              "readAt": "2026-12-09T08:30:00.000Z",
+              "archivedAt": "2026-12-09T09:00:00.000Z",
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "answered",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000000002203",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002102",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "answered",
+              "createdAt": "2026-12-10T12:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": "2026-12-12T08:00:00.000Z"
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "more-than-a-page",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-obavijesti-01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000000002201",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002301",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:59:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002202",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002302",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:58:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002203",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002303",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:57:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002204",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002304",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:56:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002205",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002305",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:55:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002206",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002306",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:54:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002207",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002307",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:53:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002208",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002308",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:52:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002209",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002309",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:51:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000220a",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000230a",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:50:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000220b",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000230b",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:49:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000220c",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000230c",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:48:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000220d",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000230d",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:47:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000220e",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000230e",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:46:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000220f",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000230f",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:45:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002210",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002310",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:44:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002211",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002311",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:43:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002212",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002312",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:42:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002213",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002313",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:41:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002214",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002314",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:40:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002215",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002315",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:39:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002216",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002316",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:38:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002217",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002317",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:37:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002218",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002318",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:36:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002219",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002319",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:35:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000221a",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000231a",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:34:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000221b",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000231b",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:33:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000221c",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000231c",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:32:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000221d",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000231d",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:31:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000221e",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000231e",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:30:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000221f",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000231f",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:29:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002220",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002320",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:28:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002221",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002321",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:27:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002222",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002322",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:26:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002223",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002323",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:25:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002224",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002324",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:24:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002225",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002325",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:23:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002226",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002326",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:22:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002227",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002327",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:21:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002228",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002328",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:20:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002229",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002329",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:19:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000222a",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000232a",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:18:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000222b",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000232b",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:17:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000222c",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000232c",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:16:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000222d",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000232d",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:15:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000222e",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000232e",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:14:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-00000000222f",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-00000000232f",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:13:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002230",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002330",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:12:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002231",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002331",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:11:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002232",
+              "kind": "assessment_objection",
+              "objectionId": "00000000-0000-4000-8000-000000002332",
+              "assignmentId": "00000000-0000-4000-8000-000000002103",
+              "documentId": "izmisljeni-rad-prigovor-0001",
+              "event": "filed",
+              "createdAt": "2026-12-10T20:10:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": "00000000-0000-4000-8000-000000002232"
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-obavijesti-01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000ee001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-obavijesti-01"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-0000000022ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000ee002"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-obavijesti-01"
+        },
+        "query": {
+          "before": "neispravno"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000ee003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-obavijesti-01"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000ee004"
+        }
+      }
+    }
+  ]
+}
