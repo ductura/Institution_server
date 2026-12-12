@@ -81,7 +81,9 @@ describe("work.origin-segments.post", () => {
     const got = await post(base, RECORDED.request.body, RECORDED.request.params.documentId);
     expect(got.status).toBe(201);
     expect(await got.json()).toEqual(RECORDED.response.body);
-    expect(seen).toEqual([[RECORDED.request.params.documentId, "7", JSON.stringify(segments)]]);
+    expect(seen).toEqual([
+      [RECORDED.request.params.documentId, "7", JSON.stringify(segments), null, null],
+    ]);
   });
 
   it.each([
@@ -148,6 +150,8 @@ describe("work.origin-segments.post", () => {
           { blockId: BLOCK, start: 0, end: 9, kind: "typed" },
           { blockId: BLOCK, start: 9, end: 20, kind: "unknown_input" },
         ]),
+        null,
+        null,
       ],
     ]);
   });

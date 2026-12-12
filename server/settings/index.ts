@@ -10,6 +10,12 @@ export {
   metricsIntervalProblems,
 } from "./metrics-interval.ts";
 export {
+  originTypedBound,
+  originTypedBoundProblems,
+  originTypedBoundUnsetLine,
+  type OriginTypedBound,
+} from "./origin-typed-bound.ts";
+export {
   INSTITUTIONS_ERROR_CODES,
   institutionsProblems,
   loadInstitutions,

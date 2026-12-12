@@ -141,6 +141,9 @@ const ENV_NAMES = [
   "SHUTDOWN_GRACE_MS",
   // The metrics collector interval (S-1K.4-b, DAN-834-4b, server/settings).
   "METRICS_INTERVAL_MS",
+  // The coarse bound on typed ranges (ED-NEMOGUC-UNOS-SRV, D-316, server/settings/origin-typed-bound.ts).
+  "ORIGIN_TYPED_BOUND",
+  "ORIGIN_TYPED_RESERVE",
   // The test mode of the server (S-1H.7, DAN-938-1, server/settings).
   "DUCTURA_MODE",
   // The staging deployment (STG-PRIJAVA, Ductus#2055, server/settings).

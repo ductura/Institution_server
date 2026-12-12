@@ -7,12 +7,12 @@ import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
 
-import { createOriginKind, ORIGIN_KINDS } from "./index.ts";
+import { createOriginKind, ORIGIN_KINDS, type TypedBound } from "./index.ts";
 
 const TOKEN = "izmisljeni-token-studenta-0000000000000001";
 const ID = "00000000-0000-4000-8000-0000000000c1";
 
-function port(answer: unknown) {
+function port(answer: unknown, typedBound: TypedBound = null) {
   const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
@@ -24,7 +24,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createOriginKind(withActor), seen };
+  return { port: createOriginKind(withActor, typedBound), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 type Cell = string | number;
@@ -174,10 +174,23 @@ describe("origin composition port", () => {
       status: "ok",
       recorded: 1,
     });
+    // Without a bound the check is off: both parameters go to the database as null.
     expect(recorded.seen[0]!.values).toEqual([
       "izmisljeni-rad-0001",
       "7",
       JSON.stringify(segments),
+      null,
+      null,
+    ]);
+    // ED-NEMOGUC-UNOS-SRV: a configured bound goes to the database with the ranges.
+    const bounded = port([{ recorded: 1 }], { perSecond: 10, reserve: 50 });
+    await bounded.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments);
+    expect(bounded.seen[0]!.values).toEqual([
+      "izmisljeni-rad-0001",
+      "7",
+      JSON.stringify(segments),
+      10,
+      50,
     ]);
     for (const code of ["ZD409", "23505"]) {
       const again = port(sqlError(code));

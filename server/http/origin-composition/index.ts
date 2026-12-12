@@ -5,6 +5,7 @@ import {
   createOriginKind,
   type OriginSegment,
   type OriginSegmentInput,
+  type TypedBound,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -88,8 +89,11 @@ function unavailable(
   sendProblem(response, 503, "unavailable");
 }
 
-export function createOriginCompositionRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
-  const origin = createOriginKind(withActor);
+export function createOriginCompositionRoutesFor(
+  { withActor }: { withActor: WithActor },
+  typedBound: TypedBound = null,
+): Route[] {
+  const origin = createOriginKind(withActor, typedBound);
   return [
     {
       contract: GET,
