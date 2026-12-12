@@ -11,6 +11,7 @@ import {
   workInterviewPdfRoutes,
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
+  mentorshipTransferRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
   mentorshipConsultationRoutes,
@@ -240,6 +241,16 @@ export {
   opsIncidentUpdatesPost,
   serviceNoticesGet,
 } from "./routes/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions, for server/http/operator-log.
+export {
+  institutionOperatorActionsGet,
+  InstitutionOperatorActionEntry,
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_PAGE,
+  OperatorActionEntry,
+  opsOperatorActionsGet,
+} from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
   ADDIN_RECORDS_LIST_MAX,
@@ -375,6 +386,13 @@ export {
   SessionsLiveCursor,
 } from "./routes/index.ts";
 export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
+// NF-A-MENTOR-PRIJENOS-SRV: for server/http/mentorship-transfer and the role revocation.
+export {
+  mentorshipTransferRoutes,
+  MentorshipTransferPreview,
+  MentorChangeNotificationsPage,
+  MENTOR_CHANGES_PAGE_SIZE,
+} from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -790,6 +808,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewPdfRoutes,
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
+  ...mentorshipTransferRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
   ...mentorshipConsultationRoutes,

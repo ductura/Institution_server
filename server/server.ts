@@ -138,6 +138,7 @@ import {
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
+  createOperatorActionRoutesFor,
   createInfrastructureHostSampler,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -190,6 +191,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
   createInstitutionGroupRoutesFor,
@@ -602,6 +604,8 @@ async function main(): Promise<void> {
       createEnrollmentCodeStateRouteFor(databases.main),
       // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role (Ductus#2058).
       ...createTeacherRoleRoutesFor(databases.main),
+      // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+      ...createMentorshipTransferRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
       ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),
@@ -895,6 +899,10 @@ async function main(): Promise<void> {
         trail: operatorTrail,
         issuer: onboardingIssuer(process.env),
       }),
+      // NF-O-DNEVNIK-SRV: the log of the operator's actions across every
+      // institution: the operator reads all of it behind step 8, a confirmed
+      // administrator only its own institution's rows. Written by the database alone.
+      ...createOperatorActionRoutesFor(databases.main),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.
