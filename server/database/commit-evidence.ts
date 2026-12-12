@@ -15,9 +15,10 @@
 // bind the recorded application of an accepted teacher's suggestion whose
 // base and result are exactly the canonical hashes of the revision before and
 // of this one. The database reads those hashes itself; nothing here is the
-// client's claim. The binding runs in a savepoint: when it fails the revision
-// stays committed and simply binds nothing, so a suggestion never costs the
-// student a revision.
+// client's claim. The RPC never raises: an error inside it is rolled back by
+// its own exception block (withActor allows no SAVEPOINT here), so the
+// revision stays committed and simply binds nothing, and a suggestion never
+// costs the student a revision.
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
@@ -291,21 +292,16 @@ async function pendingReceipt(
 
 /**
  * Binds the application of an accepted suggestion the new revision holds; a
- * v2 or v3 segment never binds. Any failure is rolled back to the savepoint
- * and ignored: the revision stands without a binding.
+ * v2 or v3 segment never asks. The RPC answers 0 or 1 and contains its own
+ * faults; a failure of the call itself is a failure of the transaction, as
+ * any other statement of the commit.
  */
 async function bindSuggestionApplication(
   tx: ActorTransaction,
   input: EvidenceCommitInput,
 ): Promise<void> {
   if (input.descriptor.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4) return;
-  await tx.query("SAVEPOINT suggestion_application");
-  try {
-    await tx.query(BIND_SQL, [input.documentId, input.baseRevision + 1]);
-    await tx.query("RELEASE SAVEPOINT suggestion_application");
-  } catch {
-    await tx.query("ROLLBACK TO SAVEPOINT suggestion_application");
-  }
+  await tx.query(BIND_SQL, [input.documentId, input.baseRevision + 1]);
 }
 
 async function runCommit(

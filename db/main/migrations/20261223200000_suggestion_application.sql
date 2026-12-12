@@ -49,13 +49,17 @@ CREATE FUNCTION app.suggestion_revision_hashes(
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT b.content_hash, r.content_hash, d.current_revision = r.revision,
+         -- The head receipt of the work's package is the one of its newest
+         -- revision: one row through the package's document index and two
+         -- primary keys, whatever the length of the history.
          EXISTS (
-           SELECT 1 FROM evidence.receipt c
+           SELECT 1 FROM evidence.package p
+             JOIN evidence.receipt c ON c.id = p.head_receipt_id
+              AND c.evidence_package_id = p.id AND c.institution_id = p.institution_id
              JOIN evidence.segment s ON s.id = c.segment_id
               AND s.evidence_package_id = c.evidence_package_id
               AND s.institution_id = c.institution_id
-            WHERE c.institution_id = r.institution_id
-              AND s.document_id = r.document_id
+            WHERE p.document_id = r.document_id AND p.institution_id = r.institution_id
               AND (c.receipt_payload::jsonb->>'documentId') = r.document_id
               AND (c.receipt_payload::jsonb->>'revision') = r.revision::text
               AND s.descriptor->>'evidenceSchema' = 'ductus-evidence-segment-v4')
@@ -168,9 +172,11 @@ END
 $$;
 
 -- The student's evidence commit binds the application its revision holds.
--- Never raises for a revision that binds nothing: it answers how many
--- applications it bound (0 or 1), so the commit it runs in is never refused
--- for it. Only the student owner of the work binds.
+-- Never raises: it answers how many applications it bound (0 or 1), and any
+-- error inside is caught by the block below, whose implicit subtransaction
+-- rolls back only the binding, so the commit it runs in is never refused for
+-- it (withActor allows no SAVEPOINT of the caller's own). Only the student
+-- owner of the work binds.
 CREATE FUNCTION collaboration.bind_suggestion_application(p_document_id text, p_revision bigint)
 RETURNS integer
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -185,6 +191,7 @@ BEGIN
   IF p_document_id IS NULL OR p_revision IS NULL OR p_revision < 1 THEN
     RETURN 0;
   END IF;
+  BEGIN
   SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
   IF scope.institution_id IS DISTINCT FROM actor.institution_id
      OR collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id)
@@ -221,6 +228,9 @@ BEGIN
      SET revision = p_revision, bound_at = statement_timestamp()
    WHERE a.suggestion_id = v_id;
   RETURN 1;
+  EXCEPTION WHEN OTHERS THEN
+    RETURN 0;
+  END;
 END
 $$;
 

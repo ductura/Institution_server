@@ -185,6 +185,16 @@ SELECT is(pg_temp.bind('dora', 6), '0', 'another student binds nothing');
 SELECT is(pg_temp.bind('tomo', 6), '0', 'another institution binds nothing');
 SELECT is(pg_temp.bind('ana', 2), '0', 'a revision that is not the head binds nothing');
 SELECT is(pg_temp.applications(), 'drugi odlomak|0|5', 'still unbound');
+-- A fault inside the binding is contained by the function itself (the
+-- caller's withActor allows no savepoint): 0, the transaction goes on.
+SET LOCAL ROLE ductus_identity;
+ALTER TABLE collaboration.suggestion_application ADD CONSTRAINT test_no_binding CHECK (revision IS NULL) NOT VALID;
+RESET ROLE;
+SELECT is(pg_temp.bind('ana', 6), '0', 'a binding that fails inside answers 0 and raises nothing');
+SELECT is(pg_temp.applications(), 'drugi odlomak|0|5', 'and leaves the application unbound');
+SET LOCAL ROLE ductus_identity;
+ALTER TABLE collaboration.suggestion_application DROP CONSTRAINT test_no_binding;
+RESET ROLE;
 SELECT is(pg_temp.bind('ana', 6), '1', 'revision 6 binds the application');
 SELECT is(pg_temp.bind('ana', 6), '0', 'a retry binds nothing more');
 SELECT is(pg_temp.applications(), 'drugi odlomak|6|0|5', 'bound to revision 6, once');

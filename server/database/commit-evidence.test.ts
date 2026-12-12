@@ -20,7 +20,7 @@ import {
   type EvidenceCommitInput,
   type ReceiptSigner,
 } from "./commit-evidence.ts";
-import type { ActorTransaction, WithActor } from "./with-actor.ts";
+import { type ActorTransaction, leadingKeyword, type WithActor } from "./with-actor.ts";
 
 const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
@@ -132,6 +132,17 @@ function signer(
   return { provider, calls };
 }
 
+const DATA_STATEMENTS = new Set([
+  "SELECT",
+  "WITH",
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "MERGE",
+  "VALUES",
+  "TABLE",
+  "CALL",
+]);
 type Script = { commit: unknown[]; keys?: unknown[]; attach?: unknown[]; bind?: unknown[] };
 
 /** A withActor whose transaction answers by statement and records what ran and how it ended. */
@@ -142,13 +153,10 @@ function database(script: Script, failAt?: "commit" | "bind") {
   const withActor: WithActor = async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values) {
-        const savepoint =
-          /^(SAVEPOINT|RELEASE SAVEPOINT|ROLLBACK TO SAVEPOINT) suggestion_application$/u.exec(
-            text,
-          );
-        if (savepoint) {
-          ran.push(savepoint[1]!.toLowerCase());
-          return { rows: [], rowCount: 0 };
+        // As production's withActor: data statements only, never SAVEPOINT,
+        // SET or other transaction control (with-actor.ts).
+        if (!DATA_STATEMENTS.has(leadingKeyword(text))) {
+          throw new Error(`withActor: ${leadingKeyword(text)} statement is not allowed`);
         }
         const kind = text.includes("commit_evidence_segment")
           ? "commit"
@@ -798,7 +806,8 @@ describe("statement parameters", () => {
 });
 
 // NAS-PROTO-PODRIJETLO-SRV: a new revision from a v4 segment asks the
-// database to bind an accepted suggestion's application, in a savepoint.
+// database to bind an accepted suggestion's application; the RPC contains its
+// own faults, so no transaction control is sent (withActor refuses it).
 describe("binding an accepted suggestion", () => {
   const V4: EvidenceCommitInput = {
     ...INPUT,
@@ -815,7 +824,7 @@ describe("binding an accepted suggestion", () => {
     });
     const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);
     expect(outcome).toMatchObject({ status: "committed", revision: 1 });
-    expect(db.ran).toEqual(["commit", "keys", "attach", "savepoint", "bind", "release savepoint"]);
+    expect(db.ran).toEqual(["commit", "keys", "attach", "bind"]);
     expect(db.bound).toEqual([["doc-1", 1]]);
     expect(db.ended).toEqual(["commit"]);
   });
@@ -826,22 +835,27 @@ describe("binding an accepted suggestion", () => {
     expect(db.bound).toEqual([]);
   });
 
-  it("a failed binding is rolled back to the savepoint and the revision stays committed", async () => {
-    const db = database(
-      { commit: [reserved()], keys: [KEY_ROW], attach: [{ outcome: "signed" }] },
-      "bind",
-    );
+  it("a revision that binds nothing is committed all the same", async () => {
+    const db = database({
+      commit: [reserved()],
+      keys: [KEY_ROW],
+      attach: [{ outcome: "signed" }],
+      bind: [{ bound: 0 }],
+    });
     const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);
     expect(outcome).toMatchObject({ status: "committed", revision: 1 });
-    expect(db.ran).toEqual([
-      "commit",
-      "keys",
-      "attach",
-      "savepoint",
-      "bind",
-      "rollback to savepoint",
-    ]);
     expect(db.ended).toEqual(["commit"]);
+  });
+
+  it("deferred signing asks for the binding too", async () => {
+    const db = database({ commit: [reserved({ signature: null })], bind: [{ bound: 1 }] });
+    const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit(
+      "t",
+      V4,
+      "deferred",
+    );
+    expect(outcome).toEqual({ status: "committed_pending", revision: 1 });
+    expect(db.ran).toEqual(["commit", "bind"]);
   });
 
   it("a retry of a stored receipt binds nothing again", async () => {

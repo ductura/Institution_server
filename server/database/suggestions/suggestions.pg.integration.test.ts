@@ -9,7 +9,12 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../index.ts";
+import {
+  createEvidenceCommitter,
+  type EvidenceCommitInput,
+  leadingKeyword,
+  type WithActor,
+} from "../index.ts";
 
 import { applySuggestionToLive, createSuggestions, type Suggestions } from "./suggestions.ts";
 
@@ -27,6 +32,17 @@ const ANCHOR = {
   startHint: 20,
   endHint: 28,
 };
+const DATA_STATEMENTS = new Set([
+  "SELECT",
+  "WITH",
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "MERGE",
+  "VALUES",
+  "TABLE",
+  "CALL",
+]);
 const VESNA = "A".repeat(43);
 const MARKO = "B".repeat(43);
 const ANA = "D".repeat(43);
@@ -55,6 +71,11 @@ beforeAll(async () => {
     try {
       return await run({
         async query<Row>(sql: string, args?: readonly unknown[]) {
+          // As production's withActor: data statements only, never SAVEPOINT,
+          // SET or other transaction control (server/database/with-actor.ts).
+          if (!DATA_STATEMENTS.has(leadingKeyword(sql))) {
+            throw new Error(`withActor: ${leadingKeyword(sql)} statement is not allowed`);
+          }
           const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
           return { rows, rowCount: rows.length };
         },
@@ -192,27 +213,54 @@ describe("suggestions over PostgreSQL", () => {
   it("binds the accepted suggestion to the v4 revision that holds exactly it, and reads it only there", async () => {
     const before = snapshot(TEXT);
     const after = snapshot("Izmišljeni grad ima četiri trga.");
-    const commit = (n: number, initial: string, final: string) =>
-      withActor(ANA, (tx) =>
-        tx.query<{ outcome: string }>(
-          `SELECT outcome FROM app.commit_evidence_segment('pkg-a', $1, $2, $3, $4,
-             jsonb_set(pg_temp.descriptor(p_segment => $5, p_sequence_from => $6::bigint, p_sequence_to => $6::bigint,
-               p_hash => repeat($7, 64), p_predecessor => $8), '{evidenceSchema}', '"ductus-evidence-segment-v4"'),
-             repeat($7, 64), $9, $10, '[]'::jsonb)`,
-          [
-            `pg-${n}`,
-            n - 1,
-            sha(initial),
-            sha(final),
-            `segment-pg-${n}`,
-            n,
-            String(n),
-            n === 1 ? null : String(n - 1).repeat(64),
-            `synthetic://pkg-a/pg-${n}`,
-            final,
-          ],
-        ),
-      );
+    // The evidence commit as the route makes it (deferred signing needs no
+    // key), over a withActor that refuses what production refuses.
+    const committer = createEvidenceCommitter(withActor, {
+      sign: () => Promise.reject(new Error("deferred signing signs nothing here")),
+    });
+    const input = (n: number, initial: string, final: string): EvidenceCommitInput => ({
+      context: {
+        evidencePackageId: "pkg-a",
+        institutionId: "unused",
+        evidenceDomainId: "00000000-0000-4000-8000-0000000000d1",
+        evidenceProfileId: "standard-v1",
+        maxPayloadBytes: 2097152,
+        transactionKnown: false,
+      } as EvidenceCommitInput["context"],
+      documentId: "doc-a",
+      clientTransactionId: `pg-${n}`,
+      baseRevision: n - 1,
+      initialDocumentHash: sha(initial),
+      finalDocumentHash: sha(final),
+      descriptor: {
+        evidencePackageId: "pkg-a",
+        documentId: "doc-a",
+        sessionId: "capture-session-a",
+        segmentId: `segment-pg-${n}`,
+        evidenceSchema: "ductus-evidence-segment-v4",
+        canonicalization: "RFC8785-JCS",
+        hashAlgorithm: "sha256",
+        evidenceProfileId: "standard-v1",
+        sequenceFrom: n,
+        sequenceTo: n,
+        eventCount: 1,
+        observedStartedAt: "2026-10-14T10:00:00.000Z",
+        observedEndedAt: "2026-10-14T10:00:00.000Z",
+        segmentHash: String(n).repeat(64),
+        predecessorSegmentHash: n === 1 ? null : String(n - 1).repeat(64),
+        payloadBytes: 123,
+      },
+      storageRef: `synthetic://pkg-a/pg-${n}`,
+      snapshot: final,
+      aiTransferLinks: [],
+      resolution: null,
+    });
+    const bound = async () =>
+      (
+        await db.query<{ revision: string | null }>(
+          "SELECT revision::text FROM collaboration.suggestion_application WHERE document_id = 'doc-a'",
+        )
+      ).rows.map((row) => row.revision);
     const bind = (token: string, revision: number) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<{ bound: number }>(
@@ -222,12 +270,23 @@ describe("suggestions over PostgreSQL", () => {
         return rows[0]?.bound;
       });
 
-    expect((await commit(1, "a".repeat(64), before)).rows).toEqual([{ outcome: "reserved" }]);
-    expect(await bind(ANA, 1)).toBe(0);
-    expect((await commit(2, before, after)).rows).toEqual([{ outcome: "reserved" }]);
+    expect(await committer.commit(ANA, input(1, "a".repeat(64), before), "deferred")).toEqual({
+      status: "committed_pending",
+      revision: 1,
+    });
+    expect(await bound()).toEqual([null]);
+    expect(await committer.commit(ANA, input(2, before, after), "deferred")).toEqual({
+      status: "committed_pending",
+      revision: 2,
+    });
+    expect(await bound()).toEqual(["2"]);
+    // A retry of the same commit and a second ask bind nothing more.
+    expect(await committer.commit(ANA, input(2, before, after), "deferred")).toMatchObject({
+      status: "duplicate_pending",
+    });
     expect(await bind(VESNA, 2)).toBe(0);
-    expect(await bind(ANA, 2)).toBe(1);
     expect(await bind(ANA, 2)).toBe(0);
+    expect(await bound()).toEqual(["2"]);
 
     const range = { nodeId: NODE, start: 20, end: 31 };
     for (const token of [ANA, VESNA]) {
