@@ -1,5 +1,5 @@
 // NF-S-ARHIVA-SRV (Ductus#2071): the port of institution.student_archive()
-// (20261223130000), the caller's own works with their submissions, also of a
+// (20261223190000), the caller's own works with their submissions, also of a
 // course whose student membership is closed, for as long as the work is kept.
 // One withActor transaction, one statement (STABLE, nothing written). Who asks
 // comes only from the session token; no text of a work is read, so no access

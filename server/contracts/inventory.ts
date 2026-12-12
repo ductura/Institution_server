@@ -386,7 +386,7 @@ export const SERVER_SOURCES: Readonly<
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7411124023",
   },
   // NF-S-ARHIVA-SRV: Ductus has no archive of own works; the set is that of
-  // institution.student_archive() (20261223130000).
+  // institution.student_archive() (20261223190000).
   "app/api/student/archive/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641822794",
