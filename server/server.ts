@@ -46,6 +46,7 @@ import {
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
+  createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -135,6 +136,7 @@ import {
   createSessionsLiveRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createAppAdminRouteFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -169,6 +171,7 @@ import {
   createTeacherRosterRoutesFor,
   createInstitutionReadRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -258,7 +261,7 @@ import {
   createProcessSummaryDetailsRouteFor,
   createTeacherFastPathRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
   evidenceIngestDependencies,
@@ -543,6 +546,8 @@ async function main(): Promise<void> {
       ...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd()),
       ...createCourseAnnouncementsRoutesFor(databases.main),
       createStudentAssignmentsProgressRouteFor(databases.main),
+      // NF-S-ARHIVA-SRV: the caller's own works, also of a course left.
+      createStudentArchiveRouteFor(databases.main),
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
@@ -592,7 +597,7 @@ async function main(): Promise<void> {
       // The desktop packages over the release configuration built in (S-1H.5-b, DAN-932).
       createDownloadsManifestRoute(),
       // Settings by level (S-1J-g, DAN-826; SRV-7E).
-      createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
+      createSettingsValuesPutRouteFor(databases.main, operatorTrail),
       ...createSettingsReadRoutes(databases.main),
       // The interface language (S-M-1, DAN-851): GET and POST over the profile service.
       ...createInterfaceLocaleRoutesFor(databases.main),
@@ -890,6 +895,9 @@ async function main(): Promise<void> {
       // each change is also logged as operator.infrastructure_permission_changed
       // when the logs database is set. The holder's check is a signed-in route.
       ...createInfrastructurePermissionRoutesFor(databases.main, consoleLog),
+      // APP-ADMIN-PRIJAVA: the application administrator's own check, a
+      // signed-in route; the database decides who is one.
+      createAppAdminRouteFor(databases.main),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
@@ -948,6 +956,8 @@ async function main(): Promise<void> {
       ...createInstitutionReadRoutesFor(databases.main),
       // SRV-1108: the deadline extensions of an assignment for its teacher.
       ...createDeadlineExtensionRoutesFor(databases.main, recordTeaching),
+      // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment, the answer, the trail.
+      ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),

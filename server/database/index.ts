@@ -413,6 +413,14 @@ export {
   type StudentAssignmentsProgressReader,
 } from "./student-assignments-progress.ts";
 export {
+  archiveDeletesOn,
+  createStudentArchiveReader,
+  type StudentArchiveRead,
+  type StudentArchiveReader,
+  type StudentArchiveSubmission,
+  type StudentArchiveWork,
+} from "./student-archive.ts";
+export {
   readStudentEnrollments,
   type StudentEnrollment,
   type StudentEnrollmentsRead,
@@ -985,6 +993,18 @@ export {
   type CourseAnnouncementsResult,
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  type AssessmentObjectionAnswer,
+  type AssessmentObjectionAnswerInput,
+  type AssessmentObjectionFile,
+  type AssessmentObjectionInput,
+  type AssessmentObjections,
+  type AssessmentObjectionTrailRead,
+  createAssessmentObjections,
+  type OwnAssessmentObjectionsRead,
+  type TeacherAssessmentObjectionsRead,
+} from "./assessment-objections/index.ts";
 export {
   type CourseSyllabusPort,
   type CourseSyllabusResult,
@@ -1467,6 +1487,7 @@ export {
   applySuggestionToLive,
   createSuggestions,
   type SuggestionAnchorInput,
+  type SuggestionOriginRange,
   type SuggestionRefusal,
   type SuggestionRow,
   type Suggestions,
@@ -1533,6 +1554,11 @@ export {
   type NetworkToolRunRow,
   type NetworkToolTrail,
 } from "./network-tools/index.ts";
+export {
+  createAppAdminReader,
+  type AppAdminAnswer,
+  type AppAdminReader,
+} from "./app-admin/index.ts";
 export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,

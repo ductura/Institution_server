@@ -110,6 +110,7 @@ import {
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createStudentAssignmentsProgressRouteFor,
+  createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -142,7 +143,7 @@ import {
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
@@ -158,6 +159,7 @@ import {
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createAppAdminRouteFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
@@ -196,6 +198,7 @@ import {
   createTeacherRosterRoutesFor,
   createInstitutionReadRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -438,6 +441,12 @@ const SESSION_ROUTES = {
   "collaboration.suggestion-reject.post": {
     path: "/api/v1/suggestions/reject",
     body: () => ({ suggestionId: randomUUID() }),
+    live: 404,
+  },
+  // NAS-PROTO-PODRIJETLO-SRV: the ranges of a work it may not read are 404.
+  "collaboration.suggestion-origins.post": {
+    path: "/api/v1/suggestions/origins",
+    body: () => ({ documentId: randomUUID(), revision: 1 }),
     live: 404,
   },
   // SRV-1105: a work it may not read is 404 for the list and for both writes.
@@ -1645,6 +1654,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "student.archive.get": {
+    method: "GET",
+    path: "/api/v1/student/archive",
+    body: () => undefined,
+    live: 200,
+  },
   "student.assignment-writing-pace.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/writing-pace`,
@@ -2715,6 +2730,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // APP-ADMIN-PRIJAVA: the database checks identity.app_admin and the actor is
+  // on no such row, so a live session is 403 and the old cookie still 401.
+  "app-admin.me.get": {
+    method: "GET",
+    path: "/api/v1/app-admin",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
   "institution.mentor-workload.get": {
@@ -3756,6 +3779,42 @@ const SESSION_ROUTES = {
     body: () => ({ decision: "decline" }),
     live: 404,
   },
+  // NF-N-PRIGOVOR-SRV: a live session that owns or teaches no such work gets 404; it is no
+  // administrator, so the trail is 403; its own objection notifications are read.
+  "student.assessment-objections.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/assessment-objections",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assessment-objection.post": {
+    path: "/api/v1/works/izmisljeni-rad-0001/assessment-objections",
+    body: () => ({ publicationId: randomUUID(), text: "Izmišljeni prigovor." }),
+    live: 404,
+  },
+  "teacher.assessment-objections.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/assessment-objections`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assessment-objection-answer.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/assessment-objections/${randomUUID()}/answer`,
+    body: () => ({ outcome: "answered", text: "Izmišljeni odgovor." }),
+    live: 404,
+  },
+  "notifications.assessment-objections.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/assessment-objections",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.assessment-objection-trail.get": {
+    method: "GET",
+    path: "/api/v1/institution/assessment-objection-trail",
+    body: () => undefined,
+    live: 403,
+  },
   // NF-N-SKUPNO-SRV: a live session that teaches no such assignment gets 404.
   "teacher.deadline-extension-some.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/deadline-extensions/some`,
@@ -4424,6 +4483,7 @@ const FACTORIES = [
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
+  "createStudentArchiveRouteFor",
   "createWritingPaceRouteFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentMaterialsRouteFor",
@@ -4454,7 +4514,7 @@ const FACTORIES = [
   "createCitationCheckRoutesFor",
   "createPublicVerificationRoutesFor",
   "createDownloadsManifestRoute",
-  "createSettingsValuesPutRoute",
+  "createSettingsValuesPutRouteFor",
   "createSettingsReadRoutes",
   "createInterfaceLocaleRoutesFor",
   "createProblemReportRouteFor",
@@ -4598,6 +4658,7 @@ const FACTORIES = [
   "createWorkAccessTrailRouteFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
+  "createAppAdminRouteFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -4619,6 +4680,7 @@ const FACTORIES = [
   "createTeacherRosterRoutesFor",
   "createInstitutionReadRoutesFor",
   "createDeadlineExtensionRoutesFor",
+  "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
   "createStudentDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -4666,6 +4728,7 @@ const MOUNTED = [
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
+  createStudentArchiveRouteFor(databases.main),
   createWritingPaceRouteFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   createStudentMaterialsRouteFor(databases.main),
@@ -4694,7 +4757,7 @@ const MOUNTED = [
   ...createCitationCheckRoutesFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
   createDownloadsManifestRoute(),
-  createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail }),
+  createSettingsValuesPutRouteFor(databases.main, operatorTrail),
   ...createSettingsReadRoutes(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
@@ -4855,6 +4918,7 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  createAppAdminRouteFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
@@ -4885,6 +4949,7 @@ const MOUNTED = [
   ...createTeacherRosterRoutesFor(databases.main),
   ...createInstitutionReadRoutesFor(databases.main),
   ...createDeadlineExtensionRoutesFor(databases.main),
+  ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
@@ -5169,6 +5234,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
+        // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
+        id === "app-admin.me.get" ||
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||

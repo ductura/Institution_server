@@ -1,7 +1,9 @@
 export {
+  type AppliedSuggestion,
   applySuggestionToLive,
   createSuggestions,
   type SuggestionAnchorInput,
+  type SuggestionOriginRange,
   type SuggestionRefusal,
   type SuggestionRow,
   type Suggestions,

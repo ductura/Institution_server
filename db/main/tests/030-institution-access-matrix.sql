@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8786);
+SELECT plan(8794);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -731,6 +731,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- SRV-MOJI-ZADACI-NAPREDAK (Ductus#2063): the progress of the caller's own works.
     'student_assignment_progress() definer app',
+    -- NF-S-ARHIVA-SRV (Ductus#2071): the caller's own works, also of a course left (348).
+    'student_archive() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
     -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
@@ -1061,7 +1063,10 @@ SELECT bag_eq(
     'request_deadline_extension(p_assignment_id uuid, p_reason_id text, p_note text, p_proposed_at timestamp with time zone) definer app',
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
-    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app'
+    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
+    'list_assessment_objection_notifications(p_before uuid) definer app',
+    'assessment_objection_trail(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -1800,6 +1805,24 @@ FROM (VALUES
   ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- APP-ADMIN-PRIJAVA: the application administrator's own check. Only the web
+-- role executes it, the helper is its owner's alone. No account of this file
+-- has a row in identity.app_admin, so every account with a session gets
+-- ZD403, without a session ZD401. The administrator, the rows and the
+-- settings it opens are in 350-app-admin-login.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.my_app_admin()', 'identity.app_admin_actor()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'APP-ADMIN-PRIJAVA: only ductus_app executes app.my_app_admin, the helper is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_app_admin()'),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('APP-ADMIN-PRIJAVA: app.my_app_admin, %s', a.actor))
+FROM (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- NF-O-ALARMI-SRV: the operator's board of alarms and incidents. Only the web
 -- role executes the seven RPCs, the helpers are the owner's alone. No account
 -- of this file is an operator, so every account with a session gets ZD403 from
@@ -4172,6 +4195,31 @@ SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc 
             ('collaboration.decide_suggestion(uuid,text)', 'ductus_app') $$,
   'create_suggestion, list_suggestions and decide_suggestion: definer, executable only by the web role');
 
+-- NAS-PROTO-PODRIJETLO-SRV (20261223230000; behaviour in 346): the application
+-- of an accepted suggestion bound to its revision. Forced RLS with the owner's
+-- policy alone, no runtime grant on the table; the three definer RPCs only for
+-- the web role, the evidence helper only for the identity role.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'collaboration' AND p.tablename = 'suggestion_application') = ARRAY['suggestion_application_owner']
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND r.rolname <> 'ductus_identity'
+      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'collaboration.suggestion_application: forced RLS, suggestion_application_owner ALL to ductus_identity, no runtime grant')
+  FROM pg_class c WHERE c.oid = 'collaboration.suggestion_application'::regclass;
+SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc p CROSS JOIN pg_roles r
+    WHERE p.oid IN ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'::regprocedure,
+                    'collaboration.bind_suggestion_application(text,bigint)'::regprocedure,
+                    'collaboration.suggestion_origin_ranges(text,bigint)'::regprocedure,
+                    'app.suggestion_revision_hashes(text,bigint)'::regprocedure)
+      AND p.prosecdef AND r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.oid <> p.proowner
+      AND has_function_privilege(r.oid, p.oid, 'EXECUTE') $$,
+  $$ VALUES ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)', 'ductus_app'),
+            ('collaboration.bind_suggestion_application(text,bigint)', 'ductus_app'),
+            ('collaboration.suggestion_origin_ranges(text,bigint)', 'ductus_app'),
+            ('app.suggestion_revision_hashes(text,bigint)', 'ductus_identity') $$,
+  'record/bind_suggestion_application and suggestion_origin_ranges: definer, web role only; the evidence helper: identity role only');
+
 -- 7. F4S-PRISTUP: the state of the fixture again, for sections 7 to 9.
 -- Section 5 ended Ana's membership and revoked the roles of Marko and Iva,
 -- and section 6 gave every role every privilege on the tables; the definer
@@ -4561,6 +4609,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
   ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
   ('app.my_infrastructure_permission()'),
+  -- APP-ADMIN-PRIJAVA: the application administrator and its answer are in
+  -- 350-app-admin-login.sql; the refusals of every other account are above.
+  ('app.my_app_admin()'),
   -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
   -- 336-ops-alarm-board.sql; the refusals of every other account are above.
   ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
@@ -4707,6 +4758,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
   ('collaboration.create_work_message(text,text)'), ('collaboration.decide_suggestion(uuid,text)'),
+  ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'),
+  ('collaboration.bind_suggestion_application(text,bigint)'), ('collaboration.suggestion_origin_ranges(text,bigint)'),
   ('collaboration.delete_comment(uuid)'), ('collaboration.delete_comment_template(uuid)'),
   ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
@@ -4811,6 +4864,12 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_course_announcement_notifications(uuid)'),
   -- NF-A-MENTOR-PRIJENOS-SRV: every actor and case is in 345-mentorship-transfer.sql.
   ('institution.list_mentor_change_notifications(uuid)'),
+  -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
+  ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
+  ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
+  ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
+  ('collaboration.teacher_assessment_objections(uuid)'),
+  ('collaboration.answer_assessment_objection(uuid,uuid,text,text,uuid)'),
   ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
   ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
   ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),
@@ -4842,6 +4901,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   -- SRV-MOJI-ZADACI-NAPREDAK: every role, relation and institution cell is in 318-student-assignment-progress.sql.
   ('institution.student_assignment_progress()'),
+  -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
+  ('institution.student_archive()'),
   -- SRV-TEMPO-PISANJA-RUTA: every role, relation and institution cell is in 343-writing-pace.sql.
   ('institution.student_writing_pace(uuid)'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.

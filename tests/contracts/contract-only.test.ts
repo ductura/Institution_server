@@ -38,6 +38,7 @@ import {
   createTeacherSubmissionDetailRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
+  createAppAdminRouteFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
@@ -63,6 +64,7 @@ import {
   createWorkAccessRouteFor,
   createTeacherRosterRoutesFor,
   createDeadlineExtensionRoutesFor,
+  createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -131,7 +133,7 @@ import {
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
   createSettingsReadRoutes,
-  createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentAssignmentsProgressRouteFor,
@@ -438,6 +440,7 @@ const FROZEN: readonly string[] = [
 const NO_WRITER: SettingsWriter = { setValue: () => Promise.reject(new Error("no writer")) };
 const NO_TRAIL: OperatorTrail = () => Promise.reject(new Error("no trail"));
 const NO_ACTOR = { withActor: () => Promise.reject(new Error("no database")) };
+const NO_MAIN = { ...NO_ACTOR, settingsWriter: NO_WRITER };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
 const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredentials };
@@ -489,11 +492,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createStudentNotesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })",
+    call: "createSettingsValuesPutRouteFor(databases.main, operatorTrail)",
     ids: ["settings.values.put"],
-    routes: () => [
-      createSettingsValuesPutRoute({ writer: NO_WRITER, trail: NO_TRAIL }).contract.id,
-    ],
+    routes: () => [createSettingsValuesPutRouteFor(NO_MAIN, NO_TRAIL).contract.id],
   },
   {
     call: "createSettingsReadRoutes(databases.main)",
@@ -711,6 +712,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createMentorWorkloadRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createAppAdminRouteFor(databases.main)",
+    ids: ["app-admin.me.get"],
+    routes: () => [createAppAdminRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createInstitutionUsageRouteFor(databases.main)",
     ids: ["ops.institution-usage.get"],
     routes: () => [createInstitutionUsageRouteFor(NO_ACTOR).contract.id],
@@ -811,6 +817,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.extension-request-decision.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-N-PRIGOVOR-SRV: the objection to a published assessment, the answer and the trail.
+    call: "...createAssessmentObjectionRoutesFor(databases.main)",
+    ids: [
+      "student.assessment-objections.get",
+      "student.assessment-objection.post",
+      "teacher.assessment-objections.get",
+      "teacher.assessment-objection-answer.post",
+      "institution.assessment-objection-trail.get",
+    ],
+    routes: () => createAssessmentObjectionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1306: the legal holds of the institution over the main database.
@@ -1116,6 +1134,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
+      "notifications.assessment-objections.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1670,6 +1689,7 @@ describe("routes the entry point mounts itself", () => {
       "ops.pilot-metrics.get",
       "institution.usage-metrics.get",
       "institution.mentor-workload.get",
+      "app-admin.me.get",
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
@@ -1705,6 +1725,11 @@ describe("routes the entry point mounts itself", () => {
       "student.extension-request.post",
       "teacher.extension-requests.get",
       "teacher.extension-request-decision.post",
+      "student.assessment-objections.get",
+      "student.assessment-objection.post",
+      "teacher.assessment-objections.get",
+      "teacher.assessment-objection-answer.post",
+      "institution.assessment-objection-trail.get",
       "institution.legal-holds.get",
       "institution.legal-holds.post",
       "institution.legal-hold-release.post",
@@ -1796,6 +1821,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.questionnaires.list.get",
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
+      "notifications.assessment-objections.list.get",
       "notifications.read.post",
       "notifications.archive.post",
       "notifications.restore.post",
@@ -1973,15 +1999,14 @@ describe("routes the entry point mounts itself", () => {
   });
 
   it("a call commented out, removed or given another writer is not a mount", () => {
-    const call =
-      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter, trail: operatorTrail })";
+    const call = "createSettingsValuesPutRouteFor(databases.main, operatorTrail)";
     for (const entry of [
       `// ${call},`,
       `/* ${call}, */`,
       "",
-      "createSettingsValuesPutRoute({ writer: fakeWriter, trail: operatorTrail }),",
-      "createSettingsValuesPutRoute({ writer: databases.main.settingsWriter }),",
-      "createSettingsValuesPutRoute(),",
+      "createSettingsValuesPutRouteFor(fakeMain, operatorTrail),",
+      "createSettingsValuesPutRouteFor(databases.main),",
+      "createSettingsValuesPutRouteFor(),",
     ]) {
       expect(entryMounted(entry)).toEqual([]);
     }

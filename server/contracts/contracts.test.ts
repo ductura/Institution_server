@@ -122,6 +122,7 @@ describe("route inventory", () => {
       "student.submission-confirmation-code.get: app/api/student/assignments/[assignmentId]/submission/confirmation-code/route.ts is not in the inventory",
       "student.submission-notes.get: app/api/student/assignments/[assignmentId]/submission-notes/route.ts is not in the inventory",
       "student.submission-notes.post: app/api/student/submission-notes/route.ts is not in the inventory",
+      "student.archive.get: app/api/student/archive/route.ts is not in the inventory",
       "student.work-sources.get: app/api/student/assignments/[assignmentId]/sources/route.ts is not in the inventory",
       "student.work-sources.put: app/api/student/assignments/[assignmentId]/sources/[sourceId]/route.ts is not in the inventory",
       "student.work-sources.delete: app/api/student/assignments/[assignmentId]/sources/[sourceId]/route.ts is not in the inventory",
@@ -597,6 +598,7 @@ describe("route inventory", () => {
       "ops.infrastructure-permissions.post: app/api/ops/infrastructure-permissions/route.ts is not in the inventory",
       "ops.infrastructure-revocations.post: app/api/ops/infrastructure-permissions/revocations/route.ts is not in the inventory",
       "infrastructure.permission.get: app/api/infrastructure/permission/route.ts is not in the inventory",
+      "app-admin.me.get: app/api/app-admin/route.ts is not in the inventory",
       "infrastructure.metrics.get: app/api/infrastructure/metrics/route.ts is not in the inventory",
       "peer-review.round.put: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
       "peer-review.round.get: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
@@ -653,6 +655,7 @@ describe("route inventory", () => {
       "collaboration.suggestions.post: app/api/suggestions/route.ts is not in the inventory",
       "collaboration.suggestion-accept.post: app/api/suggestions/accept/route.ts is not in the inventory",
       "collaboration.suggestion-reject.post: app/api/suggestions/reject/route.ts is not in the inventory",
+      "collaboration.suggestion-origins.post: app/api/suggestions/origins/route.ts is not in the inventory",
       "student.qual-materials.get: app/api/student/qual/materials/route.ts is not in the inventory",
       "student.qual-materials.post: app/api/student/qual/materials/route.ts is not in the inventory",
       "student.qual-material.get: app/api/student/qual/materials/[id]/route.ts is not in the inventory",
@@ -666,6 +669,12 @@ describe("route inventory", () => {
       "student.research-attachment.put: app/api/student/research-attachments/[attachmentId]/route.ts is not in the inventory",
       "work.research-attachment.get: app/api/research-attachments/[attachmentId]/route.ts is not in the inventory",
       "teacher.research-attachments.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/research-attachments/route.ts is not in the inventory",
+      "student.assessment-objections.get: app/api/works/[documentId]/assessment-objections/route.ts is not in the inventory",
+      "student.assessment-objection.post: app/api/works/[documentId]/assessment-objections/route.ts is not in the inventory",
+      "teacher.assessment-objections.get: app/api/teacher/assignments/[assignmentId]/assessment-objections/route.ts is not in the inventory",
+      "teacher.assessment-objection-answer.post: app/api/teacher/assignments/[assignmentId]/assessment-objections/[objectionId]/answer/route.ts is not in the inventory",
+      "notifications.assessment-objections.list.get: app/api/notifications/assessment-objections/route.ts is not in the inventory",
+      "institution.assessment-objection-trail.get: app/api/institution/assessment-objection-trail/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(

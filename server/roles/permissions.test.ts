@@ -172,7 +172,7 @@ describe("permissions table v2", () => {
       ["student", ["aai_eduhr"]],
       ["teacher", ["aai_eduhr"]],
       ["institution_admin", ["aai_eduhr"]],
-      ["app_admin", "not_built"],
+      ["app_admin", ["aai_eduhr"]],
       ["network_engineer", ["aai_eduhr", "fido2"]],
     ]);
     expect(loginOf("operator")).toBe("not_built");

@@ -40,6 +40,8 @@ import { fakeGradeExportId } from "./isvu-source-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
+import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
+import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
 // Every route of the contract answers on the dev fake server, and the answer
@@ -47,6 +49,8 @@ import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./te
 // a scenario here fails this file.
 
 const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
+const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
+const OBJECTION = "00000000-0000-4000-8000-000000002102";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
 type Scenario = {
   readonly before?: readonly Step[];
@@ -1490,6 +1494,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { suggestionId: SUGGESTION_ID },
     },
   },
+  "collaboration.suggestion-origins.post": {
+    prepare: prepareSuggestion,
+    request: {
+      path: "/api/v1/suggestions/origins",
+      as: "nastavnik",
+      body: { documentId: IDS.document, revision: 1 },
+    },
+  },
   "collaboration.suggestion-reject.post": {
     prepare: prepareSuggestion,
     request: {
@@ -2023,6 +2035,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.my-assignments.get": {
     request: { path: "/api/v1/student/my-assignments", as: "student" },
   },
+  "student.archive.get": { request: { path: "/api/v1/student/archive", as: "student" } },
   "student.assignment-progress.get": {
     request: { path: "/api/v1/student/assignment-progress", as: "student" },
   },
@@ -2533,6 +2546,8 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
   },
+  // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
+  "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
   // starts with one open alarm and one open incident.
   "ops.alarms.get": { request: { path: "/api/v1/ops/alarms", as: "administrator" } },
@@ -4179,6 +4194,99 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assessment-publication.get": {
     request: { path: `/api/v1/works/${IDS.document}/assessment-publication`, as: "student" },
+  },
+  // NF-N-PRIGOVOR-SRV: the student objects to the latest publication (seeded now, so the period
+  // lasts); the teacher lists and answers; the teacher is told; the administrator reads the trail.
+  "student.assessment-objections.get": {
+    prepare: (state) =>
+      seedAssessmentPublication(
+        state,
+        IDS.document,
+        OBJECTED_PUBLICATION,
+        new Date().toISOString(),
+      ),
+    request: {
+      path: `/api/v1/works/${IDS.document}/assessment-objections`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.assessment-objection.post": {
+    prepare: (state) =>
+      seedAssessmentPublication(
+        state,
+        IDS.document,
+        OBJECTED_PUBLICATION,
+        new Date().toISOString(),
+      ),
+    request: {
+      path: `/api/v1/works/${IDS.document}/assessment-objections`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        publicationId: OBJECTED_PUBLICATION,
+        text: "Izmišljeni prigovor.",
+        criterionId: "sources",
+      },
+    },
+  },
+  "teacher.assessment-objections.get": {
+    prepare(state) {
+      seedAssessmentPublication(
+        state,
+        IDS.document,
+        OBJECTED_PUBLICATION,
+        new Date().toISOString(),
+      );
+      seedAssessmentObjection(state, IDS.document, OBJECTION);
+    },
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/assessment-objections`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assessment-objection-answer.post": {
+    prepare(state) {
+      seedAssessmentPublication(
+        state,
+        IDS.document,
+        OBJECTED_PUBLICATION,
+        new Date().toISOString(),
+      );
+      seedAssessmentObjection(state, IDS.document, OBJECTION);
+    },
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/assessment-objections/${OBJECTION}/answer`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { outcome: "answered", text: "Izmišljeni odgovor." },
+    },
+  },
+  "notifications.assessment-objections.list.get": {
+    prepare(state) {
+      seedAssessmentPublication(
+        state,
+        IDS.document,
+        OBJECTED_PUBLICATION,
+        new Date().toISOString(),
+      );
+      seedAssessmentObjection(state, IDS.document, OBJECTION);
+    },
+    request: { path: "/api/v1/notifications/assessment-objections", as: "nastavnik" },
+  },
+  "institution.assessment-objection-trail.get": {
+    prepare(state) {
+      seedAssessmentPublication(
+        state,
+        IDS.document,
+        OBJECTED_PUBLICATION,
+        new Date().toISOString(),
+      );
+      seedAssessmentObjection(state, IDS.document, OBJECTION);
+    },
+    request: { path: "/api/v1/institution/assessment-objection-trail", as: "administrator" },
   },
   "teacher.work-grade.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },

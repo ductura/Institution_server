@@ -105,6 +105,7 @@ export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
+export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
@@ -523,6 +524,7 @@ export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
 export { createIdleMinutesFor, facultyRulesProblems } from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   SETTINGS_PUT_MAX_BYTES,
   SETTINGS_PUT_TIMEOUT_MS,
   type SettingsValuesPutOptions,
@@ -548,6 +550,11 @@ export {
   createCourseAnnouncementsRoutes,
   createCourseAnnouncementsRoutesFor,
 } from "./course-announcements/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  createAssessmentObjectionRoutes,
+  createAssessmentObjectionRoutesFor,
+} from "./assessment-objections/index.ts";
 export {
   createCourseWeeklyPlanRoutes,
   createCourseWeeklyPlanRoutesFor,
@@ -561,6 +568,7 @@ export {
   createCourseSyllabusRoutesFor,
 } from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
+export { createStudentArchiveRouteFor } from "./student-archive.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
 export { createStudentMaterialsRouteFor } from "./student-materials/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";

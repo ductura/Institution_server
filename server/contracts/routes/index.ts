@@ -399,6 +399,29 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./research-attachments.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  ASSESSMENT_OBJECTION_DEFAULT_DAYS,
+  ASSESSMENT_OBJECTION_EVENTS,
+  ASSESSMENT_OBJECTION_STATES,
+  ASSESSMENT_OBJECTION_TRAIL_ACTIONS,
+  ASSESSMENT_OBJECTION_TRAIL_PAGE_SIZE,
+  ASSESSMENT_OBJECTIONS_PER_WORK,
+  AssessmentObjection,
+  AssessmentObjectionAnswerInput,
+  AssessmentObjectionInput,
+  AssessmentObjectionNotificationsPage,
+  assessmentObjectionRoutes,
+  AssessmentObjectionTrailPage,
+  AssessmentObjectionWindow,
+  institutionAssessmentObjectionTrailGet,
+  notificationsAssessmentObjectionsGet,
+  studentAssessmentObjectionPost,
+  studentAssessmentObjectionsGet,
+  TeacherAssessmentObjection,
+  teacherAssessmentObjectionAnswerPost,
+  teacherAssessmentObjectionsGet,
+} from "./assessment-objections.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
@@ -702,6 +725,7 @@ export {
   networkToolsRoutes,
   RUNNABLE_NETWORK_TOOLS,
 } from "./network-tools.ts";
+export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,

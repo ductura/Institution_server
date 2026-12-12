@@ -385,6 +385,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7411124023",
   },
+  // NF-S-ARHIVA-SRV: Ductus has no archive of own works; the set is that of
+  // institution.student_archive() (20261223210000).
+  "app/api/student/archive/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641822794",
+  },
   "app/api/student/my-assignments/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7288216741",
@@ -1040,6 +1046,12 @@ export const SERVER_SOURCES: Readonly<
   "app/api/infrastructure/permission/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
+  },
+  // APP-ADMIN-PRIJAVA (Daniel 10. and 12. 12. 2026.): the application
+  // administrator's own check; no Ductus route.
+  "app/api/app-admin/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
   },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
   // and incidents and the institutions' public messages; no Ductus route.
@@ -1834,6 +1846,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7182025130",
   },
+  // NAS-PROTO-PODRIJETLO-SRV (Ductus#2071): the ranges of accepted suggestions bound to one revision.
+  "app/api/suggestions/origins/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7655751212",
+  },
   "app/api/works/[documentId]/consultation-records/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7047671233",
@@ -2180,6 +2197,29 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/gdocs-export/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // NF-N-PRIGOVOR-SRV (Ductus#2071): the student's objection to a published assessment, the
+  // teacher's answer, their notifications and the administrator's trail; Ductus has no such route.
+  "app/api/works/[documentId]/assessment-objections/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/assessment-objections/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/assessment-objections/[objectionId]/answer/route.ts":
+    {
+      methods: ["POST"],
+      source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+    },
+  "app/api/notifications/assessment-objections/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/institution/assessment-objection-trail/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
   },
 };
 

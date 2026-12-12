@@ -1,0 +1,677 @@
+{
+  "route": "teacher.assessment-objection-answer.post",
+  "vectors": [
+    {
+      "name": "answered",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "objection": {
+            "id": "00000000-0000-4000-8000-000000002102",
+            "publicationId": "00000000-0000-4000-8000-000000002101",
+            "criterionId": "sources",
+            "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "state": "answered",
+            "answer": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+            "correctedPublicationId": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "answeredAt": "2026-12-10T12:00:00.000Z",
+            "documentId": "izmisljeni-rad-prigovor-0001",
+            "studentId": "00000000-0000-4000-8000-000000002104",
+            "answeredBy": "00000000-0000-4000-8000-000000002105"
+          }
+        }
+      }
+    },
+    {
+      "name": "corrected",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "corrected",
+          "text": "Procjena je ispravljena, izmi\u0161ljeni odgovor.",
+          "correctedPublicationId": "00000000-0000-4000-8000-000000002106"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "objection": {
+            "id": "00000000-0000-4000-8000-000000002102",
+            "publicationId": "00000000-0000-4000-8000-000000002101",
+            "criterionId": "sources",
+            "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "state": "corrected",
+            "answer": "Procjena je ispravljena, izmi\u0161ljeni odgovor.",
+            "correctedPublicationId": "00000000-0000-4000-8000-000000002106",
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "answeredAt": "2026-12-10T12:00:00.000Z",
+            "documentId": "izmisljeni-rad-prigovor-0001",
+            "studentId": "00000000-0000-4000-8000-000000002104",
+            "answeredBy": "00000000-0000-4000-8000-000000002105"
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown-outcome",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "rejected",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000ed001"
+        }
+      }
+    },
+    {
+      "name": "answered-with-correction",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+          "correctedPublicationId": "00000000-0000-4000-8000-000000002106"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000ed002"
+        }
+      }
+    },
+    {
+      "name": "corrected-without-publication",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "corrected",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000ed003"
+        }
+      }
+    },
+    {
+      "name": "text-blank",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "  "
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000ed004"
+        }
+      }
+    },
+    {
+      "name": "foreign-publication",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "corrected",
+          "text": "Procjena je ispravljena, izmi\u0161ljeni odgovor.",
+          "correctedPublicationId": "00000000-0000-4000-8000-000000002101"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000ed005"
+        }
+      }
+    },
+    {
+      "name": "conflict",
+      "kind": "error",
+      "code": "conflict",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Drugi izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "conflict",
+          "code": "conflict",
+          "messageKey": "errors.conflict",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-0000000ed006"
+        }
+      }
+    },
+    {
+      "name": "origin-missing",
+      "kind": "error",
+      "code": "origin_missing",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_missing",
+          "code": "origin_missing",
+          "messageKey": "errors.originMissing",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000ed007"
+        }
+      }
+    },
+    {
+      "name": "origin-mismatch",
+      "kind": "error",
+      "code": "origin_mismatch",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://drugo.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "origin_mismatch",
+          "code": "origin_mismatch",
+          "messageKey": "errors.originMismatch",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000ed008"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "cross_site",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "cross_site",
+          "code": "cross_site",
+          "messageKey": "errors.crossSite",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000ed009"
+        }
+      }
+    },
+    {
+      "name": "body-too-large",
+      "kind": "error",
+      "code": "body_too_large",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "16385"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 413,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_too_large",
+          "code": "body_too_large",
+          "messageKey": "errors.bodyTooLarge",
+          "status": 413,
+          "requestId": "00000000-0000-4000-8000-0000000ed00a"
+        }
+      }
+    },
+    {
+      "name": "body-timeout",
+      "kind": "error",
+      "code": "body_timeout",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "111"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 408,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_timeout",
+          "code": "body_timeout",
+          "messageKey": "errors.bodyTimeout",
+          "status": 408,
+          "requestId": "00000000-0000-4000-8000-0000000ed00b"
+        }
+      }
+    },
+    {
+      "name": "content-length-invalid",
+      "kind": "error",
+      "code": "content_length_invalid",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "-1"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_invalid",
+          "code": "content_length_invalid",
+          "messageKey": "errors.contentLengthInvalid",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000ed00c"
+        }
+      }
+    },
+    {
+      "name": "content-length-mismatch",
+      "kind": "error",
+      "code": "content_length_mismatch",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "1"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "content_length_mismatch",
+          "code": "content_length_mismatch",
+          "messageKey": "errors.contentLengthMismatch",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000ed00d"
+        }
+      }
+    },
+    {
+      "name": "body-stream-error",
+      "kind": "error",
+      "code": "body_stream_error",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "content-length": "111"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "body_stream_error",
+          "code": "body_stream_error",
+          "messageKey": "errors.bodyStreamError",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000ed00e"
+        }
+      }
+    },
+    {
+      "name": "unsupported-media-type",
+      "kind": "error",
+      "code": "unsupported_media_type",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "text/plain"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+      },
+      "response": {
+        "status": 415,
+        "contentType": "application/json",
+        "body": {
+          "error": "unsupported_media_type",
+          "code": "unsupported_media_type",
+          "messageKey": "errors.unsupportedMediaType",
+          "status": 415,
+          "requestId": "00000000-0000-4000-8000-0000000ed00f"
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "kind": "error",
+      "code": "invalid_json",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\""
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_json",
+          "code": "invalid_json",
+          "messageKey": "errors.invalidJson",
+          "status": 400,
+          "requestId": "00000000-0000-4000-8000-0000000ed010"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000ed011"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000ed012"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-00000000ffff"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000ed013"
+        }
+      }
+    }
+  ]
+}

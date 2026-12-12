@@ -81,6 +81,7 @@ import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-
 import { COURSE_SYLLABUS_HANDLERS } from "./course-syllabus-routes.ts";
 import { COURSE_WEEKLY_PLAN_HANDLERS } from "./course-weekly-plan-routes.ts";
 import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
+import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -97,6 +98,7 @@ import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.t
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
+import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
 import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
@@ -258,6 +260,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_SYLLABUS_HANDLERS,
   ...COURSE_WEEKLY_PLAN_HANDLERS,
   ...COURSE_ANNOUNCEMENT_HANDLERS,
+  ...ASSESSMENT_OBJECTION_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
@@ -278,6 +281,7 @@ export const DEV_HANDLERS: Handlers = {
   ...SUPPORT_INBOX_HANDLERS,
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
+  ...APP_ADMIN_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,
