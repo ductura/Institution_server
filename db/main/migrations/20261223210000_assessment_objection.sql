@@ -862,6 +862,6 @@ RESET ROLE;
 -- A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'NF-N-PRIGOVOR-SRV (20261223190000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'NF-N-PRIGOVOR-SRV (20261223210000) does not go down; recreate the local database';
 END
 $$;
