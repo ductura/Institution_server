@@ -14,6 +14,7 @@ import {
   createAdminCourseRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createRosterImportRoutesFor,
   createIsvuSourceRoutesFor,
   createAssignmentCurrentVersionRouteFor,
@@ -3263,6 +3264,25 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 403,
   },
+  // NF-A-MENTOR-PRIJENOS-SRV: the account is no administrator, so both transfer routes are 403;
+  // its own notices of a changed mentor are an empty page.
+  "mentorship.transfer-preview.get": {
+    method: "GET",
+    path: `/api/v1/institution/teachers/${STUDENT}/mentorship-transfer`,
+    body: () => undefined,
+    live: 403,
+  },
+  "mentorship.transfer.post": {
+    path: `/api/v1/institution/teachers/${STUDENT}/mentorship-transfer`,
+    body: () => ({ toTeacherId: randomUUID() }),
+    live: 403,
+  },
+  "mentorship.mentor-changes.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/mentor-changes",
+    body: () => undefined,
+    live: 200,
+  },
   // Ductus#2028 (w1119o): the student and version routes on the same front.
   // The account teaches no course or assignment: each RPC refuses with 403.
   "institution.student-removal.post": {
@@ -4319,6 +4339,7 @@ const FACTORIES = [
   "createInstitutionCourseRoutesFor",
   "createEnrollmentCodeStateRouteFor",
   "createTeacherRoleRoutesFor",
+  "createMentorshipTransferRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
   "createAssignmentGradeRouteFor",
@@ -4553,6 +4574,7 @@ const MOUNTED = [
   ...createInstitutionCourseRoutesFor(databases.main),
   createEnrollmentCodeStateRouteFor(databases.main),
   ...createTeacherRoleRoutesFor(databases.main),
+  ...createMentorshipTransferRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
   createAssignmentGradeRouteFor(databases.main),

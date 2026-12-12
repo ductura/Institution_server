@@ -805,6 +805,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.working-style.get": {
     request: { path: `/api/v1/student/mentors/${IDS.teacher}/working-style`, as: "student" },
   },
+  // NF-A-MENTOR-PRIJENOS-SRV: the administrator moves the invented mentorship to the second teacher.
+  "mentorship.transfer-preview.get": {
+    request: {
+      path: `/api/v1/institution/teachers/${IDS.teacher}/mentorship-transfer`,
+      as: "administrator",
+    },
+  },
+  "mentorship.transfer.post": {
+    request: {
+      path: `/api/v1/institution/teachers/${IDS.teacher}/mentorship-transfer`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { toTeacherId: IDS.teacher2 },
+    },
+  },
+  "mentorship.mentor-changes.list.get": {
+    request: { path: "/api/v1/notifications/mentor-changes", as: "student" },
+  },
   // SRV-V19-DNEVNIK-UGOVOR: the practice journal; the invented placement exists from the start.
   "practice.placements.post": {
     request: {

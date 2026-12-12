@@ -114,6 +114,7 @@ import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
 import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
+import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
 import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
@@ -190,6 +191,7 @@ export const DEV_HANDLERS: Handlers = {
   ...WORK_TEAM_HANDLERS,
   ...MENTOR_NOTES_HANDLERS,
   ...MENTOR_WORKING_STYLE_HANDLERS,
+  ...MENTORSHIP_TRANSFER_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,
   ...QUALITATIVE_CODES_HANDLERS,
