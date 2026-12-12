@@ -140,18 +140,28 @@ function createRoute(
             sendJson(response, 200, answer);
             // The read as one action record: the administrator reads its
             // institution, the operator every one (no subject).
-            options.record?.({
+            const viewed = {
               actorKind: "account",
               actorId: result.viewer.userId,
               actorRole: scope === "institution" ? "institution_admin" : "operator",
               action: "sessions_viewed",
-              ...(scope === "institution"
-                ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
-                : { subjectKind: "none" }),
               requestId: requestIdOf(response),
               // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
               deviceLabel: deviceLabel(token),
+            } as const;
+            options.record?.({
+              ...viewed,
+              ...(scope === "institution"
+                ? { subjectKind: "institution", subjectId: result.viewer.institutionId }
+                : { subjectKind: "none" }),
             });
+            // KONZ-PREGLED-VIDLJIV-SRV: one more record for each other account
+            // whose session the page showed, so that account finds the read
+            // in its own view of the log. One per account, not per session.
+            for (const userId of new Set(sessions.map((session) => session.userId))) {
+              if (userId === result.viewer.userId) continue;
+              options.record?.({ ...viewed, subjectKind: "account", subjectId: userId });
+            }
             if (options.log !== undefined) {
               const log = options.log;
               const record = {

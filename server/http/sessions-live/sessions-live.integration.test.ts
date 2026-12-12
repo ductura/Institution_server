@@ -170,6 +170,42 @@ it("gives the administrator the counts and a page of the own institution, withou
       // KONZ-UREDJAJ-SRV: the device of the presented session, issued by the server.
       deviceLabel: deviceLabel(TOKEN),
     },
+    // KONZ-PREGLED-VIDLJIV-SRV: and one per account shown, for its own view.
+    ...[1, 2, 3].map((n) => ({
+      actorKind: "account",
+      actorId: VIEWER,
+      actorRole: "institution_admin",
+      systemJob: null,
+      action: "sessions_viewed",
+      subjectKind: "account",
+      subjectId: `acc00000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+      requestId: REQUEST_ID,
+      sessionId: null,
+      deviceLabel: deviceLabel(TOKEN),
+    })),
+  ]);
+  const requestIds = new Set(appended.map((row) => (row as { requestId: string }).requestId));
+  expect(requestIds.size).toBe(1);
+});
+
+it("records each other account once, and never the reader's own account", async () => {
+  const twice = session(2, "student");
+  database(
+    [
+      session(1, "teacher"),
+      twice,
+      { ...session(3, "student"), userId: twice.userId },
+      { ...session(4, "institution_admin"), userId: VIEWER },
+    ],
+    [{ institutionId: FAK_A, role: "student", sessions: 4 }],
+  );
+  const response = await get(INSTITUTION);
+  expect(response.status).toBe(200);
+  await response.json();
+  expect(appended.map((row) => (row as { subjectId: string }).subjectId)).toEqual([
+    FAK_A,
+    session(1, "teacher").userId,
+    twice.userId,
   ]);
 });
 
@@ -211,15 +247,26 @@ it("gives the operator every institution and a cursor when the page is full", as
     accountKind: "anonymous",
     fields: { scope: "all", institutionId: FAK_A, userId: VIEWER, returned: 100 },
   });
-  expect(appended).toMatchObject([
-    {
-      actorId: VIEWER,
-      actorRole: "operator",
-      action: "sessions_viewed",
-      subjectKind: "none",
-      subjectId: null,
-    },
-  ]);
+  // The read itself, then one record for each of the 100 accounts on the page.
+  expect(appended).toHaveLength(101);
+  expect(appended[0]).toMatchObject({
+    actorId: VIEWER,
+    actorRole: "operator",
+    action: "sessions_viewed",
+    subjectKind: "none",
+    subjectId: null,
+  });
+  expect(appended.slice(1)).toEqual(
+    page.map((shown) =>
+      expect.objectContaining({
+        actorId: VIEWER,
+        actorRole: "operator",
+        action: "sessions_viewed",
+        subjectKind: "account",
+        subjectId: shown.userId,
+      }),
+    ),
+  );
 });
 
 it("keeps the operator path closed without the operator list (step 8), reading nothing", async () => {

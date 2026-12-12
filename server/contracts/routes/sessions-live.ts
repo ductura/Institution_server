@@ -82,6 +82,11 @@ const query = closed({
 const SHARED =
   "A live session is one not closed, not expired and seen within the last 2 hours (the state active of the session). The answer has asOf, the total, the count by role (institution_admin, network_engineer, mentor, teacher, student, none: the first role that holds for the account, so the counts add up to the total), the count by institution and a page of at most 100 sessions in the order of issuedAt, then sessionId: each with the session's row id, issue time, last activity, the account's internal id, its role and the institution, and never a token, a hash, a name, an e-mail or an OIB. afterIssuedAt and afterSessionId, both or neither, start the page after that pair; next is that pair of the last session when the page is full and may then lead to an empty page, null otherwise. A repeated or unknown parameter, or one of the two alone, is 422. Each read is recorded as the log event operator.sessions_viewed (who read, the scope and the size of the page).";
 
+// KONZ-PREGLED-VIDLJIV-SRV: in the 200 description, not the summary, which
+// the contract guard (server/contracts/breaking.ts) keeps fixed.
+const RECORDED =
+  "; the read leaves sessions_viewed action records: one for the read, and one with the subject account for each other account whose sessions the page showed, which that account sees in its own view of the log";
+
 export const opsSessionsLiveGet = defineRoute({
   id: "ops.sessions-live.get",
   method: "GET",
@@ -96,7 +101,7 @@ export const opsSessionsLiveGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the live sessions of every institution, possibly none",
+      description: `the live sessions of every institution, possibly none${RECORDED}`,
       body: SessionsLive,
       headers: ["cache-control"],
     },
@@ -120,7 +125,7 @@ export const institutionSessionsLiveGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the live sessions of the caller's institution",
+      description: `the live sessions of the caller's institution${RECORDED}`,
       body: SessionsLive,
       headers: ["cache-control"],
     },

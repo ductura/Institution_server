@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.305.0",
+    "version": "1.305.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}."
   },
@@ -55541,7 +55541,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the live sessions of the caller's institution",
+            "description": "the live sessions of the caller's institution; the read leaves sessions_viewed action records: one for the read, and one with the subject account for each other account whose sessions the page showed, which that account sees in its own view of the log",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -91615,7 +91615,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the live sessions of every institution, possibly none",
+            "description": "the live sessions of every institution, possibly none; the read leaves sessions_viewed action records: one for the read, and one with the subject account for each other account whose sessions the page showed, which that account sees in its own view of the log",
             "headers": {
               "cache-control": {
                 "schema": {
