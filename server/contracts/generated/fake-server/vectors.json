@@ -69730,7 +69730,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.306.0",
+        "apiVersion": "1.307.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -69746,7 +69746,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.306.0",
+        "apiVersion": "1.307.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -142771,6 +142771,1344 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-0000001a0030"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "confirm",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "sent": 2,
+        "mode": "mock",
+        "confirmedAt": "2026-12-12T10:05:00.000Z",
+        "replayed": false
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "confirm-replayed",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "sent": 2,
+        "mode": "mock",
+        "confirmedAt": "2026-12-12T10:05:00.000Z",
+        "replayed": true
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207b0001"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207b0002"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207b0003"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1025"
+      },
+      "rawBody": "{\"requestKey\":\"9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000207b0004"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "63"
+      },
+      "rawBody": "{\"requestKey\":\"9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1\"}"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000207b0005"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207b0006"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "64"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207b0007"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "53"
+      },
+      "rawBody": "{\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207b0008"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000207b0009"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1",
+        "grades": []
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000207b000a"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"requestKey\":\"9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0000207b000b"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"requestKey\":\"9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207b000c"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207b000d"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000207b000e"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "disabled",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "disabled",
+        "code": "disabled",
+        "messageKey": "errors.disabled",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000207b000f"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "already-confirmed",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea2"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "already_confirmed",
+        "code": "already_confirmed",
+        "messageKey": "errors.alreadyConfirmed",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-0000207b0010"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "expired",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 410,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_expired",
+        "code": "import_expired",
+        "messageKey": "errors.importExpired",
+        "status": 410,
+        "requestId": "00000000-0000-4000-8000-0000207b0011"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-confirm.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1",
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "requestKey": "9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7ea1"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000207b0012"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "preview",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca1",
+        "mode": "mock",
+        "expiresAt": "2026-12-12T10:30:00.000Z",
+        "counts": {
+          "ready": 2,
+          "notEnrolled": 1
+        },
+        "rows": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4,
+            "rowStatus": "ready"
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2,
+            "rowStatus": "ready"
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5,
+            "rowStatus": "not_enrolled"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "preview-assignment",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "assignmentId": "6b2c3d4e-5f60-4a71-8b82-c3d4e5f6a7a1",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 3
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "exportId": "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2ca2",
+        "mode": "mock",
+        "expiresAt": "2026-12-12T10:31:00.000Z",
+        "counts": {
+          "ready": 1,
+          "notEnrolled": 0
+        },
+        "rows": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 3,
+            "rowStatus": "ready"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207a0001"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207a0002"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207a0003"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "131073"
+      },
+      "rawBody": "{\"sourceCourseKey\":\"SYN-101\",\"grades\":[{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1\",\"grade\":4},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2\",\"grade\":2},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3\",\"grade\":5}]}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000207a0004"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "239"
+      },
+      "rawBody": "{\"sourceCourseKey\":\"SYN-101\",\"grades\":[{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1\",\"grade\":4},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2\",\"grade\":2},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3\",\"grade\":5}]}"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000207a0005"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207a0006"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "240"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207a0007"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "229"
+      },
+      "rawBody": "{\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207a0008"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000207a0009"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 6
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000207a000a"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"sourceCourseKey\":\"SYN-101\",\"grades\":[{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1\",\"grade\":4},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2\",\"grade\":2},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3\",\"grade\":5}]}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0000207a000b"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"sourceCourseKey\":\"SYN-101\",\"grades\":[{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1\",\"grade\":4},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2\",\"grade\":2},{\"studentId\":\"3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3\",\"grade\":5}]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000207a000c"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000207a000d"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000207a000e"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "disabled",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "disabled",
+        "code": "disabled",
+        "messageKey": "errors.disabled",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000207a000f"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "practice-assignment",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "assignmentId": "6b2c3d4e-5f60-4a71-8b82-c3d4e5f6a7a1",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 3
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "practice_assignment",
+        "code": "practice_assignment",
+        "messageKey": "errors.practiceAssignment",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-0000207a0010"
+      }
+    }
+  },
+  {
+    "route": "teacher.isvu-grades-preview.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "courseId": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f6a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "sourceCourseKey": "SYN-101",
+        "grades": [
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca1",
+            "grade": 4
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca2",
+            "grade": 2
+          },
+          {
+            "studentId": "3a5b7c9d-1e2f-4a3b-8c4d-5e6f7a8b9ca3",
+            "grade": 5
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000207a0011"
       }
     }
   },

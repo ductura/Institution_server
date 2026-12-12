@@ -564,7 +564,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-V22-ISVU-POPIS: the trial ISVU source's courses and the preview of a course's students.
     call: "...createIsvuSourceRoutesFor(databases.main, { local: SECURITY.local })",
-    ids: ["institution.isvu-courses.get", "institution.isvu-roster-imports.post"],
+    ids: [
+      "institution.isvu-courses.get",
+      "institution.isvu-roster-imports.post",
+      "teacher.isvu-grades-preview.post",
+      "teacher.isvu-grades-confirm.post",
+    ],
     routes: () => createIsvuSourceRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1598,6 +1603,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.roster-import-confirm.post",
       "institution.isvu-courses.get",
       "institution.isvu-roster-imports.post",
+      "teacher.isvu-grades-preview.post",
+      "teacher.isvu-grades-confirm.post",
       "institution.course-groups.get",
       "institution.course-groups.post",
       "institution.course-group-teachers.post",

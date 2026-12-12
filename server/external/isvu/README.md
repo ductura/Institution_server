@@ -14,7 +14,7 @@ Testovi: `isvu.test.ts` (adapter, potvrda, postavka, datoteke), `no-network.test
 
 ## Tko ga zove
 
-`server/http/isvu-source` (SRV-V22-ISVU-POPIS: popis kolegija i pregled upisanih). Izvoz ocjena dolazi u SRV-V22-OCJENE-RUTA.
+`server/http/isvu-source` (SRV-V22-ISVU-POPIS: popis kolegija i pregled upisanih; NF-N-ISVU-OCJ-SRV: izvoz ocjena nastavnika, `grades.ts`).
 
 ## Koje podatke dira
 

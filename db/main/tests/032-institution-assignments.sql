@@ -410,6 +410,9 @@ ALTER TABLE institution.deadline_request DISABLE TRIGGER deadline_request_no_tru
 ALTER TABLE audit.deadline_request_event DISABLE TRIGGER deadline_request_event_no_truncate;
 -- The trail of the teacher's export of submission states (NF-N-IZVOZ-SRV) references the assignment; it is append only.
 ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_truncate;
+-- The teacher's grade export to the trial ISVU source (NF-N-ISVU-OCJ-SRV) may name the assignment; it and its trail are fixed.
+ALTER TABLE institution.isvu_grade_export DISABLE TRIGGER isvu_grade_export_no_truncate;
+ALTER TABLE audit.isvu_grade_export_event DISABLE TRIGGER isvu_grade_export_event_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',

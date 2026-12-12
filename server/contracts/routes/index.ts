@@ -601,7 +601,11 @@ export {
 } from "./roster-import.ts";
 export {
   ISVU_COURSES_MAX,
+  ISVU_GRADES_MAX_ROWS,
   isvuCoursesGet,
+  isvuGradeRoutes,
+  isvuGradesConfirmPost,
+  isvuGradesPreviewPost,
   isvuRosterImportsPost,
   isvuSourceRoutes,
 } from "./isvu-source.ts";

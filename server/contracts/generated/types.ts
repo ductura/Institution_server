@@ -2913,6 +2913,20 @@ export type Operations = {
     success: { status: 200; body: { "enabled": boolean; "source"?: "assignment" | "course" | "default"; "changedBy": { "role": "teacher" | "mentor"; "name": string | null } | null; "changedAt": string | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
   };
+  "teacher.isvu-grades-confirm.post": {
+    params: { "courseId": string; "exportId": string };
+    query: undefined;
+    body: { "requestKey": string };
+    success: { status: 200; body: { "sent": number; "mode": "mock"; "confirmedAt": string; "replayed": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "disabled" | "unavailable" | "already_confirmed" | "import_expired";
+  };
+  "teacher.isvu-grades-preview.post": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "sourceCourseKey": string; "assignmentId"?: string | null; "grades": ({ "studentId": string; "grade": number })[] };
+    success: { status: 200; body: { "exportId": string; "mode": "mock"; "expiresAt": string; "counts": { "ready": number; "notEnrolled": number }; "rows": ({ "studentId": string; "grade": number; "rowStatus": "ready" | "not_enrolled" })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "disabled" | "unavailable" | "practice_assignment";
+  };
   "teacher.late-exception.post": {
     params: { "assignmentId": string };
     query: undefined;

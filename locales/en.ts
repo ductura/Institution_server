@@ -2117,6 +2117,9 @@ const en = {
     workNotSubmitted: "The work has not been submitted yet.",
     aiBudgetExceeded:
       "Today's limit of assistant requests has been reached. Try again tomorrow or contact your institution.",
+    // NF-N-ISVU-OCJ-SRV: grade export to the trial ISVU source.
+    alreadyConfirmed: "This export has already been confirmed.",
+    disabled: "The source is not switched on for this institution.",
   },
   // Texts of the error catalogue the server's contract does not answer (S-1M-c, DAN-802); added after the port.
   clientErrors: {
