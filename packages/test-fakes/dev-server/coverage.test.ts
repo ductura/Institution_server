@@ -2288,6 +2288,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "student.work-sources.import.post": {
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/bibliography`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        format: "bibtex",
+        text: "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga}, publisher={Naklada}, address={Grad}, year={2019}}",
+      },
+    },
+  },
+  "student.work-sources.export.get": {
+    before: [SAVE_SOURCE],
+    // The method is named: the path with a query would otherwise be read as a source id.
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/bibliography?format=csl-json`,
+      as: "student",
+      method: "GET",
+    },
+  },
   "student.work-sources.delete": {
     before: [SAVE_SOURCE],
     request: {
