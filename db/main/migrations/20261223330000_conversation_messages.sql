@@ -437,8 +437,10 @@ $$;
 REVOKE ALL ON FUNCTION institution.conversation_messages(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.conversation_messages(uuid, uuid) TO ductus_app;
 
--- A member has read the conversation up to its newest message; the member's notifications of it
--- are read too. A retry changes nothing. Anyone else ZD404.
+-- A member has read the conversation up to its newest message; the member's notifications of the
+-- messages up to the stored mark are read too, and no others: a message another member commits
+-- after the newest was taken (READ COMMITTED, each statement sees its own commits) stays unread in
+-- both the count and its notice. A retry changes nothing. Anyone else ZD404.
 CREATE FUNCTION institution.read_conversation(p_conversation_id uuid)
 RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -447,6 +449,7 @@ DECLARE
   v_user uuid;
   v_institution uuid;
   v_newest timestamptz;
+  v_read_up_to timestamptz;
 BEGIN
   SELECT r.user_id, r.institution_id INTO v_user, v_institution FROM institution.require_actor() r;
   IF NOT institution.is_conversation_member(v_user, p_conversation_id) THEN
@@ -458,11 +461,20 @@ BEGIN
     INSERT INTO institution.conversation_read (conversation_id, user_id, institution_id, read_up_to)
     VALUES (p_conversation_id, v_user, v_institution, v_newest)
     ON CONFLICT (conversation_id, user_id)
-    DO UPDATE SET read_up_to = greatest(institution.conversation_read.read_up_to, EXCLUDED.read_up_to);
+    DO UPDATE SET read_up_to = greatest(institution.conversation_read.read_up_to, EXCLUDED.read_up_to)
+    RETURNING institution.conversation_read.read_up_to INTO v_read_up_to;
   END IF;
+  IF v_read_up_to IS NULL THEN
+    RETURN;
+  END IF;
+  -- Only the notices of messages the stored mark covers (the message is in the notice's key).
   UPDATE institution.notification n SET read_at = statement_timestamp()
    WHERE n.recipient_id = v_user AND n.institution_id = v_institution
-     AND n.kind = 'conversation_message' AND n.target_id = p_conversation_id AND n.read_at IS NULL;
+     AND n.kind = 'conversation_message' AND n.target_id = p_conversation_id AND n.read_at IS NULL
+     AND EXISTS (SELECT 1 FROM institution.conversation_message m
+                  WHERE m.conversation_id = p_conversation_id
+                    AND n.event_key = 'conversation_message:' || m.id
+                    AND m.created_at <= v_read_up_to);
 END
 $$;
 REVOKE ALL ON FUNCTION institution.read_conversation(uuid) FROM PUBLIC;

@@ -218,5 +218,66 @@ SELECT is(pg_temp.start('iva', 'ARRAY[{ana}, {dora}]::uuid[]', 'Grupa', 'Izmišl
 SELECT ok(pg_temp.is_id(pg_temp.start('iva', 'ARRAY[{boris}]::uuid[]', NULL, 'Izmišljeno: opet.')),
   'an existing direct conversation still takes a message past the bound');
 
+-- 11. 500 messages in 24 hours (ZD429): Tomo wrote one; 498 more inside the day are written here
+-- directly (older than a minute, so the minute bound stays out of it), one of 25 hours ago does not
+-- count. The 500th passes, the 501st is refused.
+SELECT is((SELECT count(*)::int FROM institution.conversation_message WHERE sender_id = pg_temp.id('tomo')), 1,
+  'Tomo wrote one message so far');
+INSERT INTO institution.conversation_message (institution_id, conversation_id, sender_id, body, created_at)
+SELECT pg_temp.id('fak_b'), pg_temp.id('c3'), pg_temp.id('tomo'), 'Izmišljeno staro ' || n,
+       clock_timestamp() - interval '2 minutes' - make_interval(secs => n * 160)
+  FROM generate_series(1, 498) n;
+INSERT INTO institution.conversation_message (institution_id, conversation_id, sender_id, body, created_at)
+VALUES (pg_temp.id('fak_b'), pg_temp.id('c3'), pg_temp.id('tomo'), 'Izmišljeno: jučer.',
+        clock_timestamp() - interval '25 hours');
+SELECT ok(pg_temp.is_id(pg_temp.post('tomo', '{c3}', 'Izmišljeno: petstota.')),
+  'the 500th message in 24 hours passes (one of 25 hours ago does not count)');
+SELECT is(pg_temp.post('tomo', '{c3}', 'Izmišljeno: petsto prva.'), 'ZD429', 'the 501st in 24 hours is refused');
+SELECT is((SELECT count(*)::int FROM institution.conversation_message WHERE body = 'Izmišljeno: petsto prva.'), 0,
+  'and not written');
+SELECT ok(pg_temp.is_id(pg_temp.post('lea', '{c3}', 'Izmišljeno: odgovor službe.')),
+  'the other member of the conversation still writes');
+
+-- 12. A message committed while a member marks the conversation read (Codex, vlak #1588): it comes
+-- after the newest the reading took, so its notice stays unread, as the unread count says. The other
+-- member's commit is staged by a trigger that writes Marko's message once Ana's mark is stored,
+-- before her notices are marked.
+SELECT ok(pg_temp.is_id(pg_temp.post('marko', '{c1}', 'Izmišljeno: prije čitanja.')), 'Marko writes to Ana');
+SELECT is(pg_temp.unread('ana', '{c1}'), '1', 'Ana has one unread message from Marko');
+SELECT set_config('test.race', 'on', true);
+SELECT format($f$
+  CREATE FUNCTION pg_temp.race() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $b$
+  BEGIN
+    IF NEW.user_id = %L AND current_setting('test.race', true) = 'on' THEN
+      PERFORM set_config('test.race', 'off', true);
+      PERFORM institution.write_conversation_message(%L, %L, 'Izmišljeno: stiglo usred čitanja.');
+    END IF;
+    RETURN NULL;
+  END
+  $b$
+$f$, pg_temp.id('ana'), pg_temp.id('marko'), pg_temp.id('c1')) \gexec
+CREATE TRIGGER conversation_read_race AFTER INSERT OR UPDATE ON institution.conversation_read
+  FOR EACH ROW EXECUTE FUNCTION pg_temp.race();
+SELECT is(pg_temp.ask('ana', format('SELECT institution.read_conversation(%L)::text', pg_temp.id('c1'))), '',
+  'Ana marks the conversation read');
+DROP TRIGGER conversation_read_race ON institution.conversation_read;
+SELECT is(current_setting('test.race'), 'off', 'the other member''s message came in the middle');
+SELECT is(pg_temp.unread('ana', '{c1}'), '1', 'the message that came in the middle is unread');
+SELECT is((SELECT count(*)::int FROM institution.notification n
+            JOIN institution.conversation_message m ON n.event_key = 'conversation_message:' || m.id
+           WHERE n.recipient_id = pg_temp.id('ana') AND m.body = 'Izmišljeno: stiglo usred čitanja.'
+             AND n.read_at IS NULL), 1, 'and so is its notice');
+SELECT is((SELECT count(*)::int FROM institution.notification n
+            JOIN institution.conversation_message m ON n.event_key = 'conversation_message:' || m.id
+           WHERE n.recipient_id = pg_temp.id('ana') AND m.body IN ('Izmišljeno: odgovor.', 'Izmišljeno: prije čitanja.')
+             AND n.read_at IS NULL), 0,
+  'the notices of the messages she read are read');
+SELECT is(pg_temp.ask('ana', format('SELECT institution.read_conversation(%L)::text', pg_temp.id('c1'))), '',
+  'reading again');
+SELECT is((SELECT count(*)::int FROM institution.notification
+            WHERE recipient_id = pg_temp.id('ana') AND target_id = pg_temp.id('c1') AND read_at IS NULL), 0,
+  'reads the rest');
+SELECT is(pg_temp.unread('ana', '{c1}'), '0', 'and nothing is unread');
+
 SELECT * FROM finish();
 ROLLBACK;
