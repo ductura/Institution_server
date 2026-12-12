@@ -27,6 +27,7 @@ Područje iz [karte servera](../../docs/server-map.md).
 | [work-team](work-team/README.md)                       | — (novo, SRV-V19-GRUPA-RUTE)      | Redoslijed članova tima po imenu i sastavljanje doprinosa (bez udjela i ranga)                    |
 | [slides](slides/README.md)                             | — (novo, SRV-V13-UGOVOR-SLAJD)    | Kanonski dokument slajdova v1: tipovi, validator, snimka (JCS), revizija nula                     |
 | [sources](sources/README.md)                           | — (novo, SRV-LEKTA-REFERENCA)     | Presuda postoji li referenca u javnom katalogu: „nije pronađeno”, nikad „izmišljeno”              |
+| [bibliography-import](bibliography-import/README.md)   | — (novo, SRV-LIT-UVOZ)            | Uvoz i izvoz literature rada: BibTeX, RIS i CSL-JSON, duplikati po DOI-ju ili naslovu             |
 | [pq](pq/README.md)                                     | — (novo, PQ-POTPISI)              | Hibridni potpis Ed25519 + ML-DSA-65 i arhivski zapis dokaza RFC 4998                              |
 | [writing-pace](writing-pace/README.md)                 | — (novo, SRV-TEMPO-PISANJA)       | Opseg i rok kao N riječi dnevno; broj riječi po danu iz spremljenih verzija                       |
 | [research-attachments](research-attachments/README.md) | — (novo, SRV-PRILOZI-ISTR)        | Prilozi istraživanja: vrsta datoteke, opis, citat u literaturi i SHA-256 manifesta paketa predaje |

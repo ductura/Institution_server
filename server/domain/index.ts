@@ -34,6 +34,8 @@ export * from "./work-team/index.ts";
 export * from "./sources/index.ts";
 // SRV-PDF-CITAC: the rules of an annotation on the PDF of a source.
 export * from "./source-annotations/index.ts";
+// SRV-LIT-UVOZ: import and export of a work's literature (BibTeX, RIS, CSL JSON), duplicates.
+export * from "./bibliography-import/index.ts";
 // SRV-V19-RECENZIJA-RUTE: the anonymous answers of the peer review.
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.
