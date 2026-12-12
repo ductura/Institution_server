@@ -246,6 +246,13 @@ it("refuses a wrong set before the database, and without a live session", async 
     [],
   ])
     expect((await patch("admin", values)).status, JSON.stringify(values)).toBe(422);
+  // The mutation guard: a PATCH without an origin is refused before the body.
+  const noOrigin = await fetch(url(), {
+    method: "PATCH",
+    headers: { cookie: cookie("admin"), "content-type": "application/json" },
+    body: JSON.stringify({ values: [{ key: "display.reduced_motion", value: false }] }),
+  });
+  expect(noOrigin.status).toBe(403);
   expect(shown((await (await get("admin")).json()) as State)).toEqual(own(true, true));
   const unknown = `__Host-ductus_session=${randomBytes(32).toString("base64url")}`;
   expect((await fetch(url(), { headers: { cookie: unknown } })).status).toBe(401);
