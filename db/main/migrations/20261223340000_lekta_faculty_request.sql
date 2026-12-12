@@ -73,8 +73,9 @@ CREATE TABLE institution.lekta_faculty_request_quota (
   institution_id uuid NOT NULL,
   day date NOT NULL,
   sent smallint NOT NULL CHECK (sent BETWEEN 1 AND 3),
-  PRIMARY KEY (user_id, day),
-  FOREIGN KEY (user_id, institution_id) REFERENCES identity.user_account (id, institution_id)
+  -- No foreign key to identity.user_account: a count lives one day at most and
+  -- must never hold back the removal of an account (no key cascades, 033).
+  PRIMARY KEY (user_id, day)
 );
 CREATE INDEX lekta_faculty_request_quota_day_idx ON institution.lekta_faculty_request_quota (day);
 

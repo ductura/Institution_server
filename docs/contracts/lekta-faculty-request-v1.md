@@ -20,7 +20,7 @@ Obje rute bez sesije daju `401`; `POST` ima zaštitu mutacija (Origin, Sec-Fetch
 ## Pohrana i privatnost
 
 - `institution.lekta_faculty_request` ima samo redni broj, dva naziva i dan (UTC). Nema stupca za račun, ustanovu, e-poštu ni vrijeme, pa se zahtjev ne može povezati s pošiljateljem.
-- Ograničenje je po računu: `institution.lekta_faculty_request_quota` drži samo račun, dan i broj poslanih zahtjeva (najviše 3). Nema poveznicu na zahtjev, a ni zahtjev nema račun, pa se dvije tablice ne mogu spojiti. Retke ranijih dana briše sljedeći zahtjev bilo kojeg računa. Odbijen zahtjev (422) ne troši kvotu.
+- Ograničenje je po računu: `institution.lekta_faculty_request_quota` drži samo račun, dan i broj poslanih zahtjeva (najviše 3). Nema poveznicu na zahtjev, a ni zahtjev nema račun, pa se dvije tablice ne mogu spojiti. Retke ranijih dana briše sljedeći zahtjev bilo kojeg računa. Kvota nema strani ključ prema računu, pa nikad ne priječi brisanje računa. Odbijen zahtjev (422) ne troši kvotu.
 - Obje tablice imaju prisilni RLS i nijedno pravo uloge `ductus_app`; klijent piše i čita samo kroz `institution.submit_lekta_faculty_request` i `institution.lekta_faculty_requests` (SECURITY DEFINER). Račun dolazi iz sesije, nikad iz ulaza.
 
 ## Popis za administratora

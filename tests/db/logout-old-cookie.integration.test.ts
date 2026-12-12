@@ -5308,6 +5308,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "infrastructure.permission.get" ||
         // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
         id === "app-admin.me.get" ||
+        // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
+        id === "app-admin.lekta-faculty-requests.get" ||
+        id.startsWith("lekta.") ||
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||

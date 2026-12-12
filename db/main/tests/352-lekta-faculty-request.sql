@@ -8,7 +8,7 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
-SELECT plan(46);
+SELECT plan(47);
 
 CREATE FUNCTION pg_temp.send(p_actor text, p_faculty text, p_study text) RETURNS text
 LANGUAGE sql AS $$
@@ -42,6 +42,9 @@ SELECT is((SELECT count(*)::int FROM institution.lekta_faculty_request
 SELECT is((SELECT string_agg(column_name::text, ',' ORDER BY ordinal_position) FROM information_schema.columns
             WHERE table_schema = 'institution' AND table_name = 'lekta_faculty_request_quota'),
   'user_id,institution_id,day,sent', 'the quota has no column that points at a request');
+SELECT is((SELECT count(*)::int FROM pg_constraint
+            WHERE conrelid = 'institution.lekta_faculty_request_quota'::regclass AND contype = 'f'), 0,
+  'a count never holds back the removal of an account');
 
 -- 2. Invalid input is refused and does not count against the limit.
 SELECT is(pg_temp.send('boris', faculty, study), 'ZD422: invalid input', description)
