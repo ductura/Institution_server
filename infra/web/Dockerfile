@@ -8,7 +8,8 @@
 # path as locally (server/http/statement/form.ts; without them every save is
 # 409 form_outdated, SRV#1055). (dist/worker.js is the entry of the
 # worker process, F4-PM2-R01B; no instruction of this file starts it, so the
-# web process and its CMD are unchanged). The final stage stays last, so it is
+# web process and its CMD are unchanged; Render runs it as its own service from
+# this image with dockerCommand, render.yaml, POGON-RENDER-WORKER). The final stage stays last, so it is
 # the default target. Configuration comes only from
 # the environment at `docker run` (APP_DATABASE_URL and the rest, see
 # server/config); the image holds no value of it and no secret, and the final
