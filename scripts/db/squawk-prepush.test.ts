@@ -132,6 +132,7 @@ test("lefthook runs only squawk and typecheck on pre-push, no tests, and no bypa
   const hook = readFileSync("lefthook.yml", "utf8");
   const pre = hook.slice(hook.indexOf("pre-push:"));
   assert.ok(pre.includes("node scripts/db/squawk-prepush.ts"));
-  assert.ok(pre.includes("pnpm typecheck"));
+  assert.ok(pre.includes("pnpm typecheck:prepush"));
+  assert.ok(!/pnpm typecheck\s*$/m.test(pre));
   assert.ok(!/vitest|pnpm test|--no-verify/.test(pre.replace(/#.*$/gm, "")));
 });

@@ -11,7 +11,11 @@ pre-commit:
 # SRV-PREPUSH-LAGANI: the light push check, no tests (those are CI's job and the
 # laptop's RAM is short). Squawk lints the migrations that are new or changed
 # against origin/main with the pin and rules of CI (scripts/db/squawk-migrations.ts);
-# without the binary the push stops and says where to get it. The full pre-push
+# without the binary the push stops and says where to get it. The type check is
+# incremental (typecheck:prepush keeps its tsbuildinfo in .local, not in git): the
+# first push after a clone is a full run, later ones only recheck what changed
+# (about 8 s instead of 40 s warm). CI still runs the full `pnpm typecheck`.
+# The full pre-push
 # with a test selector is DAN-433, not here.
 pre-push:
   parallel: true
@@ -19,4 +23,4 @@ pre-push:
     squawk:
       run: node scripts/db/squawk-prepush.ts
     typecheck:
-      run: pnpm typecheck
+      run: pnpm typecheck:prepush
