@@ -271,10 +271,114 @@ export const studentWorkSourceExistencePost = defineRoute({
   errors: [...MUTATION_GUARD, ...READ_ERRORS, error(403, "forbidden"), error(503, "timeout")],
 });
 
+// SRV-LIT-UVOZ: reading and writing the work's literature as a file of a reference manager
+// (Zotero, Mendeley): BibTeX, RIS or CSL JSON. No account of a reference manager and no API key:
+// the student sends the text of the file. The contracts take nothing from the server, so the closed
+// sets are repeated here and kept equal to server/domain/bibliography-import by a test.
+const literals = <T extends string>(values: readonly T[]) =>
+  Type.Union(values.map((value) => Type.Literal(value)));
+export const BIBLIOGRAPHY_FORMATS = ["bibtex", "ris", "csl-json"] as const;
+export const BIBLIOGRAPHY_REJECTIONS = [
+  "missing_title",
+  "missing_author",
+  "missing_field",
+  "unsupported_type",
+  "invalid_record",
+  "list_full",
+] as const;
+/**
+ * The text of one file, in UTF-16 units: the most an import takes and the most an export holds. An
+ * export that would pass it is refused (413 too_large) instead of written, so every file this
+ * server does write can be imported again. A list of 500 sources of the largest allowed shape is
+ * longer than this in every format, and is refused.
+ */
+export const BIBLIOGRAPHY_TEXT_MAX = 2_000_000;
+const BibliographyFormat = literals(BIBLIOGRAPHY_FORMATS);
+
+export const studentWorkSourcesImportPost = defineRoute({
+  id: "student.work-sources.import.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/bibliography",
+  inventory: "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
+  access: "student_enrolled",
+  summary:
+    "Adds the entries of a BibTeX, RIS or CSL JSON file (text) to the caller's source list of an accessible assignment. Each entry becomes a source of the caller's (book, article, chapter or web); an entry whose DOI, or else whose title, is already in the list or earlier in the file is a duplicate and is skipped, never overwritten (duplicates: its index in the file, the source it repeats and by). An entry that cannot be a source is rejected with a closed reason and the name of the missing field, never its text (rejected). A work holds at most 500 sources; entries past that are rejected as list_full. A file that cannot be read, is empty or has more than 500 entries is 422 and adds nothing. An inaccessible or unknown assignment is 404. Entries are saved one by one: after a 503 sending the file again skips what was saved as duplicates.",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 6_000_000,
+    body: closed({
+      format: BibliographyFormat,
+      text: Type.String({ minLength: 1, maxLength: BIBLIOGRAPHY_TEXT_MAX }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "what was added, what was skipped as a duplicate and what was rejected",
+      body: closed({
+        imported: Type.Array(WorkSource, { maxItems: 500 }),
+        duplicates: Type.Array(
+          closed({
+            index: Type.Integer({ minimum: 0, maximum: 499 }),
+            of: SourceId,
+            by: Type.Union([Type.Literal("doi"), Type.Literal("title")]),
+          }),
+          { maxItems: 500 },
+        ),
+        rejected: Type.Array(
+          closed({
+            index: Type.Integer({ minimum: 0, maximum: 499 }),
+            reason: literals(BIBLIOGRAPHY_REJECTIONS),
+            field: Type.Optional(Type.String({ minLength: 1, maxLength: 20 })),
+          }),
+          { maxItems: 500 },
+        ),
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    ...READ_ERRORS,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+  ],
+});
+
+export const studentWorkSourcesExportGet = defineRoute({
+  id: "student.work-sources.export.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/bibliography",
+  inventory: "app/api/student/assignments/[assignmentId]/bibliography/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The caller's source list of an accessible assignment, the teacher's recommended and required sources too, as the text of a BibTeX, RIS or CSL JSON file (query format, required), with the file name to save it under and the number of sources. An empty list is 200 with count 0. A list whose file would be longer than the import takes (2 000 000 characters, only for a list of very many sources with very many authors) is 413 too_large, so no file is written that cannot be imported again. A missing, repeated or unknown query parameter or format is 422; an inaccessible, unknown or malformed assignment id is 404. Read only; nothing is stored.",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    query: closed({ format: BibliographyFormat }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the file as text",
+      body: closed({
+        format: BibliographyFormat,
+        fileName: Type.String({ minLength: 1, maxLength: 40 }),
+        count: Type.Integer({ minimum: 0, maximum: 500 }),
+        text: Type.String({ maxLength: BIBLIOGRAPHY_TEXT_MAX }),
+      }),
+    },
+  ],
+  errors: [...READ_ERRORS, error(413, "too_large"), error(422, "invalid_input")],
+});
+
 export const studentSourcesRoutes = [
   studentWorkSourcesGet,
   studentWorkSourcePut,
   studentWorkSourceDelete,
   studentWorkSourceCheckPost,
   studentWorkSourceExistencePost,
+  studentWorkSourcesImportPost,
+  studentWorkSourcesExportGet,
 ] as const;
