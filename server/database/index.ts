@@ -277,6 +277,16 @@ export {
   type MyIsvuSync,
   type MyIsvuSyncReader,
   type MyIsvuSyncResult,
+  // NF-N-ISVU-OCJ-SRV: the teacher's grade export to the trial ISVU source.
+  createIsvuGradeExports,
+  IsvuGradeRollback,
+  isvuGradeConfirmationOf,
+  isvuGradePreviewOf,
+  type IsvuGradeConfirmation,
+  type IsvuGradeExports,
+  type IsvuGradePreviewed,
+  type IsvuGradeRefusal,
+  type IsvuGradeStep,
 } from "./isvu-sync.ts";
 export {
   createSchemaReadinessReader,
