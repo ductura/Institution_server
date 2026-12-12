@@ -254,10 +254,11 @@ const escapeRaw = (value: string): string => value.replace(/[\\{}]/gu, "\\$&");
 /** The reverse, and the escapes Zotero writes in a DOI or URL (`\_`, `\%`, `\&`, `\#`, `\$`). */
 const unescapeRaw = (value: string): string => value.replace(/\\([\\{}_%&#$])/gu, "$1");
 
-/** Braces and backslashes would change the meaning of the entry, so they are dropped. */
+/** A brace or backslash would change the meaning of the entry, so each is written as LaTeX does. */
 const escapeBibtex = (value: string): string =>
   value
-    .replace(/[\\{}]/gu, "")
+    // One pass, so the braces of \textbackslash{} are not escaped again.
+    .replace(/[\\{}]/gu, (c) => (c === "\\" ? "\\textbackslash{}" : `\\${c}`))
     .replace(/([&%$#_])/gu, "\\$1")
     // Read back as a space and as an en dash unless they are written so that the reader keeps them.
     .replace(/~/gu, "\\textasciitilde{}")

@@ -19,9 +19,15 @@ const accent = (mark: string): string => ACCENTS.get(mark) ?? "";
 
 /** LaTeX to plain text: accents, special letters, escaped symbols and braces. */
 export function unLatex(raw: string): string {
-  // A literal tilde is written \textasciitilde{} (a bare one is a space in LaTeX): kept through the pass.
+  // A literal tilde is written \textasciitilde{} (a bare one is a space in LaTeX), a literal brace
+  // \{ or \}, a literal backslash \textbackslash{}: each is kept through the pass as a marker that
+  // the stripping of bare braces and commands below cannot touch. The markers themselves are never text.
   let text = raw
+    .replace(/[\u0001-\u0004]/gu, "")
     .replace(/\\textasciitilde\s*(?:\{\})?/gu, "\u0001")
+    .replace(/\\textbackslash\s*(?:\{\})?/gu, "\u0004")
+    .replace(/\\\{/gu, "\u0002")
+    .replace(/\\\}/gu, "\u0003")
     // \"{a}  \'e  \v{c}  \c c
     .replace(/\\([`'^~"=.])\s*\{?\\?([A-Za-z])\}?/gu, (_m, mark: string, letter: string) =>
       letter === "i" && mark !== "." ? "i" + accent(mark) : letter + accent(mark),
@@ -38,13 +44,16 @@ export function unLatex(raw: string): string {
         return LETTERS.get(name) ?? name;
       },
     )
-    .replace(/\\([&%$#_{}])/gu, "$1")
+    .replace(/\\([&%$#_])/gu, "$1")
     .replace(/\\textendash|--/gu, LATEX.dash)
     .replace(/~/gu, " ");
   text = text
     .replace(/\\[A-Za-z]+\s*/gu, "")
     .replace(/[{}]/gu, "")
-    .replace(/\u0001/gu, "~");
+    .replace(/\u0001/gu, "~")
+    .replace(/\u0002/gu, "{")
+    .replace(/\u0003/gu, "}")
+    .replace(/\u0004/gu, "\\");
   return text.normalize("NFC");
 }
 

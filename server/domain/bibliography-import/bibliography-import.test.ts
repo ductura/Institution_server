@@ -851,6 +851,31 @@ describe("review of the third round", () => {
     }
   });
 
+  it("escapes literal braces and backslashes in a BibTeX export instead of dropping them", () => {
+    const text = "Skupovi {x} i {} te a\\b, \\textbackslash{} \\{ ostatak";
+    const source = {
+      record: {
+        id: "00000000-0000-4000-8000-00000000000c",
+        type: "book",
+        authors: [{ kind: "person", family: "Autor {A}", given: "B" }],
+        year: 2020,
+        title: text,
+        place: "Grad",
+        publisher: "Naklada {d}",
+      },
+      doi: null,
+      isbn: null,
+      undated: false,
+    } as unknown as ExportableSource;
+    const bib = serializeBibliography("bibtex", [source]);
+    expect(bib).toContain("\\{x\\}");
+    const first = ok(parseBibliography("bibtex", bib, TODAY));
+    expect(first.entries[0]?.entry.draft).toMatchObject({ title: text, publisher: "Naklada {d}" });
+    expect(first.entries[0]?.entry.draft).toMatchObject({
+      authors: [{ family: "Autor {A}", given: "B" }],
+    });
+  });
+
   it("reads an ISBN written with spaces, and still picks one out of several numbers", () => {
     expect(normalizeIsbn("978 0 306 40615 7")).toBe("9780306406157");
     expect(normalizeIsbn("ISBN 0 306 40615 2")).toBe("0306406152");
