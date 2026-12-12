@@ -2,7 +2,7 @@
 // contract Ductus#1836 c.6932720649). Fake clock, fake health and store.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createActionRecorder } from "../log/action-record.ts";
+import { createActionRecorder } from "../log/index.ts";
 
 import { createMetricsSampling, serverShutdownHooks } from "./metrics-sampling.ts";
 import { createShutdownCoordinator, installShutdown } from "./shutdown.ts";

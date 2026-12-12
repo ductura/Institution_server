@@ -104,8 +104,9 @@ describe("server/server.ts startup and shutdown of metrics", () => {
       /const problems = \[(?:(?!\n\];)[\s\S])*\.\.\.metricsIntervalProblems\(process\.env\),/u,
     );
     // EVID-ZIG-PREDAJE: the receipt time stamping is handed over too; the order stays in http.
+    // KONZ-PREGLED-VIDLJIV-SRV: and the action records, drained before the databases close.
     expect(ENTRY_TEXT).toMatch(
-      /hooks: serverShutdownHooks\(\{ metrics, databases, timeStamping: submissionDeps\.timeStamping \}\)/u,
+      /hooks: serverShutdownHooks\(\{\s*metrics,\s*databases,\s*timeStamping: submissionDeps\.timeStamping,\s*actionRecords: consoleLog\.record,?\s*\}\)/u,
     );
     expect(ENTRY_TEXT).not.toMatch(/hooks: \[/u);
   });
