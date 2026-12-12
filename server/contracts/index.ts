@@ -79,6 +79,7 @@ import {
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
+  isvuGradeRoutes,
   isvuRosterImportsPost,
   isvuSourceRoutes,
   merlinPackageRoutes,
@@ -410,7 +411,12 @@ export {
 } from "./routes/index.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./routes/index.ts";
 export { AssistantSetting, assistantSettingGet } from "./routes/index.ts";
-export { isvuCoursesGet, isvuRosterImportsPost } from "./routes/index.ts";
+export {
+  isvuCoursesGet,
+  isvuGradesConfirmPost,
+  isvuGradesPreviewPost,
+  isvuRosterImportsPost,
+} from "./routes/index.ts";
 export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./routes/index.ts";
 export {
   institutionWorkAccessGet,
@@ -541,7 +547,14 @@ export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./r
 export { teachingTeamRoutes };
 export { workTeamRoutes };
 export { cspReportRoutes };
-export { SourceProof, WORKING_CRITERION_IDS, WorkSourceRecord } from "./routes/index.ts";
+export {
+  BIBLIOGRAPHY_FORMATS,
+  BIBLIOGRAPHY_REJECTIONS,
+  BIBLIOGRAPHY_TEXT_MAX,
+  SourceProof,
+  WORKING_CRITERION_IDS,
+  WorkSourceRecord,
+} from "./routes/index.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,
@@ -762,6 +775,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,
+  ...isvuGradeRoutes,
   ...merlinPackageRoutes,
   ...supportRoutes,
   problemReportsPost,

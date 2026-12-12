@@ -17,6 +17,7 @@ import {
   type Route,
 } from "../index.ts";
 
+export { createWorkSourceBibliographyRoutesFor } from "./bibliography.ts";
 export { createWorkSourceCheckRouteFor } from "./check.ts";
 export { createWorkSourceExistenceRouteFor } from "./existence.ts";
 

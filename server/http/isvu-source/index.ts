@@ -23,7 +23,12 @@ import { resolve } from "node:path";
 import { Value } from "@sinclair/typebox/value";
 
 import { isvuCoursesGet, isvuRosterImportsPost } from "../../contracts/index.ts";
-import { createRosterImports, type RosterImports, type WithActor } from "../../database/index.ts";
+import {
+  createIsvuGradeExports,
+  createRosterImports,
+  type RosterImports,
+  type WithActor,
+} from "../../database/index.ts";
 import {
   createSyntheticIsvu,
   isvuPortFor,
@@ -36,6 +41,9 @@ import {
 import { parseRosterCsv } from "../../institution/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
+import { createGradePreviews, createIsvuGradeRoutes } from "./grades.ts";
+
+export { createGradePreviews, createIsvuGradeRoutes } from "./grades.ts";
 import {
   decodeOnce,
   INSTITUTION_BODY_TIMEOUT_MS,
@@ -251,10 +259,12 @@ export type IsvuSourceComposition = {
 };
 
 /**
- * The two routes over main's withActor. In production the setting is the
- * constant PRODUCTION_ISVU_SETTING (off), so both answer 404; locally and in
- * CI each faculty's config/faculties/<faculty>/isvu.json decides, and only the
- * synthetic adapter exists. server/server.ts mounts them.
+ * The four routes over main's withActor: the administrator's two (above) and
+ * the teacher's grade export (./grades.ts, NF-N-ISVU-OCJ-SRV). In production
+ * the setting is the constant PRODUCTION_ISVU_SETTING (off), so the
+ * administrator's routes answer 404 and the teacher's 503 disabled; locally
+ * and in CI each faculty's config/faculties/<faculty>/isvu.json decides, and
+ * only the synthetic adapter exists. server/server.ts mounts them.
  */
 export function createIsvuSourceRoutesFor(
   main: Pick<Databases["main"], "withActor">,
@@ -262,16 +272,26 @@ export function createIsvuSourceRoutesFor(
 ): Route[] {
   const adapter = createSyntheticIsvu();
   const root = composition.root ?? resolve("config/faculties");
-  return createIsvuSourceRoutes({
-    readCaller: createIsvuCallerReader(main.withActor),
-    imports: createRosterImports(main.withActor),
-    portFor: (slug) => {
-      const mode: IsvuMode =
-        !composition.local || slug === null
-          ? PRODUCTION_ISVU_SETTING.mode
-          : readIsvuSettingFile(root, slug).mode;
-      return isvuPortFor({ mode }, adapter);
-    },
-    recordActivity: (token) => recordActivity(token, main.withActor),
-  });
+  const portFor = (slug: string | null) => {
+    const mode: IsvuMode =
+      !composition.local || slug === null
+        ? PRODUCTION_ISVU_SETTING.mode
+        : readIsvuSettingFile(root, slug).mode;
+    return isvuPortFor({ mode }, adapter);
+  };
+  const touch = (token: string) => recordActivity(token, main.withActor);
+  return [
+    ...createIsvuSourceRoutes({
+      readCaller: createIsvuCallerReader(main.withActor),
+      imports: createRosterImports(main.withActor),
+      portFor,
+      recordActivity: touch,
+    }),
+    ...createIsvuGradeRoutes({
+      exports: createIsvuGradeExports(main.withActor),
+      portFor,
+      previews: createGradePreviews(),
+      recordActivity: touch,
+    }),
+  ];
 }

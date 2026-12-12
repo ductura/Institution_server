@@ -277,6 +277,16 @@ export {
   type MyIsvuSync,
   type MyIsvuSyncReader,
   type MyIsvuSyncResult,
+  // NF-N-ISVU-OCJ-SRV: the teacher's grade export to the trial ISVU source.
+  createIsvuGradeExports,
+  IsvuGradeRollback,
+  isvuGradeConfirmationOf,
+  isvuGradePreviewOf,
+  type IsvuGradeConfirmation,
+  type IsvuGradeExports,
+  type IsvuGradePreviewed,
+  type IsvuGradeRefusal,
+  type IsvuGradeStep,
 } from "./isvu-sync.ts";
 export {
   createSchemaReadinessReader,
@@ -466,6 +476,12 @@ export {
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
+  BIBLIOGRAPHY_FILE_NAMES,
+  BIBLIOGRAPHY_TEXT_LIMIT,
+  isBibliographyFormat,
+  planBibliographyImport,
+  serializeBibliography,
+  type BibliographyFormat,
   compareWithCatalogue,
   createWorkSources,
   isWorkSourceDoi,

@@ -2374,12 +2374,26 @@ export type Operations = {
     success: { status: 200; body: { "sourceId": string; "outcome": "found" | "probable" | "not_found" | "not_indexed" | "unchecked" | "has_identifier"; "matchedTitle"?: string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "forbidden" | "timeout";
   };
+  "student.work-sources.export.get": {
+    params: { "assignmentId": string };
+    query: { "format": "bibtex" | "ris" | "csl-json" };
+    body: undefined;
+    success: { status: 200; body: { "format": "bibtex" | "ris" | "csl-json"; "fileName": string; "count": number; "text": string }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "too_large" | "invalid_input";
+  };
   "student.work-sources.get": {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "sources": ({ "id": string; "record": { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "book"; "place": string; "publisher": string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "article"; "journal": string; "volume"?: string; "issue"?: string; "pages"?: string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "chapter"; "editors": ({ "kind": "person"; "family": string; "given": string })[]; "bookTitle": string; "place": string; "publisher": string; "pages"?: string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "web"; "url": string; "accessed": string }; "doi": string | null; "isbn": string | null; "undated": boolean; "requirement": "recommended" | "required" | null; "createdAt": string; "updatedAt": string })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.work-sources.import.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "format": "bibtex" | "ris" | "csl-json"; "text": string };
+    success: { status: 200; body: { "imported": ({ "id": string; "record": { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "book"; "place": string; "publisher": string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "article"; "journal": string; "volume"?: string; "issue"?: string; "pages"?: string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "chapter"; "editors": ({ "kind": "person"; "family": string; "given": string })[]; "bookTitle": string; "place": string; "publisher": string; "pages"?: string } | { "id": string; "authors": ({ "kind": "person"; "family": string; "given": string } | { "kind": "organization"; "name": string; "acronym"?: string })[]; "year": number; "title": string; "type": "web"; "url": string; "accessed": string }; "doi": string | null; "isbn": string | null; "undated": boolean; "requirement": "recommended" | "required" | null; "createdAt": string; "updatedAt": string })[]; "duplicates": ({ "index": number; "of": string; "by": "doi" | "title" })[]; "rejected": ({ "index": number; "reason": "missing_title" | "missing_author" | "missing_field" | "unsupported_type" | "invalid_record" | "list_full"; "field"?: string })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
   };
   "student.work-sources.put": {
     params: { "assignmentId": string; "sourceId": string };
@@ -2954,6 +2968,20 @@ export type Operations = {
     body: { "enabled": boolean };
     success: { status: 200; body: { "enabled": boolean; "source"?: "assignment" | "course" | "default"; "changedBy": { "role": "teacher" | "mentor"; "name": string | null } | null; "changedAt": string | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
+  };
+  "teacher.isvu-grades-confirm.post": {
+    params: { "courseId": string; "exportId": string };
+    query: undefined;
+    body: { "requestKey": string };
+    success: { status: 200; body: { "sent": number; "mode": "mock"; "confirmedAt": string; "replayed": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "disabled" | "unavailable" | "already_confirmed" | "import_expired";
+  };
+  "teacher.isvu-grades-preview.post": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "sourceCourseKey": string; "assignmentId"?: string | null; "grades": ({ "studentId": string; "grade": number })[] };
+    success: { status: 200; body: { "exportId": string; "mode": "mock"; "expiresAt": string; "counts": { "ready": number; "notEnrolled": number }; "rows": ({ "studentId": string; "grade": number; "rowStatus": "ready" | "not_enrolled" })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "disabled" | "unavailable" | "practice_assignment";
   };
   "teacher.late-exception.post": {
     params: { "assignmentId": string };
