@@ -233,6 +233,14 @@ describe("contribution of a team's shared document", () => {
       eventAuthors: EDITS.map((edit) => edit.author),
       members,
     });
+    // A member with no event of his own has an explicit zero in every category.
+    const boris = parts.find((member) => member.id === BORIS)?.part;
+    expect(boris?.state === "ready" && Object.entries(boris.codePoints)).toEqual(
+      ["written", "ai_transferred", "pasted", "imported", "unattributed"].map((category) => [
+        category,
+        0,
+      ]),
+    );
     const card = assembleContribution({ enabled: true, members: parts });
     expect(card).toEqual({
       state: "ready",

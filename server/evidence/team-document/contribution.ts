@@ -54,7 +54,8 @@ export function teamDocumentParts(input: TeamContributionInput): TeamMemberPart[
   const parts: TeamMemberPart[] = [];
   for (const member of input.members) {
     if (!input.eventAuthors.includes(member.id)) {
-      parts.push({ ...member, part: { state: "ready", codePoints: {} } });
+      const zero = Object.fromEntries(SHARE_CATEGORIES.map((category) => [category, 0]));
+      parts.push({ ...member, part: { state: "ready", codePoints: zero } });
       continue;
     }
     const others = shareOf(input, member.id, "unattributed");
