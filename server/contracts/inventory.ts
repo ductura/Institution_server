@@ -1053,6 +1053,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026., settings and sounds): the
+  // caller's personal settings, read and written together; no Ductus route.
+  "app/api/settings/personal/route.ts": {
+    methods: ["GET", "PATCH"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
   // and incidents and the institutions' public messages; no Ductus route.
   "app/api/ops/alarms/route.ts": {

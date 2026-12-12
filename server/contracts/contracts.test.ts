@@ -404,6 +404,8 @@ describe("route inventory", () => {
       "settings.catalogue.get: app/api/settings/catalogue/route.ts is not in the inventory",
       "settings.values.get: app/api/settings/values/route.ts is not in the inventory",
       "settings.values.put: app/api/settings/values/route.ts is not in the inventory",
+      "settings.personal.get: app/api/settings/personal/route.ts is not in the inventory",
+      "settings.personal.patch: app/api/settings/personal/route.ts is not in the inventory",
       "downloads.manifest.get: app/api/downloads/manifest/route.ts is not in the inventory",
       "student.receipt-pdf.get: app/api/student/assignments/[assignmentId]/submission/pdf/route.ts is not in the inventory",
       "teacher.receipt-pdf.get: app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/pdf/route.ts is not in the inventory",

@@ -529,7 +529,11 @@ export {
   SETTINGS_PUT_TIMEOUT_MS,
   type SettingsValuesPutOptions,
 } from "./settings-values.ts";
-export { createSettingsReadRoutes } from "./settings/index.ts";
+export {
+  createPersonalSettingsRoutes,
+  createPersonalSettingsRoutesFor,
+  createSettingsReadRoutes,
+} from "./settings/index.ts";
 export {
   createInterfaceLocaleRoutes,
   createInterfaceLocaleRoutesFor,

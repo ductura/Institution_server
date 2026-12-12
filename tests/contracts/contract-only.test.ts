@@ -133,6 +133,7 @@ import {
   createWorkCompareRouteFor,
   createAcknowledgmentRouteFor,
   createSettingsReadRoutes,
+  createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
@@ -503,6 +504,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       createSettingsReadRoutes({ ...NO_ACTOR, actorReader: NO_READER }).map(
         (route) => route.contract.id,
       ),
+  },
+  {
+    call: "createPersonalSettingsRoutesFor(databases.main)",
+    ids: ["settings.personal.get", "settings.personal.patch"],
+    routes: () => createPersonalSettingsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "createInterfaceLocaleRoutesFor(databases.main)",
@@ -1628,6 +1634,8 @@ describe("routes the entry point mounts itself", () => {
       "settings.values.put",
       "settings.catalogue.get",
       "settings.values.get",
+      "settings.personal.get",
+      "settings.personal.patch",
       "profile.interface-locale.get",
       "profile.interface-locale.post",
       "downloads.manifest.get",
