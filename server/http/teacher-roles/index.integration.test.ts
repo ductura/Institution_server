@@ -265,6 +265,24 @@ describe("what reaches the database", () => {
     expect(activity).toEqual([]);
   });
 
+  // Review of #1536, point 5: the preview is read in the revocation's transaction on purpose, so
+  // a revocation is never answered without saying what the person still holds. A preview that
+  // fails or is malformed fails the whole call (503, the transaction rolled back, no activity);
+  // the revocation is idempotent and is simply sent again.
+  it("a revocation whose preview fails or is malformed is 503 as a whole, never a silent 200", async () => {
+    await start();
+    for (const preview of [
+      sqlError("57P01"),
+      { rows: [] },
+      { rows: [{ found: "yes", mentorships: [], committees: [], courses: [] }] },
+      { rows: [{ found: true, mentorships: {}, committees: [], courses: [] }] },
+    ] as Step[]) {
+      script = [{ rows: [{ revoked: true }] }, preview];
+      expect((await send(raw(ROUTE.revocation.path(TEACHER_ID), headers, "{}"))).status).toBe(503);
+    }
+    expect(activity).toEqual([]);
+  });
+
   it("a body other than {} is 422 without asking the database", async () => {
     await start();
     for (const body of ['{"teacherId":"x"}', "[]", "null", '""', "0", '{"__proto__":{}}']) {
