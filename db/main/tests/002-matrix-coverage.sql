@@ -314,6 +314,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'source_proof', '030-institution-access-matrix.sql'),
     ('institution', 'source_proof_request', '030-institution-access-matrix.sql'),
     ('institution', 'student_calendar_feed', '030-institution-access-matrix.sql'),
+    ('institution', 'work_rules_choice', '030-institution-access-matrix.sql'),
     ('institution', 'submission_withdrawal_setting', '030-institution-access-matrix.sql'),
     ('institution', 'team_substitution', '030-institution-access-matrix.sql'),
     ('institution', 'thesis_form', '030-institution-access-matrix.sql'),
