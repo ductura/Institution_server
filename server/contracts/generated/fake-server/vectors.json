@@ -73576,7 +73576,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.312.0",
+        "apiVersion": "1.313.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -73592,7 +73592,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.312.0",
+        "apiVersion": "1.313.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -198289,6 +198289,57 @@
         "messageKey": "errors.notFound",
         "status": 404,
         "requestId": "00000000-0000-4000-8000-0000000000bc"
+      }
+    }
+  },
+  {
+    "route": "work.plan.put",
+    "name": "route-retired",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nacrt-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "question": "Kako se izmišljeni primjer mijenja kroz godine?",
+        "purposes": [
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
+            "purpose": "Uvesti izmišljeno pitanje rada."
+          },
+          {
+            "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+            "purpose": "Opisati izmišljenu metodu."
+          }
+        ],
+        "terms": [
+          {
+            "term": "Izmišljeni pojam",
+            "definition": "Pojam izmišljen za primjer.",
+            "kind": "term"
+          },
+          {
+            "term": "IKP",
+            "definition": "Izmišljena kratica za primjer.",
+            "kind": "abbreviation"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 410,
+      "contentType": "application/json",
+      "body": {
+        "error": "route_retired",
+        "code": "route_retired",
+        "messageKey": "errors.routeRetired",
+        "status": 410,
+        "requestId": "00000000-0000-4000-8000-0000000000bd"
       }
     }
   },

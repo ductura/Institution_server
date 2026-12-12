@@ -40,7 +40,9 @@ export type Reply<Id extends OperationId> =
   | Success<Op<Id>["success"]>
   // An error of the route; `body` replaces the vector's body where the
   // contract carries state in it (stale_base, stale_revision). Tests check it.
-  | { error: Op<Id>["errorCode"]; body?: Record<string, unknown> };
+  | { error: Op<Id>["errorCode"]; body?: Record<string, unknown> }
+  // The shared 410 of a retired v1 route (SRV-PLAN-V1-ZATVORI): its vector is the route's own.
+  | { error: "route_retired"; body?: undefined };
 
 export type Context<Id extends OperationId> = {
   readonly state: State;

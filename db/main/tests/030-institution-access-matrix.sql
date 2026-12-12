@@ -4253,7 +4253,7 @@ INSERT INTO institution.assignment_version (
 -- relation decides; the rest of each RPC is in its own file (named on the
 -- row). '-' is a call that returned no value.
 SELECT is(coalesce(substr(pg_temp.ask(a.actor, q.sql), 1, 40), '-'),
-  CASE WHEN a.actor = 'anon' AND q.n <> 11 THEN 'ZD401: not authenticated'
+  CASE WHEN a.actor = 'anon' AND q.n NOT IN (6, 11) THEN 'ZD401: not authenticated'
        WHEN a.actor = ANY (q.allowed) THEN q.ok
        ELSE q.refused END,
   format('F4S-PRISTUP: %s, %s', q.fn, a.actor))
@@ -4273,9 +4273,12 @@ FROM (VALUES
   -- 261-work-plan.sql: the plan is the student owner's; the teacher does not read it.
   (5, 'collaboration.get_work_plan', $$ SELECT count(*)::text FROM collaboration.get_work_plan('doc-ana-z1') $$,
       ARRAY['ana'], '0', 'ZD403: forbidden'),
+  -- 20261223200000: the old unconditional write is closed; EXECUTE is revoked from the web role and PUBLIC, so
+  -- no actor (anon included, the privilege is checked before the function runs) reaches it. The cell is cut
+  -- at 40 characters, so the name of the function ends at "pu".
   (6, 'collaboration.put_work_plan', $$ SELECT count(*)::text FROM collaboration.put_work_plan('doc-ana-z1',
         'Kako se izmišljeni primjer mijenja?', '[]'::jsonb, '[]'::jsonb) $$,
-      ARRAY['ana'], '1', 'ZD403: forbidden'),
+      ARRAY[]::text[], '', '42501: permission denied for function pu'),
   -- 262-list-imports.sql: the student owner and the teacher of the work.
   (7, 'collaboration.list_imports', $$ SELECT count(*)::text FROM collaboration.list_imports('doc-ana-z1') $$,
       ARRAY['ana', 'vesna'], '0', 'ZD403: forbidden'),

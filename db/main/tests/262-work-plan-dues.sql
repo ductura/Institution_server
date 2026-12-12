@@ -53,17 +53,17 @@ SELECT is(pg_temp.putd('ana', 'doc-a',
   'Ana keeps two deadlines and nothing else, a leap day included');
 SELECT is((SELECT count(*) FROM collaboration.work_plan WHERE document_id = 'doc-a'), 1::bigint, 'the deadlines alone keep the row');
 
--- 3. A write without dues keeps them: the new RPC with NULL, the old conditional and the old whole write.
+-- 3. A write without dues keeps them: the new RPC with NULL and the conditional write (the old whole write is closed, 20261223200000).
 SELECT is(pg_temp.putd('ana', 'doc-a', $$'Pitanje?', '[]', '[]', NULL$$, '1'),
   'Pitanje?|0|0|[{"dueOn": "2027-01-15", "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110"}, {"dueOn": "2028-02-29", "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111"}]|2|0',
   'a write without dues keeps the deadlines');
 SELECT is(pg_temp.ask('ana', $$ SELECT question FROM collaboration.put_work_plan_v('doc-a', 'Drugo pitanje?', '[]', '[]', 2) $$),
   'Drugo pitanje?', 'the old conditional write goes through');
-SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM collaboration.put_work_plan('doc-a', NULL, '[]', '[]') $$), '1',
-  'an old whole write of an empty plan still answers the plan kept: its deadlines keep it');
+SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM collaboration.put_work_plan_v('doc-a', NULL, '[]', '[]', 3) $$), '1',
+  'a conditional write of an empty plan still answers the plan kept: its deadlines keep it');
 SELECT is(pg_temp.getd('ana', 'doc-a'),
   '-|[{"dueOn": "2027-01-15", "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110"}, {"dueOn": "2028-02-29", "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111"}]|4|0',
-  'neither old write erased the deadlines, and neither cleared the plan');
+  'neither conditional write erased the deadlines, and neither cleared the plan');
 SELECT is(pg_temp.ask('ana', $$ SELECT coalesce(question, '-') || '|' || jsonb_array_length(purposes) FROM collaboration.get_work_plan('doc-a') $$),
   '-|0', 'the old read answers as before');
 

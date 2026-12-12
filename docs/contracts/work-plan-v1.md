@@ -15,10 +15,10 @@ Zadatak: F4-PM2-R15-SRV `f4-pm2-r15-srv` (Ductus#2059, nalog c.7199153557; redak
 
 Obje na `/api/v1/works/{documentId}/plan`, pristup `student_owner`. Svaka ima 401 `unauthorized`, 404 `not_found` i 503 `unavailable`; `PUT` još `MUTATION_GUARD`, 415, 400 `invalid_json` i 422 `invalid_input`. Nova klasa pristupa se ne uvodi, nema novih kodova grešaka.
 
-| ID rute         | Metoda i put | Opis                                          |
-| --------------- | ------------ | --------------------------------------------- |
-| `work.plan.get` | `GET …`      | plan koji vlasnik čuva (prazan ako ga nema)   |
-| `work.plan.put` | `PUT …`      | zamjenjuje cijeli plan, odgovara kakav je sad |
+| ID rute         | Metoda i put | Opis                                        |
+| --------------- | ------------ | ------------------------------------------- |
+| `work.plan.get` | `GET …`      | plan koji vlasnik čuva (prazan ako ga nema) |
+| `work.plan.put` | `PUT …`      | zatvoreno: 410 nakon 401 i 404 (niže)       |
 
 Oblik plana: `{question, purposes, terms, updatedAt}`.
 
@@ -51,6 +51,15 @@ Zadatak ED-D-POJMOVNIK-SRV (Ductus#2064). Status: **aditivno, unatrag kompatibil
 - Vrijedi na sve četiri rute plana (`work.plan.get`, `work.plan.put`, `work.plan.state.get`, `work.plan.state.put`).
 - **Upis zamjenjuje pojmovnik zajedno s drugim nazivima.** Za razliku od rokova, upis pojma bez `aliases` uklanja njegove spremljene druge nazive, pa stariji uređaj koji polje ne poznaje svakim upisom pojmovnika briše nazive koje je upisao noviji. To je prihvaćeno ponašanje: plan se piše cijeli (načelo „Piše se cijeli”), pojmovnik piše samo web, koji polje dobiva istodobno s ovim ugovorom, a dva uređaja na istom planu već su „zadnji upis vrijedi”. Spajanje po pojmu bi tražilo da poslužitelj uspoređuje pojmove starog i novog upisa, što ugovor svjesno ne radi.
 - pgTAP `db/main/tests/321-plan-term-aliases.sql`; `work-plan.pg.integration.test.ts`; lažni dev-server ima iste slučajeve.
+
+## Zatvaranje starog upisa (SRV-PLAN-V1-ZATVORI)
+
+Zadatak SRV-PLAN-V1-ZATVORI `srv-plan-v1-zatvori` (DAN-622; Danielova odluka 1. 12. 2026. o verzioniranom prijelazu, otpuštena 12. 12. 2026. uz dokaz da nijedan podržani klijent više ne piše kroz v1). Status: **v1 dokument nepromijenjen pod rutom**, nova zajednička greška (API 1.313.0). Baza je `20261223200000_close_work_plan_v1_write.sql`.
+
+- `work.plan.put` je zatvoren. Ruta ostaje u `openapi/v1.json` kakva je bila (stariji klijent ne dobiva drugi dokument), ali odgovara redom: 401 `unauthorized` bez žive sesije, 404 `not_found` za id koji nije id rada te za tuđi, nepoznati ili tuđe ustanove rad (odnos čita baza, kao `work.plan.get`), tek onda **410 `route_retired`** (`errors.routeRetired`). Tijelo se ne čita, ništa se ne piše, veza se zatvara. Zaštita mutacije (403) je i dalje prije svega.
+- `route_retired` je zajednička greška (`SHARED_ERRORS`, `routes/error-catalog.json`): odgovor v1 rute koju je zamijenio verzionirani nasljednik. Objavljena je u `info.description`, kao 500, 429 i `session_idle_expired`, jer guard nekompatibilnih promjena ne dopušta novi status pod postojećom rutom. Vektor `route-retired` lažnog poslužitelja to pokazuje.
+- `ductus_app` više nema EXECUTE nad `collaboration.put_work_plan(text, text, jsonb, jsonb)`; funkcija ostaje, ništa drugo se ne mijenja. pgTAP `db/main/tests/261-work-plan.sql` provjerava da je poziv odbijen (42501) i da ne mijenja plan ni verziju.
+- Čitanje (`work.plan.get`, `work.plan.state.get`) i uvjetni upis (`work.plan.state.put`) ostaju isti.
 
 ## Što ugovor ne odlučuje
 
