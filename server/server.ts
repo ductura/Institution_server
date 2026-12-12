@@ -135,6 +135,7 @@ import {
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createOpsAlarmBoardRoutesFor,
+  createOperatorActionRoutesFor,
   createInfrastructureHostSampler,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
@@ -878,6 +879,10 @@ async function main(): Promise<void> {
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
       ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
+      // NF-O-DNEVNIK-SRV: the log of the operator's actions across every
+      // institution: the operator reads all of it behind step 8, a confirmed
+      // administrator only its own institution's rows. Written by the database alone.
+      ...createOperatorActionRoutesFor(databases.main),
       // SRV-INFRA-METRIKE: the infrastructure view, read only, for an account
       // with the permission infrastructure in force (the holder's check above);
       // numbers and closed words only, never a host, an address or a secret.

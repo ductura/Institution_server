@@ -1349,6 +1349,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 3
     )
   }),
+  "institution.operator-actions.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "institution.origin-threshold.delete:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2301,6 +2307,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['month'] !== undefined ? ((typeof value['month'] === 'string') && local0.test(value['month'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['month'].includes(key))
+    )
+  }
+  })(),
+  "ops.operator-actions.get:query": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['institutionId'] !== undefined ? ((typeof value['institutionId'] === 'string') && local0.test(value['institutionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['institutionId'].includes(key))
     )
   }
   })(),

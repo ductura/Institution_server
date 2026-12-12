@@ -1,6 +1,6 @@
 -- NF-O-DNEVNIK-SRV (Ductus#2071; orchestrator 6. 12. 2026.): the log of the
 -- operator's actions across every institution
--- (20261223030000_operator_action_log.sql). Only the platform operator (a row
+-- (20261223050000_operator_action_log.sql). Only the platform operator (a row
 -- in identity.platform_operator in force; Lea below) records an action and
 -- reads the whole log; a confirmed administrator reads the rows of its own
 -- institution only, never another's and never one that concerns no

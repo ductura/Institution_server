@@ -238,6 +238,16 @@ export {
   opsIncidentUpdatesPost,
   serviceNoticesGet,
 } from "./routes/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions, for server/http/operator-log.
+export {
+  institutionOperatorActionsGet,
+  InstitutionOperatorActionEntry,
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_PAGE,
+  OperatorActionEntry,
+  opsOperatorActionsGet,
+} from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
   ADDIN_RECORDS_LIST_MAX,
