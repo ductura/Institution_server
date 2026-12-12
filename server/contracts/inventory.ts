@@ -1066,6 +1066,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // POST-SRV-PREDLOSCI-KOMENTARA (Daniel 12. 12. 2026.): a teacher's feedback
+  // snippets; no Ductus route.
+  "app/api/teacher/feedback-snippets/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/teacher/feedback-snippets/[snippetId]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
   // and incidents and the institutions' public messages; no Ductus route.
   "app/api/ops/alarms/route.ts": {

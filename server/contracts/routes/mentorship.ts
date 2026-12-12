@@ -6,7 +6,7 @@
 // teacher.mentorship-request-decision.post stays for its clients.
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { closed, defineRoute, error, problemFields } from "../schema/index.ts";
 
 import { NotificationId, NotificationState } from "./notifications.ts";
 import { MUTATION_GUARD } from "./shared.ts";
@@ -47,6 +47,22 @@ const BODY_ERRORS = [
   error(400, "invalid_json"),
   error(422, "invalid_input"),
 ] as const;
+/**
+ * SRV-MENTOR-PRAVO (Daniel 12. 12. 2026.): the 404 of mentorship.requests.post
+ * with an optional reason. mentorship_not_eligible: the caller is not a
+ * student in the last year of an undergraduate or integrated programme, nor
+ * in a graduate one (profile.me.get mentorshipEligible). A new 403 code on
+ * this route would break v1 clients (scripts/check-breaking.ts).
+ */
+const NOT_FOUND_OR_NOT_ELIGIBLE = error(
+  404,
+  "not_found",
+  closed({
+    error: Type.Literal("not_found"),
+    ...problemFields("not_found", 404),
+    reason: Type.Optional(Type.Literal("mentorship_not_eligible")),
+  }),
+);
 const answer = (state: string) => closed({ requestId: Uuid, state: Type.Literal(state) });
 
 export const mentorshipRoutes = [
@@ -71,7 +87,9 @@ export const mentorshipRoutes = [
         headers: ["cache-control"],
       },
     ],
-    errors: BODY_ERRORS,
+    // SRV-MENTOR-PRAVO: a student who may not ask for a mentor reads the 404
+    // of this route (not allowed reads as not existing) with the reason.
+    errors: BODY_ERRORS.map((e) => (e.status === 404 ? NOT_FOUND_OR_NOT_ELIGIBLE : e)),
   }),
   defineRoute({
     id: "mentorship.request-approve.post",

@@ -413,6 +413,57 @@ describe("createActionRecorder", () => {
     expect(appended).toEqual([at(1), at(2)]);
   });
 
+  it("drain waits for held work and the rows it records, and a failed hold does not stop it", async () => {
+    const appended: string[] = [];
+    const record = createActionRecorder({
+      store: {
+        append: async (row) => {
+          appended.push(row.subjectId!);
+        },
+      },
+    });
+    const at = (n: number) => `acc00000-0000-4000-8000-00000000000${n}`;
+    let release!: () => void;
+    const read = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    // KONZ-UREDJAJ-TRAJNI-SRV: a read that records only once it answers.
+    record.hold(
+      read.then(() => record({ ...viewerRead, subjectKind: "account", subjectId: at(1) })),
+    );
+    record.hold(Promise.reject(new Error("down")));
+    let drained = false;
+    const done = record.drain().then(() => {
+      drained = true;
+    });
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+    await settle();
+    expect(drained).toBe(false);
+    release();
+    await done;
+    expect(appended).toEqual([at(1)]);
+    // Once settled, nothing stays held: the next drain ends at once.
+    await record.drain(10);
+  });
+
+  it("drain gives up after its bound for held work that never settles", async () => {
+    vi.useFakeTimers();
+    try {
+      const record = createActionRecorder({ store: { append: async () => undefined } });
+      record.hold(new Promise<never>(() => undefined));
+      let drained = false;
+      void record.drain(1_000).then(() => {
+        drained = true;
+      });
+      await vi.advanceTimersByTimeAsync(999);
+      expect(drained).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(drained).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("drain gives up after its bound for a store that never answers, and never rejects", async () => {
     vi.useFakeTimers();
     try {

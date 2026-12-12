@@ -99,6 +99,7 @@ import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.t
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
+import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
@@ -285,6 +286,7 @@ export const DEV_HANDLERS: Handlers = {
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...APP_ADMIN_HANDLERS,
+  ...FEEDBACK_SNIPPET_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

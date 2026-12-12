@@ -3,12 +3,14 @@ import type pg from "pg";
 import { createLogsChainCheck } from "./evidence-chain-check.ts";
 import { createBackchannelLogout, type BackchannelLogout } from "./backchannel-logout.ts";
 import { createActorReader, type ActorReader } from "./current-actor.ts";
+import { createDeviceLabelReader, type DeviceLabelReader } from "./device-label.ts";
 import { assertNoParameterLogging, withLogCheck } from "./log-settings.ts";
 import {
   createInstitutionProvisioning,
   type InstitutionProvisioning,
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
+import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
@@ -45,6 +47,11 @@ export { createConsultationSlotStore } from "./consultation-slots/index.ts";
 export { createWorkInterviewStore } from "./work-interview/index.ts";
 export { createMentorshipRequestStore } from "./mentorship/index.ts";
 export { createStudentMentorshipReader } from "./mentorship/index.ts";
+export {
+  createMentorshipEligibilityReader,
+  MENTORSHIP_NOT_ELIGIBLE,
+  type MentorshipEligibilityReader,
+} from "./mentorship/index.ts";
 export {
   createMentorshipConsultationStore,
   type SlotPreparation,
@@ -125,6 +132,7 @@ export type {
   BackchannelLogoutResult,
 } from "./backchannel-logout.ts";
 export type { ActorReader, CurrentActor, CurrentActorWithInstitution } from "./current-actor.ts";
+export type { DeviceLabelReader } from "./device-label.ts";
 export type { OpenSession, OpenSessionInput, OpenSessionResult } from "./open-session.ts";
 export type {
   InstitutionProvisioning,
@@ -269,7 +277,10 @@ export { DATABASE_HEALTH_WORDS, handleConnectionErrors } from "./registry.ts";
 // this file (docs/CODE_STYLE.md 6).
 export { createBackchannelLogout } from "./backchannel-logout.ts";
 export { createActorReader } from "./current-actor.ts";
+export { createDeviceLabelReader } from "./device-label.ts";
 export { createOpenSession } from "./open-session.ts";
+export { createRecordLoginStudyStatus, withStudyStatus } from "./study-status.ts";
+export type { LoginStudyStatus, RecordLoginStudyStatus } from "./study-status.ts";
 export {
   createInstitutionOnboarding,
   createInstitutionProvisioning,
@@ -1122,6 +1133,7 @@ export { createRegistry, POOLS, type Registry } from "./registry.ts";
 let appWithActor: WithActor | undefined;
 let authOpenSession: OpenSession | undefined;
 let authBackchannelLogout: BackchannelLogout | undefined;
+let authRecordStudyStatus: RecordLoginStudyStatus | undefined;
 let authInstitutionProvisioning: InstitutionProvisioning | undefined;
 
 // Limits of the web process pool. Every wait has an end, so a stuck request
@@ -1221,6 +1233,9 @@ export const withActor: WithActor = async (token, fn) => {
  */
 export const actorReader: ActorReader = createActorReader(withActor);
 
+/** The device label stored on a session (KONZ-UREDJAJ-TRAJNI-SRV), over the application withActor. */
+export const deviceLabelReader: DeviceLabelReader = createDeviceLabelReader(withActor);
+
 /** Opens the student's work over the application withActor (evidence/open, DAN-811). */
 export const workOpener: WorkOpener = createWorkOpener(withActor);
 
@@ -1238,6 +1253,16 @@ export const openSession: OpenSession = async (input) => {
   const pool = registry.pool("auth");
   authOpenSession ??= createOpenSession(pool);
   return authOpenSession(input);
+};
+
+/**
+ * Records the study status of the login whose session was just opened
+ * (SRV-MENTOR-PRAVO); only the login callback calls it, after openSession.
+ */
+export const recordLoginStudyStatus: RecordLoginStudyStatus = async (input) => {
+  const pool = registry.pool("auth");
+  authRecordStudyStatus ??= createRecordLoginStudyStatus(pool);
+  return authRecordStudyStatus(input);
 };
 
 /**
@@ -1540,6 +1565,12 @@ export {
   type AppAdminAnswer,
   type AppAdminReader,
 } from "./app-admin/index.ts";
+export {
+  createFeedbackSnippets,
+  type FeedbackSnippet,
+  type FeedbackSnippetInput,
+  type FeedbackSnippets,
+} from "./feedback-snippets/index.ts";
 export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,

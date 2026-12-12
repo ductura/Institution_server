@@ -64,6 +64,8 @@ const FUNCTIONS: Record<string, string> = {
   actor: "my_session_actor",
   close: "close_my_session",
   closeOthers: "close_my_other_sessions",
+  // KONZ-UREDJAJ-TRAJNI-SRV: the label of the calling session for the record.
+  label: "session_device_label",
 };
 
 /** Answers by the function each statement calls; `over` replaces some answers. */
@@ -74,6 +76,7 @@ function database(over: Partial<Record<string, unknown>> = {}) {
     actor: ACTOR,
     close: [{}],
     closeOthers: [{ sessionId: OTHER }, { sessionId: THIRD }],
+    label: [{ label: null }],
     ...over,
   };
   answer.mockImplementation((text) => {
@@ -178,11 +181,12 @@ it("closes one other session as 204 and records it once, after the answer", asyn
   const response = await post(`/${OTHER}/close`);
   expect(response.status).toBe(204);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  expect(statements.map((s) => s.text.match(/app\.\w+/u)?.[0])).toEqual([
+  const own = statements.filter((s) => !s.text.includes("session_device_label"));
+  expect(own.map((s) => s.text.match(/app\.\w+/u)?.[0])).toEqual([
     "app.my_session_actor",
     "app.close_my_session",
   ]);
-  expect(statements[1]!.values).toEqual([OTHER]);
+  expect(own[1]!.values).toEqual([OTHER]);
   await flush();
   expect(appended).toEqual([
     {

@@ -57,7 +57,8 @@ const NOUN_FINDING =
  * `statusExport`: the words of the teacher's export of submission states
  * (NF-N-IZVOZ-SRV). `evidenceExport`: the notice of the student's evidence
  * export (NF-S-EVID-IZVOZ-SRV). `calendarFeed`: the words of the student's
- * calendar feed (STU-KALENDAR-VEZA).
+ * calendar feed (STU-KALENDAR-VEZA). `alarmNotice`: the mail to the
+ * operators about an alarm (NF-O-ALARMI-DOJAVA-SRV).
  */
 export const SOURCE_ADDITIONS: readonly string[] = [
   "errors",
@@ -67,6 +68,7 @@ export const SOURCE_ADDITIONS: readonly string[] = [
   "statusExport",
   "evidenceExport",
   "calendarFeed",
+  "alarmNotice",
 ];
 
 /**

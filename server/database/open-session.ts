@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import type { Pool } from "pg";
 
 /**
@@ -44,6 +46,15 @@ export type OpenSessionInput = {
    */
   sid?: string;
   tokenHash: Buffer;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: the SHA-256 of the device cookie the browser
+   * presented, or null, and of a fresh value. The database keeps the
+   * presented one only if it issued it, else it stores the fresh one.
+   * Without a fresh one (callers that set no cookie, tests) a random hash
+   * no browser holds is sent.
+   */
+  presentedDeviceHash?: Buffer | null;
+  newDeviceHash?: Buffer;
 };
 
 /**
@@ -53,7 +64,8 @@ export type OpenSessionInput = {
  * `conflict` is ZD409, a token hash already in use.
  */
 export type OpenSessionResult =
-  { ok: true; expires: Date } | { ok: false; reason: "refused" | "conflict" };
+  /** deviceKept: the presented device cookie was the database's; absent counts as not. */
+  { ok: true; expires: Date; deviceKept?: boolean } | { ok: false; reason: "refused" | "conflict" };
 
 export type OpenSession = (input: OpenSessionInput) => Promise<OpenSessionResult>;
 
@@ -68,8 +80,8 @@ SELECT CASE WHEN (SELECT NOT r.rolsuper AND NOT r.rolbypassrls
                          AND NOT pg_catalog.pg_has_role(r.oid, 'ductus_app', 'MEMBER')
                     FROM pg_catalog.pg_roles r
                    WHERE r.rolname = session_user AND session_user = current_user)
-            THEN identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-       END AS expires`;
+            THEN pg_catalog.to_jsonb(identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13))
+       END AS opened`;
 
 /** The source and scope open_session takes (its 9th and 10th arguments); both null for no affiliation. */
 export function affiliationArguments(
@@ -85,7 +97,7 @@ export function affiliationArguments(
 export function createOpenSession(pool: Pick<Pool, "query">): OpenSession {
   return async function openSession(input) {
     try {
-      const { rows } = await pool.query<{ expires: Date | null }>(OPEN_SESSION_SQL, [
+      const { rows } = await pool.query<{ opened: unknown }>(OPEN_SESSION_SQL, [
         input.issuer,
         input.subject,
         input.uniqueId,
@@ -96,12 +108,18 @@ export function createOpenSession(pool: Pick<Pool, "query">): OpenSession {
         input.sid ?? null,
         ...affiliationArguments(input),
         input.studentEligible === true,
+        input.presentedDeviceHash ?? null,
+        input.newDeviceHash ?? randomBytes(32),
       ]);
-      const expires = rows[0]?.expires;
-      if (!(expires instanceof Date)) {
+      // The row of the two OUT parameters as JSON; its keys are the database's.
+      const opened = (rows[0]?.opened ?? {}) as Record<string, unknown>;
+      const expiresText = opened["expires"];
+      const deviceKept = opened["device_kept"];
+      const expires = new Date(typeof expiresText === "string" ? expiresText : Number.NaN);
+      if (Number.isNaN(expires.getTime()) || typeof deviceKept !== "boolean") {
         throw new Error("openSession: the database connection is not a ductus_auth login");
       }
-      return { ok: true, expires };
+      return { ok: true, expires, deviceKept };
     } catch (error) {
       // Only the code is read: the message of these errors carries no input,
       // but nothing from the provider reaches a log either way.

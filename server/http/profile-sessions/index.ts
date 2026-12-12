@@ -23,13 +23,15 @@ import {
   profileSessionsGet,
 } from "../../contracts/index.ts";
 import {
+  createDeviceLabelReader,
   createOwnSessionsPort,
+  type DeviceLabelReader,
   type OwnSessionActor,
   type OwnSessionsPort,
   type WithActor,
 } from "../../database/index.ts";
 import type { ActionRecorder } from "../../log/index.ts";
-import { deviceLabel, liveSessionTokenFromCookie } from "../../session/index.ts";
+import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
   readBodyWithLimit,
@@ -39,6 +41,7 @@ import {
   sendJson,
   sendProblem,
   type Route,
+  withDeviceLabel,
 } from "../index.ts";
 import { deviceOf } from "./device.ts";
 
@@ -48,6 +51,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 export type ProfileSessionsOptions = {
   /** KONZ-ZAPIS-SRV: the action record; without it nothing is recorded. */
   readonly record?: ActionRecorder;
+  /**
+   * KONZ-UREDJAJ-TRAJNI-SRV: the device label stored on the session; without
+   * it the record carries the label of the session token (v1).
+   */
+  readonly deviceLabel?: DeviceLabelReader;
 };
 
 const crossSite = (request: IncomingMessage) => {
@@ -88,21 +96,31 @@ export function createProfileSessionsRoutes(
     actor: OwnSessionActor,
     closed: readonly string[],
   ) => {
-    if (options.record === undefined || actor.role === null) return;
-    for (const sessionId of closed) {
-      options.record({
-        actorKind: "account",
-        actorId: actor.userId,
-        actorRole: actor.role,
-        action: "session_revoked",
-        subjectKind: "session",
-        subjectId: sessionId,
-        requestId: requestIdOf(response),
-        sessionId: actor.sessionId,
-        // KONZ-UREDJAJ-SRV: from where, the device of this session as the server issued it.
-        deviceLabel: deviceLabel(token),
-      });
-    }
+    const recordAction = options.record;
+    const role = actor.role;
+    if (recordAction === undefined || role === null) return;
+    const requestId = requestIdOf(response);
+    // KONZ-UREDJAJ-TRAJNI-SRV: from where, the device of the calling session as the server labelled it.
+    withDeviceLabel(
+      options.deviceLabel,
+      token,
+      (label) => {
+        for (const sessionId of closed) {
+          recordAction({
+            actorKind: "account",
+            actorId: actor.userId,
+            actorRole: role,
+            action: "session_revoked",
+            subjectKind: "session",
+            subjectId: sessionId,
+            requestId,
+            sessionId: actor.sessionId,
+            deviceLabel: label,
+          });
+        }
+      },
+      recordAction,
+    );
   };
 
   const list: Route = {
@@ -198,5 +216,8 @@ export function createProfileSessionsRoutesFor(
   main: { withActor: WithActor },
   options: ProfileSessionsOptions = {},
 ): Route[] {
-  return createProfileSessionsRoutes(createOwnSessionsPort(main.withActor), options);
+  return createProfileSessionsRoutes(createOwnSessionsPort(main.withActor), {
+    deviceLabel: createDeviceLabelReader(main.withActor),
+    ...options,
+  });
 }

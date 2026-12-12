@@ -30,6 +30,7 @@ import {
   createErrorReporter,
   createUncaughtCapture,
   exitAfterReports,
+  createDeviceLabelReader,
   createIdleMinutesFor,
   createIdleTracker,
   createEvidenceCommitRouteFor,
@@ -138,6 +139,7 @@ import {
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createAppAdminRouteFor,
+  createFeedbackSnippetRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -469,7 +471,11 @@ async function main(): Promise<void> {
   // settings of institution, network security and system, one trail for every route that needs it.
   const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
-  const recordTeaching = teachingRecordFor(databases.main.actorReader, consoleLog.record);
+  const recordTeaching = teachingRecordFor(
+    databases.main.actorReader,
+    consoleLog.record,
+    createDeviceLabelReader(databases.main.withActor),
+  );
   // F4-PM2-R11 (D-316): OpenAI behind the assistant port; null without a key and
   // prices, so ai_disabled. Only metadata is logged, never text, key or identity.
   // The address is checked above, so it is never null here; Europe by default.
@@ -903,6 +909,9 @@ async function main(): Promise<void> {
       // APP-ADMIN-PRIJAVA: the application administrator's own check, a
       // signed-in route; the database decides who is one.
       createAppAdminRouteFor(databases.main),
+      // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets; the
+      // database decides who reads, changes and removes each one.
+      ...createFeedbackSnippetRoutesFor(databases.main),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.

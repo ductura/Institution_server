@@ -82,8 +82,8 @@ SELECT is_empty($$ SELECT conname FROM pg_constraint WHERE confrelid = 'identity
                      OR conrelid = 'identity.session_device'::regclass AND contype = 'f' $$,
   'no foreign key: the device row goes with its session by the trigger');
 SELECT columns_are('identity', 'session',
-  ARRAY['id', 'token_hash', 'user_id', 'institution_id', 'created_at', 'expires_at', 'closed_at', 'close_reason', 'last_seen_at', 'oidc_sid_hash'],
-  'identity.session itself still holds no browser or device');
+  ARRAY['id', 'token_hash', 'user_id', 'institution_id', 'created_at', 'expires_at', 'closed_at', 'close_reason', 'last_seen_at', 'oidc_sid_hash', 'device_label'],
+  'identity.session itself gets no browser or system column (its device only as the one-way label of 346)');
 SELECT is(pg_temp.ask('ana', 'SELECT count(*)::text FROM identity.session_device'),
   '42501: permission denied for table session_device', 'the web role does not read the table');
 

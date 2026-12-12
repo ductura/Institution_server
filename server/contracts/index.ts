@@ -173,6 +173,7 @@ import {
   networkToolsRoutes,
   infrastructurePermissionRoutes,
   appAdminRoutes,
+  feedbackSnippetRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -228,6 +229,19 @@ export {
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
+// POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
+export {
+  FEEDBACK_SNIPPET_MAX_CHARACTERS,
+  FEEDBACK_SNIPPET_MAX_COUNT,
+  FeedbackSnippet,
+  FeedbackSnippetInput,
+  FeedbackSnippetList,
+  FeedbackSnippetParams,
+  teacherFeedbackSnippetsDelete,
+  teacherFeedbackSnippetsGet,
+  teacherFeedbackSnippetsPost,
+  teacherFeedbackSnippetsPut,
+} from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
   INFRASTRUCTURE_PERMISSION,
@@ -930,6 +944,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...networkToolsRoutes,
   ...infrastructurePermissionRoutes,
   ...appAdminRoutes,
+  ...feedbackSnippetRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,

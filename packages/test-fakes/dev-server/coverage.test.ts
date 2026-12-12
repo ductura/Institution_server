@@ -715,6 +715,15 @@ const BANK_STEP: Step = {
   body: { text: "Izmišljeno: navedite izvor.", kind: "must" },
 };
 
+// POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippet; the fake's first id.
+const SNIPPET_ID = "d2071000-0000-4000-8000-000000000001";
+const SNIPPET_STEP: Step = {
+  path: "/api/v1/teacher/feedback-snippets",
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { text: "Dobra struktura rada." },
+};
+
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
 const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
@@ -2569,6 +2578,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
+  },
+  // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets; the first one added has a fixed id.
+  "teacher.feedback-snippets.get": {
+    before: [SNIPPET_STEP],
+    request: { path: "/api/v1/teacher/feedback-snippets", as: "nastavnik" },
+  },
+  "teacher.feedback-snippets.post": { request: SNIPPET_STEP },
+  "teacher.feedback-snippets.put": {
+    before: [SNIPPET_STEP],
+    request: {
+      path: `/api/v1/teacher/feedback-snippets/${SNIPPET_ID}`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { text: "Izmišljeno: dopunite zaključak." },
+    },
+  },
+  "teacher.feedback-snippets.delete": {
+    before: [SNIPPET_STEP],
+    request: {
+      path: `/api/v1/teacher/feedback-snippets/${SNIPPET_ID}`,
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
   },
   // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
   "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
