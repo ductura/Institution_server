@@ -727,6 +727,20 @@ export {
 } from "./network-tools.ts";
 export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
+  FEEDBACK_SNIPPET_MAX_CHARACTERS,
+  FEEDBACK_SNIPPET_MAX_COUNT,
+  FeedbackSnippet,
+  FeedbackSnippetInput,
+  FeedbackSnippetList,
+  FeedbackSnippetParams,
+  FeedbackSnippetText,
+  feedbackSnippetRoutes,
+  teacherFeedbackSnippetsDelete,
+  teacherFeedbackSnippetsGet,
+  teacherFeedbackSnippetsPost,
+  teacherFeedbackSnippetsPut,
+} from "./feedback-snippets.ts";
+export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,
   INFRASTRUCTURE_PERMISSIONS_PAGE,
