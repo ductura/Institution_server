@@ -70,6 +70,16 @@ export function setKnownNotificationIds(ids: readonly string[]): void {
   knownIds = new Set(ids);
 }
 
+type OwnerCheck = (state: State, accountId: string, id: string) => boolean;
+const ownerChecks: OwnerCheck[] = [];
+/**
+ * NF-N-PRIGOVOR-SRV: a module that keeps notifications of its own per state (the assessment
+ * objections) tells who owns them, so their recipient may archive, snooze and restore them.
+ */
+export function addNotificationOwnerCheck(check: OwnerCheck): void {
+  ownerChecks.push(check);
+}
+
 /**
  * The caller's own notification: a demo one of the student, or (SRV-OBAV-ARHIVA-MENTOR) the notice
  * of a mentorship opened for the caller, as notifications.mentorship-opened.list.get gives it.
@@ -78,6 +88,7 @@ const own = (account: { id: string } | null, id: string, state: State) =>
   account !== null &&
   ((account.id === IDS.student && knownIds.has(id)) ||
     (account.id === IDS.teacher && knownTeacherIds.has(id)) ||
+    ownerChecks.some((check) => check(state, account.id, id)) ||
     state.mentorshipOpenings.some(
       (opening) =>
         opening.notificationId === id &&

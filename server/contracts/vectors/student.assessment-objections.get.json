@@ -1,0 +1,190 @@
+{
+  "route": "student.assessment-objections.get",
+  "vectors": [
+    {
+      "name": "open",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "window": {
+            "publicationId": "00000000-0000-4000-8000-000000002101",
+            "openUntil": "2026-12-17T23:00:00.000Z",
+            "open": true
+          },
+          "objections": [
+            {
+              "id": "00000000-0000-4000-8000-000000002107",
+              "publicationId": "00000000-0000-4000-8000-000000002101",
+              "criterionId": null,
+              "nodeId": null,
+              "text": "Prvi izmi\u0161ljeni prigovor.",
+              "state": "answered",
+              "answer": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+              "correctedPublicationId": null,
+              "createdAt": "2026-12-09T08:00:00.000Z",
+              "answeredAt": "2026-12-09T12:00:00.000Z"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000002102",
+              "publicationId": "00000000-0000-4000-8000-000000002101",
+              "criterionId": "sources",
+              "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+              "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+              "state": "received",
+              "answer": null,
+              "correctedPublicationId": null,
+              "createdAt": "2026-12-10T09:15:00.000Z",
+              "answeredAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "closed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "window": {
+            "publicationId": "00000000-0000-4000-8000-000000002106",
+            "openUntil": "2026-11-20T23:00:00.000Z",
+            "open": false
+          },
+          "objections": [
+            {
+              "id": "00000000-0000-4000-8000-000000002102",
+              "publicationId": "00000000-0000-4000-8000-000000002101",
+              "criterionId": "sources",
+              "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+              "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+              "state": "corrected",
+              "answer": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+              "correctedPublicationId": "00000000-0000-4000-8000-000000002106",
+              "createdAt": "2026-12-10T09:15:00.000Z",
+              "answeredAt": "2026-12-10T12:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "nothing-published",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "window": null,
+          "objections": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000ea001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "rad-drugog-studenta"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000ea002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-prigovor-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000ea003"
+        }
+      }
+    }
+  ]
+}
