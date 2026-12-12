@@ -6,7 +6,7 @@
       "kind": "success",
       "request": {
         "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001"
+          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-00000000000001"
         }
       },
       "response": {
@@ -59,7 +59,7 @@
       "kind": "success",
       "request": {
         "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001"
+          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-00000000000001"
         }
       },
       "response": {
@@ -96,7 +96,7 @@
       "code": "forbidden",
       "request": {
         "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001",
+          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-00000000000001",
           "sec-fetch-site": "cross-site"
         }
       },
@@ -118,7 +118,7 @@
       "code": "unavailable",
       "request": {
         "headers": {
-          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-0000000000000001"
+          "cookie": "__Host-ductus_session=izmisljeni-token-moje-arhive-00000000000001"
         }
       },
       "response": {
