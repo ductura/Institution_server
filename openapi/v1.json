@@ -53792,7 +53792,7 @@
       "post": {
         "operationId": "institution.role-revocation.post",
         "summary": "An administrator of the institution ends one person's confirmed teacher role. The body is exactly {}; revoked is false when that person holds no active confirmed teacher role in the caller's institution, so another institution's person looks the same as a missing one.",
-        "description": "Since 1.307.0 the answer carries pendingTransfer for a person of the caller's institution: the open mentorships, the thesis committee places in force and the courses the person still holds, as mentorship.transfer-preview.get gives them; move them with mentorship.transfer.post and the course handover. It is absent for a person of another institution or a missing one.",
+        "description": "Since 1.309.0 the answer carries pendingTransfer for a person of the caller's institution: the open mentorships, the thesis committee places in force and the courses the person still holds, as mentorship.transfer-preview.get gives them; move them with mentorship.transfer.post and the course handover. It is absent for a person of another institution or a missing one.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/teachers/[teacherId]/role-revocation/route.ts",
         "parameters": [

@@ -301,7 +301,7 @@ export const roleRevocationPost = defineRoute({
   // that needs a transfer, as mentorship.transfer-preview.get gives it, instead of leaving it
   // silently; absent for a person who is not an account of the caller's institution.
   description:
-    "Since 1.307.0 the answer carries pendingTransfer for a person of the caller's institution: the open mentorships, the thesis committee places in force and the courses the person still holds, as mentorship.transfer-preview.get gives them; move them with mentorship.transfer.post and the course handover. It is absent for a person of another institution or a missing one.",
+    "Since 1.309.0 the answer carries pendingTransfer for a person of the caller's institution: the open mentorships, the thesis committee places in force and the courses the person still holds, as mentorship.transfer-preview.get gives them; move them with mentorship.transfer.post and the course handover. It is absent for a person of another institution or a missing one.",
   request: { params: closed({ teacherId: Uuid }), ...EMPTY_BODY },
   responses: [
     {
