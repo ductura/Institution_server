@@ -34,7 +34,13 @@ export type WorkReadPath = {
 
 export type NotAPersonRead = {
   fn: string;
-  why: "owner_only" | "write" | "no_content";
+  /**
+   * operator_exit (PRAVO-IZVOZ-USTANOVA, M10.6-P02): the platform operator's
+   * export of all data of an institution on its written request (D-274 MQ12),
+   * no read of a work by a person; whether it belongs in the student's access
+   * log is open for the owner (PR #1530).
+   */
+  why: "owner_only" | "write" | "no_content" | "operator_exit";
   note: string;
   callers: readonly string[];
 };
@@ -316,5 +322,17 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "no_content",
     note: "SRV-IZJAVA-AI-UNBOUND: the ids and record hashes of the student's transfer records that no segment with a receipt names, never a text; read in the same transaction as app.teacher_declaration, whose read writes the 'declaration' access-log row",
     callers: ["server/database/teacher-declaration/index.ts"],
+  },
+  {
+    fn: "app.institution_exit_sources",
+    why: "no_content",
+    note: "PRAVO-IZVOZ-USTANOVA: the constant list of the source tables of an institution's exit with their data class, never a row",
+    callers: ["server/database/institution-exit/index.ts"],
+  },
+  {
+    fn: "app.operator_institution_exit_rows",
+    why: "operator_exit",
+    note: "PRAVO-IZVOZ-USTANOVA (M10.6-P02, owner decision Ductus#2071 c.7641121757): the platform operator's reader of every row of one institution, only while its exit runs, only behind step 8; the rows go into the package handed to the institution itself, never to a teacher, a mentor or another student. No access-log row: whether the exit counts as an opening of each work (PRODUCT §5 rule 17) is open for the owner",
+    callers: ["server/database/institution-exit/index.ts"],
   },
 ];

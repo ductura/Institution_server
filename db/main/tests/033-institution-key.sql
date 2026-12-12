@@ -108,6 +108,12 @@ SELECT is_empty(
 );
 -- U1: no application function takes the institution from its caller.
 -- The private evidence bridge only accepts the scope resolved by app.my_submitted_round.
+-- PRAVO-IZVOZ-USTANOVA (M10.6-P02, 345): the platform operator names the
+-- institution whose exit it records (the operator belongs to no institution
+-- it acts for; the function refuses any account without an operator row in
+-- force), and the two private helpers of the exit reader take the
+-- institution of the running exit from the operator's reader alone: neither
+-- is executable by the web role.
 SELECT is_empty(
   $$ SELECT p.proname || '(' || a.name || ')'
      FROM pg_proc p CROSS JOIN LATERAL unnest(p.proargnames) WITH ORDINALITY AS a (name, n)
@@ -121,6 +127,19 @@ SELECT is_empty(
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
+       AND NOT (
+         p.oid = 'app.operator_institution_exit_request(uuid,text,text)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.prosecdef
+         AND position('identity.infrastructure_operator()' IN p.prosrc) > 0
+       )
+       AND NOT (
+         p.oid IN ('app.institution_exit_evidence_rows(uuid,text,jsonb,integer)'::regprocedure,
+                   'app.institution_exit_query(uuid,regclass,text[],jsonb,integer)'::regprocedure)
+         AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) <@ ARRAY['ductus_identity'::regrole::oid, 'ductus_evidence'::regrole::oid]
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );
