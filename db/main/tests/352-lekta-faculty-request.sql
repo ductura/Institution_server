@@ -10,6 +10,11 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
 SELECT plan(47);
 
+-- Requests other tests committed to this database (a request names no account, so the list
+-- is global) are out of this transaction's way; the ROLLBACK at the end brings them back.
+DELETE FROM institution.lekta_faculty_request;
+DELETE FROM institution.lekta_faculty_request_quota;
+
 CREATE FUNCTION pg_temp.send(p_actor text, p_faculty text, p_study text) RETURNS text
 LANGUAGE sql AS $$
   SELECT coalesce(nullif(pg_temp.ask(p_actor, format('SELECT institution.submit_lekta_faculty_request(%L, %L)::text',

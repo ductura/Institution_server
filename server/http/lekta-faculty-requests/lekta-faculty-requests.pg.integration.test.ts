@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -14,6 +15,9 @@ import { createLektaFacultyRequestRoutesFor } from "./index.ts";
 // faculty and study is invented.
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const ORIGIN = "https://ductura.example.invalid";
+// The list is global (a request names no account), and other tests of the same database
+// commit requests too, so this test asks for a faculty only it names and reads only that.
+const FACULTY = `Izmišljeni fakultet ${randomUUID().slice(0, 8)}`;
 
 it("any account asks for a faculty, three a day, and only the application administrator reads the list", async () => {
   const db = await createTestDatabase("main", { authority: true });
@@ -60,18 +64,30 @@ it("any account asks for a faculty, three a day, and only the application admini
         const r = await fetch(`${root}/app-admin/lekta-faculty-requests`, {
           headers: { cookie: cookie(actor) },
         });
-        return { status: r.status, body: (await r.json()) as { requests?: unknown[] } };
+        const body = (await r.json()) as { requests?: { facultyName: string }[] };
+        return {
+          status: r.status,
+          body: body.requests
+            ? {
+                requests: body.requests.filter(
+                  (g) => g.facultyName.toLowerCase() === FACULTY.toLowerCase(),
+                ),
+              }
+            : body,
+        };
       };
 
+      expect(await ask("D", { facultyName: FACULTY, studyName: "Izmišljeni studij" })).toBe(204);
       expect(
-        await ask("D", { facultyName: "Izmišljeni fakultet", studyName: "Izmišljeni studij" }),
+        await ask("A", {
+          facultyName: `  ${FACULTY.replace("Izmišljeni fakultet", "izmišljeni   FAKULTET")} `,
+        }),
       ).toBe(204);
-      expect(await ask("A", { facultyName: "  izmišljeni   FAKULTET " })).toBe(204);
-      expect(await ask("J", { facultyName: "Izmišljeni fakultet" })).toBe(204);
-      expect(await ask("D", { facultyName: "Izmišljeni fakultet" })).toBe(204);
-      expect(await ask("D", { facultyName: "Izmišljeni fakultet" })).toBe(204);
-      expect(await ask("D", { facultyName: "Izmišljeni fakultet" })).toBe(429);
-      expect(await ask("Z", { facultyName: "Izmišljeni fakultet" })).toBe(401);
+      expect(await ask("J", { facultyName: FACULTY })).toBe(204);
+      expect(await ask("D", { facultyName: FACULTY })).toBe(204);
+      expect(await ask("D", { facultyName: FACULTY })).toBe(204);
+      expect(await ask("D", { facultyName: FACULTY })).toBe(429);
+      expect(await ask("Z", { facultyName: FACULTY })).toBe(401);
 
       // Nothing kept points at who asked.
       const columns = await db.query<{ name: string }>(
@@ -94,14 +110,14 @@ it("any account asks for a faculty, three a day, and only the application admini
       expect(read.body).toEqual({
         requests: [
           {
-            facultyName: "Izmišljeni fakultet",
+            facultyName: FACULTY,
             studyName: null,
             requestCount: 4,
             firstRequestedOn: day,
             lastRequestedOn: day,
           },
           {
-            facultyName: "Izmišljeni fakultet",
+            facultyName: FACULTY,
             studyName: "Izmišljeni studij",
             requestCount: 1,
             firstRequestedOn: day,
