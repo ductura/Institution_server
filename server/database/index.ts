@@ -141,7 +141,13 @@ export type {
   OperatorOnboardingEvent,
   OwnOnboardingEvent,
 } from "./institution-provisioning.ts";
-export type { MyAccount, MyAccountReader, MyAccountResult, MyAccountRole } from "./my-account.ts";
+export type {
+  MyAccount,
+  MyAccountReader,
+  MyAccountResult,
+  MyAccountRole,
+  MyUnit,
+} from "./my-account.ts";
 export type {
   CommitContextReader,
   EvidenceCommitContext,
@@ -268,7 +274,7 @@ export {
   createInstitutionOnboarding,
   createInstitutionProvisioning,
 } from "./institution-provisioning.ts";
-export { createMyAccountReader, MY_ACCOUNT_ROLES } from "./my-account.ts";
+export { createMyAccountReader, MY_ACCOUNT_ROLES, unitOf } from "./my-account.ts";
 // SRV-1403: the caller's own staff affiliation (identity.my_staff_affiliation).
 export {
   createMyStaffAffiliationReader,
@@ -504,6 +510,14 @@ export {
   type WorkSourceSave,
   type WorkSources,
 } from "./work-sources/index.ts";
+export {
+  createWorkRules,
+  type WorkRules,
+  type WorkRulesChoice,
+  type WorkRulesChoiceInput,
+  type WorkRulesRead,
+  type WorkRulesSave,
+} from "./work-rules/index.ts";
 export {
   createTeacherSources,
   type ProofImage,
