@@ -55,6 +55,8 @@ const OWN_LIST_KINDS = new Set([
   "revision_sent",
   "mentorship_requested",
   "course_announcement",
+  // NF-A-MENTOR-PRIJENOS-SRV: mentor_changed has its own list (mentorship.mentor-changes.list.get).
+  "mentor_changed",
   // NF-N-PRIGOVOR-SRV: assessment_objection has one too (ASSESSMENT_OBJECTIONS).
   "assessment_objection",
 ]);

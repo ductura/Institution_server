@@ -285,6 +285,12 @@ export { liveRoutes } from "./live.ts";
 export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
 export {
+  institutionOperatorActionsGet,
+  InstitutionOperatorActionEntry,
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_PAGE,
+  OperatorActionEntry,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -292,6 +298,7 @@ export {
   opsIncidentsGet,
   opsIncidentsPost,
   opsIncidentUpdatesPost,
+  opsOperatorActionsGet,
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
@@ -600,7 +607,14 @@ export {
   INTERVIEW_SUGGESTION_MAX_QUESTIONS,
   workInterviewQuestionSuggestionRoutes,
 } from "./interview-question-suggestions.ts";
-export { mentorshipRoutes } from "./mentorship.ts";
+export {
+  mentorshipRoutes,
+  // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
+  mentorshipTransferRoutes,
+  MentorshipTransferPreview,
+  MentorChangeNotificationsPage,
+  MENTOR_CHANGES_PAGE_SIZE,
+} from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,

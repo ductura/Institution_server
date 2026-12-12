@@ -35,6 +35,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
+  createMentorshipTransferRoutesFor,
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
   createAssistantRoutesFor,
@@ -146,6 +147,7 @@ import {
   createInfrastructurePermissionRoutesFor,
   createInstitutionOnboardingRoutesFor,
   createOpsAlarmBoardRoutesFor,
+  createOperatorActionRoutesFor,
   createInfrastructureMetricsRouteFor,
   createAppStateRoutesFor,
   createProblemReportRouteFor,
@@ -685,6 +687,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createInstitutionCourseRoutesFor", () => createInstitutionCourseRoutesFor(STAND_IN)],
   ["createEnrollmentCodeStateRouteFor", () => [createEnrollmentCodeStateRouteFor(STAND_IN)]],
   ["createTeacherRoleRoutesFor", () => createTeacherRoleRoutesFor(STAND_IN)],
+  ["createMentorshipTransferRoutesFor", () => createMentorshipTransferRoutesFor(STAND_IN)],
   ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
   [
     "createAssignmentCurrentVersionRouteFor",
@@ -899,6 +902,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createInstitutionOnboardingRoutesFor",
     () => createInstitutionOnboardingRoutesFor(STAND_IN, { trail: STAND_IN, issuer: STAND_IN }),
   ],
+  ["createOperatorActionRoutesFor", () => createOperatorActionRoutesFor(STAND_IN)],
   [
     "createInfrastructureMetricsRouteFor",
     () => [createInfrastructureMetricsRouteFor(STAND_IN, { health: () => STAND_IN })],

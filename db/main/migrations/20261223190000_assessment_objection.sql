@@ -211,7 +211,7 @@ CREATE TRIGGER assessment_objection_trail AFTER INSERT ON collaboration.assessme
 CREATE TRIGGER assessment_objection_answer_trail AFTER INSERT ON collaboration.assessment_objection_answer
   FOR EACH ROW EXECUTE FUNCTION collaboration.assessment_objection_trail();
 
--- The new kind at the end (as 20261222000000).
+-- The new kind at the end (as 20261223170000, which added mentor_changed).
 -- squawk-ignore ban-drop-constraint
 ALTER TABLE institution.notification DROP CONSTRAINT notification_kind_check;
 ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
@@ -219,7 +219,7 @@ ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
                   'deadline_reminder', 'returned_for_revision', 'mentorship_opened',
                   'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                   'submission_received', 'revision_sent', 'mentorship_requested',
-                  'course_announcement', 'assessment_objection')) NOT VALID;
+                  'course_announcement', 'mentor_changed', 'assessment_objection')) NOT VALID;
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE institution.notification VALIDATE CONSTRAINT notification_kind_check;
 
@@ -230,11 +230,11 @@ AS $$
                'deadline_reminder', 'returned_for_revision', 'mentorship_opened',
                'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                'submission_received', 'revision_sent', 'mentorship_requested',
-               'course_announcement', 'assessment_objection']
+               'course_announcement', 'mentor_changed', 'assessment_objection']
 $$;
 REVOKE ALL ON FUNCTION institution.notification_kind_order() FROM PUBLIC;
 
--- As 20261222000000, with the new kind: its list gives the state
+-- As 20261223170000, with the new kind: its list gives the state
 -- (notifications.assessment-objections.list.get).
 CREATE OR REPLACE FUNCTION institution.own_notification_for_update(p_user uuid, p_id uuid)
 RETURNS TABLE (archived_at timestamptz, snoozed_until timestamptz)
@@ -248,7 +248,7 @@ BEGIN
                     'deadline_reminder', 'returned_for_revision', 'mentorship_opened',
                     'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                     'submission_received', 'revision_sent', 'mentorship_requested',
-                    'course_announcement', 'assessment_objection')
+                    'course_announcement', 'mentor_changed', 'assessment_objection')
      FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
@@ -862,6 +862,6 @@ RESET ROLE;
 -- A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'NF-N-PRIGOVOR-SRV (20261223180000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'NF-N-PRIGOVOR-SRV (20261223190000) does not go down; recreate the local database';
 END
 $$;
