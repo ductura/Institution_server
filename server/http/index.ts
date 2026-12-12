@@ -104,6 +104,10 @@ export {
 export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
+export {
+  createProfileSessionsRoutes,
+  createProfileSessionsRoutesFor,
+} from "./profile-sessions/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
 export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
 export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
