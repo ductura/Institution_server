@@ -179657,7 +179657,8 @@
             "header": true,
             "stripes": false,
             "landscape": false,
-            "change": "removed"
+            "change": "removed",
+            "blockId": "00000000-0000-4000-8000-000000000001"
           },
           {
             "kind": "table",
@@ -179674,21 +179675,24 @@
             "header": true,
             "stripes": false,
             "landscape": false,
-            "change": "added"
+            "change": "added",
+            "blockId": "00000000-0000-4000-8000-000000000001"
           },
           {
             "kind": "codeBlock",
             "text": "def rezultat():\n    return 12",
             "language": "python",
             "caption": "Izračun",
-            "change": "removed"
+            "change": "removed",
+            "blockId": "00000000-0000-4000-8000-000000000002"
           },
           {
             "kind": "codeBlock",
             "text": "def rezultat():\n    return 13",
             "language": "python",
             "caption": "Izračun",
-            "change": "added"
+            "change": "added",
+            "blockId": "00000000-0000-4000-8000-000000000002"
           }
         ],
         "moves": [
