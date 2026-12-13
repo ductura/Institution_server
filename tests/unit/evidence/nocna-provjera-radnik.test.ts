@@ -15,6 +15,7 @@ import { createWorkerNightlyChainSource } from "../../../server/database/index.t
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
+  REVISION_ZERO_V4_JCS,
   verifyCanonicalEvidencePayloadV2,
   type EvidenceDomainKey,
   type EvidenceReceiptPayloadV2,
@@ -136,6 +137,7 @@ function chainRows(
     pendingFrom?: number;
     receipt?: (index: number, text: string) => string;
     head?: string;
+    initialDocument?: string;
   } = {},
 ): Row[] {
   return hashes.map((hash, index) => {
@@ -149,7 +151,7 @@ function chainRows(
         ? null
         : (change.receipt?.(index, receiptTexts[index]!) ?? receiptTexts[index]),
       receiptSignature: pending ? null : signatures[index],
-      initialDocument: revisionZero,
+      initialDocument: change.initialDocument ?? revisionZero,
     };
   });
 }
@@ -336,6 +338,21 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
       pendingSegments: hashes.length - 1,
     });
     expect(payloads.readImmutable).toHaveBeenCalledTimes(1);
+  });
+
+  it("raises no alarm for a work of document v4 whose first receipt still waits (Codex #1612)", async () => {
+    const { deps, lines } = mounted({
+      [WORK_PENDING]: chainRows({ pendingFrom: 0, initialDocument: REVISION_ZERO_V4_JCS }),
+    });
+    const summary = await runNightlyChainCheck(deps, SLOT, new AbortController().signal);
+    expect(summary).toEqual({
+      day: "2026-12-12",
+      checked: 1,
+      broken: 0,
+      gone: 0,
+      pendingSegments: hashes.length,
+    });
+    expect(alarms(lines)).toEqual([]);
   });
 
   it("fails the slot by its closed code, never counting an unread work, when the storage does not answer", async () => {

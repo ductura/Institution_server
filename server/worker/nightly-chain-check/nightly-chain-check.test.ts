@@ -9,6 +9,7 @@ import type { LogLevel } from "../../log/index.ts";
 import {
   createNightlyChainCheckWorker,
   createNightlyChainReader,
+  MAX_NIGHTLY_CATCH_UP_SLOTS,
   NIGHTLY_CHAIN_CHECK_FAILED_EVENT,
   NIGHTLY_CHAIN_CHECK_RUN_EVENT,
   NIGHTLY_CHAIN_CHECK_STALLED_EVENT,
@@ -117,7 +118,8 @@ describe("createNightlyChainReader", () => {
     );
     expect(await ports.readChain("pkg-a", signal())).toMatchObject({
       status: "found",
-      chain: { segments: [], receipts: [], head: null, pendingSegments: 1 },
+      // No starting document either: nothing confirmed is nothing to replay (Codex #1612).
+      chain: { segments: [], receipts: [], head: null, initialDocument: null, pendingSegments: 1 },
     });
     expect(payloads.readImmutable).not.toHaveBeenCalled();
   });
@@ -266,5 +268,96 @@ describe("createNightlyChainCheckWorker", () => {
       ["warn", NIGHTLY_CHAIN_CHECK_FAILED_EVENT, "chain_unavailable"],
       ["error", NIGHTLY_CHAIN_CHECK_STALLED_EVENT, "chain_unavailable"],
     ]);
+  });
+
+  it("catches up the nights an outage left behind, oldest first, and resumes at the one that failed", async () => {
+    let now = new Date("2026-12-13T02:00:00.000Z");
+    const failing = new Set(["2026-12-13", "2026-12-14"]);
+    const asked: string[] = [];
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(async (slot: Date) => {
+        const day = slot.toISOString().slice(0, 10);
+        asked.push(day);
+        if (failing.has(day))
+          throw Object.assign(new Error("works_unavailable"), { code: "works_unavailable" });
+        return 2;
+      }),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({ job, log: () => undefined, now: () => now });
+    await worker.runPass();
+    now = new Date("2026-12-14T02:00:00.000Z");
+    await worker.runPass();
+    // The outage ends on the 15th: the 13th and 14th are run before the 15th, in order.
+    failing.clear();
+    now = new Date("2026-12-15T02:00:00.000Z");
+    expect(await worker.runPass()).toEqual([
+      expect.objectContaining({ slot: "2026-12-15T00:00:00.000Z", count: 6, code: null }),
+    ]);
+    // The 14th's wake starts again at the 13th, which still fails, so it never reaches the 14th.
+    expect(asked).toEqual(["2026-12-13", "2026-12-13", "2026-12-13", "2026-12-14", "2026-12-15"]);
+    // The next night runs only its own slot.
+    now = new Date("2026-12-16T02:00:00.000Z");
+    await worker.runPass();
+    expect(asked.at(-1)).toBe("2026-12-16");
+    expect(asked).toHaveLength(6);
+    expect(job.execute).not.toHaveBeenCalled();
+  });
+
+  it("stops at the slot that fails and keeps the ones before it done", async () => {
+    let now = new Date("2026-12-13T02:00:00.000Z");
+    const asked: string[] = [];
+    let failOn: string | null = "2026-12-13";
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(async (slot: Date) => {
+        const day = slot.toISOString().slice(0, 10);
+        asked.push(day);
+        if (day === failOn) throw Object.assign(new Error("x"), { code: "chain_unavailable" });
+        return 1;
+      }),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({ job, log: () => undefined, now: () => now });
+    await worker.runPass();
+    now = new Date("2026-12-15T02:00:00.000Z");
+    failOn = "2026-12-14";
+    expect(await worker.runPass()).toEqual([
+      expect.objectContaining({ count: null, code: "chain_unavailable" }),
+    ]);
+    failOn = null;
+    expect(await worker.runPass()).toEqual([expect.objectContaining({ count: 2, code: null })]);
+    expect(asked).toEqual(["2026-12-13", "2026-12-13", "2026-12-14", "2026-12-14", "2026-12-15"]);
+  });
+
+  it("catches up at most a week of nights", async () => {
+    let now = new Date("2026-12-01T02:00:00.000Z");
+    const asked: string[] = [];
+    let fail = true;
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(async (slot: Date) => {
+        asked.push(slot.toISOString().slice(0, 10));
+        if (fail) throw Object.assign(new Error("x"), { code: "works_unavailable" });
+        return 0;
+      }),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({ job, log: () => undefined, now: () => now });
+    await worker.runPass();
+    fail = false;
+    now = new Date("2026-12-20T02:00:00.000Z");
+    asked.length = 0;
+    await worker.runPass();
+    expect(asked).toHaveLength(MAX_NIGHTLY_CATCH_UP_SLOTS);
+    expect(asked[0]).toBe("2026-12-14");
+    expect(asked.at(-1)).toBe("2026-12-20");
   });
 });

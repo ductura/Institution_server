@@ -9,6 +9,7 @@ export {
 } from "./chain-reader.ts";
 export {
   createNightlyChainCheckWorker,
+  MAX_NIGHTLY_CATCH_UP_SLOTS,
   NIGHTLY_CHAIN_CHECK_EVENT_PREFIX,
   NIGHTLY_CHAIN_CHECK_FAILED_EVENT,
   NIGHTLY_CHAIN_CHECK_RUN_EVENT,

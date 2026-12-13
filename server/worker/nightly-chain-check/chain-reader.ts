@@ -147,7 +147,10 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
         segments,
         receipts: confirmed.map((segment) => segment.receipt),
         head,
-        initialDocument: initialDocumentOf(chain.initialDocument),
+        // Nothing confirmed is nothing to replay: the starting document is not handed over, so a
+        // work of a later document version whose first receipt still waits reads as empty, never
+        // as a document the default (v1) reader cannot load.
+        initialDocument: last === undefined ? null : initialDocumentOf(chain.initialDocument),
         keys: keys.keys,
         pendingSegments,
       },
