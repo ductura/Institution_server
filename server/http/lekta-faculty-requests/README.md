@@ -1,0 +1,3 @@
+# Lektina lista čekanja (HTTP)
+
+`POST /api/v1/lekta/faculty-requests` i `GET /api/v1/app-admin/lekta-faculty-requests` (SRV-LEKTA-ZAHTJEV-USTANOVE, ugovor `server/contracts/routes/lekta-faculty-requests.ts`, opis `docs/contracts/lekta-faculty-request-v1.md`). Pozivatelj dolazi iz sesije; tko smije odlučuje baza. Svaki prijavljeni račun šalje zahtjev (204); tijelo izvan ugovora je 422 prije baze, naziv koji baza odbije 422 iz nje, četvrti zahtjev u danu 429. Popis čita samo administrator aplikacije, svi ostali dobivaju 403; čitanje s drugog sjedišta je 403. Greška baze je 503 bez pojedinosti. Montirano u `server/server.ts`. Testovi: `lekta-faculty-requests.integration.test.ts` i `lekta-faculty-requests.pg.integration.test.ts`.

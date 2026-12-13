@@ -40,6 +40,7 @@ import {
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
@@ -736,6 +737,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.feedback-snippets.delete",
     ],
     routes: () => createFeedbackSnippetRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createLektaFacultyRequestRoutesFor(databases.main)",
+    ids: ["lekta.faculty-requests.post", "app-admin.lekta-faculty-requests.get"],
+    routes: () => createLektaFacultyRequestRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "createInstitutionUsageRouteFor(databases.main)",
@@ -1739,6 +1745,8 @@ describe("routes the entry point mounts itself", () => {
       "teacher.feedback-snippets.post",
       "teacher.feedback-snippets.put",
       "teacher.feedback-snippets.delete",
+      "lekta.faculty-requests.post",
+      "app-admin.lekta-faculty-requests.get",
       "ops.institution-usage.get",
       "ops.sessions-live.get",
       "institution.sessions-live.get",
