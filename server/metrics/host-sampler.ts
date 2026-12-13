@@ -9,7 +9,11 @@
 // The timer never keeps the process alive (unref); a round still reading
 // when the next one is due skips that one; a reading that rejects or throws
 // skips its round. stop() is final.
-import type { CpuTicks, HostReading } from "./host-reading.ts";
+//
+// SRV-INFRA-METRIKE-PROSIRENJE: each sample also carries the disk (total and
+// used bytes) and the network as bytes per second since the sample before;
+// like the processor share, the first sample's rates are null.
+import type { CpuTicks, HostReading, NetworkBytes } from "./host-reading.ts";
 
 /** One sample: the reading at `at` (ms since the epoch), with the derived numbers. */
 export type HostSample = {
@@ -27,6 +31,10 @@ export type HostSample = {
   readonly memoryUsedBytes: number | null;
   readonly uptimeSeconds: number | null;
   readonly residentBytes: number | null;
+  readonly diskTotalBytes: number | null;
+  readonly diskUsedBytes: number | null;
+  readonly networkReceivedBytesPerSecond: number | null;
+  readonly networkSentBytesPerSecond: number | null;
 };
 
 export type HostSamplerOptions = {
@@ -62,6 +70,23 @@ export function busyPercent(before: CpuTicks | null, after: CpuTicks | null): nu
   return Math.round((busy / total) * 10_000) / 100;
 }
 
+/**
+ * Whole bytes per second between two counters `ms` apart; null without a
+ * counter, without time between them, or when the counter went back (an
+ * interface reset or gone).
+ */
+export function bytesPerSecond(
+  before: number | null,
+  after: number | null,
+  ms: number,
+): number | null {
+  if (before === null || after === null || !(ms > 0)) return null;
+  const bytes = after - before;
+  if (!(bytes >= 0)) return null;
+  const rate = Math.round((bytes * 1000) / ms);
+  return Number.isSafeInteger(rate) ? rate : null;
+}
+
 function usedMemory(reading: HostReading): number | null {
   if (reading.memoryCurrentBytes !== null) return reading.memoryCurrentBytes;
   const { memoryTotalBytes: total, memoryAvailableBytes: available } = reading;
@@ -80,6 +105,7 @@ export function createHostSampler(options: HostSamplerOptions): HostSampler {
   const now = options.now ?? (() => Date.now());
   const samples: HostSample[] = [];
   let ticks: CpuTicks | null = null;
+  let network: { readonly at: number; readonly bytes: NetworkBytes | null } | null = null;
   let timer: ReturnType<typeof setInterval> | undefined;
   let running: Promise<void> | undefined;
   let stopped = false;
@@ -94,6 +120,9 @@ export function createHostSampler(options: HostSamplerOptions): HostSampler {
     const at = now();
     const cpuBusyPercent = busyPercent(ticks, reading.cpuTicks);
     ticks = reading.cpuTicks;
+    const before = network;
+    const span = before === null ? 0 : at - before.at;
+    network = { at, bytes: reading.networkBytes };
     samples.push({
       at,
       cores: reading.cores,
@@ -108,6 +137,18 @@ export function createHostSampler(options: HostSamplerOptions): HostSampler {
       memoryUsedBytes: usedMemory(reading),
       uptimeSeconds: reading.uptimeSeconds,
       residentBytes: reading.residentBytes,
+      diskTotalBytes: reading.diskTotalBytes,
+      diskUsedBytes: reading.diskUsedBytes,
+      networkReceivedBytesPerSecond: bytesPerSecond(
+        before?.bytes?.received ?? null,
+        reading.networkBytes?.received ?? null,
+        span,
+      ),
+      networkSentBytesPerSecond: bytesPerSecond(
+        before?.bytes?.sent ?? null,
+        reading.networkBytes?.sent ?? null,
+        span,
+      ),
     });
     if (samples.length > capacity) samples.splice(0, samples.length - capacity);
   }

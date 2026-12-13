@@ -23,6 +23,20 @@
           "cluster": {
             "serversReporting": 1
           },
+          "servers": [
+            {
+              "ordinal": 1,
+              "uptimeSeconds": 3600,
+              "residentBytes": 157286400,
+              "cpuBusyPercent": 12.5,
+              "load1": 0.42,
+              "memoryUsedBytes": 734003200,
+              "diskTotalBytes": 68719476736,
+              "diskUsedBytes": 22548578304,
+              "networkReceivedBytesPerSecond": 49152,
+              "networkSentBytesPerSecond": 98304
+            }
+          ],
           "host": {
             "cores": 4,
             "coreLimit": 2,
@@ -34,7 +48,11 @@
             "memoryAvailableBytes": 5368709120,
             "memoryLimitBytes": 2147483648,
             "memoryUsedBytes": 734003200,
-            "uptimeSeconds": 86400
+            "uptimeSeconds": 86400,
+            "diskTotalBytes": 68719476736,
+            "diskUsedBytes": 22548578304,
+            "networkReceivedBytesPerSecond": 49152,
+            "networkSentBytesPerSecond": 98304
           },
           "process": {
             "uptimeSeconds": 3600,
@@ -54,21 +72,30 @@
               "cpuBusyPercent": 10.0,
               "load1": 0.4,
               "memoryUsedBytes": 729808896,
-              "residentBytes": 156237824
+              "residentBytes": 156237824,
+              "diskUsedBytes": 22548447232,
+              "networkReceivedBytesPerSecond": 40960,
+              "networkSentBytesPerSecond": 81920
             },
             {
               "at": "2026-12-10T09:59:45.000Z",
               "cpuBusyPercent": 14.25,
               "load1": 0.41,
               "memoryUsedBytes": 731906048,
-              "residentBytes": 156762112
+              "residentBytes": 156762112,
+              "diskUsedBytes": 22548512768,
+              "networkReceivedBytesPerSecond": 53248,
+              "networkSentBytesPerSecond": 102400
             },
             {
               "at": "2026-12-10T10:00:00.000Z",
               "cpuBusyPercent": 12.5,
               "load1": 0.42,
               "memoryUsedBytes": 734003200,
-              "residentBytes": 157286400
+              "residentBytes": 157286400,
+              "diskUsedBytes": 22548578304,
+              "networkReceivedBytesPerSecond": 49152,
+              "networkSentBytesPerSecond": 98304
             }
           ]
         }
