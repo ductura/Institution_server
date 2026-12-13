@@ -29,7 +29,7 @@ SELECT is(pg_get_function_result('app.admin_action_log()'::regprocedure),
   'TABLE(occurred_at timestamp with time zone, actor_role text, action text, subject_role text, outcome text,'
   ' course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer, actor_name text,'
   ' recipient_count integer)',
-  'a row has a time, a role, an action, the role it concerns, the outcome, the counts of an import (240-), the name of who acted (328-) and the number told by an announcement (357-); nothing names the subject');
+  'a row has a time, a role, an action, the role it concerns, the outcome, the counts of an import (240-), the name of who acted (328-) and the number told by an announcement (358-); nothing names the subject');
 SELECT is(pg_get_function_result('app.legal_hold_trail()'::regprocedure),
   'TABLE(occurred_at timestamp with time zone, action text, by_operator boolean, actor_id uuid)',
   'the trail of holds carries the acting account (328-) and no subject, case or reason');

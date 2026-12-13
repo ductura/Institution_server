@@ -1,7 +1,7 @@
 // NF-A-OBAVIJEST-SRV (Ductus#2071): notifications.institution-announcements.post on a real server
 // with the real pipeline, a fake post and the fake mail transport. Who may, the audience and the
 // bound are proven against PostgreSQL in institution-announcements.pg.integration.test.ts and
-// db/main/tests/357-institution-announcement.sql. Every id, name and address below is invented.
+// db/main/tests/358-institution-announcement.sql. Every id, name and address below is invented.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createFakeEmailTransport } from "../../../test-support/fake-email/index.ts";

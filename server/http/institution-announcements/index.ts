@@ -1,7 +1,7 @@
 // NF-A-OBAVIJEST-SRV (Ductus#2071): the HTTP edge of an administrator's announcement to the
 // institution (notifications.institution-announcements.post), exactly as its contract stands. The
 // caller and the institution come only from the session; who may, the audience (from membership),
-// the bound of 5 a day and the log line are the SECURITY DEFINER RPC's (migration 20261223470000).
+// the bound of 5 a day and the log line are the SECURITY DEFINER RPC's (migration 20261223520000).
 // Order: the session cookie (401), the media type (415), the bounded body (413, 408, 400), strict
 // JSON (400), the body's shape (422); origin is pipeline step 7. A caller who is not an
 // administrator is 403; a course of another institution reads 404, as a missing one.

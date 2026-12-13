@@ -1,6 +1,6 @@
 // NF-A-OBAVIJEST-SRV: the adapter of institution.post_institution_announcement and of the
 // recipient's list, over a fake transaction. What the database decides is proven in
-// db/main/tests/357-institution-announcement.sql. Every id and text is invented.
+// db/main/tests/358-institution-announcement.sql. Every id and text is invented.
 import { describe, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";

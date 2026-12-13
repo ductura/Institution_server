@@ -4420,6 +4420,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
   },
+  "teacher.private-notes.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/private-notes`, as: "nastavnik" },
+  },
+  "teacher.private-notes.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/private-notes`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
+    },
+  },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },
   },

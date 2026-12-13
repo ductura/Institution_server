@@ -1,4 +1,4 @@
--- NF-A-OBAVIJEST-SRV (migration 20261223470000): an administrator's announcement to the whole
+-- NF-A-OBAVIJEST-SRV (migration 20261223520000): an administrator's announcement to the whole
 -- institution or to part of it (institution.post_institution_announcement), the recipient's own list
 -- (institution.list_institution_announcement_notifications) and the line in the administrator's log.
 -- Personas of institution.inc, all invented: fak-a has Iva (administrator), Vesna and Marko

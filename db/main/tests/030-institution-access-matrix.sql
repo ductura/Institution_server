@@ -268,7 +268,7 @@ SELECT bag_eq(
         'conversation', 'conversation_member', 'conversation_message', 'conversation_read',
         -- NF-A-MENTOR-PRIJENOS-SRV: the transfer of a mentor's work; cells in this file and 345-mentorship-transfer.sql.
         'mentorship_transfer', 'mentorship_transfer_item',
-        -- NF-A-OBAVIJEST-SRV: an announcement to the institution; cells in this file and 357-institution-announcement.sql.
+        -- NF-A-OBAVIJEST-SRV: an announcement to the institution; cells in this file and 358-institution-announcement.sql.
         'institution_announcement',
         -- NF-N-ISVU-OCJ-SRV: the export of grades to the ISVU source (no grade stored); cells in this file and 345-isvu-grade-export.sql.
         'isvu_grade_export',
@@ -1116,7 +1116,7 @@ SELECT bag_eq(
     'list_conversation_notifications(p_before uuid) definer app',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
     'list_retention_warning_notifications(p_before uuid) definer app',
-    -- NF-A-OBAVIJEST-SRV: an announcement to the institution (357-institution-announcement.sql).
+    -- NF-A-OBAVIJEST-SRV: an announcement to the institution (358-institution-announcement.sql).
     'institution_announcement_daily_limit()',
     'institution_announcement_audience(p_audience text, p_study_year integer, p_course_id uuid)',
     'post_institution_announcement(p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
@@ -5102,6 +5102,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
   ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
+  ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
   -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.
   ('collaboration.list_reading_progress(text)'), ('collaboration.save_reading_progress(text,uuid[])'),
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
@@ -5202,7 +5204,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
   -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 354-retention-warning.sql.
   ('institution.list_retention_warning_notifications(uuid)'),
-  -- NF-A-OBAVIJEST-SRV: every actor and case is in 357-institution-announcement.sql.
+  -- NF-A-OBAVIJEST-SRV: every actor and case is in 358-institution-announcement.sql.
   ('institution.post_institution_announcement(text,integer,uuid,text,text)'),
   ('institution.list_institution_announcement_notifications(uuid)'),
   ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
