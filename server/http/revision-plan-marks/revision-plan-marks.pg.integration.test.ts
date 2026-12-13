@@ -4,8 +4,8 @@
 // open revision requests; the student of the work and the teacher read the
 // same marks; the student asks for a new review, which is the next round of
 // the revision send; the teacher cannot ask for it and everyone else gets the
-// same 404. The rules themselves are pgTAP's,
-// db/main/tests/361-collaboration-revision-plan-marks.sql. All values are invented.
+// same 404, as does a request or plan of another work of the same teacher. The rules themselves are pgTAP's,
+// db/main/tests/364-collaboration-revision-plan-marks.sql. All values are invented.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -55,6 +55,19 @@ it("confirms a marked plan, shows it to both sides and opens the next round on t
       SELECT 'doc-a', d.institution_id, 1, 0, d.principal_id, d.current_content_hash
         FROM evidence.document d WHERE d.id = 'doc-a';
       UPDATE evidence.document SET current_revision = 1 WHERE id = 'doc-a';
+      -- A second work in the same course and of the same teacher: Dora's doc-d.
+      SET CONSTRAINTS ALL DEFERRED;
+      INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+      SELECT 'project-d', p.institution_id, p.assignment_id, pg_temp.id('dora')
+        FROM evidence.project p WHERE p.id = 'project-a';
+      INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+      SELECT 'doc-d', d.institution_id, 'project-d', pg_temp.id('dora'), d.current_content_hash
+        FROM evidence.document d WHERE d.id = 'doc-a';
+      INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+      SELECT 'doc-d', d.institution_id, n, NULLIF(n - 1, -1), d.principal_id, d.current_content_hash
+        FROM evidence.document d, generate_series(0, 1) n WHERE d.id = 'doc-d';
+      UPDATE evidence.document SET current_revision = 1 WHERE id = 'doc-d';
+      SET CONSTRAINTS ALL IMMEDIATE;
       RESET ROLE;`);
     const withActor: WithActor = (token, run) =>
       exclusive(db, async () => {
@@ -71,16 +84,17 @@ it("confirms a marked plan, shows it to both sides and opens the next round on t
           await db.exec("RESET ROLE");
         }
       });
-    const openRequest = async (instruction: string) =>
+    const openRequest = async (instruction: string, work = WORK) =>
       withActor(TEACHER, async (tx) => {
         const { rows } = await tx.query<{ request_id: string }>(
           "SELECT request_id FROM collaboration.create_revision_request($1, $2::jsonb, $3, 0)",
-          [WORK, JSON.stringify(ANCHOR), instruction],
+          [work, JSON.stringify(ANCHOR), instruction],
         );
         return rows[0]!.request_id;
       });
     const first = await openRequest("Navedite izvor izmišljene tvrdnje.");
     const second = await openRequest("Preoblikujte uvod.");
+    const doras = await openRequest("Zahtjev na Dorinu radu.", "doc-d");
 
     const server = await startServer({
       host: "127.0.0.1",
@@ -129,6 +143,13 @@ it("confirms a marked plan, shows it to both sides and opens the next round on t
         items: [{ ...plan.items[0], requestId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" }],
       };
       expect((await post(TEACHER, `${WORK}/marked-revision-plans`, unknown)).status).toBe(422);
+      // Nor an open request of another work of the same teacher.
+      const foreign = { ...plan, items: [{ ...plan.items[0], requestId: doras }] };
+      expect((await post(TEACHER, `${WORK}/marked-revision-plans`, foreign)).status).toBe(422);
+      // The same teacher confirms a plan on Dora's work, for the boundary of the review below.
+      const dorasPlan = await post(TEACHER, "doc-d/marked-revision-plans", foreign);
+      expect(dorasPlan.status).toBe(201);
+      const dorasPlanId = ((await dorasPlan.json()) as { id: string }).id;
 
       const made = await post(TEACHER, `${WORK}/marked-revision-plans`, plan);
       expect(made.status).toBe(201);
@@ -165,6 +186,16 @@ it("confirms a marked plan, shows it to both sides and opens the next round on t
       for (const token of [TEACHER, OTHER_STUDENT, OTHER_TENANT]) {
         expect((await post(token, review, { message: null })).status).toBe(404);
       }
+      // A plan of another work reads as missing on this one, and the reverse.
+      const crossed = `${WORK}/revision-plans/${dorasPlanId}/review`;
+      expect((await post(STUDENT, crossed, { message: null })).status).toBe(404);
+      expect(
+        (
+          await post(OTHER_STUDENT, `doc-d/revision-plans/${confirmed.id}/review`, {
+            message: null,
+          })
+        ).status,
+      ).toBe(404);
       const asked = await post(STUDENT, review, { message: "Dodala sam izvore." });
       expect(asked.status).toBe(201);
       const answer = (await asked.json()) as { planId: string; round: number; requestedAt: string };

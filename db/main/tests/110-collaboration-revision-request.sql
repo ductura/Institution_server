@@ -60,7 +60,7 @@ SELECT bag_eq(
   $$ VALUES ('revision_request'), ('revision_request_version'), ('revision_response'), ('revision_send'),
             ('revision_plan'), ('revision_plan_item'), ('revision_plan_step'),
             ('revision_plan_mark'), ('revision_plan_review') $$,
-  'the identity role owns the three request tables, the rounds of 259, the plan tables of 356 and the marks and reviews of 361, and RLS is forced on each');
+  'the identity role owns the three request tables, the rounds of 259, the plan tables of 356 and the marks and reviews of 364, and RLS is forced on each');
 SELECT bag_eq(
   $$ SELECT tablename::text, policyname::text, roles::text, cmd FROM pg_policies
       WHERE schemaname = 'collaboration' AND tablename::text LIKE 'revision%' $$,

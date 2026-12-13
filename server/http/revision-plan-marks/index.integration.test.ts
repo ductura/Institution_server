@@ -2,7 +2,7 @@
 // work.revision-plan-marks.get and work.revision-plan-review.post. The
 // database is a stand-in here; who may confirm, read and ask for a review, the
 // request rules and the round are proven against PostgreSQL in
-// db/main/tests/361-collaboration-revision-plan-marks.sql and in
+// db/main/tests/364-collaboration-revision-plan-marks.sql and in
 // revision-plan-marks.pg.integration.test.ts. Every id and text is invented.
 import { readFileSync } from "node:fs";
 

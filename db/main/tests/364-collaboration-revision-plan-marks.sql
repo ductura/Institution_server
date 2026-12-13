@@ -15,6 +15,19 @@ SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
 SELECT 'doc-a', pg_temp.id('fak_a'), n, n - 1, pg_temp.id('ana'), pg_temp.h('a') FROM generate_series(1, 3) AS n;
 UPDATE evidence.document SET current_revision = 3 WHERE id = 'doc-a';
+-- A second work in the same course, taught by the same teacher: Dora's doc-d in
+-- K1. Its requests and plans must never reach Ana's work, nor the reverse.
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES
+  ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash) VALUES
+  ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash) VALUES
+  ('doc-d', pg_temp.id('fak_a'), 0, NULL, pg_temp.id('dora'), pg_temp.h('d')),
+  ('doc-d', pg_temp.id('fak_a'), 1, 0, pg_temp.id('dora'), pg_temp.h('d'));
+UPDATE evidence.document SET current_revision = 1 WHERE id = 'doc-d';
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS evidence.evidence_document_current_revision_fkey DEFERRED;
 RESET ROLE;
 
 INSERT INTO ref VALUES
@@ -131,6 +144,13 @@ SELECT is(pg_temp.ask('vesna', format($$ SELECT outcome FROM collaboration.withd
 SELECT is(pg_temp.confirm('vesna', 'doc-a', format('[{"text": "C", "label": "language", "priority": "optional", "requestId": %s}]',
     to_json((SELECT val FROM ref WHERE name = 'r3')))),
   'ZD422: invalid input', 'a withdrawn request is refused');
+-- The boundary of the work: an open request of Dora's work, by the same teacher, is not one of Ana's.
+INSERT INTO ref SELECT 'r_dora', pg_temp.ask('vesna', $q$ SELECT request_id::text FROM collaboration.create_revision_request('doc-d', {anchor},
+    'Zahtjev na drugom radu.', 0) $q$);
+SELECT ok((SELECT val FROM ref WHERE name = 'r_dora') ~ '^[0-9a-f-]{36}$', 'fixture: Vesna opens a request on Dora''s work');
+SELECT is(pg_temp.confirm('vesna', 'doc-a', format('[{"text": "D", "label": "content", "priority": "required", "requestId": %s}]',
+    to_json((SELECT val FROM ref WHERE name = 'r_dora')))),
+  'ZD422: invalid input', 'an open request of another work of the same teacher is refused');
 SELECT is((SELECT count(*)::integer FROM collaboration.revision_plan WHERE document_id = 'doc-a'), 0,
   'none of the refusals wrote a plan');
 
@@ -160,6 +180,11 @@ SELECT matches(pg_temp.ask('anon', $$ SELECT count(*) FROM collaboration.list_re
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM collaboration.list_revision_plan_marks('doc-none') $$), 'ZD403: forbidden', 'an unknown work reads as missing');
 
 -- 4. The student asks for a new review: send_revision itself.
+-- A plan of Dora's work, with her open request, for the boundary of the work.
+SELECT is(pg_temp.confirm('vesna', 'doc-d', format('[{"text": "Dorin plan.", "label": "content", "priority": "required", "requestId": %s}]',
+    to_json((SELECT val FROM ref WHERE name = 'r_dora')))),
+  '1', 'fixture: Vesna confirms a plan on Dora''s work');
+INSERT INTO ref SELECT 'plan_dora', (SELECT id::text FROM collaboration.revision_plan WHERE document_id = 'doc-d');
 SELECT is(pg_temp.review(c.actor, (SELECT val FROM ref WHERE name = c.plan), c.message, c.doc), c.result, c.label)
   FROM (VALUES
   ('vesna', 'plan1', NULL, 'doc-a', 'ZD403: forbidden', 'the teacher asks for no review'),
@@ -167,12 +192,14 @@ SELECT is(pg_temp.review(c.actor, (SELECT val FROM ref WHERE name = c.plan), c.m
   ('tomo', 'plan1', NULL, 'doc-a', 'ZD403: forbidden', 'a student of another institution asks for none'),
   ('ana', 'plan1', NULL, 'doc-b', 'ZD403: forbidden', 'a work that is not hers reads as missing'),
   ('ana', 'nobody_obj', NULL, 'doc-a', 'ZD403: forbidden', 'an unknown plan reads as missing'),
+  ('ana', 'plan_dora', NULL, 'doc-a', 'ZD403: forbidden', 'a plan of another work in the same course reads as missing'),
+  ('dora', 'plan1', NULL, 'doc-d', 'ZD403: forbidden', 'Ana''s plan does not count for Dora''s work'),
   ('ana', 'plan1', '   ', 'doc-a', 'ZD422: invalid input', 'a blank message is refused'),
   ('ana', 'plan1', E'a\u0007b', 'doc-a', 'ZD422: invalid input', 'a control character is refused')
   ) AS c(actor, plan, message, doc, result, label);
 SELECT matches(pg_temp.ask('anon', $$ SELECT round FROM collaboration.request_revision_plan_review('doc-a', gen_random_uuid(), NULL) $$),
   '^ZD401', 'no session asks for no review');
-SELECT is((SELECT count(*)::integer FROM collaboration.revision_send WHERE document_id = 'doc-a'), 0, 'no refusal sent a round');
+SELECT is((SELECT count(*)::integer FROM collaboration.revision_send WHERE document_id IN ('doc-a', 'doc-d')), 0, 'no refusal sent a round');
 SELECT is(pg_temp.review('ana', (SELECT val FROM ref WHERE name = 'plan1'), 'Dodala sam izvore.'), '1',
   'Ana asks for a new review of the plan: round 1');
 SELECT is((SELECT string_agg(round || '|' || message, ';') FROM collaboration.revision_send WHERE document_id = 'doc-a'),
@@ -196,6 +223,22 @@ SELECT is(pg_temp.review('ana', (SELECT val FROM ref WHERE name = 'plan1')), 'ZD
   'the older plan takes no review once a newer one exists');
 SELECT is(pg_temp.review('ana', (SELECT val FROM ref WHERE name = 'plan2')), '2',
   'with a new request the newest plan is reviewed: round 2');
+
+-- 5b. A submitted work takes no review, even with a confirmed plan and a new request.
+INSERT INTO ref SELECT 'r5', pg_temp.open_request('Zahtjev prije predaje.');
+SELECT is(pg_temp.confirm('vesna', 'doc-a', '[{"text": "Zadnja dorada.", "label": "formatting", "priority": "optional"}]', '3'),
+  '1', 'the teacher confirms a third plan');
+INSERT INTO ref SELECT 'plan3', (SELECT id::text FROM collaboration.revision_plan WHERE document_id = 'doc-a'
+  ORDER BY created_at DESC, id DESC LIMIT 1);
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 3, repeat('a', 64), repeat('d', 64),
+  repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 4');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 4) $$), 'requested', 'fixture: Ana requests revision 4');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+    (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d'))), 'recorded',
+  'fixture: the submission is recorded');
+SELECT is(pg_temp.review('ana', (SELECT val FROM ref WHERE name = 'plan3')), 'ZD409: not allowed',
+  'a submitted work takes no review');
+SELECT is((SELECT count(*)::integer FROM collaboration.revision_plan_review), 2, 'the refused review wrote nothing');
 
 -- 6. Only added to.
 SELECT throws_ok($$ UPDATE collaboration.revision_plan_mark SET priority = 'optional' $$,
