@@ -4,7 +4,7 @@
 // (mentorship.substitute-notices.list.get), exactly as their contracts stand. The mentorship and the
 // substitution come only from the path, the substitute, the period and the decision only from the
 // body, the caller and the institution only from the session; who may is the SECURITY DEFINER RPC's
-// (migration 20261223470000). The mutations: the session cookie (401), the path id a UUID (422 for
+// (migration 20261223490000). The mutations: the session cookie (401), the path id a UUID (422 for
 // the proposal and the decision, 404 for the end, as its contract), then the media type (415), the
 // bounded body (413, 408, 400), strict JSON (400) and exactly the contract's body (422); origin is
 // pipeline step 7. A log line carries the route and the error, never an id.

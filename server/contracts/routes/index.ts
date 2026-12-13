@@ -482,6 +482,14 @@ export {
 } from "./student-data-export.ts";
 export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
 export {
+  PRIVATE_NOTES_PER_WORK,
+  ParagraphId,
+  PrivateNote,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+  teacherPrivateNotesRoutes,
+} from "./teacher-private-notes.ts";
+export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
 } from "./teacher-reading-progress.ts";

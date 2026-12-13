@@ -1162,6 +1162,11 @@ export {
   type WorkingCriterionId,
 } from "./teacher-working-criteria/index.ts";
 export {
+  createTeacherPrivateNotes,
+  type PrivateNote,
+  type TeacherPrivateNotes,
+} from "./teacher-private-notes/index.ts";
+export {
   createTeacherReadingProgress,
   type ReadChapter,
   type TeacherReadingProgress,

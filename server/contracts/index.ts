@@ -95,6 +95,7 @@ import {
   teacherRoutes,
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
+  teacherPrivateNotesRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   assignmentRubricRoutes,
@@ -235,6 +236,12 @@ export {
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
+// SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
+export {
+  PRIVATE_NOTES_PER_WORK,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+} from "./routes/index.ts";
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
 export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
@@ -893,6 +900,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
+  ...teacherPrivateNotesRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,

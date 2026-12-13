@@ -204,6 +204,8 @@ describe("route inventory", () => {
       "teacher.working-criteria.get: app/api/teacher/works/[documentId]/working-criteria/route.ts is not in the inventory",
       "teacher.working-criterion.put: app/api/teacher/works/[documentId]/working-criteria/[criterionId]/route.ts is not in the inventory",
       "student.working-criteria.get: app/api/student/works/[documentId]/working-criteria/route.ts is not in the inventory",
+      "teacher.private-notes.get: app/api/teacher/works/[documentId]/private-notes/route.ts is not in the inventory",
+      "teacher.private-notes.put: app/api/teacher/works/[documentId]/private-notes/route.ts is not in the inventory",
       "teacher.assignment-rubric.get: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "teacher.assignment-rubric.put: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "student.assignment-rubric.get: app/api/student/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
