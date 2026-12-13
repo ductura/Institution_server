@@ -178,6 +178,36 @@ SELECT is(pg_temp.work($$ SELECT app.worker_mark_student_data_export_ready(
 SELECT is(pg_temp.work($$ SELECT app.worker_mark_own_student_data_export_ready('00000000-0000-4000-8000-0000000003f2')::text $$),
   'ZD409: conflict', 'the self step cannot finish an export of the registry office');
 
+-- 5b. An own export the worker could not finish within the hour no longer
+-- holds the open slot: the worker's expiry lets it expire, and so does each
+-- request for that person (the own one and the registry office's), so neither
+-- the person nor the registry office stays blocked. Ana's fresh one stays.
+INSERT INTO app.student_data_export (id, institution_id, student_id, status, requested_by, requested_at,
+                                     identity_check_ref, approved_at, job_ref, source, self_token_hash)
+SELECT x.id::uuid, pg_temp.id('fak_a'), pg_temp.id(x.who), 'approved', pg_temp.id(x.who), now() - x.ago, 'aai',
+       now() - x.ago, 'self', 'self', sha256(convert_to('zapeli-token-' || x.who, 'UTF8'))
+  FROM (VALUES ('00000000-0000-4000-8000-0000000003a1', 'marko', interval '2 hours'),
+               ('00000000-0000-4000-8000-0000000003a2', 'nina', interval '90 minutes'),
+               ('00000000-0000-4000-8000-0000000003a3', 'vesna', interval '3 hours')) AS x (id, who, ago);
+SELECT is(pg_temp.ask('nina', $$ SELECT app.request_own_student_data_export(sha256('ninin-token-355'::bytea)) IS NOT NULL $$),
+  'true', 'Nina''s own export stuck for 90 minutes no longer blocks her new request');
+SELECT is((SELECT status || '|' || (self_token_hash IS NULL)::text || '|' || (ready_at IS NULL)::text
+             FROM app.student_data_export WHERE id = '00000000-0000-4000-8000-0000000003a2'),
+  'expired|true|true', 'the stuck one expired, without its link hash and never ready');
+SELECT app.appoint_registry_clerk(pg_temp.id('boris'), 'Zahtjev referada-a/355');
+SELECT matches(pg_temp.ask('boris', $$ SELECT app.request_student_data_export({vesna}, true, 'Provjera 355')::text $$),
+  '^[0-9a-f-]{36}$', 'a stuck own export does not block the registry office''s request for the person');
+SELECT is((SELECT status FROM app.student_data_export WHERE id = '00000000-0000-4000-8000-0000000003a3'),
+  'expired', 'the registry office''s request let Vesna''s stuck own export expire');
+SELECT ok(pg_temp.work('SELECT app.worker_expire_student_data_exports()::text')::integer >= 1,
+  'the worker''s expiry lets a stuck own export expire');
+SELECT is((SELECT status FROM app.student_data_export WHERE id = '00000000-0000-4000-8000-0000000003a1'),
+  'expired', 'Marko''s stuck own export expired by the worker''s step');
+SELECT is((SELECT status FROM app.student_data_export WHERE id = (SELECT val::uuid FROM ref WHERE name = 'own')),
+  'approved', 'Ana''s own export of a moment ago is still being prepared');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.request_own_student_data_export(sha256('cetvrti-token-355'::bytea))::text $$),
+  'ZD409: conflict', 'and still holds her open slot');
+
 -- 6 (acceptance). The reads of Ana's export: her two works, the submitted
 -- one and the last saved version of the other (never the first), her one
 -- submission, and nothing of anyone else.

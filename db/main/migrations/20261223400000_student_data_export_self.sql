@@ -16,6 +16,14 @@
 -- Limits: one open export per person (the existing open index; a clerk's
 -- open export counts too) and at most 3 own requests within 24 hours.
 --
+-- An own export the worker cannot finish (no origin or storage configured,
+-- a package it keeps refusing, the worker stopped) must not hold the open
+-- slot for ever, neither against the person nor against the registry office:
+-- an approved self export older than one hour expires, with its link hash
+-- cleared. The worker's expiry step does it, and each request (the person's
+-- own and the registry office's) does it for that person first, so it holds
+-- even while no worker runs.
+--
 --   app.student_data_export.source                 'clerk' (every earlier row) or 'self'
 --   app.student_data_export.self_token_hash        the link of an approved self export
 --   app.request_own_student_data_export            ductus_app: the person asks
@@ -75,6 +83,13 @@ ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_approval_
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_self_link_check
   CHECK ((source = 'self' AND status = 'approved') = (self_token_hash IS NOT NULL));
+-- A self export that expired before it was ready never had a ready time.
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_check4;
+-- squawk-ignore constraint-missing-not-valid
+ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_ready_check
+  CHECK ((status IN ('requested', 'approved')) = (ready_at IS NULL)
+         OR (source = 'self' AND status = 'expired' AND ready_at IS NULL));
 -- squawk-ignore require-concurrent-index-creation
 CREATE UNIQUE INDEX student_data_export_self_token_idx ON app.student_data_export (self_token_hash)
   WHERE self_token_hash IS NOT NULL;
@@ -82,14 +97,15 @@ CREATE UNIQUE INDEX student_data_export_self_token_idx ON app.student_data_expor
 CREATE INDEX student_data_export_self_day_idx ON app.student_data_export (institution_id, student_id, requested_at)
   WHERE source = 'self';
 
--- Only forward, as before; the source never changes and the link hash of a
--- self export may only be cleared.
+-- Only forward, as before, and an approved self export may also expire; the
+-- source never changes and the link hash of a self export may only be cleared.
 CREATE OR REPLACE FUNCTION app.student_data_export_forward_only() RETURNS trigger
 LANGUAGE plpgsql SET search_path = ''
 AS $$
 BEGIN
-  IF (OLD.status, NEW.status) NOT IN (('requested', 'approved'), ('approved', 'ready'), ('ready', 'downloaded'),
-                                      ('ready', 'expired'))
+  IF ((OLD.status, NEW.status) NOT IN (('requested', 'approved'), ('approved', 'ready'), ('ready', 'downloaded'),
+                                       ('ready', 'expired'))
+      AND NOT (OLD.source = 'self' AND OLD.status = 'approved' AND NEW.status = 'expired'))
      OR (NEW.id, NEW.institution_id, NEW.student_id, NEW.requested_by, NEW.requested_at, NEW.identity_check_ref,
          NEW.source)
         IS DISTINCT FROM (OLD.id, OLD.institution_id, OLD.student_id, OLD.requested_by, OLD.requested_at,
@@ -102,6 +118,26 @@ BEGIN
     RAISE EXCEPTION 'append-only row' USING ERRCODE = 'ZD403';
   END IF;
   RETURN NEW;
+END
+$$;
+
+-- An approved self export older than one hour expires and loses its link
+-- hash: one person's (p_institution_id, p_student_id) or, both null, every
+-- one. A private step of the requests and of the worker's expiry; no grant.
+-- Returns how many expired.
+CREATE FUNCTION app.expire_stale_own_student_data_exports(p_institution_id uuid, p_student_id uuid)
+RETURNS integer
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  UPDATE app.student_data_export e SET status = 'expired', expired_at = pg_catalog.now(), self_token_hash = NULL
+   WHERE e.source = 'self' AND e.status = 'approved' AND e.approved_at <= pg_catalog.now() - interval '1 hour'
+     AND ((p_institution_id IS NULL AND p_student_id IS NULL)
+          OR (e.institution_id = p_institution_id AND e.student_id = p_student_id));
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
 END
 $$;
 
@@ -123,6 +159,8 @@ BEGIN
   IF p_token_hash IS NULL OR pg_catalog.octet_length(p_token_hash) <> 32 THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
+  -- An own export the worker could not finish within the hour no longer holds the slot.
+  PERFORM app.expire_stale_own_student_data_exports(v_institution, v_user);
   IF EXISTS (SELECT 1 FROM app.student_data_export e
               WHERE e.institution_id = v_institution AND e.student_id = v_user
                 AND e.status IN ('requested', 'approved', 'ready')) THEN
@@ -143,6 +181,61 @@ BEGIN
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
   RETURN v_id;
+END
+$$;
+
+-- The registry office's request, as 20261210100000 made it, first lets a
+-- stale own export of the person expire, so it never blocks the registry office.
+CREATE OR REPLACE FUNCTION app.request_student_data_export(p_student_id uuid, p_identity_verified boolean,
+  p_identity_check_ref text)
+RETURNS uuid
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+  v_id uuid;
+BEGIN
+  SELECT * INTO v_actor FROM app.student_data_export_actor();
+  IF NOT v_actor.is_clerk OR v_actor.is_admin THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_student_id IS NULL OR p_identity_verified IS NOT TRUE OR p_identity_check_ref IS NULL
+     OR pg_catalog.char_length(p_identity_check_ref) > 120
+     OR p_identity_check_ref <> pg_catalog.btrim(p_identity_check_ref)
+     OR NOT coalesce(institution.is_plain_label(p_identity_check_ref), false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  IF p_student_id = v_actor.user_id THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  PERFORM 1 FROM identity.user_account u WHERE u.id = p_student_id AND u.institution_id = v_actor.institution_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  PERFORM app.expire_stale_own_student_data_exports(v_actor.institution_id, p_student_id);
+  INSERT INTO app.student_data_export (institution_id, student_id, requested_by, identity_check_ref)
+  VALUES (v_actor.institution_id, p_student_id, v_actor.user_id, p_identity_check_ref)
+  ON CONFLICT (institution_id, student_id) WHERE status IN ('requested', 'approved', 'ready') DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NULL THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN v_id;
+END
+$$;
+
+-- The worker's expiry: every ready link past its 24 hours, as before, and
+-- every own export left approved for more than an hour. Returns how many.
+CREATE OR REPLACE FUNCTION app.worker_expire_student_data_exports() RETURNS integer
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  UPDATE app.student_data_export e SET status = 'expired', expired_at = pg_catalog.now(), token_hash = NULL
+   WHERE e.status = 'ready' AND e.expires_at <= pg_catalog.now();
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count + app.expire_stale_own_student_data_exports(NULL, NULL);
 END
 $$;
 
@@ -231,7 +324,8 @@ AS $$
    WHERE e.id = p_export_id AND e.status = 'approved' AND e.source = 'self'
 $$;
 
-REVOKE ALL ON FUNCTION app.request_own_student_data_export(bytea), app.worker_own_student_data_exports_to_prepare(),
+REVOKE ALL ON FUNCTION app.expire_stale_own_student_data_exports(uuid, uuid),
+  app.request_own_student_data_export(bytea), app.worker_own_student_data_exports_to_prepare(),
   app.worker_mark_own_student_data_export_ready(uuid), app.own_student_data_export_subject(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.request_own_student_data_export(bytea) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.worker_own_student_data_exports_to_prepare(),
@@ -415,6 +509,58 @@ DROP FUNCTION app.worker_mark_own_student_data_export_ready(uuid);
 DROP FUNCTION app.worker_own_student_data_exports_to_prepare();
 DROP FUNCTION app.request_own_student_data_export(bytea);
 
+-- The registry office's request and the worker's expiry as 20261210100000 made them.
+CREATE OR REPLACE FUNCTION app.request_student_data_export(p_student_id uuid, p_identity_verified boolean,
+  p_identity_check_ref text)
+RETURNS uuid
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+  v_id uuid;
+BEGIN
+  SELECT * INTO v_actor FROM app.student_data_export_actor();
+  IF NOT v_actor.is_clerk OR v_actor.is_admin THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_student_id IS NULL OR p_identity_verified IS NOT TRUE OR p_identity_check_ref IS NULL
+     OR pg_catalog.char_length(p_identity_check_ref) > 120
+     OR p_identity_check_ref <> pg_catalog.btrim(p_identity_check_ref)
+     OR NOT coalesce(institution.is_plain_label(p_identity_check_ref), false) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  IF p_student_id = v_actor.user_id THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  PERFORM 1 FROM identity.user_account u WHERE u.id = p_student_id AND u.institution_id = v_actor.institution_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  INSERT INTO app.student_data_export (institution_id, student_id, requested_by, identity_check_ref)
+  VALUES (v_actor.institution_id, p_student_id, v_actor.user_id, p_identity_check_ref)
+  ON CONFLICT (institution_id, student_id) WHERE status IN ('requested', 'approved', 'ready') DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NULL THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN v_id;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION app.worker_expire_student_data_exports() RETURNS integer
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  UPDATE app.student_data_export e SET status = 'expired', expired_at = pg_catalog.now(), token_hash = NULL
+   WHERE e.status = 'ready' AND e.expires_at <= pg_catalog.now();
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END
+$$;
+DROP FUNCTION app.expire_stale_own_student_data_exports(uuid, uuid);
+
 -- The clerk's job and the trigger as 20261210100000 made them.
 CREATE OR REPLACE FUNCTION app.worker_student_data_exports_to_prepare()
 RETURNS TABLE (export_id uuid, institution_id uuid, student_id uuid, job_ref text)
@@ -475,6 +621,11 @@ $$;
 DROP INDEX app.student_data_export_self_day_idx;
 -- squawk-ignore require-concurrent-index-deletion
 DROP INDEX app.student_data_export_self_token_idx;
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_ready_check;
+-- squawk-ignore constraint-missing-not-valid
+ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_check4
+  CHECK ((status IN ('requested', 'approved')) = (ready_at IS NULL));
 -- squawk-ignore ban-drop-constraint
 ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_self_link_check;
 -- squawk-ignore ban-drop-constraint

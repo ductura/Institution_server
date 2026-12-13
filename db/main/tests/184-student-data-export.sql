@@ -56,6 +56,7 @@ SELECT is(
   || 'app.approve_student_data_export(uuid,text) ductus_identity true true, '
   || 'app.consume_student_data_export(bytea) ductus_identity true true, '
   -- NF-S-IZVOZ-SVE-SRV: the own export (355-student-data-export-self.sql).
+  || 'app.expire_stale_own_student_data_exports(uuid,uuid) ductus_identity true true, '
   || 'app.own_student_data_export_documents(uuid) ductus_evidence true true, '
   || 'app.own_student_data_export_subject(uuid) ductus_identity true true, '
   || 'app.refuse_student_data_export_removal() ductus_identity false true, '
