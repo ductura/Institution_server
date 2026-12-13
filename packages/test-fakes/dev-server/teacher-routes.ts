@@ -279,6 +279,22 @@ const CRITERIA = [
 ] as const;
 type CriterionValue = { assessment: 0 | 1 | 2 | null; note: string | null };
 const WORKING_CRITERIA = new WeakMap<State, Map<string, CriterionValue>>();
+// SRV-PREDANO-3: the chapters a teacher has marked as read on a work, kept per fake
+// state, keyed by account and document; the value maps a lowercase node id to its readAt.
+const READING_PROGRESS = new WeakMap<State, Map<string, Map<string, string>>>();
+const READING_PROGRESS_MAX = 500;
+const CHAPTER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function readingProgressBody(chapters: Map<string, string> | undefined) {
+  return {
+    chapters: [...(chapters ?? new Map<string, string>())]
+      .map(([nodeId, readAt]) => ({ nodeId, readAt }))
+      .sort(
+        (a, b) =>
+          (a.readAt === b.readAt ? 0 : a.readAt < b.readAt ? -1 : 1) ||
+          (a.nodeId < b.nodeId ? -1 : a.nodeId > b.nodeId ? 1 : 0),
+      ),
+  };
+}
 
 export function taughtWork(state: State, account: Account | null, documentId: string): boolean {
   const work = state.works.find((w) => w.documentId === documentId);
@@ -557,6 +573,37 @@ export const TEACHER_HANDLERS: Handlers = {
       status: 200,
       body: { id: known[0], label: known[1], assessment: body.assessment, note: body.note },
     };
+  },
+  "teacher.reading-progress.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    return {
+      status: 200,
+      body: readingProgressBody(
+        READING_PROGRESS.get(state)?.get(`${account.id}:${params.documentId}`),
+      ),
+    };
+  },
+  "teacher.reading-progress.put": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const ids = body.chapters.map((id) => id.toLowerCase());
+    if (
+      ids.length > READING_PROGRESS_MAX ||
+      !body.chapters.every((id) => CHAPTER_ID.test(id)) ||
+      new Set(ids).size !== ids.length
+    ) {
+      return { error: "invalid_input" };
+    }
+    if (!READING_PROGRESS.has(state)) READING_PROGRESS.set(state, new Map());
+    const all = READING_PROGRESS.get(state)!;
+    const key = `${account.id}:${params.documentId}`;
+    const before = all.get(key);
+    const next = new Map<string, string>();
+    for (const id of ids) next.set(id, before?.get(id) ?? now.toISOString());
+    if (next.size === 0) all.delete(key);
+    else all.set(key, next);
+    return { status: 200, body: readingProgressBody(next) };
   },
   // SRV-ED35: the owner student reads each teacher's criteria separately.
   "student.working-criteria.get": ({ state, account, params }) => {

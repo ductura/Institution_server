@@ -708,6 +708,8 @@ describe("route inventory", () => {
       "teacher.assessment-objection-answer.post: app/api/teacher/assignments/[assignmentId]/assessment-objections/[objectionId]/answer/route.ts is not in the inventory",
       "notifications.assessment-objections.list.get: app/api/notifications/assessment-objections/route.ts is not in the inventory",
       "institution.assessment-objection-trail.get: app/api/institution/assessment-objection-trail/route.ts is not in the inventory",
+      "teacher.reading-progress.get: app/api/teacher/works/[documentId]/reading-progress/route.ts is not in the inventory",
+      "teacher.reading-progress.put: app/api/teacher/works/[documentId]/reading-progress/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(
