@@ -58,7 +58,7 @@
         "body": {
           "outcome": "existing",
           "courseId": "00000000-0000-4000-8000-000000281002",
-          "name": "Zamišljeni Kolegij",
+          "name": "Uobičajeni Kolegij",
           "academicYear": "2026/2027",
           "isMember": false
         }
@@ -75,7 +75,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "zamišljeni   kolegij",
+          "name": "uobičajeni   kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }

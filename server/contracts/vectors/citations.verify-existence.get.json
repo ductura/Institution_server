@@ -26,7 +26,7 @@
       "kind": "success",
       "request": {
         "query": {
-          "title": "Rad o zamišljenom",
+          "title": "Rad o uobičajenom",
           "year": "2025"
         },
         "headers": {

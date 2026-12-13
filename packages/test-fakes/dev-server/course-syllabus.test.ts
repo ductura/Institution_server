@@ -10,10 +10,10 @@ const TEACHER_URL = `/api/v1/teacher/courses/${IDS.course}/syllabus`;
 const STUDENT_URL = `/api/v1/student/courses/${IDS.course}/syllabus`;
 const EMPTY = { summary: null, outcomes: [], units: [], gradingNote: null };
 const SYLLABUS = {
-  summary: "Zamišljeni sažetak.",
-  outcomes: ["Zamišljeni ishod 1.", "Zamišljeni ishod 2."],
+  summary: "Uobičajeni sažetak.",
+  outcomes: ["Uobičajeni ishod 1.", "Uobičajeni ishod 2."],
   units: [
-    { title: "Uvod", week: 1, hours: 2, description: "Zamišljeni opis." },
+    { title: "Uvod", week: 1, hours: 2, description: "Uobičajeni opis." },
     { title: "Nastavak", week: null, hours: null, description: null },
   ],
   gradingNote: "Vidi „Kako se polaže”.",
@@ -157,7 +157,7 @@ describe("syllabus of a course", () => {
       const changed = await send(state, TEACHER_URL, {
         method: "PUT",
         headers: teacher,
-        body: { ...SYLLABUS, summary: "Drugi zamišljeni sažetak." },
+        body: { ...SYLLABUS, summary: "Drugi uobičajeni sažetak." },
       });
       expect(syllabusOf(changed.json)?.enteredAt).toBe("2026-12-02T10:00:00.000Z");
     });

@@ -16,7 +16,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -36,7 +36,7 @@
               "line": 2,
               "identifier": "ana.izmisljena@fakultet.invalid",
               "givenName": "Ana",
-              "familyName": "Zamišljena",
+              "familyName": "Primjerić",
               "status": "new",
               "reason": null
             },
@@ -44,7 +44,7 @@
               "line": 3,
               "identifier": "marko.izmisljeni@fakultet.invalid",
               "givenName": "Marko",
-              "familyName": "Zamišljeni",
+              "familyName": "Primjerić",
               "status": "already_enrolled",
               "reason": null
             },
@@ -68,7 +68,7 @@
               "line": 6,
               "identifier": "ana.izmisljena@fakultet.invalid",
               "givenName": "Ana",
-              "familyName": "Zamišljena",
+              "familyName": "Primjerić",
               "status": "unsuitable",
               "reason": "duplicate"
             }
@@ -125,7 +125,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -156,7 +156,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -187,7 +187,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -217,7 +217,7 @@
           "content-type": "application/json",
           "content-length": "262145"
         },
-        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\n\"}"
+        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\n\"}"
       },
       "response": {
         "status": 413,
@@ -246,7 +246,7 @@
           "content-type": "application/json",
           "content-length": "322"
         },
-        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\n\"}"
+        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\n\"}"
       },
       "response": {
         "status": 408,
@@ -277,7 +277,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -309,7 +309,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -368,7 +368,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -399,7 +399,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -428,7 +428,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\n\"}"
+        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\n\"}"
       },
       "response": {
         "status": 415,
@@ -456,7 +456,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\\r\\n\""
+        "rawBody": "{\"source\":\"merlin\",\"csv\":\"identifikator;ime;prezime;grupa\\r\\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\\r\\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\\r\\nbez-domene;Netko;Bezdomeni;B\\r\\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\\r\\n\""
       },
       "response": {
         "status": 400,
@@ -486,7 +486,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -517,7 +517,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -548,7 +548,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -579,7 +579,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "ime;prezime\r\nAna;Zamišljena\r\n"
+          "csv": "ime;prezime\r\nAna;Uobičajena\r\n"
         }
       },
       "response": {
@@ -610,7 +610,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Zamišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Zamišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Primjerić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Primjerić;A\r\n"
         }
       },
       "response": {
@@ -641,7 +641,7 @@
         },
         "body": {
           "source": "merlin",
-          "csv": "identifikator;ime;prezime\r\n\"ana.izmisljena@fakultet.invalid;Ana;Zamišljena\r\n"
+          "csv": "identifikator;ime;prezime\r\n\"ana.izmisljena@fakultet.invalid;Ana;Uobičajena\r\n"
         }
       },
       "response": {

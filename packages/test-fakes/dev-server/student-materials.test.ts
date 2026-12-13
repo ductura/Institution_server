@@ -24,7 +24,7 @@ describe("student.materials.list.get on the fake", () => {
       headers: teacher,
       body: {
         kind: "literature",
-        title: "Zamišljeni članak",
+        title: "Uobičajeni članak",
         fileName: null,
         fileBase64: null,
         url: LINK,
@@ -35,7 +35,7 @@ describe("student.materials.list.get on the fake", () => {
       headers: teacher,
       body: {
         kind: "presentation",
-        title: "Zamišljena predavanja",
+        title: "Uobičajena predavanja",
         fileName: "uvod.pdf",
         fileBase64: Buffer.from("%PDF-1.4\nizmisljeno", "latin1").toString("base64"),
         url: null,

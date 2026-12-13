@@ -274,8 +274,8 @@ describe("dev fake server: institution rules as the database keeps them", () => 
     const headers = await signIn(state, "nastavnik");
     const version = {
       expectedVersion: 1,
-      title: "Zamišljeni naslov",
-      instructions: "Zamišljene upute.",
+      title: "Uobičajeni naslov",
+      instructions: "Uobičajene upute.",
       workType: "seminar_paper",
       opensAt: "2026-10-01T08:00:00+02:00",
       dueAt: "2027-01-31T23:59:00+01:00",

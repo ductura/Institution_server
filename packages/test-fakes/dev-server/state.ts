@@ -731,7 +731,7 @@ export function createState(
     courses: [
       {
         id: IDS.course,
-        name: "Zamišljeni seminar iz ekologije grada",
+        name: "Uobičajeni seminar iz ekologije grada",
         academicYear: "2026/2027",
         aiPolicy: "partially_allowed",
         holderId: IDS.teacher,
@@ -749,7 +749,7 @@ export function createState(
       },
       {
         id: IDS.emptyCourse,
-        name: "Zamišljeni praktikum iz urbane sociologije",
+        name: "Uobičajeni praktikum iz urbane sociologije",
         academicYear: "2026/2027",
         aiPolicy: "encouraged",
         holderId: IDS.teacher,
@@ -770,7 +770,7 @@ export function createState(
           instructions:
             "Opiši kako kućno kompostiranje u gradskom kućanstvu smanjuje količinu otpada. " +
             "Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.\n\n" +
-            "Kolegij, zadatak i tekst su zamišljeni i služe samo za lokalni demo.",
+            "Kolegij, zadatak i tekst su primjerni i služe samo za lokalni demo.",
           workType: "seminar_paper",
           opensAt: "2026-10-01T06:00:00.000Z",
           dueAt: "2027-01-31T22:59:00.000Z",
@@ -840,7 +840,7 @@ export function createState(
         mentorId: IDS.teacher,
         studentId: IDS.student,
         assignmentId: IDS.thesis,
-        title: "Završni rad: zelene površine u zamišljenom gradu",
+        title: "Završni rad: zelene površine u uobičajenom gradu",
         dueAt: "2027-05-01T12:00:00.000Z",
         workType: "bachelor_thesis",
         documentId: null,
@@ -955,21 +955,21 @@ function seedProblemReports(): FakeProblemReport[] {
     report(
       "PR-0A1B2C3D4E",
       "technical",
-      "Zamišljeni opis: stranica se sporo otvara.",
+      "Uobičajeni opis: stranica se sporo otvara.",
       "2026-11-20T08:00:00.000Z",
       null,
     ),
     report(
       "PR-3B4C5D6E7F",
       "account",
-      "Zamišljeni opis: ne vidim svoj kolegij.",
+      "Uobičajeni opis: ne vidim svoj kolegij.",
       "2026-11-21T08:00:00.000Z",
       null,
     ),
     report(
       "PR-2A3B4C5D6E",
       "course",
-      "Zamišljeni opis: ne vidim rok zadatka.",
+      "Uobičajeni opis: ne vidim rok zadatka.",
       "2026-11-22T08:00:00.000Z",
       IDS.course,
     ),

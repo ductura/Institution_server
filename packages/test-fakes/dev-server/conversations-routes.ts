@@ -73,7 +73,7 @@ function storeOf(state: State): Store {
           messageId: first,
           conversationId: DEMO_CONVERSATION_ID,
           senderId: IDS.teacher,
-          body: "Zamišljena poruka: konzultacije su u srijedu u 11:00.",
+          body: "Uobičajena poruka: konzultacije su u srijedu u 11:00.",
           createdAt: at,
         },
       ],

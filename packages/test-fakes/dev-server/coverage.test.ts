@@ -96,7 +96,7 @@ const PROPOSAL_LOAD = {
     sources: [
       { url: PROPOSAL_SOURCE, sha256: "3b".repeat(32), fetchedAt: "2026-12-04T00:30:00.000Z" },
     ],
-    faculties: [{ key: "fak", name: "Zamišljeni fakultet", sourceUrl: PROPOSAL_SOURCE }],
+    faculties: [{ key: "fak", name: "Filozofski fakultet Primjer", sourceUrl: PROPOSAL_SOURCE }],
     terms: [
       {
         faculty: "fak",
@@ -120,17 +120,17 @@ const SEGMENT = evidenceSegment(createState());
 // SRV-USTANOVA-ZNAK: an invented 1x1 PNG as the logo of the display mark.
 const BRANDING_BODY = {
   shortLabel: "DEMO",
-  universityNameHr: "Zamišljeno sveučilište",
+  universityNameHr: "Sveučilište Primjerovo",
   universityNameEn: "Invented University",
   sourceUrl: "https://primjer.invalid/znak.png",
-  permissionNote: "Zamišljena napomena o dopuštenju.",
+  permissionNote: "Uobičajena napomena o dopuštenju.",
   logoMediaType: "image/png",
   logoBase64:
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
 };
 const ONBOARDING_BODY = {
   slug: "demo-fakultet",
-  displayName: "Zamišljena ustanova C",
+  displayName: "Uobičajena ustanova C",
   aaiHomeOrg: "demo-fakultet.invalid",
   studentSeats: 500,
   teacherSeats: 40,
@@ -155,14 +155,14 @@ const SELF_NOTE = `/api/v1/works/${IDS.document}/self-note`;
 const READING_PLACE = `/api/v1/works/${IDS.document}/reading-place`;
 const PLAN = `/api/v1/works/${IDS.document}/plan`;
 const PLAN_BODY = {
-  question: "Zamišljeno pitanje rada?",
-  purposes: [{ nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", purpose: "Zamišljena svrha." }],
+  question: "Uobičajeno pitanje rada?",
+  purposes: [{ nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", purpose: "Uobičajena svrha." }],
   terms: [
-    { term: "Zamišljeni pojam", definition: "Zamišljena definicija.", kind: "term" as const },
+    { term: "Uobičajeni pojam", definition: "Uobičajena definicija.", kind: "term" as const },
   ],
 };
 const PLACE = { nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", offset: 12 };
-const NOTE_BODY = { text: "Zamišljena bilješka za sebe.", place: PLACE };
+const NOTE_BODY = { text: "Uobičajena bilješka za sebe.", place: PLACE };
 // SRV-NF6-SIFRA: invented bytes in base64url, of the lengths the contract fixes.
 const B64 = (byte: number, length: number) => Buffer.alloc(length, byte).toString("base64url");
 const SEALED_NOTE = `/api/v1/works/${IDS.document}/sealed-self-note`;
@@ -192,7 +192,7 @@ const SEAL_NOTE: Step = {
 // KOL-TJEDNI-SRV: an invented one-page pdf (only its first bytes matter to the fake) in week 2.
 const WEEK_PDF = {
   kind: "presentation",
-  title: "Zamišljena predavanja",
+  title: "Uobičajena predavanja",
   fileName: "uvod.pdf",
   fileBase64: Buffer.from("%PDF-1.4\nizmisljeni sadrzaj").toString("base64"),
   url: null,
@@ -208,7 +208,7 @@ const ADD_TASK: Step = {
   path: `/api/v1/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/tasks`,
   as: "nastavnik",
   headers: ORIGIN,
-  body: { text: "Zamišljeni dogovoreni zadatak." },
+  body: { text: "Uobičajeni dogovoreni zadatak." },
 };
 const CREATE_CONSULTATION: Step = {
   path: `/api/v1/works/${IDS.document}/consultation-records`,
@@ -217,7 +217,7 @@ const CREATE_CONSULTATION: Step = {
   body: {
     heldOn: "2026-11-18",
     revision: 1,
-    topic: "Zamišljena struktura rada",
+    topic: "Uobičajena struktura rada",
     agreement: "Dodati zaključak.",
   },
 };
@@ -227,7 +227,7 @@ const ASSISTANT_MATCH_POST: Step = {
   headers: ORIGIN,
   body: {
     segmentRef: "blok-1",
-    text: "Zamišljeno: kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
+    text: "Uobičajeno: kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
   },
 };
 const RHYTHM_POST: Step = {
@@ -241,17 +241,17 @@ const CREATE_EVENT_DISPUTE: Step = {
   path: `/api/v1/works/${IDS.document}/event-disputes`,
   as: "student",
   headers: ORIGIN,
-  body: { kind: "dispute", eventId: "pastes/0", text: "Zamišljeno osporavanje opisa." },
+  body: { kind: "dispute", eventId: "pastes/0", text: "Uobičajeno osporavanje opisa." },
 };
 const CREATE_EVENT_EXPLANATION: Step = {
   path: `/api/v1/works/${IDS.document}/event-explanations`,
   as: "student",
   headers: ORIGIN,
-  body: { eventId: "pastes/0", context: "own_notes", text: "Zamišljeno objašnjenje iz bilježaka." },
+  body: { eventId: "pastes/0", context: "own_notes", text: "Uobičajeno objašnjenje iz bilježaka." },
 };
 const ANCHOR = {
   nodeId: "0a000000-0000-4000-8000-000000000001",
-  quote: "Zamišljeno",
+  quote: "Uobičajeno",
   prefix: "",
   suffix: "",
   startHint: 0,
@@ -273,7 +273,7 @@ function prepareSuggestion(state: State) {
     json: JSON.stringify({
       nodes: [
         {
-          children: [{ marks: [], text: "Zamišljeno poglavlje.", type: "text" }],
+          children: [{ marks: [], text: "Uobičajeno poglavlje.", type: "text" }],
           id: ANCHOR.nodeId,
           type: "paragraph",
         },
@@ -287,7 +287,7 @@ function prepareSuggestion(state: State) {
     documentId: IDS.document,
     authorId: IDS.teacher,
     anchor: { ...ANCHOR, suffix: " poglavlje" },
-    text: "Zamišljena",
+    text: "Uobičajena",
     baseHash: "0".repeat(64),
     state: "pending",
     createdWindow: "2026-11-26T10:05:00.000Z",
@@ -301,7 +301,7 @@ const createRequest: Step = {
   body: {
     anchor: ANCHOR,
     documentId: IDS.document,
-    instruction: "Zamišljena uputa.",
+    instruction: "Uobičajena uputa.",
     requestedRevision: 0,
   },
 };
@@ -318,14 +318,14 @@ const REPORT = {
   appVersion: "1.4.0",
   browser: { family: "firefox", major: 140 },
   category: "technical",
-  description: "Zamišljeni opis.",
+  description: "Uobičajeni opis.",
   route: null,
   syncState: null,
 };
 const VERSION = {
   expectedVersion: 1,
-  title: "Zamišljeni naslov",
-  instructions: "Zamišljene upute.",
+  title: "Uobičajeni naslov",
+  instructions: "Uobičajene upute.",
   workType: "seminar_paper",
   opensAt: "2026-10-01T06:00:00Z",
   dueAt: "2027-01-31T22:59:00Z",
@@ -348,7 +348,7 @@ const DOCX_BASE64 = Buffer.from(
       `${DOCX_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
     ),
     "word/document.xml": strToU8(
-      `${DOCX_HEAD}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Zamišljeni uvezeni odlomak.</w:t></w:r></w:p></w:body></w:document>`,
+      `${DOCX_HEAD}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Uobičajeni uvezeni odlomak.</w:t></w:r></w:p></w:body></w:document>`,
     ),
   }),
 ).toString("base64");
@@ -448,7 +448,7 @@ const REQUEST_SLOT: Step = {
   headers: ORIGIN,
   body: {
     startsAt: new Date(Date.now() + 86_400_000).toISOString(),
-    topic: "Zamišljena tema termina",
+    topic: "Uobičajena tema termina",
   },
 };
 const REQUEST_SLOT_DETAIL: Step = {
@@ -457,15 +457,15 @@ const REQUEST_SLOT_DETAIL: Step = {
   headers: ORIGIN,
   body: {
     startsAt: new Date(Date.now() + 86_400_000).toISOString(),
-    topic: "Zamišljena tema konzultacija",
-    preparation: { text: "Zamišljena priprema.", changedParagraphs: 3, resolvedComments: 1 },
+    topic: "Uobičajena tema konzultacija",
+    preparation: { text: "Uobičajena priprema.", changedParagraphs: 3, resolvedComments: 1 },
   },
 };
 const OPEN_MENTORSHIP: Step = {
   path: "/api/v1/mentorships",
   as: "nastavnik",
   headers: ORIGIN,
-  body: { studentId: IDS.student, workType: "master_thesis", topic: "Zamišljena tema rada" },
+  body: { studentId: IDS.student, workType: "master_thesis", topic: "Uobičajena tema rada" },
 };
 const INTERVIEW = `/api/v1/works/${IDS.document}/interview`;
 const INTERVIEW_QUESTION_ID = "c0300000-0000-4000-8000-000000000001";
@@ -480,17 +480,17 @@ const NOTE: Step = {
   path: "/api/v1/student/submission-notes",
   as: "student",
   headers: ORIGIN,
-  body: { assignmentId: IDS.assignment, text: "Zamišljena napomena." },
+  body: { assignmentId: IDS.assignment, text: "Uobičajena napomena." },
 };
 
 const WORK_SOURCE = {
   id: "00000000-0000-4000-8000-00000000c0a1",
   type: "book",
-  authors: [{ kind: "person", family: "Zamišljeni", given: "Autor" }],
+  authors: [{ kind: "person", family: "Uobičajeni", given: "Autor" }],
   year: 2019,
-  title: "Zamišljena knjiga o kućnom kompostiranju",
-  place: "Zamišljeni grad",
-  publisher: "Zamišljena naklada",
+  title: "Uobičajena knjiga o kućnom kompostiranju",
+  place: "Uobičajeni grad",
+  publisher: "Naklada Primjer",
 };
 
 const SAVE_SOURCE: Step = {
@@ -507,7 +507,7 @@ const ADD_NOTE: Step = {
   as: "student",
   method: "POST",
   headers: ORIGIN,
-  body: { note: "Zamišljena bilješka." },
+  body: { note: "Uobičajena bilješka." },
 };
 const SOURCE_ANNOTATIONS = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/annotations`;
 const ADD_ANNOTATION: Step = {
@@ -515,7 +515,7 @@ const ADD_ANNOTATION: Step = {
   as: "student",
   method: "POST",
   headers: ORIGIN,
-  body: { page: 3, quote: "Zamišljeni označeni odlomak.", textStart: 4, textEnd: 30 },
+  body: { page: 3, quote: "Uobičajeni označeni odlomak.", textStart: 4, textEnd: 30 },
 };
 const seedAnnotation = (state: State) => {
   state.sourceAnnotations.set(`${IDS.assignment}:${IDS.student}:${WORK_SOURCE.id}`, [
@@ -525,7 +525,7 @@ const seedAnnotation = (state: State) => {
       paragraph: null,
       textStart: null,
       textEnd: null,
-      quote: "Zamišljeni označeni odlomak.",
+      quote: "Uobičajeni označeni odlomak.",
       note: null,
     },
   ]);
@@ -536,19 +536,19 @@ const seedQualMaterialOfStudent = (state: State) => {
     id: QUAL_MATERIAL_ID,
     title: "Bilješka A",
     kind: "note",
-    text: "Zamišljena bilješka.",
+    text: "Uobičajena bilješka.",
     createdOn: "2026-11-25",
     segmentCount: 0,
   });
 };
 // SRV-V18-KODIRANJE-OZNAKE: a material and a code of the student, then a marked passage.
-const QUAL_SEGMENT_CODE_NAME = "Zamišljeni kod oznake";
+const QUAL_SEGMENT_CODE_NAME = "Uobičajeni kod oznake";
 const QUAL_SEGMENT_CODE_ID = fakeQualCodeId(IDS.student, QUAL_SEGMENT_CODE_NAME);
 const QUAL_SEGMENTS = `/api/v1/student/qual/materials/${QUAL_MATERIAL_ID}/segments`;
 const QUAL_SEGMENT_BODY = {
   codeId: QUAL_SEGMENT_CODE_ID,
-  anchor: { paragraph: 0, start: 0, end: 10, quote: "Zamišljena" },
-  memo: "Zamišljena napomena.",
+  anchor: { paragraph: 0, start: 0, end: 10, quote: "Uobičajena" },
+  memo: "Uobičajena napomena.",
 };
 const QUAL_SEGMENT_CODE: Step = {
   path: "/api/v1/student/qual/codes",
@@ -575,7 +575,7 @@ const seedQualMaterialAndSegment = (state: State) => {
 };
 const seedNote = (state: State) => {
   state.sourceNotes.set(`${IDS.assignment}:${IDS.student}:${WORK_SOURCE.id}`, [
-    { id: NOTE_ID, quote: null, page: null, note: "Zamišljena bilješka." },
+    { id: NOTE_ID, quote: null, page: null, note: "Uobičajena bilješka." },
   ]);
 };
 
@@ -644,7 +644,7 @@ const ADD_RESEARCH_ATTACHMENT: Step = {
     kind: "dataset",
     fileName: "anketa.csv",
     contentBase64: Buffer.from("godina,odgovor\n1,da\n").toString("base64"),
-    title: "Zamišljeni skup podataka o anketi",
+    title: "Uobičajeni skup podataka o anketi",
     authors: ["Horvat, A."],
     year: 2026,
     versionLabel: "1.0",
@@ -691,10 +691,10 @@ const DRAFT_STEP: Step = {
   as: "nastavnik",
   headers: ORIGIN,
   body: {
-    text: "Zamišljena napomena o izvoru.",
+    text: "Uobičajena napomena o izvoru.",
     anchor: {
       nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-      quote: "zamišljeni odlomak",
+      quote: "uobičajeni odlomak",
       prefix: "",
       suffix: "",
       startHint: 0,
@@ -707,13 +707,13 @@ const GENERAL_DRAFT_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/comment-drafts/v2`,
   as: "nastavnik",
   headers: ORIGIN,
-  body: { text: "Zamišljen opći komentar o radu.", anchor: null, kind: "praise" },
+  body: { text: "Uobičajen opći komentar o radu.", anchor: null, kind: "praise" },
 };
 const BANK_STEP: Step = {
   path: "/api/v1/teacher/comment-bank",
   as: "nastavnik",
   headers: ORIGIN,
-  body: { text: "Zamišljeno: navedite izvor.", kind: "must" },
+  body: { text: "Uobičajeno: navedite izvor.", kind: "must" },
 };
 
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippet; the fake's first id.
@@ -730,7 +730,7 @@ const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
   as: "nastavnik",
   headers: ORIGIN,
-  body: { text: "Zamišljena bilješka: provjeriti izvor.", anchor: null },
+  body: { text: "Uobičajena bilješka: provjeriti izvor.", anchor: null },
 };
 const TEACHER_NOTE_ID = "d1300000-0000-4000-8000-000000000001";
 
@@ -766,7 +766,7 @@ const PEER_ALLOCATE: Step = {
   headers: ORIGIN,
 };
 const PEER_TASK = fakePeerTaskId(IDS.assignment, IDS.student, 1);
-const QUAL_CODE_NAME = "Zamišljeni kod odnosa";
+const QUAL_CODE_NAME = "Uobičajeni kod odnosa";
 const QUAL_CODES = "/api/v1/student/qual/codes";
 const QUAL_CODE = `${QUAL_CODES}/${fakeQualCodeId(IDS.student, QUAL_CODE_NAME)}`;
 const QUAL_CREATE: Step = {
@@ -774,7 +774,7 @@ const QUAL_CREATE: Step = {
   as: "student",
   method: "POST",
   headers: ORIGIN,
-  body: { name: QUAL_CODE_NAME, description: "Zamišljeni opis." },
+  body: { name: QUAL_CODE_NAME, description: "Uobičajeni opis." },
 };
 const PEER_REVIEW: Step = {
   path: `/api/v1/student/peer-review/tasks/${PEER_TASK}/review`,
@@ -810,7 +810,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         path: `${MENTORSHIP_REQUEST}/decline`,
         as: "nastavnik",
         headers: ORIGIN,
-        body: { reason: "Zamišljeni razlog." },
+        body: { reason: "Uobičajeni razlog." },
       },
     ],
     request: { path: "/api/v1/student/mentorship-requests", as: "student" },
@@ -944,7 +944,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       method: "PATCH",
       headers: ORIGIN,
-      body: { description: "Zamišljeni novi opis." },
+      body: { description: "Uobičajeni novi opis." },
     },
   },
   "student.qual-code.delete": {
@@ -1044,7 +1044,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       method: "PUT",
       headers: ORIGIN,
-      body: { title: "Zamišljena tema rada", summary: "Zamišljeni kratak opis." },
+      body: { title: "Uobičajena tema rada", summary: "Uobičajeni kratak opis." },
     },
   },
   "work.thesis-topic-decision.post": {
@@ -1054,7 +1054,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         as: "student",
         method: "PUT",
         headers: ORIGIN,
-        body: { title: "Zamišljena tema rada" },
+        body: { title: "Uobičajena tema rada" },
       },
     ],
     request: {
@@ -1117,7 +1117,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `${MENTORSHIP_REQUEST}/decline`,
       as: "nastavnik",
       headers: ORIGIN,
-      body: { reason: "Zamišljeni razlog." },
+      body: { reason: "Uobičajeni razlog." },
     },
   },
   "mentorship.request-withdraw.post": {
@@ -1207,7 +1207,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       method: "POST",
       headers: { ...ORIGIN, "content-type": "text/plain" },
-      raw: "Zamišljeni ispis",
+      raw: "Uobičajeni ispis",
     },
   },
   "student.assistant-request.post": {
@@ -1220,7 +1220,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         conversationId: null,
         purposeCatalogVersion: 1,
         purposeKey: "proofreading",
-        paragraph: "Zamišljeni odlomak o vodenim mlinovima.",
+        paragraph: "Uobičajeni odlomak o vodenim mlinovima.",
       },
     },
   },
@@ -1275,7 +1275,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `${INTERVIEW}/explanations`,
       as: "student",
       headers: ORIGIN,
-      body: { text: "Zamišljeno objašnjenje." },
+      body: { text: "Uobičajeno objašnjenje." },
     },
   },
   "work.interview-notes.post": {
@@ -1287,7 +1287,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {
         fileName: "biljeska.txt",
         mediaType: "text/plain",
-        contentBase64: Buffer.from("Zamišljena bilješka.").toString("base64"),
+        contentBase64: Buffer.from("Uobičajena bilješka.").toString("base64"),
       },
     },
   },
@@ -1308,7 +1308,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `${CONSULTATION_SLOTS}/c0200000-0000-4000-8000-000000000001/close`,
       as: "nastavnik",
       headers: ORIGIN,
-      body: { action: "decline", reason: "Zamišljeni razlog: termin je zauzet." },
+      body: { action: "decline", reason: "Uobičajeni razlog: termin je zauzet." },
     },
   },
   "mentorship.open.post": { request: OPEN_MENTORSHIP },
@@ -1417,7 +1417,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         as: "nastavnik",
         body: {
           anchor: ANCHOR,
-          body: "Zamišljeni komentar.",
+          body: "Uobičajeni komentar.",
           documentId: IDS.document,
           revision: 1,
         },
@@ -1434,7 +1434,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         threadId: "00000000-0000-4000-8000-0000000d4702",
         documentId: work.documentId,
         authorId: IDS.teacher,
-        body: "Zamišljeni obavezni komentar.",
+        body: "Uobičajeni obavezni komentar.",
         anchor: null,
         revision: 1,
         at: "2026-12-03T10:00:00.000Z",
@@ -1457,7 +1457,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         threadId: "00000000-0000-4000-8000-0000000d5602",
         documentId: work.documentId,
         authorId: IDS.teacher,
-        body: "Zamišljeni komentar na više mjesta.",
+        body: "Uobičajeni komentar na više mjesta.",
         anchor: { ...COMMENT_PLACE, startHint: 0, endHint: 6, quote: "Prvo m" },
         revision: 1,
         at: "2026-12-03T10:00:00.000Z",
@@ -1496,7 +1496,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/suggestions",
       as: "nastavnik",
-      body: { anchor: ANCHOR, documentId: IDS.document, text: "Zamišljena" },
+      body: { anchor: ANCHOR, documentId: IDS.document, text: "Uobičajena" },
     },
   },
   "collaboration.suggestion-accept.post": {
@@ -1579,7 +1579,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/institution/admin/courses",
       as: "administrator",
       body: {
-        name: "Zamišljeni kolegij administratorice",
+        name: "Uobičajeni kolegij administratorice",
         academicYear: "2026/2027",
         aiPolicy: "prohibited",
         holderId: IDS.teacher2,
@@ -1724,7 +1724,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/institution/courses",
       as: "nastavnik",
-      body: { name: "Zamišljeni kolegij", academicYear: "2026/2027", aiPolicy: "encouraged" },
+      body: { name: "Uobičajeni kolegij", academicYear: "2026/2027", aiPolicy: "encouraged" },
     },
   },
   "institution.enrollment-code-revocation.post": {
@@ -1960,7 +1960,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         elements: [],
         passThreshold: null,
         passThresholdUnit: null,
-        signatureCondition: "Zamišljena prisutnost.",
+        signatureCondition: "Uobičajena prisutnost.",
         examCondition: null,
         partialValidity: null,
         gradeScale: [],
@@ -1977,7 +1977,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       headers: ORIGIN,
       body: {
-        title: "Zamišljeni uvod",
+        title: "Uobičajeni uvod",
         startsOn: "2026-10-12",
         note: null,
         assignmentIds: [IDS.assignment],
@@ -2023,7 +2023,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "POST",
       as: "nastavnik",
       headers: ORIGIN,
-      body: { title: "Zamišljena obavijest", body: "Zamišljeni tekst obavijesti." },
+      body: { title: "Uobičajena obavijest", body: "Uobičajeni tekst obavijesti." },
     },
   },
   "teacher.course-announcements.get": {
@@ -2042,7 +2042,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "POST",
       as: "student",
       headers: ORIGIN,
-      body: { participantIds: [IDS.student2], body: "Zamišljena prva poruka." },
+      body: { participantIds: [IDS.student2], body: "Uobičajena prva poruka." },
     },
   },
   "messages.conversation-messages.get": {
@@ -2054,7 +2054,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "POST",
       as: "student",
       headers: ORIGIN,
-      body: { body: "Zamišljeni odgovor." },
+      body: { body: "Uobičajeni odgovor." },
     },
   },
   "messages.read.post": {
@@ -2078,8 +2078,8 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       headers: ORIGIN,
       body: {
-        summary: "Zamišljeni sažetak.",
-        outcomes: ["Zamišljeni ishod."],
+        summary: "Uobičajeni sažetak.",
+        outcomes: ["Uobičajeni ishod."],
         units: [{ title: "Uvod", week: 1, hours: 2, description: null }],
         gradingNote: null,
       },
@@ -2142,7 +2142,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/addin/records",
       headers: { authorization: `Bearer ${ADDIN_TOKEN}` },
-      body: { kind: "snapshot", trigger: "save", text: "Zamišljeni tekst dokumenta." },
+      body: { kind: "snapshot", trigger: "save", text: "Uobičajeni tekst dokumenta." },
     },
   },
   "student.assignments.get": { request: { path: "/api/v1/student/assignments", as: "student" } },
@@ -2329,7 +2329,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         expectedVersion: 1,
-        title: "Zamišljeni skup podataka o anketi",
+        title: "Uobičajeni skup podataka o anketi",
         authors: ["Horvat, A."],
         year: 2026,
         versionLabel: "1.1",
@@ -2394,7 +2394,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       ...ADD_ANNOTATION,
       method: "PATCH",
-      body: { annotationId: NOTE_ID, note: "Zamišljena bilješka." },
+      body: { annotationId: NOTE_ID, note: "Uobičajena bilješka." },
     },
   },
   "work.source-annotations.delete": {
@@ -2449,7 +2449,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         format: "bibtex",
-        text: "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga}, publisher={Naklada}, address={Grad}, year={2019}}",
+        text: "@book{k, author={Primjerić, Autor}, title={Uobičajena knjiga}, publisher={Naklada}, address={Grad}, year={2019}}",
       },
     },
   },
@@ -2636,7 +2636,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { text: "Zamišljeno: dopunite zaključak." },
+      body: { text: "Uobičajeno: dopunite zaključak." },
     },
   },
   "teacher.feedback-snippets.delete": {
@@ -2655,7 +2655,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/lekta/faculty-requests",
       as: "student",
       headers: ORIGIN,
-      body: { facultyName: "Zamišljeni fakultet", studyName: "Zamišljeni studij" },
+      body: { facultyName: "Filozofski fakultet Primjer", studyName: "Uobičajeni studij" },
     },
   },
   "app-admin.lekta-faculty-requests.get": {
@@ -2664,7 +2664,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         path: "/api/v1/lekta/faculty-requests",
         as: "student",
         headers: ORIGIN,
-        body: { facultyName: "Zamišljeni fakultet" },
+        body: { facultyName: "Filozofski fakultet Primjer" },
       },
     ],
     request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },
@@ -2826,9 +2826,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         criteria: [
           {
             id: "tema",
-            title: "Zamišljena tema rada",
+            title: "Uobičajena tema rada",
             levels: [
-              { label: "Treba doraditi", descriptor: "Zamišljeni opis." },
+              { label: "Treba doraditi", descriptor: "Uobičajeni opis." },
               { label: "Dobro", descriptor: "" },
               { label: "Vrlo dobro", descriptor: "" },
             ],
@@ -2848,10 +2848,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         milestones: [
-          { title: "Zamišljeni nacrt", dueAt: "2026-12-05T12:00:00Z" },
+          { title: "Uobičajeni nacrt", dueAt: "2026-12-05T12:00:00Z" },
           {
-            title: "Zamišljeno poglavlje",
-            description: "Zamišljeni opis.",
+            title: "Uobičajeno poglavlje",
+            description: "Uobičajeni opis.",
             dueAt: "2027-01-10T12:00:00+01:00",
           },
         ],
@@ -2875,7 +2875,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         language: "javascript",
-        tests: [{ id: "zbroj", title: "Zamišljeni zbroj", input: [1, 2], expected: 3 }],
+        tests: [{ id: "zbroj", title: "Uobičajeni zbroj", input: [1, 2], expected: 3 }],
       },
     },
   },
@@ -2891,7 +2891,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/courses/${IDS.course}/questionnaires`,
       as: "nastavnik",
       headers: ORIGIN,
-      body: { title: "Zamišljeni upitnik", questions: [{ kind: "text", text: "Primjedba?" }] },
+      body: { title: "Uobičajeni upitnik", questions: [{ kind: "text", text: "Primjedba?" }] },
     },
   },
   "teacher.questionnaire.get": {
@@ -2903,7 +2903,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/questionnaires/${FAKE_QUESTIONNAIRE_ID}`,
       as: "nastavnik",
       headers: ORIGIN,
-      body: { title: "Zamišljeni upitnik", questions: [{ kind: "text", text: "Primjedba?" }] },
+      body: { title: "Uobičajeni upitnik", questions: [{ kind: "text", text: "Primjedba?" }] },
     },
   },
   "teacher.questionnaire-state.post": {
@@ -3110,7 +3110,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/additions`,
       as: "nastavnik",
       headers: ORIGIN,
-      body: { text: "Zamišljena dopuna." },
+      body: { text: "Uobičajena dopuna." },
     },
   },
   // SRV-ED-ZAPISNIK-POTVRDA (D17): the owning student answers the teacher's record.
@@ -3120,7 +3120,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/confirmation`,
       as: "student",
       headers: ORIGIN,
-      body: { state: "objected", objection: "Zamišljena primjedba." },
+      body: { state: "objected", objection: "Uobičajena primjedba." },
     },
   },
   // SRV-MENTOR-1 (MK-5): agreed tasks, written and marked by the teacher of the work.
@@ -3278,7 +3278,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/student/assignments/${IDS.assignment}/practice-feedback`,
       as: "student",
       headers: { ...ORIGIN, "idempotency-key": "5f0c3a9e-2b7d-4c1e-9a6f-0d8e7b4c2a11" },
-      body: { paragraph: "Zamišljeni odlomak vježbe o vodenim mlinovima." },
+      body: { paragraph: "Uobičajeni odlomak vježbe o vodenim mlinovima." },
     },
     // No provider in the dev server: a student of the assignment reads ai_disabled.
     refused: "ai_disabled",
@@ -3524,7 +3524,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       {
         path: `/api/v1/works/${IDS.document}/messages`,
         as: "student",
-        body: { text: "Zamišljena poruka." },
+        body: { text: "Uobičajena poruka." },
       },
     ],
     request: { path: `/api/v1/works/${IDS.document}/messages`, as: "nastavnik" },
@@ -3840,7 +3840,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/works/${IDS.document}/messages`,
       as: "student",
-      body: { text: "Zamišljena poruka." },
+      body: { text: "Uobičajena poruka." },
     },
   },
   // SRV-1703 (D-51, N-03, N-05): delayed comments, the comment bank and the review mark.
@@ -3888,7 +3888,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { text: "Zamišljeno: dopunite izvor.", kind: "sugg", label: "Izvor" },
+      body: { text: "Uobičajeno: dopunite izvor.", kind: "sugg", label: "Izvor" },
     },
   },
   "work.teacher-notes.get": {
@@ -3994,7 +3994,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       method: "POST",
       headers: ORIGIN,
-      body: { title: "Intervju B", kind: "interview", text: "Zamišljeni tekst.\nDrugi red." },
+      body: { title: "Intervju B", kind: "interview", text: "Uobičajeni tekst.\nDrugi red." },
     },
   },
   "student.qual-material.get": {
@@ -4241,7 +4241,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { assessment: 1, note: "Zamišljena napomena." },
+      body: { assessment: 1, note: "Uobičajena napomena." },
     },
   },
   "student.working-criteria.get": {
@@ -4256,7 +4256,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { level: 1, note: "Zamišljena napomena." },
+      body: { level: 1, note: "Uobičajena napomena." },
     },
   },
   "teacher.exercise-rubric-publication.put": {
@@ -4269,7 +4269,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { rubricVersion: 0, selectedLevels: [], feedback: "Zamišljena povratna informacija." },
+      body: { rubricVersion: 0, selectedLevels: [], feedback: "Uobičajena povratna informacija." },
     },
   },
   "teacher.exercise-rubric-definition.get": {
@@ -4301,7 +4301,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {
         rubricVersion: 0,
         selectedLevels: [{ criterionId: "sources", level: 1 }],
-        feedback: "Zamišljeno obrazloženje.",
+        feedback: "Uobičajeno obrazloženje.",
       },
     },
   },
@@ -4316,7 +4316,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         rubricVersion: 0,
-        works: [{ documentId: IDS.document, feedback: "Zamišljeno obrazloženje." }],
+        works: [{ documentId: IDS.document, feedback: "Uobičajeno obrazloženje." }],
       },
     },
   },
@@ -4354,7 +4354,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         publicationId: OBJECTED_PUBLICATION,
-        text: "Zamišljeni prigovor.",
+        text: "Uobičajeni prigovor.",
         criterionId: "sources",
       },
     },
@@ -4389,7 +4389,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "POST",
       headers: ORIGIN,
-      body: { outcome: "answered", text: "Zamišljeni odgovor." },
+      body: { outcome: "answered", text: "Uobičajeni odgovor." },
     },
   },
   "notifications.assessment-objections.list.get": {
@@ -4562,7 +4562,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/institution/legal-holds/00000000-0000-4000-8000-0000000000b1/release",
       as: "administrator",
-      body: { reason: "Zamišljeni razlog: slučaj je zaključen." },
+      body: { reason: "Uobičajeni razlog: slučaj je zaključen." },
     },
   },
   "teacher.declaration.get": {
@@ -4663,7 +4663,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {
         kind: "extension",
         proposedAt: "2030-01-01T12:00:00.000Z",
-        reason: "Zamišljeni razlog.",
+        reason: "Uobičajeni razlog.",
       },
     },
   },
@@ -4717,7 +4717,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "student",
       body: {
         reasonId: "technical",
-        note: "Zamišljena napomena.",
+        note: "Uobičajena napomena.",
         proposedAt: "2030-01-01T12:00:00.000Z",
       },
     },
@@ -4917,7 +4917,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/declaration-question`,
       as: "nastavnik",
       method: "PUT",
-      body: { question: "Koji ti je zamišljeni izvor najviše pomogao?" },
+      body: { question: "Koji ti je uobičajeni izvor najviše pomogao?" },
     },
   },
   "teacher.submission-withdrawal.get": {
@@ -4946,7 +4946,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/teacher/course-openings",
       as: "nastavnik",
       body: {
-        name: "Zamišljeni otvoreni kolegij",
+        name: "Uobičajeni otvoreni kolegij",
         academicYear: "2026/2027",
         aiPolicy: "prohibited",
       },
@@ -4964,7 +4964,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       state.courses.push({
         ...state.courses.find((c) => c.id === IDS.emptyCourse)!,
         id: OPENED_COURSE,
-        name: "Zamišljeni kolegij nastavnika",
+        name: "Uobičajeni kolegij nastavnika",
         codes: [],
       });
       seedOpening(state, OPENED_COURSE, IDS.teacher, "2026-11-30T10:00:00.000Z");

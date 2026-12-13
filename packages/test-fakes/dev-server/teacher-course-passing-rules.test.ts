@@ -20,7 +20,7 @@ const RULES = {
   ...EMPTY,
   elements: [
     {
-      name: "Zamišljeni kolokvij",
+      name: "Uobičajeni kolokvij",
       points: 40,
       sharePercent: 40,
       threshold: 20,

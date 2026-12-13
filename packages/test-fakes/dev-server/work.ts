@@ -28,8 +28,8 @@ export function processSummary(work: Work) {
 
 export function textBlocks() {
   return [
-    { kind: "heading" as const, text: "Zamišljeni naslov rada" },
-    { kind: "paragraph" as const, text: "Zamišljeni odlomak teksta za lokalni razvoj." },
+    { kind: "heading" as const, text: "Uobičajeni naslov rada" },
+    { kind: "paragraph" as const, text: "Uobičajeni odlomak teksta za lokalni razvoj." },
   ];
 }
 

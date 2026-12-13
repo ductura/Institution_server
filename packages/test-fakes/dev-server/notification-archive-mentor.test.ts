@@ -17,7 +17,7 @@ describe("the notice of an opened mentorship", () => {
     const opened = await send(state, "/api/v1/mentorships", {
       method: "POST",
       headers: teacher,
-      body: { studentId: IDS.student, workType: "master_thesis", topic: "Zamišljena tema rada" },
+      body: { studentId: IDS.student, workType: "master_thesis", topic: "Uobičajena tema rada" },
     });
     expect(opened.status).toBe(201);
     const fresh = await send(state, LIST, { headers: student });

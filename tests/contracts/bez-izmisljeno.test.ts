@@ -24,11 +24,15 @@ function walk(dir: string, accept: (path: string) => boolean, out: string[] = []
 
 const isTest = (p: string) => /\.test\.ts$/.test(p);
 const SOURCES: string[] = [
-  ...walk(join(ROOT, "db/main/local"), (p) => p.endsWith(".sql")),
+  ...walk(join(ROOT, "db/main/local"), (p) => p.endsWith(".sql") || p.endsWith(".ts")),
   ...walk(join(ROOT, "server/contracts/vectors"), (p) => p.endsWith(".json")),
   ...walk(join(ROOT, "server/contracts/generated"), (p) => p.endsWith(".json")),
   ...walk(join(ROOT, "packages/test-fakes"), (p) => p.endsWith(".ts") && !isTest(p)),
   join(ROOT, "openapi/v1.json"),
+  // Seeds and fake-data sources outside the directories above.
+  ...walk(join(ROOT, "scripts/lokalno"), (p) => p.endsWith(".ts") && !isTest(p)),
+  join(ROOT, "server/external/isvu/synthetic-isvu-data.json"),
+  join(ROOT, "server/domain/ai-match/fake-assistant-responses.ts"),
 ];
 
 // Vectors whose bytes are pinned by hashes of golden forensics/document data

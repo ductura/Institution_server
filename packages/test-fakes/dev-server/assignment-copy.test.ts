@@ -9,11 +9,11 @@ import { send, signIn } from "./testing.ts";
 
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const KEY = "00000000-0000-4000-8000-000000190402";
-const level = (label: string) => ({ label, descriptor: "Zamišljeni opis." });
+const level = (label: string) => ({ label, descriptor: "Uobičajeni opis." });
 const criteria = [
   {
     id: "topic",
-    title: "Zamišljena tema",
+    title: "Uobičajena tema",
     levels: [level("Nisko"), level("Srednje"), level("Visoko")],
   },
 ];
@@ -45,7 +45,7 @@ describe("assignment copy with a rubric", () => {
 
     // Two versions on the source: the copy carries the latest, as version 1.
     expect((await put(0, criteria)).status).toBe(200);
-    const second = [{ ...criteria[0]!, title: "Zamišljena tema, druga verzija" }];
+    const second = [{ ...criteria[0]!, title: "Uobičajena tema, druga verzija" }];
     expect((await put(1, second)).status).toBe(200);
     const made = await copy(KEY);
     expect(made.status).toBe(201);

@@ -20,7 +20,7 @@ const FORM = {
   formId: "test-izjava",
   formVersion: 1,
   formSha256: "a".repeat(64),
-  text: "Zamišljeni obrazac.",
+  text: "Uobičajeni obrazac.",
 };
 const SAVED = new WeakMap<State, Map<string, Saved>>();
 const UPLOADS = new WeakMap<State, Map<string, Upload[]>>();

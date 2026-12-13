@@ -89,7 +89,7 @@ export function plantAddinLink(
               kind: "snapshot",
               trigger: "save",
               characters: 9,
-              text: "Zamišljen",
+              text: "Uobičajen",
               source: "addin_word",
               receivedAt: now.toISOString(),
             },

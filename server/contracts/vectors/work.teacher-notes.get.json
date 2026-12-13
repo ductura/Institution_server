@@ -47,7 +47,7 @@
               "text": "Bilješka: provjeriti izvor.",
               "anchor": {
                 "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                "quote": "zamišljeni odlomak",
+                "quote": "uobičajeni odlomak",
                 "prefix": "",
                 "suffix": "",
                 "startHint": 0,
@@ -57,7 +57,7 @@
             },
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
-              "text": "Zamišljeno, cijeli rad.",
+              "text": "Uobičajeno, cijeli rad.",
               "anchor": null,
               "createdAt": "2026-12-04T09:05:00.000Z"
             }

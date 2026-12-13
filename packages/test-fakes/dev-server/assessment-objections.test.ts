@@ -33,7 +33,7 @@ describe("assessment objections", () => {
     expect(contractProblems("student.assessment-objections.get", window)).toEqual([]);
     expect(window.json).toMatchObject({ window: { publicationId: FIRST, open: true } });
 
-    const body = { publicationId: FIRST, text: "Zamišljeni prigovor.", criterionId: "sources" };
+    const body = { publicationId: FIRST, text: "Uobičajeni prigovor.", criterionId: "sources" };
     expect((await send(state, OWN_PATH, { headers: other, body })).status).toBe(404);
     expect(
       (await send(state, OWN_PATH, { headers: student, body: { ...body, criterionId: "method" } }))
@@ -82,7 +82,7 @@ describe("assessment objections", () => {
 
   it("lets only the recipient read and archive the notice of an objection", async () => {
     const { state, student, teacher, other } = await setUp();
-    const body = { publicationId: FIRST, text: "Zamišljeni prigovor." };
+    const body = { publicationId: FIRST, text: "Uobičajeni prigovor." };
     expect((await send(state, OWN_PATH, { headers: student, body })).status).toBe(201);
     const list = async () =>
       (
@@ -127,7 +127,7 @@ describe("assessment objections", () => {
       ).notifications;
     const filed = await send(state, OWN_PATH, {
       headers: student,
-      body: { publicationId: FIRST, text: "Zamišljeni prigovor." },
+      body: { publicationId: FIRST, text: "Uobičajeni prigovor." },
     });
     expect(filed.status).toBe(201);
     // The teacher of seminar group B does not teach the student of group A: no notice, no access.
@@ -138,7 +138,7 @@ describe("assessment objections", () => {
     const id = (filed.json as { objection: { id: string } }).objection.id;
     const answered = await send(state, `${TEACHER_PATH}/${id}/answer`, {
       headers: teacher,
-      body: { outcome: "answered", text: "Zamišljeni odgovor." },
+      body: { outcome: "answered", text: "Uobičajeni odgovor." },
     });
     expect(answered.status).toBe(200);
     expect(await notices(student)).toMatchObject([{ event: "answered" }]);

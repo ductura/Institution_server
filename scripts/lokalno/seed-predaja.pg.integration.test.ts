@@ -48,7 +48,7 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
         JOIN institution.course c ON c.id = a.course_id
         WHERE c.name = 'Seminar iz akademskog pisanja'
-          AND v.title = 'Esej: uvoz zamišljenog teksta'
+          AND v.title = 'Esej: uvoz uobičajenog teksta'
       `)
       ).rows;
     // SEED-PREDANI-RAD: one assignment that allows import, made once.

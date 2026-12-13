@@ -42,12 +42,12 @@ DECLARE
   c_family constant text[] := ARRAY['Kranjčec', 'Đaković', 'Ljubić'];
   -- The idempotency key of the teacher's one create request; a rerun repeats it.
   c_request constant uuid := 'c3b20000-0000-4000-8000-000000000001';
-  c_course constant text := 'Lokalne javne politike (zamišljeni kolegij)';
+  c_course constant text := 'Lokalne javne politike (uobičajeni kolegij)';
   c_title constant text := 'Seminarski rad: gradske knjižnice kao javni prostor';
   c_instructions constant text :=
     'Opiši kako gradske knjižnice mogu služiti kao javni prostor za susret građana. '
     || 'Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.' || E'\n\n'
-    || 'Kolegij, zadatak i tekst su zamišljeni i služe samo za demo.';
+    || 'Kolegij, zadatak i tekst su primjerni i služe samo za demo.';
   v_tokens text[] := ARRAY[]::text[];
   v_users uuid[] := ARRAY[]::uuid[];
   v_subject text;

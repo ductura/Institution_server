@@ -26,7 +26,7 @@
                   "role": "mentor",
                   "surface": "live_view",
                   "reader": {
-                    "givenName": "Zamišljena",
+                    "givenName": "Primjerić",
                     "familyName": "Anić"
                   }
                 },
@@ -43,7 +43,7 @@
                   "role": "teacher",
                   "surface": "declaration",
                   "reader": {
-                    "givenName": "Zamišljena",
+                    "givenName": "Primjerić",
                     "familyName": "Anić"
                   }
                 }
@@ -99,7 +99,7 @@
                   "role": "seminar_teacher",
                   "surface": "replay",
                   "reader": {
-                    "givenName": "Zamišljena",
+                    "givenName": "Primjerić",
                     "familyName": "Anić"
                   }
                 }
@@ -139,7 +139,7 @@
                   "role": "mentor",
                   "surface": "live_view",
                   "reader": {
-                    "givenName": "Zamišljena",
+                    "givenName": "Primjerić",
                     "familyName": "Anić"
                   }
                 },
@@ -156,7 +156,7 @@
                   "role": "teacher",
                   "surface": "declaration",
                   "reader": {
-                    "givenName": "Zamišljena",
+                    "givenName": "Primjerić",
                     "familyName": "Anić"
                   }
                 }

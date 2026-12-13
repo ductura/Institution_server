@@ -20,7 +20,7 @@ describe("note to self", () => {
     const put = await send(state, SELF_NOTE, {
       method: "PUT",
       headers: student,
-      body: { text: "Zamišljena bilješka.", place: PLACE },
+      body: { text: "Uobičajena bilješka.", place: PLACE },
     });
     // SRV-NF6-SIFRA-2 (S1): refused; the note is sealed through work.sealed-self-note.put.
     expect(put.status).toBe(422);
@@ -28,7 +28,7 @@ describe("note to self", () => {
     // N4: the notes live in keptOf, outside the state object, so this reads them
     // where they are kept rather than JSON.stringify(state), which never held them.
     expect(keptOf(state, IDS.document)).toEqual({ note: null, readingPlace: null });
-    expect(JSON.stringify(keptOf(state, IDS.document))).not.toContain("Zamišljena bilješka.");
+    expect(JSON.stringify(keptOf(state, IDS.document))).not.toContain("Uobičajena bilješka.");
     expect((await send(state, SELF_NOTE, { headers: student })).json).toEqual({
       note: null,
       readingPlace: null,
@@ -60,11 +60,11 @@ describe("seen marks and the overview", () => {
     const messages = `/api/v1/works/${IDS.document}/messages`;
     const fromStudent = await send(state, messages, {
       headers: student,
-      body: { text: "Zamišljeno pitanje." },
+      body: { text: "Uobičajeno pitanje." },
     });
     const fromTeacher = await send(state, messages, {
       headers: teacher,
-      body: { text: "Zamišljen odgovor." },
+      body: { text: "Uobičajen odgovor." },
     });
     const overview = async () =>
       (await send(state, "/api/v1/teacher/mentorship-overview", { headers: teacher })).json as {

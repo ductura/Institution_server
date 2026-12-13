@@ -15,7 +15,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -40,9 +40,9 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must",
-          "label": "Zamišljeno: izvor"
+          "label": "Uobičajeno: izvor"
         }
       },
       "response": {
@@ -66,7 +66,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must",
           "label": null
         }
@@ -92,7 +92,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -123,7 +123,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -154,7 +154,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -185,7 +185,7 @@
         "params": {
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
-        "rawBody": "{\"text\":\"Zamišljeno: navedite izvor.\",\"kind\":\"must\"}"
+        "rawBody": "{\"text\":\"Uobičajeno: navedite izvor.\",\"kind\":\"must\"}"
       },
       "response": {
         "status": 413,
@@ -244,7 +244,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -276,7 +276,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -335,7 +335,7 @@
         "params": {
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
-        "rawBody": "{\"text\":\"Zamišljeno: navedite izvor.\",\"kind\":\"must\""
+        "rawBody": "{\"text\":\"Uobičajeno: navedite izvor.\",\"kind\":\"must\""
       },
       "response": {
         "status": 400,
@@ -363,7 +363,7 @@
         "params": {
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
-        "rawBody": "{\"text\":\"Zamišljeno: navedite izvor.\",\"kind\":\"must\"}"
+        "rawBody": "{\"text\":\"Uobičajeno: navedite izvor.\",\"kind\":\"must\"}"
       },
       "response": {
         "status": 415,
@@ -391,7 +391,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -453,7 +453,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -484,7 +484,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -515,7 +515,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must"
         }
       },
@@ -546,7 +546,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must",
           "label": "   "
         }
@@ -578,7 +578,7 @@
           "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
         },
         "body": {
-          "text": "Zamišljeno: navedite izvor.",
+          "text": "Uobičajeno: navedite izvor.",
           "kind": "must",
           "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
         }

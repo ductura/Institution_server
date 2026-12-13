@@ -49,7 +49,7 @@ export function seedAssessmentPublication(
       id,
       rubricVersion: 0,
       selectedLevels: [{ criterionId: "sources", level: 1 }],
-      feedback: "Zamišljeno obrazloženje.",
+      feedback: "Uobičajeno obrazloženje.",
       replaces: chain.at(-1)?.id ?? null,
       publishedAt,
       criteria: null,

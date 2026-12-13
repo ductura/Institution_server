@@ -36,7 +36,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510102",
-              "name": "zamišljeni kolegij a",
+              "name": "uobičajeni kolegij a",
               "aiPolicy": "encouraged",
               "holderId": "00000000-0000-4000-8000-000000510202",
               "groups": [],
@@ -115,7 +115,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510102",
-              "name": "zamišljeni kolegij a",
+              "name": "uobičajeni kolegij a",
               "aiPolicy": "encouraged",
               "holderId": "00000000-0000-4000-8000-000000510202",
               "groups": [],

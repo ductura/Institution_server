@@ -27,13 +27,13 @@
               "teachers": [
                 {
                   "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e01",
-                  "givenName": "Zamišljena",
+                  "givenName": "Primjerić",
                   "familyName": "Nositeljica",
                   "role": "holder"
                 },
                 {
                   "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e02",
-                  "givenName": "Zamišljeni",
+                  "givenName": "Primjerić",
                   "familyName": "Suradnik",
                   "role": "collaborator"
                 }
@@ -58,7 +58,7 @@
                   "workType": "bachelor_thesis",
                   "mentor": {
                     "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e01",
-                    "givenName": "Zamišljena",
+                    "givenName": "Primjerić",
                     "familyName": "Nositeljica"
                   },
                   "extendedDueAt": null,
@@ -75,7 +75,7 @@
               "teachers": [
                 {
                   "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e01",
-                  "givenName": "Zamišljena",
+                  "givenName": "Primjerić",
                   "familyName": "Nositeljica",
                   "role": "holder"
                 }

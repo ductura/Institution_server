@@ -12,7 +12,7 @@
         "body": {
           "kind": "snapshot",
           "trigger": "interval",
-          "text": "Uvod\nOvo je zamišljeni tekst za demo dodatka."
+          "text": "Uvod\nOvo je probni tekst za demo dodatka."
         }
       },
       "response": {
@@ -39,7 +39,7 @@
         "body": {
           "kind": "snapshot",
           "trigger": "save",
-          "text": "Uvod\nOvo je zamišljeni tekst za demo dodatka."
+          "text": "Uvod\nOvo je probni tekst za demo dodatka."
         }
       },
       "response": {
@@ -91,7 +91,7 @@
           "content-type": "application/json",
           "content-length": "4194305"
         },
-        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je zamišljeni tekst za demo dodatka.\"}"
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je probni tekst za demo dodatka.\"}"
       },
       "response": {
         "status": 413,
@@ -139,7 +139,7 @@
           "content-type": "application/json",
           "content-length": "-1"
         },
-        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je zamišljeni tekst za demo dodatka.\"}"
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je probni tekst za demo dodatka.\"}"
       },
       "response": {
         "status": 400,
@@ -163,7 +163,7 @@
           "content-type": "application/json",
           "content-length": "7"
         },
-        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je zamišljeni tekst za demo dodatka.\"}"
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je probni tekst za demo dodatka.\"}"
       },
       "response": {
         "status": 400,
@@ -212,7 +212,7 @@
         "body": {
           "kind": "snapshot",
           "trigger": "interval",
-          "text": "Uvod\nOvo je zamišljeni tekst za demo dodatka."
+          "text": "Uvod\nOvo je probni tekst za demo dodatka."
         }
       },
       "response": {
@@ -262,7 +262,7 @@
           "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je zamišljeni tekst za demo dodatka.\"}"
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je probni tekst za demo dodatka.\"}"
       },
       "response": {
         "status": 415,
@@ -285,7 +285,7 @@
           "authorization": "Bearer izmisljeniTokenDodatka_00000000000000000000",
           "content-type": "application/json"
         },
-        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je zamišljeni tekst za demo dodatka.\""
+        "rawBody": "{\"kind\":\"snapshot\",\"trigger\":\"interval\",\"text\":\"Uvod\\nOvo je probni tekst za demo dodatka.\""
       },
       "response": {
         "status": 400,
@@ -365,7 +365,7 @@
         "body": {
           "kind": "snapshot",
           "trigger": "interval",
-          "text": "Uvod\nOvo je zamišljeni tekst za demo dodatka.",
+          "text": "Uvod\nOvo je probni tekst za demo dodatka.",
           "documentName": "drugi.docx"
         }
       },
@@ -445,7 +445,7 @@
         "body": {
           "kind": "snapshot",
           "trigger": "interval",
-          "text": "Uvod\nOvo je zamišljeni tekst za demo dodatka."
+          "text": "Uvod\nOvo je probni tekst za demo dodatka."
         }
       },
       "response": {

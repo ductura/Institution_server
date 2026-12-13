@@ -130,7 +130,7 @@
         "body": {
           "version": 2,
           "decision": "approved",
-          "comment": "Zamišljeno: dobra tema."
+          "comment": "Uobičajeno: dobra tema."
         }
       },
       "response": {
@@ -150,7 +150,7 @@
           "decision": {
             "version": 2,
             "decision": "approved",
-            "comment": "Zamišljeno: dobra tema.",
+            "comment": "Uobičajeno: dobra tema.",
             "decidedAt": "2026-11-24T11:00:00.000Z",
             "decidedByPart": "mentor"
           },

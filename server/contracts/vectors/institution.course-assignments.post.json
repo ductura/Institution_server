@@ -17,7 +17,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -53,7 +53,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f6071829e321",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -94,7 +94,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -137,7 +137,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -174,7 +174,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -215,7 +215,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -256,7 +256,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -295,7 +295,7 @@
           "content-type": "application/json",
           "content-length": "90001"
         },
-        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za zamišljeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":2500}"
+        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za uobičajeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":2500}"
       },
       "response": {
         "status": 413,
@@ -324,7 +324,7 @@
           "content-type": "application/json",
           "content-length": "426"
         },
-        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za zamišljeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":25"
+        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za uobičajeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":25"
       },
       "response": {
         "status": 408,
@@ -356,7 +356,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -398,7 +398,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -467,7 +467,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -508,7 +508,7 @@
         "body": {
           "requestKey": "nije-uuid",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -546,7 +546,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za zamišljeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":2500}"
+        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za uobičajeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":2500}"
       },
       "response": {
         "status": 415,
@@ -574,7 +574,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za zamišljeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":2500"
+        "rawBody": "{\"requestKey\":\"b15e6f70-8192-4da4-8eb5-f60718293a05\",\"title\":\"Seminarski rad: kućno kompostiranje\",\"instructions\":\"Upute za uobičajeni zadatak.\",\"workType\":\"seminar_paper\",\"opensAt\":\"2026-10-01T08:00:00+02:00\",\"dueAt\":\"2027-01-31T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"literature_search\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":2500"
       },
       "response": {
         "status": 400,
@@ -605,7 +605,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -646,7 +646,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -687,7 +687,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -728,7 +728,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -772,7 +772,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -819,7 +819,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -865,7 +865,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -903,7 +903,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -944,7 +944,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -981,7 +981,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -1019,7 +1019,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",
@@ -1062,7 +1062,7 @@
         "body": {
           "requestKey": "b15e6f70-8192-4da4-8eb5-f60718293a05",
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Upute za zamišljeni zadatak.",
+          "instructions": "Upute za uobičajeni zadatak.",
           "workType": "seminar_paper",
           "opensAt": "2026-10-01T08:00:00+02:00",
           "dueAt": "2027-01-31T23:59:00+01:00",

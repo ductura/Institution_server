@@ -18,7 +18,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -52,7 +52,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Zamišljen opći komentar o radu.",
+          "text": "Uobičajen opći komentar o radu.",
           "anchor": null,
           "kind": "praise"
         }
@@ -82,7 +82,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Zamišljen opći komentar bez vrste.",
+          "text": "Uobičajen opći komentar bez vrste.",
           "anchor": null
         }
       },
@@ -114,7 +114,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -152,7 +152,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -190,7 +190,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -225,7 +225,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"text\":\"Napomena o izvoru.\",\"anchor\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"zamišljeni odlomak\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":18}}"
+        "rawBody": "{\"text\":\"Napomena o izvoru.\",\"anchor\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uobičajeni odlomak\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":18}}"
       },
       "response": {
         "status": 413,
@@ -287,7 +287,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -326,7 +326,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -389,7 +389,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"text\":\"Napomena o izvoru.\",\"anchor\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"zamišljeni odlomak\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":18}"
+        "rawBody": "{\"text\":\"Napomena o izvoru.\",\"anchor\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uobičajeni odlomak\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":18}"
       },
       "response": {
         "status": 400,
@@ -417,7 +417,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"text\":\"Napomena o izvoru.\",\"anchor\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"zamišljeni odlomak\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":18}}"
+        "rawBody": "{\"text\":\"Napomena o izvoru.\",\"anchor\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uobičajeni odlomak\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":18}}"
       },
       "response": {
         "status": 415,
@@ -448,7 +448,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -486,7 +486,7 @@
           "text": "   ",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -524,7 +524,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -562,7 +562,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
@@ -600,7 +600,7 @@
           "text": "Napomena o izvoru.",
           "anchor": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "zamišljeni odlomak",
+            "quote": "uobičajeni odlomak",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
