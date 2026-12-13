@@ -17,7 +17,8 @@
 --
 -- A chapter is a node of the document (a heading's nodeId, a UUID), never its text; the server
 -- does not read the document to check it. A chapter that stays marked keeps its read_at, a new
--- one is read now. Access comes from the relation (C-23): a teacher of that work
+-- one is read now; concurrent saves of one teacher on one work run one after another. Access
+-- comes from the relation (C-23): a teacher of that work
 -- (collaboration.actor_role, decided on every call), and only the author reads the rows; another
 -- teacher of the same work does not. The institution and the author come from the session.
 -- Errors carry no input: ZD401 no session, ZD403 no relation (one answer also for a document
@@ -98,6 +99,11 @@ BEGIN
      OR (SELECT count(DISTINCT n) FROM unnest(p_node_ids) AS n) <> cardinality(p_node_ids) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
+  -- One replacement at a time per institution, work and author, also while no row exists yet:
+  -- two concurrent saves under READ COMMITTED would otherwise both delete, insert their own
+  -- chapters and keep the union of both sets instead of one of them.
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+    'collaboration.save_reading_progress:' || scope.institution_id || ':' || actor.user_id || ':' || p_document_id, 0));
   DELETE FROM collaboration.teacher_reading_progress r
    WHERE r.document_id = p_document_id AND r.institution_id = scope.institution_id
      AND r.author_id = actor.user_id AND NOT (r.node_id = ANY (p_node_ids));

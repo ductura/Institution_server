@@ -150,6 +150,14 @@ SELECT is((SELECT count(*) FROM collaboration.teacher_reading_progress WHERE aut
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM collaboration.save_reading_progress('doc-a',
     ARRAY['11111111-1111-4111-8111-111111111111']::uuid[]) $$), '1', 'Vesna marks one again');
 
+-- 5b. A save holds a transaction lock per institution, work and author, so two concurrent saves
+-- of one teacher replace one after another instead of keeping the union of both sets.
+SELECT is(
+  (SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()
+      AND objid = (pg_catalog.hashtextextended('collaboration.save_reading_progress:' || pg_temp.id('fak_a') || ':'
+        || pg_temp.id('vesna') || ':doc-a', 0) & 4294967295)::oid),
+  1::bigint, 'the save holds the lock of its teacher and work until the transaction ends');
+
 -- 6. Nothing written in the evidence schema or the access log (D-266, PRODUCT §5 rule 17).
 SELECT is(pg_temp.schema_print('evidence'), (SELECT evidence FROM print_before),
   'no reading progress wrote anything in the evidence schema: the hash chain of the work is untouched');
