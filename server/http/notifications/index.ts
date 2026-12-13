@@ -11,6 +11,7 @@ import {
   RevisionNotificationsPage,
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
+  RetentionWarningNotificationsPage,
   AssessmentObjectionNotificationsPage,
   notificationsAssessmentObjectionsGet,
   notificationsRoutes,
@@ -37,6 +38,9 @@ const COURSE_ANNOUNCEMENTS = notificationsRoutes.find(
 // NF-N-PRIGOVOR-SRV: the notifications of an objection have their own list, in the contract of
 // the objection routes (server/contracts/routes/assessment-objections.ts).
 const ASSESSMENT_OBJECTIONS = notificationsAssessmentObjectionsGet;
+const RETENTION_WARNINGS = notificationsRoutes.find(
+  (route) => route.id === "notifications.retention-warnings.list.get",
+)!;
 // SRV-1607: its own list (REVISIONS); a new kind in LIST would break clients.
 // SRV-MENTOR-1: mentorship_opened has its own list too (notifications.mentorship-opened.list.get).
 // F4-MEN-R10-SRV: message_posted, slot_requested and slot_proposed have one too (MESSAGES_AND_SLOTS).
@@ -62,6 +66,8 @@ const OWN_LIST_KINDS = new Set([
   // PORUKE-SRV: conversation_message has one too (notifications.conversation-messages.list.get,
   // served by ../messages).
   "conversation_message",
+  // NF-S-ROK-BRISANJA-SRV: retention_warning has one too (RETENTION_WARNINGS).
+  "retention_warning",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;
@@ -265,6 +271,31 @@ export function createNotificationsRoutesFor(
           return sendJson(response, 200, body);
         } catch (error) {
           return databaseFailure(response, error, ASSESSMENT_OBJECTIONS.id);
+        }
+      },
+    },
+    {
+      contract: RETENTION_WARNINGS,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
+        const before = query.get("before");
+        if (
+          query.size > Number(before !== null) ||
+          (before !== null && !Value.Check(NotificationId, before))
+        )
+          return sendProblem(response, 422, "invalid_input");
+        try {
+          const rows = await notifications.listRetentionWarnings(token, before);
+          const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
+          const nextBefore = rows.length > page.length ? page.at(-1)?.id : null;
+          const body = { notifications: page, nextBefore };
+          if (!Value.Check(RetentionWarningNotificationsPage, body))
+            throw new Error("retention warning inbox response outside its contract");
+          return sendJson(response, 200, body);
+        } catch (error) {
+          return databaseFailure(response, error, RETENTION_WARNINGS.id);
         }
       },
     },

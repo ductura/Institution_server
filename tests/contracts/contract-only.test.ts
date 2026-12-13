@@ -349,6 +349,8 @@ const SRV_V19_GRUPA = [
   "teacher.work-team-member.post",
   "student.work-team-contribution.get",
   "teacher.work-team-contribution.get",
+  "student.work-team-document.get",
+  "teacher.work-team-document.get",
 ];
 // SRV-V19-RECENZIJA-RUTE: the nine routes of the anonymous peer review.
 const SRV_V19_RECENZIJA = [
@@ -1170,6 +1172,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
       "notifications.assessment-objections.list.get",
+      "notifications.retention-warnings.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
@@ -1880,6 +1883,7 @@ describe("routes the entry point mounts itself", () => {
       "notifications.work-events.list.get",
       "notifications.course-announcements.list.get",
       "notifications.assessment-objections.list.get",
+      "notifications.retention-warnings.list.get",
       "notifications.read.post",
       "notifications.archive.post",
       "notifications.restore.post",

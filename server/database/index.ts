@@ -67,7 +67,11 @@ export { createMentorWorkingStyleStore } from "./mentor-working-style/index.ts";
 export { createPracticeJournalStore } from "./practice-journal/index.ts";
 export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnaire/index.ts";
 export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
-export { createWorkTeamStore, type ContributionSource } from "./work-team/index.ts";
+export {
+  createWorkTeamStore,
+  type ContributionSource,
+  type TeamDocumentRows,
+} from "./work-team/index.ts";
 export { createPeerReviewStore } from "./peer-review/index.ts";
 export {
   createThesisStore,

@@ -1701,6 +1701,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
     request: { path: `${TEACHER_TEAMS}/${FAKE_TEAM_ID}/contribution`, as: "nastavnik" },
   },
+  "student.work-team-document.get": {
+    before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
+    request: { path: `${WORK_TEAM_BASE}/document`, as: "student" },
+  },
+  "teacher.work-team-document.get": {
+    before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
+    request: { path: `${TEACHER_TEAMS}/${FAKE_TEAM_ID}/document`, as: "nastavnik" },
+  },
   "institution.teaching-team.get": { request: { path: TEAM, as: "nastavnik" } },
   "institution.teaching-team-view.get": { request: { path: `${TEAM}/view`, as: "nastavnik" } },
   "institution.teaching-team-candidates.get": {
@@ -3684,6 +3692,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "notifications.conversation-messages.list.get": {
     request: { path: "/api/v1/notifications/conversation-messages", as: "student" },
+  },
+  // NF-S-ROK-BRISANJA-SRV: rows with a date are covered by retention-warning-routes.test.ts.
+  "notifications.retention-warnings.list.get": {
+    request: { path: "/api/v1/notifications/retention-warnings", as: "student" },
   },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
