@@ -3110,6 +3110,37 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SRV-PREDANO-6: the locked draft, the package and the exports; nobody's work, so 404 while live.
+  "teacher.work-conclusion-draft.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/draft",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-conclusion-draft.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/draft",
+    body: () => ({ text: "Izmišljeni osvrt.", rev: null }),
+    live: 404,
+  },
+  "teacher.work-conclusion-packages.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/packages",
+    body: () => ({ rev: 1 }),
+    live: 404,
+  },
+  "teacher.work-conclusion-export.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/export",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work-conclusion-export.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/conclusion/export",
+    body: () => undefined,
+    live: 404,
+  },
   "work.revision-due.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/revision-due",

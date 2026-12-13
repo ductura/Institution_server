@@ -255,6 +255,12 @@ describe("route inventory", () => {
       "teacher.work-conclusion.put: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
       "teacher.work-conclusion-publish.post: app/api/teacher/works/[documentId]/conclusion/publish/route.ts is not in the inventory",
       "student.work-conclusion.get: app/api/works/[documentId]/conclusion/route.ts is not in the inventory",
+      // SRV-PREDANO-6: the locked draft, the package and the export of the published fields.
+      "teacher.work-conclusion-draft.get: app/api/teacher/works/[documentId]/conclusion/draft/route.ts is not in the inventory",
+      "teacher.work-conclusion-draft.put: app/api/teacher/works/[documentId]/conclusion/draft/route.ts is not in the inventory",
+      "teacher.work-conclusion-packages.post: app/api/teacher/works/[documentId]/conclusion/packages/route.ts is not in the inventory",
+      "teacher.work-conclusion-export.get: app/api/teacher/works/[documentId]/conclusion/export/route.ts is not in the inventory",
+      "student.work-conclusion-export.get: app/api/works/[documentId]/conclusion/export/route.ts is not in the inventory",
       "ops.action-log.get: app/api/ops/action-log/route.ts is not in the inventory",
       "institution.action-log.get: app/api/institution/action-log/route.ts is not in the inventory",
       "teacher.course-action-log.get: app/api/teacher/courses/[courseId]/action-log/route.ts is not in the inventory",

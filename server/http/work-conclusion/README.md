@@ -8,3 +8,12 @@ Rute završnog osvrta mentora na predani rad (SRV-PREDANO-4, Ductus#2071 c.76671
 - `GET /api/v1/works/{documentId}/conclusion` daje studentu vlasniku rada zadnju objavu `{text, publishedAt}`; prije objave 404.
 - Student, drugi korisnik, nepoznat rad i nevaljan ID dobivaju isti 404; nevaljana sesija 401.
 - Nema ocjene; ništa ne dira predaju, dokument ni dnevnik pristupa.
+
+## Zaključani nacrt, paket i izvoz (SRV-PREDANO-6)
+
+Dopuna prijedloga LAB-EDITOR (Ductus#2071 c.7667436658). Nove rute stoje uz četiri gornje, koje zadržavaju svoj ugovor:
+
+- `GET /api/v1/teacher/works/{documentId}/conclusion/draft` vraća `{draft: {text, rev, updatedAt} | null, published: paket | null}`.
+- `PUT` istog puta prima `{text, rev}`: sprema (ili s `text: null` briše) nacrt samo ako je `rev` revizija nacrta koju pozivatelj drži (`null`: nema nacrta). Svaka druga revizija daje 409 i ne mijenja ništa. Revizije dolaze iz jedne sekvence, pa se ni nakon brisanja ne ponavljaju.
+- `POST .../conclusion/packages` prima `{rev}` i objavljuje nacrt te revizije kao nepromjenjiv paket `{id, version, text, publishedAt, contentSha256}`. Ista revizija ponovno vraća isti paket i ne dodaje ništa. Nacrt s tekstom zadnjeg paketa vraća taj paket. Zastarjela revizija, nema nacrta, nepredan rad i istodobna objava daju 409.
+- `GET .../conclusion/export` (nastavnik rada) i `GET /api/v1/works/{documentId}/conclusion/export` (student vlasnik) daju datoteku `zavrsni-osvrt-v{version}.json` sa samo objavljenim poljima zadnjeg paketa (`format: ductura.work-conclusion.v1`). Prije prve objave 404. Nacrt, revizija nacrta, autor i ocjena nikad ne izlaze.

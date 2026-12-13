@@ -2,29 +2,114 @@
 // A teacher of the work keeps an own draft and publishes it once the work is
 // submitted; the owner student reads only the latest publication (404 before).
 // Kept per state, as the working criteria; every text is the caller's own.
+// SRV-PREDANO-6: the draft has a revision (one counter per state, never repeated),
+// a locked save and a publication name the revision they act on (409 otherwise),
+// a publication is an immutable package (id, version, SHA-256 of the text) and the
+// same revision again answers the same package; the export gives only the
+// published fields of the latest package.
+import { createHash, randomUUID } from "node:crypto";
+
 import type { Handlers } from "./server.ts";
 import type { State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
 
+type Draft = { text: string; rev: number; updatedAt: string };
+type Package = {
+  readonly id: string;
+  readonly version: number;
+  readonly text: string;
+  readonly publishedAt: string;
+  readonly contentSha256: string;
+  /** The author and draft revision it was published from (null: the unlocked route). */
+  readonly from: string | null;
+};
 type Conclusion = {
-  readonly drafts: Map<string, { text: string; updatedAt: string }>;
-  readonly published: Map<string, { text: string; publishedAt: string }>;
+  readonly drafts: Map<string, Draft>;
+  /** The packages of each work, oldest first; the last one is the publication shown. */
+  readonly packages: Map<string, Package[]>;
+  nextRev: number;
 };
 const CONCLUSIONS = new WeakMap<State, Conclusion>();
+const EXPORT_FORMAT = "ductura.work-conclusion.v1" as const;
 
 function storeOf(state: State): Conclusion {
   let store = CONCLUSIONS.get(state);
   if (store === undefined) {
-    store = { drafts: new Map(), published: new Map() };
+    store = { drafts: new Map(), packages: new Map(), nextRev: 1 };
     CONCLUSIONS.set(state, store);
   }
   return store;
 }
 
+const latestOf = (store: Conclusion, documentId: string): Package | null =>
+  store.packages.get(documentId)?.at(-1) ?? null;
+
 function viewOf(store: Conclusion, accountId: string, documentId: string) {
+  const draft = store.drafts.get(`${accountId}:${documentId}`);
+  const latest = latestOf(store, documentId);
   return {
-    draft: store.drafts.get(`${accountId}:${documentId}`) ?? null,
-    published: store.published.get(documentId) ?? null,
+    draft: draft === undefined ? null : { text: draft.text, updatedAt: draft.updatedAt },
+    published: latest === null ? null : { text: latest.text, publishedAt: latest.publishedAt },
+  };
+}
+
+const packageBody = (p: Package) => ({
+  id: p.id,
+  version: p.version,
+  text: p.text,
+  publishedAt: p.publishedAt,
+  contentSha256: p.contentSha256,
+});
+
+function stateOf(store: Conclusion, accountId: string, documentId: string) {
+  const draft = store.drafts.get(`${accountId}:${documentId}`);
+  const latest = latestOf(store, documentId);
+  return {
+    draft: draft === undefined ? null : { ...draft },
+    published: latest === null ? null : packageBody(latest),
+  };
+}
+
+function setDraft(store: Conclusion, key: string, text: string, now: Date): void {
+  store.drafts.set(key, { text, rev: store.nextRev++, updatedAt: now.toISOString() });
+}
+
+/** Appends a package of the text, unless it is the latest one already; answers the package. */
+function publishText(
+  store: Conclusion,
+  documentId: string,
+  text: string,
+  from: string | null,
+  now: Date,
+): Package {
+  const list = store.packages.get(documentId) ?? [];
+  const latest = list.at(-1);
+  if (latest?.text === text) return latest;
+  const made: Package = {
+    id: randomUUID(),
+    version: list.length + 1,
+    text,
+    publishedAt: now.toISOString(),
+    contentSha256: createHash("sha256").update(text, "utf8").digest("hex"),
+    from,
+  };
+  store.packages.set(documentId, [...list, made]);
+  return made;
+}
+
+function exportOf(documentId: string, p: Package) {
+  return {
+    status: 200 as const,
+    headers: { "content-disposition": `attachment; filename="zavrsni-osvrt-v${p.version}.json"` },
+    body: {
+      format: EXPORT_FORMAT,
+      documentId,
+      packageId: p.id,
+      version: p.version,
+      text: p.text,
+      publishedAt: p.publishedAt,
+      contentSha256: p.contentSha256,
+    },
   };
 }
 
@@ -42,7 +127,7 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
     const text = body.text as string | null;
     if (text === null) store.drafts.delete(key);
     else if (text.trim() === "") return { error: "invalid_input" };
-    else store.drafts.set(key, { text, updatedAt: now.toISOString() });
+    else setDraft(store, key, text, now);
     return { status: 200, body: viewOf(store, account.id, params.documentId) };
   },
   "teacher.work-conclusion-publish.post": ({ state, account, params, now }) => {
@@ -52,16 +137,65 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
     const draft = store.drafts.get(`${account.id}:${params.documentId}`);
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (draft === undefined || work?.submittedAt == null) return { error: "conflict" };
-    if (store.published.get(params.documentId)?.text !== draft.text) {
-      store.published.set(params.documentId, { text: draft.text, publishedAt: now.toISOString() });
-    }
+    publishText(store, params.documentId, draft.text, null, now);
     return { status: 200, body: viewOf(store, account.id, params.documentId) };
   },
   "student.work-conclusion.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (work === undefined || work.studentId !== account.id) return { error: "not_found" };
-    const published = storeOf(state).published.get(work.documentId);
-    return published === undefined ? { error: "not_found" } : { status: 200, body: published };
+    const latest = latestOf(storeOf(state), work.documentId);
+    return latest === null
+      ? { error: "not_found" }
+      : { status: 200, body: { text: latest.text, publishedAt: latest.publishedAt } };
+  },
+  "teacher.work-conclusion-draft.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    return { status: 200, body: stateOf(storeOf(state), account.id, params.documentId) };
+  },
+  "teacher.work-conclusion-draft.put": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const store = storeOf(state);
+    const key = `${account.id}:${params.documentId}`;
+    const text = body.text as string | null;
+    if (text !== null && text.trim() === "") return { error: "invalid_input" };
+    if ((store.drafts.get(key)?.rev ?? null) !== body.rev) return { error: "conflict" };
+    if (text === null) store.drafts.delete(key);
+    else setDraft(store, key, text, now);
+    return { status: 200, body: stateOf(store, account.id, params.documentId) };
+  },
+  "teacher.work-conclusion-packages.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const store = storeOf(state);
+    const draft = store.drafts.get(`${account.id}:${params.documentId}`);
+    if (draft === undefined || draft.rev !== body.rev) return { error: "conflict" };
+    const from = `${account.id}:${draft.rev}`;
+    let made = store.packages.get(params.documentId)?.find((p) => p.from === from);
+    if (made === undefined) {
+      const work = state.works.find((w) => w.documentId === params.documentId);
+      if (work?.submittedAt == null) return { error: "conflict" };
+      made = publishText(store, params.documentId, draft.text, from, now);
+    }
+    const latest = latestOf(store, params.documentId)!;
+    return {
+      status: 200,
+      body: { draft: { ...draft }, published: packageBody(latest), package: packageBody(made) },
+    };
+  },
+  "teacher.work-conclusion-export.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const latest = latestOf(storeOf(state), params.documentId);
+    return latest === null ? { error: "not_found" } : exportOf(params.documentId, latest);
+  },
+  "student.work-conclusion-export.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || work.studentId !== account.id) return { error: "not_found" };
+    const latest = latestOf(storeOf(state), work.documentId);
+    return latest === null ? { error: "not_found" } : exportOf(work.documentId, latest);
   },
 };
