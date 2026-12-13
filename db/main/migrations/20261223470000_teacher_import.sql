@@ -11,7 +11,8 @@
 --   confirm_teacher_import  makes exactly those rows candidates; confirmed again it answers its
 --                           first result and imports nobody twice;
 --   teacher_import          reads one import of the institution with its candidates and, for
---                           each, the account it is bound to (null until the first sign-in).
+--                           each, the account it is bound to (null until the first sign-in, and
+--                           null while two accounts match it in different case).
 --
 -- A candidate is a person the institution expects as a teacher: the AAI@EduHr identifier
 -- (hrEduPersonUniqueID, D-09, D-16, D-73) and the given and family name from the file. Never an
@@ -298,8 +299,14 @@ BEGIN
                'person_id', u.id)
              ORDER BY t.family_name COLLATE "hr-x-icu", t.given_name COLLATE "hr-x-icu", t.identifier)
         FROM institution.teacher_candidate t
-        LEFT JOIN identity.user_account u
-          ON u.institution_id = t.institution_id AND lower(u.hr_edu_person_unique_id) = t.identifier
+        -- Exactly one account binds: identity.user_account is unique by the identifier as the
+        -- provider sent it, so two accounts may differ only in case; then none binds (null),
+        -- and the candidate is still one row.
+        LEFT JOIN LATERAL (
+          SELECT CASE WHEN count(*) = 1 THEN min(a.id::text)::uuid END AS id
+            FROM identity.user_account a
+           WHERE a.institution_id = t.institution_id AND lower(a.hr_edu_person_unique_id) = t.identifier
+        ) u ON true
        WHERE t.import_id = v_import.id AND t.institution_id = actor.institution_id), '[]'::jsonb)
   );
 END

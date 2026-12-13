@@ -9,7 +9,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(47);
+SELECT plan(49);
 
 CREATE FUNCTION pg_temp.row(p_identifier text, p_given text, p_family text) RETURNS jsonb
 LANGUAGE sql IMMUTABLE AS $$
@@ -146,6 +146,15 @@ VALUES ('00000000-0000-4000-8000-0000000001aa', pg_temp.id('fak_a'), 'https://is
 SELECT is((SELECT c ->> 'person_id' FROM jsonb_array_elements(pg_temp.read('iva', (SELECT id FROM first))::jsonb -> 'candidates') c
             WHERE c ->> 'identifier' = 'novi.nastavnik@fak-a.example'),
           '00000000-0000-4000-8000-0000000001aa', 'after the first sign-in the candidate is bound to the account');
+-- A second account of the institution whose identifier differs only in case: no binding, one row.
+INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+VALUES ('00000000-0000-4000-8000-0000000001ab', pg_temp.id('fak_a'), 'https://issuer.test', 'sub-novi-2', 'novi.nastavnik@fak-a.example');
+SELECT is((SELECT jsonb_agg(c ->> 'person_id') FROM jsonb_array_elements(pg_temp.read('iva', (SELECT id FROM first))::jsonb -> 'candidates') c
+            WHERE c ->> 'identifier' = 'novi.nastavnik@fak-a.example'),
+          '[null]'::jsonb, 'two accounts that differ only in case bind none, and the candidate stays one row');
+SELECT is(jsonb_array_length(pg_temp.read('iva', (SELECT id FROM first))::jsonb -> 'candidates'), 3,
+          'the read still has exactly the imported candidates');
+DELETE FROM identity.user_account WHERE id = '00000000-0000-4000-8000-0000000001ab';
 SELECT is((SELECT count(*) FROM institution.institution_role r WHERE r.user_id = '00000000-0000-4000-8000-0000000001aa'),
           0::bigint, 'a bound candidate holds no role: the administrator still confirms it');
 
