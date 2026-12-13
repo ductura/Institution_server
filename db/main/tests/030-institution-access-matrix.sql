@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9737);
+SELECT plan(9961);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -274,6 +274,8 @@ SELECT bag_eq(
         'isvu_grade_export',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
+        -- SRV-PUSH: the push subscriptions, switches and queue; cells in this file, the rest in 358-web-push.sql.
+        'push_subscription', 'push_preference', 'push_delivery',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
         -- NF-A-UVOZ-NASTAVNIKA-SRV: the teacher import; cells per actor in 357-teacher-import.sql.
@@ -374,6 +376,9 @@ SELECT bag_eq(
     'mentor_note: mentor_note_read SELECT to ductus_app',
     'notification: notification_owner ALL to ductus_identity',
     'notification_muted_kinds: notification_muted_kinds_owner ALL to ductus_identity',
+    'push_subscription: push_subscription_owner ALL to ductus_identity',
+    'push_preference: push_preference_owner ALL to ductus_identity',
+    'push_delivery: push_delivery_owner ALL to ductus_identity',
     'course_holder: course_holder_owner ALL to ductus_identity',
     'course_holder: course_holder_read SELECT to ductus_app',
     'course_assistant: course_assistant_owner ALL to ductus_identity',
@@ -623,6 +628,8 @@ SELECT bag_eq(
         'mentorship: mentorship_closes_substitutions 17 O',
         -- NF-N-ISVU-OCJ-SRV: the export changes only by its one confirmation.
         'isvu_grade_export: isvu_grade_export_fixed 27 O', 'isvu_grade_export: isvu_grade_export_no_truncate 34 O',
+        -- SRV-PUSH: a delivery is queued by an AFTER INSERT row trigger on the notification (358-web-push.sql).
+        'notification: notification_push_enqueue 5 O',
         'assignment_group: assignment_group_same_course 23 O',
         'work_milestone: work_milestone_keeps_versions 11 O'],
   'triggers: immutable versions, fingerprints and bindings, the bindings derived on insert, mentorship validation, the inherited purpose catalogue, transactional notification, the institution of the parent and the operator''s administrators, all enabled'
@@ -1137,7 +1144,18 @@ SELECT bag_eq(
     'read_conversation(p_conversation_id uuid) definer app',
     'list_conversation_notifications(p_before uuid) definer app',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
-    'list_retention_warning_notifications(p_before uuid) definer app'
+    'list_retention_warning_notifications(p_before uuid) definer app',
+    -- SRV-PUSH: the Web Push subscriptions, switches and queue (358-web-push.sql).
+    'push_endpoint_ok(p_endpoint text)',
+    'push_category(p_kind text)',
+    'push_category_on(p_user uuid, p_category text)',
+    'push_kind_muted(p_user uuid, p_kind text)',
+    'drop_push_subscriptions(p_ids uuid[])',
+    'enqueue_push_delivery() definer',
+    'subscribe_push(p_endpoint text, p_p256dh text, p_auth text) definer app',
+    'unsubscribe_push(p_endpoint text) definer app',
+    'push_preferences() definer app',
+    'set_push_preferences(p_revision boolean, p_deadline boolean, p_mentor_comment boolean) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -3728,6 +3746,88 @@ FROM (VALUES
   ('lea', 'ZD404'), ('anon', 'ZD401')
 ) AS c (actor, result);
 
+-- 1i2g. SRV-PUSH: the Web Push subscriptions, switches and queue (institution.push_subscription,
+-- push_preference, push_delivery) only through four RPCs of the web role and three of the worker; the
+-- web role has no privilege on the tables. An account subscribes, reads and sets only its own; the
+-- endpoint of another account is false and stays. Every endpoint and key is invented. The rest
+-- (endpoint list, keys, replacement, the ten newest, the queue by trigger, the worker) is in
+-- 358-web-push.sql.
+CREATE FUNCTION pg_temp.push_sub(p_actor text, p_endpoint text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT substr(pg_temp.ask(p_actor, format(
+    'SELECT ''ok'' FROM institution.subscribe_push(%L, %L, %L)',
+    p_endpoint, 'B' || repeat('A', 86), repeat('A', 22))), 1, 5)
+$$;
+SELECT is(pg_temp.push_sub(c.actor, c.endpoint), c.result,
+  format('SRV-PUSH: %s subscribes %s: %s', c.actor, c.endpoint, c.result))
+FROM (VALUES
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'ok'),
+  ('dora', 'https://fcm.googleapis.com/fcm/send/demo-dora-1', 'ok'),
+  ('vesna', 'https://updates.push.services.mozilla.com/wpush/v2/demo-vesna-1', 'ok'),
+  ('tomo', 'https://web.push.apple.com/demo-tomo-1', 'ok'),
+  ('anon', 'https://fcm.googleapis.com/fcm/send/demo-anon-1', 'ZD401'),
+  ('ana', 'https://evil.invalid/demo', 'ZD422')
+) AS c (actor, endpoint, result);
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon', format(
+    'SELECT count(*)::text FROM institution.push_subscription WHERE user_id = %L AND endpoint = %L',
+    pg_temp.id(c.actor), c.endpoint)), c.result,
+  format('SRV-PUSH: the row of %s for %s is %s', c.endpoint, c.actor, c.result))
+FROM (VALUES
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', '1'),
+  ('dora', 'https://fcm.googleapis.com/fcm/send/demo-dora-1', '1'),
+  ('vesna', 'https://updates.push.services.mozilla.com/wpush/v2/demo-vesna-1', '1'),
+  ('tomo', 'https://web.push.apple.com/demo-tomo-1', '1'),
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-dora-1', '0')
+) AS c (actor, endpoint, result);
+SELECT is(substr(pg_temp.ask(c.actor, format('SELECT institution.unsubscribe_push(%L)::text', c.endpoint)), 1, 5),
+  c.result, format('SRV-PUSH: %s drops %s: %s', c.actor, c.endpoint, c.result))
+FROM (VALUES
+  ('dora', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'false'),
+  ('vesna', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'false'),
+  ('tomo', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'false'),
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-unknown-1', 'false'),
+  ('anon', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'ZD401')
+) AS c (actor, endpoint, result);
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon',
+    'SELECT count(*)::text FROM institution.push_subscription WHERE endpoint = ''https://fcm.googleapis.com/fcm/send/demo-ana-1'''),
+  '1', 'SRV-PUSH: the subscription of Ana is still there after the others tried to drop it');
+SELECT is(substr(pg_temp.ask('ana', $q$ SELECT institution.unsubscribe_push('https://fcm.googleapis.com/fcm/send/demo-ana-1')::text $q$), 1, 5),
+  'true', 'SRV-PUSH: Ana drops her own subscription');
+SELECT is(substr(pg_temp.ask('ana', $q$ SELECT institution.unsubscribe_push('https://fcm.googleapis.com/fcm/send/demo-ana-1')::text $q$), 1, 5),
+  'false', 'SRV-PUSH: dropping it again is false');
+SELECT is(split_part(pg_temp.ask(c.actor,
+    'SELECT revision::text || deadline::text || mentor_comment::text FROM institution.push_preferences()'), ':', 1),
+  c.result, format('SRV-PUSH: %s reads the switches before any is set: %s', c.actor, c.result))
+FROM (VALUES ('ana', 'truetruetrue'), ('dora', 'truetruetrue'), ('vesna', 'truetruetrue'), ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(split_part(pg_temp.ask(c.actor, format(
+    'SELECT revision::text || deadline::text || mentor_comment::text FROM institution.set_push_preferences(%s)', c.args)), ':', 1),
+  c.result, format('SRV-PUSH: %s sets the switches %s: %s', c.actor, c.args, c.result))
+FROM (VALUES
+  ('ana', 'true, false, true', 'truefalsetrue'),
+  ('vesna', 'true, true, false', 'truetruefalse'),
+  ('ana', 'NULL, false, true', 'ZD422'),
+  ('anon', 'true, true, true', 'ZD401')
+) AS c (actor, args, result);
+SELECT is(split_part(pg_temp.ask(c.actor,
+    'SELECT revision::text || deadline::text || mentor_comment::text FROM institution.push_preferences()'), ':', 1),
+  c.result, format('SRV-PUSH: %s reads only their own switches: %s', c.actor, c.result))
+FROM (VALUES ('ana', 'truefalsetrue'), ('vesna', 'truetruefalse'), ('dora', 'truetruetrue')) AS c (actor, result);
+SELECT is_empty($$ SELECT t || ' ' || p FROM unnest(ARRAY['institution.push_subscription', 'institution.push_preference', 'institution.push_delivery']) AS t
+    CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p
+    WHERE has_table_privilege('ductus_app', t, p) OR has_table_privilege('ductus_worker', t, p) $$,
+  'SRV-PUSH: neither the web role nor the worker has a privilege on the three tables');
+SELECT bag_eq($$ SELECT r || ' ' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'public']) AS r
+    CROSS JOIN unnest(ARRAY['app.worker_push_deadline_reminders()', 'app.worker_claim_push_deliveries(integer)',
+                            'app.worker_record_push_delivery(uuid,text)', 'institution.subscribe_push(text,text,text)',
+                            'institution.unsubscribe_push(text)', 'institution.push_preferences()',
+                            'institution.set_push_preferences(boolean,boolean,boolean)']) AS f
+    WHERE has_function_privilege(r, f, 'EXECUTE') $$,
+  $$ VALUES ('ductus_worker app.worker_push_deadline_reminders()'), ('ductus_worker app.worker_claim_push_deliveries(integer)'),
+            ('ductus_worker app.worker_record_push_delivery(uuid,text)'), ('ductus_app institution.subscribe_push(text,text,text)'),
+            ('ductus_app institution.unsubscribe_push(text)'), ('ductus_app institution.push_preferences()'),
+            ('ductus_app institution.set_push_preferences(boolean,boolean,boolean)') $$,
+  'SRV-PUSH: the web role runs the four web functions, only the worker the three of the worker, public none');
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -4181,7 +4281,7 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
                         'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
-                        'course_assistant_setting', 'notification_muted_kinds', 'work_team_document', 'work_team_document_change',
+                        'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'work_team_document', 'work_team_document_change',
                         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
                         'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus',
                         'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'isvu_grade_export',
@@ -4191,7 +4291,7 @@ CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)

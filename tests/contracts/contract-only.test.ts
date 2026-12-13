@@ -120,6 +120,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createPushRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createMessagesRoutesFor,
@@ -1255,6 +1256,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       ),
   },
   {
+    call: "...createPushRoutesFor(databases.main, process.env)",
+    ids: [
+      "push.status.get",
+      "push.subscription.put",
+      "push.subscription.delete",
+      "push.preferences.get",
+      "push.preferences.put",
+    ],
+    routes: () => createPushRoutesFor(NO_ACTOR as never, {}).map((route) => route.contract.id),
+  },
+  {
     call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
     ids: [
       "teacher.course-weekly-plan.get",
@@ -1954,6 +1966,11 @@ describe("routes the entry point mounts itself", () => {
       "student.research-attachment.put",
       "work.research-attachment.get",
       "teacher.research-attachments.get",
+      "push.status.get",
+      "push.subscription.put",
+      "push.subscription.delete",
+      "push.preferences.get",
+      "push.preferences.put",
       "teacher.course-weekly-plan.get",
       "teacher.course-week.put",
       "teacher.course-week-materials.post",

@@ -30,6 +30,7 @@ import {
   WORKER_EVIDENCE_DOMAIN_VARIABLE,
   workerEnvironmentProblems,
 } from "./worker-composition.ts";
+import { createPushSend, PUSH_SEND_TIMEOUT_MS } from "./push/index.ts";
 
 const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
@@ -768,6 +769,8 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
   it("without the retention login registers nothing, purges nothing and says so on start", async () => {
     const { process, lines, workerStatements } = buildRetention(undefined, ENV);
     expect(process.retention.jobs).toEqual([]);
+    // SRV-PUSH: built and off while its switch is off.
+    expect(process.push.enabled).toBe(false);
     process.start();
     await process.stop();
     expect(lines.find((l) => l.event === "worker.retention.not_configured")).toEqual({
@@ -858,5 +861,45 @@ describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", ()
     );
     await process.stop();
     expect(await process.nightlyChainCheck.runPass()).toBeNull();
+  });
+});
+
+describe("SRV-PUSH in the worker process", () => {
+  it("posts once, never follows a redirect, bounds the time and answers the status", async () => {
+    const calls: [string, RequestInit][] = [];
+    const send = createPushSend((async (url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      return new Response("ignored", { status: 201 });
+    }) as typeof fetch);
+    const body = new Uint8Array([1, 2, 3]);
+    expect(await send("https://fcm.googleapis.com/fcm/send/demo", { ttl: "60" }, body)).toBe(201);
+    expect(calls).toHaveLength(1);
+    const [url, init] = calls[0]!;
+    expect(url).toBe("https://fcm.googleapis.com/fcm/send/demo");
+    expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("error");
+    expect(init.headers).toEqual({ ttl: "60" });
+    expect(init.body).toBe(body);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(PUSH_SEND_TIMEOUT_MS).toBe(10_000);
+  });
+
+  it("a network error or a redirect refused is no answer, never a throw", async () => {
+    const send = createPushSend((async () => {
+      throw new TypeError("fetch failed");
+    }) as typeof fetch);
+    expect(await send("https://fcm.googleapis.com/fcm/send/demo", {}, new Uint8Array())).toBe(
+      "no_answer",
+    );
+  });
+
+  it("the switch is off, so the environment's VAPID variables are not even checked", () => {
+    expect(
+      workerEnvironmentProblems({
+        WORKER_DATABASE_URL: "postgres://127.0.0.1/demo",
+        [WORKER_EVIDENCE_DOMAIN_VARIABLE]: "00000000-0000-4000-8000-000000000001",
+        ["PUSH_VAPID_PRIVATE_KEY"]: "not-a-key",
+      }),
+    ).toEqual([]);
   });
 });

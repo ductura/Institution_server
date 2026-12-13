@@ -936,6 +936,15 @@ export {
 } from "./stanje-app.ts";
 // SRV-GDOCS: import from and export to Google Docs, off behind a switch.
 export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";
+// SRV-PUSH: Web Push subscriptions and switches, off behind a switch.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushRoutes,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
+} from "./push.ts";
 // SRV-ED-1: the teacher editor's template counts and revision plans.
 export {
   COMMENT_BANK_MAX,
