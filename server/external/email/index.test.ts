@@ -9,6 +9,7 @@ describe("server/external/email public interface", () => {
 
   it("exports the service and the closed error list", () => {
     expect(Object.keys(area).sort()).toEqual([
+      "ANNOUNCEMENT_EMAIL_MAX",
       "EMAIL_API_KEY_VARIABLE",
       "EMAIL_BODY_MAX",
       "EMAIL_ERRORS",
@@ -19,6 +20,7 @@ describe("server/external/email public interface", () => {
       "EMAIL_SUBJECT_MAX",
       "createEmailService",
       "createEmailServiceFromEnv",
+      "sendAnnouncementEmail",
     ]);
   });
 });

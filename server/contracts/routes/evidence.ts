@@ -608,7 +608,7 @@ export const replay = defineRoute({
                 "lower. Named only for a segment whose last change has the shape of a restore " +
                 "(source unattributed), so the segment's last change is the restore, to be shown " +
                 "as one, never as typing or a paste. A segment without an entry is not shown as a " +
-                "restore; the same for owner and teacher. Sent on every page since 1.348.0.",
+                "restore; the same for owner and teacher. Sent on every page since 1.350.0.",
             },
           ),
         ),

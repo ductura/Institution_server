@@ -1,10 +1,10 @@
 # Vraćanje verzije u reprodukciji v1
 
-**Status: ugovor zadatka SRV-VRACANJE-VERZIJE-DNEVNIK** (`srv-vracanje-verzije-dnevnik`, `Risk: critical`, evidencija). Izvor je nalog orkestratora na Ductus#2074 (c.7670669076): Daniel 13. 12. 2026. (Studio II, prototip t. 3), vraćanje ranije verzije mora se u dnevniku pisanja i reprodukciji bilježiti kao vraćanje (iz koje verzije), ne kao tipkanje ili lijepljenje. Ugovor je aditivan i unatrag kompatibilan: jedno novo neobavezno polje u odgovoru postojeće rute `evidence.replay.post`; nijedno postojeće polje, bajt segmenta, potpis, format evidencije (v4) ni pisanje evidencije se ne mijenja. API 1.348.0.
+**Status: ugovor zadatka SRV-VRACANJE-VERZIJE-DNEVNIK** (`srv-vracanje-verzije-dnevnik`, `Risk: critical`, evidencija). Izvor je nalog orkestratora na Ductus#2074 (c.7670669076): Daniel 13. 12. 2026. (Studio II, prototip t. 3), vraćanje ranije verzije mora se u dnevniku pisanja i reprodukciji bilježiti kao vraćanje (iz koje verzije), ne kao tipkanje ili lijepljenje. Ugovor je aditivan i unatrag kompatibilan: jedno novo neobavezno polje u odgovoru postojeće rute `evidence.replay.post`; nijedno postojeće polje, bajt segmenta, potpis, format evidencije (v4) ni pisanje evidencije se ne mijenja. API 1.350.0.
 
 Kod:
 
-- migracija `db/main/migrations/20261223770000_replay_restores.sql` (samo čitanje: `app.read_replay_restores` i pomoćna `app.replay_restore_marks`);
+- migracija `db/main/migrations/20261223790000_replay_restores.sql` (samo čitanje: `app.read_replay_restores` i pomoćna `app.replay_restore_marks`);
 - pgTAP `db/main/tests/365-replay-restores.sql` i redci u `030-institution-access-matrix.sql`;
 - priključak baze `server/database/replay-restores/` (`createReplayRestoreReader`, `restoresResult`);
 - stranica reprodukcije `server/evidence/replay.ts` (`readReplayPage`), HTTP rub `server/http/evidence-replay.ts`;

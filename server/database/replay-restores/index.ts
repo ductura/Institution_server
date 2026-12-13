@@ -1,5 +1,5 @@
 // SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of one replay record
-// (app.read_replay_restores, 20261223770000). For each segment of the record
+// (app.read_replay_restores, 20261223790000). For each segment of the record
 // whose revision evidence.revision_restore records as a restore (INT-21 C,
 // app.record_revision_restore), that revision and the earlier revision whose
 // text it restored. The database decides access with the same viewers and the
