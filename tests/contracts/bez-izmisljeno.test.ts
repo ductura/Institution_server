@@ -36,7 +36,7 @@ const SOURCES: string[] = [
 // changes hashes, which is a decision for the evidence area, not for a text
 // clean-up. Reported open in the PR (Otvoreno).
 const HASH_PINNED_ROUTES = new Set(["evidence.replay.post", "live.document.get"]);
-const HASH_PINNED_FILES = new Set(HASH_PINNED_ROUTES.values().map((r) => `${r}.json`));
+const HASH_PINNED_FILES = new Set([...HASH_PINNED_ROUTES].map((r: string) => `${r}.json`));
 
 const normalise = (text: string) => text.replace(/\\+u0161/gi, "š").normalize("NFC");
 
