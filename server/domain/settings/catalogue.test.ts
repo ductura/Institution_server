@@ -18,6 +18,9 @@ import {
   personalSettingsOf,
   reminderDays,
   SETTING_LEVELS,
+  timeZoneOf,
+  wallInstant,
+  TIME_ZONES,
   settingOf,
   SETTINGS_CATALOGUE,
   type SettingWrite,
@@ -65,9 +68,20 @@ describe("SETTINGS_CATALOGUE", () => {
   });
 
   it("does not hold the interface language, which keeps its own route", () => {
-    expect(SETTINGS_CATALOGUE.some((definition) => /locale|language/.test(definition.key))).toBe(
+    // The region keys are locale.*, but none of them is the language.
+    expect(SETTINGS_CATALOGUE.some((definition) => /language|interface/.test(definition.key))).toBe(
       false,
     );
+    expect(
+      SETTINGS_CATALOGUE.filter((definition) => definition.key.startsWith("locale.")).map(
+        (definition) => definition.key,
+      ),
+    ).toEqual([
+      "locale.time_zone",
+      "locale.date_format",
+      "locale.time_format",
+      "locale.week_start",
+    ]);
   });
 
   it("is frozen", () => {
@@ -553,6 +567,10 @@ describe("personal settings", () => {
       "shortcuts.enabled",
       "shortcuts.single_key",
       "shortcuts.preset",
+      "locale.time_zone",
+      "locale.date_format",
+      "locale.time_format",
+      "locale.week_start",
     ]);
   });
 
@@ -576,6 +594,9 @@ describe("personal settings", () => {
         updatedAt: at,
       },
       ...VIEW_DEFAULTS,
+      ...["locale.time_zone", "locale.date_format", "locale.time_format", "locale.week_start"].map(
+        (key) => expect.objectContaining({ key, source: "default", updatedAt: null }),
+      ),
     ]);
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
   });
@@ -726,5 +747,80 @@ describe("notification channels", () => {
     expect(isReminderDue("off", 1)).toBe(false);
     expect(isReminderDue("7", 1.5)).toBe(false);
     expect(isReminderDue("bad", 1)).toBe(false);
+  });
+});
+
+// POST-SRV-REGIJA-KLJUCEVI: the personal keys of the region and the zone rule.
+describe("region keys", () => {
+  it("holds the four keys with their defaults, and the zone list is closed", () => {
+    expect(defaultOf("locale.time_zone")).toBe("Europe/Zagreb");
+    expect(defaultOf("locale.date_format")).toBe("dd.mm.yyyy");
+    expect(defaultOf("locale.time_format")).toBe("24h");
+    expect(defaultOf("locale.week_start")).toBe("monday");
+    expect(TIME_ZONES).toContain("UTC");
+    expect(TIME_ZONES.every((zone) => zone === "UTC" || zone.startsWith("Europe/"))).toBe(true);
+    for (const zone of TIME_ZONES) expect(personal("locale.time_zone", zone), zone).toBe(null);
+    for (const bad of ["America/New_York", "Europe/Atlantis", "", "europe/zagreb", 1, null])
+      expect(personal("locale.time_zone", bad), String(bad)).toBe(
+        bad === null ? null : "SETTING_INVALID_VALUE",
+      );
+    expect(personal("locale.date_format", "dd.mm.yyyy")).toBe(null);
+    expect(personal("locale.date_format", "mm/dd/yyyy")).toBe("SETTING_INVALID_VALUE");
+    expect(personal("locale.time_format", "12h")).toBe(null);
+    expect(personal("locale.week_start", "sunday")).toBe(null);
+    expect(personal("locale.week_start", "saturday")).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("takes the region keys at the personal level alone", () => {
+    for (const key of [
+      "locale.time_zone",
+      "locale.date_format",
+      "locale.time_format",
+      "locale.week_start",
+    ])
+      expect(codeOf({ level: "institution", key, value: null, bound: null })).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+  });
+
+  it("gives the time zone of a user, Zagreb when nothing fits", () => {
+    expect(timeZoneOf([])).toBe("Europe/Zagreb");
+    expect(timeZoneOf([{ key: "locale.time_zone", value: "Europe/London" }])).toBe("Europe/London");
+    expect(timeZoneOf([{ key: "locale.time_zone", value: "Asia/Tokyo" }])).toBe("Europe/Zagreb");
+    expect(timeZoneOf([{ key: "locale.time_zone", value: 3 }])).toBe("Europe/Zagreb");
+    expect(timeZoneOf([{ key: "display.reduced_motion", value: "UTC" }])).toBe("Europe/Zagreb");
+  });
+});
+
+describe("wallInstant (a reminder across the change of summer time)", () => {
+  it("keeps the wall clock before and after the change in Zagreb", () => {
+    // 2027: summer time starts Sunday 28 March, ends Sunday 31 October.
+    expect(wallInstant("2027-03-27T08:00", "Europe/Zagreb")).toBe("2027-03-27T07:00:00.000Z");
+    expect(wallInstant("2027-03-28T08:00", "Europe/Zagreb")).toBe("2027-03-28T06:00:00.000Z");
+    expect(wallInstant("2027-10-30T08:00", "Europe/Zagreb")).toBe("2027-10-30T06:00:00.000Z");
+    expect(wallInstant("2027-10-31T08:00", "Europe/Zagreb")).toBe("2027-10-31T07:00:00.000Z");
+  });
+
+  it("puts a time in the skipped hour after the gap, and the repeated hour once, first", () => {
+    expect(wallInstant("2027-03-28T02:30", "Europe/Zagreb")).toBe("2027-03-28T01:30:00.000Z");
+    expect(wallInstant("2027-10-31T02:30", "Europe/Zagreb")).toBe("2027-10-31T00:30:00.000Z");
+  });
+
+  it("follows the zone of the user", () => {
+    expect(wallInstant("2027-07-01T09:00", "UTC")).toBe("2027-07-01T09:00:00.000Z");
+    expect(wallInstant("2027-07-01T09:00", "Europe/London")).toBe("2027-07-01T08:00:00.000Z");
+    expect(wallInstant("2027-01-01T09:00", "Europe/London")).toBe("2027-01-01T09:00:00.000Z");
+  });
+
+  it("refuses text that is not a wall time and a zone off the list", () => {
+    for (const bad of [
+      "",
+      "2027-02-30T08:00",
+      "2027-03-28T24:00",
+      "2027-03-28 08:00",
+      "2027-3-28T08:00",
+    ])
+      expect(wallInstant(bad, "UTC"), bad).toBe(null);
+    expect(wallInstant("2027-03-28T08:00", "Asia/Tokyo")).toBe(null);
   });
 });
