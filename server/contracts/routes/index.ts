@@ -707,6 +707,12 @@ export {
   MentorshipTransferPreview,
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
+  // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+  mentorSubstitutionRoutes,
+  MentorSubstitutionList,
+  MENTOR_SUBSTITUTIONS_MAX,
+  MentorSubstituteNotificationsPage,
+  MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {

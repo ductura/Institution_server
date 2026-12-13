@@ -68,6 +68,8 @@ const OWN_LIST_KINDS = new Set([
   "conversation_message",
   // NF-S-ROK-BRISANJA-SRV: retention_warning has one too (RETENTION_WARNINGS).
   "retention_warning",
+  // NF-A-MENTOR-ZAMJENA-SRV: mentor_substitute has one too (mentorship.substitute-notices.list.get).
+  "mentor_substitute",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;
