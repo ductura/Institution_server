@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9677);
+SELECT plan(9698);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2024,6 +2024,39 @@ FROM (VALUES
   ('app.operator_action_record', $$ SELECT count(*)::text FROM app.operator_action_record('sign_in', NULL, 'succeeded') $$),
   ('app.operator_action_log', $$ SELECT count(*)::text FROM app.operator_action_log(NULL, 10) $$),
   ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-PRIJAVE-SRV: the operator's inbox of problem reports. Only the web role
+-- executes the four RPCs, the guard is the owner's alone. No account of this
+-- file is an operator, so every account with a session gets ZD403 from the
+-- operator's two; a confirmed administrator (Iva) escalates only a report of
+-- her own institution that reaches her, so a well-formed reference of no
+-- report is ZD404, every other account ZD403; the own reports are read by any
+-- account with a session (none exist here); without a session ZD401. The
+-- operator, the escalation and the reports of either institution are in
+-- 360-operator-problem-report-inbox.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_problem_reports(integer)', 'app.operator_problem_report_update(text,text,uuid)',
+       'app.escalate_problem_report(text)', 'app.my_problem_reports(integer)',
+       'identity.operator_problem_report_guard()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-PRIJAVE-SRV: only ductus_app executes the four RPCs, the guard is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.my_problem_reports' THEN '0'
+       WHEN q.fn = 'app.escalate_problem_report' AND a.actor = 'iva' THEN 'ZD404: not found'
+       ELSE 'ZD403: forbidden' END,
+  format('NF-O-PRIJAVE-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_problem_reports', $$ SELECT count(*)::text FROM app.operator_problem_reports(10) $$),
+  ('app.operator_problem_report_update', $$ SELECT count(*)::text FROM app.operator_problem_report_update('PR-0000000000', 'in_progress', NULL) $$),
+  ('app.escalate_problem_report', $$ SELECT count(*)::text FROM app.escalate_problem_report('PR-0000000000') $$),
+  ('app.my_problem_reports', $$ SELECT count(*)::text FROM app.my_problem_reports(10) $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
@@ -4946,6 +4979,12 @@ INSERT INTO rpc_elsewhere VALUES
   -- 345-operator-action-log.sql; the refusals of every other account are above
   -- (the administrator's read is called above and needs no line here).
   ('app.operator_action_record(text,uuid,text)'), ('app.operator_action_log(uuid,integer)'),
+  -- NF-O-PRIJAVE-SRV: the operator, the escalation and the reports of either institution are in
+  -- 360-operator-problem-report-inbox.sql; the refusals of every other account are above (a
+  -- call that raises is not counted, so the escalation needs its line too; the own reports
+  -- are called above and need none).
+  ('app.operator_problem_reports(integer)'), ('app.operator_problem_report_update(text,text,uuid)'),
+  ('app.escalate_problem_report(text)'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
