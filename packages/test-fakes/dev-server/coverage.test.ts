@@ -2626,6 +2626,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "resolved" },
     },
   },
+  // NF-O-PRIJAVE-SRV: the administrator passes the technical report on, the
+  // operator (an administrator stands in) reads the inbox and answers.
+  "support.problem-report-escalations.post": {
+    request: {
+      path: "/api/v1/problem-reports/escalations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { reference: "PR-3B4C5D6E7F" },
+    },
+  },
+  "ops.problem-reports.get": { request: { path: "/api/v1/ops/problem-reports", as: "operater" } },
+  "ops.problem-report-updates.post": {
+    request: {
+      path: "/api/v1/ops/problem-reports/updates",
+      as: "operater",
+      headers: ORIGIN,
+      body: { reference: "PR-0A1B2C3D4E", state: "in_progress", assigneeId: null },
+    },
+  },
+  "support.my-problem-reports.get": {
+    request: { path: "/api/v1/me/problem-reports", as: "student" },
+  },
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
   },
