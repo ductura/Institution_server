@@ -1,5 +1,5 @@
 // NF-A-MENTOR-ZAMJENA-SRV (Ductus#2071): a mentor's temporary substitute, only through the RPCs of
-// 20261223590000_mentor_substitution.sql. The RPCs decide who may (the mentor proposes, a confirmed
+// 20261223600000_mentor_substitution.sql. The RPCs decide who may (the mentor proposes, a confirmed
 // administrator decides, the mentor or an administrator ends) and raise ZD401, ZD403, ZD404, ZD409
 // or ZD422; this file only checks the shape of their answers and maps rows to the contract shapes.
 // Nothing here reads a text of a work, a grade, a measure of the writing or a reason for an absence.

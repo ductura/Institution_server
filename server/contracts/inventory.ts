@@ -2352,6 +2352,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
   },
+  // SRV-PREDANO-4 (LAB-EDITOR, Ductus#2071 c.7667121802): the mentor's closing review of a
+  // submitted work, its draft and its publication; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/conclusion/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  "app/api/teacher/works/[documentId]/conclusion/publish/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  "app/api/works/[documentId]/conclusion/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
   // NF-N-PRIGOVOR-SRV (Ductus#2071): the student's objection to a published assessment, the
   // teacher's answer, their notifications and the administrator's trail; Ductus has no such route.
   "app/api/works/[documentId]/assessment-objections/route.ts": {

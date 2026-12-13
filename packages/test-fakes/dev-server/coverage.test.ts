@@ -4521,6 +4521,56 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
     },
   },
+  // SRV-PREDANO-4: the mentor's closing review, published once the work is submitted.
+  "teacher.work-conclusion.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion`, as: "nastavnik" },
+  },
+  "teacher.work-conclusion.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { text: "Izmišljeni osvrt." },
+    },
+  },
+  "teacher.work-conclusion-publish.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "student.work-conclusion.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/conclusion`, as: "student" },
+  },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },
   },
