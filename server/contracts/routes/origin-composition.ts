@@ -218,8 +218,136 @@ export const originSegmentsPost = defineRoute({
   ],
 });
 
+// NF-ORIG-SEDMA-VRSTA (Ductus#2071, after F4): the seventh kind unknown_input
+// in the composition and the thresholds, and the HTTP routes of the writers of
+// SRV-0910 (app.work_origin_record, app.work_origin_explain). The six-kind
+// routes above keep their promise ("always six kinds") byte for byte: there a
+// change of kind unknown_input is counted as pasted_unknown, so a client that
+// knows six kinds reads an unexplained paste and never typing, as the ranges do
+// (ORIG-VRSTA-SRV). The second version answers seven kinds, unknown_input last,
+// each counted on its own. A new route is a minor; a seventh member of a closed
+// union of an existing route breaks v1 clients (contracts:breaking).
+// docs/contracts/origin-composition-v2.md. Database: 20261223100000.
+
+/** The closed list of the second version: the six kinds, then unknown_input. */
+export const ORIGIN_KINDS_WITH_UNKNOWN = [...ORIGIN_KINDS, "unknown_input"] as const;
+export type OriginKindWithUnknown = (typeof ORIGIN_KINDS_WITH_UNKNOWN)[number];
+
+const PartWithUnknown = closed({
+  kind: Type.Union(ORIGIN_KINDS_WITH_UNKNOWN.map((kind) => Type.Literal(kind))),
+  /** Share of the characters of the work, 0 to 100, one decimal. */
+  percent: Type.Number({ minimum: 0, maximum: 100 }),
+  /** The characters of the recorded changes of this kind. */
+  characters: Count,
+  /** The number of recorded changes of this kind. */
+  changes: Count,
+});
+
+export const originCompositionSecondGet = defineRoute({
+  id: "work.origin-composition-second.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/origin-composition/v2",
+  inventory: "app/api/works/[documentId]/origin-composition/v2/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The share of the characters of a work per kind of origin, second version: typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown and unknown_input (text whose source was not confirmed as typing, a paste, an import or the assistant), always all seven in this order, each with the characters and the number of its recorded changes, and basis the characters and changes of all the changes recorded in the work. percent is round(100 * characters / basis.characters, 1), 0 while the basis is 0. work.origin-composition.get keeps six kinds and counts unknown_input as pasted_unknown. The same answer for the student who owns the work and for its readers. It is a record of where text came from, not of who wrote it. Another's, an unknown or a malformed work returns 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the share per kind of the seven and its basis",
+      body: closed({
+        parts: Type.Array(PartWithUnknown, { minItems: 7, maxItems: 7 }),
+        basis: Basis,
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+/** The largest body of a write of an origin change or of its explanation. */
+export const ORIGIN_CHANGE_MAX_BODY_BYTES = 1024;
+/** The most characters of one origin change (evidence.origin_change). */
+export const ORIGIN_CHANGE_CHARACTERS_MAX = 10_000_000;
+
+/** The kinds a change is recorded with: a paste becomes pasted_known only by its explanation. */
+const RecordedKind = Type.Union(
+  ORIGIN_KINDS_WITH_UNKNOWN.filter((kind) => kind !== "pasted_known").map((kind) =>
+    Type.Literal(kind),
+  ),
+);
+const ChangeId = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
+
+export const originChangesPost = defineRoute({
+  id: "work.origin-changes.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/origin-changes",
+  inventory: "app/api/works/[documentId]/origin-changes/route.ts",
+  access: "student_owner",
+  summary:
+    "The student who owns the work records one change of origin, exactly {kind, characters}: kind one of typed, assistant_inserted, assistant_match, imported_file, pasted_unknown and unknown_input (pasted_known only through work.origin-change-explanation.post), characters a whole number from 1 to 10000000. Every change is a new record, never rewritten. Answers 201 with the changeId, which work.origin-segments.post links a range to. A body that is not exactly this is 422. Anyone but the owner of the work (the teacher too) and an unknown or malformed work get 404. It says where text came from, not who wrote it.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: ORIGIN_CHANGE_MAX_BODY_BYTES,
+    body: closed({
+      kind: RecordedKind,
+      characters: Type.Integer({ minimum: 1, maximum: ORIGIN_CHANGE_CHARACTERS_MAX }),
+    }),
+  },
+  responses: [
+    { status: 201, description: "the change is recorded", body: closed({ changeId: ChangeId }) },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const originChangeExplanationPost = defineRoute({
+  id: "work.origin-change-explanation.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/origin-changes/explanation",
+  inventory: "app/api/works/[documentId]/origin-changes/explanation/route.ts",
+  access: "student_owner",
+  summary:
+    "The student who owns the work explains one recorded paste, exactly {changeId}: a change of kind pasted_unknown of this work becomes pasted_known and its original kind stays recorded. explained is false and nothing changes when the change is not an unexplained paste of this work (unknown, of another work, already explained or of another kind, unknown_input too); the answer does not say which. A body that is not exactly this is 422. Anyone but the owner of the work (the teacher too) and an unknown or malformed work get 404. It says where text came from, not who wrote it.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: ORIGIN_CHANGE_MAX_BODY_BYTES,
+    body: closed({ changeId: ChangeId }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "whether the paste is now explained",
+      body: closed({ explained: Type.Boolean() }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const originCompositionRoutes = [
   originCompositionGet,
   originSegmentsGet,
   originSegmentsPost,
+  originCompositionSecondGet,
+  originChangesPost,
+  originChangeExplanationPost,
 ] as const;

@@ -951,11 +951,14 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
+  type OriginCompositionSecondOutcome,
   type OriginExplainOutcome,
   type OriginKind,
   type OriginKindName,
   type OriginPart,
+  type OriginRecordKind,
   type OriginRecordOutcome,
   type OriginSegment,
   type OriginSegmentInput,
@@ -1129,10 +1132,12 @@ export {
 export {
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
+  THRESHOLD_ORIGINS_WITH_UNKNOWN,
   type FacultyThresholds,
   type Threshold,
   type ThresholdComparison,
   type ThresholdOrigin,
+  type ThresholdOriginWithUnknown,
   type ThresholdState,
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";

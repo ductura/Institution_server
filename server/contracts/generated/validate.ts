@@ -1398,6 +1398,30 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.origin-threshold-second.delete:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['origin'] === 'typed')) || ((value['origin'] === 'assistant_inserted')) || ((value['origin'] === 'assistant_match')) || ((value['origin'] === 'imported_file')) || ((value['origin'] === 'pasted_known')) || ((value['origin'] === 'pasted_unknown')) || ((value['origin'] === 'unknown_input'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.origin-threshold-second.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['origin'] === 'typed')) || ((value['origin'] === 'assistant_inserted')) || ((value['origin'] === 'assistant_match')) || ((value['origin'] === 'imported_file')) || ((value['origin'] === 'pasted_known')) || ((value['origin'] === 'pasted_unknown')) || ((value['origin'] === 'unknown_input'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.origin-threshold-second.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['thresholdPercent'] === 'number' && Number.isInteger(value['thresholdPercent'])) &&
+      value['thresholdPercent'] <= 100 &&
+      value['thresholdPercent'] >= 0 &&
+      (((value['strictness'] === 'hard')) || ((value['strictness'] === 'soft'))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
   "institution.origin-threshold.delete:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1420,6 +1444,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['thresholdPercent'] >= 0 &&
       (((value['strictness'] === 'hard')) || ((value['strictness'] === 'soft'))) &&
       Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "institution.origin-thresholds-second.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
     )
   }),
   "institution.origin-thresholds.get:query": (function check(value: Record<string, unknown>): boolean {
@@ -8263,6 +8293,60 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.origin-change-explanation.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.origin-change-explanation.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['changeId'] === 'string') &&
+      local0.test(value['changeId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.origin-changes.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.origin-changes.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_unknown')) || ((value['kind'] === 'unknown_input'))) &&
+      (typeof value['characters'] === 'number' && Number.isInteger(value['characters'])) &&
+      value['characters'] <= 10000000 &&
+      value['characters'] >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "work.origin-composition-second.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "work.origin-composition.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -8321,6 +8405,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['segments'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['blockId'] === 'string') && local0.test(value['blockId']) && (typeof value['start'] === 'number' && Number.isInteger(value['start'])) && value['start'] <= 9999999 && value['start'] >= 0 && (typeof value['end'] === 'number' && Number.isInteger(value['end'])) && value['end'] <= 10000000 && value['end'] >= 1 && (((value['kind'] === 'typed')) || ((value['kind'] === 'assistant_inserted')) || ((value['kind'] === 'assistant_match')) || ((value['kind'] === 'imported_file')) || ((value['kind'] === 'pasted_known')) || ((value['kind'] === 'pasted_unknown'))) && (value['segmentRef'] !== undefined ? ((typeof value['segmentRef'] === 'string') && local1.test(value['segmentRef'])) : true) && (value['unknownInput'] !== undefined ? ((value['unknownInput'] === true)) : true) && (value['changeId'] !== undefined ? ((typeof value['changeId'] === 'string') && local2.test(value['changeId'])) : true) && Object.getOwnPropertyNames(value).every(key => ['blockId', 'start', 'end', 'kind', 'segmentRef', 'unknownInput', 'changeId'].includes(key))))) { return false }; return true; })(value['segments']) &&
       Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.origin-thresholds-second.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
     )
   }
   })(),

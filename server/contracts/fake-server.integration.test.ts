@@ -277,7 +277,9 @@ describe("fake server over HTTP", () => {
     // POST-SRV-OSOBNO-TEMELJ: settings.personal.patch four, as settings.values.put.
     // POST-SRV-MOJE-SESIJE: profile.session-close.post and profile.sessions-close-others.post five each.
     // SRV-LEKTA-ZAHTJEV-USTANOVE: lekta.faculty-requests.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1496);
+    // NF-ORIG-SEDMA-VRSTA: work.origin-changes.post, work.origin-change-explanation.post,
+    // institution.origin-threshold-second.put and .delete five each.
+    expect(VECTORS.length - overHttp.length).toBe(1516);
     expect(
       VECTORS.filter(
         (v) =>

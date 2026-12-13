@@ -9,6 +9,11 @@
 // unexpected shape is unavailable too. There are no default thresholds. The
 // comparison holds the three words and, since NF-NAS-6-SRV (20261221760000),
 // the share measured and the threshold each word follows from.
+//
+// NF-ORIG-SEDMA-VRSTA (Ductus#2071, 20261223380000): the second version knows
+// the seventh kind unknown_input (app.origin_thresholds_read_v2,
+// app.work_origin_threshold_status_v2); put and clear accept it. The first
+// version reads and compares the six kinds only.
 import type { WithActor } from "../index.ts";
 
 export const THRESHOLD_ORIGINS = [
@@ -20,11 +25,14 @@ export const THRESHOLD_ORIGINS = [
   "pasted_unknown",
 ] as const;
 export type ThresholdOrigin = (typeof THRESHOLD_ORIGINS)[number];
+/** The kinds of the second version: the six, then unknown_input. */
+export const THRESHOLD_ORIGINS_WITH_UNKNOWN = [...THRESHOLD_ORIGINS, "unknown_input"] as const;
+export type ThresholdOriginWithUnknown = (typeof THRESHOLD_ORIGINS_WITH_UNKNOWN)[number];
 export type ThresholdStrictness = "hard" | "soft";
 export type ThresholdState = "in_line" | "for_review" | "exceeded";
 
-export type Threshold = {
-  readonly origin: ThresholdOrigin;
+export type Threshold<Origin extends string = ThresholdOrigin> = {
+  readonly origin: Origin;
   readonly thresholdPercent: number;
   readonly strictness: ThresholdStrictness;
 };
@@ -32,8 +40,8 @@ export type Threshold = {
  * The state of one kind, with the share measured (X, the one the state is
  * decided from) and the threshold of the faculty (Y): NF-NAS-6-SRV.
  */
-export type ThresholdComparison = {
-  readonly origin: ThresholdOrigin;
+export type ThresholdComparison<Origin extends string = ThresholdOrigin> = {
+  readonly origin: Origin;
   readonly state: ThresholdState;
   readonly measuredPercent: number;
   readonly thresholdPercent: number;
@@ -42,21 +50,31 @@ export type ThresholdComparison = {
 type Failure = {
   readonly status: "unauthenticated" | "forbidden" | "invalid" | "unavailable";
 };
-export type ThresholdsReadOutcome =
-  { readonly status: "ok"; readonly thresholds: readonly Threshold[] } | Failure;
+export type ThresholdsReadOutcome<Origin extends string = ThresholdOrigin> =
+  { readonly status: "ok"; readonly thresholds: readonly Threshold<Origin>[] } | Failure;
 export type ThresholdWriteOutcome = { readonly status: "ok"; readonly changed: boolean } | Failure;
-export type ThresholdComparisonOutcome =
-  { readonly status: "ok"; readonly comparison: readonly ThresholdComparison[] } | Failure;
+export type ThresholdComparisonOutcome<Origin extends string = ThresholdOrigin> =
+  { readonly status: "ok"; readonly comparison: readonly ThresholdComparison<Origin>[] } | Failure;
 
 export type FacultyThresholds = {
   /** An administrator reads the thresholds written so far, in the order of the kinds. */
   read(token: string): Promise<ThresholdsReadOutcome>;
+  /** The thresholds of the seven kinds, unknown_input included (second version). */
+  readSecond(token: string): Promise<ThresholdsReadOutcome<ThresholdOriginWithUnknown>>;
   /** An administrator sets the threshold of one kind; changed is false when it held exactly this. */
-  put(token: string, threshold: Threshold): Promise<ThresholdWriteOutcome>;
+  put(
+    token: string,
+    threshold: Threshold<ThresholdOriginWithUnknown>,
+  ): Promise<ThresholdWriteOutcome>;
   /** An administrator removes the threshold of one kind; changed is false when there was none. */
-  clear(token: string, origin: ThresholdOrigin): Promise<ThresholdWriteOutcome>;
+  clear(token: string, origin: ThresholdOriginWithUnknown): Promise<ThresholdWriteOutcome>;
   /** The owner of the work or a reader of it: the state per kind that has a threshold. */
   compare(token: string, documentId: string): Promise<ThresholdComparisonOutcome>;
+  /** The comparison of the seven kinds with the shares of the second composition. */
+  compareSecond(
+    token: string,
+    documentId: string,
+  ): Promise<ThresholdComparisonOutcome<ThresholdOriginWithUnknown>>;
 };
 
 class Malformed extends Error {}
@@ -81,23 +99,29 @@ function failureOf(thrown: unknown): Failure {
 }
 
 /** The rows come in the order of the list, each kind at most once. */
-function inOrder(origins: readonly ThresholdOrigin[]): void {
+function inOrder<Origin extends string>(
+  origins: readonly Origin[],
+  order: readonly Origin[],
+): void {
   let last = -1;
   for (const origin of origins) {
-    const at = THRESHOLD_ORIGINS.indexOf(origin);
+    const at = order.indexOf(origin);
     if (at <= last) throw new Malformed();
     last = at;
   }
 }
 
-function originOf(value: unknown): ThresholdOrigin {
-  const found = THRESHOLD_ORIGINS.find((origin) => origin === value);
+function originOf<Origin extends string>(value: unknown, order: readonly Origin[]): Origin {
+  const found = order.find((origin) => origin === value);
   if (found === undefined) throw new Malformed();
   return found;
 }
 
-function toThresholds(rows: readonly Record<string, unknown>[]): Threshold[] {
-  const thresholds = rows.map((row): Threshold => {
+function toThresholds<Origin extends string>(
+  rows: readonly Record<string, unknown>[],
+  order: readonly Origin[],
+): Threshold<Origin>[] {
+  const thresholds = rows.map((row): Threshold<Origin> => {
     const percent =
       typeof row.thresholdPercent === "string"
         ? Number(row.thresholdPercent)
@@ -111,9 +135,16 @@ function toThresholds(rows: readonly Record<string, unknown>[]): Threshold[] {
     ) {
       throw new Malformed();
     }
-    return { origin: originOf(row.kind), thresholdPercent: percent, strictness: row.strictness };
+    return {
+      origin: originOf(row.kind, order),
+      thresholdPercent: percent,
+      strictness: row.strictness,
+    };
   });
-  inOrder(thresholds.map((threshold) => threshold.origin));
+  inOrder(
+    thresholds.map((threshold) => threshold.origin),
+    order,
+  );
   return thresholds;
 }
 
@@ -125,8 +156,11 @@ function percentOf(value: unknown): number | null {
     : null;
 }
 
-function toComparison(rows: readonly Record<string, unknown>[]): ThresholdComparison[] {
-  const comparison = rows.map((row): ThresholdComparison => {
+function toComparison<Origin extends string>(
+  rows: readonly Record<string, unknown>[],
+  order: readonly Origin[],
+): ThresholdComparison<Origin>[] {
+  const comparison = rows.map((row): ThresholdComparison<Origin> => {
     const state = STATES.find((candidate) => candidate === row.status);
     const measured = percentOf(row.measured_percent);
     const threshold = percentOf(row.threshold_percent);
@@ -134,13 +168,16 @@ function toComparison(rows: readonly Record<string, unknown>[]): ThresholdCompar
     if (state === undefined || measured === null || threshold === null) throw new Malformed();
     if ((state === "in_line") !== measured <= threshold) throw new Malformed();
     return {
-      origin: originOf(row.kind),
+      origin: originOf(row.kind, order),
       state: state as ThresholdState,
       measuredPercent: measured,
       thresholdPercent: threshold,
     };
   });
-  inOrder(comparison.map((entry) => entry.origin));
+  inOrder(
+    comparison.map((entry) => entry.origin),
+    order,
+  );
   return comparison;
 }
 
@@ -161,20 +198,50 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
       return failureOf(thrown);
     }
   }
+  async function readWith<Origin extends string>(
+    token: string,
+    reader: string,
+    order: readonly Origin[],
+  ): Promise<ThresholdsReadOutcome<Origin>> {
+    try {
+      return await withActor(token, async (tx): Promise<ThresholdsReadOutcome<Origin>> => {
+        const rows = (
+          await tx.query<Record<string, unknown>>(
+            `SELECT kind, threshold_percent AS "thresholdPercent", strictness FROM ${reader}()`,
+          )
+        ).rows;
+        return { status: "ok", thresholds: toThresholds(rows, order) };
+      });
+    } catch (thrown) {
+      return failureOf(thrown);
+    }
+  }
+  async function compareWith<Origin extends string>(
+    token: string,
+    documentId: string,
+    reader: string,
+    order: readonly Origin[],
+  ): Promise<ThresholdComparisonOutcome<Origin>> {
+    try {
+      return await withActor(token, async (tx): Promise<ThresholdComparisonOutcome<Origin>> => {
+        const rows = (
+          await tx.query<Record<string, unknown>>(
+            `SELECT kind, status, measured_percent, threshold_percent FROM ${reader}($1)`,
+            [documentId],
+          )
+        ).rows;
+        return { status: "ok", comparison: toComparison(rows, order) };
+      });
+    } catch (thrown) {
+      return failureOf(thrown);
+    }
+  }
   return {
     async read(token) {
-      try {
-        return await withActor(token, async (tx): Promise<ThresholdsReadOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT kind, threshold_percent AS "thresholdPercent", strictness FROM app.origin_thresholds_read()',
-            )
-          ).rows;
-          return { status: "ok", thresholds: toThresholds(rows) };
-        });
-      } catch (thrown) {
-        return failureOf(thrown);
-      }
+      return readWith(token, "app.origin_thresholds_read", THRESHOLD_ORIGINS);
+    },
+    async readSecond(token) {
+      return readWith(token, "app.origin_thresholds_read_v2", THRESHOLD_ORIGINS_WITH_UNKNOWN);
     },
     async put(token, threshold) {
       return write(token, "SELECT app.origin_threshold_put($1, $2::numeric, $3) AS changed", [
@@ -187,19 +254,15 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
       return write(token, "SELECT app.origin_threshold_clear($1) AS changed", [origin]);
     },
     async compare(token, documentId) {
-      try {
-        return await withActor(token, async (tx): Promise<ThresholdComparisonOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT kind, status, measured_percent, threshold_percent FROM app.work_origin_threshold_status($1)",
-              [documentId],
-            )
-          ).rows;
-          return { status: "ok", comparison: toComparison(rows) };
-        });
-      } catch (thrown) {
-        return failureOf(thrown);
-      }
+      return compareWith(token, documentId, "app.work_origin_threshold_status", THRESHOLD_ORIGINS);
+    },
+    async compareSecond(token, documentId) {
+      return compareWith(
+        token,
+        documentId,
+        "app.work_origin_threshold_status_v2",
+        THRESHOLD_ORIGINS_WITH_UNKNOWN,
+      );
     },
   };
 }
