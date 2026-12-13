@@ -1578,7 +1578,9 @@ export {
   type InstitutionUsageReadResult,
 } from "./institution-usage/index.ts";
 export {
+  createOperatorProblemReportInbox,
   createProblemReportInbox,
+  type OperatorProblemReportInbox,
   type ProblemReportInbox,
   type ProblemReportStatus,
   type RoutedProblemReportRow,

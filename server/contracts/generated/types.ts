@@ -1492,6 +1492,20 @@ export type Operations = {
     success: { status: 200; body: { "asOf": string; "minimumGroup": 5; "submissions": { "recorded": 0 | number | null; "notRecorded": 0 | number | null }; "receipts": { "issued": 0 | number | null; "pending": 0 | number | null }; "helpRequests": { "total": 0 | number | null; "saveProblems": 0 | number | null }; "receiptTime": { "p50Ms": number | null; "p95Ms": number | null } }; headers: {  } };
     errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "ops.problem-report-updates.post": {
+    params: undefined;
+    query: undefined;
+    body: { "reference": string; "state": "open" | "in_progress" | "resolved"; "assigneeId": string | null };
+    success: { status: 200; body: { "reference": string; "institutionId": string; "state": "open" | "in_progress" | "resolved"; "assigneeId": string | null; "stateChangedAt": string | null; "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
+  "ops.problem-reports.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "reports": ({ "reference": string; "institutionId": string; "category": "technical" | "account" | "course"; "escalatedAt": string | null; "route": string | null; "appVersion": string; "browser": { "family": "chromium" | "firefox" | "safari" | "other"; "major": number | null }; "syncState": "EDITING" | "SAVING_LOCAL" | "LOCAL_DURABLE" | "SYNCING" | "SYNCED" | "CONFLICT" | "ERROR" | "RECOVERY_REQUIRED" | null; "apiVersion": string | null; "createdAt": string; "state": "open" | "in_progress" | "resolved"; "assigneeId": string | null; "stateChangedAt": string | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "ops.sessions-live.get": {
     params: undefined;
     query: { "afterIssuedAt"?: string; "afterSessionId"?: string };
@@ -2675,6 +2689,13 @@ export type Operations = {
     success: { status: 200; body: { "status": "submitted"; "receipt": { "payload": { "receiptSchema": "ductus-submission-receipt-v2"; "submissionId": string; "evidenceDomainId": string; "principalId": string; "assignmentId": string; "assignmentVersion": number; "documentId": string; "evidencePackageId": string; "revision": number; "artifactSha256": string; "evidenceHeadSegmentHash": string; "evidenceRecord": "continuous" | "with_gaps"; "requestedAt": string; "dueAt": string; "afterDeadline": boolean; "signedAt": string }; "payloadDigestSha256": string; "signature": { "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string }; "hybridSignature"?: { "hybridSchema": "ductura-hybrid-signature-v1"; "algorithm": ("Ed25519" | "ML-DSA-65")[]; "components": ({ "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string } | { "algorithm": "ML-DSA-65"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string })[] } } }; headers: {  } };
     errorCode: "forbidden" | "upgrade_required" | "unsupported_media_type" | "unauthenticated" | "too_large" | "timeout" | "bad_request" | "invalid" | "not_found" | "blocked" | "stale_revision" | "already_requested" | "not_acknowledged" | "not_open" | "unavailable";
   };
+  "support.my-problem-reports.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "reports": ({ "reference": string; "category": "technical" | "account" | "course"; "createdAt": string; "status": "received" | "resolved"; "statusChangedAt": string | null; "escalated": boolean; "operatorState": "open" | "in_progress" | "resolved" | null; "operatorStateChangedAt": string | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "support.network-tool-runs.post": {
     params: { "tool": string };
     query: undefined;
@@ -2688,6 +2709,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "tools": ({ "tool": "connection_check" | "cache_clear" | "stuck_job_restart"; "kind": "diagnostic" | "repair"; "available": boolean; "allowed"?: boolean })[]; "runs": ({ "runId": string; "tool": "connection_check" | "cache_clear"; "actorId": string; "startedAt": string; "finishedAt": string | null; "outcome": "completed" | "failed" | null; "resultCount": number | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "support.problem-report-escalations.post": {
+    params: undefined;
+    query: undefined;
+    body: { "reference": string };
+    success: { status: 200; body: { "reference": string; "escalatedAt": string; "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
   };
   "support.problem-report-status.post": {
     params: { "reference": string };

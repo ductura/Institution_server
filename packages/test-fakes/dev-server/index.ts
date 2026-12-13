@@ -110,6 +110,7 @@ import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes
 import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
 import { OPERATOR_ACTIONS_HANDLERS } from "./operator-actions-routes.ts";
 import { INFRASTRUCTURE_METRICS_HANDLERS } from "./infrastructure-metrics-routes.ts";
+import { PROBLEM_REPORT_OPERATOR_HANDLERS } from "./problem-report-operator-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
@@ -289,6 +290,7 @@ export const DEV_HANDLERS: Handlers = {
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,
   ...SUPPORT_INBOX_HANDLERS,
+  ...PROBLEM_REPORT_OPERATOR_HANDLERS,
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...APP_ADMIN_HANDLERS,

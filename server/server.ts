@@ -157,6 +157,7 @@ import {
   analysisEnabledFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createOperatorProblemReportRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
@@ -894,6 +895,8 @@ async function main(): Promise<void> {
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
       // state; the administrator's log of administrator and operator actions.
       ...createProblemReportInboxRoutesFor(databases.main),
+      // NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+      ...createOperatorProblemReportRoutesFor(databases.main),
       createAdminActionLogRouteFor(databases.main),
       // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
       createAdminActionLogPageRouteFor(databases.main),
