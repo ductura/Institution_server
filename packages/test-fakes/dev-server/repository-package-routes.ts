@@ -49,7 +49,7 @@ export const REPOSITORY_PACKAGE_HANDLERS: Handlers = {
           committee: committee as never,
           date: stageReply.body.defenseAt ?? stageReply.body.changedAt ?? new Date().toISOString(),
           type: "master_thesis" as const,
-          publisher: "Filozofski fakultet Primjer",
+          publisher: "Fakultet urbanih studija",
           language: null,
           subject: [],
           description: topic.current?.summary ?? "",

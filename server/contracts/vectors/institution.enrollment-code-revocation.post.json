@@ -373,7 +373,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "primjer"
+          "reason": "pogrešan upis"
         }
       },
       "response": {

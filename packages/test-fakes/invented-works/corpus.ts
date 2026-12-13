@@ -5,10 +5,10 @@ export const FIRST_NAMES = ["Ana", "Marko", "Ivana", "Luka", "Petra", "Matej", "
 
 /** Surnames that are plainly fictional. */
 export const SURNAMES = [
-  "Babić",
+  "Testić",
   "Primjerić",
   "Nepostojić",
-  "Babić",
+  "Maštić",
   "Lažnić",
   "Probić",
   "Uzorić",

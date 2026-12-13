@@ -18,7 +18,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -78,7 +78,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -113,7 +113,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -148,7 +148,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -182,7 +182,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -210,7 +210,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
       },
       "response": {
         "status": 415,
@@ -236,7 +236,7 @@
           "content-type": "application/json",
           "content-length": "8193"
         },
-        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
       },
       "response": {
         "status": 413,
@@ -295,7 +295,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -331,7 +331,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -385,7 +385,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\""
+        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\""
       },
       "response": {
         "status": 400,
@@ -417,7 +417,7 @@
             "major": 140
           },
           "category": "other",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -445,7 +445,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"syncState\":\"SYNCED\",\"route\":\"/zadaci\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"category\":\"technical\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"appVersion\":\"1.4.0\"}"
+        "rawBody": "{\"syncState\":\"SYNCED\",\"route\":\"/zadaci\",\"description\":\"Gumb za spremanje ne reagira.\",\"category\":\"technical\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"appVersion\":\"1.4.0\"}"
       },
       "response": {
         "status": 422,
@@ -477,7 +477,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }
@@ -512,7 +512,7 @@
             "major": 140
           },
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira.",
+          "description": "Gumb za spremanje ne reagira.",
           "route": "/zadaci",
           "syncState": "SYNCED"
         }

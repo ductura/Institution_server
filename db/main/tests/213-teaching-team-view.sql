@@ -6,7 +6,7 @@ SELECT no_plan();
 
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
 SELECT pg_temp.id(n), pg_temp.id('fak_a'), g, f
-FROM (VALUES ('ana', 'Ana', 'Jurić'), ('dora', 'Dora', 'Babić'), ('marko', 'Marko', 'Pomoćnik')) v (n, g, f);
+FROM (VALUES ('ana', 'Ana', 'Izmišljena'), ('dora', 'Dora', 'Zamišljena'), ('marko', 'Marko', 'Pomoćnik')) v (n, g, f);
 
 INSERT INTO ref VALUES
   ('g1', pg_temp.ask('vesna', $$ SELECT institution.create_seminar_group({k1}, 'Grupa 213 A') $$)),
@@ -25,9 +25,9 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT institution.read_teaching_team_view({k1
   'Marko Pomoćnik', 'the roster carries names');
 SELECT is(pg_temp.ask('vesna', $$ SELECT jsonb_array_length(institution.read_teaching_team_view({k1}) -> 'students') $$),
   '2', 'the holder sees every enrolled student');
-SELECT is(pg_temp.ask('vesna', $$ SELECT (s ->> 'groupId') FROM jsonb_array_elements(institution.read_teaching_team_view({k1}) -> 'students') s WHERE s ->> 'name' = 'Ana Jurić' $$),
+SELECT is(pg_temp.ask('vesna', $$ SELECT (s ->> 'groupId') FROM jsonb_array_elements(institution.read_teaching_team_view({k1}) -> 'students') s WHERE s ->> 'name' = 'Ana Izmišljena' $$),
   pg_temp.id('g1')::text, 'a student carries the current group');
-SELECT is(pg_temp.ask('vesna', $$ SELECT (s -> 'groupId')::text FROM jsonb_array_elements(institution.read_teaching_team_view({k1}) -> 'students') s WHERE s ->> 'name' = 'Dora Babić' $$),
+SELECT is(pg_temp.ask('vesna', $$ SELECT (s -> 'groupId')::text FROM jsonb_array_elements(institution.read_teaching_team_view({k1}) -> 'students') s WHERE s ->> 'name' = 'Dora Zamišljena' $$),
   'null', 'a student without a group has a null group');
 SELECT is(pg_temp.ask('vesna', $$ SELECT jsonb_array_length(institution.read_teaching_team_view({k1}) -> 'groups') $$),
   '2', 'the holder sees every group');
@@ -37,7 +37,7 @@ SELECT is(pg_temp.ask('marko', $$ SELECT institution.read_teaching_team_view({k1
 SELECT is(pg_temp.ask('marko', $$ SELECT jsonb_array_length(institution.read_teaching_team_view({k1}) -> 'groups') $$),
   '1', 'the assistant sees only the own group');
 SELECT is(pg_temp.ask('marko', $$ SELECT institution.read_teaching_team_view({k1}) -> 'groups' -> 0 -> 'students' -> 0 ->> 'name' $$),
-  'Ana Jurić', 'the assistant sees the students of the own group');
+  'Ana Izmišljena', 'the assistant sees the students of the own group');
 SELECT is(pg_temp.ask('marko', $$ SELECT institution.read_teaching_team_view({k1})::text LIKE '%Dora%' $$),
   'false', 'the assistant never sees a student of another group');
 

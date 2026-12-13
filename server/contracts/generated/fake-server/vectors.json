@@ -4084,7 +4084,7 @@
     "name": "title-weak",
     "request": {
       "query": {
-        "title": "Rad o primjer",
+        "title": "Rad o kućnom kompostiranju",
         "year": "2025"
       },
       "headers": {
@@ -28689,7 +28689,7 @@
         "content-type": "application/json"
       },
       "body": {
-        "reason": "primjer"
+        "reason": "pogrešan upis"
       }
     },
     "response": {
@@ -40691,7 +40691,7 @@
         "content-type": "application/json"
       },
       "body": {
-        "reason": "primjer"
+        "reason": "pogrešan upis"
       }
     },
     "response": {
@@ -43857,7 +43857,7 @@
         "content-type": "application/json"
       },
       "body": {
-        "reason": "primjer"
+        "reason": "pogrešan upis"
       }
     },
     "response": {
@@ -44330,7 +44330,7 @@
         "content-type": "application/json"
       },
       "body": {
-        "reason": "primjer"
+        "reason": "pogrešan upis"
       }
     },
     "response": {
@@ -47339,7 +47339,7 @@
             "workType": "bachelor_thesis",
             "mentorName": {
               "givenName": "Vesna",
-              "familyName": "Izmišljanić"
+              "familyName": "Grgić"
             },
             "studentName": {
               "givenName": "Dora",
@@ -92952,7 +92952,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "sources",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -92969,7 +92969,7 @@
           "publicationId": "00000000-0000-4000-8000-000000002101",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-          "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "state": "received",
           "answer": null,
           "correctedPublicationId": null,
@@ -92994,7 +92994,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer."
+        "text": "Smatram da je izvor naveden u popisu literature."
       }
     },
     "response": {
@@ -93009,7 +93009,7 @@
           "publicationId": "00000000-0000-4000-8000-000000002101",
           "criterionId": null,
           "nodeId": null,
-          "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "state": "received",
           "answer": null,
           "correctedPublicationId": null,
@@ -93130,7 +93130,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "Tema!",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -93162,7 +93162,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "method",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -93226,7 +93226,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "sources",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
         "grade": "5"
@@ -93259,7 +93259,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002107",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "sources",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -93352,7 +93352,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 403,
@@ -93379,7 +93379,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 403,
@@ -93406,7 +93406,7 @@
         "sec-fetch-site": "cross-site",
         "content-type": "application/json"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 403,
@@ -93434,7 +93434,7 @@
         "content-type": "application/json",
         "content-length": "16385"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 413,
@@ -93462,7 +93462,7 @@
         "content-type": "application/json",
         "content-length": "237"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 408,
@@ -93490,7 +93490,7 @@
         "content-type": "application/json",
         "content-length": "-1"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 400,
@@ -93518,7 +93518,7 @@
         "content-type": "application/json",
         "content-length": "1"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 400,
@@ -93546,7 +93546,7 @@
         "content-type": "application/json",
         "content-length": "237"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 400,
@@ -93573,7 +93573,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "text/plain"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
     },
     "response": {
       "status": 415,
@@ -93600,7 +93600,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\""
+      "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\""
     },
     "response": {
       "status": 400,
@@ -93629,7 +93629,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "sources",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -93660,7 +93660,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "sources",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -93692,7 +93692,7 @@
       },
       "body": {
         "publicationId": "00000000-0000-4000-8000-000000002101",
-        "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+        "text": "Smatram da je izvor naveden u popisu literature.",
         "criterionId": "sources",
         "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
       }
@@ -93740,7 +93740,7 @@
             "nodeId": null,
             "text": "Prvi prigovor.",
             "state": "answered",
-            "answer": "Izvor nije naveden u popisu, odgovor.",
+            "answer": "Izvor nije naveden u popisu.",
             "correctedPublicationId": null,
             "createdAt": "2026-12-09T08:00:00.000Z",
             "answeredAt": "2026-12-09T12:00:00.000Z"
@@ -93750,7 +93750,7 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": "sources",
             "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "received",
             "answer": null,
             "correctedPublicationId": null,
@@ -93790,9 +93790,9 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": "sources",
             "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "corrected",
-            "answer": "Izvor nije naveden u popisu, odgovor.",
+            "answer": "Izvor nije naveden u popisu.",
             "correctedPublicationId": "00000000-0000-4000-8000-000000002106",
             "createdAt": "2026-12-10T09:15:00.000Z",
             "answeredAt": "2026-12-10T12:00:00.000Z"
@@ -99459,7 +99459,7 @@
           "id": "00000000-0000-4000-8000-0000000000b1",
           "kind": "extension",
           "proposedAt": "2027-01-15T23:00:00.000Z",
-          "reason": "Bolest u obitelji, primjer.",
+          "reason": "Bolest u obitelji.",
           "state": "withdrawn",
           "response": null,
           "createdAt": "2026-12-10T09:15:00.000Z",
@@ -99804,7 +99804,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -99818,7 +99818,7 @@
           "id": "00000000-0000-4000-8000-0000000000b1",
           "kind": "extension",
           "proposedAt": "2027-01-15T23:00:00.000Z",
-          "reason": "Bolest u obitelji, primjer.",
+          "reason": "Bolest u obitelji.",
           "state": "pending",
           "response": null,
           "createdAt": "2026-12-10T09:15:00.000Z",
@@ -99843,7 +99843,7 @@
       "body": {
         "kind": "late_exception",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -99857,7 +99857,7 @@
           "id": "00000000-0000-4000-8000-0000000000b1",
           "kind": "late_exception",
           "proposedAt": "2027-01-15T23:00:00.000Z",
-          "reason": "Bolest u obitelji, primjer.",
+          "reason": "Bolest u obitelji.",
           "state": "pending",
           "response": null,
           "createdAt": "2026-12-10T09:15:00.000Z",
@@ -99882,7 +99882,7 @@
       "body": {
         "kind": "other",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -99975,7 +99975,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -100006,7 +100006,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer.",
+        "reason": "Bolest u obitelji.",
         "document": "potvrda.pdf"
       }
     },
@@ -100038,7 +100038,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2026-12-11T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -100069,7 +100069,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -100096,7 +100096,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 403,
@@ -100123,7 +100123,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 403,
@@ -100150,7 +100150,7 @@
         "sec-fetch-site": "cross-site",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 403,
@@ -100178,7 +100178,7 @@
         "content-type": "application/json",
         "content-length": "4097"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 413,
@@ -100206,7 +100206,7 @@
         "content-type": "application/json",
         "content-length": "130"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 408,
@@ -100234,7 +100234,7 @@
         "content-type": "application/json",
         "content-length": "-1"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 400,
@@ -100262,7 +100262,7 @@
         "content-type": "application/json",
         "content-length": "1"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 400,
@@ -100290,7 +100290,7 @@
         "content-type": "application/json",
         "content-length": "130"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 400,
@@ -100320,7 +100320,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -100348,7 +100348,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "text/plain"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 415,
@@ -100375,7 +100375,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\""
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\""
     },
     "response": {
       "status": 400,
@@ -100404,7 +100404,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -100435,7 +100435,7 @@
       "body": {
         "kind": "extension",
         "proposedAt": "2027-01-15T23:00:00.000Z",
-        "reason": "Bolest u obitelji, primjer."
+        "reason": "Bolest u obitelji."
       }
     },
     "response": {
@@ -100483,7 +100483,7 @@
             "id": "00000000-0000-4000-8000-0000000000b1",
             "kind": "extension",
             "proposedAt": "2027-01-15T23:00:00.000Z",
-            "reason": "Bolest u obitelji, primjer.",
+            "reason": "Bolest u obitelji.",
             "state": "pending",
             "response": null,
             "createdAt": "2026-12-10T09:15:00.000Z",
@@ -106863,7 +106863,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -106877,7 +106877,7 @@
         "request": {
           "id": "00000000-0000-4000-8000-0000000000b1",
           "reasonId": "justified",
-          "note": "Bolest u obitelji, primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z",
           "state": "pending",
           "response": null,
@@ -106902,7 +106902,7 @@
       },
       "body": {
         "reasonId": "all",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -106995,7 +106995,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15"
       }
     },
@@ -107026,7 +107026,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z",
         "document": "potvrda.pdf"
       }
@@ -107058,7 +107058,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2026-12-11T23:00:00.000Z"
       }
     },
@@ -107089,7 +107089,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -107120,7 +107120,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -107148,7 +107148,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 403,
@@ -107175,7 +107175,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 403,
@@ -107202,7 +107202,7 @@
         "sec-fetch-site": "cross-site",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 403,
@@ -107230,7 +107230,7 @@
         "content-type": "application/json",
         "content-length": "4097"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 413,
@@ -107258,7 +107258,7 @@
         "content-type": "application/json",
         "content-length": "130"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 408,
@@ -107286,7 +107286,7 @@
         "content-type": "application/json",
         "content-length": "-1"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 400,
@@ -107314,7 +107314,7 @@
         "content-type": "application/json",
         "content-length": "1"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 400,
@@ -107342,7 +107342,7 @@
         "content-type": "application/json",
         "content-length": "130"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 400,
@@ -107371,7 +107371,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -107400,7 +107400,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "text/plain"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\"}"
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
     },
     "response": {
       "status": 415,
@@ -107427,7 +107427,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, primjer.\""
+      "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\""
     },
     "response": {
       "status": 400,
@@ -107455,7 +107455,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -107486,7 +107486,7 @@
       },
       "body": {
         "reasonId": "justified",
-        "note": "Bolest u obitelji, primjer.",
+        "note": "Bolest u obitelji.",
         "proposedAt": "2027-01-15T23:00:00.000Z"
       }
     },
@@ -107524,7 +107524,7 @@
           {
             "id": "00000000-0000-4000-8000-0000000000b1",
             "reasonId": "justified",
-            "note": "Bolest u obitelji, primjer.",
+            "note": "Bolest u obitelji.",
             "proposedAt": "2027-01-15T23:00:00.000Z",
             "state": "pending",
             "response": null,
@@ -114780,7 +114780,7 @@
           "paragraph": 0,
           "start": 0,
           "end": 8,
-          "quote": "Neizmišlje"
+          "quote": "Napomena"
         }
       },
       "params": {
@@ -129276,7 +129276,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129335,7 +129335,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129369,7 +129369,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129403,7 +129403,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129436,7 +129436,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129463,7 +129463,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "text/plain"
       },
-      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
     },
     "response": {
       "status": 415,
@@ -129488,7 +129488,7 @@
         "content-type": "application/json",
         "content-length": "8193"
       },
-      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
     },
     "response": {
       "status": 413,
@@ -129545,7 +129545,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129580,7 +129580,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129632,7 +129632,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\""
+      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\""
     },
     "response": {
       "status": 400,
@@ -129663,7 +129663,7 @@
           "major": 140
         },
         "category": "other",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129690,7 +129690,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"syncState\":\"SYNCED\",\"route\":\"/zadaci\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"category\":\"technical\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"appVersion\":\"1.4.0\"}"
+      "rawBody": "{\"syncState\":\"SYNCED\",\"route\":\"/zadaci\",\"description\":\"Gumb za spremanje ne reagira.\",\"category\":\"technical\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"appVersion\":\"1.4.0\"}"
     },
     "response": {
       "status": 422,
@@ -129721,7 +129721,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129755,7 +129755,7 @@
           "major": 140
         },
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira.",
+        "description": "Gumb za spremanje ne reagira.",
         "route": "/zadaci",
         "syncState": "SYNCED"
       }
@@ -129793,7 +129793,7 @@
             "category": "technical",
             "routedTo": "network_engineer",
             "courseId": null,
-            "description": "Opis: gumb za spremanje ne reagira.",
+            "description": "Gumb za spremanje ne reagira.",
             "route": "/rad/[assignmentId]",
             "appVersion": "1.4.0",
             "browser": {
@@ -129814,7 +129814,7 @@
             "category": "technical",
             "routedTo": "network_engineer",
             "courseId": null,
-            "description": "Opis: stranica se sporo otvara.",
+            "description": "Stranica se sporo otvara.",
             "route": null,
             "appVersion": "1.4.0",
             "browser": {
@@ -129856,7 +129856,7 @@
             "category": "course",
             "routedTo": "course_teacher",
             "courseId": "00000000-0000-4000-8000-0000000000c1",
-            "description": "Opis: ne vidim rok zadatka.",
+            "description": "Ne vidim rok zadatka.",
             "route": null,
             "appVersion": "1.4.0",
             "browser": {
@@ -129896,7 +129896,7 @@
             "category": "account",
             "routedTo": "institution_admin",
             "courseId": null,
-            "description": "Opis: nemam ulogu nastavnika.",
+            "description": "Nemam ulogu nastavnika.",
             "route": null,
             "appVersion": "1.4.0",
             "browser": {
@@ -129915,7 +129915,7 @@
             "category": "course",
             "routedTo": "institution_admin",
             "courseId": null,
-            "description": "Opis: ne znam kojem kolegiju pripadam.",
+            "description": "Ne znam kojem kolegiju pripadam.",
             "route": null,
             "appVersion": "1.4.0",
             "browser": {
@@ -130048,7 +130048,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130073,7 +130073,7 @@
         "appVersion": "1.4.0",
         "category": "course",
         "courseId": "00000000-0000-4000-8000-0000000000c1",
-        "description": "Opis: ne vidim rok zadatka."
+        "description": "Ne vidim rok zadatka."
       }
     },
     "response": {
@@ -130096,7 +130096,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130124,7 +130124,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130152,7 +130152,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130179,7 +130179,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130204,7 +130204,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "text/plain"
       },
-      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
     },
     "response": {
       "status": 415,
@@ -130229,7 +130229,7 @@
         "content-type": "application/json",
         "content-length": "32769"
       },
-      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+      "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
     },
     "response": {
       "status": 413,
@@ -130282,7 +130282,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130311,7 +130311,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130388,7 +130388,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "other",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130416,7 +130416,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130444,7 +130444,7 @@
       "body": {
         "appVersion": "1.4.0",
         "category": "technical",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130473,7 +130473,7 @@
         "appVersion": "1.4.0",
         "category": "technical",
         "courseId": "00000000-0000-4000-8000-0000000000c1",
-        "description": "Opis: gumb za spremanje ne reagira."
+        "description": "Gumb za spremanje ne reagira."
       }
     },
     "response": {
@@ -130595,7 +130595,7 @@
       },
       "body": {
         "outcome": "answered",
-        "text": "Izvor nije naveden u popisu, odgovor."
+        "text": "Izvor nije naveden u popisu."
       }
     },
     "response": {
@@ -130610,9 +130610,9 @@
           "publicationId": "00000000-0000-4000-8000-000000002101",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-          "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "state": "answered",
-          "answer": "Izvor nije naveden u popisu, odgovor.",
+          "answer": "Izvor nije naveden u popisu.",
           "correctedPublicationId": null,
           "createdAt": "2026-12-10T09:15:00.000Z",
           "answeredAt": "2026-12-10T12:00:00.000Z",
@@ -130639,7 +130639,7 @@
       },
       "body": {
         "outcome": "corrected",
-        "text": "Procjena je ispravljena, odgovor.",
+        "text": "Procjena je ispravljena.",
         "correctedPublicationId": "00000000-0000-4000-8000-000000002106"
       }
     },
@@ -130655,9 +130655,9 @@
           "publicationId": "00000000-0000-4000-8000-000000002101",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-          "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "state": "corrected",
-          "answer": "Procjena je ispravljena, odgovor.",
+          "answer": "Procjena je ispravljena.",
           "correctedPublicationId": "00000000-0000-4000-8000-000000002106",
           "createdAt": "2026-12-10T09:15:00.000Z",
           "answeredAt": "2026-12-10T12:00:00.000Z",
@@ -130684,7 +130684,7 @@
       },
       "body": {
         "outcome": "rejected",
-        "text": "Izvor nije naveden u popisu, odgovor."
+        "text": "Izvor nije naveden u popisu."
       }
     },
     "response": {
@@ -130715,7 +130715,7 @@
       },
       "body": {
         "outcome": "answered",
-        "text": "Izvor nije naveden u popisu, odgovor.",
+        "text": "Izvor nije naveden u popisu.",
         "correctedPublicationId": "00000000-0000-4000-8000-000000002106"
       }
     },
@@ -130747,7 +130747,7 @@
       },
       "body": {
         "outcome": "corrected",
-        "text": "Izvor nije naveden u popisu, odgovor."
+        "text": "Izvor nije naveden u popisu."
       }
     },
     "response": {
@@ -130809,7 +130809,7 @@
       },
       "body": {
         "outcome": "corrected",
-        "text": "Procjena je ispravljena, odgovor.",
+        "text": "Procjena je ispravljena.",
         "correctedPublicationId": "00000000-0000-4000-8000-000000002101"
       }
     },
@@ -130869,7 +130869,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 403,
@@ -130897,7 +130897,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 403,
@@ -130925,7 +130925,7 @@
         "sec-fetch-site": "cross-site",
         "content-type": "application/json"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 403,
@@ -130954,7 +130954,7 @@
         "content-type": "application/json",
         "content-length": "16385"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 413,
@@ -130983,7 +130983,7 @@
         "content-type": "application/json",
         "content-length": "111"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 408,
@@ -131012,7 +131012,7 @@
         "content-type": "application/json",
         "content-length": "-1"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 400,
@@ -131041,7 +131041,7 @@
         "content-type": "application/json",
         "content-length": "1"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 400,
@@ -131070,7 +131070,7 @@
         "content-type": "application/json",
         "content-length": "111"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 400,
@@ -131098,7 +131098,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "text/plain"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\"}"
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
     },
     "response": {
       "status": 415,
@@ -131126,7 +131126,7 @@
         "sec-fetch-site": "same-origin",
         "content-type": "application/json"
       },
-      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, odgovor.\""
+      "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\""
     },
     "response": {
       "status": 400,
@@ -131156,7 +131156,7 @@
       },
       "body": {
         "outcome": "answered",
-        "text": "Izvor nije naveden u popisu, odgovor."
+        "text": "Izvor nije naveden u popisu."
       }
     },
     "response": {
@@ -131186,7 +131186,7 @@
       },
       "body": {
         "outcome": "answered",
-        "text": "Izvor nije naveden u popisu, odgovor."
+        "text": "Izvor nije naveden u popisu."
       }
     },
     "response": {
@@ -131217,7 +131217,7 @@
       },
       "body": {
         "outcome": "answered",
-        "text": "Izvor nije naveden u popisu, odgovor."
+        "text": "Izvor nije naveden u popisu."
       }
     },
     "response": {
@@ -131258,7 +131258,7 @@
             "nodeId": null,
             "text": "Prvi prigovor.",
             "state": "answered",
-            "answer": "Izvor nije naveden u popisu, odgovor.",
+            "answer": "Izvor nije naveden u popisu.",
             "correctedPublicationId": null,
             "createdAt": "2026-12-09T08:00:00.000Z",
             "answeredAt": "2026-12-09T12:00:00.000Z",
@@ -131271,7 +131271,7 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": "sources",
             "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            "text": "Smatram da je izvor naveden u popisu literature, primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "received",
             "answer": null,
             "correctedPublicationId": null,
@@ -151330,7 +151330,7 @@
           "studentId": "00000000-0000-4000-8000-0000000000e1",
           "kind": "extension",
           "proposedAt": "2027-01-15T23:00:00.000Z",
-          "reason": "Bolest u obitelji, primjer.",
+          "reason": "Bolest u obitelji.",
           "state": "approved",
           "response": "U redu, sretno.",
           "decidedBy": "00000000-0000-4000-8000-0000000000c1",
@@ -151371,7 +151371,7 @@
           "studentId": "00000000-0000-4000-8000-0000000000e1",
           "kind": "extension",
           "proposedAt": "2027-01-15T23:00:00.000Z",
-          "reason": "Bolest u obitelji, primjer.",
+          "reason": "Bolest u obitelji.",
           "state": "declined",
           "response": null,
           "decidedBy": "00000000-0000-4000-8000-0000000000c1",
@@ -152017,7 +152017,7 @@
             "studentId": "00000000-0000-4000-8000-0000000000e1",
             "kind": "extension",
             "proposedAt": "2027-01-15T23:00:00.000Z",
-            "reason": "Bolest u obitelji, primjer.",
+            "reason": "Bolest u obitelji.",
             "state": "pending",
             "response": null,
             "decidedBy": null,
@@ -155064,7 +155064,7 @@
           "id": "00000000-0000-4000-8000-0000000000b1",
           "studentId": "00000000-0000-4000-8000-0000000000e1",
           "reasonId": "justified",
-          "note": "Bolest u obitelji, primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z",
           "state": "approved",
           "response": "U redu, sretno.",
@@ -155105,7 +155105,7 @@
           "id": "00000000-0000-4000-8000-0000000000b1",
           "studentId": "00000000-0000-4000-8000-0000000000e1",
           "reasonId": "justified",
-          "note": "Bolest u obitelji, primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z",
           "state": "declined",
           "response": null,
@@ -155147,7 +155147,7 @@
           "id": "00000000-0000-4000-8000-0000000000b1",
           "studentId": "00000000-0000-4000-8000-0000000000e1",
           "reasonId": "justified",
-          "note": "Bolest u obitelji, primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z",
           "state": "approved",
           "response": "U redu, sretno.",
@@ -155750,7 +155750,7 @@
             "id": "00000000-0000-4000-8000-0000000000b1",
             "studentId": "00000000-0000-4000-8000-0000000000e1",
             "reasonId": "justified",
-            "note": "Bolest u obitelji, primjer.",
+            "note": "Bolest u obitelji.",
             "proposedAt": "2027-01-15T23:00:00.000Z",
             "state": "pending",
             "response": null,
@@ -213095,7 +213095,7 @@
           ],
           "date": "2026-12-01T09:00:00.000Z",
           "type": "master_thesis",
-          "publisher": "Fakultet",
+          "publisher": "Fakultet urbanih studija",
           "language": null,
           "subject": [],
           "description": "Sažetak teme."
@@ -213155,7 +213155,7 @@
           ],
           "date": "2026-12-01T09:00:00.000Z",
           "type": "master_thesis",
-          "publisher": "Fakultet",
+          "publisher": "Fakultet urbanih studija",
           "language": null,
           "subject": [],
           "description": "Sažetak teme."
@@ -220615,7 +220615,7 @@
           },
           {
             "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
-            "text": "Primjer, cijeli rad.",
+            "text": "Bilješka za cijeli rad.",
             "anchor": null,
             "createdAt": "2026-12-04T09:05:00.000Z"
           }
@@ -221213,7 +221213,7 @@
             "userId": "00000000-0000-4000-8000-000000000102",
             "name": {
               "givenName": "Vesna",
-              "familyName": "Izmišljanić"
+              "familyName": "Grgić"
             },
             "role": "member"
           }
@@ -221398,7 +221398,7 @@
             "userId": "00000000-0000-4000-8000-000000000102",
             "name": {
               "givenName": "Vesna",
-              "familyName": "Izmišljanić"
+              "familyName": "Grgić"
             },
             "role": "member"
           }
@@ -221472,7 +221472,7 @@
             "userId": "00000000-0000-4000-8000-000000000102",
             "name": {
               "givenName": "Vesna",
-              "familyName": "Izmišljanić"
+              "familyName": "Grgić"
             },
             "role": "member"
           }

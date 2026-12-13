@@ -47,7 +47,7 @@ DECLARE
   c_instructions constant text :=
     'Opiši kako gradske knjižnice mogu služiti kao javni prostor za susret građana. '
     || 'Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.' || E'\n\n'
-    || 'Kolegij, zadatak i tekst služe samo za demo.';
+    || 'Kolegij, zadatak i tekst služe samo kao primjer za demo.';
   v_tokens text[] := ARRAY[]::text[];
   v_users uuid[] := ARRAY[]::uuid[];
   v_subject text;

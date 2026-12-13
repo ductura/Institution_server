@@ -84,7 +84,7 @@ SELECT is(pg_temp.overview('marko'), 't|f|f|master_thesis|Nacrt|1|2|not_submitte
   'before the work is opened Marko sees Ana waiting on the first stage, ten days to its deadline; she has no name pair yet');
 -- Ana's name pair as the sign-in stores it (invented); the overview carries it to her mentor.
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
-VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'Ana', 'Jurić');
+VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'Ana', 'Izmišljena');
 SELECT is(pg_temp.ask('marko', $q$ SELECT given_name || ' ' || family_name FROM collaboration.mentor_student_overview() $q$),
   'Ana Izmišljena', 'the mentor reads the student''s name in the overview');
 SELECT is(pg_temp.overview(a), 'empty', a || ' mentors no open mentorship and sees nobody')

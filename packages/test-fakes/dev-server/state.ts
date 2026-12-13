@@ -770,7 +770,7 @@ export function createState(
           instructions:
             "Opiši kako kućno kompostiranje u gradskom kućanstvu smanjuje količinu otpada. " +
             "Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.\n\n" +
-            "Kolegij, zadatak i tekst služe samo za lokalni demo.",
+            "Kolegij, zadatak i tekst služe samo kao primjer za lokalni demo.",
           workType: "seminar_paper",
           opensAt: "2026-10-01T06:00:00.000Z",
           dueAt: "2027-01-31T22:59:00.000Z",
@@ -955,21 +955,15 @@ function seedProblemReports(): FakeProblemReport[] {
     report(
       "PR-0A1B2C3D4E",
       "technical",
-      "Opis: stranica se sporo otvara.",
+      "Stranica se sporo otvara.",
       "2026-11-20T08:00:00.000Z",
       null,
     ),
-    report(
-      "PR-3B4C5D6E7F",
-      "account",
-      "Opis: ne vidim svoj kolegij.",
-      "2026-11-21T08:00:00.000Z",
-      null,
-    ),
+    report("PR-3B4C5D6E7F", "account", "Ne vidim svoj kolegij.", "2026-11-21T08:00:00.000Z", null),
     report(
       "PR-2A3B4C5D6E",
       "course",
-      "Opis: ne vidim rok zadatka.",
+      "Ne vidim rok zadatka.",
       "2026-11-22T08:00:00.000Z",
       IDS.course,
     ),

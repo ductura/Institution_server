@@ -22,7 +22,7 @@
               "category": "technical",
               "routedTo": "network_engineer",
               "courseId": null,
-              "description": "Opis: gumb za spremanje ne reagira.",
+              "description": "Gumb za spremanje ne reagira.",
               "route": "/rad/[assignmentId]",
               "appVersion": "1.4.0",
               "browser": {
@@ -43,7 +43,7 @@
               "category": "technical",
               "routedTo": "network_engineer",
               "courseId": null,
-              "description": "Opis: stranica se sporo otvara.",
+              "description": "Stranica se sporo otvara.",
               "route": null,
               "appVersion": "1.4.0",
               "browser": {
@@ -85,7 +85,7 @@
               "category": "course",
               "routedTo": "course_teacher",
               "courseId": "00000000-0000-4000-8000-0000000000c1",
-              "description": "Opis: ne vidim rok zadatka.",
+              "description": "Ne vidim rok zadatka.",
               "route": null,
               "appVersion": "1.4.0",
               "browser": {
@@ -125,7 +125,7 @@
               "category": "account",
               "routedTo": "institution_admin",
               "courseId": null,
-              "description": "Opis: nemam ulogu nastavnika.",
+              "description": "Nemam ulogu nastavnika.",
               "route": null,
               "appVersion": "1.4.0",
               "browser": {
@@ -144,7 +144,7 @@
               "category": "course",
               "routedTo": "institution_admin",
               "courseId": null,
-              "description": "Opis: ne znam kojem kolegiju pripadam.",
+              "description": "Ne znam kojem kolegiju pripadam.",
               "route": null,
               "appVersion": "1.4.0",
               "browser": {

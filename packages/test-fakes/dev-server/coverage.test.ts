@@ -96,7 +96,7 @@ const PROPOSAL_LOAD = {
     sources: [
       { url: PROPOSAL_SOURCE, sha256: "3b".repeat(32), fetchedAt: "2026-12-04T00:30:00.000Z" },
     ],
-    faculties: [{ key: "fak", name: "Filozofski fakultet Primjer", sourceUrl: PROPOSAL_SOURCE }],
+    faculties: [{ key: "fak", name: "Fakultet urbanih studija", sourceUrl: PROPOSAL_SOURCE }],
     terms: [
       {
         faculty: "fak",
@@ -120,7 +120,7 @@ const SEGMENT = evidenceSegment(createState());
 // SRV-USTANOVA-ZNAK: an invented 1x1 PNG as the logo of the display mark.
 const BRANDING_BODY = {
   shortLabel: "DEMO",
-  universityNameHr: "Sveučilište Primjer",
+  universityNameHr: "Sveučilište",
   universityNameEn: "Invented University",
   sourceUrl: "https://primjer.invalid/znak.png",
   permissionNote: "Napomena o dopuštenju.",
@@ -2661,7 +2661,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/lekta/faculty-requests",
       as: "student",
       headers: ORIGIN,
-      body: { facultyName: "Filozofski fakultet Primjer", studyName: "Studij" },
+      body: { facultyName: "Fakultet urbanih studija", studyName: "Studij" },
     },
   },
   "app-admin.lekta-faculty-requests.get": {
@@ -2670,7 +2670,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         path: "/api/v1/lekta/faculty-requests",
         as: "student",
         headers: ORIGIN,
-        body: { facultyName: "Filozofski fakultet Primjer" },
+        body: { facultyName: "Fakultet urbanih studija" },
       },
     ],
     request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },

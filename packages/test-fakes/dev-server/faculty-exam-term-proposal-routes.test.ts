@@ -72,7 +72,7 @@ const doc = (terms: unknown[], extra: Record<string, unknown> = {}) => ({
   facultyKey: "fak",
   tool: "alat-rok-skupljac/1",
   sources: [{ url: SOURCE, sha256: "ab".repeat(32), fetchedAt: "2026-12-04T00:30:00.000Z" }],
-  faculties: [{ key: "fak", name: "Filozofski fakultet Primjer", sourceUrl: SOURCE }],
+  faculties: [{ key: "fak", name: "Fakultet urbanih studija", sourceUrl: SOURCE }],
   terms,
   ...extra,
 });

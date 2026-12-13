@@ -14,7 +14,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -39,7 +39,7 @@
           "appVersion": "1.4.0",
           "category": "course",
           "courseId": "00000000-0000-4000-8000-0000000000c1",
-          "description": "Opis: ne vidim rok zadatka."
+          "description": "Ne vidim rok zadatka."
         }
       },
       "response": {
@@ -63,7 +63,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -92,7 +92,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -121,7 +121,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -149,7 +149,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -175,7 +175,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
       },
       "response": {
         "status": 415,
@@ -201,7 +201,7 @@
           "content-type": "application/json",
           "content-length": "32769"
         },
-        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Opis: gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
+        "rawBody": "{\"appVersion\":\"1.4.0\",\"browser\":{\"family\":\"firefox\",\"major\":140},\"category\":\"technical\",\"description\":\"Gumb za spremanje ne reagira.\",\"route\":\"/zadaci\",\"syncState\":\"SYNCED\"}"
       },
       "response": {
         "status": 413,
@@ -256,7 +256,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -286,7 +286,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -366,7 +366,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "other",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -395,7 +395,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -424,7 +424,7 @@
         "body": {
           "appVersion": "1.4.0",
           "category": "technical",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {
@@ -454,7 +454,7 @@
           "appVersion": "1.4.0",
           "category": "technical",
           "courseId": "00000000-0000-4000-8000-0000000000c1",
-          "description": "Opis: gumb za spremanje ne reagira."
+          "description": "Gumb za spremanje ne reagira."
         }
       },
       "response": {

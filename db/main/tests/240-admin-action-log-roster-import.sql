@@ -38,7 +38,7 @@ $$;
 SELECT is(pg_temp.imports('iva'), '', 'no import confirmed: no entry');
 INSERT INTO ref VALUES ('i1', pg_temp.preview('iva', '{k1}',
   jsonb_build_array(pg_temp.row('boris@fak-a.example', 'Boris', 'Izmišljeni'),
-                    pg_temp.row('ana@fak-a.example', 'Ana', 'Jurić'))));
+                    pg_temp.row('ana@fak-a.example', 'Ana', 'Izmišljena'))));
 SELECT matches((SELECT val FROM ref WHERE name = 'i1'), '^[0-9a-f-]{36}$', 'Iva previews an import');
 SELECT is(pg_temp.imports('iva'), '', 'a preview is no entry');
 
@@ -64,7 +64,7 @@ SELECT is(pg_temp.imports('iva'), 'institution_admin roster_import_confirmed - c
 
 -- 4. A refused confirmation and an import never confirmed leave no entry.
 SELECT is(pg_temp.confirm('vesna', (SELECT val FROM ref WHERE name = 'i1')), 'ZD403: forbidden', 'a teacher cannot confirm');
-INSERT INTO ref VALUES ('i2', pg_temp.preview('iva', '{k1}', jsonb_build_array(pg_temp.row('ana@fak-a.example', 'Ana', 'Jurić'))));
+INSERT INTO ref VALUES ('i2', pg_temp.preview('iva', '{k1}', jsonb_build_array(pg_temp.row('ana@fak-a.example', 'Ana', 'Izmišljena'))));
 SELECT is(pg_temp.imports('iva'), 'institution_admin roster_import_confirmed - completed 1/0/0',
   'an import never confirmed is no entry');
 
