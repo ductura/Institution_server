@@ -245,6 +245,16 @@ export {
   teacherPrivateNotesGet,
   teacherPrivateNotesPut,
 } from "./routes/index.ts";
+// SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
+export {
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
+} from "./routes/index.ts";
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
 export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
