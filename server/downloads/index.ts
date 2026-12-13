@@ -96,10 +96,12 @@ export {
   type SubmissionPackageBuild,
 } from "./submission-package/index.ts";
 // SRV-1308, PRAVO-IZVOZ-STUDENT: the student data export package, its job and
-// the worker that runs it (the worker composition in server/http builds it).
+// the worker that runs it (the worker composition in server/http builds it);
+// NF-S-IZVOZ-SVE-SRV: the pass of a person's own exports of all their works.
 export {
   buildStudentDataExportPackage,
   createStudentDataExportJobWorker,
+  runOwnStudentDataExportPass,
   runStudentDataExportPass,
   studentDataExportTokenHash,
   STUDENT_DATA_EXPORT_FILENAME,

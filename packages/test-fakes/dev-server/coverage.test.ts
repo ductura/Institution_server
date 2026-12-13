@@ -4607,6 +4607,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "student.data-exports.post": {
+    request: { path: "/api/v1/student/data-exports", as: "student", body: {} },
+  },
   "institution.student-data-exports-approve.post": {
     // A request the clerk made: the administrator, who did not request it, approves.
     prepare: (state) => {
