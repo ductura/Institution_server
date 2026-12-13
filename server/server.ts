@@ -210,6 +210,7 @@ import {
   createInstitutionGroupRoutesFor,
   createAdminCourseRouteFor,
   createRosterImportRoutesFor,
+  createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createInterfaceLocaleRoutesFor,
   createProblemReportRouteFor,
@@ -222,6 +223,7 @@ import {
   createRevisionSendRouteFor,
   createCommentRoutesFor,
   createTeacherNotesRoutesFor,
+  createTeacherDefenceQuestionsRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -646,6 +648,8 @@ async function main(): Promise<void> {
       createAdminCourseRouteFor(databases.main),
       // The administrator imports a course's students from Merlin or ISVU in two steps (SRV-ADMIN-2, NF-7 OA-10).
       ...createRosterImportRoutesFor(databases.main),
+      // NF-A-UVOZ-NASTAVNIKA-SRV: the administrator's import of teacher candidates.
+      ...createTeacherImportRoutesFor(databases.main),
       // SRV-V22-ISVU-POPIS (val 22): the trial ISVU source's courses and the preview of a course's students; off (404) in production.
       ...createIsvuSourceRoutesFor(databases.main, { local: SECURITY.local }),
       // The live view (B-LIVE): the owner publishes the last state of a work
@@ -673,6 +677,8 @@ async function main(): Promise<void> {
       // SRV-1703: delayed comments (D-51), the comment bank (N-03) and the changes since the last review (N-05).
       ...createCommentRoutesFor(databases.main, evidenceDeps),
       ...createTeacherNotesRoutesFor(databases.main),
+      // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
+      ...createTeacherDefenceQuestionsRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.

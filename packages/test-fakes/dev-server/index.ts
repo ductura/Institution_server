@@ -21,6 +21,7 @@ import { successBody } from "./contract.ts";
 import { EVIDENCE_HANDLERS } from "./evidence-routes.ts";
 import { COURSE_SETUP_HANDLERS } from "./course-setup-routes.ts";
 import { ROSTER_IMPORT_HANDLERS } from "./roster-import-routes.ts";
+import { TEACHER_IMPORT_HANDLERS } from "./teacher-import-routes.ts";
 import { ISVU_SOURCE_HANDLERS } from "./isvu-source-routes.ts";
 import { INSTITUTION_HANDLERS } from "./institution-routes.ts";
 import { SETTINGS_HANDLERS } from "./settings-routes.ts";
@@ -30,6 +31,7 @@ import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
 import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
+import { TEACHER_DEFENCE_QUESTIONS_HANDLERS } from "./teacher-defence-questions-routes.ts";
 import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
 import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
@@ -186,6 +188,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INSTITUTION_HANDLERS,
   ...COURSE_SETUP_HANDLERS,
   ...ROSTER_IMPORT_HANDLERS,
+  ...TEACHER_IMPORT_HANDLERS,
   ...ISVU_SOURCE_HANDLERS,
   ...STUDENT_HANDLERS,
   ...STUDENT_WORK_HANDLERS,
@@ -230,6 +233,7 @@ export const DEV_HANDLERS: Handlers = {
   ...NOTIFICATION_ARCHIVE_HANDLERS,
   ...COMMENTS_HANDLERS,
   ...TEACHER_NOTES_HANDLERS,
+  ...TEACHER_DEFENCE_QUESTIONS_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,

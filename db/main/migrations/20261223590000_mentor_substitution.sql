@@ -320,6 +320,58 @@ BEGIN
 END
 $$;
 
+-- As 20261219240000: the live substitute reads the rubric of the work as its mentor does, so the
+-- rubric the substitute may publish through lock_assignment_teacher is also the one it can read.
+CREATE OR REPLACE FUNCTION institution.assignment_rubric_role(p_assignment_id uuid) RETURNS text
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+  v_assignment institution.assignment%ROWTYPE;
+BEGIN
+  SELECT a.user_id, a.institution_id INTO v_actor FROM app.current_actor() a;
+  IF v_actor.user_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+  SELECT a.* INTO v_assignment FROM institution.assignment a
+   WHERE a.id = p_assignment_id AND a.institution_id = v_actor.institution_id;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+  IF v_assignment.course_id IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM institution.course_member m
+                WHERE m.course_id = v_assignment.course_id AND m.institution_id = v_actor.institution_id
+                  AND m.user_id = v_actor.user_id AND m.role = 'teacher' AND m.member_to IS NULL)
+       AND EXISTS (SELECT 1 FROM institution.institution_role r
+                    WHERE r.institution_id = v_actor.institution_id AND r.user_id = v_actor.user_id
+                      AND r.role = 'teacher' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL) THEN
+      RETURN 'teacher';
+    END IF;
+    IF EXISTS (SELECT 1 FROM institution.course_member m
+                WHERE m.course_id = v_assignment.course_id AND m.institution_id = v_actor.institution_id
+                  AND m.user_id = v_actor.user_id AND m.role = 'student' AND m.member_to IS NULL) THEN
+      RETURN 'student';
+    END IF;
+  ELSE
+    IF EXISTS (SELECT 1 FROM institution.mentorship s
+                WHERE s.id = v_assignment.mentorship_id AND s.institution_id = v_actor.institution_id
+                  AND (s.mentor_id = v_actor.user_id OR institution.live_substitute(s.id, v_actor.user_id))
+                  AND s.ended_at IS NULL)
+       AND EXISTS (SELECT 1 FROM institution.institution_role r
+                    WHERE r.institution_id = v_actor.institution_id AND r.user_id = v_actor.user_id
+                      AND r.role = 'teacher' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL) THEN
+      RETURN 'teacher';
+    END IF;
+    IF EXISTS (SELECT 1 FROM institution.mentorship s
+                WHERE s.id = v_assignment.mentorship_id AND s.institution_id = v_actor.institution_id
+                  AND s.student_id = v_actor.user_id AND s.ended_at IS NULL) THEN
+      RETURN 'student';
+    END IF;
+  END IF;
+  RETURN NULL;
+END
+$$;
+
 -- As 20261220450000: the live substitute is told as a teacher of the work.
 CREATE OR REPLACE FUNCTION institution.work_teachers(p_assignment_id uuid, p_student_id uuid, p_except uuid)
 RETURNS TABLE (user_id uuid)
@@ -788,6 +840,6 @@ REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 -- A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'NF-A-MENTOR-ZAMJENA-SRV (20261223530000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'NF-A-MENTOR-ZAMJENA-SRV (20261223590000) does not go down; recreate the local database';
 END
 $$;

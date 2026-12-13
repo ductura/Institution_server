@@ -34,6 +34,7 @@ import {
   createInstitutionGroupRoutesFor,
   createAdminCourseRouteFor,
   createRosterImportRoutesFor,
+  createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -602,6 +603,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createRosterImportRoutesFor(databases.main)",
     ids: ["institution.roster-imports.post", "institution.roster-import-confirm.post"],
     routes: () => createRosterImportRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-UVOZ-NASTAVNIKA-SRV: the administrator's teacher import, preview, confirmation and read.
+    call: "...createTeacherImportRoutesFor(databases.main)",
+    ids: [
+      "institution.teacher-imports.post",
+      "institution.teacher-import-confirm.post",
+      "institution.teacher-import.get",
+    ],
+    routes: () => createTeacherImportRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-V22-ISVU-POPIS: the trial ISVU source's courses and the preview of a course's students.
@@ -1725,6 +1736,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-courses.post",
       "institution.roster-imports.post",
       "institution.roster-import-confirm.post",
+      "institution.teacher-imports.post",
+      "institution.teacher-import-confirm.post",
+      "institution.teacher-import.get",
       "institution.isvu-courses.get",
       "institution.isvu-roster-imports.post",
       "teacher.isvu-grades-preview.post",

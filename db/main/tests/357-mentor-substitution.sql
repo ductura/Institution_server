@@ -1,7 +1,8 @@
 -- NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute (app.propose_mentor_substitute,
 -- app.decide_mentor_substitution, app.end_mentor_substitution, app.mentor_substitutions,
 -- institution.list_mentor_substitute_notifications) and the substitute's rights on the work through
--- institution.can, actor_mentorship_role, actor_assignment_ids, work_relation and mentorship_read.
+-- institution.can, actor_mentorship_role, actor_assignment_ids, work_relation, mentorship_read and
+-- assignment_rubric_role.
 -- Personas of institution.inc and mentorship.inc, all invented: Marko mentors Ana's master thesis
 -- (ms1, work zm1); Vesna is the substitute; Iva administers fak-a, Lea fak-b; Nina's teacher role
 -- is not confirmed; Petra teaches in fak-b; Dora is a student of fak-a with no part in ms1.
@@ -63,6 +64,11 @@ CREATE FUNCTION pg_temp.vesna_rights() RETURNS text LANGUAGE sql AS $$
     coalesce(institution.work_relation(pg_temp.id('vesna'), pg_temp.id('zm1')), 'none'))
 $$;
 SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none', 'before anything Vesna has no part in the work');
+-- The rubric of Ana's work as Vesna reads it: '<version>' (or 'none' with no rubric yet), or the refusal.
+CREATE FUNCTION pg_temp.vesna_rubric() RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('vesna', 'SELECT coalesce(max(version)::text, ''none'') FROM app.read_assignment_rubric_teacher({zm1})')
+$$;
+SELECT is(pg_temp.vesna_rubric(), 'ZD404: not found', 'nor does she read its rubric');
 
 -- 2. Who proposes.
 CREATE FUNCTION pg_temp.propose(p_actor text, p_substitute text, p_from text, p_to text) RETURNS text
@@ -134,6 +140,17 @@ SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.mentor_no
   'Marko''s private note is not Vesna''s (D-130)');
 SELECT is(pg_temp.ask('marko', 'SELECT count(*)::text FROM institution.mentor_note'), '1', 'Marko still reads it');
 SELECT is(pg_temp.ask('marko', 'SELECT institution.actor_mentorship_role({ms1})'), 'teacher', 'and keeps his own rights');
+SELECT is(pg_temp.vesna_rubric(), 'none', 'Vesna reads the rubric of the work as its mentor does (none yet)');
+SELECT is(pg_temp.ask('vesna', format('SELECT version::text FROM app.publish_assignment_rubric({zm1}, 0, %L::jsonb)',
+  jsonb_build_array(jsonb_build_object('id', 'k1', 'title', 'Izmišljeni kriterij', 'levels', jsonb_build_array(
+    jsonb_build_object('label', 'Treba doraditi', 'descriptor', ''), jsonb_build_object('label', 'Dobro', 'descriptor', ''),
+    jsonb_build_object('label', 'Vrlo dobro', 'descriptor', '')))))),
+  '1', 'she publishes its first version');
+SELECT is(pg_temp.vesna_rubric(), '1', 'and reads back the version she published, to edit it further');
+SELECT is(pg_temp.ask('marko', 'SELECT max(version)::text FROM app.read_assignment_rubric_teacher({zm1})'), '1',
+  'Marko reads the same rubric');
+SELECT is(pg_temp.ask('dora', 'SELECT max(version)::text FROM app.read_assignment_rubric_teacher({zm1})'), 'ZD404: not found',
+  'nobody else reads it');
 SELECT is(pg_temp.ask('marko', format('SELECT institution.can(''read'', %L)::text', pg_temp.mdoc())), 'true', 'on the work too');
 SELECT ok(pg_temp.id('vesna') IN (SELECT t.user_id FROM institution.work_teachers(pg_temp.id('zm1'), pg_temp.id('ana'), NULL) t),
   'Vesna is told as a teacher of the work');
@@ -163,6 +180,7 @@ FROM (VALUES ('vesna', 'ZD404: not found'), ('ana', 'ZD404: not found'), ('lea',
 SELECT is(pg_temp.ask('marko', format('SELECT status FROM app.end_mentor_substitution(%L)', pg_temp.sid())), 'ended',
   'Marko ends it early');
 SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none', 'Vesna''s rights are gone');
+SELECT is(pg_temp.vesna_rubric(), 'ZD404: not found', 'the rubric with them');
 SELECT is(pg_temp.ask('marko', format('SELECT status FROM app.end_mentor_substitution(%L)', pg_temp.sid())),
   'ZD409: conflict', 'an ended one is not ended again');
 SELECT is(pg_temp.ask('ana', 'SELECT status FROM institution.list_mentor_substitute_notifications(NULL)'), 'ended',
@@ -189,6 +207,7 @@ VALUES (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id(
        (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id('vesna'),
         now() - interval '9 days', now() - interval '1 second', now() - interval '3 days', 'confirmed', now(), pg_temp.id('iva'));
 SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none', 'before its start and after its end Vesna has nothing');
+SELECT is(pg_temp.vesna_rubric(), 'ZD404: not found', 'not even the rubric');
 SELECT is(pg_temp.ask('marko', 'SELECT string_agg(status, '','' ORDER BY proposed_at) FROM app.mentor_substitutions()'),
   'expired,scheduled,ended,declined,ended', 'the states as Marko lists them');
 SELECT is(pg_temp.propose('marko', '{vesna}', 'now() + interval ''6 days''', 'now() + interval ''7 days'''),
