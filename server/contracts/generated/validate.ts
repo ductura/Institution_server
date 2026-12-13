@@ -2735,6 +2735,26 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "ops.problem-report-updates.post:body": (() => {
+  const local0 = /^PR-[0-9A-F]{10}(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['reference'] === 'string') &&
+      local0.test(value['reference']) &&
+      (((value['state'] === 'open')) || ((value['state'] === 'in_progress')) || ((value['state'] === 'resolved'))) &&
+      (((typeof value['assigneeId'] === 'string') && local1.test(value['assigneeId'])) || ((value['assigneeId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }
+  })(),
+  "ops.problem-reports.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "ops.sessions-live.get:query": (() => {
   const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
   const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -4620,6 +4640,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 2
     )
   }),
+  "support.my-problem-reports.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
   "support.network-tool-runs.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -4642,6 +4668,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "support.problem-report-escalations.post:body": (() => {
+  const local0 = /^PR-[0-9A-F]{10}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['reference'] === 'string') &&
+      local0.test(value['reference']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "support.problem-report-status.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

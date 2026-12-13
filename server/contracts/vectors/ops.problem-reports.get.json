@@ -1,0 +1,174 @@
+{
+  "route": "ops.problem-reports.get",
+  "vectors": [
+    {
+      "name": "inbox",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "reports": [
+            {
+              "reference": "PR-0A1B2C3D4E",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "category": "technical",
+              "escalatedAt": null,
+              "route": "/rad/[assignmentId]",
+              "appVersion": "1.4.0",
+              "browser": {
+                "family": "chromium",
+                "major": 126
+              },
+              "syncState": "SYNCED",
+              "apiVersion": "1.333.0",
+              "createdAt": "2026-12-10T08:00:00.000Z",
+              "state": "open",
+              "assigneeId": null,
+              "stateChangedAt": null
+            },
+            {
+              "reference": "PR-5E6F7A8B9C",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02",
+              "category": "course",
+              "escalatedAt": "2026-12-11T09:30:00.000Z",
+              "route": null,
+              "appVersion": "1.4.0+0a1b2c3",
+              "browser": {
+                "family": "firefox",
+                "major": null
+              },
+              "syncState": null,
+              "apiVersion": null,
+              "createdAt": "2026-12-09T14:00:00.000Z",
+              "state": "in_progress",
+              "assigneeId": "00000000-0000-4000-8000-0000000b0b01",
+              "stateChangedAt": "2026-12-11T10:00:00.000Z"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "reports": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "headers": {
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000e1501"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000e1502"
+        }
+      }
+    },
+    {
+      "name": "query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        },
+        "query": {
+          "limit": "5"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000e1503"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000e1504"
+        }
+      }
+    }
+  ]
+}

@@ -310,7 +310,7 @@ export const mentorshipTransferRoutes = [
 ] as const;
 
 // NF-A-MENTOR-ZAMJENA-SRV (Ductus#2071; orchestrator 6 Dec 2026): a mentor's temporary substitute
-// (sick leave, absence; migration 20261223490000_mentor_substitution.sql). The mentor of an open
+// (sick leave, absence; migration 20261223530000_mentor_substitution.sql). The mentor of an open
 // mentorship proposes another confirmed teacher of the institution for a period; an administrator
 // confirms or declines it; while the period runs the substitute holds the mentor's rights on that
 // work and when it ends they end by themselves. The mentor's private notes never pass to the

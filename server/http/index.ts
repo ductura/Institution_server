@@ -149,6 +149,8 @@ export {
   createAnalysisRoutesFor,
 } from "./analysis/index.ts";
 export {
+  createOperatorProblemReportRoutes,
+  createOperatorProblemReportRoutesFor,
   createProblemReportInboxRoutes,
   createProblemReportInboxRoutesFor,
 } from "./problem-report-inbox/index.ts";
