@@ -33,8 +33,10 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-ALTER TABLE collaboration.milestone_version
-  DROP CONSTRAINT milestone_version_milestone_id_institution_id_fkey;
+-- On purpose (decision (1) above): a version may outlive its milestone. No client relies on
+-- the key; every read and write of a version goes through the RPCs below.
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE collaboration.milestone_version DROP CONSTRAINT milestone_version_milestone_id_institution_id_fkey;
 
 -- Whether a teacher of the assignment sees a version: confirmed, and sent for review or
 -- its work submitted (a withdrawn submission is not a submission, app.document_submitted).
