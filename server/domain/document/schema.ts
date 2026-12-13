@@ -454,12 +454,13 @@ export type PasteMark = { pasteId: string; sourceId?: SourceId; type: "paste" };
 
 /** A mark without attributes is a string, one with attributes an object (§3). */
 export type MarkV4 =
-  Mark | "sup" | "sub" | "imported" | HighlightMark | LangMark | LinkMark | PasteMark;
+  Mark | "underline" | "sup" | "sub" | "imported" | HighlightMark | LangMark | LinkMark | PasteMark;
 
 /** Canonical order of mark types (§3); each type appears at most once. */
 export const MARK_V4_ORDER = [
   "bold",
   "italic",
+  "underline",
   "sup",
   "sub",
   "highlight",
