@@ -139688,7 +139688,7 @@
     "/api/v1/student/data-exports": {
       "post": {
         "operationId": "student.data-exports.post",
-        "summary": "A signed-in person asks for the package of all their own works at once: exactly {}, at most 64 bytes, as application/json. Only the caller's own works are in the package. For each submission it holds the DOCX, the PDF when the converter is configured, the portable record (as student.portable-record.get) with its verifiable signature, the declaration and the notes; for a work never submitted, its last saved version and its evidence. It never holds the work history or intermediate versions, never the time of each change, and nothing in it states who wrote the text. One export may be open at a time (409 conflict) and at most 3 own requests are accepted in 24 hours (429 too_many_requests). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with student.data-export.get within 24 hours after it is ready, and the state is followed in institution.student-data-exports.get, which lists the caller's own exports.",
+        "summary": "A signed-in person asks for the package of all their own works at once: exactly {}, at most 64 bytes, as application/json. Only the caller's own works are in the package. For each submission it holds the DOCX, the PDF when the converter is configured, the portable record (as student.portable-record.get) with its verifiable signature, the declaration and the notes; for a work never submitted, its last saved version and its evidence. It never holds the work history or intermediate versions, never the time of each change, and nothing in it states who wrote the text. One export may be open at a time (409 conflict) and at most 3 own requests are accepted in 24 hours (429 too_many_attempts). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with student.data-export.get within 24 hours after it is ready, and the state is followed in institution.student-data-exports.get, which lists the caller's own exports.",
         "x-access": "signed_in",
         "x-inventory": "app/api/student/data-exports/route.ts",
         "requestBody": {
@@ -140218,7 +140218,7 @@
             }
           },
           "429": {
-            "description": "too_many_requests",
+            "description": "too_many_attempts",
             "content": {
               "application/json": {
                 "schema": {
@@ -140229,15 +140229,15 @@
                   ],
                   "properties": {
                     "error": {
-                      "const": "too_many_requests",
+                      "const": "too_many_attempts",
                       "type": "string"
                     },
                     "code": {
-                      "const": "too_many_requests",
+                      "const": "too_many_attempts",
                       "type": "string"
                     },
                     "messageKey": {
-                      "const": "errors.tooManyRequests",
+                      "const": "errors.tooManyAttempts",
                       "type": "string"
                     },
                     "status": {
@@ -140373,8 +140373,8 @@
           },
           {
             "status": 429,
-            "code": "too_many_requests",
-            "key": "errors.too_many_requests"
+            "code": "too_many_attempts",
+            "key": "errors.too_many_attempts"
           },
           {
             "status": 503,

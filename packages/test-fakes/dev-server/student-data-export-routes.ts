@@ -97,7 +97,7 @@ export const STUDENT_DATA_EXPORT_HANDLERS: Handlers = {
       3
     ) {
       return {
-        error: "too_many_requests",
+        error: "too_many_attempts",
         body: { reason: "own_export_daily_limit", reasonKey: "ownWorksExport.dailyLimit" },
       };
     }

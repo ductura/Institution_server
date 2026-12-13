@@ -222,8 +222,8 @@ const OwnOpenConflict = closed({
   ),
 });
 const OwnDailyLimit = closed({
-  error: Type.Literal("too_many_requests"),
-  ...problemFields("too_many_requests", 429),
+  error: Type.Literal("too_many_attempts"),
+  ...problemFields("too_many_attempts", 429),
   reason: Type.Optional(
     Type.Literal(OWN_EXPORT_DAILY_LIMIT, {
       description:
@@ -244,7 +244,7 @@ export const studentOwnDataExportsPost = defineRoute({
   inventory: "app/api/student/data-exports/route.ts",
   access: "signed_in",
   summary:
-    "A signed-in person asks for the package of all their own works at once: exactly {}, at most 64 bytes, as application/json. Only the caller's own works are in the package. For each submission it holds the DOCX, the PDF when the converter is configured, the portable record (as student.portable-record.get) with its verifiable signature, the declaration and the notes; for a work never submitted, its last saved version and its evidence. It never holds the work history or intermediate versions, never the time of each change, and nothing in it states who wrote the text. One export may be open at a time (409 conflict) and at most 3 own requests are accepted in 24 hours (429 too_many_requests). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with student.data-export.get within 24 hours after it is ready, and the state is followed in institution.student-data-exports.get, which lists the caller's own exports.",
+    "A signed-in person asks for the package of all their own works at once: exactly {}, at most 64 bytes, as application/json. Only the caller's own works are in the package. For each submission it holds the DOCX, the PDF when the converter is configured, the portable record (as student.portable-record.get) with its verifiable signature, the declaration and the notes; for a work never submitted, its last saved version and its evidence. It never holds the work history or intermediate versions, never the time of each change, and nothing in it states who wrote the text. One export may be open at a time (409 conflict) and at most 3 own requests are accepted in 24 hours (429 too_many_attempts). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with student.data-export.get within 24 hours after it is ready, and the state is followed in institution.student-data-exports.get, which lists the caller's own exports.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 64,
@@ -266,7 +266,7 @@ export const studentOwnDataExportsPost = defineRoute({
     error(422, "invalid_input"),
     error(403, "forbidden"),
     error(409, "conflict", OwnOpenConflict),
-    error(429, "too_many_requests", OwnDailyLimit),
+    error(429, "too_many_attempts", OwnDailyLimit),
     error(503, "unavailable"),
   ],
 });

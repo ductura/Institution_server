@@ -417,7 +417,7 @@ describe("student.data-exports.post", () => {
                 status:
                   new Map([
                     ["conflict", "conflict"],
-                    ["too_many_requests", "too_many"],
+                    ["too_many_attempts", "too_many"],
                     ["forbidden", "forbidden"],
                     ["unauthorized", "unauthenticated"],
                     ["invalid_input", "invalid"],
@@ -471,7 +471,7 @@ describe("student.data-exports.post", () => {
     got = await post(`${base}${OWN_PATH}`, ok);
     expect(got.status).toBe(429);
     expect(await got.json()).toMatchObject({
-      error: "too_many_requests",
+      error: "too_many_attempts",
       reason: "own_export_daily_limit",
       reasonKey: "ownWorksExport.dailyLimit",
     });

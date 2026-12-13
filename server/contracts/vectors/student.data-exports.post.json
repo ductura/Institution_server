@@ -385,7 +385,7 @@
     {
       "name": "daily-limit",
       "kind": "error",
-      "code": "too_many_requests",
+      "code": "too_many_attempts",
       "request": {
         "headers": {
           "cookie": "__Host-ductus_session=izmisljeni-token-referade-00000000000000001",
@@ -399,9 +399,9 @@
         "status": 429,
         "contentType": "application/json",
         "body": {
-          "error": "too_many_requests",
-          "code": "too_many_requests",
-          "messageKey": "errors.tooManyRequests",
+          "error": "too_many_attempts",
+          "code": "too_many_attempts",
+          "messageKey": "errors.tooManyAttempts",
           "status": 429,
           "requestId": "00000000-0000-4000-8000-0000000013a1",
           "reason": "own_export_daily_limit",

@@ -2106,7 +2106,7 @@ export type Operations = {
     query: undefined;
     body: { [key: string]: unknown };
     success: { status: 201; body: { "exportId": string; "token": string }; headers: { "cache-control"?: string } };
-    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "too_many_requests" | "unavailable";
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "too_many_attempts" | "unavailable";
   };
   "student.deadline-history.get": {
     params: { "assignmentId": string };
