@@ -509,6 +509,9 @@ const VIEW_DEFAULTS = [
   ["view.works_sort", "rok"],
   ["view.calendar", "tjedan"],
   ["view.show_completed", true],
+  ["shortcuts.enabled", true],
+  ["shortcuts.single_key", true],
+  ["shortcuts.preset", "standardni"],
   ["privacy.show_presence", true],
   ["privacy.photo_visibility", "institution"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
@@ -529,6 +532,9 @@ describe("personal settings", () => {
       "view.works_sort",
       "view.calendar",
       "view.show_completed",
+      "shortcuts.enabled",
+      "shortcuts.single_key",
+      "shortcuts.preset",
       "privacy.show_presence",
       "privacy.photo_visibility",
     ]);
@@ -586,6 +592,33 @@ describe("personal settings", () => {
       codeOf({ level: "institution", key: "view.show_completed", value: true, bound: null }),
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(defaultOf("view.show_completed")).toBe(true);
+  });
+
+  // POST-SRV-PRECACI-KLJUCEVI: the personal keys of the keyboard shortcuts.
+  it("takes both booleans for the shortcuts switches, at the personal level alone", () => {
+    for (const key of ["shortcuts.enabled", "shortcuts.single_key"]) {
+      expect(personal(key, true)).toBeNull();
+      expect(personal(key, false)).toBeNull();
+      expect(personal(key, null)).toBeNull();
+      for (const value of ["true", 1, 0, [], {}, undefined])
+        expect(personal(key, value), `${key} ${String(value)}`).toBe("SETTING_INVALID_VALUE");
+      expect(codeOf({ level: "institution", key, value: true, bound: null })).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+      expect(defaultOf(key)).toBe(true);
+      expect(settingOf(key)?.levels).toEqual(["personal"]);
+      expect(settingOf(key)?.group).toBe("shortcuts");
+    }
+  });
+
+  it("takes only the two layouts for shortcuts.preset", () => {
+    for (const value of ["standardni", "zamjenski"])
+      expect(personal("shortcuts.preset", value)).toBeNull();
+    expect(personal("shortcuts.preset", null)).toBeNull();
+    for (const value of ["", "Standardni", "zamjenski ", "custom", 1, true, [], {}, undefined])
+      expect(personal("shortcuts.preset", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(defaultOf("shortcuts.preset")).toBe("standardni");
+    expect(settingOf("shortcuts.preset")?.group).toBe("shortcuts");
   });
 
   // POST-SRV-PRIVATNOST-KLJUCEVI: the personal keys of privacy.

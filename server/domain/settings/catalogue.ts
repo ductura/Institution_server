@@ -147,6 +147,34 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: true,
     group: "view",
   }),
+  // POST-SRV-PRECACI-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds):
+  // the personal keys of the keyboard shortcuts. single_key can be turned off
+  // on its own (WCAG 2.1.4: a shortcut of one character must be switchable
+  // off); preset is the layout: "standardni", or "zamjenski" for keyboards on
+  // which the standard keys collide with Croatian characters. Free remapping
+  // of each key is not here: the catalogue has no kind for a map.
+  define({
+    key: "shortcuts.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "shortcuts",
+  }),
+  define({
+    key: "shortcuts.single_key",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "shortcuts",
+  }),
+  define({
+    key: "shortcuts.preset",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standardni",
+    values: ["standardni", "zamjenski"],
+    group: "shortcuts",
+  }),
   // POST-SRV-PRIVATNOST-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds):
   // the personal keys of privacy. This only puts the keys in the catalogue;
   // applying them when state and picture are read is POST-SRV-PRIVATNOST-PRIMJENA.

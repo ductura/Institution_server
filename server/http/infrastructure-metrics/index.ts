@@ -9,6 +9,11 @@
 // carries only numbers and closed words, never a host, an address or a text
 // of an error. An answer outside the contract, or a throw, is 503 and the
 // throw is reported.
+//
+// SRV-INFRA-METRIKE-PROSIRENJE (Design Studio 11. 12. 2026.): the host and
+// every point of the series also carry the disk and the network (bytes per
+// second), and `servers` lists each server reporting under its ordinal from
+// 1: today one entry, the process that answers. No name, address or host.
 import { Value } from "@sinclair/typebox/value";
 
 import {
@@ -94,6 +99,26 @@ function hostOf(sample: HostSample | null) {
     memoryLimitBytes: sample?.memoryLimitBytes ?? null,
     memoryUsedBytes: sample?.memoryUsedBytes ?? null,
     uptimeSeconds: sample?.uptimeSeconds ?? null,
+    diskTotalBytes: sample?.diskTotalBytes ?? null,
+    diskUsedBytes: sample?.diskUsedBytes ?? null,
+    networkReceivedBytesPerSecond: sample?.networkReceivedBytesPerSecond ?? null,
+    networkSentBytesPerSecond: sample?.networkSentBytesPerSecond ?? null,
+  };
+}
+
+/** The numbers of the one server that answers, under the neutral label 1. */
+function thisServer(sample: HostSample | null, uptimeSeconds: number) {
+  return {
+    ordinal: 1,
+    uptimeSeconds,
+    residentBytes: sample?.residentBytes ?? null,
+    cpuBusyPercent: sample?.cpuBusyPercent ?? null,
+    load1: sample?.load1 ?? null,
+    memoryUsedBytes: sample?.memoryUsedBytes ?? null,
+    diskTotalBytes: sample?.diskTotalBytes ?? null,
+    diskUsedBytes: sample?.diskUsedBytes ?? null,
+    networkReceivedBytesPerSecond: sample?.networkReceivedBytesPerSecond ?? null,
+    networkSentBytesPerSecond: sample?.networkSentBytesPerSecond ?? null,
   };
 }
 
@@ -132,16 +157,21 @@ export function createInfrastructureMetricsRoute(options: InfrastructureMetricsO
             load1: sample.load1,
             memoryUsedBytes: sample.memoryUsedBytes,
             residentBytes: sample.residentBytes,
+            diskUsedBytes: sample.diskUsedBytes,
+            networkReceivedBytesPerSecond: sample.networkReceivedBytesPerSecond,
+            networkSentBytesPerSecond: sample.networkSentBytesPerSecond,
           }));
+        const uptimeSeconds = Math.max(0, Math.floor(processUptimeMs() / 1000));
         const body = {
           permission: INFRASTRUCTURE_PERMISSION,
           at: iso(at),
           range,
           sampleIntervalSeconds: Math.max(1, Math.round((sampler?.intervalMs ?? 15_000) / 1000)),
           cluster: { serversReporting: 1 },
+          servers: [thisServer(latest, uptimeSeconds)],
           host: hostOf(latest),
           process: {
-            uptimeSeconds: Math.max(0, Math.floor(processUptimeMs() / 1000)),
+            uptimeSeconds,
             residentBytes: latest?.residentBytes ?? null,
           },
           connections,

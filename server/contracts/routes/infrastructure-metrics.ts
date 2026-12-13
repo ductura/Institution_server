@@ -16,6 +16,14 @@ import { INFRASTRUCTURE_PERMISSION } from "./infrastructure-permission.ts";
 // Only numbers and closed words: never a host name, an address, a port, a
 // connection string, a user, a secret, an environment value or an error text.
 // It names no work, submission, evidence or person (C-23).
+//
+// SRV-INFRA-METRIKE-PROSIRENJE (Design Studio 11. 12. 2026., plan
+// OPERATER-EKRANI.md §3.1): the disk (total and used bytes of the server's
+// file system), the network (received and sent bytes per second, now and in
+// the series) and the numbers of each server under a neutral label, its
+// ordinal from 1 (never a name, an address or a host). Every new field is
+// optional, so the change stays additive for clients of 1.x; this server
+// always sends them.
 
 /** The ranges of the time series, newest last; 15m when the query names none. */
 export const INFRASTRUCTURE_RANGES = ["5m", "15m", "1h"] as const;
@@ -55,6 +63,7 @@ const Bytes = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
 const Seconds = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
 const Percent = Type.Number({ minimum: 0, maximum: 100 });
 const Load = Type.Number({ minimum: 0, maximum: 1_000_000 });
+const BytesPerSecond = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
 const Connection = literals(INFRASTRUCTURE_CONNECTION_STATES);
 
 /** One point of the time series; a value this server could not read is null. */
@@ -68,6 +77,12 @@ export const InfrastructurePoint = closed({
   memoryUsedBytes: nullable(Bytes),
   /** Memory resident in the server process. */
   residentBytes: nullable(Bytes),
+  /** Bytes in use on the server's file system. */
+  diskUsedBytes: Type.Optional(nullable(Bytes)),
+  /** Bytes received per second over the network since the sample before (loopback not counted). */
+  networkReceivedBytesPerSecond: Type.Optional(nullable(BytesPerSecond)),
+  /** Bytes sent per second over the network since the sample before (loopback not counted). */
+  networkSentBytesPerSecond: Type.Optional(nullable(BytesPerSecond)),
 });
 export type InfrastructurePoint = Static<typeof InfrastructurePoint>;
 
@@ -86,8 +101,35 @@ export const InfrastructureHost = closed({
   memoryLimitBytes: nullable(Bytes),
   memoryUsedBytes: nullable(Bytes),
   uptimeSeconds: nullable(Seconds),
+  /** Size of the server's file system in bytes. */
+  diskTotalBytes: Type.Optional(nullable(Bytes)),
+  /** Bytes in use on the server's file system. */
+  diskUsedBytes: Type.Optional(nullable(Bytes)),
+  networkReceivedBytesPerSecond: Type.Optional(nullable(BytesPerSecond)),
+  networkSentBytesPerSecond: Type.Optional(nullable(BytesPerSecond)),
 });
 export type InfrastructureHost = Static<typeof InfrastructureHost>;
+
+/** The most servers one answer lists; the same bound as serversReporting. */
+export const INFRASTRUCTURE_SERVERS_MAX = 1024;
+
+/**
+ * The numbers of one server under its neutral label: the ordinal, from 1 in
+ * the order of the answer. Never a name, an address, a host or a port.
+ */
+export const InfrastructureServer = closed({
+  ordinal: Type.Integer({ minimum: 1, maximum: INFRASTRUCTURE_SERVERS_MAX }),
+  uptimeSeconds: Seconds,
+  residentBytes: nullable(Bytes),
+  cpuBusyPercent: nullable(Percent),
+  load1: nullable(Load),
+  memoryUsedBytes: nullable(Bytes),
+  diskTotalBytes: nullable(Bytes),
+  diskUsedBytes: nullable(Bytes),
+  networkReceivedBytesPerSecond: nullable(BytesPerSecond),
+  networkSentBytesPerSecond: nullable(BytesPerSecond),
+});
+export type InfrastructureServer = Static<typeof InfrastructureServer>;
 
 export const InfrastructureConnections = closed({
   mainDatabase: Connection,
@@ -107,8 +149,12 @@ export const InfrastructureMetrics = closed({
   sampleIntervalSeconds: Type.Integer({ minimum: 1, maximum: 3600 }),
   cluster: closed({
     /** Server processes whose numbers this answer carries; today always the one that answers. */
-    serversReporting: Type.Integer({ minimum: 1, maximum: 1024 }),
+    serversReporting: Type.Integer({ minimum: 1, maximum: INFRASTRUCTURE_SERVERS_MAX }),
   }),
+  /** One entry per server reporting, ordinals 1 to serversReporting in order. */
+  servers: Type.Optional(
+    Type.Array(InfrastructureServer, { minItems: 1, maxItems: INFRASTRUCTURE_SERVERS_MAX }),
+  ),
   host: InfrastructureHost,
   process: closed({
     uptimeSeconds: Seconds,
