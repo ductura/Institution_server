@@ -5406,6 +5406,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
   ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
+  ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
   -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
   ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
   -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.

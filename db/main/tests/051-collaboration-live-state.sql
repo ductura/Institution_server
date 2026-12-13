@@ -224,6 +224,8 @@ SELECT bag_eq(
             ('collaboration.list_consultation_task_details(text)'),
             ('collaboration.list_private_notes(text)'),
             ('collaboration.save_private_note(text,uuid,text)'),
+            ('collaboration.get_teacher_studio(text)'),
+            ('collaboration.save_teacher_studio(text,bigint,text)'),
             ('collaboration.list_text_notes(text,bigint)'),
             ('collaboration.create_text_note(text,bigint,text,text,jsonb,text)'),
             ('collaboration.update_text_note(text,uuid,integer,text,text,text)'),
@@ -246,6 +248,7 @@ SELECT bag_eq(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.pronamespace = 'collaboration'::regnamespace AND has_function_privilege('ductus_retention', p.oid, 'EXECUTE') $$,
   $$ VALUES ('collaboration.delete_live_state(text,uuid)'), ('collaboration.delete_revision_requests(text,uuid)'),
+            ('collaboration.delete_teacher_studio(text,uuid)'),
             ('collaboration.delete_teacher_notes(text,uuid)'), ('collaboration.delete_work_messages(text,uuid)'),
             ('collaboration.delete_working_criteria(text,uuid)'), ('collaboration.delete_work_rubric_levels(text,uuid)'), ('collaboration.delete_work_reviews(text,uuid)'), ('collaboration.delete_direct_edit(text,uuid)'),
             ('collaboration.delete_work_self_notes(text,uuid)'), ('collaboration.delete_work_items_seen(text,uuid)'),

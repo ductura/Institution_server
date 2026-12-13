@@ -165,6 +165,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'revision_plan_review', '364-collaboration-revision-plan-marks.sql'),
     ('collaboration', 'teacher_note', '158-teacher-notes-access.sql'),
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
+    ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
     ('collaboration', 'teacher_reading_progress', '356-teacher-reading-progress.sql'),
     ('collaboration', 'teacher_text_note', '361-teacher-text-note.sql'),
     ('collaboration', 'teacher_working_criterion', '165-teacher-working-criterion-access.sql'),

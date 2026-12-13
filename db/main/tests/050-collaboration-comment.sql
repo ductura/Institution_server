@@ -199,6 +199,8 @@ SELECT bag_eq(
             ('collaboration.list_consultation_task_details(text)'),
             ('collaboration.list_private_notes(text)'),
             ('collaboration.save_private_note(text,uuid,text)'),
+            ('collaboration.get_teacher_studio(text)'),
+            ('collaboration.save_teacher_studio(text,bigint,text)'),
             ('collaboration.list_text_notes(text,bigint)'),
             ('collaboration.create_text_note(text,bigint,text,text,jsonb,text)'),
             ('collaboration.update_text_note(text,uuid,integer,text,text,text)'),
