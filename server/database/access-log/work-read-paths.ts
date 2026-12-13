@@ -114,7 +114,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     fn: "app.read_replay_restores",
     returns: "content",
     surfaces: ["replay"],
-    proof: "db/main/tests/364-replay-restores.sql",
+    proof: "db/main/tests/365-replay-restores.sql",
     callers: ["server/database/replay-restores/index.ts"],
   },
   {

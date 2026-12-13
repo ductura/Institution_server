@@ -607,7 +607,7 @@ export const replay = defineRoute({
                 "and restoredFromRevision, the earlier revision whose text it put back, always " +
                 "lower. The segment's change is the restore, to be shown as one, never as typing " +
                 "or a paste. A segment without an entry restored nothing; the same for owner and " +
-                "teacher. Sent on every page since 1.343.0.",
+                "teacher. Sent on every page since 1.345.0.",
             },
           ),
         ),
