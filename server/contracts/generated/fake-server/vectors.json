@@ -40606,6 +40606,265 @@
     }
   },
   {
+    "route": "institution.reports-export.get",
+    "name": "activity-week",
+    "request": {
+      "query": {
+        "report": "activity",
+        "week": "2026-W48",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"izvjesce-aktivnost-2026-12-13.csv\""
+      },
+      "body": "77u/d2Vlaztwcm9ncmFtbWU7c3R1ZGVudHM7c3RhcnRlZDt3cml0aW5nO3N1Ym1pdHRlZA0KMjAyNi1XNDg7Z3JhZHVhdGU7MzU7MjA7MTU7DQoyMDI2LVc0ODt1bmtub3duOzU7MDswOzANCg=="
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "totals-programme",
+    "request": {
+      "query": {
+        "report": "totals",
+        "programme": "graduate",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"izvjesce-ukupno-2026-12-13.csv\""
+      },
+      "body": "77u/d2Vlaztwcm9ncmFtbWU7c3R1ZGVudHM7c3RhcnRlZDt3cml0aW5nO3N1Ym1pdHRlZA0KYWxsO2dyYWR1YXRlOzM1OzMwOzI1OzIwDQo="
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "mentor-workload",
+    "request": {
+      "query": {
+        "report": "mentor-workload",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"izvjesce-mentori-2026-12-13.csv\""
+      },
+      "body": "77u/cHJvZ3JhbW1lO21lbnRvcnM7bWVudGVlczthd2FpdGluZ1Jldmlldw0KZ3JhZHVhdGU7OzEwOzUNCmFsbDs1OzE1OzUNCg=="
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "group-under-five",
+    "request": {
+      "query": {
+        "report": "activity",
+        "programme": "integrated",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"izvjesce-aktivnost-2026-12-13.csv\""
+      },
+      "body": "77u/d2Vlaztwcm9ncmFtbWU7c3R1ZGVudHM7c3RhcnRlZDt3cml0aW5nO3N1Ym1pdHRlZA0K"
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "no-session",
+    "request": {
+      "query": {
+        "report": "activity",
+        "format": "csv"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e001"
+      }
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "cross-site",
+    "request": {
+      "query": {
+        "report": "activity",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e002"
+      }
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "not-an-administrator",
+    "request": {
+      "query": {
+        "report": "activity",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000e003"
+      }
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "week-with-mentor-workload",
+    "request": {
+      "query": {
+        "report": "mentor-workload",
+        "week": "2026-W48",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e004"
+      }
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "no-format",
+    "request": {
+      "query": {
+        "report": "activity"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e005"
+      }
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "week-not-ended",
+    "request": {
+      "query": {
+        "report": "totals",
+        "week": "2026-W54",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000e006"
+      }
+    }
+  },
+  {
+    "route": "institution.reports-export.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "report": "activity",
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvjesca-ustanove-0000000000"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e007"
+      }
+    }
+  },
+  {
     "route": "institution.retention.get",
     "name": "dry-run",
     "request": {
