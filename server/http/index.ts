@@ -7,7 +7,7 @@ export {
   exitAfterReports,
   installUncaughtCapture,
 } from "../log/index.ts";
-export { createAuthRoutes } from "./auth.ts";
+export { createAuthRoutes, loadAuthDeps } from "./auth.ts";
 export { createStudentNotesRoutesFor } from "./student-notes.ts";
 export {
   createWorkSourceBibliographyRoutesFor,

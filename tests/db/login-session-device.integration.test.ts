@@ -14,6 +14,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  closePools,
   createOwnSessionsPort,
   createOpenSession,
   createSessionDeviceNote,
@@ -22,10 +23,12 @@ import {
 } from "../../server/database/index.ts";
 import { createOidcClient, loadAuthConfig } from "../../server/external/srce-auth/index.ts";
 import {
+  createAuthRoutes,
   createDatabases,
   createLayers,
   createProfileSessionsRoutes,
   finishLogin,
+  loadAuthDeps,
   LOGIN_COOKIE_NAME,
   startLogin,
   startServer,
@@ -57,14 +60,15 @@ const SAFARI_IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const EDGE_WINDOWS =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0";
-const config = loadAuthConfig({
+const AUTH_ENV = {
   NODE_ENV: "test",
   DUCTUS_AUTH_PROVIDER: "aai-eduhr",
   OIDC_ISSUER: ISSUER,
   OIDC_CLIENT_ID: CLIENT_ID,
   OIDC_CLIENT_SECRET: CLIENT_SECRET,
   OIDC_REDIRECT_URI: CALLBACK,
-});
+};
+const config = loadAuthConfig(AUTH_ENV);
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 const app = new pg.Pool({ connectionString: process.env.APP_DATABASE_URL, max: 4 });
@@ -96,6 +100,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await authPool?.end();
   await app.end();
+  // The pool loadAuthDeps reaches through the application withActor.
+  await closePools();
   const ids = [INSTITUTION.id];
   const sessions =
     "SELECT s.id FROM identity.session s JOIN identity.user_account u ON u.id = s.user_id WHERE u.institution_id = ANY($1::uuid[])";
@@ -161,6 +167,55 @@ async function signIn(
     .find((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`) && !c.includes("Max-Age=0"));
   expect(cookie).toBeDefined();
   return cookie!.slice(cookie!.indexOf("=") + 1, cookie!.indexOf(";"));
+}
+
+/**
+ * One whole login of `who` over real HTTP through the production adapter:
+ * createAuthRoutes (its webRequest) over loadAuthDeps (its noteDevice over
+ * the application withActor). Only the provider's fetch and openSession over
+ * this file's ductus_auth login are replaced; the device note is the one the
+ * server uses. The session token the callback set.
+ */
+async function signInOverHttp(who: TestAccount, userAgent: string): Promise<string> {
+  const idp = createTestIdp(who, ISSUER, "aai");
+  const load = (): AuthDeps => ({
+    ...loadAuthDeps(AUTH_ENV),
+    oidc: createOidcClient(config, idp.fetch),
+    openSession: createOpenSession(authPool),
+  });
+  const server = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: APP }),
+    routes: createAuthRoutes(AUTH_ENV, load),
+  });
+  try {
+    const base = `http://127.0.0.1:${server.port}`;
+    const start = await fetch(`${base}/api/v1/auth/login`, {
+      redirect: "manual",
+      headers: { "user-agent": userAgent },
+    });
+    expect(start.status).toBe(303);
+    const attempt = start.headers
+      .getSetCookie()
+      .find((c) => c.startsWith(`${LOGIN_COOKIE_NAME}=`))!;
+    expect(attempt).toBeDefined();
+    const back = new URL(String(idp.approve(new URL(start.headers.get("location")!), CALLBACK)));
+    expect(`${back.origin}${back.pathname}`).toBe(CALLBACK);
+    const response = await fetch(`${base}${back.pathname}${back.search}`, {
+      redirect: "manual",
+      headers: { cookie: attempt.slice(0, attempt.indexOf(";")), "user-agent": userAgent },
+    });
+    expect(response.status).toBe(303);
+    const cookie = response.headers
+      .getSetCookie()
+      .find((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`) && !c.includes("Max-Age=0"));
+    expect(cookie).toBeDefined();
+    return cookie!.slice(cookie!.indexOf("=") + 1, cookie!.indexOf(";"));
+  } finally {
+    await server.close();
+  }
 }
 
 /** The session row id of a token, as the list names it. */
@@ -260,5 +315,29 @@ describe("the device of every session is noted at login", () => {
       platform: "linux",
       current: true,
     });
+  });
+
+  it("a login over the production HTTP adapter notes the device (webRequest and loadAuthDeps)", async () => {
+    // Fails if webRequest stops passing the User-Agent or loadAuthDeps stops
+    // giving noteDevice: the phone would then be "unknown", the bug itself.
+    const ana = account(`sub-ana-${suffix}`, "ana");
+    const phone = await signInOverHttp(ana, SAFARI_IPHONE);
+    const laptop = await signInOverHttp(ana, FIREFOX_LINUX);
+    const [phoneId, laptopId] = [await sessionIdOf(phone), await sessionIdOf(laptop)];
+    const listed = await listAs(laptop, EDGE_WINDOWS);
+    expect(
+      listed.map((each) => [each.sessionId, each.browser, each.platform, each.current]),
+    ).toEqual([
+      [laptopId, "firefox", "linux", true],
+      [phoneId, "safari", "ios", false],
+    ]);
+    const { rows } = await admin.query<{ row: string }>(
+      "SELECT to_jsonb(d)::text AS row FROM identity.session_device d WHERE session_id = ANY($1::uuid[])",
+      [[phoneId, laptopId]],
+    );
+    expect(rows).toHaveLength(2);
+    for (const { row } of rows) {
+      expect(row).not.toMatch(/Mozilla|Firefox\/|iPhone OS|140|127\.0\.0\.1/u);
+    }
   });
 });
