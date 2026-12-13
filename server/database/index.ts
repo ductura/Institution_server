@@ -511,6 +511,12 @@ export {
   createReplaySessionReader,
   createReplaySource,
 } from "./replay-source.ts";
+export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
+export type {
+  ReplayRestoreMark,
+  ReplayRestoreReader,
+  ReplayRestoresResult,
+} from "./replay-restores/index.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,

@@ -588,6 +588,29 @@ export const replay = defineRoute({
             },
           ),
         ),
+        // SRV-VRACANJE-VERZIJE-DNEVNIK: per segment on this page whose revision was recorded
+        // as a restore of an earlier version. Optional for clients of older versions; this
+        // server always sends it.
+        restores: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({
+              kind: Type.Literal("restore"),
+              revision: Positive,
+              restoredFromRevision: Positive,
+            }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose revision the server recorded as a restore " +
+                "of an earlier version (work.restore.post): the revision the segment committed " +
+                "and restoredFromRevision, the earlier revision whose text it put back, always " +
+                "lower. The segment's change is the restore, to be shown as one, never as typing " +
+                "or a paste. A segment without an entry restored nothing; the same for owner and " +
+                "teacher. Sent on every page since 1.343.0.",
+            },
+          ),
+        ),
         // REPRO-SESIJE-SRV (D-239): the writing sessions of the whole record, first page only.
         // Optional for clients of older versions; this server always sends it.
         sessions: Type.Optional(

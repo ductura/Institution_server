@@ -27,9 +27,19 @@
 // (evidence.segment), read through the same viewers and the same cut; nothing
 // of the record is written or changed, and the segment bytes are as stored.
 // No pace, pause or speed is derived from the times (D-239).
+//
+// SRV-VRACANJE-VERZIJE-DNEVNIK (Daniel 13. 12. 2026): the page also names, for
+// each of its segments whose revision the server recorded as a restore of an
+// earlier version (evidence.revision_restore, work.restore.post), that
+// revision and the revision whose text it restored (`restores`). The editor
+// writes a restore as one change of the whole sheet with the source
+// `unattributed`, never `paste`, so neither the steps nor the process summary
+// show it as typing or a paste; this mark says what it was. Read after the
+// listing, through the same viewers and the same cut, like the resolutions.
 import type {
   ReplayHead,
   ReplayResolutionReader,
+  ReplayRestoreReader,
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySource,
@@ -84,10 +94,18 @@ export type ReplayReaderDeps = {
   readonly resolutions: ReplayResolutionReader;
   /** Bound to the same session as `source`; the writing session of each segment. */
   readonly sessions: ReplaySessionReader;
+  /** Bound to the same session as `source`; the restores of the record. */
+  readonly restores: ReplayRestoreReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
 export type ReplayResolution = { kind: "keep_local"; conflictBaseRevision: number };
+
+/**
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: the segment committed `revision`, which the
+ * server recorded as a restore of the text of `restoredFromRevision`.
+ */
+export type ReplayRestore = { kind: "restore"; revision: number; restoredFromRevision: number };
 
 /**
  * REPRO-SESIJE-SRV: one writing session of the record. `number` counts from
@@ -116,6 +134,8 @@ export type ReplayPage = {
   resumeDocuments: Record<string, string>;
   /** Per segment on this page that was committed over a conflict: what it resolved. */
   resolutions: Record<string, ReplayResolution>;
+  /** Per segment on this page whose revision was recorded as a restore: what it restored. */
+  restores: Record<string, ReplayRestore>;
   /** Only on the first page: every writing session of the record up to `head`; else empty. */
   sessions: ReplaySession[];
 };
@@ -128,6 +148,7 @@ export type ReplayUnavailableReason =
   | "segment_mismatch"
   | "checkpoints_unavailable"
   | "resolutions_unavailable"
+  | "restores_unavailable"
   | "sessions_unavailable"
   | "start_missing";
 
@@ -249,6 +270,7 @@ export async function readReplayPage(
     segments: [],
     resumeDocuments: {},
     resolutions: {},
+    restores: {},
     sessions: [],
   };
   if (hashes.length === 0) {
@@ -383,6 +405,27 @@ export async function readReplayPage(
       page.resolutions[mark.segmentHash] = {
         kind: "keep_local",
         conflictBaseRevision: mark.conflictBaseRevision,
+      };
+    }
+  }
+
+  // SRV-VRACANJE-VERZIJE-DNEVNIK: as the resolutions. A restore is recorded
+  // after the revision it names is committed, so a mark can appear on a later
+  // read of the same page; it never disappears, the table is append-only.
+  let restored;
+  try {
+    restored = await deps.restores.readRestores(documentId);
+  } catch {
+    return unavailable("restores_unavailable");
+  }
+  if (restored.status === "unauthenticated") return { status: "unauthenticated" };
+  if (restored.status !== "found") return unavailable("restores_unavailable");
+  for (const mark of restored.marks) {
+    if (onPage.has(mark.segmentHash)) {
+      page.restores[mark.segmentHash] = {
+        kind: "restore",
+        revision: mark.revision,
+        restoredFromRevision: mark.restoredFromRevision,
       };
     }
   }

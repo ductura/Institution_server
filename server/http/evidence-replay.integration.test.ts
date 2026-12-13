@@ -51,6 +51,14 @@ const mark = (hash: string, base: unknown): Row =>
     ["segment_hash", hash],
     ["conflict_base_revision", base],
   ]);
+// SRV-VRACANJE-VERZIJE-DNEVNIK: what app.read_replay_restores answers for this session.
+let restores: Row[] | Error = [];
+const restoreRow = (hash: string, revision: unknown, from: unknown): Row =>
+  Object.fromEntries([
+    ["segment_hash", hash],
+    ["revision", revision],
+    ["restored_from_revision", from],
+  ]);
 // REPRO-SESIJE-SRV: what app.read_replay_sessions answers for this session.
 let sessions: Row[] | Error = [];
 const sessionRow = (hash: string, session: unknown, minute: unknown): Row =>
@@ -83,6 +91,10 @@ const withActor = (async (token, fn) => {
         if (sessions instanceof Error) throw sessions;
         return { rows: sessions as never[], rowCount: sessions.length };
       }
+      if (text.includes("read_replay_restores")) {
+        if (restores instanceof Error) throw restores;
+        return { rows: restores as never[], rowCount: restores.length };
+      }
       if (text.includes("read_replay_resolutions")) {
         if (resolutions instanceof Error) throw resolutions;
         return { rows: resolutions as never[], rowCount: resolutions.length };
@@ -106,6 +118,7 @@ function reset() {
   reads.mockClear();
   checkpoints = [{ content_hash: sha(page.startDocument), body: page.startDocument }];
   resolutions = [];
+  restores = [];
   sessions = [sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE)];
   sources = {
     [DOC]: found([HASH]),
@@ -201,14 +214,17 @@ describe("every vector of evidence.replay.post", () => {
 describe("A. access comes from the session and the database only", () => {
   it("the token goes only to withActor; the RPC gets only the document id", async () => {
     await post(JSON.stringify({ documentId: DOC, from: 0 }));
-    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN, TOKEN]);
+    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN, TOKEN, TOKEN]);
     expect(queries[0]?.values).toEqual([DOC]);
     // F4-EDI-R05-SRV (B2): the resolutions are read last, by the document id only.
     expect(queries[2]?.text).toContain("read_replay_resolutions");
     expect(queries[2]?.values).toEqual([DOC]);
-    // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
-    expect(queries[3]?.text).toContain("read_replay_sessions");
+    // SRV-VRACANJE-VERZIJE-DNEVNIK: the restores after them, by the document id only.
+    expect(queries[3]?.text).toContain("read_replay_restores");
     expect(queries[3]?.values).toEqual([DOC]);
+    // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
+    expect(queries[4]?.text).toContain("read_replay_sessions");
+    expect(queries[4]?.values).toEqual([DOC]);
     for (const q of queries) expect(JSON.stringify(q.values)).not.toContain(TOKEN);
   });
 
@@ -383,6 +399,43 @@ describe("F4-EDI-R05-SRV (B2): the resolutions of the record on the page", () =>
 
   it("a throw from the resolutions is 503 context", async () => {
     resolutions = new Error("izmisljeno");
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(503);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+});
+
+describe("SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of the record on the page", () => {
+  it("names the restore and the revision restored from for a listed segment, as the JCS text", async () => {
+    restores = [restoreRow(HASH, "3", "1"), restoreRow("e".repeat(64), "5", "2")];
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body.restores).toEqual({
+      [HASH]: { kind: "restore", revision: 3, restoredFromRevision: 1 },
+    });
+    // The segment bytes are as stored: the mark is beside them, never in them.
+    expect(body.segments).toEqual([SEGMENT]);
+    expect(answer.body).toBe(JSON.stringify(body));
+    expect(answer.body).not.toContain("e".repeat(64));
+  });
+
+  it("a restore of a later revision is 503 context, never a page without it", async () => {
+    restores = [restoreRow(HASH, "1", "3")];
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(503);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+
+  it("ZD401 from the restores is 401", async () => {
+    restores = Object.assign(new Error("izmisljeno"), { code: "ZD401" });
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(401);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unauthenticated" });
+  });
+
+  it("a throw from the restores is 503 context", async () => {
+    restores = new Error("izmisljeno");
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(503);
     expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
