@@ -1,6 +1,6 @@
 // The mentor's own questions for the defence of a work on the dev fake server
 // (SRV-PREDANO-2). The real rules, the 100 bound and the refusals are
-// create/list_defence_questions in PostgreSQL (20261223460000). This fake keeps
+// create/list_defence_questions in PostgreSQL (20261223540000). This fake keeps
 // the same separation: a question is its author's alone, only a teacher of the
 // work writes and lists, and every other caller (the student too) gets 404.
 import type { Operations } from "../../contracts/index.ts";

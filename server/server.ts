@@ -78,6 +78,7 @@ import {
   createFacultyThresholdRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
+  createTeacherPrivateNotesRoutesFor,
   createTeacherReadingProgressRoutesFor,
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
@@ -158,6 +159,7 @@ import {
   analysisEnabledFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createOperatorProblemReportRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
@@ -600,6 +602,8 @@ async function main(): Promise<void> {
       ...createTeacherSourceRoutesFor(databases.main),
       // The teacher's private working criteria of a work (SRV-1107, B-9).
       ...createTeacherWorkingCriteriaRoutesFor(databases.main, recordTeaching),
+      // The mentor's private notes beside a paragraph of a work (SRV-PREDANO-1).
+      ...createTeacherPrivateNotesRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
       ...createTeacherReadingProgressRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
@@ -900,6 +904,8 @@ async function main(): Promise<void> {
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
       // state; the administrator's log of administrator and operator actions.
       ...createProblemReportInboxRoutesFor(databases.main),
+      // NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+      ...createOperatorProblemReportRoutesFor(databases.main),
       createAdminActionLogRouteFor(databases.main),
       // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
       createAdminActionLogPageRouteFor(databases.main),

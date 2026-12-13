@@ -2600,6 +2600,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "resolved" },
     },
   },
+  // NF-O-PRIJAVE-SRV: the administrator passes the technical report on, the
+  // operator (an administrator stands in) reads the inbox and answers.
+  "support.problem-report-escalations.post": {
+    request: {
+      path: "/api/v1/problem-reports/escalations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { reference: "PR-3B4C5D6E7F" },
+    },
+  },
+  "ops.problem-reports.get": { request: { path: "/api/v1/ops/problem-reports", as: "operater" } },
+  "ops.problem-report-updates.post": {
+    request: {
+      path: "/api/v1/ops/problem-reports/updates",
+      as: "operater",
+      headers: ORIGIN,
+      body: { reference: "PR-0A1B2C3D4E", state: "in_progress", assigneeId: null },
+    },
+  },
+  "support.my-problem-reports.get": {
+    request: { path: "/api/v1/me/problem-reports", as: "student" },
+  },
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
   },
@@ -4409,6 +4431,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
+  },
+  "teacher.private-notes.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/private-notes`, as: "nastavnik" },
+  },
+  "teacher.private-notes.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/private-notes`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
+    },
   },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },

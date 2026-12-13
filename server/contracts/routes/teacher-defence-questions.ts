@@ -8,7 +8,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // SRV-PREDANO-2 (Ductus#2071, LAB-EDITOR c.7667121802, approved 13. 12. 2026;
 // prototype "Ductura_Predani_rad", "Pitanje za obranu"): the questions a mentor
 // prepares for the defence while reading a submitted work, over the RPCs of
-// 20261223460000 (server/database/teacher-defence-questions). A question is
+// 20261223540000 (server/database/teacher-defence-questions). A question is
 // its author's alone: only a teacher of the work writes and lists, and only
 // their own; another teacher of the same work, the student and everyone else
 // never learn that one exists. A question is not a view of the work: no other

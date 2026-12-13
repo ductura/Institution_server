@@ -1,5 +1,5 @@
 -- SRV-PREDANO-2 (Ductus#2071, LAB-EDITOR c.7667121802): the questions a mentor
--- prepares for the defence (20261223460000). The access matrix of the table:
+-- prepares for the defence (20261223540000). The access matrix of the table:
 -- only the author reads a question, and only while a teacher of the work; the
 -- student of the work, another teacher of the same work, a stranger, an
 -- administrator and another institution never do. Nothing here touches the
@@ -181,11 +181,18 @@ SET LOCAL ROLE ductus_identity;
 INSERT INTO collaboration.teacher_defence_question (institution_id, document_id, assignment_id, owner_id, author_id, body)
 VALUES (pg_temp.id('fak_a'), 'doc-gone-defence', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('vesna'), 'Siroče.'),
        (pg_temp.id('fak_a'), 'doc-gone-defence', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('marko'), 'Drugo siroče.');
+-- The sweep this migration replaces is that of 20261223470000: a private note
+-- of the same gone work still goes with it.
+INSERT INTO collaboration.teacher_private_note (institution_id, document_id, assignment_id, owner_id, author_id, paragraph_id, body)
+VALUES (pg_temp.id('fak_a'), 'doc-gone-defence', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('vesna'),
+        '6f1c2a10-0000-4000-8000-000000000357', 'Bilješka rada kojeg više nema.');
 RESET ROLE;
-SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$), '2',
-  'the sweep counts the two questions of the work that is gone');
+SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$), '3',
+  'the sweep counts the two questions and the private note of the work that is gone');
 SELECT is((SELECT count(*) FROM collaboration.teacher_defence_question WHERE document_id = 'doc-gone-defence'), 0::bigint,
   'the questions of the work that is gone are removed');
+SELECT is((SELECT count(*) FROM collaboration.teacher_private_note WHERE document_id = 'doc-gone-defence'), 0::bigint,
+  'the private note of the work that is gone is removed too: the sweep of 20261223470000 is kept');
 SELECT is((SELECT count(*) FROM collaboration.teacher_defence_question WHERE document_id = 'doc-b'), 1::bigint,
   'the question of an existing work stays');
 

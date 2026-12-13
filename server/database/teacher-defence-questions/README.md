@@ -1,6 +1,6 @@
 # server/database/teacher-defence-questions
 
-Priključak baze za mentorova pitanja za obranu predanog rada (SRV-PREDANO-2, Ductus#2071, prijedlog LAB-EDITOR c.7667121802). Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (`create_defence_question`, `list_defence_questions`, migracija `20261223460000`).
+Priključak baze za mentorova pitanja za obranu predanog rada (SRV-PREDANO-2, Ductus#2071, prijedlog LAB-EDITOR c.7667121802). Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (`create_defence_question`, `list_defence_questions`, migracija `20261223540000`).
 
 - Piše i čita samo nastavnik rada, i to samo svoja pitanja; drugi nastavnik istog rada dobiva prazan popis, a student, nepoznat rad i druga ustanova isti `not_found`.
 - Pitanje je uz odlomak (tekstno sidro, kao komentar) ili uz cijeli rad (`null`). Najviše 100 pitanja jednog nastavnika na jednom radu (`invalid`).

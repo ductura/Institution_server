@@ -298,8 +298,17 @@ export {
 export { settingsRoutes } from "./settings.ts";
 export { supportRoutes } from "./support.ts";
 export {
+  MY_PROBLEM_REPORTS_PAGE,
+  myProblemReportsGet,
+  OPERATOR_PROBLEM_REPORT_STATES,
+  OPERATOR_PROBLEM_REPORTS_PAGE,
+  OperatorProblemReport,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  OwnProblemReport,
   PROBLEM_REPORTS_PAGE,
   ProblemReportInput,
+  problemReportEscalationsPost,
   problemReportStatusPost,
   problemReportsGet,
   problemReportsPost,
@@ -486,6 +495,14 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./student-data-export.ts";
 export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
+export {
+  PRIVATE_NOTES_PER_WORK,
+  ParagraphId,
+  PrivateNote,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+  teacherPrivateNotesRoutes,
+} from "./teacher-private-notes.ts";
 export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,

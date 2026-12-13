@@ -1,66 +1,98 @@
 -- migrate:up
--- SRV-PREDANO-2 (Ductus#2071, LAB-EDITOR proposal c.7667121802, approved by the
--- orchestrator 13. 12. 2026; prototype "Ductura_Predani_rad", step 3 "Pitanje za
--- obranu"): the questions a mentor prepares for the defence while reading a
--- submitted work, each on a paragraph (a text anchor) or on the work as a whole.
--- Like a private note (SRV-8B, D-130) a question is not a view of the work: the
--- student never gets one from the server, it never enters the summary, an
--- export or the submission, it is not part of the access log (Ductus
--- docs/PRODUCT.md §5 rule 17), and no number or grade is computed from it. What
--- the student may read later, a published conclusion, is SRV-PREDANO-4 and not
--- here. Nothing here writes the document, a revision, a segment, a receipt or a
--- hash, so a question never enters the hash chain of the work.
+-- SRV-PREDANO-1 (Ductus#2071, LAB-EDITOR c.7667121802, approved by the
+-- orchestrator 13. 12. 2026): the mentor's private notes beside a paragraph of
+-- a submitted work, for the teacher's reading of the submission. One note per
+-- teacher, work and paragraph; a PUT sets or clears it. Like the notes of
+-- SRV-8B (20261121120000, D-130) and the working criteria (20261121150000) it
+-- is the mentor's working record and not a view of the work (Ductus
+-- docs/PRODUCT.md §5 rule 5): the student never gets a note from the server,
+-- it never enters the summary, an export or the submission, it is not part of
+-- the access log (rule 17), and nothing is computed from it. Nothing here
+-- writes the document, a revision, a segment, a receipt or a hash, so it never
+-- enters the hash chain of the work.
 --
---   collaboration.teacher_defence_question   one row per question; forced RLS,
---                                            owner policy only
---   collaboration.create_defence_question    the teacher of the work writes one
---   collaboration.list_defence_questions     the caller's own questions on a work
---   collaboration.delete_defence_questions   retention only: the questions of a
---                                            document go with the document
---   collaboration.purge_orphan_work_data     the retention sweep, now also over
---                                            the questions of a work that is gone
+--   collaboration.teacher_private_note     one row per author, work and
+--                                          paragraph; forced RLS, owner
+--                                          policy only
+--   collaboration.list_private_notes       the caller's own notes on a work
+--   collaboration.save_private_note        sets or clears the note of one
+--                                          paragraph
+--   collaboration.delete_private_notes     retention only: the notes of a
+--                                          document go with the document
+--   collaboration.purge_orphan_work_data   the shared sweep (20261223450000)
+--                                          also removes the notes of a work
+--                                          that is gone
 --
--- Access comes from the relation, never from the role alone (C-23): a question
--- is written and read only by a teacher of that work (collaboration.actor_role,
--- decided on every call, so a removed teacher loses it at once), and only its
--- author ever reads it; another teacher of the same work does not. The
--- institution, the author, the owner and the assignment come from the session
--- and the document, never from a parameter. Errors carry no input: ZD401 no
--- session, ZD403 no relation (one answer also for a document that does not
--- exist), ZD422 invalid input or the bound reached (100 questions of one
--- author on one document).
+-- A paragraph is named by its node id (the nodeId of a text anchor, a UUID of
+-- version 1 to 8), so a note stays beside its paragraph in every version that
+-- keeps the paragraph. The server does not read the document to check the id:
+-- an id of no paragraph is only a note nobody is shown. Access comes from the
+-- relation (C-23): a teacher of that work (collaboration.actor_role, decided
+-- on every call, so a removed teacher loses the notes at once), and only the
+-- author reads them; another teacher of the same work does not. The
+-- institution, the author and the owner come from the session and the
+-- document, never from a parameter. Errors carry no input: ZD401 no session,
+-- ZD403 no relation (one answer also for a document that does not exist),
+-- ZD422 invalid input (a paragraph id that is not a node id, a text that is
+-- not a comment body, or a 501st paragraph of one author on one work).
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-CREATE TABLE collaboration.teacher_defence_question (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+CREATE TABLE collaboration.teacher_private_note (
   institution_id uuid NOT NULL,
   document_id text NOT NULL CHECK (length(document_id) BETWEEN 1 AND 256),
   assignment_id uuid NOT NULL,
   owner_id uuid NOT NULL,
   author_id uuid NOT NULL,
-  -- Null: a question on the work as a whole.
-  anchor jsonb CHECK (anchor IS NULL OR collaboration.is_text_anchor(anchor)),
+  -- The node id of the paragraph, as a text anchor names it (is_text_anchor).
+  paragraph_id uuid NOT NULL
+    CHECK (paragraph_id::text ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'),
   body text NOT NULL CHECK (collaboration.is_comment_body(body)),
-  created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  updated_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  PRIMARY KEY (document_id, institution_id, author_id, paragraph_id),
   CHECK (author_id <> owner_id),
   FOREIGN KEY (assignment_id, institution_id) REFERENCES institution.assignment (id, institution_id),
   FOREIGN KEY (owner_id, institution_id) REFERENCES identity.user_account (id, institution_id),
   FOREIGN KEY (author_id, institution_id) REFERENCES identity.user_account (id, institution_id)
 );
-CREATE INDEX teacher_defence_question_document_idx
-  ON collaboration.teacher_defence_question (document_id, institution_id, author_id);
 
-ALTER TABLE collaboration.teacher_defence_question ENABLE ROW LEVEL SECURITY;
-ALTER TABLE collaboration.teacher_defence_question FORCE ROW LEVEL SECURITY;
-CREATE POLICY teacher_defence_question_owner ON collaboration.teacher_defence_question
+ALTER TABLE collaboration.teacher_private_note ENABLE ROW LEVEL SECURITY;
+ALTER TABLE collaboration.teacher_private_note FORCE ROW LEVEL SECURITY;
+CREATE POLICY teacher_private_note_owner ON collaboration.teacher_private_note
   TO ductus_identity USING (true) WITH CHECK (true);
 
--- The teacher of the work writes a question for the defence.
-CREATE FUNCTION collaboration.create_defence_question(p_document_id text, p_body text, p_anchor jsonb DEFAULT NULL)
-RETURNS TABLE (question_id uuid, created_at timestamptz)
+-- The caller's own notes on one work, oldest change first, then by paragraph.
+-- Only while the caller is a teacher of the work; another teacher's notes
+-- never come.
+CREATE FUNCTION collaboration.list_private_notes(p_document_id text)
+RETURNS TABLE (paragraph_id uuid, body text, updated_at timestamptz)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  scope record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
+  IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN QUERY
+    SELECT n.paragraph_id, n.body, n.updated_at
+      FROM collaboration.teacher_private_note n
+     WHERE n.document_id = p_document_id AND n.institution_id = scope.institution_id
+       AND n.author_id = actor.user_id
+     ORDER BY n.updated_at, n.paragraph_id;
+END
+$$;
+
+-- Sets the note of one paragraph, replacing it: a null text removes it, so
+-- "cleared" and "never set" read the same. Returns the saved note, or the
+-- paragraph with a null text and time when cleared.
+CREATE FUNCTION collaboration.save_private_note(p_document_id text, p_paragraph_id uuid, p_body text)
+RETURNS TABLE (paragraph_id uuid, body text, updated_at timestamptz)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 #variable_conflict use_column
@@ -74,73 +106,64 @@ BEGIN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   -- Checked before the table constraints, whose errors would quote the row.
-  IF NOT coalesce(collaboration.is_comment_body(p_body), false)
-     OR (p_anchor IS NOT NULL AND NOT coalesce(collaboration.is_text_anchor(p_anchor), false)) THEN
+  IF p_paragraph_id IS NULL
+     OR p_paragraph_id::text !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+     OR (p_body IS NOT NULL AND NOT coalesce(collaboration.is_comment_body(p_body), false)) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  IF p_body IS NULL THEN
+    DELETE FROM collaboration.teacher_private_note n
+     WHERE n.document_id = p_document_id AND n.institution_id = scope.institution_id
+       AND n.author_id = actor.user_id AND n.paragraph_id = p_paragraph_id;
+    RETURN QUERY SELECT p_paragraph_id, NULL::text, NULL::timestamptz;
+    RETURN;
   END IF;
   -- One writer per author and document at a time, so the bound holds.
-  PERFORM pg_advisory_xact_lock(hashtextextended('teacher_defence_question:' || p_document_id || ':' || actor.user_id, 0));
-  IF (SELECT count(*) >= 100 FROM collaboration.teacher_defence_question q
-       WHERE q.document_id = p_document_id AND q.institution_id = scope.institution_id
-         AND q.author_id = actor.user_id) THEN
+  PERFORM pg_advisory_xact_lock(hashtextextended('teacher_private_note:' || p_document_id || ':' || actor.user_id, 0));
+  IF NOT EXISTS (
+       SELECT 1 FROM collaboration.teacher_private_note n
+        WHERE n.document_id = p_document_id AND n.institution_id = scope.institution_id
+          AND n.author_id = actor.user_id AND n.paragraph_id = p_paragraph_id)
+     AND (SELECT count(*) >= 500 FROM collaboration.teacher_private_note n
+           WHERE n.document_id = p_document_id AND n.institution_id = scope.institution_id
+             AND n.author_id = actor.user_id) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   RETURN QUERY
-    INSERT INTO collaboration.teacher_defence_question AS q
-      (institution_id, document_id, assignment_id, owner_id, author_id, anchor, body)
-    VALUES (scope.institution_id, p_document_id, scope.assignment_id, scope.principal_id, actor.user_id, p_anchor, p_body)
-    RETURNING q.id, q.created_at;
+    INSERT INTO collaboration.teacher_private_note AS n
+      (institution_id, document_id, assignment_id, owner_id, author_id, paragraph_id, body)
+    VALUES (scope.institution_id, p_document_id, scope.assignment_id, scope.principal_id, actor.user_id,
+            p_paragraph_id, p_body)
+    ON CONFLICT (document_id, institution_id, author_id, paragraph_id)
+    DO UPDATE SET body = EXCLUDED.body, updated_at = statement_timestamp()
+    RETURNING n.paragraph_id, n.body, n.updated_at;
 END
 $$;
 
--- The caller's own questions on one work, oldest first, then by id. Only while
--- the caller is a teacher of the work; another teacher's questions never come.
-CREATE FUNCTION collaboration.list_defence_questions(p_document_id text)
-RETURNS TABLE (question_id uuid, body text, anchor jsonb, created_at timestamptz)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  actor record;
-  scope record;
-BEGIN
-  SELECT * INTO actor FROM institution.require_actor();
-  SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
-  IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-  END IF;
-  RETURN QUERY
-    SELECT q.id, q.body, q.anchor, q.created_at
-      FROM collaboration.teacher_defence_question q
-     WHERE q.document_id = p_document_id AND q.institution_id = scope.institution_id
-       AND q.author_id = actor.user_id
-     ORDER BY q.created_at, q.id;
-END
-$$;
-
--- For the retention role only: called by the retention sweep below, as
--- delete_teacher_notes, so the questions go when the work goes. No rows:
--- nothing happens. Takes and returns no text.
-CREATE FUNCTION collaboration.delete_defence_questions(p_document_id text, p_institution_id uuid) RETURNS void
+-- For the retention role only, as delete_working_criteria: the notes go when
+-- the work goes. No rows: nothing happens. Takes and returns no text.
+CREATE FUNCTION collaboration.delete_private_notes(p_document_id text, p_institution_id uuid) RETURNS void
 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
-  DELETE FROM collaboration.teacher_defence_question q
-   WHERE q.document_id = p_document_id AND q.institution_id = p_institution_id
+  DELETE FROM collaboration.teacher_private_note n
+   WHERE n.document_id = p_document_id AND n.institution_id = p_institution_id
 $$;
 
 REVOKE ALL ON FUNCTION
-  collaboration.create_defence_question(text, text, jsonb),
-  collaboration.list_defence_questions(text),
-  collaboration.delete_defence_questions(text, uuid)
+  collaboration.list_private_notes(text),
+  collaboration.save_private_note(text, uuid, text),
+  collaboration.delete_private_notes(text, uuid)
 FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION
-  collaboration.create_defence_question(text, text, jsonb),
-  collaboration.list_defence_questions(text)
+  collaboration.list_private_notes(text),
+  collaboration.save_private_note(text, uuid, text)
 TO ductus_app;
-GRANT EXECUTE ON FUNCTION collaboration.delete_defence_questions(text, uuid) TO ductus_retention;
+GRANT EXECUTE ON FUNCTION collaboration.delete_private_notes(text, uuid) TO ductus_retention;
 
--- The retention sweep of 20261223450000 (20261223210000 with the reading
--- progress), unchanged but for the questions of a work that no longer exists:
--- found, held under a legal hold like every other kind, counted and removed.
+-- Extend the shared sweep (as 20261223450000, which already holds the reading
+-- progress of SRV-PREDANO-3) with the private notes of a work that is gone;
+-- every table of that definition stays in, held works, students and
+-- assignments are kept as before.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -168,7 +191,7 @@ BEGIN
             UNION SELECT g.document_id, g.institution_id FROM collaboration.work_grade g
             UNION SELECT o.document_id, o.institution_id FROM collaboration.assessment_objection o
             UNION SELECT rp.document_id, rp.institution_id FROM collaboration.teacher_reading_progress rp
-            UNION SELECT dq.document_id, dq.institution_id FROM collaboration.teacher_defence_question dq) k
+            UNION SELECT pn.document_id, pn.institution_id FROM collaboration.teacher_private_note pn) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
      ORDER BY k.institution_id, k.document_id
@@ -216,8 +239,8 @@ BEGIN
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
               UNION SELECT rp.owner_id FROM collaboration.teacher_reading_progress rp
                WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
-              UNION SELECT dq.owner_id FROM collaboration.teacher_defence_question dq
-               WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id) o (student_id)
+              UNION SELECT pn.owner_id FROM collaboration.teacher_private_note pn
+               WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
     ) OR EXISTS (
       SELECT 1
@@ -249,8 +272,8 @@ BEGIN
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
               UNION SELECT rp.assignment_id FROM collaboration.teacher_reading_progress rp
                WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
-              UNION SELECT dq.assignment_id FROM collaboration.teacher_defence_question dq
-               WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id) a (assignment_id)
+              UNION SELECT pn.assignment_id FROM collaboration.teacher_private_note pn
+               WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
     );
     v_rows := v_rows
@@ -300,8 +323,8 @@ BEGIN
           WHERE oa.document_id = w.document_id AND oa.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_reading_progress rp
           WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id)
-      + (SELECT count(*) FROM collaboration.teacher_defence_question dq
-          WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id);
+      + (SELECT count(*) FROM collaboration.teacher_private_note pn
+          WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id);
     PERFORM collaboration.delete_work_self_notes(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_items_seen(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_messages(w.document_id, w.institution_id);
@@ -314,7 +337,7 @@ BEGIN
     PERFORM collaboration.delete_work_rubric_levels(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_plans(w.document_id, w.institution_id);
     PERFORM collaboration.delete_reading_progress(w.document_id, w.institution_id);
-    PERFORM collaboration.delete_defence_questions(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_private_notes(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
     DELETE FROM collaboration.work_grade g
@@ -337,10 +360,10 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only, as 20261223450000, whose retention sweep this one replaces: a
--- local database is made again with db:up instead.
+-- Forward only, as 20261223210000, which does not go down either; the sweep
+-- this one replaces (20261223450000) is not restored here. A local database is made again with db:up.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'SRV-PREDANO-2 (20261223460000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'SRV-PREDANO-1 (20261223470000) does not go down; recreate the local database';
 END
 $$;

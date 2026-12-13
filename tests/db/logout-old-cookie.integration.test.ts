@@ -177,6 +177,7 @@ import {
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createOperatorProblemReportRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createInstitutionOnboardingRoutesFor,
@@ -250,6 +251,7 @@ import {
   createFacultyThresholdRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
+  createTeacherPrivateNotesRoutesFor,
   createTeacherReadingProgressRoutesFor,
   createWorkRevisionDueRoutesFor,
   evidenceIngestDependencies,
@@ -3042,6 +3044,21 @@ const SESSION_ROUTES = {
     body: () => ({ assessment: 1, note: null }),
     live: 404,
   },
+  "teacher.private-notes.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.private-notes.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
+    body: () => ({
+      paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+      text: "Bilješka uz odlomak.",
+    }),
+    live: 404,
+  },
   "teacher.reading-progress.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/reading-progress",
@@ -3693,6 +3710,31 @@ const SESSION_ROUTES = {
     path: "/api/v1/problem-reports/PR-0A1B2C3D4E/status",
     body: () => ({ status: "resolved" }),
     live: 403,
+  },
+  // NF-O-PRIJAVE-SRV: a live session that is no operator reads and changes
+  // nothing in the operator's inbox, one that is no confirmed administrator
+  // passes nothing on; its own reports it reads.
+  "ops.problem-reports.get": {
+    method: "GET",
+    path: "/api/v1/ops/problem-reports",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.problem-report-updates.post": {
+    path: "/api/v1/ops/problem-reports/updates",
+    body: () => ({ reference: "PR-0A1B2C3D4E", state: "resolved", assigneeId: null }),
+    live: 403,
+  },
+  "support.problem-report-escalations.post": {
+    path: "/api/v1/problem-reports/escalations",
+    body: () => ({ reference: "PR-0A1B2C3D4E" }),
+    live: 403,
+  },
+  "support.my-problem-reports.get": {
+    method: "GET",
+    path: "/api/v1/me/problem-reports",
+    body: () => undefined,
+    live: 200,
   },
   // SRV-DOPUSTENJE-INFRA: a live session that is no operator lists, grants and
   // revokes nothing, and without a grant in force the holder's check is 403.
@@ -4753,6 +4795,7 @@ const FACTORIES = [
   "createFacultyThresholdRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
+  "createTeacherPrivateNotesRoutesFor",
   "createTeacherReadingProgressRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createSourceLookupRouteFor",
@@ -4902,6 +4945,7 @@ const FACTORIES = [
   "createOpsBackupsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
+  "createOperatorProblemReportRoutesFor",
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
@@ -5004,6 +5048,7 @@ const MOUNTED = [
   ...createFacultyThresholdRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
+  ...createTeacherPrivateNotesRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   createSourceLookupRouteFor(databases.main, ENV),
@@ -5168,6 +5213,8 @@ const MOUNTED = [
   createOpsBackupsRouteFor(databases.main, {}),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
+  // NF-O-PRIJAVE-SRV: the session is asked of the real database.
+  ...createOperatorProblemReportRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
@@ -5497,6 +5544,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.post" ||
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
+        id === "support.problem-report-escalations.post" ||
+        id === "support.my-problem-reports.get" ||
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
