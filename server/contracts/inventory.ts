@@ -2390,6 +2390,21 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
   },
+  // SRV-PUSH (Graditelj, Ductus#2071 c.7627669847): whether Web Push is on and the key to subscribe with; Ductus has no such route.
+  "app/api/push/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // SRV-PUSH (Ductus#2071 c.7627669847): add, renew or drop the caller's push subscription of a browser; Ductus has no such route.
+  "app/api/push/subscription/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // SRV-PUSH (Ductus#2071 c.7627669847): the caller's three push switches; Ductus has no such route.
+  "app/api/push/preferences/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
   // NF-N-PRIGOVOR-SRV (Ductus#2071): the student's objection to a published assessment, the
   // teacher's answer, their notifications and the administrator's trail; Ductus has no such route.
   "app/api/works/[documentId]/assessment-objections/route.ts": {
