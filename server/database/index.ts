@@ -1605,6 +1605,13 @@ export {
 } from "./pilot-metrics/index.ts";
 export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
+  createInstitutionReportReader,
+  type InstitutionReportQuery,
+  type InstitutionReportReader,
+  type InstitutionReportResult,
+  type InstitutionReportRows,
+} from "./institution-reports/index.ts";
+export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
 } from "./institution-usage/index.ts";

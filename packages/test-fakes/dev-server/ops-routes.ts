@@ -355,6 +355,34 @@ export const OPS_HANDLERS: Handlers = {
       body: new Blob([new TextEncoder().encode(text)], { type: "text/csv" }),
     };
   },
+  // SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports as a CSV file; the fake
+  // has fewer than five invented students in any group, so a valid query is
+  // the header row alone, as the real server answers for a small institution.
+  "institution.reports-export.get": ({ account, header, query, now }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (query.report === "mentor-workload" && query.week !== undefined) {
+      return { error: "invalid_input" };
+    }
+    const columns =
+      query.report === "mentor-workload"
+        ? "programme;mentors;mentees;awaitingReview"
+        : "week;programme;students;started;writing;submitted";
+    const file =
+      { activity: "izvjesce-aktivnost", totals: "izvjesce-ukupno" }[
+        query.report as "activity" | "totals"
+      ] ?? "izvjesce-mentori";
+    return {
+      status: 200,
+      headers: {
+        "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="${file}-${new Date(now).toISOString().slice(0, 10)}.csv"`,
+      },
+      body: new Blob([new TextEncoder().encode(`\uFEFF${columns}\r\n`)], { type: "text/csv" }),
+    };
+  },
   // NF-O-VERZIJA-SRV: the build and its release; the fake is no build, so the
   // release is invented and the administrator stands in for the operator.
   "ops.status.get": ({ account, header, query }) => {
