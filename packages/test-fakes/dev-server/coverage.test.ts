@@ -3960,6 +3960,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.retention-warnings.list.get": {
     request: { path: "/api/v1/notifications/retention-warnings", as: "student" },
   },
+  // NF-S-PRODULJ-OBAV: rows are covered by deadline-request-notification-routes.test.ts.
+  "notifications.deadline-requests.list.get": {
+    request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
+  },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
   },
