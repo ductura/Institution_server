@@ -891,6 +891,8 @@ SELECT bag_eq(
     'copy_assignment(p_assignment_id uuid, p_course_id uuid, p_request_id uuid, p_opens_at timestamp with time zone, p_due_at timestamp with time zone) definer app',
     'copy_course_assignments(p_source_course uuid, p_target_course uuid, p_request_id uuid, p_shift_days integer) definer app',
       'list_notifications(p_before uuid, p_reminder_seconds integer) definer app',
+      -- POST-SRV-OBAVIJESTI-KANALI: the chosen reminder days (366-notification-reminder-days.sql).
+      'list_notifications(p_before uuid, p_reminder_seconds integer, p_reminder_days integer[]) definer app',
       'list_revision_notifications(p_before uuid) definer app',
       'read_notification(p_id uuid) definer app',
       -- SRV-OBAV-ARHIVA: the archive, the snooze and the muted kinds of notifications (315).
@@ -5328,6 +5330,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.institution_courses(text)'), ('institution.institution_overview()'),
   ('institution.invite_work_interview(text)'), ('institution.list_mentorship_notifications(uuid)'),
   ('institution.list_message_slot_notifications(uuid)'), ('institution.list_notifications(uuid,integer)'),
+  -- POST-SRV-OBAVIJESTI-KANALI: every actor and case is in 366-notification-reminder-days.sql.
+  ('institution.list_notifications(uuid,integer,integer[])'),
   ('institution.list_questionnaire_notifications(uuid)'),
   -- NF-N-OBAV-SRV: every actor and case is in 331-notification-work-events.sql.
   ('institution.list_work_event_notifications(uuid)'),
