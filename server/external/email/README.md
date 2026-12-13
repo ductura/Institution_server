@@ -8,7 +8,7 @@ Slanje e-pošte: lokalno Mailpit, u produkciji usluga u EU-u. Servis (`createEma
 
 ## Tko ga zove
 
-`legal`, `deletion` i `http`. Adapter stvara `http` i predaje ga područjima kao port; ona ga uvoze samo s `import type`.
+`legal`, `deletion` i `http`. Adapter stvara `http` i predaje ga područjima kao port; ona ga uvoze samo s `import type`. Ruta obavijesti ustanovi (`http/institution-announcements`, NF-A-OBAVIJEST-SRV) šalje kroz `sendAnnouncementEmail`.
 
 ## Koje podatke dira
 
@@ -16,9 +16,10 @@ Ništa trajno. Adresa i predložak postoje samo tijekom slanja.
 
 ## Što izvozi
 
-- `EMAIL_ROUTES`, `EMAIL_SCHEMAS`: prazni, nijedna HTTP ruta ne šalje poštu (`routes.ts`, `schemas.ts`);
+- `EMAIL_ROUTES`, `EMAIL_SCHEMAS`: prazni, područje nema vlastitu HTTP rutu (`routes.ts`, `schemas.ts`);
 - `createEmailService`, `createEmailServiceFromEnv`, `EmailService`, `EmailMessage`, `EMAIL_SENDER` i granice duljina (`service.ts`);
 - `EmailTransport`, `OutgoingEmail` i lažni prijenosnik za testove `createFakeEmailTransport` (`transport.ts`);
+- `sendAnnouncementEmail`, `AddressBook`, `ANNOUNCEMENT_EMAIL_MAX` (`announcement.ts`): obavijest ustanove svakoj adresi koju daje imenik, jedna poruka po adresi, najviše 5000; isključeno slanje staje na prvom odgovoru, odbijena adresa ne zaustavlja ostale;
 - `EMAIL_ERRORS`: šest kodova (`errors.ts`), tekstovi u `locales/hr.json`, odjeljak `email`.
 
 ## Što ne smije uvoziti

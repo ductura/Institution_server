@@ -524,6 +524,8 @@ describe("route inventory", () => {
       "notifications.muted-kinds-all.put: app/api/notifications/muted-kinds/all/route.ts is not in the inventory",
       "notifications.retention-warnings.list.get: app/api/notifications/retention-warnings/route.ts is not in the inventory",
       "notifications.deadline-requests.list.get: app/api/notifications/deadline-requests/route.ts is not in the inventory",
+      "notifications.institution-announcements.list.get: app/api/notifications/institution-announcements/route.ts is not in the inventory",
+      "notifications.institution-announcements.post: app/api/institution/admin/announcements/route.ts is not in the inventory",
       "work.comment-drafts.get: app/api/works/[documentId]/comment-drafts/route.ts is not in the inventory",
       "work.comment-drafts.post: app/api/works/[documentId]/comment-drafts/route.ts is not in the inventory",
       "work.comment-drafts-second.post: app/api/works/[documentId]/comment-drafts/v2/route.ts is not in the inventory",

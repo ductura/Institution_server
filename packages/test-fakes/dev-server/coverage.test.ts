@@ -3985,6 +3985,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.deadline-requests.list.get": {
     request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
   },
+  // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
+  "notifications.institution-announcements.post": {
+    request: {
+      path: "/api/v1/institution/admin/announcements",
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { audience: "students", title: "Upisi", body: "Upisi počinju u ponedjeljak." },
+    },
+  },
+  "notifications.institution-announcements.list.get": {
+    before: [
+      {
+        path: "/api/v1/institution/admin/announcements",
+        as: "administrator",
+        method: "POST",
+        headers: ORIGIN,
+        body: { audience: "students", title: "Upisi", body: "Upisi počinju u ponedjeljak." },
+      },
+    ],
+    request: { path: "/api/v1/notifications/institution-announcements", as: "student" },
+  },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
   },

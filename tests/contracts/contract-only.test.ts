@@ -118,6 +118,7 @@ import {
   createEventDisputeRoutesFor,
   createEventExplanationRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
@@ -1229,9 +1230,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.assessment-objections.list.get",
       "notifications.retention-warnings.list.get",
       "notifications.deadline-requests.list.get",
+      "notifications.institution-announcements.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution.
+    call: "...createInstitutionAnnouncementRoutesFor(databases.main, process.env)",
+    ids: ["notifications.institution-announcements.post"],
+    routes: () =>
+      createInstitutionAnnouncementRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createNotificationsArchiveRoutesFor(databases.main)",
@@ -1966,7 +1975,9 @@ describe("routes the entry point mounts itself", () => {
       "notifications.assessment-objections.list.get",
       "notifications.retention-warnings.list.get",
       "notifications.deadline-requests.list.get",
+      "notifications.institution-announcements.list.get",
       "notifications.read.post",
+      "notifications.institution-announcements.post",
       "notifications.archive.post",
       "notifications.restore.post",
       "notifications.snooze.post",
