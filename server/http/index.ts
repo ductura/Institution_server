@@ -729,6 +729,10 @@ export {
 } from "./self-note-sealed/index.ts";
 export { createNotificationsRoutesFor } from "./notifications/index.ts";
 export {
+  createInstitutionAnnouncementRoutes,
+  createInstitutionAnnouncementRoutesFor,
+} from "./institution-announcements/index.ts";
+export {
   createNotificationsArchiveRoutes,
   createNotificationsArchiveRoutesFor,
 } from "./notifications-archive.ts";

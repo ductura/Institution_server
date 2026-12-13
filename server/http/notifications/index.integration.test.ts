@@ -753,3 +753,85 @@ it("never lets a row outside its contract out of the deadline-requests list", as
     expect((await get("/deadline-requests")).status).toBe(503);
   }
 });
+
+// NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution; its own list, with the
+// title and the text (the recipient's own).
+const announcementOfInstitution = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: "institution_announcement",
+  targetId: ID,
+  title: "Upisi u ljetni semestar",
+  body: "Upisi počinju u ponedjeljak.\nVidimo se.",
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const announcementOfInstitutionDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, ...row } = announcementOfInstitution(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, createdAt: new Date(AT) };
+};
+
+it("leaves the institution-announcement kind out of the inbox but counts it in the page", async () => {
+  const row = (i: number, kind: string) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  });
+  const rows = [row(1, "institution_announcement"), row(2, "comment_posted")];
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const body = (await (await get()).json()) as { notifications: { id: string }[] };
+  expect(body.notifications.map((n) => n.id)).toEqual([rows[1]?.id]);
+});
+
+it("lists the institution-announcement notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => announcementOfInstitutionDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/institution-announcements?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => announcementOfInstitution(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_institution_announcement_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the institution-announcements list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/institution-announcements"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&institutionId=${ID}`])
+    expect((await get(`/institution-announcements${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/institution-announcements?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD401" }));
+  expect((await get("/institution-announcements")).status).toBe(401);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/institution-announcements")).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await get("/institution-announcements")).json()).toEqual({
+    notifications: [],
+    nextBefore: null,
+  });
+});
+
+it("never lets a row outside its contract out of the institution-announcements list", async () => {
+  for (const bad of [
+    { kind: "comment_posted" },
+    { title: "" },
+    { body: "t".repeat(4001) },
+    { targetId: "x" },
+  ]) {
+    query.mockResolvedValueOnce({
+      rows: [{ ...announcementOfInstitutionDbRow(1), ...bad }],
+      rowCount: 1,
+    });
+    expect((await get("/institution-announcements")).status).toBe(503);
+  }
+});

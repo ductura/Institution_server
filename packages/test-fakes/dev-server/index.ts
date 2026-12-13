@@ -88,6 +88,7 @@ import { CONVERSATION_HANDLERS } from "./conversations-routes.ts";
 import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
 import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
+import { INSTITUTION_ANNOUNCEMENT_HANDLERS } from "./institution-announcement-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -285,6 +286,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSESSMENT_OBJECTION_HANDLERS,
   ...RETENTION_WARNING_HANDLERS,
   ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
+  ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,

@@ -33,6 +33,10 @@ import {
 } from "../../../scripts/evidence-verify/index.ts";
 
 import {
+  verifyEvidenceChainSource,
+  type ChainSource,
+} from "../../../server/evidence/chain-verify/index.ts";
+import {
   MAX_NIGHTLY_CHAIN_CHECK_WORKS,
   NIGHTLY_CHAIN_ALARM_EVENT,
   NIGHTLY_CHAIN_CHECK_JOB,
@@ -275,6 +279,56 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
         at: { segment: 1, sequence: null, detail: "evidencePackageId" },
       },
     ]);
+  });
+
+  it("the same chain given for several packages is an alarm for every package its receipts do not name", async () => {
+    // One valid chain of WORK_A answered for WORK_A, WORK_B and WORK_C.
+    const { deps: d, alarms } = deps({
+      [WORK_A]: found(intact),
+      [WORK_B]: found(intact),
+      [WORK_C]: found(intact),
+    });
+    expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({ checked: 3, broken: 2 });
+    expect(alarms).toStrictEqual(
+      [WORK_B, WORK_C].map((evidencePackageId) => ({
+        day: DAY,
+        evidencePackageId,
+        problem: "receipt_segment_mismatch",
+        at: { segment: 1, sequence: null, detail: "evidencePackageId" },
+      })),
+    );
+  });
+
+  it("the chain source binds its first receipt to `expected`; without it (the CLI) the first receipt sets the package", async () => {
+    const source = (set: Partial<ChainSource> = {}): ChainSource => ({
+      segments: intact.segments,
+      head: intact.head,
+      receiptCount: intact.receipts.length,
+      receipt: async (index) => ({ ok: true, value: intact.receipts[index] }),
+      initialDocument: async () => ({ ok: true, value: intact.initialDocument }),
+      keys: intact.keys,
+      ...set,
+    });
+    const verify = (set?: Partial<ChainSource>) =>
+      verifyEvidenceChainSource(source(set), SERVER_CHAIN_REPLAYERS);
+    expect(await verify()).toMatchObject({ ok: true });
+    expect(await verify({ expected: null })).toMatchObject({ ok: true });
+    expect(
+      await verify({ expected: { evidencePackageId: WORK_A, evidenceDomainId: DOMAIN } }),
+    ).toMatchObject({ ok: true });
+    for (const [expected, detail] of [
+      [{ evidencePackageId: WORK_B, evidenceDomainId: DOMAIN }, "evidencePackageId"],
+      [
+        { evidencePackageId: WORK_A, evidenceDomainId: "0c7e3a91-5d2f-4b68-8e14-a9f6b2d7c350" },
+        "evidenceDomainId",
+      ],
+    ] as const) {
+      expect(await verify({ expected })).toStrictEqual({
+        ok: false,
+        problem: "receipt_segment_mismatch",
+        at: { segment: 1, sequence: null, detail },
+      });
+    }
   });
 
   it("a receipt of another package from the second segment on is caught at that segment", async () => {
