@@ -122,10 +122,10 @@ END
 $$;
 
 -- An approved self export older than one hour expires and loses its link
--- hash: one person's (p_institution_id, p_student_id) or, both null, every
--- one. A private step of the requests and of the worker's expiry; no grant.
--- Returns how many expired.
-CREATE FUNCTION app.expire_stale_own_student_data_exports(p_institution_id uuid, p_student_id uuid)
+-- hash: one person's (an account id is unique) or, with null, every one. A
+-- private step of the requests and of the worker's expiry; no grant. Returns
+-- how many expired.
+CREATE FUNCTION app.expire_stale_own_student_data_exports(p_student_id uuid)
 RETURNS integer
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -134,8 +134,7 @@ DECLARE
 BEGIN
   UPDATE app.student_data_export e SET status = 'expired', expired_at = pg_catalog.now(), self_token_hash = NULL
    WHERE e.source = 'self' AND e.status = 'approved' AND e.approved_at <= pg_catalog.now() - interval '1 hour'
-     AND ((p_institution_id IS NULL AND p_student_id IS NULL)
-          OR (e.institution_id = p_institution_id AND e.student_id = p_student_id));
+     AND (p_student_id IS NULL OR e.student_id = p_student_id);
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
 END
@@ -160,7 +159,7 @@ BEGIN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   -- An own export the worker could not finish within the hour no longer holds the slot.
-  PERFORM app.expire_stale_own_student_data_exports(v_institution, v_user);
+  PERFORM app.expire_stale_own_student_data_exports(v_user);
   IF EXISTS (SELECT 1 FROM app.student_data_export e
               WHERE e.institution_id = v_institution AND e.student_id = v_user
                 AND e.status IN ('requested', 'approved', 'ready')) THEN
@@ -212,7 +211,7 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  PERFORM app.expire_stale_own_student_data_exports(v_actor.institution_id, p_student_id);
+  PERFORM app.expire_stale_own_student_data_exports(p_student_id);
   INSERT INTO app.student_data_export (institution_id, student_id, requested_by, identity_check_ref)
   VALUES (v_actor.institution_id, p_student_id, v_actor.user_id, p_identity_check_ref)
   ON CONFLICT (institution_id, student_id) WHERE status IN ('requested', 'approved', 'ready') DO NOTHING
@@ -235,7 +234,7 @@ BEGIN
   UPDATE app.student_data_export e SET status = 'expired', expired_at = pg_catalog.now(), token_hash = NULL
    WHERE e.status = 'ready' AND e.expires_at <= pg_catalog.now();
   GET DIAGNOSTICS v_count = ROW_COUNT;
-  RETURN v_count + app.expire_stale_own_student_data_exports(NULL, NULL);
+  RETURN v_count + app.expire_stale_own_student_data_exports(NULL);
 END
 $$;
 
@@ -324,7 +323,7 @@ AS $$
    WHERE e.id = p_export_id AND e.status = 'approved' AND e.source = 'self'
 $$;
 
-REVOKE ALL ON FUNCTION app.expire_stale_own_student_data_exports(uuid, uuid),
+REVOKE ALL ON FUNCTION app.expire_stale_own_student_data_exports(uuid),
   app.request_own_student_data_export(bytea), app.worker_own_student_data_exports_to_prepare(),
   app.worker_mark_own_student_data_export_ready(uuid), app.own_student_data_export_subject(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.request_own_student_data_export(bytea) TO ductus_app;
@@ -559,7 +558,7 @@ BEGIN
   RETURN v_count;
 END
 $$;
-DROP FUNCTION app.expire_stale_own_student_data_exports(uuid, uuid);
+DROP FUNCTION app.expire_stale_own_student_data_exports(uuid);
 
 -- The clerk's job and the trigger as 20261210100000 made them.
 CREATE OR REPLACE FUNCTION app.worker_student_data_exports_to_prepare()
