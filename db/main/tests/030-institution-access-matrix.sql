@@ -5362,6 +5362,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.delete_comment(uuid)'), ('collaboration.delete_comment_template(uuid)'),
   ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
+  -- SRV-BILJESKE-RAD: every role, relation, place and bound cell is in 367-teacher-note-anchor.sql.
+  ('collaboration.create_teacher_note_v2(text,text,jsonb,uuid,uuid)'), ('collaboration.list_teacher_notes_v2(text)'),
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
   -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
   ('collaboration.get_work_review_v2(text)'),
