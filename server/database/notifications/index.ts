@@ -180,6 +180,19 @@ type RetentionWarningRow = {
   readAt: Date | null;
 };
 
+type DeadlineRequestNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  requestId: string;
+  requestKind: string;
+  state: string;
+  proposedAt: Date;
+  studentId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -374,6 +387,30 @@ export function createNotifications(withActor: WithActor) {
           result.rows.map(({ deletesAt, createdAt, readAt, ...row }) => ({
             ...row,
             deletesAt: deletesAt.toISOString(),
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-S-PRODULJ-OBAV: the caller's notifications of requests for a longer deadline or a late
+    // submission (a teacher: a student asked; a student: a teacher decided). The request, its kind,
+    // its state now and the proposed time; never the reason or the response.
+    // institution.list_deadline_request_notifications leaves a row out when its request is gone or
+    // the caller has lost the relation. Up to 51 rows: one more than a page.
+    listDeadlineRequests: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<DeadlineRequestNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", request_id AS "requestId",
+                  request_kind AS "requestKind", state, proposed_at AS "proposedAt",
+                  student_id AS "studentId", created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_deadline_request_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ proposedAt, createdAt, readAt, ...row }) => ({
+            ...row,
+            proposedAt: proposedAt.toISOString(),
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
           })),

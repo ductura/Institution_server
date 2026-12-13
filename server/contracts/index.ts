@@ -36,6 +36,7 @@ import {
   gdocsRoutes,
   teacherEditorRoutes,
   workConclusionRoutes,
+  revisionPlanMarksRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -734,6 +735,7 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -869,6 +871,14 @@ export {
   teacherCommentBankUsePost,
   TemplateUsage,
 } from "./routes/index.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments, for server/http/revision-plan-marks.
+export {
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  revisionPlanMarksGet,
+  revisionPlanReviewPost,
+} from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
 export {
   CONTRACT_ONLY,
@@ -951,6 +961,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...gdocsRoutes,
   ...teacherEditorRoutes,
   ...workConclusionRoutes,
+  ...revisionPlanMarksRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
