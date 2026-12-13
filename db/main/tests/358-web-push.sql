@@ -350,6 +350,25 @@ SELECT is((SELECT outcome || ' ' || (finished_at IS NOT NULL)::text FROM institu
 SELECT is(pg_temp.dels(pg_temp.id('e_purge')), '0', 'a delivery finished 8 days ago is purged');
 SELECT is(pg_temp.dels(pg_temp.id('e_keep')), '1 mentor_comment', 'one finished 6 days ago stays');
 
+-- A delivery under an active lease is not expired: another worker may be sending it right now.
+DELETE FROM institution.push_delivery;
+INSERT INTO ref SELECT 'l_' || x.name, pg_temp.note('vesna', 'comment_posted')::text FROM (VALUES ('five'), ('old')) x (name);
+UPDATE institution.push_delivery SET attempts = 5, next_attempt_at = clock_timestamp() + interval '5 minutes'
+ WHERE notification_id = pg_temp.id('l_five');
+UPDATE institution.push_delivery SET attempts = 1, created_at = now() - interval '25 hours',
+       next_attempt_at = clock_timestamp() + interval '5 minutes'
+ WHERE notification_id = pg_temp.id('l_old');
+SELECT is(pg_temp.w('SELECT count(*)::text FROM app.worker_claim_push_deliveries(100)'), '0', 'a second worker claims nothing leased');
+SELECT is((SELECT count(*)::int FROM institution.push_delivery
+            WHERE notification_id IN (pg_temp.id('l_five'), pg_temp.id('l_old')) AND finished_at IS NULL AND outcome IS NULL), 2,
+  'and expires neither the leased fifth attempt nor the leased one older than 24 hours');
+INSERT INTO ref SELECT 'dl_five', id::text FROM institution.push_delivery WHERE notification_id = pg_temp.id('l_five');
+SELECT is(pg_temp.w('SELECT app.worker_record_push_delivery({dl_five}, ''sent'')::text'), 'true', 'the first worker''s answer is recorded');
+SELECT is((SELECT outcome FROM institution.push_delivery WHERE id = pg_temp.id('dl_five')), 'sent', 'as sent, not expired');
+UPDATE institution.push_delivery SET next_attempt_at = clock_timestamp() - interval '1 second' WHERE notification_id = pg_temp.id('l_old');
+SELECT is(pg_temp.w('SELECT count(*)::text FROM app.worker_claim_push_deliveries(100)'), '0', 'once its lease runs out, the old one');
+SELECT is((SELECT outcome FROM institution.push_delivery WHERE notification_id = pg_temp.id('l_old')), 'expired', 'is expired');
+
 -- 8. The deadline reminders of subscribed accounts.
 DELETE FROM institution.push_delivery;
 DELETE FROM institution.notification WHERE kind = 'deadline_reminder';

@@ -365,7 +365,9 @@ REVOKE ALL ON FUNCTION app.worker_push_deadline_reminders() FROM PUBLIC;
 -- The worker's next due deliveries, at most p_limit (1 to 100). First a delivery older than
 -- 24 hours is expired (a late push says nothing the inbox does not), and so is one that is no
 -- longer wanted: its category switched off or its kind muted in the application since it was
--- queued, or its notification gone. A finished one older than 7 days is purged. Each claimed
+-- queued, or its notification gone. A delivery under an active lease is never expired: another
+-- worker may be sending it right now, and its answer must still be recorded (a sent push stays
+-- sent, a gone subscription is still dropped). A finished one older than 7 days is purged. Each claimed
 -- row counts an attempt and is leased: until next_attempt_at no other pass takes it, so a
 -- worker that dies sends it again later, at most five times. The worker claims one at a time,
 -- right before it sends, so what it sends is what is wanted now.
@@ -382,7 +384,8 @@ BEGIN
     RAISE EXCEPTION 'invalid limit' USING ERRCODE = 'ZD422';
   END IF;
   UPDATE institution.push_delivery d SET finished_at = v_now, outcome = 'expired'
-   WHERE d.finished_at IS NULL AND (d.created_at <= v_now - interval '24 hours' OR d.attempts >= 5);
+   WHERE d.finished_at IS NULL AND d.next_attempt_at <= v_now
+     AND (d.created_at <= v_now - interval '24 hours' OR d.attempts >= 5);
   UPDATE institution.push_delivery d SET finished_at = v_now, outcome = 'expired'
     FROM institution.push_subscription s
    WHERE d.finished_at IS NULL AND d.next_attempt_at <= v_now AND s.id = d.subscription_id
