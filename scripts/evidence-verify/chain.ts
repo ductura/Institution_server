@@ -1,40 +1,29 @@
 // DAN-1563: the offline check of the evidence chain of one work, from files,
 // with the same CLI as the daily root (SRV-1311) and the portable record:
 //   node scripts/evidence-verify/index.ts --chain <directory> --public-keys keys.json [--json]
-// No network, no database. Every check is an existing function of
-// server/domain/forensics (and the server's own step replayer, which checks
-// each removed range against its removedSha256, B-12); this file only reads
-// the files, calls them in order and binds each receipt to its segment.
+// No network, no database. Every check of the chain is
+// verifyEvidenceChainSource of server/evidence/chain-verify, the same function
+// the nightly job runs (SRV-DNEVNIK-NOCNA-PROVJERA); this file only reads the
+// files, hands them to it and checks the daily Merkle proof.
 // Exit code 0 only when everything holds; a failure names a closed code and
 // the place of the break, never an input value.
 import {
-  EDIT_STEP_FORMAT_V1,
-  EDIT_STEP_FORMAT_V3,
-  EDIT_STEP_FORMAT_V4,
   evidenceLogLeafHash,
   evidenceLogRoot,
-  findEvidenceStartBreakV2,
-  isSignedEvidenceReceiptV2,
   MAX_EVIDENCE_SEGMENT_BYTES,
-  replayEvidenceSegmentsV2,
-  REVISION_ZERO_JCS,
-  REVISION_ZERO_V2_JCS,
-  REVISION_ZERO_V2_SHA256,
-  REVISION_ZERO_V3_JCS,
-  REVISION_ZERO_V4_JCS,
-  verifyCanonicalEvidencePayloadV2,
-  verifyEvidenceChainV2,
   verifyEvidenceLogInclusion,
-  verifySignedEvidenceReceiptV2,
   type EvidenceChainHeadV2,
   type EvidenceDomainKey,
-  type EvidenceReplayResultV2,
-  type EvidenceSegment,
-  type EvidenceStepReplayerV2,
   type JcsJsonValue,
-  type SignedEvidenceReceiptV2,
-  type VerifiedEvidencePayloadV2,
 } from "../../server/domain/index.ts";
+import {
+  chainStepReplayers,
+  verifyEvidenceChainSource,
+  type ChainBreak,
+  type ChainReadProblem,
+  type ChainVerifyProblem,
+  type ChainVerifySummary,
+} from "../../server/evidence/chain-verify/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
@@ -44,6 +33,14 @@ import {
 
 import type { JoinPath } from "./portable-record.ts";
 import type { ReadFile } from "./verify.ts";
+
+/** The server's own step replayers, as the nightly job's composition gives them. */
+export const SERVER_CHAIN_REPLAYERS = chainStepReplayers({
+  v1: createEditStepsV1Replayer,
+  v1OnV2: createEditStepsV1OnV2Replayer,
+  v3: createEditStepsV3Replayer,
+  v4: createEditStepsV4Replayer,
+});
 
 export const CHAIN_USAGE =
   "Upotreba: node scripts/evidence-verify/index.ts --chain <mapa> --public-keys kljucevi.json [--json]";
@@ -62,52 +59,23 @@ export const MAX_MERKLE_FILE_BYTES = 64 * 1024 * 1024;
 
 export type ChainProblem =
   | "usage"
-  | "file_unreadable"
-  | "file_too_large"
   | "manifest_invalid"
   | "keys_invalid"
-  // verifyEvidenceChainV2
-  | "too_large"
-  | "invalid_segment"
-  | "predecessor_mismatch"
-  | "document_mismatch"
-  | "head_mismatch"
-  // a break in event numbers or document hash, also before the first segment
-  | "record_break"
-  // receipts
-  | "receipt_count_mismatch"
-  | "receipt_malformed"
-  | "receipt_refused"
-  | "receipt_segment_mismatch"
-  // replayEvidenceSegmentsV2
-  | "unsupported_format"
-  | "invalid_document"
-  | "step_failed"
-  | "document_hash_mismatch"
+  // a file of the package that cannot be read
+  | ChainReadProblem
+  // verifyEvidenceChainV2, receipts and replay (server/evidence/chain-verify)
+  | ChainVerifyProblem
   // the daily Merkle root
   | "merkle_invalid"
   | "merkle_receipt_unknown"
   | "merkle_root_mismatch"
   | "merkle_inclusion_failed";
 
-/** Where the check stopped: 1-based segment, event number, receipt field or reason. */
-export type ChainBreak = {
-  segment: number | null;
-  sequence: number | null;
-  /** The refusal of verifySignedEvidenceReceiptV2, or the receipt field that does not match. */
-  detail: string | null;
-};
+export type { ChainBreak };
 
-export type ChainSummary = {
-  segments: number;
-  headSegmentHash: string | null;
-  receipts: number;
-  receiptKeyIds: string[];
-  transactionFormat: string | null;
-  finalDocumentSha256: string;
+export type ChainSummary = ChainVerifySummary & {
   merkle: { receiptId: string; index: number; treeSize: number; root: string } | null;
 };
-
 export type ChainOutcome = {
   exitCode: 0 | 1;
   /** What the CLI prints: one line, or one JSON object with --json. */
@@ -221,99 +189,6 @@ function readMerkle(value: unknown): MerkleFile | null {
 const fromHex = (hex: string) => new Uint8Array(Buffer.from(hex, "hex"));
 const toHex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
-/** The receipt fields that must repeat the segment they confirm, in this order. */
-function receiptSegmentMismatch(
-  receipt: SignedEvidenceReceiptV2,
-  verified: VerifiedEvidencePayloadV2,
-  previous: { hash: string; receiptId: string; packageId: string; domainId: string } | null,
-): string | null {
-  const payload = receipt.payload;
-  const segment = verified.segment;
-  const expected: [string, unknown, unknown][] = [
-    ["segmentHash", payload.segmentHash, verified.sha256],
-    ["predecessorSegmentHash", payload.predecessorSegmentHash, previous?.hash ?? null],
-    ["previousReceiptId", payload.previousReceiptId, previous?.receiptId ?? null],
-    ["documentId", payload.documentId, segment.documentId],
-    ["sessionId", payload.sessionId, segment.sessionId],
-    ["segmentId", payload.segmentId, segment.segmentId],
-    ["evidenceSchema", payload.evidenceSchema, segment.evidenceSchema],
-    ["evidenceProfileId", payload.evidenceProfileId, segment.evidenceProfileId],
-    ["sequenceFrom", payload.sequenceFrom, segment.sequenceFrom],
-    ["sequenceTo", payload.sequenceTo, segment.sequenceTo],
-    ["eventCount", payload.eventCount, segment.events.length],
-    ["payloadBytes", payload.payloadBytes, verified.byteLength],
-    [
-      "evidencePackageId",
-      payload.evidencePackageId,
-      previous?.packageId ?? payload.evidencePackageId,
-    ],
-    ["evidenceDomainId", payload.evidenceDomainId, previous?.domainId ?? payload.evidenceDomainId],
-  ];
-  return expected.find(([, actual, wanted]) => actual !== wanted)?.[0] ?? null;
-}
-
-type Replay = {
-  revisionZero: string;
-  start: (
-    initial: JcsJsonValue,
-    first: EvidenceSegment,
-  ) => ReturnType<typeof findEvidenceStartBreakV2<unknown>>;
-  replay: (
-    initial: JcsJsonValue,
-    segments: readonly EvidenceSegment[],
-  ) => Promise<EvidenceReplayResultV2>;
-};
-
-const DOCUMENT_V2 = 2;
-
-/**
- * The document version of a record: v2 when its first segment starts at
- * revision 0 of document v2 (`initialDocumentHash`), or when the given
- * starting document declares schema 2 (that document is tied to the first
- * segment by its hash before any step is read); otherwise 1, as before. The
- * version only picks the reader: a start of another document is still a
- * `record_break` and a segment of another format still `unsupported_format`.
- */
-function documentVersionOf(first: EvidenceSegment | undefined, initial: unknown): number {
-  if (first?.initialDocumentHash === REVISION_ZERO_V2_SHA256) return DOCUMENT_V2;
-  const declared =
-    typeof initial === "object" && initial !== null && !Array.isArray(initial)
-      ? (initial as { schemaVersion?: unknown }).schemaVersion
-      : undefined;
-  return declared === DOCUMENT_V2 ? DOCUMENT_V2 : 1;
-}
-
-function replayOf<T>(replayer: EvidenceStepReplayerV2<T>, revisionZero: string): Replay {
-  return {
-    revisionZero,
-    start: (initial, first) => findEvidenceStartBreakV2(initial, first, replayer),
-    replay: (initial, segments) => replayEvidenceSegmentsV2(initial, segments, replayer),
-  };
-}
-
-/**
- * The server's replayer and revision 0 of one transaction format over a
- * document version, or null. A work of document v2 records
- * `ductus-edit-steps-v1` (v4 §9 t. 9), read over document v2
- * (SRV-33B-POTROSACI, as SRV-33C reads a submission); v1 steps over any other
- * version are read over document v1, as before, and v3 steps over document v3.
- * v4 steps are read over document v4 (KR-V4-SRV: every text work opened since
- * 20261221230000_open_work_v4.sql), with the server's own v4 replayer.
- */
-function replayerFor(format: string, documentVersion: number): Replay | null {
-  if (format === EDIT_STEP_FORMAT_V1 && documentVersion === DOCUMENT_V2)
-    return replayOf(createEditStepsV1OnV2Replayer(), REVISION_ZERO_V2_JCS);
-  if (format === EDIT_STEP_FORMAT_V1)
-    return replayOf(createEditStepsV1Replayer(), REVISION_ZERO_JCS);
-  if (format === EDIT_STEP_FORMAT_V3) {
-    return replayOf(createEditStepsV3Replayer(), REVISION_ZERO_V3_JCS);
-  }
-  if (format === EDIT_STEP_FORMAT_V4) {
-    return replayOf(createEditStepsV4Replayer(), REVISION_ZERO_V4_JCS);
-  }
-  return null;
-}
-
 /** The three options, or null; `--json` may stand anywhere. */
 export function parseChainArgs(
   argv: readonly string[],
@@ -400,7 +275,8 @@ export async function runChainVerify(argv: readonly string[], io: ChainIo): Prom
   const keys = parseJson(keysBytes);
   if (!Array.isArray(keys)) return refuse("keys_invalid");
 
-  // 2. The segments as stored bytes, then the chain: JCS, hash, predecessor, head.
+  // 2. The segments as stored bytes; the receipts and the starting document are
+  // read when the check asks for them, so nothing is read after the first break.
   const payloads: Uint8Array[] = [];
   for (const [index, name] of manifest.segments.entries()) {
     const bytes = await read(name, MAX_EVIDENCE_SEGMENT_BYTES);
@@ -408,101 +284,35 @@ export async function runChainVerify(argv: readonly string[], io: ChainIo): Prom
     if (bytes === "too_large") return refuse("too_large", { segment: index + 1 });
     payloads.push(bytes);
   }
-  const chain = await verifyEvidenceChainV2(payloads, manifest.head);
-  if (!chain.ok) {
-    return refuse(chain.reason, { segment: chain.index === null ? null : chain.index + 1 });
-  }
-  const [firstBreak] = chain.discontinuities;
-  if (firstBreak !== undefined) {
-    return refuse("record_break", {
-      segment: firstBreak.index + 1,
-      sequence: firstBreak.sequenceFrom,
-    });
-  }
-  const verified: VerifiedEvidencePayloadV2[] = [];
-  for (const payload of payloads) {
-    const one = await verifyCanonicalEvidencePayloadV2(payload);
-    // Already passed in the chain check; a second answer would be a fault here.
-    if (!one.ok) return refuse("invalid_segment", { segment: verified.length + 1 });
-    verified.push(one);
-  }
-
-  // 3. One signed receipt v2 per segment, under the trusted keys, bound to it.
-  if (manifest.receipts.length !== verified.length) return refuse("receipt_count_mismatch");
-  const keyIds: string[] = [];
-  const digests = new Map<string, string>();
-  let previous: { hash: string; receiptId: string; packageId: string; domainId: string } | null =
-    null;
-  for (const [index, name] of manifest.receipts.entries()) {
-    const segment = index + 1;
-    const bytes = await read(name, MAX_RECEIPT_FILE_BYTES);
-    if (bytes === null) return refuse("file_unreadable", { segment });
-    if (bytes === "too_large") return refuse("file_too_large", { segment });
-    const receipt = parseJson(bytes);
-    if (!isSignedEvidenceReceiptV2(receipt)) return refuse("receipt_malformed", { segment });
-    const verification = await verifySignedEvidenceReceiptV2(
-      receipt,
-      {
-        documentId: verified[index]!.segment.documentId,
-        // A receipt names its commit; the record holds nothing else to compare them with.
-        clientTransactionId: receipt.payload.clientTransactionId,
-        revision: receipt.payload.revision,
-        evidenceDomainId: previous?.domainId ?? receipt.payload.evidenceDomainId,
+  const initialDocument = manifest.initialDocument;
+  // 3. and 4. The chain, one signed receipt per segment, the replay.
+  const checked = await verifyEvidenceChainSource(
+    {
+      segments: payloads,
+      head: manifest.head,
+      receiptCount: manifest.receipts.length,
+      keys: keys as EvidenceDomainKey[],
+      receipt: async (index) => {
+        const bytes = await read(manifest.receipts[index]!, MAX_RECEIPT_FILE_BYTES);
+        if (bytes === null) return { ok: false, problem: "file_unreadable" };
+        if (bytes === "too_large") return { ok: false, problem: "file_too_large" };
+        return { ok: true, value: parseJson(bytes) };
       },
-      keys as EvidenceDomainKey[],
-    );
-    if (!verification.ok) {
-      return refuse("receipt_refused", { segment, detail: verification.reason });
-    }
-    const mismatch = receiptSegmentMismatch(receipt, verified[index]!, previous);
-    if (mismatch !== null) return refuse("receipt_segment_mismatch", { segment, detail: mismatch });
-    keyIds.push(receipt.signature.keyId);
-    digests.set(receipt.payload.receiptId, receipt.payloadDigestSha256);
-    previous = {
-      hash: verified[index]!.sha256,
-      receiptId: receipt.payload.receiptId,
-      packageId: receipt.payload.evidencePackageId,
-      domainId: receipt.payload.evidenceDomainId,
-    };
-  }
-
-  // 4. Replay from the starting document; the replayer checks every removed range (B-12).
-  const segments: EvidenceSegment[] = verified.map((one) => one.segment);
-  let transactionFormat: string | null = null;
-  let finalDocumentSha256: string;
-  {
-    const format = segments[0]?.captureContext.transactionFormat ?? EDIT_STEP_FORMAT_V1;
-    // Boxed: a file whose JSON is `null` is a given document, never a missing one.
-    let given: { document: JcsJsonValue } | null = null;
-    if (manifest.initialDocument !== null) {
-      const bytes = await read(manifest.initialDocument, MAX_DOCUMENT_FILE_BYTES);
-      if (bytes === null) return refuse("file_unreadable");
-      if (bytes === "too_large") return refuse("file_too_large");
-      const parsed = parseJson(bytes);
-      if (parsed === undefined) return refuse("invalid_document");
-      given = { document: parsed as JcsJsonValue };
-    }
-    const chosen = replayerFor(format, documentVersionOf(segments[0], given?.document));
-    if (chosen === null) return refuse("unsupported_format", { segment: 1 });
-    const initial =
-      given === null ? (JSON.parse(chosen.revisionZero) as JcsJsonValue) : given.document;
-    if (segments.length > 0) {
-      transactionFormat = format;
-      const start = await chosen.start(initial, segments[0]!);
-      if (!start.ok) return refuse("invalid_document");
-      if (start.discontinuity !== null) {
-        return refuse("record_break", { segment: 1, sequence: segments[0]!.sequenceFrom });
-      }
-    }
-    const replay = await chosen.replay(initial, segments);
-    if (!replay.ok) {
-      return refuse(replay.reason, {
-        segment: replay.segmentIndex === null ? null : replay.segmentIndex + 1,
-        sequence: replay.sequence,
-      });
-    }
-    finalDocumentSha256 = replay.documentSha256;
-  }
+      initialDocument: async () => {
+        // Boxed: a file whose JSON is `null` is a given document, never a missing one.
+        if (initialDocument === null) return { ok: true, value: null };
+        const bytes = await read(initialDocument, MAX_DOCUMENT_FILE_BYTES);
+        if (bytes === null) return { ok: false, problem: "file_unreadable" };
+        if (bytes === "too_large") return { ok: false, problem: "file_too_large" };
+        const parsed = parseJson(bytes);
+        if (parsed === undefined) return { ok: false, problem: "invalid_document" };
+        return { ok: true, value: { document: parsed as JcsJsonValue } };
+      },
+    },
+    SERVER_CHAIN_REPLAYERS,
+  );
+  if (!checked.ok) return refuse(checked.problem, checked.at);
+  const digests = checked.digests;
 
   // 5. The daily Merkle root and the inclusion of one of these receipts in it.
   let merkle: ChainSummary["merkle"] = null;
@@ -547,14 +357,6 @@ export async function runChainVerify(argv: readonly string[], io: ChainIo): Prom
     exitCode: 0,
     problem: null,
     at: null,
-    summary: {
-      segments: segments.length,
-      headSegmentHash: chain.head?.segmentHash ?? null,
-      receipts: keyIds.length,
-      receiptKeyIds: keyIds,
-      transactionFormat,
-      finalDocumentSha256,
-      merkle,
-    },
+    summary: { ...checked.summary, merkle },
   });
 }
