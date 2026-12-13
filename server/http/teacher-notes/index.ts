@@ -8,6 +8,11 @@
 // a student or another teacher never learns that a note exists. The answer
 // carries only the caller's notes and nothing of the work. A throw is 503 and
 // reported.
+//
+// SRV-BILJESKE-RAD (Ductus#2074): a note also stands on a paragraph
+// (paragraphId) or a comment thread of the work (threadId). The edge refuses a
+// body with more than one place (422) before the port; whether the thread is
+// one of this work the caller can see is the RPC's (422 for every other).
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -41,7 +46,17 @@ const BIDI = /[‪-‮⁦-⁩]/u;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 type Status = "unauthenticated" | "not_found" | "invalid" | "unavailable";
-type NoteBody = { text: string; anchor: Record<string, unknown> | null };
+type NoteBody = {
+  text: string;
+  anchor: Record<string, unknown> | null;
+  paragraphId?: string | null;
+  threadId?: string | null;
+};
+
+/** At most one of anchor, paragraphId and threadId; none is the work as a whole. */
+const onePlace = (body: NoteBody) =>
+  [body.anchor, body.paragraphId ?? null, body.threadId ?? null].filter((v) => v !== null).length <=
+  1;
 
 /** Answers a closed refusal of the port with its status and problem code. */
 function refusalOf(response: ServerResponse, status: Status): void {
@@ -108,7 +123,7 @@ async function readNote(
     return null;
   }
   const body = json.value as NoteBody;
-  if (!wellFormed(body.text)) {
+  if (!wellFormed(body.text) || !onePlace(body)) {
     sendProblem(response, 422, "invalid_input");
     return null;
   }
@@ -130,6 +145,8 @@ export function createTeacherNotesRoutes(notes: TeacherNotes): Route[] {
               id: note.noteId,
               text: note.body,
               anchor: note.anchor,
+              paragraphId: note.paragraphId,
+              threadId: note.threadId,
               createdAt: note.createdAt,
             })),
           });
@@ -151,6 +168,7 @@ export function createTeacherNotesRoutes(notes: TeacherNotes): Route[] {
             scope.documentId,
             body.text,
             body.anchor,
+            { paragraphId: body.paragraphId ?? null, threadId: body.threadId ?? null },
           );
           if (answer.status === "created") {
             return sendJson(response, 201, { id: answer.id, createdAt: answer.createdAt });

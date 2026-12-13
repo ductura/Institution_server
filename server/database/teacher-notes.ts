@@ -9,6 +9,11 @@
 // ZD401 is unauthenticated, ZD403 not_found (one answer for "not yours",
 // "not there" and "no relation", C-23), ZD422 invalid, anything else
 // unavailable. A row of an unexpected shape is unavailable too.
+//
+// SRV-BILJESKE-RAD (20261223680000): a note also stands on a paragraph or a
+// comment thread of the work; notes are written and listed through the _v2
+// RPCs, which keep every rule above and decide whether the thread is one of
+// the work the caller can see (one answer, invalid, for every other thread).
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 export const TEMPLATE_KINDS = ["must", "sugg", "q", "praise"] as const;
@@ -17,9 +22,18 @@ export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
 export type TeacherNote = {
   readonly noteId: string;
   readonly body: string;
-  /** The text anchor as stored; null for a note on the work as a whole. */
+  /** The text anchor as stored; null for none. */
   readonly anchor: Readonly<Record<string, unknown>> | null;
+  /** The node id of the paragraph; null for none. */
+  readonly paragraphId: string | null;
+  /** The comment thread; null for none. All three null: the work as a whole. */
+  readonly threadId: string | null;
   readonly createdAt: string;
+};
+/** Where else a note stands: a paragraph or a comment thread, at most one. */
+export type NotePlace = {
+  readonly paragraphId?: string | null;
+  readonly threadId?: string | null;
 };
 export type CommentTemplate = {
   readonly templateId: string;
@@ -48,6 +62,7 @@ export type TeacherNotes = {
     documentId: string,
     body: string,
     anchor: Readonly<Record<string, unknown>> | null,
+    place?: NotePlace,
   ): Promise<Created | Refusal>;
   listNotes(token: string, documentId: string): Promise<Listed<TeacherNote> | Refusal>;
   deleteNote(token: string, noteId: string): Promise<Deleted | Refusal>;
@@ -71,9 +86,9 @@ export type TeacherNotes = {
 
 const SQL = {
   createNote:
-    'SELECT note_id AS id, created_at AS "createdAt" FROM collaboration.create_teacher_note($1, $2, $3::jsonb)',
+    'SELECT note_id AS id, created_at AS "createdAt" FROM collaboration.create_teacher_note_v2($1, $2, $3::jsonb, $4::uuid, $5::uuid)',
   listNotes:
-    'SELECT note_id AS "noteId", body, anchor, created_at AS "createdAt" FROM collaboration.list_teacher_notes($1)',
+    'SELECT note_id AS "noteId", body, anchor, paragraph_id AS "paragraphId", thread_id AS "threadId", created_at AS "createdAt" FROM collaboration.list_teacher_notes_v2($1)',
   deleteNote: "SELECT collaboration.delete_teacher_note($1::uuid)",
   createTemplate:
     'SELECT template_id AS id, created_at AS "createdAt" FROM collaboration.create_comment_template($1, $2, $3)',
@@ -122,12 +137,15 @@ function created(rows: readonly Record<string, unknown>[]): Created {
   if (rows.length !== 1) throw new Malformed();
   return { status: "created", id: text(rows[0]!.id), createdAt: iso(rows[0]!.createdAt) };
 }
+const textOrNull = (value: unknown) => (value === null ? null : text(value));
 function toNote(row: Record<string, unknown>): TeacherNote {
   if (row.anchor !== null && !isObject(row.anchor)) throw new Malformed();
   return {
     noteId: text(row.noteId),
     body: text(row.body),
     anchor: row.anchor,
+    paragraphId: textOrNull(row.paragraphId),
+    threadId: textOrNull(row.threadId),
     createdAt: iso(row.createdAt),
   };
 }
@@ -157,13 +175,15 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
-    createNote: (token, documentId, body, anchor) =>
+    createNote: (token, documentId, body, anchor, place = {}) =>
       run(token, async (tx) =>
         created(
           await rowsOf(tx, SQL.createNote, [
             documentId,
             body,
             anchor === null ? null : JSON.stringify(anchor),
+            place.paragraphId ?? null,
+            place.threadId ?? null,
           ]),
         ),
       ),

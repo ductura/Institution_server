@@ -14,6 +14,14 @@ and `teacher.note.delete` on `/api/v1/teacher-notes/{noteId}`.
   and so does a DELETE of another person's note.
 - A note never reaches the work, its comments, the summary, an export or the submission. No
   other route reads it.
+- Where a note stands (SRV-BILJESKE-RAD, Ductus#2074): the work as a whole (no place), a passage
+  (`anchor`, a text anchor), a whole paragraph (`paragraphId`, its node id) or a comment thread of
+  the same work (`threadId`). At most one place; the edge refuses two or more with 422 before the
+  port. Whether the thread is one of this work that the author can see (a published comment or
+  their own draft) is decided by `collaboration.create_teacher_note_v2` (pgTAP
+  `db/main/tests/364-teacher-note-anchor.sql`); every other thread is the same 422. The list
+  answers each note with `paragraphId` and `threadId` (null for none) through
+  `list_teacher_notes_v2`.
 - A throw from the port is 503 and is reported.
 
 Tests: `index.integration.test.ts` checks the edge over a fake port against the contract vectors.

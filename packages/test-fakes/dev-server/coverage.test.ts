@@ -758,6 +758,15 @@ const NOTE_STEP: Step = {
   body: { text: "Izmišljena bilješka: provjeriti izvor.", anchor: null },
 };
 const TEACHER_NOTE_ID = "d1300000-0000-4000-8000-000000000001";
+// SRV-BILJESKE-RAD: a note beside a whole paragraph, without a quoted passage.
+const PARAGRAPH_NOTE_STEP: Step = {
+  ...NOTE_STEP,
+  body: {
+    text: "Izmišljeno, uz cijeli odlomak.",
+    anchor: null,
+    paragraphId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+  },
+};
 // SRV-PREDANO-2: a teacher's own question for the defence.
 const DEFENCE_QUESTION_STEP: Step = {
   path: `/api/v1/teacher/works/${IDS.document}/defence-questions`,
@@ -4137,7 +4146,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "work.teacher-notes.get": {
-    before: [NOTE_STEP],
+    before: [NOTE_STEP, PARAGRAPH_NOTE_STEP],
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },

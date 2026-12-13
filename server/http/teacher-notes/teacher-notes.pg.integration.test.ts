@@ -4,7 +4,8 @@
 // nothing and cannot remove it; the student, another student and a person of
 // another institution get the same 404 on all three routes. The rules
 // themselves (and a teacher no longer of the work) are pgTAP's,
-// db/main/tests/158-teacher-notes-access.sql. All values are invented.
+// db/main/tests/158-teacher-notes-access.sql; the places of a note (paragraph,
+// comment thread) are 364-teacher-note-anchor.sql. All values are invented.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -139,6 +140,56 @@ it("keeps a note its author's alone, over HTTP on PostgreSQL", async () => {
           (n) => n.text,
         ),
       ).toEqual(["Izmišljeno, cijeli rad."]);
+
+      // SRV-BILJESKE-RAD: a note on a paragraph and on a comment thread the
+      // author can see; another teacher's draft is the same 422 as no thread.
+      const threadOf = async (token: string, fn: string) =>
+        withActor(token, async (tx) => {
+          const { rows } = await tx.query<{ id: string }>(
+            `SELECT collaboration.${fn}($1, $2, $3::jsonb) AS id`,
+            [WORK, "Izmišljeni komentar.", JSON.stringify(ANCHOR)],
+          );
+          return rows[0]!.id;
+        });
+      const published = await threadOf(TEACHER, "create_comment");
+      const othersDraft = await threadOf(OTHER_TEACHER, "create_comment_draft");
+      const paragraphId = "aaaaaaaa-0000-4000-8000-000000000002";
+      const onParagraph = await write(TEACHER, { text: "Uz odlomak.", anchor: null, paragraphId });
+      expect(onParagraph.status).toBe(201);
+      const onThread = await write(TEACHER, {
+        text: "Uz komentar.",
+        anchor: null,
+        threadId: published,
+      });
+      expect(onThread.status).toBe(201);
+      for (const threadId of [othersDraft, "aaaaaaaa-0000-4000-8000-0000000000fe"]) {
+        expect((await write(TEACHER, { text: "Ne smije.", anchor: null, threadId })).status).toBe(
+          422,
+        );
+      }
+      expect(
+        (
+          await write(TEACHER, {
+            text: "Dva mjesta.",
+            anchor: null,
+            paragraphId,
+            threadId: published,
+          })
+        ).status,
+      ).toBe(422);
+      // The student cannot write on the thread they see either.
+      expect(
+        (await write(STUDENT, { text: "Ne smije.", anchor: null, threadId: published })).status,
+      ).toBe(404);
+      const placed = (await (await list(TEACHER)).json()) as {
+        notes: { text: string; anchor: unknown; paragraphId: unknown; threadId: unknown }[];
+      };
+      expect(placed.notes.map((n) => [n.text, n.anchor, n.paragraphId, n.threadId])).toEqual([
+        ["Izmišljeno, cijeli rad.", null, null, null],
+        ["Uz odlomak.", null, paragraphId, null],
+        ["Uz komentar.", null, null, published],
+      ]);
+      expect(await (await list(OTHER_TEACHER)).json()).toEqual({ notes: [] });
     } finally {
       await server.close();
     }

@@ -84540,7 +84540,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.342.0",
+        "apiVersion": "1.343.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -84556,7 +84556,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.342.0",
+        "apiVersion": "1.343.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -235164,13 +235164,33 @@
               "startHint": 0,
               "endHint": 18
             },
+            "paragraphId": null,
+            "threadId": null,
             "createdAt": "2026-12-04T09:00:00.000Z"
           },
           {
             "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
             "text": "Izmišljeno, cijeli rad.",
             "anchor": null,
+            "paragraphId": null,
+            "threadId": null,
             "createdAt": "2026-12-04T09:05:00.000Z"
+          },
+          {
+            "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c23",
+            "text": "Izmišljeno, uz cijeli odlomak.",
+            "anchor": null,
+            "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+            "threadId": null,
+            "createdAt": "2026-12-04T09:10:00.000Z"
+          },
+          {
+            "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c24",
+            "text": "Izmišljeno, uz komentar: pitati na konzultacijama.",
+            "anchor": null,
+            "paragraphId": null,
+            "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31",
+            "createdAt": "2026-12-04T09:15:00.000Z"
           }
         ]
       }
@@ -235270,6 +235290,68 @@
       "body": {
         "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
         "createdAt": "2026-12-04T09:00:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.teacher-notes.post",
+    "name": "created-on-paragraph",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "text": "Izmišljeno, uz cijeli odlomak.",
+        "anchor": null,
+        "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c23",
+        "createdAt": "2026-12-04T09:10:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "work.teacher-notes.post",
+    "name": "created-on-thread",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "text": "Izmišljeno, uz komentar: pitati na konzultacijama.",
+        "anchor": null,
+        "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c24",
+        "createdAt": "2026-12-04T09:15:00.000Z"
       }
     }
   },
@@ -235618,6 +235700,38 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-00000000c137"
+      }
+    }
+  },
+  {
+    "route": "work.teacher-notes.post",
+    "name": "invalid-input-two-places",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "text": "Izmišljeno.",
+        "anchor": null,
+        "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+        "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000c1a7"
       }
     }
   },
