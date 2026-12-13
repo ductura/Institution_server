@@ -130,6 +130,7 @@ import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
+import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
 import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
@@ -141,6 +142,7 @@ import { PORTABLE_RECORD_HANDLERS } from "./portable-record-routes.ts";
 import { SUBMISSION_PACKAGE_HANDLERS } from "./submission-package-routes.ts";
 import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
 import type { Handlers } from "./server.ts";
+import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
@@ -208,6 +210,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTOR_NOTES_HANDLERS,
   ...MENTOR_WORKING_STYLE_HANDLERS,
   ...MENTORSHIP_TRANSFER_HANDLERS,
+  ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,
   ...QUALITATIVE_CODES_HANDLERS,
@@ -238,6 +241,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MILESTONE_VERSION_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,
   ...GDOCS_HANDLERS,
+  ...WORK_CONCLUSION_HANDLERS,
   ...PUSH_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,

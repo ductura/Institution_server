@@ -1,5 +1,5 @@
 -- SRV-PUSH (Ductus#2071 c.7627669847): Web Push of a revision, a deadline and a mentor's comment
--- (20261223560000). Behaviour of the subscriptions (closed list of push services, keys, one row per
+-- (20261223660000). Behaviour of the subscriptions (closed list of push services, keys, one row per
 -- endpoint, the browser owns its endpoint, ten newest), of the three switches, of the queue made by
 -- the trigger on institution.notification, and of the worker (deadline reminders, claim with lease,
 -- outcomes, expiry, purge). The cells per actor and role are in 030-institution-access-matrix.sql.

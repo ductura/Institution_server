@@ -99,17 +99,24 @@ export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteri
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
+export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+export {
+  createMentorSubstitutionRoutes,
+  createMentorSubstitutionRoutesFor,
+} from "./mentor-substitution/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export {
   createInstitutionUsageMetricsRouteFor,
   createPilotMetricsRouteFor,
 } from "./pilot-metrics/index.ts";
 export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
+export { createInstitutionReportsRouteFor } from "./institution-reports/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export {

@@ -183,3 +183,25 @@ describe("createRetentionWorker", () => {
     expect(await worker.runPass()).toBeNull();
   });
 });
+
+describe("eventPrefix (SRV-DNEVNIK-WORKER-PRAVA)", () => {
+  it("names the four events with another runner's prefix, and refuses a prefix outside worker.*", async () => {
+    const lines: Line[] = [];
+    const worker = createRetentionWorker({
+      jobs: [job({ execute: vi.fn(async () => 1) })],
+      log: (level, event, fields) => lines.push({ level, event, fields }),
+      now: () => NOW,
+      notConfigured: ["purge_problem_reports"],
+      eventPrefix: "worker.nightly_chain_check",
+    });
+    await worker.runPass();
+    expect(lines.map((line) => line.event)).toEqual(["worker.nightly_chain_check.run"]);
+    worker.start();
+    await worker.stop();
+    expect(lines.map((line) => line.event)).toContain("worker.nightly_chain_check.not_configured");
+    for (const eventPrefix of ["evidence.x", "worker.", "worker.X", "worker.a.b"])
+      expect(() => createRetentionWorker({ jobs: [], log: () => undefined, eventPrefix })).toThrow(
+        "invalid eventPrefix",
+      );
+  });
+});
