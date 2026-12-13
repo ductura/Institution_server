@@ -189,3 +189,6 @@ export {
   type MentorshipTransferStore,
   type TransferPreview,
 } from "./transfer.ts";
+
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute (./substitution.ts).
+export { createMentorSubstitutionStore, type MentorSubstitutionStore } from "./substitution.ts";

@@ -15,6 +15,7 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
@@ -3655,6 +3656,39 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-A-MENTOR-ZAMJENA-SRV: the account mentors nothing and is no administrator, so the proposal
+  // and the end read 404 and the decision 403; its own lists are empty.
+  "mentorship.substitution.post": {
+    path: `/api/v1/mentorships/${randomUUID()}/substitutions`,
+    body: () => ({
+      substituteId: randomUUID(),
+      startsAt: new Date(Date.now() + 86_400_000).toISOString(),
+      endsAt: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+    }),
+    live: 404,
+  },
+  "mentorship.substitutions.get": {
+    method: "GET",
+    path: "/api/v1/mentor-substitutions",
+    body: () => undefined,
+    live: 200,
+  },
+  "mentorship.substitution-decision.post": {
+    path: `/api/v1/institution/mentor-substitutions/${randomUUID()}/decision`,
+    body: () => ({ decision: "confirm" }),
+    live: 403,
+  },
+  "mentorship.substitution-end.post": {
+    path: `/api/v1/mentor-substitutions/${randomUUID()}/end`,
+    body: () => undefined,
+    live: 404,
+  },
+  "mentorship.substitute-notices.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/mentor-substitutes",
+    body: () => undefined,
+    live: 200,
+  },
   // Ductus#2028 (w1119o): the student and version routes on the same front.
   // The account teaches no course or assignment: each RPC refuses with 403.
   "institution.student-removal.post": {
@@ -4898,6 +4932,7 @@ const FACTORIES = [
   "createEnrollmentCodeStateRouteFor",
   "createTeacherRoleRoutesFor",
   "createMentorshipTransferRoutesFor",
+  "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
   "createAssignmentGradeRouteFor",
@@ -5154,6 +5189,7 @@ const MOUNTED = [
   createEnrollmentCodeStateRouteFor(databases.main),
   ...createTeacherRoleRoutesFor(databases.main),
   ...createMentorshipTransferRoutesFor(databases.main),
+  ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
   createAssignmentGradeRouteFor(databases.main),
