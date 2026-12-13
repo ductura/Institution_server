@@ -40,6 +40,7 @@ import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { fakeGradeExportId } from "./isvu-source-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
+import { plantTeacherImport } from "./teacher-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
@@ -51,6 +52,10 @@ import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./te
 // a scenario here fails this file.
 
 const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
+const TEACHER_IMPORT = "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51";
+const TEACHER_IMPORT_ROWS = [
+  { identifier: "nova.nastavnica@fakultet.invalid", givenName: "Nova", familyName: "Nastavnica" },
+];
 const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
 const OBJECTION = "00000000-0000-4000-8000-000000002102";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
@@ -1629,6 +1634,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/roster-imports/${ROSTER_IMPORT}/confirm`,
       as: "administrator",
       body: {},
+    },
+  },
+  // NF-A-UVOZ-NASTAVNIKA-SRV: the preview of a list with one new teacher, then the confirmation and
+  // the read of a planted import.
+  "institution.teacher-imports.post": {
+    request: {
+      path: "/api/v1/institution/admin/teacher-imports",
+      as: "administrator",
+      body: {
+        csv: "identifikator;ime;prezime\r\nnova.nastavnica@fakultet.invalid;Nova;Nastavnica\r\n",
+      },
+    },
+  },
+  "institution.teacher-import-confirm.post": {
+    prepare: (state) =>
+      plantTeacherImport(state, TEACHER_IMPORT, TEACHER_IMPORT_ROWS, new Date(8.64e15)),
+    request: {
+      path: `/api/v1/institution/admin/teacher-imports/${TEACHER_IMPORT}/confirm`,
+      as: "administrator",
+      body: {},
+    },
+  },
+  "institution.teacher-import.get": {
+    prepare: (state) =>
+      plantTeacherImport(state, TEACHER_IMPORT, TEACHER_IMPORT_ROWS, new Date(8.64e15)),
+    request: {
+      path: `/api/v1/institution/admin/teacher-imports/${TEACHER_IMPORT}`,
+      as: "administrator",
     },
   },
   // SRV-V22-ISVU-POPIS: the trial source's courses of a year, and the preview of one course's students.

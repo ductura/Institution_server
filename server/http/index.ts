@@ -599,6 +599,11 @@ export {
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
 export {
+  createTeacherImportRoutes,
+  createTeacherImportRoutesFor,
+  teacherPreviewAnswer,
+} from "./teacher-imports.ts";
+export {
   createGradePreviews,
   createIsvuGradeRoutes,
   createIsvuSourceRoutes,

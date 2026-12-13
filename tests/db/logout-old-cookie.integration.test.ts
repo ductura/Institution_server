@@ -16,6 +16,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createRosterImportRoutesFor,
+  createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createAssignmentCurrentVersionRouteFor,
   createAssignmentGradeRouteFor,
@@ -4715,6 +4716,23 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 403,
   },
+  // NF-A-UVOZ-NASTAVNIKA-SRV: the administrator's teacher import; not an administrator, so 403.
+  "institution.teacher-imports.post": {
+    path: "/api/v1/institution/admin/teacher-imports",
+    body: () => ({ csv: "identifikator;ime;prezime\r\n" }),
+    live: 403,
+  },
+  "institution.teacher-import-confirm.post": {
+    path: `/api/v1/institution/admin/teacher-imports/${randomUUID()}/confirm`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.teacher-import.get": {
+    method: "GET",
+    path: `/api/v1/institution/admin/teacher-imports/${randomUUID()}`,
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-V22-ISVU-POPIS: the trial ISVU source; not an administrator, so 403 (before the setting is read).
   "institution.isvu-courses.get": {
     method: "GET",
@@ -4819,6 +4837,7 @@ const FACTORIES = [
   "createInstitutionGroupRoutesFor",
   "createAdminCourseRouteFor",
   "createRosterImportRoutesFor",
+  "createTeacherImportRoutesFor",
   "createIsvuSourceRoutesFor",
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
@@ -5072,6 +5091,7 @@ const MOUNTED = [
   ...createInstitutionGroupRoutesFor(databases.main),
   createAdminCourseRouteFor(databases.main),
   ...createRosterImportRoutesFor(databases.main),
+  ...createTeacherImportRoutesFor(databases.main),
   ...createIsvuSourceRoutesFor(databases.main),
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),

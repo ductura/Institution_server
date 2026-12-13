@@ -337,6 +337,15 @@ export type {
   YearOpeningRow,
 } from "./admin-courses.ts";
 export { createRosterImports } from "./roster-imports.ts";
+export { createTeacherImports, TEACHER_IMPORT_DATABASE_STATUSES } from "./institution-groups.ts";
+export type {
+  TeacherCandidate,
+  TeacherImportConfirmOutcome,
+  TeacherImportPreviewOutcome,
+  TeacherImportReadOutcome,
+  TeacherImportRow,
+  TeacherImports,
+} from "./institution-groups.ts";
 export type {
   RosterConfirmOutcome,
   RosterDatabaseStatus,

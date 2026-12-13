@@ -869,6 +869,27 @@ export type Operations = {
     success: { status: 200; body: { "language": "hr" | "en" }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "conflict" | "unavailable";
   };
+  "institution.teacher-import-confirm.post": {
+    params: { "importId": string };
+    query: undefined;
+    body: { [key: string]: unknown };
+    success: { status: 200; body: { "imported": number; "alreadyImported": number; "alreadyConfirmed": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "unavailable" | "not_found" | "import_expired";
+  };
+  "institution.teacher-import.get": {
+    params: { "importId": string };
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "importId": string; "createdAt": string; "rowCount": number; "confirmedAt": string | null; "imported": number | null; "alreadyImported": number | null; "candidates": ({ "identifier": string; "givenName": string; "familyName": string; "personId": string | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable" | "not_found";
+  };
+  "institution.teacher-imports.post": {
+    params: undefined;
+    query: undefined;
+    body: { "csv": string };
+    success: { status: 200; body: { "importId": string; "expiresAt": string; "counts": { "new": number; "alreadyImported": number; "unsuitable": number }; "rows": ({ "line": number; "identifier": string; "givenName": string; "familyName": string; "status": "new"; "reason": null } | { "line": number; "identifier": string; "givenName": string; "familyName": string; "status": "already_imported"; "reason": null } | { "line": number; "identifier": string; "givenName": string; "familyName": string; "status": "unsuitable"; "reason": "invalid_identifier" | "missing_name" | "duplicate" | "name_mismatch" })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "unavailable" | "roster_columns_missing" | "roster_too_many_rows" | "roster_malformed";
+  };
   "institution.teacher-roles.get": {
     params: undefined;
     query: { [key: string]: unknown };
