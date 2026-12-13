@@ -296,6 +296,7 @@ BEGIN
             UNION SELECT a.document_id, a.institution_id FROM collaboration.assessment_publication a
             UNION SELECT g.document_id, g.institution_id FROM collaboration.work_grade g
             UNION SELECT o.document_id, o.institution_id FROM collaboration.assessment_objection o
+            UNION SELECT rp.document_id, rp.institution_id FROM collaboration.teacher_reading_progress rp
             UNION SELECT cd.document_id, cd.institution_id FROM collaboration.work_conclusion_draft cd
             UNION SELECT cp.document_id, cp.institution_id FROM collaboration.work_conclusion_publication cp) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
@@ -343,6 +344,8 @@ BEGIN
                WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
               UNION SELECT ob.owner_id FROM collaboration.assessment_objection ob
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.owner_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
               UNION SELECT cd.owner_id FROM collaboration.work_conclusion_draft cd
                WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id
               UNION SELECT cp.owner_id FROM collaboration.work_conclusion_publication cp
@@ -376,6 +379,8 @@ BEGIN
                WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
               UNION SELECT ob.assignment_id FROM collaboration.assessment_objection ob
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.assignment_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
               UNION SELECT cd.assignment_id FROM collaboration.work_conclusion_draft cd
                WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id
               UNION SELECT cp.assignment_id FROM collaboration.work_conclusion_publication cp
@@ -427,6 +432,8 @@ BEGIN
           WHERE o.document_id = w.document_id AND o.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.assessment_objection_answer oa
           WHERE oa.document_id = w.document_id AND oa.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.teacher_reading_progress rp
+          WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.work_conclusion_draft cd
           WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.work_conclusion_publication cp
@@ -442,6 +449,7 @@ BEGIN
     PERFORM collaboration.delete_work_reviews(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_rubric_levels(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_plans(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_reading_progress(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
     DELETE FROM collaboration.work_grade g
