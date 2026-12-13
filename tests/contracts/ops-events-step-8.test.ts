@@ -138,6 +138,7 @@ import {
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
   createTeacherEditorRoutesFor,
+  createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
@@ -930,6 +931,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createAppAdminRouteFor", () => [createAppAdminRouteFor(STAND_IN)]],
   ["createFeedbackSnippetRoutesFor", () => createFeedbackSnippetRoutesFor(STAND_IN)],
   ["createTeacherEditorRoutesFor", () => createTeacherEditorRoutesFor(STAND_IN)],
+  ["createRevisionPlanMarksRoutesFor", () => createRevisionPlanMarksRoutesFor(STAND_IN)],
   ["createLektaFacultyRequestRoutesFor", () => createLektaFacultyRequestRoutesFor(STAND_IN)],
   [
     "createOpsAlarmBoardRoutesFor",
