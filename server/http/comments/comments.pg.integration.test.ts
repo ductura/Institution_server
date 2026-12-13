@@ -179,15 +179,22 @@ it("keeps a draft from the student until it is published, keeps the bank private
     expect(await delay.reviewState(TEACHER, WORK)).toEqual({
       status: "ok",
       reviewedRevision: null,
+      reviewedAt: null,
       currentRevision: 1,
       submittedRevisions: [],
     });
-    expect(await delay.markReviewed(TEACHER, WORK)).toMatchObject({
-      status: "ok",
+    const marked = await delay.markReviewed(TEACHER, WORK);
+    expect(marked).toMatchObject({ status: "ok", reviewedRevision: 1 });
+    const reviewedAt = marked.status === "ok" ? marked.reviewedAt : "none";
+    // SRV-V21-REVIEWEDAT: the instant read back is the one the mark stored.
+    expect(await delay.reviewState(TEACHER, WORK)).toMatchObject({
       reviewedRevision: 1,
+      reviewedAt,
     });
-    expect(await delay.reviewState(TEACHER, WORK)).toMatchObject({ reviewedRevision: 1 });
-    expect(await delay.reviewState(OTHER_TEACHER, WORK)).toMatchObject({ reviewedRevision: null });
+    expect(await delay.reviewState(OTHER_TEACHER, WORK)).toMatchObject({
+      reviewedRevision: null,
+      reviewedAt: null,
+    });
     expect(await delay.reviewState(STUDENT, WORK)).toEqual({ status: "not_found" });
     expect(await delay.markReviewed(STUDENT, WORK)).toEqual({ status: "not_found" });
     expect(await delay.markReviewed("Z".repeat(43), WORK)).toEqual({ status: "unauthenticated" });
@@ -214,6 +221,7 @@ it("keeps a draft from the student until it is published, keeps the bank private
       expect(authorized.status).toBe(200);
       expect(await authorized.json()).toStrictEqual({
         reviewedRevision: 1,
+        reviewedAt,
         currentRevision: 1,
         fromRevision: null,
         toRevision: null,
@@ -223,7 +231,7 @@ it("keeps a draft from the student until it is published, keeps the bank private
       });
       const colleague = await read(OTHER_TEACHER);
       expect(colleague.status).toBe(200);
-      expect(await colleague.json()).toMatchObject({ reviewedRevision: null });
+      expect(await colleague.json()).toMatchObject({ reviewedRevision: null, reviewedAt: null });
       for (const token of [STUDENT, OTHER_STUDENT, OTHER_TENANT]) {
         expect((await read(token)).status).toBe(404);
       }

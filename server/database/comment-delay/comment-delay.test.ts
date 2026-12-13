@@ -125,16 +125,22 @@ describe("createCommentDelay", () => {
       await scripted([{ reviewedRevision: "4", reviewedAt: AT }]).port.markReviewed("t", "doc-a"),
     ).toEqual({ status: "ok", reviewedRevision: 4, reviewedAt: "2026-11-21T09:00:00.000Z" });
     expect(
-      await sequenced([{ reviewedRevision: null, currentRevision: "7" }], []).port.reviewState(
-        "t",
-        "doc-a",
-      ),
-    ).toEqual({ status: "ok", reviewedRevision: null, currentRevision: 7, submittedRevisions: [] });
+      await sequenced(
+        [{ reviewedRevision: null, reviewedAt: null, currentRevision: "7" }],
+        [],
+      ).port.reviewState("t", "doc-a"),
+    ).toEqual({
+      status: "ok",
+      reviewedRevision: null,
+      reviewedAt: null,
+      currentRevision: 7,
+      submittedRevisions: [],
+    });
   });
 
   it("reads the submitted revisions after the review state, in one transaction", async () => {
     const run = sequenced(
-      [{ reviewedRevision: "2", currentRevision: "9" }],
+      [{ reviewedRevision: "2", reviewedAt: AT, currentRevision: "9" }],
       [WORK_ROW],
       [
         { kind: "submission", revision: "5" },
@@ -142,19 +148,20 @@ describe("createCommentDelay", () => {
         { kind: "submission", revision: "2" },
         { kind: "submission", revision: "7" },
       ],
-      [{ reviewedRevision: "2", currentRevision: "9" }],
+      [{ reviewedRevision: "2", reviewedAt: AT, currentRevision: "9" }],
     );
     expect(await run.port.reviewState("t", "doc-a")).toEqual({
       status: "ok",
       reviewedRevision: 2,
+      reviewedAt: "2026-11-21T09:00:00.000Z",
       currentRevision: 9,
       submittedRevisions: [2, 5, 7],
     });
     expect(run.calls.map((c) => c.text)).toEqual([
-      expect.stringContaining("collaboration.get_work_review($1)"),
+      expect.stringContaining("collaboration.get_work_review_v2($1)"),
       expect.stringContaining("app.teacher_work_get($1)"),
       expect.stringContaining("app.teacher_submission_history($1::uuid, $2::uuid)"),
-      expect.stringContaining("collaboration.get_work_review($1)"),
+      expect.stringContaining("collaboration.get_work_review_v2($1)"),
     ]);
     expect(run.calls.map((c) => c.values)).toEqual([
       ["doc-a"],
@@ -168,24 +175,25 @@ describe("createCommentDelay", () => {
     // READ COMMITTED: the first read saw revision 1, the student then wrote and
     // submitted revision 2 before the history was read.
     const run = sequenced(
-      [{ reviewedRevision: "1", currentRevision: "1" }],
+      [{ reviewedRevision: "1", reviewedAt: AT, currentRevision: "1" }],
       [WORK_ROW],
       [
         { kind: "submission", revision: "1" },
         { kind: "submission", revision: "2" },
       ],
-      [{ reviewedRevision: "1", currentRevision: "2" }],
+      [{ reviewedRevision: "1", reviewedAt: AT, currentRevision: "2" }],
     );
     expect(await run.port.reviewState("t", "doc-a")).toEqual({
       status: "ok",
       reviewedRevision: 1,
+      reviewedAt: "2026-11-21T09:00:00.000Z",
       currentRevision: 2,
       submittedRevisions: [1, 2],
     });
   });
 
   it("has no submitted revision for a work outside the teacher's list and asks no history", async () => {
-    const run = sequenced([{ reviewedRevision: "2", currentRevision: "4" }], []);
+    const run = sequenced([{ reviewedRevision: "2", reviewedAt: AT, currentRevision: "4" }], []);
     expect(await run.port.reviewState("t", "doc-a")).toMatchObject({ submittedRevisions: [] });
     expect(run.calls).toHaveLength(2);
   });
@@ -201,10 +209,10 @@ describe("createCommentDelay", () => {
   ])("answers unavailable for %s", async (_name, work, history) => {
     expect(
       await sequenced(
-        [{ reviewedRevision: "2", currentRevision: "4" }],
+        [{ reviewedRevision: "2", reviewedAt: AT, currentRevision: "4" }],
         work as Record<string, unknown>[],
         history as Record<string, unknown>[],
-        [{ reviewedRevision: "2", currentRevision: "4" }],
+        [{ reviewedRevision: "2", reviewedAt: AT, currentRevision: "4" }],
       ).port.reviewState("t", "doc-a"),
     ).toEqual({ status: "unavailable" });
   });
@@ -240,9 +248,16 @@ describe("createCommentDelay", () => {
     expect(
       await scripted([{ reviewedRevision: "0", reviewedAt: AT }]).port.markReviewed("t", "d"),
     ).toEqual({ status: "unavailable" });
-    expect(
-      await scripted([{ reviewedRevision: "x", currentRevision: "1" }]).port.reviewState("t", "d"),
-    ).toEqual({ status: "unavailable" });
+    for (const row of [
+      { reviewedRevision: "x", reviewedAt: AT, currentRevision: "1" },
+      // SRV-V21-REVIEWEDAT: the revision and its instant come together or not at all.
+      { reviewedRevision: "1", reviewedAt: null, currentRevision: "1" },
+      { reviewedRevision: null, reviewedAt: AT, currentRevision: "1" },
+      { reviewedRevision: "1", reviewedAt: "2026-11-21T09:00:00Z", currentRevision: "1" },
+      { reviewedRevision: "1", reviewedAt: new Date(Number.NaN), currentRevision: "1" },
+    ]) {
+      expect(await scripted([row]).port.reviewState("t", "d")).toEqual({ status: "unavailable" });
+    }
     const hostile = {
       get code(): string {
         throw new Error("nema koda");

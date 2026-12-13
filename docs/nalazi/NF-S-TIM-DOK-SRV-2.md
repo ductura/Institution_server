@@ -8,5 +8,5 @@ Pojedinosti sigurnosnih nalaza nisu u javnom repou; vode se u privatnom registru
 
 | Nalaz                | Mjesto (iz pregleda)                                                                        | Stanje                                                                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| sigurnosni-nalazi#97 | `db/main/migrations/20261223350000_team_document_evidence.sql` (pregled na headu `65d0727`) | popravak u migraciji i pgTAP `348` (nastavak wnfs-tim-dok-srv-2v2); konačno zatvaranje potvrđuje vlasnik ili sigurnosni prolaz |
+| sigurnosni-nalazi#97 | `db/main/migrations/20261223380000_team_document_evidence.sql` (pregled na headu `65d0727`) | popravak u migraciji i pgTAP `348` (nastavak wnfs-tim-dok-srv-2v2); konačno zatvaranje potvrđuje vlasnik ili sigurnosni prolaz |
 | sigurnosni-nalazi#98 | isto (ponovni pregled na headu `2bf0332`)                                                   | isto kao #97                                                                                                                   |

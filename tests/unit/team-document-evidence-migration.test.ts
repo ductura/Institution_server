@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 // the author of a team's shared document). The copies are checked here instead
 // of by eye, and the down part must give back each live body verbatim.
 const DIRECTORY = new URL("../../db/main/migrations/", import.meta.url);
-const TEAM = "20261223350000_team_document_evidence.sql";
+const TEAM = "20261223380000_team_document_evidence.sql";
 
 const migration = (name: string) => readFileSync(new URL(name, DIRECTORY), "utf8");
 const upOf = (text: string) => text.slice(0, text.indexOf("-- migrate:down"));

@@ -264,7 +264,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "the student saves their own declaration, answer and explanation of a mismatch with the record",
     callers: ["server/database/statement/index.ts"],
   },
-  // NF-S-TIM-DOK-SRV-2: the record of a team's shared document (20261223350000).
+  // NF-S-TIM-DOK-SRV-2: the record of a team's shared document (20261223380000).
   {
     fn: "app.team_document_record",
     why: "no_content",

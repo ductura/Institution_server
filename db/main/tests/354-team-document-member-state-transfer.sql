@@ -1,5 +1,5 @@
 -- NF-S-TIM-DOK-SRV-2 (docs/contracts/work-team-v1.md, "Zajednički dokument"),
--- the two threads of train #1599 on 20261223350000:
+-- the two threads of train #1599 on 20261223380000:
 --   1. app.teacher_teams reads the state of a member's part through the team's
 --      shared document: a member who writes only into it is not "not_started",
 --      and once the holder submits it every current member's part is
