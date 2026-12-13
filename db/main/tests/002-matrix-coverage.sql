@@ -158,6 +158,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_working_criterion', '165-teacher-working-criterion-access.sql'),
     ('collaboration', 'work_item_seen', '237-mentorship-self-note-overview.sql'),
     ('collaboration', 'work_message', '164-work-message-access.sql'),
+    ('collaboration', 'work_conclusion_draft', '356-work-conclusion.sql'),
+    ('collaboration', 'work_conclusion_publication', '356-work-conclusion.sql'),
     ('collaboration', 'work_review', '201-comment-delay-bank.sql'),
     ('collaboration', 'work_plan', '261-work-plan.sql'),
     ('collaboration', 'work_plan_version', '261-work-plan.sql'),
@@ -398,7 +400,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 302, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 304, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
