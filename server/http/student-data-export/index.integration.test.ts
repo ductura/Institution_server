@@ -42,6 +42,8 @@ const STUDENTS = vectorsOf("institution.student-data-export-students.get");
 const REQUEST = vectorsOf("institution.student-data-exports.post");
 const APPROVE = vectorsOf("institution.student-data-exports-approve.post");
 const DOWNLOAD = vectorsOf("student.data-export.get");
+const OWN = vectorsOf("student.data-exports.post");
+const OWN_PATH = "/api/v1/student/data-exports";
 const ORIGIN = "https://ductura.example.invalid";
 const BASE = "/api/v1/institution/student-data-exports";
 const STUDENTS_PATH = "/api/v1/institution/student-data-export-students";
@@ -60,12 +62,14 @@ type Answer = (...args: unknown[]) => Promise<unknown>;
 let list: Answer;
 let request: Answer;
 let approve: Answer;
+let requestOwn: Answer;
 let consume: Answer;
 let stored: Map<string, Uint8Array>;
 const reset = () => {
   list = async () => ({ status: "ok", exports: [] });
   request = async () => ({ status: "not_found" });
   approve = async () => ({ status: "not_found" });
+  requestOwn = async () => ({ status: "not_found" });
   consume = async () => ({ status: "gone" });
   stored = new Map();
 };
@@ -92,6 +96,7 @@ async function start(): Promise<string> {
     list: (...args: unknown[]) => (calls.push(["list", ...args]), list(...args)),
     request: (...args: unknown[]) => (calls.push(["request", ...args]), request(...args)),
     approve: (...args: unknown[]) => (calls.push(["approve", ...args]), approve(...args)),
+    requestOwn: (...args: unknown[]) => (calls.push(["requestOwn", ...args]), requestOwn(...args)),
     consume: (...args: unknown[]) => (calls.push(["consume"]), consume(...args)),
   } as unknown as StudentDataExports;
   const storage: StudentDataExportStorage = {
@@ -391,5 +396,116 @@ describe("the reason of a 409", () => {
     expect(body.error).toBe("conflict");
     expect(body).not.toHaveProperty("reason");
     expect(body).not.toHaveProperty("reasonKey");
+  });
+});
+
+// NF-S-IZVOZ-SVE-SRV: the person's own package. The token is made by the
+// server, the port gets only its SHA-256, and it is in the 201 answer only.
+describe("student.data-exports.post", () => {
+  const ok = OWN.find((x) => x.name === "requested")!;
+  const sha = (token: string) => createHash("sha256").update(token, "utf8").digest();
+
+  it.each(OWN.filter((v) => !framed(v) && !lowLevel(v)).map((v) => [v.name, v] as const))(
+    "vector %s",
+    async (_name, v) => {
+      requestOwn = async () =>
+        v.kind === "success"
+          ? { status: "ok", exportId: v.response.body!.exportId }
+          : v.code === "unavailable"
+            ? Promise.reject(new Error("izmisljena greska"))
+            : {
+                status:
+                  new Map([
+                    ["conflict", "conflict"],
+                    ["too_many_attempts", "too_many"],
+                    ["forbidden", "forbidden"],
+                    ["unauthorized", "unauthenticated"],
+                    ["invalid_input", "invalid"],
+                  ]).get(v.code ?? "") ?? "unavailable",
+              };
+      const base = await start();
+      const got = await post(`${base}${OWN_PATH}`, v);
+      if (v.kind === "success") {
+        expect(got.status).toBe(201);
+        const body = (await got.json()) as { exportId: string; token: string };
+        expect(body.exportId).toBe(v.response.body!.exportId);
+        expect(body.token).toMatch(/^[A-Za-z0-9_-]{43}$/u);
+      } else await expectAnswer(got, v);
+    },
+  );
+
+  it("gives the port exactly the SHA-256 of the token, and a new token each time", async () => {
+    requestOwn = async () => ({ status: "ok", exportId: EXPORT });
+    const base = await start();
+    const tokens: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const got = await post(`${base}${OWN_PATH}`, ok);
+      expect(got.status).toBe(201);
+      expect(got.headers.get("cache-control")).toBe("no-store");
+      const body = (await got.json()) as { exportId: string; token: string };
+      expect(body.token).toHaveLength(43);
+      tokens.push(body.token);
+    }
+    expect(tokens[0]).not.toBe(tokens[1]);
+    expect(calls).toHaveLength(2);
+    tokens.forEach((token, i) => {
+      const [name, session, hash] = calls[i] as [string, string, Uint8Array];
+      expect(name).toBe("requestOwn");
+      expect(session).toEqual(expect.any(String));
+      expect(Buffer.from(hash).equals(sha(token))).toBe(true);
+      expect(linkTokenHash(token)).toEqual(new Uint8Array(sha(token)));
+    });
+  });
+
+  it("an open export is 409 and a fourth request 429, each with reason and key", async () => {
+    requestOwn = async () => ({ status: "conflict" });
+    const base = await start();
+    let got = await post(`${base}${OWN_PATH}`, ok);
+    expect(got.status).toBe(409);
+    expect(await got.json()).toMatchObject({
+      error: "conflict",
+      reason: "own_export_already_open",
+      reasonKey: "ownWorksExport.alreadyOpen",
+    });
+    requestOwn = async () => ({ status: "too_many" });
+    got = await post(`${base}${OWN_PATH}`, ok);
+    expect(got.status).toBe(429);
+    expect(await got.json()).toMatchObject({
+      error: "too_many_attempts",
+      reason: "own_export_daily_limit",
+      reasonKey: "ownWorksExport.dailyLimit",
+    });
+  });
+
+  it("no session is 401, a cross-site request 403, a body with a field 422, before the port", async () => {
+    const base = await start();
+    const headers = ok.request.headers!;
+    const noCookie = Object.fromEntries(
+      Object.entries(headers).filter(([name]) => name !== "cookie"),
+    );
+    expect(
+      (await fetch(`${base}${OWN_PATH}`, { method: "POST", headers: noCookie, body: "{}" })).status,
+    ).toBe(401);
+    expect(
+      (
+        await fetch(`${base}${OWN_PATH}`, {
+          method: "POST",
+          headers: { ...headers, "sec-fetch-site": "cross-site" },
+          body: "{}",
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (await fetch(`${base}${OWN_PATH}`, { method: "POST", headers, body: '{"x":1}' })).status,
+    ).toBe(422);
+    expect(calls).toEqual([]);
+  });
+
+  it("a throw of the port and an unknown refusal are 503", async () => {
+    requestOwn = async () => Promise.reject(new Error("izmisljena greska"));
+    const base = await start();
+    expect((await post(`${base}${OWN_PATH}`, ok)).status).toBe(503);
+    requestOwn = async () => ({ status: "gone" });
+    expect((await post(`${base}${OWN_PATH}`, ok)).status).toBe(503);
   });
 });

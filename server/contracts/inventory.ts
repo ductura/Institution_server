@@ -2136,6 +2136,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // NF-S-IZVOZ-SVE-SRV: the person's own package of all their works; Ductus has no such route.
+  "app/api/student/data-exports/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   "app/api/student/data-export/[token]/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052",

@@ -853,12 +853,14 @@ export {
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
 export {
+  createOwnStudentDataExportWorker,
   createStudentDataExports,
   createStudentDataExportWorker,
   type StudentDataExportContents,
   type StudentDataExportRow,
   type StudentDataExports,
   type StudentDataExportState,
+  type OwnStudentDataExportWorkerPort,
   type StudentDataExportWorkerPort,
 } from "./student-data-export/index.ts";
 export {

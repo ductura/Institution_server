@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9507);
+SELECT plan(9544);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2314,7 +2314,7 @@ FROM (VALUES
 -- SRV-DNEVNIK-WORKER-PRAVA: the two reads of the nightly chain check of the
 -- writing record. Only the worker runs them; the fixture has no segment in the
 -- window and no package of this id, so they read nothing. The rest is in
--- 355-worker-nightly-chain-reads.sql.
+-- 356-worker-nightly-chain-reads.sql.
 SELECT is(pg_temp.ask_as(c.role, 'anon', c.sql), c.result,
   format('SRV-DNEVNIK-WORKER-PRAVA: %s reads %s: %s', c.role, c.fn, c.result))
 FROM (VALUES
@@ -2335,6 +2335,64 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      WHERE has_function_privilege(r.rolname, 'app.student_data_export_subject(uuid)', 'EXECUTE') $$,
   'SRV-1308: only the identity owner and the evidence reads execute the private subject step'
+);
+-- NF-S-IZVOZ-SVE-SRV: the person's own export of all their works. Only the
+-- web role asks, with a session (the actor comes from it); only the worker
+-- runs the self job and its reads (the fixture has no export, so they read
+-- nothing); the two private steps stay with their owners. The rest is in
+-- 355-student-data-export-self.sql.
+SELECT is(pg_temp.ask(c.actor, $$ SELECT app.request_own_student_data_export('\x00'::bytea)::text $$), c.result,
+  format('NF-S-IZVOZ-SVE-SRV: %s asks for an own export with a malformed link hash: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'ZD422: invalid input'), ('tomo', 'ZD422: invalid input'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', 'SELECT app.request_own_student_data_export(NULL)::text'), c.result,
+  format('NF-S-IZVOZ-SVE-SRV: %s asks for an own export: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', 'ZD401: not authenticated'),
+  ('ductus_retention', '42501: permission denied for function request_own_student_data_export'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '42501: permission denied for function request_own_student_data_export')
+) AS c (role, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.%s(%L)', c.fn,
+    '00000000-0000-4000-8000-0000000001ff')), c.result,
+  format('NF-S-IZVOZ-SVE-SRV: %s reads %s: %s', c.role, c.fn, c.result))
+FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
+             ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
+             ('worker_own_student_data_export_keys')) AS f (fn)
+CROSS JOIN LATERAL (VALUES
+  ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
+  ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
+  ('ductus_auth', f.fn, '42501: permission denied for schema app'),
+  ('ductus_worker', f.fn, '0')
+) AS c (role, fn, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', 'SELECT count(*)::text FROM app.worker_own_student_data_exports_to_prepare()'),
+  c.result, format('NF-S-IZVOZ-SVE-SRV: %s lists the own exports to prepare: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', '42501: permission denied for function worker_own_student_data_exports_to_prepare'),
+  ('ductus_retention', '42501: permission denied for function worker_own_student_data_exports_to_prepare'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '0')
+) AS c (role, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon',
+    $$ SELECT app.worker_mark_own_student_data_export_ready('00000000-0000-4000-8000-0000000001ff')::text $$),
+  c.result, format('NF-S-IZVOZ-SVE-SRV: %s marks an own export ready: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', '42501: permission denied for function worker_mark_own_student_data_export_ready'),
+  ('ductus_retention', '42501: permission denied for function worker_mark_own_student_data_export_ready'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', 'ZD404: not found')
+) AS c (role, result);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.own_student_data_export_subject(uuid)',
+                             'app.own_student_data_export_documents(uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the two private steps'
 );
 INSERT INTO ref VALUES ('rq',pg_temp.ask('ana', $$ SELECT institution.request_mentorship({vesna}, 'bachelor_thesis') $$));
 SELECT matches((SELECT val FROM ref WHERE name = 'rq'), '^[0-9a-f-]{36}$', 'SRV-28: Ana asks Vesna to mentor a thesis');
@@ -5157,7 +5215,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- ED-D-SVRHE-SRV: cells in 322-ai-purpose-reasons.sql.
   ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,jsonb)'),
   ('institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text,jsonb)'),
-  ('institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text,jsonb)');
+  ('institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text,jsonb)'),
+  -- NF-S-IZVOZ-SVE-SRV: every refusal is above; the accepted request, the limits and the link are in 355-student-data-export-self.sql.
+  ('app.request_own_student_data_export(bytea)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

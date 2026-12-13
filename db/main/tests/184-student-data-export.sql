@@ -55,8 +55,13 @@ SELECT is(
   'app.appoint_registry_clerk(uuid,text) ductus_identity false true, '
   || 'app.approve_student_data_export(uuid,text) ductus_identity true true, '
   || 'app.consume_student_data_export(bytea) ductus_identity true true, '
+  -- NF-S-IZVOZ-SVE-SRV: the own export (355-student-data-export-self.sql).
+  || 'app.expire_stale_own_student_data_exports(uuid) ductus_identity true true, '
+  || 'app.own_student_data_export_documents(uuid) ductus_evidence true true, '
+  || 'app.own_student_data_export_subject(uuid) ductus_identity true true, '
   || 'app.refuse_student_data_export_removal() ductus_identity false true, '
   || 'app.registry_clerk_revoke_only() ductus_identity false true, '
+  || 'app.request_own_student_data_export(bytea) ductus_identity true true, '
   || 'app.request_student_data_export(uuid,boolean,text) ductus_identity true true, '
   || 'app.revoke_registry_clerk(uuid,text) ductus_identity false true, '
   || 'app.student_data_export_actor() ductus_identity false true, '
@@ -65,7 +70,14 @@ SELECT is(
   || 'app.student_data_export_subject(uuid) ductus_identity true true, '
   || 'app.student_data_exports() ductus_identity true true, '
   || 'app.worker_expire_student_data_exports() ductus_identity true true, '
+  || 'app.worker_mark_own_student_data_export_ready(uuid) ductus_identity true true, '
   || 'app.worker_mark_student_data_export_ready(uuid,bytea) ductus_identity true true, '
+  || 'app.worker_own_student_data_export_declarations(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_keys(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_submission_documents(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_works(uuid) ductus_identity true true, '
+  || 'app.worker_own_student_data_exports_to_prepare() ductus_identity true true, '
   || 'app.worker_student_data_export_access_log(uuid) ductus_identity true true, '
   -- F4-1.1-4-6-SRV: the codes of the package (287-student-data-export-confirmation-codes.sql).
   || 'app.worker_student_data_export_confirmation_codes(uuid) ductus_evidence true true, '
@@ -97,7 +109,22 @@ SELECT bag_eq(
         'ductus_evidence app.worker_student_data_export_notes(uuid)',
         -- F4-1.1-4-6-SRV: the codes of the package, the worker's and its owner's alone.
         'ductus_worker app.worker_student_data_export_confirmation_codes(uuid)',
-        'ductus_evidence app.worker_student_data_export_confirmation_codes(uuid)'],
+        'ductus_evidence app.worker_student_data_export_confirmation_codes(uuid)',
+        -- NF-S-IZVOZ-SVE-SRV (355-student-data-export-self.sql): the own export.
+        'ductus_app app.request_own_student_data_export(bytea)',
+        'ductus_worker app.worker_own_student_data_exports_to_prepare()',
+        'ductus_worker app.worker_mark_own_student_data_export_ready(uuid)',
+        'ductus_worker app.worker_own_student_data_export_works(uuid)',
+        'ductus_worker app.worker_own_student_data_export_submission_documents(uuid)',
+        'ductus_worker app.worker_own_student_data_export_declarations(uuid)',
+        'ductus_worker app.worker_own_student_data_export_evidence(uuid)',
+        'ductus_worker app.worker_own_student_data_export_keys(uuid)',
+        'ductus_evidence app.own_student_data_export_subject(uuid)',
+        'ductus_evidence app.own_student_data_export_documents(uuid)',
+        'ductus_evidence app.worker_own_student_data_export_submission_documents(uuid)',
+        'ductus_evidence app.worker_own_student_data_export_declarations(uuid)',
+        'ductus_evidence app.worker_own_student_data_export_evidence(uuid)',
+        'ductus_evidence app.worker_own_student_data_export_keys(uuid)'],
   'the web role runs the four RPCs, the worker its three steps, nobody else anything');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),
@@ -115,9 +142,10 @@ SELECT results_eq(
       WHERE a.attrelid = 'app.student_data_export'::regclass AND a.attnum > 0 AND NOT a.attisdropped
         AND (a.attname LIKE '%token%' OR a.atttypid IN ('text'::regtype, 'bytea'::regtype, 'varchar'::regtype))
       ORDER BY a.attname $$,
-  $$ VALUES ('identity_check_ref'::text, 'text'::text), ('job_ref', 'text'), ('status', 'text'),
-            ('token_hash', 'bytea') $$,
-  'the token is kept only as token_hash; the other text columns are references and the state');
+  $$ VALUES ('identity_check_ref'::text, 'text'::text), ('job_ref', 'text'),
+            -- NF-S-IZVOZ-SVE-SRV: the hash of an own export's link while approved, and who asked.
+            ('self_token_hash', 'bytea'), ('source', 'text'), ('status', 'text'), ('token_hash', 'bytea') $$,
+  'the token is kept only as a hash (token_hash, self_token_hash); the other text columns are references, the source and the state');
 SELECT ok(pg_get_constraintdef(c.oid) LIKE '%octet_length(token_hash) = 32%', 'token_hash holds exactly 32 bytes')
   FROM pg_constraint c WHERE c.conrelid = 'app.student_data_export'::regclass AND c.contype = 'c'
    AND pg_get_constraintdef(c.oid) LIKE '%octet_length(token_hash)%';

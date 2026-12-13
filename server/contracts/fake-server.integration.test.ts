@@ -155,6 +155,7 @@ describe("fake server over HTTP", () => {
     // student-work.start.post (SRV-1412) five.
     // SRV-1306: five framing vectors each for the three legal hold routes.
     // SRV-1308: five framing vectors each for the two student data export mutations.
+    // NF-S-IZVOZ-SVE-SRV: student.data-exports.post five.
     // work.event-disputes.post (SRV-1315) five.
     // institution.faculty-rules.post (SRV-2001) five.
     // SRV-1520: five framing vectors each for details, delete, submit, request-revision and approve.
@@ -279,7 +280,7 @@ describe("fake server over HTTP", () => {
     // SRV-LEKTA-ZAHTJEV-USTANOVE: lekta.faculty-requests.post five.
     // NF-ORIG-SEDMA-VRSTA: work.origin-changes.post, work.origin-change-explanation.post,
     // institution.origin-threshold-second.put and .delete five each.
-    expect(VECTORS.length - overHttp.length).toBe(1516);
+    expect(VECTORS.length - overHttp.length).toBe(1521);
     expect(
       VECTORS.filter(
         (v) =>

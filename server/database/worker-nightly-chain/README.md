@@ -4,7 +4,7 @@
 
 ## Što radi
 
-Nad poolom prijave radnika (član samo `ductus_worker`) zove dvije funkcije samo za čitanje iz migracije `20261223400000_worker_nightly_chain_reads.sql`:
+Nad poolom prijave radnika (član samo `ductus_worker`) zove dvije funkcije samo za čitanje iz migracije `20261223410000_worker_nightly_chain_reads.sql`:
 
 - `listChanged(from, to, after, limit)` → `app.worker_packages_with_segments_between`: paketi domene radnika koji su u prozoru `[from, to)` (najviše dva dana: radnik traži provjeravani dan i dan prije, jer vrijeme potpisa potvrde nije zabilježeno) primili barem jedan odsječak, po ID-u u poretku bajtova (isti poredak koji posao provjerava), najviše 500 po stranici, iza kursora;
 - `readSignedChain(id)` → `app.worker_package_signed_chain`: prihvaćeni odsječci jednog paketa redom lanca, uz prvu potpisanu potvrdu svakog (null dok nijedna nije potpisana), glavu paketa, ustanovu (pohrana iz koje se čitaju bajtovi) i provjerenu reviziju 0.

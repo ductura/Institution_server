@@ -18,6 +18,7 @@ import {
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
+  createOwnStudentDataExportWorker,
   createStudentDataExportWorker,
   closePools,
   logsChainCheck,
@@ -29,6 +30,7 @@ import {
 } from "../database/index.ts";
 import {
   createStudentDataExportJobWorker,
+  localPdfConverter,
   type StudentDataExportLink,
   type StudentDataExportWorker,
 } from "../downloads/index.ts";
@@ -88,12 +90,14 @@ import {
 } from "../worker/index.ts";
 
 import { evidenceIngestDependencies, type EvidenceIngestDependencies } from "./evidence-deps.ts";
+import { ownWorksExportNotice } from "./portable-record/index.ts";
 import { RECEIPT_PDF_LABELS } from "./receipt-pdf.ts";
 import {
   isStudentDataExportDirectory,
   studentDataExportDirectory,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
+import { WORK_DOCX_LABELS } from "./work-export/index.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -415,14 +419,25 @@ export function createWorkerProcess(
   // PRAVO-IZVOZ-STUDENT: the student data export job (SRV-1308) over the worker's login and the
   // package directory the web process's download reads (DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY).
   const exportDirectory = studentDataExportDirectory(env, repositoryRoot);
+  const exportReads = createStudentDataExportWorker(db);
   const studentDataExport = createStudentDataExportJobWorker({
-    exports: createStudentDataExportWorker(db),
+    exports: exportReads,
     storage: isStudentDataExportDirectory(exportDirectory)
       ? studentDataExportStorage(exportDirectory)
       : null,
     deliver: options.deliverStudentDataExportLink ?? null,
     origin: options.appOrigin ?? null,
     labels: RECEIPT_PDF_LABELS,
+    // NF-S-IZVOZ-SVE-SRV: the exports a person asked for themselves need no delivery; the PDF
+    // of each submission when the local converter is configured (as work.export-pdf.get).
+    own: {
+      exports: { contents: exportReads.contents, ...createOwnStudentDataExportWorker(db) },
+      options: {
+        docxLabels: WORK_DOCX_LABELS,
+        convertPdf: localPdfConverter(env.DUCTURA_PDF_RENDERER_ORIGIN) ?? null,
+        readme: ownWorksExportNotice(),
+      },
+    },
     log,
   });
 
