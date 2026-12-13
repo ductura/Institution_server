@@ -262,8 +262,8 @@ $$;
 REVOKE ALL ON FUNCTION institution.list_institution_announcement_notifications(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.list_institution_announcement_notifications(uuid) TO ductus_app;
 
--- 20261223170000's log with one more source (institution_announcement_sent, after the roster
--- imports) and one more column at the end, recipient_count (null for every other source). A new
+-- 20261223550000's log with one more source (institution_announcement_sent, after the roster and
+-- teacher imports) and one more column at the end, recipient_count (null for every other source). A new
 -- result type, so DROP and CREATE with the same grant (as 20261221830000).
 -- squawk-ignore ban-drop-function
 DROP FUNCTION app.admin_action_log();
@@ -360,6 +360,12 @@ BEGIN
       SELECT i.confirmed_at, 'institution_admin'::text, 'roster_import_confirmed'::text, NULL::text, i.confirmed_by,
              i.course_id, i.enrolled_count, i.already_count, i.skipped_count, NULL::integer
         FROM institution.roster_import i
+       WHERE i.institution_id = v_actor.institution_id AND i.confirmed_at IS NOT NULL
+      UNION ALL
+      -- NF-A-UVOZ-NASTAVNIKA-SRV: a confirmed import of teacher candidates.
+      SELECT i.confirmed_at, 'institution_admin'::text, 'teacher_import_confirmed'::text, 'teacher'::text,
+             i.confirmed_by, NULL::uuid, i.imported_count, i.already_count, 0, NULL::integer
+        FROM institution.teacher_import i
        WHERE i.institution_id = v_actor.institution_id AND i.confirmed_at IS NOT NULL
       UNION ALL
       -- NF-A-OBAVIJEST-SRV: an announcement to the institution and how many accounts were told;
