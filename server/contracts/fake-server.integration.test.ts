@@ -257,8 +257,6 @@ describe("fake server over HTTP", () => {
     // NF-O-ALARMI-SRV: ops.alarm-acknowledgments.post, ops.incidents.post and
     // ops.incident-updates.post five each. NF-N-OBJAVA-SRV: teacher.course-announcements.post five.
     // NF-N-OCJENA-SRV: teacher.work-grade.put five.
-    // NF-O-PRIJAVE-SRV: ops.problem-report-updates.post and
-    // support.problem-report-escalations.post five each.
     // NF-A-NOVA-GODINA-SRV: the year opening and its confirmation five each.
     // PROC-DRIVE-SRV: work.cloud-imports.milestone-versions.post five.
     // KOL-SILABUS-SRV: teacher.course-syllabus.put five.
@@ -284,7 +282,10 @@ describe("fake server over HTTP", () => {
     // institution.origin-threshold-second.put and .delete five each.
     // SRV-ED-1: teacher.comment-bank-use.post, work.revision-plans.post and
     // work.revision-plan-steps.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1546);
+    // SRV-PREDANO-3: teacher.reading-progress.put five.
+    // NF-O-PRIJAVE-SRV: ops.problem-report-updates.post and
+    // support.problem-report-escalations.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1551);
     expect(
       VECTORS.filter(
         (v) =>
