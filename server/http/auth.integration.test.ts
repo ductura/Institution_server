@@ -10,7 +10,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../contracts/index.ts";
-import type { OpenSessionInput } from "../database/index.ts";
+import type { OpenSessionInput, OwnSessionDevice } from "../database/index.ts";
 import { createOidcClient, loadAuthConfig } from "../external/srce-auth/index.ts";
 import { hashSessionToken, SESSION_COOKIE_NAME } from "../session/index.ts";
 
@@ -40,6 +40,8 @@ afterEach(async () => {
 type Stack = {
   origin: string;
   opened: OpenSessionInput[];
+  /** SRV-SESIJE-UREDAJ-PRIJAVA: every device the login noted, with its session token. */
+  noted: [string, OwnSessionDevice][];
   closed: string[];
   logged: string[];
 };
@@ -60,6 +62,7 @@ async function stack(
     vi.useFakeTimers({ toFake: ["Date"], now: OIDC_ISSUED_AT_MS });
   }
   const opened: OpenSessionInput[] = [];
+  const noted: [string, OwnSessionDevice][] = [];
   const closed: string[] = [];
   const logged: string[] = [];
   vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
@@ -88,6 +91,10 @@ async function stack(
         return true;
       },
       closeAllSessions: async () => undefined,
+      noteDevice: async (token, device) => {
+        noted.push([token, device]);
+        return true;
+      },
     };
   };
   // The server listens on port 0 and the system names the port, so no port
@@ -129,7 +136,7 @@ async function stack(
     OIDC_CLIENT_SECRET: "ductus-local-only",
     OIDC_REDIRECT_URI: callback,
   });
-  return { origin, opened, closed, logged };
+  return { origin, opened, noted, closed, logged };
 }
 
 /** A browser reduced to what the flow needs: one cookie jar and manual redirects. */
@@ -168,7 +175,11 @@ function location(response: Response, base: string): string {
 }
 
 /** Login on the server, the account form on the provider, and back: the callback answer. */
-async function signIn(origin: string, account = "demo-student") {
+async function signIn(
+  origin: string,
+  account = "demo-student",
+  callbackHeaders: Record<string, string> = {},
+) {
   const b = browser();
   const start = await b.get(`${origin}/api/v1/auth/login?returnTo=/aplikacija/radovi`);
   expect(start.status).toBe(303);
@@ -181,7 +192,7 @@ async function signIn(origin: string, account = "demo-student") {
   );
   const back = location(await b.get(resume), resume);
   expect(back.startsWith(`${origin}/api/v1/auth/callback?`)).toBe(true);
-  return { answer: await b.get(back), jar: b.jar, browser: b };
+  return { answer: await b.get(back, { headers: callbackHeaders }), jar: b.jar, browser: b };
 }
 
 /**
@@ -225,6 +236,19 @@ describe("login against the fake OIDC provider in each of its modes", () => {
     expect(opened[0]).toMatchObject({ subject: "demo-student", teacherEligible: false });
     expect(opened[0]?.tokenHash).toEqual(hashSessionToken(jar.get(SESSION_COOKIE_NAME) ?? ""));
     expect(closed).toEqual([]);
+  });
+
+  // SRV-SESIJE-UREDAJ-PRIJAVA: through createAuthRoutes and its webRequest, so
+  // the User-Agent of the HTTP callback reaches the note (not only finishLogin).
+  it("success: the callback's User-Agent notes the rough device of the new session", async () => {
+    const { origin, noted } = await stack("success");
+    const { answer, jar } = await signIn(origin, "demo-student", {
+      "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
+    });
+    expect(answer.status).toBe(303);
+    expect(noted).toEqual([
+      [jar.get(SESSION_COOKIE_NAME), { browser: "firefox", platform: "linux" }],
+    ]);
   });
 
   it("refuse: access_denied ends on the sign-in page as login_failed, with no session", async () => {

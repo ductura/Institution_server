@@ -21,7 +21,7 @@ import {
 } from "../external/srce-auth/index.ts";
 
 import { SIGN_IN_FAILURE, type SignInFailureCode } from "../contracts/index.ts";
-import type { OpenSession } from "../database/index.ts";
+import type { OpenSession, SessionDeviceNote } from "../database/index.ts";
 import { logEvent } from "../log/index.ts";
 import {
   clearedSessionSetCookie,
@@ -36,6 +36,8 @@ import {
   safeReturnTo,
   sessionSetCookie,
 } from "../session/index.ts";
+
+import { deviceOf } from "./profile-sessions/index.ts";
 
 export type AuthDeps = {
   config: AuthConfig;
@@ -53,6 +55,12 @@ export type AuthDeps = {
    * (SIG-ODJAVA-SRV, server/http/session-close-retry.ts); absent: none.
    */
   retryClose?: (token: string) => void;
+  /**
+   * SRV-SESIJE-UREDAJ-PRIJAVA: notes the rough device of the new session
+   * (server/http/profile-sessions/device.ts) right after it opens; absent:
+   * none. A failure never fails the login.
+   */
+  noteDevice?: SessionDeviceNote;
 };
 
 /** The pending login attempt: state, nonce, PKCE verifier and where to go after. */
@@ -436,6 +444,8 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
     return loginFailure(opened.reason === "refused" ? 403 : 400, deps, cleared);
   }
 
+  await noteDevice(request, deps, token);
+
   // A session cookie the browser already had (another user's, or one planted
   // before login) is closed, never reused: the new session has a new token.
   const previous = previousSessionToken(request.headers.get("cookie"));
@@ -458,6 +468,25 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
       ? [clearedSignedOutSetCookie()]
       : []),
   ]);
+}
+
+/**
+ * SRV-SESIJE-UREDAJ-PRIJAVA: the rough device of the new session, from the
+ * User-Agent of the callback, as the own sessions list notes it: only the
+ * browser and system family of a closed list, never the User-Agent itself or
+ * an address. Nothing without a usable User-Agent; a failure (a throw or a
+ * rejection) is logged by its code alone and the login goes on, so the list
+ * shows "unknown" for that session as before.
+ */
+async function noteDevice(request: Request, deps: AuthDeps, token: string): Promise<void> {
+  if (deps.noteDevice === undefined) return;
+  const device = deviceOf(request.headers.get("user-agent") ?? undefined);
+  if (device === null) return;
+  try {
+    await deps.noteDevice(token, device);
+  } catch (error) {
+    logEvent("error", "login_device_note_failed", { code: errorCode(error) });
+  }
 }
 
 /**
