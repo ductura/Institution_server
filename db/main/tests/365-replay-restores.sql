@@ -1,4 +1,4 @@
--- SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of a replay record (20261223720000).
+-- SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of a replay record (20261223770000).
 -- Acceptance: (1) app.read_replay_restores answers, for every segment of the
 -- record up to its cut whose revision evidence.revision_restore records as a
 -- restore, that revision and the revision restored from, and nothing for a

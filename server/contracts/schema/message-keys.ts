@@ -60,6 +60,7 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["pdf_no_text_layer", "errors.pdfNoTextLayer"],
   ["placement_closed", "errors.placementClosed"],
   ["precondition_required", "errors.preconditionRequired"],
+  ["push_disabled", "errors.pushDisabled"],
   ["record_changed", "errors.recordChanged"],
   ["refused", "errors.refused"],
   ["roster_columns_missing", "errors.rosterColumnsMissing"],

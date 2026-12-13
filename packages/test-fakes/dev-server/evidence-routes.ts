@@ -291,6 +291,8 @@ export const EVIDENCE_HANDLERS: Handlers = {
         // segment, so no segment of it is a recorded restore.
         restores: {},
         ...replaySessions(work, body.from),
+        // SRV-PRIJEDLOG-DNEVNIK: this fake binds no accepted suggestion to a revision.
+        suggestions: {},
       },
     };
   },

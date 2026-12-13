@@ -1051,6 +1051,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
+  // SRV-PREDANO-5 (LAB-EDITOR c.7667436658, approved by the orchestrator
+  // 13. 12. 2026): notes beside a passage of a submitted revision; no Ductus route.
+  "app/api/teacher/works/[documentId]/revisions/[revision]/text-notes/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/text-notes/[noteId]/route.ts": {
+    methods: ["PATCH", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/student/works/[documentId]/revisions/[revision]/text-notes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
   // F4-NAS-R16-SRV (NAS-R16, Ductus#2058): the revision due date of a work; no Ductus route.
   "app/api/works/[documentId]/revision-due/route.ts": {
     methods: ["GET"],
@@ -2389,6 +2403,21 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/conclusion/export/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  // SRV-PUSH (Graditelj, Ductus#2071 c.7627669847): whether Web Push is on and the key to subscribe with; Ductus has no such route.
+  "app/api/push/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // SRV-PUSH (Ductus#2071 c.7627669847): add, renew or drop the caller's push subscription of a browser; Ductus has no such route.
+  "app/api/push/subscription/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
+  },
+  // SRV-PUSH (Ductus#2071 c.7627669847): the caller's three push switches; Ductus has no such route.
+  "app/api/push/preferences/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7627669847",
   },
   // NF-N-PRIGOVOR-SRV (Ductus#2071): the student's objection to a published assessment, the
   // teacher's answer, their notifications and the administrator's trail; Ductus has no such route.

@@ -42,6 +42,7 @@ import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { GDOCS_HANDLERS } from "./gdocs-routes.ts";
+import { PUSH_HANDLERS } from "./push-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
@@ -109,6 +110,7 @@ import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
+import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
@@ -243,6 +245,7 @@ export const DEV_HANDLERS: Handlers = {
   ...CLOUD_IMPORT_HANDLERS,
   ...GDOCS_HANDLERS,
   ...WORK_CONCLUSION_HANDLERS,
+  ...PUSH_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
@@ -311,6 +314,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
+  ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

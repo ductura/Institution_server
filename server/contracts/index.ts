@@ -34,6 +34,7 @@ import {
   sessionsLiveRoutes,
   appStateRoutes,
   gdocsRoutes,
+  pushRoutes,
   teacherEditorRoutes,
   workConclusionRoutes,
   revisionPlanMarksRoutes,
@@ -244,6 +245,14 @@ export {
   type InfrastructureRange,
   type InfrastructureServer,
 } from "./routes/index.ts";
+// SRV-PUSH: the five push routes, for server/http/push.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
+} from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
 // SRV-PREDANO-6: the format of the export of a published closing review.
@@ -253,6 +262,16 @@ export {
   PRIVATE_NOTES_PER_WORK,
   teacherPrivateNotesGet,
   teacherPrivateNotesPut,
+} from "./routes/index.ts";
+// SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
+export {
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
 } from "./routes/index.ts";
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
 export {
@@ -959,6 +978,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...gdocsRoutes,
+  ...pushRoutes,
   ...teacherEditorRoutes,
   ...workConclusionRoutes,
   ...revisionPlanMarksRoutes,

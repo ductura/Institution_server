@@ -9,8 +9,14 @@ import {
   checkWriteOf,
   defaultOf,
   fitsDefinition,
+  isMutableNotificationKind,
+  isReminderDue,
+  MANDATORY_NOTIFICATION_KINDS,
+  NOTIFICATION_GROUPS,
+  NOTIFICATION_KIND_GROUPS,
   PERSONAL_SETTINGS,
   personalSettingsOf,
+  reminderDays,
   SETTING_LEVELS,
   timeZoneOf,
   wallInstant,
@@ -528,7 +534,25 @@ const VIEW_DEFAULTS = [
   ["shortcuts.preset", "standardni"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
+const PRIVACY_DEFAULTS = [
+  ["privacy.show_presence", true],
+  ["privacy.photo_visibility", "institution"],
+].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
+
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
+const CHANNEL_KEYS = [
+  ...NOTIFICATION_GROUPS.map((group) => `notifications.email.${group}`),
+  ...NOTIFICATION_GROUPS.map((group) => `notifications.push.${group}`),
+  "notifications.reminder_offsets",
+];
+const CHANNEL_DEFAULTS = CHANNEL_KEYS.map((key) => ({
+  key,
+  value: key === "notifications.reminder_offsets" ? "1_3" : key.startsWith("notifications.email."),
+  source: "default" as const,
+  bound: null,
+  updatedAt: null,
+}));
+
 describe("personal settings", () => {
   it("gives every personal key a section and no other key one", () => {
     for (const definition of SETTINGS_CATALOGUE) {
@@ -538,6 +562,7 @@ describe("personal settings", () => {
     }
     expect(PERSONAL_SETTINGS.map((definition) => definition.key)).toEqual([
       "notifications.email",
+      ...CHANNEL_KEYS,
       "display.reduced_motion",
       "view.start_page",
       "view.page_size",
@@ -551,6 +576,8 @@ describe("personal settings", () => {
       "locale.date_format",
       "locale.time_format",
       "locale.week_start",
+      "privacy.show_presence",
+      "privacy.photo_visibility",
     ]);
   });
 
@@ -565,6 +592,7 @@ describe("personal settings", () => {
       ]),
     ).toEqual([
       { key: "notifications.email", value: true, source: "default", bound: null, updatedAt: null },
+      ...CHANNEL_DEFAULTS,
       {
         key: "display.reduced_motion",
         value: true,
@@ -576,6 +604,7 @@ describe("personal settings", () => {
       ...["locale.time_zone", "locale.date_format", "locale.time_format", "locale.week_start"].map(
         (key) => expect.objectContaining({ key, source: "default", updatedAt: null }),
       ),
+      ...PRIVACY_DEFAULTS,
     ]);
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
   });
@@ -638,6 +667,49 @@ describe("personal settings", () => {
     expect(settingOf("shortcuts.preset")?.group).toBe("shortcuts");
   });
 
+  // POST-SRV-PRIVATNOST-KLJUCEVI: the personal keys of privacy.
+  it("takes both booleans for privacy.show_presence and no other level", () => {
+    expect(personal("privacy.show_presence", true)).toBeNull();
+    expect(personal("privacy.show_presence", false)).toBeNull();
+    expect(personal("privacy.show_presence", null)).toBeNull();
+    for (const value of ["true", 1, 0, "", [], {}, undefined])
+      expect(personal("privacy.show_presence", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    for (const level of ["course", "institution", "system", "network_security"])
+      expect(codeOf({ level, key: "privacy.show_presence", value: true, bound: null }), level).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+    expect(settingOf("privacy.show_presence")?.group).toBe("privacy");
+    expect(defaultOf("privacy.show_presence")).toBe(true);
+  });
+
+  it("takes only institution or shared for privacy.photo_visibility, at no bound", () => {
+    for (const value of ["institution", "shared"])
+      expect(personal("privacy.photo_visibility", value)).toBeNull();
+    expect(personal("privacy.photo_visibility", null)).toBeNull();
+    for (const value of ["", "Institution", "shared ", "everyone", "nobody", 1, true, [], {}])
+      expect(personal("privacy.photo_visibility", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+    expect(
+      codeOf({
+        level: "personal",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: { locked: true },
+      }),
+    ).toBe("SETTING_INVALID_BOUND");
+    expect(
+      codeOf({
+        level: "institution",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: null,
+      }),
+    ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    expect(settingOf("privacy.photo_visibility")?.group).toBe("privacy");
+    expect(defaultOf("privacy.photo_visibility")).toBe("institution");
+  });
+
   it("takes several personal keys and refuses the whole set for any wrong item", () => {
     const code = (writes: Parameters<typeof checkPersonalWrites>[0]) => {
       const result = checkPersonalWrites(writes);
@@ -663,6 +735,69 @@ describe("personal settings", () => {
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(code([{ key: "sounds.volume", value: 1 }])).toBe("SETTING_UNKNOWN_KEY");
     expect(code([{ key: "display.reduced_motion", value: 1 }])).toBe("SETTING_INVALID_VALUE");
+  });
+});
+
+// POST-SRV-OBAVIJESTI-KANALI: channels per group of kinds and reminder days.
+describe("notification channels", () => {
+  it("has an e-mail and a push key for every group, personal and boolean", () => {
+    for (const channel of ["email", "push"])
+      for (const group of NOTIFICATION_GROUPS) {
+        const definition = settingOf(`notifications.${channel}.${group}`);
+        expect(definition?.kind, `${channel}.${group}`).toBe("boolean");
+        expect(definition?.levels).toEqual(["personal"]);
+        expect(definition?.group).toBe("notifications");
+        expect(definition?.default).toBe(channel === "email");
+      }
+  });
+
+  it("refuses a channel of a group outside the list and a higher level", () => {
+    expect(settingOf("notifications.email.nepoznato")).toBeUndefined();
+    expect(
+      checkSettingWrite({
+        level: "institution",
+        key: "notifications.push.rokovi",
+        value: true,
+        bound: null,
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("takes only the closed list of reminder offsets", () => {
+    const personal = (value: unknown) =>
+      checkSettingWrite({
+        level: "personal",
+        key: "notifications.reminder_offsets",
+        value,
+        bound: null,
+      });
+    for (const value of ["off", "1", "3", "7", "1_3", "1_3_7"])
+      expect(personal(value).ok).toBe(true);
+    for (const value of ["2", "7_3", "", 1, "OFF"]) expect(personal(value).ok).toBe(false);
+    expect(defaultOf("notifications.reminder_offsets")).toBe("1_3");
+  });
+
+  it("puts every kind in a group and keeps mandatory kinds out of muting", () => {
+    for (const group of NOTIFICATION_KIND_GROUPS.values())
+      expect(NOTIFICATION_GROUPS).toContain(group);
+    expect(isMutableNotificationKind("comment_posted")).toBe(true);
+    for (const kind of MANDATORY_NOTIFICATION_KINDS.keys())
+      expect(isMutableNotificationKind(kind), kind).toBe(false);
+    expect(isMutableNotificationKind("unknown")).toBe(false);
+    expect(isMutableNotificationKind("toString")).toBe(false);
+  });
+
+  it("makes a reminder only on the chosen days", () => {
+    expect(reminderDays("1_3_7")).toEqual([1, 3, 7]);
+    expect(reminderDays("off")).toEqual([]);
+    expect(reminderDays("constructor")).toEqual([]);
+    expect(isReminderDue("3", 3)).toBe(true);
+    expect(isReminderDue("3", 1)).toBe(false);
+    expect(isReminderDue("1_3", 7)).toBe(false);
+    expect(isReminderDue("1_3", 1)).toBe(true);
+    expect(isReminderDue("off", 1)).toBe(false);
+    expect(isReminderDue("7", 1.5)).toBe(false);
+    expect(isReminderDue("bad", 1)).toBe(false);
   });
 });
 

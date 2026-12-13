@@ -258,6 +258,9 @@ export type {
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplaySuggestionEvent,
+  ReplaySuggestionReader,
+  ReplaySuggestionsResult,
 } from "./replay-source.ts";
 export type {
   SettingsWriteOutcome,
@@ -510,6 +513,7 @@ export {
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
 } from "./replay-source.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
@@ -618,6 +622,31 @@ export {
   type ResearchAttachmentDescription,
   type ResearchAttachmentKind,
 } from "./research-attachments/index.ts";
+// SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
+export {
+  createPushQueue,
+  createPushStore,
+  encryptPushPayload,
+  parsePushSubscription,
+  parseVapidKeys,
+  PUSH_ENABLED,
+  pushOutcomeOf,
+  pushPayload,
+  pushRequestHeaders,
+  vapidAuthorization,
+  type PushCategory,
+  type PushChange,
+  type PushDelivery,
+  type PushOutcome,
+  type PushPreferences,
+  type PushPreferencesAnswer,
+  type PushQueue,
+  type PushQueuePool,
+  type PushRefusal,
+  type PushStore,
+  type PushSubscriptionKeys,
+  type VapidKeys,
+} from "./push/index.ts";
 export {
   createDeadlineExtensions,
   type DeadlineExtension,
@@ -1193,6 +1222,12 @@ export {
   type ReadChapter,
   type TeacherReadingProgress,
 } from "./teacher-reading-progress/index.ts";
+export {
+  createTeacherTextNotes,
+  type StudentTextNote,
+  type TeacherTextNotes,
+  type TextNote,
+} from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work.

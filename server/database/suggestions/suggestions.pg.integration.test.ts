@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
 import {
   createEvidenceCommitter,
+  createReplaySuggestionReader,
   type EvidenceCommitInput,
   leadingKeyword,
   type WithActor,
@@ -298,5 +299,83 @@ describe("suggestions over PostgreSQL", () => {
       expect(await store.origins(token, "doc-a", 2)).toEqual({ status: "not_found" });
     }
     expect(await store.origins(ANA, "doc-a", -1)).toEqual({ status: "invalid" });
+
+    // SRV-PRIJEDLOG-DNEVNIK: the writing log names the acceptance as an event
+    // of its own at the segment of revision 2, with revision 1 as the version
+    // before the suggestion; the same for the owner and the teacher, nothing
+    // for anyone else. The author is a role, never an id.
+    const accepted = (
+      await db.query<{ id: string }>(
+        "SELECT suggestion_id::text AS id FROM collaboration.suggestion_application WHERE revision = 2",
+      )
+    ).rows[0]!.id;
+    for (const token of [ANA, VESNA]) {
+      expect(await createReplaySuggestionReader(withActor, token).readSuggestions("doc-a")).toEqual(
+        {
+          status: "found",
+          events: [
+            {
+              segmentHash: "2".repeat(64),
+              suggestionId: accepted,
+              authorRole: "teacher",
+              anchor: ANCHOR,
+              revision: 2,
+              beforeRevision: 1,
+            },
+          ],
+        },
+      );
+    }
+    for (const token of [DORA, MARKO, TOMO]) {
+      expect(await createReplaySuggestionReader(withActor, token).readSuggestions("doc-a")).toEqual(
+        {
+          status: "found",
+          events: [],
+        },
+      );
+    }
+  });
+
+  // SRV-PRIJEDLOG-DNEVNIK regression: a student who changes the sentence after
+  // the suggestion was made gets 409 for the accept, as before; the document,
+  // the live state, the chain and the writing log stay exactly as they were.
+  it("a stale suggestion (the student changed the sentence) is 409, and nothing of the work or its log moves", async () => {
+    // The test database runs every call in one transaction of its own, so a
+    // refused accept is not rolled back here (suggestions.test.ts shows the
+    // rollback); what the refusal itself must leave untouched is checked.
+    const publish = async (text: string) => {
+      const token = (
+        await db.query<{ write_token: string }>(
+          "SELECT write_token FROM collaboration.live_state WHERE document_id = 'doc-a'",
+        )
+      ).rows[0]!.write_token;
+      const { rows } = await withActor(ANA, (tx) =>
+        tx.query("SELECT outcome FROM collaboration.publish_live_state('doc-a', $1, $2)", [
+          token,
+          snapshot(text),
+        ]),
+      );
+      expect(rows).toEqual([{ outcome: "accepted" }]);
+    };
+    await publish(TEXT);
+    const created = await store.create(VESNA, "doc-a", ANCHOR, "sedam trgova");
+    if (created.status !== "ok") throw new Error("create failed");
+    // The student rewrites the sentence the suggestion quoted.
+    await publish("Izmišljeni grad ima dva trga.");
+    const state = async () => ({
+      evidence: await evidence(),
+      applications: (
+        await db.query(
+          "SELECT suggestion_id, revision, base_hash, result_hash FROM collaboration.suggestion_application ORDER BY suggestion_id",
+        )
+      ).rows,
+      log: await createReplaySuggestionReader(withActor, ANA).readSuggestions("doc-a"),
+    });
+    const before = await state();
+
+    expect(await store.accept(ANA, created.suggestionId, applySuggestionToLive)).toEqual({
+      status: "conflict",
+    });
+    expect(await state()).toEqual(before);
   });
 });

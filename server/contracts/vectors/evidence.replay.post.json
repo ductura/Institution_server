@@ -47,7 +47,8 @@
               "startedAt": "2026-10-12T08:03:00.000Z"
             }
           ],
-          "startDocument": "{\"nodes\":[{\"children\":[],\"id\":\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\",\"type\":\"paragraph\"},{\"children\":[],\"id\":\"8b3e2d71-6c4f-4a90-b5d2-e17f0a9c3b46\",\"type\":\"paragraph\"}],\"schemaVersion\":1}"
+          "startDocument": "{\"nodes\":[{\"children\":[],\"id\":\"5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13\",\"type\":\"paragraph\"},{\"children\":[],\"id\":\"8b3e2d71-6c4f-4a90-b5d2-e17f0a9c3b46\",\"type\":\"paragraph\"}],\"schemaVersion\":1}",
+          "suggestions": {}
         }
       }
     },
@@ -84,7 +85,8 @@
           "segmentCount": 0,
           "segments": [],
           "sessions": [],
-          "startDocument": null
+          "startDocument": null,
+          "suggestions": {}
         }
       }
     },

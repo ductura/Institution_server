@@ -15,6 +15,7 @@ import {
   createReplayRestoreReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
   type ReplayHead,
   type WithActor,
 } from "../database/index.ts";
@@ -144,6 +145,8 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
             resolutions: createReplayResolutionReader(options.withActor, read.token),
             sessions: createReplaySessionReader(options.withActor, read.token),
             restores: createReplayRestoreReader(options.withActor, read.token),
+            // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions, through the same viewers.
+            suggestions: createReplaySuggestionReader(options.withActor, read.token),
           },
           body.documentId,
           body.from,

@@ -15,6 +15,9 @@ import type {
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplaySuggestionEvent,
+  ReplaySuggestionReader,
+  ReplaySuggestionsResult,
 } from "../database/index.ts";
 import {
   canonicalEvidenceSegmentV2,
@@ -181,18 +184,6 @@ function resolutionsOf(answer: ReplayResolutionsResult) {
 }
 const NONE = resolutionsOf({ status: "found", marks: [] });
 
-/** SRV-VRACANJE-VERZIJE-DNEVNIK: a restore reader that answers `answer`, for DOCUMENT only. */
-function restoresOf(answer: ReplayRestoresResult) {
-  return {
-    readRestores: vi.fn(async (documentId: string) =>
-      documentId === DOCUMENT
-        ? structuredClone(answer)
-        : ({ status: "found", marks: [] } as ReplayRestoresResult),
-    ),
-  } satisfies ReplayRestoreReader;
-}
-const NO_RESTORES = restoresOf({ status: "found", marks: [] });
-
 /** REPRO-SESIJE-SRV: a reader that answers `answer`, or every built segment, for DOCUMENT only. */
 function sessionReaderOf(answer?: ReplaySessionsResult) {
   return {
@@ -206,6 +197,30 @@ function sessionReaderOf(answer?: ReplaySessionsResult) {
   } satisfies ReplaySessionReader;
 }
 const SESSIONS = sessionReaderOf();
+
+/** SRV-PRIJEDLOG-DNEVNIK: a reader that answers `answer` for DOCUMENT only. */
+function suggestionReaderOf(answer: ReplaySuggestionsResult) {
+  return {
+    readSuggestions: vi.fn(async (documentId: string) =>
+      documentId === DOCUMENT
+        ? structuredClone(answer)
+        : ({ status: "found", events: [] } as ReplaySuggestionsResult),
+    ),
+  } satisfies ReplaySuggestionReader;
+}
+const NO_SUGGESTIONS = suggestionReaderOf({ status: "found", events: [] });
+
+/** SRV-VRACANJE-VERZIJE-DNEVNIK: a restore reader that answers `answer`, for DOCUMENT only. */
+function restoresOf(answer: ReplayRestoresResult) {
+  return {
+    readRestores: vi.fn(async (documentId: string) =>
+      documentId === DOCUMENT
+        ? structuredClone(answer)
+        : ({ status: "found", marks: [] } as ReplayRestoresResult),
+    ),
+  } satisfies ReplayRestoreReader;
+}
+const NO_RESTORES = restoresOf({ status: "found", marks: [] });
 /** The one session of a first page of `count` built segments. */
 const oneSession = (count: number) => [
   { number: 1, firstIndex: 0, lastIndex: count - 1, startedAt: MINUTE, endedAt: MINUTE },
@@ -218,10 +233,11 @@ async function page(
   pin: EvidenceChainHeadV2 | null = null,
   resolutions: ReplayResolutionReader = NONE,
   sessions: ReplaySessionReader = SESSIONS,
+  suggestions: ReplaySuggestionReader = NO_SUGGESTIONS,
   restores: ReplayRestoreReader = NO_RESTORES,
 ) {
   const result = await readReplayPage(
-    { source, payloads, resolutions, sessions, restores },
+    { source, payloads, resolutions, sessions, suggestions, restores },
     DOCUMENT,
     from,
     pin,
@@ -250,6 +266,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
       resolutions: {},
       restores: {},
       sessions: oneSession(3),
+      suggestions: {},
     });
     expect(source.readCheckpoints).not.toHaveBeenCalled();
     // No institution, package, receipt or reader in the page.
@@ -267,6 +284,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
         payloads: store,
         resolutions: NONE,
         sessions: SESSIONS,
+        suggestions: NO_SUGGESTIONS,
         restores: NO_RESTORES,
       },
       DOCUMENT,
@@ -279,6 +297,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
         payloads: store,
         resolutions: NONE,
         sessions: SESSIONS,
+        suggestions: NO_SUGGESTIONS,
         restores: NO_RESTORES,
       },
       DOCUMENT,
@@ -370,6 +389,7 @@ describe("readReplayPage (DAN-344 R3)", () => {
           payloads: store,
           resolutions: NONE,
           sessions: SESSIONS,
+          suggestions: NO_SUGGESTIONS,
           restores: NO_RESTORES,
         },
         " doc",
@@ -766,7 +786,14 @@ describe("isReplayDocumentId (DAN-818)", () => {
       const payloads = { readImmutable: vi.fn() };
       expect(
         await readReplayPage(
-          { source, payloads, resolutions: NONE, sessions: SESSIONS, restores: NO_RESTORES },
+          {
+            source,
+            payloads,
+            resolutions: NONE,
+            sessions: SESSIONS,
+            suggestions: NO_SUGGESTIONS,
+            restores: NO_RESTORES,
+          },
           documentId,
           0,
           null,
@@ -1205,6 +1232,128 @@ describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-S
   });
 });
 
+describe("readReplayPage with the accepted teacher's suggestions (SRV-PRIJEDLOG-DNEVNIK)", () => {
+  const SUGGESTION = "0e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b";
+  const ANCHOR = {
+    nodeId: "0f1e2d3c-4b5a-4968-8776-655443322110",
+    quote: "tri trga",
+    prefix: "ima ",
+    suffix: ".",
+    startHint: 20,
+    endHint: 28,
+  };
+  const event = (segmentHash: string, revision: number): ReplaySuggestionEvent => ({
+    segmentHash,
+    suggestionId: SUGGESTION,
+    authorRole: "teacher",
+    anchor: ANCHOR,
+    revision,
+    beforeRevision: revision - 1,
+  });
+
+  it("names the event at its segment, with the version before it, the same for every reader", async () => {
+    const record = await buildRecord([{}, {}, {}]);
+    const store = await storeOf(record);
+    const reader = suggestionReaderOf({
+      status: "found",
+      events: [event(record.hashes[1] as string, 2)],
+    });
+    const first = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(first.status === "ok" && first.page.suggestions).toStrictEqual({
+      [record.hashes[1] as string]: {
+        kind: "accepted_suggestion",
+        suggestionId: SUGGESTION,
+        authorRole: "teacher",
+        anchor: ANCHOR,
+        beforeRevision: 1,
+      },
+    });
+    // The segment bytes are as stored: the event is beside the chain, never in it.
+    expect(first.status === "ok" && first.page.segments).toStrictEqual(record.payloads);
+    const again = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(again).toStrictEqual(first);
+  });
+
+  it("names only the events of segments on this page", async () => {
+    const record = await buildRecord([{}, {}, {}]);
+    const store = await storeOf(record);
+    const reader = suggestionReaderOf({
+      status: "found",
+      events: [event(record.hashes[0] as string, 1), event(record.hashes[2] as string, 3)],
+    });
+    const pinned = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      1,
+      headOf(record.hashes.slice(0, 2)),
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(pinned.status === "ok" && pinned.page.suggestions).toStrictEqual({});
+    const tail = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      2,
+      headOf(record.hashes),
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(tail.status === "ok" && Object.keys(tail.page.suggestions)).toStrictEqual([
+      record.hashes[2],
+    ]);
+  });
+
+  it("does not read the events when access is refused", async () => {
+    const record = await buildRecord([{}]);
+    const store = await storeOf(record);
+    for (const refused of [{ status: "not_found" }, { status: "unauthenticated" }] as const) {
+      const reader = suggestionReaderOf({ status: "found", events: [] });
+      expect(await page(sourceOf(refused), store, 0, null, NONE, SESSIONS, reader)).toStrictEqual(
+        refused,
+      );
+      expect(reader.readSuggestions).not.toHaveBeenCalled();
+    }
+  });
+
+  it("fails the whole page, never a page without its events, when they cannot be read", async () => {
+    const record = await buildRecord([{}, {}]);
+    const store = await storeOf(record);
+    const read = (reader: ReplaySuggestionReader) =>
+      page(sourceOf(found(record.hashes)), store, 0, null, NONE, SESSIONS, reader);
+    expect(await read(suggestionReaderOf({ status: "unauthenticated" }))).toStrictEqual({
+      status: "unauthenticated",
+    });
+    expect(
+      await read(suggestionReaderOf({ status: "unavailable", reason: "suggestions_malformed" })),
+    ).toStrictEqual({ status: "unavailable", reason: "suggestions_unavailable" });
+    expect(
+      await read({
+        readSuggestions: vi.fn(async () => {
+          throw new Error("connection lost");
+        }),
+      }),
+    ).toStrictEqual({ status: "unavailable", reason: "suggestions_unavailable" });
+  });
+});
+
 describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-DNEVNIK)", () => {
   it("names the revision and the revision restored from for each restore on this page, and only those", async () => {
     const record = await buildRecord([{}, {}, { source: "unattributed" }]);
@@ -1224,6 +1373,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       null,
       NONE,
       SESSIONS,
+      NO_SUGGESTIONS,
       restores,
     );
     expect(first.status === "ok" && first.page.restores).toStrictEqual({
@@ -1241,6 +1391,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       headOf(record.hashes),
       NONE,
       SESSIONS,
+      NO_SUGGESTIONS,
       restores,
     );
     expect(later.status === "ok" && later.page.restores).toStrictEqual({
@@ -1253,6 +1404,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       headOf(record.hashes.slice(0, 2)),
       NONE,
       SESSIONS,
+      NO_SUGGESTIONS,
       restores,
     );
     expect(pinned.status === "ok" && pinned.page).toMatchObject({
@@ -1275,6 +1427,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       null,
       NONE,
       SESSIONS,
+      NO_SUGGESTIONS,
       restoresOf(answer),
     );
     const teacher = await page(
@@ -1284,6 +1437,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       null,
       NONE,
       SESSIONS,
+      NO_SUGGESTIONS,
       restoresOf(answer),
     );
     expect(owner).toStrictEqual(teacher);
@@ -1313,6 +1467,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       null,
       NONE,
       SESSIONS,
+      NO_SUGGESTIONS,
       restores,
     );
     expect(result.status === "ok" && result.page.restores).toStrictEqual({
@@ -1345,13 +1500,22 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
     const store = await storeOf(record);
     for (const refused of [{ status: "not_found" }, { status: "unauthenticated" }] as const) {
       const restores = restoresOf({ status: "found", marks: [] });
-      expect(await page(sourceOf(refused), store, 0, null, NONE, SESSIONS, restores)).toStrictEqual(
-        refused,
-      );
+      expect(
+        await page(sourceOf(refused), store, 0, null, NONE, SESSIONS, NO_SUGGESTIONS, restores),
+      ).toStrictEqual(refused);
       expect(restores.readRestores).not.toHaveBeenCalled();
     }
     const restores = restoresOf({ status: "found", marks: [] });
-    const empty = await page(sourceOf(found([])), store, 0, null, NONE, SESSIONS, restores);
+    const empty = await page(
+      sourceOf(found([])),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
     expect(empty.status === "ok" && empty.page.restores).toStrictEqual({});
     expect(restores.readRestores).not.toHaveBeenCalled();
   });
@@ -1360,7 +1524,16 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
     const record = await buildRecord([{}, {}]);
     const store = await storeOf(record);
     const at = (restores: ReplayRestoreReader) =>
-      page(sourceOf(found(record.hashes)), store, 0, null, NONE, SESSIONS, restores);
+      page(
+        sourceOf(found(record.hashes)),
+        store,
+        0,
+        null,
+        NONE,
+        SESSIONS,
+        NO_SUGGESTIONS,
+        restores,
+      );
     expect(await at(restoresOf({ status: "unauthenticated" }))).toStrictEqual({
       status: "unauthenticated",
     });
@@ -1402,7 +1575,16 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
         return { status: "found", marks: [] } as ReplayRestoresResult;
       }),
     };
-    const result = await page(listed, await storeOf(record), 0, null, marks, SESSIONS, restores);
+    const result = await page(
+      listed,
+      await storeOf(record),
+      0,
+      null,
+      marks,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
     expect(result.status).toBe("ok");
     expect(order).toStrictEqual(["source", "resolutions", "restores"]);
   });

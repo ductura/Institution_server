@@ -23,6 +23,7 @@ import {
   createAssignmentGradeRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
   createClientErrorRoute,
@@ -1045,6 +1046,46 @@ const SESSION_ROUTES = {
     path: `/api/v1/works/${randomUUID()}/gdocs-export`,
     body: () => ({}),
     live: 503,
+  },
+  // SRV-PUSH: push is off in production, so a live session reads enabled false, a subscription is 503
+  // push_disabled, and withdrawing one and the switches still answer.
+  "push.status.get": {
+    method: "GET",
+    path: "/api/v1/push",
+    body: () => undefined,
+    live: 200,
+  },
+  "push.subscription.put": {
+    method: "PUT",
+    path: "/api/v1/push/subscription",
+    body: () => ({
+      endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1",
+      keys: {
+        p256dh:
+          "BCKJTZejc05MNHYvf8VVrdvek1JPDgwACEjnWiHRvDnV2pF1PRPxlFCBCKSi5DNFSvtJoNAnZTR2hkWtOxabYIg",
+        auth: "Jg5HRNWQ475bysx4SjIoaQ",
+      },
+      expirationTime: null,
+    }),
+    live: 503,
+  },
+  "push.subscription.delete": {
+    method: "DELETE",
+    path: "/api/v1/push/subscription",
+    body: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1" }),
+    live: 204,
+  },
+  "push.preferences.get": {
+    method: "GET",
+    path: "/api/v1/push/preferences",
+    body: () => undefined,
+    live: 200,
+  },
+  "push.preferences.put": {
+    method: "PUT",
+    path: "/api/v1/push/preferences",
+    body: () => ({ revision: true, deadline: true, mentorComment: true }),
+    live: 200,
   },
   // SRV-18: a live session naming a work it does not own gets 404 and submits nothing.
   "submission.submit.post": {
@@ -3104,6 +3145,48 @@ const SESSION_ROUTES = {
     body: () => ({ chapters: ["3f6b2c1e-8a4d-4e2f-9b7c-0d1e2f3a4b5c"] }),
     live: 404,
   },
+  "teacher.text-notes.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.text-notes.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => ({
+      kind: "must",
+      state: "draft",
+      anchor: {
+        nodeId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+        quote: "Izmišljeni izvor",
+        prefix: "",
+        suffix: "",
+        startHint: 0,
+        endHint: 16,
+      },
+      text: "Izmišljena bilješka.",
+    }),
+    live: 404,
+  },
+  "teacher.text-note.patch": {
+    method: "PATCH",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/text-notes/7e470000-0000-4000-8000-000000000001",
+    body: () => ({ rev: 1, state: "confirmed" }),
+    live: 404,
+  },
+  "teacher.text-note.delete": {
+    method: "DELETE",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/text-notes/7e470000-0000-4000-8000-000000000001",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.text-notes.get": {
+    method: "GET",
+    path: "/api/v1/student/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
   "work.imports.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/imports",
@@ -5043,6 +5126,7 @@ const FACTORIES = [
   "createThesisOverviewRoutesFor",
   "createAttachmentRoutesFor",
   "createResearchAttachmentRoutesFor",
+  "createPushRoutesFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
@@ -5309,6 +5393,7 @@ const MOUNTED = [
   ...createThesisOverviewRoutesFor(databases.main),
   ...createAttachmentRoutesFor(databases.main, ENV, ROOT),
   ...createResearchAttachmentRoutesFor(databases.main, ENV, ROOT),
+  ...createPushRoutesFor(databases.main, ENV),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
   ...createDeclarationRequiredRoutesFor(databases.main),
@@ -5610,6 +5695,11 @@ afterAll(async () => {
     `BEGIN; SET LOCAL session_replication_role = replica;
      DELETE FROM app.student_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
   );
+  // The live session of push.preferences.put saved its switches (SRV-PUSH): they refer to
+  // user_account, as do a subscription and a queued push, so they go first.
+  for (const table of ["push_delivery", "push_subscription", "push_preference"]) {
+    await admin.query(`DELETE FROM institution.${table} WHERE institution_id = $1`, [institution]);
+  }
   // user_preference, problem_report and user_pins refer to user_account, so they go first.
   for (const table of [
     "user_preference",
@@ -5727,6 +5817,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("work.") ||
         id.startsWith("cloud-imports.") ||
         id.startsWith("gdocs.") ||
+        id.startsWith("push.") ||
         id.startsWith("mentorship.") ||
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
