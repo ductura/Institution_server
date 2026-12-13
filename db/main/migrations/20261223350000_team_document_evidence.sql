@@ -30,6 +30,8 @@
 --   app.evidence_commit_context    \  a current member commits as the holder;
 --   app.commit_evidence_segment    /  the segment records the member (10 args;
 --                                     the 11-argument wrapper calls it)
+--   app.request_submission         the team's document only from a current
+--                                  member, no other work from a member
 --   app.attach_receipt_signature   the member signs the receipt of the own
 --                                  acceptance, which names the holder
 --   evidence.segment (trigger)     every acceptance (9, 10, 11 arguments): a
@@ -1065,6 +1067,48 @@ BEGIN
   RETURN QUERY SELECT 'signed'::text;
 END
 $$;
+-- Who may not submit a work of an assignment with a shared document: anyone
+-- but a current member for the team's document (its holder after leaving the
+-- team included), and a current member for any other work of the assignment
+-- (an own work started before joining included). For app.request_submission.
+CREATE FUNCTION evidence.team_submission_refused(p_document_id text, p_institution_id uuid, p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT CASE
+    WHEN t.team_id IS NOT NULL THEN app.shared_document_team_of(t.assignment_id, p_user_id) IS DISTINCT FROM t.team_id
+    ELSE app.shared_document_team_of(pr.assignment_id, p_user_id) IS NOT NULL
+  END
+    FROM evidence.document d
+    JOIN evidence.project pr ON pr.id = d.project_id AND pr.institution_id = d.institution_id
+    LEFT JOIN evidence.team_document t ON t.document_id = d.id AND t.institution_id = d.institution_id
+   WHERE d.id = p_document_id AND d.institution_id = p_institution_id
+$$;
+REVOKE ALL ON FUNCTION evidence.team_submission_refused(text, uuid, uuid) FROM PUBLIC;
+
+-- The submission of a work (app.request_submission, as the live definition
+-- holds it) with the team's document: refused as for a work that is not the
+-- caller's, before anything is locked. One place, as 20261220910000 changes
+-- its larger functions.
+DO $$
+DECLARE
+  v_def text;
+  v_old text := E'  SELECT pr.* INTO v_project\n    FROM evidence.document d\n';
+BEGIN
+  v_def := pg_catalog.pg_get_functiondef('app.request_submission(text,bigint)'::regprocedure);
+  IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_old, ''))) / pg_catalog.length(v_old) <> 1 THEN
+    RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-2: app.request_submission does not contain the expected text';
+  END IF;
+  EXECUTE pg_catalog.replace(v_def, v_old,
+    E'  -- NF-S-TIM-DOK-SRV-2: a work of an assignment with a shared document.\n'
+    '  IF coalesce(evidence.team_submission_refused(p_document_id, v_actor.institution_id, v_actor.user_id), false) THEN\n'
+    '    RETURN QUERY SELECT ''unauthorized''::text, NULL::uuid, NULL::timestamptz, NULL::bigint, NULL::integer;\n'
+    '    RETURN;\n'
+    '  END IF;\n' || v_old);
+END
+$$;
+REVOKE ALL ON FUNCTION app.request_submission(text, bigint) FROM PUBLIC;
+
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
@@ -1937,6 +1981,21 @@ BEGIN
   RETURN QUERY SELECT 'signed'::text;
 END
 $$;
+DO $$
+DECLARE
+  v_def text;
+  v_new text := E'  -- NF-S-TIM-DOK-SRV-2: a work of an assignment with a shared document.\n'
+    '  IF coalesce(evidence.team_submission_refused(p_document_id, v_actor.institution_id, v_actor.user_id), false) THEN\n'
+    '    RETURN QUERY SELECT ''unauthorized''::text, NULL::uuid, NULL::timestamptz, NULL::bigint, NULL::integer;\n'
+    '    RETURN;\n'
+    '  END IF;\n';
+BEGIN
+  v_def := pg_catalog.pg_get_functiondef('app.request_submission(text,bigint)'::regprocedure);
+  EXECUTE pg_catalog.replace(v_def, v_new, '');
+END
+$$;
+REVOKE ALL ON FUNCTION app.request_submission(text, bigint) FROM PUBLIC;
+DROP FUNCTION evidence.team_submission_refused(text, uuid, uuid);
 DROP FUNCTION evidence.team_member_writes(text, uuid, uuid);
 DROP FUNCTION app.team_document_segment_authors(uuid, uuid);
 ALTER POLICY evidence_document_read ON evidence.document

@@ -174,6 +174,13 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT outcome || ' ' || body FROM collaborati
 SELECT is(pg_temp.code('boris', $$ SELECT 1 FROM collaboration.read_live_state('doc-a', NULL) $$), 'ZD403',
   'Boris reads no live state of it');
 
+-- Submission: the holder, a current member, gets past the team check (here the
+-- revision named is not the current one); another member submits nothing of it.
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 99) $$), 'stale_revision',
+  'the holder, a current member, reaches the submission''s own checks');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'unauthorized',
+  'a member who does not hold the chain submits nothing of it in this step');
+
 -- Leaving: a former member commits, opens and reads nothing of it.
 SELECT is(pg_temp.code('dora', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok', 'Dora leaves the team');
 SELECT is(pg_temp.commit('dora', 'tx-dora-2', 'seg-4', 4, 3, 'prvi odlomak, drugi odlomak, treći', 'kasni odlomak',
@@ -198,6 +205,8 @@ SELECT is(pg_temp.commit('ana', 'tx-ana-3', 'seg-4', 4, 3, 'prvi odlomak, drugi 
                          repeat('4', 64), repeat('3', 64), 'session-ana'),
   'unauthorized', 'the former holder cannot send a segment');
 SELECT is(pg_temp.open('ana'), 'not_found', 'nor opens it');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'unauthorized',
+  'nor submits the team''s document, though her principal is the chain''s');
 SELECT is(pg_temp.rows('ana'), '0|0|0|0|0', 'nor reads its rows');
 SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM collaboration.read_live_state('doc-a', NULL) $$), 'ZD403', 'nor its live state');
 SELECT is(pg_temp.ask('ana', format(
@@ -230,6 +239,9 @@ SELECT is(pg_temp.ask('boris', format(
 FROM boris_work w;
 SELECT is(pg_temp.ask('boris', format('SELECT outcome FROM app.evidence_commit_context(%L, %L)', w.document_id, 'tx-boris-1')),
   'not_found', 'nor gets its context')
+FROM boris_work w;
+SELECT is(pg_temp.ask('boris', format('SELECT outcome FROM app.request_submission(%L, 0)', w.document_id)), 'unauthorized',
+  'nor submits it')
 FROM boris_work w;
 SELECT is(pg_temp.open('boris'), 'opened doc-a', 'opening gives him the team''s document');
 
