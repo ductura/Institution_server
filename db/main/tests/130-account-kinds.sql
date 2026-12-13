@@ -142,7 +142,8 @@ SELECT is_empty(
 -- identity.usage_account_role (PIL-KORISTENJE-SRV, 339), which read it
 -- to know a network engineer, and identity.app_admin_actor with the three
 -- functions that call it (APP-ADMIN-PRIJAVA, 350), which read app_admin to
--- know an application administrator (the call names it); no SECURITY
+-- know an application administrator (the call names it), as does
+-- institution.lekta_faculty_requests (SRV-LEKTA-ZAHTJEV-USTANOVE, 352); no SECURITY
 -- DEFINER function runs dynamic SQL, which could name a table without
 -- spelling it; and no view, rule or materialised view reads one. Each
 -- function and table it names is one row, marked "writes" when the source
@@ -182,8 +183,9 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.app_admin_actor() app_admin reads',
         'app.my_app_admin() app_admin reads',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
-        'settings.read_values(text,uuid) app_admin reads'],
-  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin');
+        'settings.read_values(text,uuid) app_admin reads',
+        'institution.lekta_faculty_requests() app_admin reads'],
+  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor');
 SELECT is_empty('SELECT found FROM pg_temp.dynamic_definer',
   'no SECURITY DEFINER function runs dynamic SQL');
 CREATE FUNCTION identity.test_atomic_write(p_institution uuid, p_user uuid, p_by uuid) RETURNS void
@@ -216,6 +218,7 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'app.my_app_admin() app_admin reads',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
         'settings.read_values(text,uuid) app_admin reads',
+        'institution.lekta_faculty_requests() app_admin reads',
         'identity.test_atomic_write(uuid,uuid,uuid) network_engineer_appointment writes',
         'identity.test_plain_read() app_admin reads',
         'identity.test_plain_write() network_engineer_appointment writes'],

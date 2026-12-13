@@ -454,6 +454,10 @@ export type State = {
   feedbackSnippets: FakeFeedbackSnippet[];
   /** How many snippets were ever added: the next id, never reused after a removal. */
   feedbackSnippetsAdded: number;
+  /** SRV-LEKTA-ZAHTJEV-USTANOVE: the waiting list, names and UTC day only, as the database keeps it. */
+  lektaFacultyRequests: { facultyName: string; studyName: string | null; day: string }[];
+  /** How many requests an account sent on a UTC day, by "accountId:day". */
+  lektaFacultyRequestQuota: Map<string, number>;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -816,6 +820,8 @@ export function createState(
     workRules: new Map(),
     feedbackSnippets: [],
     feedbackSnippetsAdded: 0,
+    lektaFacultyRequests: [],
+    lektaFacultyRequestQuota: new Map(),
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],

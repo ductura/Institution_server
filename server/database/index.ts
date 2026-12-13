@@ -1594,6 +1594,12 @@ export {
   type FeedbackSnippets,
 } from "./feedback-snippets/index.ts";
 export {
+  createLektaFacultyRequests,
+  type LektaFacultyRequestGroup,
+  type LektaFacultyRequestInput,
+  type LektaFacultyRequests,
+} from "./lekta-faculty-requests/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,
