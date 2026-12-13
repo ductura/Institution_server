@@ -21,6 +21,7 @@ import { successBody } from "./contract.ts";
 import { EVIDENCE_HANDLERS } from "./evidence-routes.ts";
 import { COURSE_SETUP_HANDLERS } from "./course-setup-routes.ts";
 import { ROSTER_IMPORT_HANDLERS } from "./roster-import-routes.ts";
+import { TEACHER_IMPORT_HANDLERS } from "./teacher-import-routes.ts";
 import { ISVU_SOURCE_HANDLERS } from "./isvu-source-routes.ts";
 import { INSTITUTION_HANDLERS } from "./institution-routes.ts";
 import { SETTINGS_HANDLERS } from "./settings-routes.ts";
@@ -30,6 +31,7 @@ import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
 import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
+import { TEACHER_DEFENCE_QUESTIONS_HANDLERS } from "./teacher-defence-questions-routes.ts";
 import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
 import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
@@ -102,13 +104,16 @@ import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts"
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
+import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
+import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
 import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
 import { OPERATOR_ACTIONS_HANDLERS } from "./operator-actions-routes.ts";
 import { INFRASTRUCTURE_METRICS_HANDLERS } from "./infrastructure-metrics-routes.ts";
+import { PROBLEM_REPORT_OPERATOR_HANDLERS } from "./problem-report-operator-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
@@ -182,6 +187,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INSTITUTION_HANDLERS,
   ...COURSE_SETUP_HANDLERS,
   ...ROSTER_IMPORT_HANDLERS,
+  ...TEACHER_IMPORT_HANDLERS,
   ...ISVU_SOURCE_HANDLERS,
   ...STUDENT_HANDLERS,
   ...STUDENT_WORK_HANDLERS,
@@ -225,6 +231,7 @@ export const DEV_HANDLERS: Handlers = {
   ...NOTIFICATION_ARCHIVE_HANDLERS,
   ...COMMENTS_HANDLERS,
   ...TEACHER_NOTES_HANDLERS,
+  ...TEACHER_DEFENCE_QUESTIONS_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,
@@ -288,11 +295,14 @@ export const DEV_HANDLERS: Handlers = {
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,
   ...SUPPORT_INBOX_HANDLERS,
+  ...PROBLEM_REPORT_OPERATOR_HANDLERS,
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...APP_ADMIN_HANDLERS,
   ...FEEDBACK_SNIPPET_HANDLERS,
+  ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
+  ...PRIVATE_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

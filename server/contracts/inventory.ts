@@ -1045,6 +1045,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7192734757",
   },
+  // SRV-PREDANO-1 (LAB-EDITOR c.7667121802, approved by the orchestrator
+  // 13. 12. 2026): the mentor's private notes beside a paragraph; no Ductus route.
+  "app/api/teacher/works/[documentId]/private-notes/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
   // F4-NAS-R16-SRV (NAS-R16, Ductus#2058): the revision due date of a work; no Ductus route.
   "app/api/works/[documentId]/revision-due/route.ts": {
     methods: ["GET"],
@@ -1144,6 +1150,24 @@ export const SERVER_SOURCES: Readonly<
   "app/api/ops/incidents/updates/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
+  },
+  // NF-O-PRIJAVE-SRV (orchestrator 6. 12. 2026.): the operator's inbox of problem
+  // reports, the institution's escalation and the reporter's own reports; no Ductus route.
+  "app/api/ops/problem-reports/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
+  "app/api/ops/problem-reports/updates/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
+  "app/api/problem-reports/escalations/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
+  "app/api/me/problem-reports/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
   },
   "app/api/service-notices/route.ts": {
     methods: ["GET"],
@@ -2255,6 +2279,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116133893",
   },
+  // NF-A-UVOZ-NASTAVNIKA-SRV: the administrator's import of the institution's teachers; Ductus has no such route.
+  "app/api/institution/admin/teacher-imports/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667523589",
+  },
+  "app/api/institution/admin/teacher-imports/[importId]/confirm/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667523589",
+  },
+  "app/api/institution/admin/teacher-imports/[importId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667523589",
+  },
   // SRV-V22-ISVU-POPIS (val 22): the trial ISVU source's courses and the preview of a course's students; Ductus has no such route.
   "app/api/institution/admin/isvu/courses/route.ts": {
     methods: ["GET"],
@@ -2320,6 +2357,33 @@ export const SERVER_SOURCES: Readonly<
   "app/api/notifications/retention-warnings/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
+  }, // SRV-PREDANO-3 (LAB-EDITOR proposal, orchestrator 13 Dec 2026): the mentor's reading
+  // progress on a work; no Ductus route.
+  "app/api/teacher/works/[documentId]/reading-progress/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  // SRV-ED-1 (Ductus#2071 c.7666470362): the teacher editor's server state; Ductus has no such routes.
+  "app/api/teacher/comment-bank-usage/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  "app/api/teacher/comment-bank/[entryId]/uses/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  "app/api/works/[documentId]/revision-plans/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  "app/api/works/[documentId]/revision-plans/[planId]/items/[itemId]/steps/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  // SRV-PREDANO-2 (LAB-EDITOR c.7667121802, orchestrator 13 Dec 2026): the mentor's own questions for the defence; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/defence-questions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
 };
 

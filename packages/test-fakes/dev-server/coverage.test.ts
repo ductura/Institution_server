@@ -40,6 +40,7 @@ import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { fakeGradeExportId } from "./isvu-source-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
+import { plantTeacherImport } from "./teacher-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
@@ -51,6 +52,10 @@ import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./te
 // a scenario here fails this file.
 
 const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
+const TEACHER_IMPORT = "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51";
+const TEACHER_IMPORT_ROWS = [
+  { identifier: "nova.nastavnica@fakultet.invalid", givenName: "Nova", familyName: "Nastavnica" },
+];
 const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
 const OBJECTION = "00000000-0000-4000-8000-000000002102";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
@@ -725,6 +730,23 @@ const SNIPPET_STEP: Step = {
   body: { text: "Dobra struktura rada." },
 };
 
+// SRV-ED-1: the fake numbers plans and items in order (teacher-editor-routes.ts): the first plan
+// is e7ed1000-...-000000000001, its first item ...002; the first bank entry is c1700000-...-01.
+const PLAN_ID = "e7ed1000-0000-4000-8000-000000000001";
+const PLAN_ITEM_ID = "e7ed1000-0000-4000-8000-000000000002";
+const CREATE_PLAN: Step = {
+  path: `/api/v1/works/${IDS.document}/revision-plans`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { revision: 1, items: [{ text: "Izmišljeno: dopunite uvod primjerom." }] },
+};
+const PLAN_RESPONSE: Step = {
+  path: `/api/v1/works/${IDS.document}/revision-plans/${PLAN_ID}/items/${PLAN_ITEM_ID}/steps`,
+  as: "student",
+  headers: ORIGIN,
+  body: { kind: "response", state: "revised" },
+};
+
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
 const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
@@ -733,6 +755,13 @@ const NOTE_STEP: Step = {
   body: { text: "Izmišljena bilješka: provjeriti izvor.", anchor: null },
 };
 const TEACHER_NOTE_ID = "d1300000-0000-4000-8000-000000000001";
+// SRV-PREDANO-2: a teacher's own question for the defence.
+const DEFENCE_QUESTION_STEP: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/defence-questions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { text: "Izmišljeno pitanje: koga uzorak ne obuhvaća?", anchor: null },
+};
 
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
 const MENTOR_NOTES = `/api/v1/mentorships/${IDS.mentorship}/notes`;
@@ -1605,6 +1634,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/roster-imports/${ROSTER_IMPORT}/confirm`,
       as: "administrator",
       body: {},
+    },
+  },
+  // NF-A-UVOZ-NASTAVNIKA-SRV: the preview of a list with one new teacher, then the confirmation and
+  // the read of a planted import.
+  "institution.teacher-imports.post": {
+    request: {
+      path: "/api/v1/institution/admin/teacher-imports",
+      as: "administrator",
+      body: {
+        csv: "identifikator;ime;prezime\r\nnova.nastavnica@fakultet.invalid;Nova;Nastavnica\r\n",
+      },
+    },
+  },
+  "institution.teacher-import-confirm.post": {
+    prepare: (state) =>
+      plantTeacherImport(state, TEACHER_IMPORT, TEACHER_IMPORT_ROWS, new Date(8.64e15)),
+    request: {
+      path: `/api/v1/institution/admin/teacher-imports/${TEACHER_IMPORT}/confirm`,
+      as: "administrator",
+      body: {},
+    },
+  },
+  "institution.teacher-import.get": {
+    prepare: (state) =>
+      plantTeacherImport(state, TEACHER_IMPORT, TEACHER_IMPORT_ROWS, new Date(8.64e15)),
+    request: {
+      path: `/api/v1/institution/admin/teacher-imports/${TEACHER_IMPORT}`,
+      as: "administrator",
     },
   },
   // SRV-V22-ISVU-POPIS: the trial source's courses of a year, and the preview of one course's students.
@@ -2576,6 +2633,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "resolved" },
     },
   },
+  // NF-O-PRIJAVE-SRV: the administrator passes the technical report on, the
+  // operator (an administrator stands in) reads the inbox and answers.
+  "support.problem-report-escalations.post": {
+    request: {
+      path: "/api/v1/problem-reports/escalations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { reference: "PR-3B4C5D6E7F" },
+    },
+  },
+  "ops.problem-reports.get": { request: { path: "/api/v1/ops/problem-reports", as: "operater" } },
+  "ops.problem-report-updates.post": {
+    request: {
+      path: "/api/v1/ops/problem-reports/updates",
+      as: "operater",
+      headers: ORIGIN,
+      body: { reference: "PR-0A1B2C3D4E", state: "in_progress", assigneeId: null },
+    },
+  },
+  "support.my-problem-reports.get": {
+    request: { path: "/api/v1/me/problem-reports", as: "student" },
+  },
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
   },
@@ -2655,6 +2734,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "DELETE",
       headers: ORIGIN,
     },
+  },
+  // SRV-ED-1: the use counts of the comment bank and the revision plans of a work (NAST-4).
+  "teacher.comment-bank-usage.get": {
+    before: [BANK_STEP],
+    request: { path: "/api/v1/teacher/comment-bank-usage", as: "nastavnik" },
+  },
+  "teacher.comment-bank-use.post": {
+    before: [BANK_STEP],
+    request: {
+      path: `/api/v1/teacher/comment-bank/${BANK_ENTRY_ID}/uses`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "work.revision-plans.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
+    request: { path: `/api/v1/works/${IDS.document}/revision-plans`, as: "student" },
+  },
+  "work.revision-plans.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_PLAN,
+  },
+  "work.revision-plan-steps.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
+    request: PLAN_RESPONSE,
   },
   // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
   // for the application administrator, who reads the list.
@@ -3992,6 +4097,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },
+  "teacher.defence-questions.get": {
+    before: [DEFENCE_QUESTION_STEP],
+    request: { path: `/api/v1/teacher/works/${IDS.document}/defence-questions`, as: "nastavnik" },
+  },
+  "teacher.defence-questions.post": { request: DEFENCE_QUESTION_STEP },
   "teacher.note.delete": {
     before: [NOTE_STEP],
     request: {
@@ -4340,8 +4450,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assessment: 1, note: "Izmišljena napomena." },
     },
   },
+  "teacher.reading-progress.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/reading-progress`, as: "nastavnik" },
+  },
+  "teacher.reading-progress.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/reading-progress`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
+  },
+  "teacher.private-notes.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/private-notes`, as: "nastavnik" },
+  },
+  "teacher.private-notes.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/private-notes`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
+    },
   },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },

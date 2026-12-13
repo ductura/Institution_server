@@ -54,6 +54,7 @@ export {
 } from "./mentorship/index.ts";
 export {
   createMentorshipConsultationStore,
+  type ConsultationTaskKind,
   type SlotPreparation,
 } from "./mentorship-consultations/index.ts";
 export {
@@ -336,6 +337,15 @@ export type {
   YearOpeningRow,
 } from "./admin-courses.ts";
 export { createRosterImports } from "./roster-imports.ts";
+export { createTeacherImports, TEACHER_IMPORT_DATABASE_STATUSES } from "./institution-groups.ts";
+export type {
+  TeacherCandidate,
+  TeacherImportConfirmOutcome,
+  TeacherImportPreviewOutcome,
+  TeacherImportReadOutcome,
+  TeacherImportRow,
+  TeacherImports,
+} from "./institution-groups.ts";
 export type {
   RosterConfirmOutcome,
   RosterDatabaseStatus,
@@ -744,6 +754,13 @@ export {
   type ListAnswer,
   type RecordInput,
 } from "./consultation-records/index.ts";
+export {
+  createTeacherEditorStore,
+  type StepInput,
+  type StepKind,
+  type StepState,
+  type TeacherEditorStore,
+} from "./teacher-editor/index.ts";
 export { createWorkMilestones } from "./work-milestones/index.ts";
 export {
   createMilestoneTemplate,
@@ -1146,6 +1163,11 @@ export {
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
 export {
+  createTeacherDefenceQuestions,
+  type DefenceQuestion,
+  type TeacherDefenceQuestions,
+} from "./teacher-defence-questions/index.ts";
+export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
   type Assessment as WorkingCriterionAssessment,
@@ -1153,6 +1175,16 @@ export {
   type WorkingCriterion,
   type WorkingCriterionId,
 } from "./teacher-working-criteria/index.ts";
+export {
+  createTeacherPrivateNotes,
+  type PrivateNote,
+  type TeacherPrivateNotes,
+} from "./teacher-private-notes/index.ts";
+export {
+  createTeacherReadingProgress,
+  type ReadChapter,
+  type TeacherReadingProgress,
+} from "./teacher-reading-progress/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
 export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";
@@ -1572,7 +1604,9 @@ export {
   type InstitutionUsageReadResult,
 } from "./institution-usage/index.ts";
 export {
+  createOperatorProblemReportInbox,
   createProblemReportInbox,
+  type OperatorProblemReportInbox,
   type ProblemReportInbox,
   type ProblemReportStatus,
   type RoutedProblemReportRow,

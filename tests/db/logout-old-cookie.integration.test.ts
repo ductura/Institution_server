@@ -16,6 +16,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createRosterImportRoutesFor,
+  createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createAssignmentCurrentVersionRouteFor,
   createAssignmentGradeRouteFor,
@@ -158,11 +159,13 @@ import {
   createTeacherDeclarationV3RouteFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
+  createTeacherDefenceQuestionsRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
@@ -175,6 +178,7 @@ import {
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createOperatorProblemReportRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createInstitutionOnboardingRoutesFor,
@@ -248,6 +252,8 @@ import {
   createFacultyThresholdRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
+  createTeacherPrivateNotesRoutesFor,
+  createTeacherReadingProgressRoutesFor,
   createWorkRevisionDueRoutesFor,
   evidenceIngestDependencies,
   INTERNAL_PATH_PREFIX,
@@ -800,6 +806,17 @@ const SESSION_ROUTES = {
     body: () => ({ text: "Izmišljena bilješka.", anchor: null }),
     live: 404,
   },
+  "teacher.defence-questions.get": {
+    method: "GET",
+    path: `/api/v1/teacher/works/${randomUUID()}/defence-questions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.defence-questions.post": {
+    path: `/api/v1/teacher/works/${randomUUID()}/defence-questions`,
+    body: () => ({ text: "Izmišljeno pitanje za obranu.", anchor: null }),
+    live: 404,
+  },
   "teacher.note.delete": {
     method: "DELETE",
     path: `/api/v1/teacher-notes/${randomUUID()}`,
@@ -827,6 +844,35 @@ const SESSION_ROUTES = {
     method: "DELETE",
     path: `/api/v1/teacher/comment-bank/${randomUUID()}`,
     body: () => undefined,
+    live: 404,
+  },
+  // SRV-ED-1: the caller's own counts (none here); another's or no template is 404.
+  "teacher.comment-bank-usage.get": {
+    method: "GET",
+    path: "/api/v1/teacher/comment-bank-usage",
+    body: () => undefined,
+    live: 200,
+  },
+  "teacher.comment-bank-use.post": {
+    path: `/api/v1/teacher/comment-bank/${randomUUID()}/uses`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-ED-1: a work it may not read is 404 for the plans and both writes.
+  "work.revision-plans.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/revision-plans`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.revision-plans.post": {
+    path: `/api/v1/works/${randomUUID()}/revision-plans`,
+    body: () => ({ revision: 1, items: [{ text: "Izmišljeno: dopunite metodologiju." }] }),
+    live: 404,
+  },
+  "work.revision-plan-steps.post": {
+    path: `/api/v1/works/${randomUUID()}/revision-plans/${randomUUID()}/items/${randomUUID()}/steps`,
+    body: () => ({ kind: "response", state: "revised" }),
     live: 404,
   },
   "work.review.post": {
@@ -2999,6 +3045,33 @@ const SESSION_ROUTES = {
     body: () => ({ assessment: 1, note: null }),
     live: 404,
   },
+  "teacher.private-notes.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.private-notes.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
+    body: () => ({
+      paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+      text: "Bilješka uz odlomak.",
+    }),
+    live: 404,
+  },
+  "teacher.reading-progress.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/reading-progress",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.reading-progress.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/reading-progress",
+    body: () => ({ chapters: ["3f6b2c1e-8a4d-4e2f-9b7c-0d1e2f3a4b5c"] }),
+    live: 404,
+  },
   "work.imports.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/imports",
@@ -3638,6 +3711,31 @@ const SESSION_ROUTES = {
     path: "/api/v1/problem-reports/PR-0A1B2C3D4E/status",
     body: () => ({ status: "resolved" }),
     live: 403,
+  },
+  // NF-O-PRIJAVE-SRV: a live session that is no operator reads and changes
+  // nothing in the operator's inbox, one that is no confirmed administrator
+  // passes nothing on; its own reports it reads.
+  "ops.problem-reports.get": {
+    method: "GET",
+    path: "/api/v1/ops/problem-reports",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.problem-report-updates.post": {
+    path: "/api/v1/ops/problem-reports/updates",
+    body: () => ({ reference: "PR-0A1B2C3D4E", state: "resolved", assigneeId: null }),
+    live: 403,
+  },
+  "support.problem-report-escalations.post": {
+    path: "/api/v1/problem-reports/escalations",
+    body: () => ({ reference: "PR-0A1B2C3D4E" }),
+    live: 403,
+  },
+  "support.my-problem-reports.get": {
+    method: "GET",
+    path: "/api/v1/me/problem-reports",
+    body: () => undefined,
+    live: 200,
   },
   // SRV-DOPUSTENJE-INFRA: a live session that is no operator lists, grants and
   // revokes nothing, and without a grant in force the holder's check is 403.
@@ -4618,6 +4716,23 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 403,
   },
+  // NF-A-UVOZ-NASTAVNIKA-SRV: the administrator's teacher import; not an administrator, so 403.
+  "institution.teacher-imports.post": {
+    path: "/api/v1/institution/admin/teacher-imports",
+    body: () => ({ csv: "identifikator;ime;prezime\r\n" }),
+    live: 403,
+  },
+  "institution.teacher-import-confirm.post": {
+    path: `/api/v1/institution/admin/teacher-imports/${randomUUID()}/confirm`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.teacher-import.get": {
+    method: "GET",
+    path: `/api/v1/institution/admin/teacher-imports/${randomUUID()}`,
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-V22-ISVU-POPIS: the trial ISVU source; not an administrator, so 403 (before the setting is read).
   "institution.isvu-courses.get": {
     method: "GET",
@@ -4698,6 +4813,8 @@ const FACTORIES = [
   "createFacultyThresholdRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
+  "createTeacherPrivateNotesRoutesFor",
+  "createTeacherReadingProgressRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createSourceLookupRouteFor",
   "createSourceSearchRouteFor",
@@ -4720,6 +4837,7 @@ const FACTORIES = [
   "createInstitutionGroupRoutesFor",
   "createAdminCourseRouteFor",
   "createRosterImportRoutesFor",
+  "createTeacherImportRoutesFor",
   "createIsvuSourceRoutesFor",
   "createLiveRoutesFor",
   "createCollaborationCommentsRouteFor",
@@ -4735,6 +4853,7 @@ const FACTORIES = [
   "createNotificationsArchiveRoutesFor",
   "createCommentRoutesFor",
   "createTeacherNotesRoutesFor",
+  "createTeacherDefenceQuestionsRoutesFor",
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
@@ -4845,6 +4964,7 @@ const FACTORIES = [
   "createOpsBackupsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
+  "createOperatorProblemReportRoutesFor",
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
@@ -4852,6 +4972,7 @@ const FACTORIES = [
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
   "createFeedbackSnippetRoutesFor",
+  "createTeacherEditorRoutesFor",
   "createLektaFacultyRequestRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
@@ -4946,6 +5067,8 @@ const MOUNTED = [
   ...createFacultyThresholdRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
+  ...createTeacherPrivateNotesRoutesFor(databases.main),
+  ...createTeacherReadingProgressRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   createSourceLookupRouteFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
@@ -4968,6 +5091,7 @@ const MOUNTED = [
   ...createInstitutionGroupRoutesFor(databases.main),
   createAdminCourseRouteFor(databases.main),
   ...createRosterImportRoutesFor(databases.main),
+  ...createTeacherImportRoutesFor(databases.main),
   ...createIsvuSourceRoutesFor(databases.main),
   ...createLiveRoutesFor(databases.main),
   createCollaborationCommentsRouteFor(databases.main),
@@ -4983,6 +5107,7 @@ const MOUNTED = [
   ...createNotificationsArchiveRoutesFor(databases.main),
   ...createCommentRoutesFor(databases.main, evidenceDeps),
   ...createTeacherNotesRoutesFor(databases.main),
+  ...createTeacherDefenceQuestionsRoutesFor(databases.main),
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
@@ -5108,6 +5233,8 @@ const MOUNTED = [
   createOpsBackupsRouteFor(databases.main, {}),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
+  // NF-O-PRIJAVE-SRV: the session is asked of the real database.
+  ...createOperatorProblemReportRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
@@ -5117,6 +5244,7 @@ const MOUNTED = [
   ...createInfrastructurePermissionRoutesFor(databases.main),
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
+  ...createTeacherEditorRoutesFor(databases.main),
   ...createLektaFacultyRequestRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
@@ -5436,6 +5564,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.post" ||
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
+        id === "support.problem-report-escalations.post" ||
+        id === "support.my-problem-reports.get" ||
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||

@@ -221,3 +221,206 @@ export const problemReportStatusPost = defineRoute({
     error(503, "unavailable"),
   ],
 });
+
+// NF-O-PRIJAVE-SRV (Ductus#2071; orchestrator 6. 12. 2026.; migration
+// 20261223500000): the operator's inbox of problem reports across every
+// institution. It holds the technical reports of every institution and the
+// reports an institution escalated, each with the operator's state and
+// assignment. The operator reads the reference and the closed technical
+// context, never the reporter's description (free text that may name a
+// person), never who sent it and never the content of a work (PRODUCT §3);
+// nothing in it is a share, a score, a suspicion or a ranking (PRODUCT §5).
+// The inboxes of the institutions above keep their scope. The reporter reads
+// the state of their own reports, the institution's and the operator's.
+
+/** The most reports one answer of the operator's inbox carries; `truncated` says more exist. */
+export const OPERATOR_PROBLEM_REPORTS_PAGE = 1000;
+/** The most own reports one answer carries; `truncated` says more exist. */
+export const MY_PROBLEM_REPORTS_PAGE = 500;
+/** The operator's state of a report (the check of identity.operator_problem_report). */
+export const OPERATOR_PROBLEM_REPORT_STATES = ["open", "in_progress", "resolved"] as const;
+
+const OperatorState = Type.Union(OPERATOR_PROBLEM_REPORT_STATES.map((s) => Type.Literal(s)));
+const Uuid = Type.String({ pattern: UUID });
+const NullableInstant = Type.Union([Instant, Type.Null()]);
+const NO_QUERY = Type.Object({}, { maxProperties: 0 });
+const OPS_DOOR =
+  "The pipeline decides who reaches it, before the route: 403 forbidden from a network outside the list (step 3), or for an account not on the operator list of the server or without a confirmed second factor (step 8); 401 unauthenticated without a live session. The database refuses any account without an operator row in force (403).";
+
+export const OperatorProblemReport = closed({
+  reference: Reference,
+  /** The institution the report was sent in. */
+  institutionId: Uuid,
+  category: ReportCategory,
+  /** When the institution passed it on; null for a technical report it did not. */
+  escalatedAt: NullableInstant,
+  route: Type.Union([Type.String({ maxLength: 128 }), Type.Null()]),
+  appVersion: Type.String({ pattern: APP_VERSION }),
+  browser: closed({
+    family: Type.Union([
+      Type.Literal("chromium"),
+      Type.Literal("firefox"),
+      Type.Literal("safari"),
+      Type.Literal("other"),
+    ]),
+    major: Type.Union([Type.Integer({ minimum: 0, maximum: 999 }), Type.Null()]),
+  }),
+  syncState: Type.Union([SYNC_STATE, Type.Null()]),
+  apiVersion: Type.Union([
+    Type.String({
+      pattern: `^(?:0|[1-9][0-9]{0,3})\\.(?:0|[1-9][0-9]{0,3})\\.(?:0|[1-9][0-9]{0,3})${END}`,
+    }),
+    Type.Null(),
+  ]),
+  createdAt: Instant,
+  /** "open" until the operator changes it. */
+  state: OperatorState,
+  /** The internal id of the operator's account it is assigned to, or null. */
+  assigneeId: Type.Union([Uuid, Type.Null()]),
+  /** The operator's last change of state or assignment; null while none. */
+  stateChangedAt: NullableInstant,
+});
+
+export const opsProblemReportsGet = defineRoute({
+  id: "ops.problem-reports.get",
+  method: "GET",
+  path: "/api/v1/ops/problem-reports",
+  inventory: "app/api/ops/problem-reports/route.ts",
+  access: "operator",
+  summary: `The operator's inbox of problem reports across every institution: every technical report and every report an institution escalated, those not resolved first, then newest first, at most ${OPERATOR_PROBLEM_REPORTS_PAGE} (truncated says more exist). Each carries the reference, the institution, the category, the closed technical context, when it was escalated, the operator's state and the operator it is assigned to; never the reporter's description, who sent it or the content of a work. A query is 422. ${OPS_DOOR}`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: "the inbox, possibly empty",
+      body: closed({
+        reports: Type.Array(OperatorProblemReport, { maxItems: OPERATOR_PROBLEM_REPORTS_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const opsProblemReportUpdatesPost = defineRoute({
+  id: "ops.problem-report-updates.post",
+  method: "POST",
+  path: "/api/v1/ops/problem-reports/updates",
+  inventory: "app/api/ops/problem-reports/updates/route.ts",
+  access: "operator",
+  summary: `The operator sets the state and the assignment of a report of the inbox. The body is exactly {"reference", "state", "assigneeId"}, at most 256 bytes, sent as application/json: state open, in_progress or resolved, assigneeId the internal id of an operator account in force or null for none. Anything else, an unknown field, a missing one or an assignee that is no operator is 422. A report outside the inbox (unknown, or neither technical nor escalated) is 404. The same state and assignment again change nothing (changed false). Every change is kept in the inbox's trail and in the log of the operator's actions (support_access, the report's institution). The reporter sees the new state. ${OPS_DOOR}`,
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 256,
+    body: closed({
+      reference: Reference,
+      state: OperatorState,
+      assigneeId: Type.Union([Uuid, Type.Null()]),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the report's state and assignment now",
+      body: closed({
+        reference: Reference,
+        institutionId: Uuid,
+        state: OperatorState,
+        assigneeId: Type.Union([Uuid, Type.Null()]),
+        stateChangedAt: NullableInstant,
+        changed: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthenticated"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const problemReportEscalationsPost = defineRoute({
+  id: "support.problem-report-escalations.post",
+  method: "POST",
+  path: "/api/v1/problem-reports/escalations",
+  inventory: "app/api/problem-reports/escalations/route.ts",
+  access: "institution_admin",
+  summary:
+    "A confirmed administrator passes a report of its own institution on to the operator's inbox. The body is exactly {\"reference\"}, at most 128 bytes, sent as application/json; anything else is 422. Only a report that reaches the administrator as institution_admin can be passed on; one of another institution, or one only a course team reads, is 404. An account that is no confirmed administrator is 403. A report passed on once stays so (changed false). The institution is the session's, never an input.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 128,
+    body: closed({ reference: Reference }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "when the report was passed on",
+      body: closed({ reference: Reference, escalatedAt: Instant, changed: Type.Boolean() }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const OwnProblemReport = closed({
+  reference: Reference,
+  category: ReportCategory,
+  createdAt: Instant,
+  /** The state in the institution's inbox. */
+  status: ReportStatus,
+  statusChangedAt: NullableInstant,
+  /** True once the institution passed it on to the operator. */
+  escalated: Type.Boolean(),
+  /** The operator's state; null for a report outside the operator's inbox. */
+  operatorState: Type.Union([OperatorState, Type.Null()]),
+  operatorStateChangedAt: NullableInstant,
+});
+
+export const myProblemReportsGet = defineRoute({
+  id: "support.my-problem-reports.get",
+  method: "GET",
+  path: "/api/v1/me/problem-reports",
+  inventory: "app/api/me/problem-reports/route.ts",
+  access: "signed_in",
+  summary: `The caller's own problem reports, newest first, at most ${MY_PROBLEM_REPORTS_PAGE} (truncated says more exist), each with the state in the institution's inbox and, for a report in the operator's inbox, the operator's state: every change of state shows here, never who made it and never the assignment. Never another account's report. A query is 422; without a live session 401, a cross-site read 403.`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: "the own reports, possibly none",
+      body: closed({
+        reports: Type.Array(OwnProblemReport, { maxItems: MY_PROBLEM_REPORTS_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});

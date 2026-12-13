@@ -22,7 +22,7 @@ import { refuse } from "./security-headers.ts";
 /**
  * Route id → the action its record names. Closed: a route of an
  * administrator that changes state is added here with its action. Previews
- * (roster and year imports) change nothing a person sees and are not listed;
+ * (roster, teacher and year imports) change nothing a person sees and are not listed;
  * routes an administrator shares with a teacher or mentor are not listed,
  * because a success there does not prove the administrator's role.
  */
@@ -48,6 +48,7 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.admin-course-opening-resolution.post", "manage_courses_and_members"],
   ["institution.admin-year-openings.post", "manage_courses_and_members"],
   ["institution.roster-import-confirm.post", "manage_courses_and_members"],
+  ["institution.teacher-import-confirm.post", "manage_courses_and_members"],
   ["work.thesis-committee.put", "manage_courses_and_members"],
   // Roles.
   ["institution.role-confirmation.post", "assign_student_teacher_roles"],

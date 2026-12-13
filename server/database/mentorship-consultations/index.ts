@@ -21,9 +21,16 @@ const REQUEST_SQL = `SELECT institution.request_consultation_slot_detail(
   $1, $2::timestamptz, $3::text, $4::text, $5::integer, $6::integer) AS id`;
 const CLOSE_SQL =
   "SELECT institution.close_consultation_slot($1, $2::uuid, $3::text, $4::text) AS id";
-const TASKS_SQL = `SELECT id, record_id, task_position, body, done, marked_at, created_at
-  FROM collaboration.list_consultation_tasks($1)`;
-const ADD_TASK_SQL = "SELECT collaboration.add_consultation_task($1, $2::uuid, $3::text) AS id";
+// SRV-ED-1 (NAST-5): each task with its kind and deadline, null when it has none,
+// in the order list_consultation_tasks gives (a join alone would not keep it).
+const TASKS_SQL = `SELECT t.id, t.record_id, t.task_position, t.body, t.done, t.marked_at, t.created_at,
+       d.kind, to_char(d.due_on, 'YYYY-MM-DD') AS due_on
+  FROM collaboration.list_consultation_tasks($1)
+       WITH ORDINALITY AS t(id, record_id, task_position, body, done, marked_at, created_at, n)
+  LEFT JOIN collaboration.list_consultation_task_details($1) d ON d.task_id = t.id
+  ORDER BY t.n`;
+const ADD_TASK_SQL =
+  "SELECT collaboration.add_consultation_task_v2($1, $2::uuid, $3::text, $4::text, $5::date) AS id";
 const MARK_TASK_SQL =
   "SELECT collaboration.mark_consultation_task($1, $2::uuid, $3::boolean) AS id";
 
@@ -77,6 +84,16 @@ export type ConsultationTaskRow = {
   readonly done: boolean;
   readonly markedAt: string | null;
   readonly createdAt: string;
+  /** SRV-ED-1: the kind of the agreed task; null when none was given. */
+  readonly kind: ConsultationTaskKind | null;
+  /** SRV-ED-1: the deadline, YYYY-MM-DD; null when none was given. */
+  readonly dueOn: string | null;
+};
+export type ConsultationTaskKind = "agreement" | "student_task" | "teacher_task" | "open_question";
+/** SRV-ED-1: what a new task may carry besides its text. */
+export type ConsultationTaskDetail = {
+  readonly kind: ConsultationTaskKind | null;
+  readonly dueOn: string | null;
 };
 
 export type SlotPreparation = {
@@ -125,7 +142,23 @@ const taskOf = (row: Row): ConsultationTaskRow => ({
   done: row.done as boolean,
   markedAt: maybeInstant(row.marked_at),
   createdAt: instant(row.created_at),
+  kind: typeof row.kind === "string" ? (row.kind as ConsultationTaskKind) : null,
+  dueOn: text(row.due_on),
 });
+
+/** A day that exists in the calendar, as YYYY-MM-DD (PostgreSQL would refuse another with 22008). */
+function isDay(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+  if (match === null) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    year >= 1 &&
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
 
 async function idOf(tx: Tx, sql: string, values: readonly unknown[]): Promise<string> {
   const { rows } = await tx.query<{ id: string }>(sql, values);
@@ -230,9 +263,25 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
         const { rows } = await tx.query<Row>(TASKS_SQL, [documentId]);
         return rows.map(taskOf);
       }),
-    addTask: (token: string, documentId: string, recordId: string, body: string) =>
+    addTask: (
+      token: string,
+      documentId: string,
+      recordId: string,
+      body: string,
+      detail: ConsultationTaskDetail = { kind: null, dueOn: null },
+    ) =>
       withActor(token, async (tx) => {
-        const id = await idOf(tx, ADD_TASK_SQL, [documentId, recordId, body]);
+        // A day that does not exist is the same invalid input as one out of range.
+        if (detail.dueOn !== null && !isDay(detail.dueOn)) {
+          throw Object.assign(new Error("invalid input"), { code: "ZD422" });
+        }
+        const id = await idOf(tx, ADD_TASK_SQL, [
+          documentId,
+          recordId,
+          body,
+          detail.kind,
+          detail.dueOn,
+        ]);
         return task(tx, documentId, id);
       }),
     markTask: (token: string, documentId: string, taskId: string, done: boolean) =>
