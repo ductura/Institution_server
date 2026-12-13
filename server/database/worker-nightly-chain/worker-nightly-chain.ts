@@ -16,6 +16,10 @@
 // a receipt whose text is not a canonical v2 payload comes back as it is
 // stored (the raw text), so the chain check reports it as `receipt_malformed`
 // for that work instead of the read failing for every work of the night.
+// A canonical v2 receipt that names another package than the one asked for,
+// or another domain than the worker's, is no receipt of this work: it comes
+// back as it is with the field that differs (`receiptMismatch`), so the chain
+// check raises `receipt_segment_mismatch` for that work, not a failed night.
 import type { Pool } from "pg";
 
 import {
@@ -36,7 +40,15 @@ export type WorkerSignedSegment = {
    * otherwise), or null while no receipt of the segment is signed.
    */
   readonly receipt: unknown;
+  /**
+   * The field of a canonical v2 receipt that names another package than the
+   * one read or another domain than the worker's; null otherwise.
+   */
+  readonly receiptMismatch: ReceiptMismatchField | null;
 };
+
+/** The two fields that bind a receipt to the package and domain it was read for. */
+export type ReceiptMismatchField = "evidencePackageId" | "evidenceDomainId";
 
 export type WorkerSignedChain = {
   /** The institution of the package: the storage its segment bytes are read from. */
@@ -116,19 +128,35 @@ const exactKeys = (row: unknown, keys: readonly string[]): row is Record<string,
 const validDate = (value: unknown): value is Date =>
   value instanceof Date && Number.isFinite(value.getTime());
 
-/** The signed receipt v2 as the chain check reads it from a file: payload, its digest and the signature. */
-async function receiptOf(payloadText: string, signature: unknown): Promise<unknown> {
+type ReadReceipt = { receipt: unknown; receiptMismatch: ReceiptMismatchField | null };
+
+/**
+ * The signed receipt v2 as the chain check reads it from a file (payload, its
+ * digest and the signature), and the field binding it elsewhere than to
+ * `expected`.
+ */
+async function receiptOf(
+  payloadText: string,
+  signature: unknown,
+  expected: { readonly evidencePackageId: string; readonly evidenceDomainId: string },
+): Promise<ReadReceipt> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(payloadText);
   } catch {
-    return { payload: payloadText, signature };
+    return { receipt: { payload: payloadText, signature }, receiptMismatch: null };
   }
   // Only a payload stored as its own canonical text is the one that was signed.
   if (!isEvidenceReceiptPayloadV2(parsed) || canonicalizeJcs(parsed) !== payloadText)
-    return { payload: payloadText, signature };
+    return { receipt: { payload: payloadText, signature }, receiptMismatch: null };
   const digest = (await digestEvidenceReceiptPayloadV2(parsed)).sha256;
-  return { payload: parsed, payloadDigestSha256: digest, signature };
+  const receiptMismatch: ReceiptMismatchField | null =
+    parsed.evidencePackageId !== expected.evidencePackageId
+      ? "evidencePackageId"
+      : parsed.evidenceDomainId !== expected.evidenceDomainId
+        ? "evidenceDomainId"
+        : null;
+  return { receipt: { payload: parsed, payloadDigestSha256: digest, signature }, receiptMismatch };
 }
 
 /** The reads over the worker's pool for the evidence domain it serves. */
@@ -218,12 +246,13 @@ export function createWorkerNightlyChainSource(options: {
           return unavailable("invalid_row");
         }
         first ??= row;
-        segments.push({
-          segmentHash: row.segmentHash,
-          receipt: signed
-            ? await receiptOf(row.receiptPayload as string, row.receiptSignature)
-            : null,
-        });
+        const read: ReadReceipt = signed
+          ? await receiptOf(row.receiptPayload as string, row.receiptSignature, {
+              evidencePackageId,
+              evidenceDomainId,
+            })
+          : { receipt: null, receiptMismatch: null };
+        segments.push({ segmentHash: row.segmentHash, ...read });
       }
       const head = first!;
       return {

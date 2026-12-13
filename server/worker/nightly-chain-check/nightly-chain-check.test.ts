@@ -18,7 +18,16 @@ import {
 const INSTITUTION = "c7a1e5d3-2b9f-4c86-a4e0-6d3b8f1c9e27";
 const H = (letter: string) => letter.repeat(64);
 const KEYS = [{ keyId: "kljuc-izmisljeni" }] as never;
-const RECEIPT = (n: number) => ({ payload: { receiptId: `potvrda-${n}` }, signature: {} });
+const DOMAIN = "3f8b1d62-7a4e-4c95-b0d3-e61a9c2f5b84";
+const RECEIPT = (n: number, over: Record<string, unknown> = {}) => ({
+  payload: {
+    receiptId: `potvrda-${n}`,
+    evidencePackageId: "pkg-a",
+    evidenceDomainId: DOMAIN,
+    ...over,
+  },
+  signature: {},
+});
 const signal = () => new AbortController().signal;
 
 function chainRead(over: Partial<{ segments: unknown[]; initialDocument: string | null }> = {}) {
@@ -65,6 +74,7 @@ function reader(
     payloads,
     source,
     ports: createNightlyChainReader({
+      evidenceDomainId: DOMAIN,
       source,
       readKeys: (options.keys ?? (async () => ({ status: "ok", keys: KEYS }))) as never,
       payloads,
@@ -86,12 +96,63 @@ describe("createNightlyChainReader", () => {
         initialDocument: { document: { type: "doc", content: [] } },
         keys: KEYS,
         pendingSegments: 0,
+        receiptMismatch: null,
       },
     });
     expect(payloads.readImmutable.mock.calls.map(([input]) => input)).toEqual([
       { institutionId: INSTITUTION, evidencePackageId: "pkg-a", segmentHash: H("b") },
       { institutionId: INSTITUTION, evidencePackageId: "pkg-a", segmentHash: H("c") },
     ]);
+  });
+
+  it("hands over the first confirmed receipt of another package or domain with its place (SRV-DNEVNIK-WORKER-PRAVA)", async () => {
+    const cases: [unknown[], unknown][] = [
+      [
+        [
+          { segmentHash: H("b"), receipt: RECEIPT(1, { evidencePackageId: "pkg-z" }) },
+          { segmentHash: H("c"), receipt: RECEIPT(2) },
+        ],
+        { segment: 1, detail: "evidencePackageId" },
+      ],
+      [
+        [
+          { segmentHash: H("b"), receipt: RECEIPT(1) },
+          {
+            segmentHash: H("c"),
+            receipt: RECEIPT(2, { evidenceDomainId: "9d4c2e17-0b6a-4f38-8a51-c7e3f9b2d604" }),
+          },
+        ],
+        { segment: 2, detail: "evidenceDomainId" },
+      ],
+      // What the database adapter found is taken as it is.
+      [
+        [
+          { segmentHash: H("b"), receipt: RECEIPT(1), receiptMismatch: null },
+          { segmentHash: H("c"), receipt: RECEIPT(2), receiptMismatch: "evidencePackageId" },
+        ],
+        { segment: 2, detail: "evidencePackageId" },
+      ],
+      // A receipt with no payload object is the check's to call malformed; one still waiting is not read.
+      [
+        [
+          { segmentHash: H("b"), receipt: { payload: "nije potvrda" } },
+          { segmentHash: H("c"), receipt: null },
+          { segmentHash: H("d"), receipt: RECEIPT(3, { evidencePackageId: "pkg-z" }) },
+        ],
+        null,
+      ],
+    ];
+    for (const [segments, receiptMismatch] of cases) {
+      const { ports } = reader(chainRead({ segments }));
+      const read = await ports.readChain("pkg-a", signal());
+      expect(read).toMatchObject({ status: "found", chain: { receiptMismatch } });
+    }
+    // A receipt of pkg-a read for pkg-b is not pkg-b's.
+    const { ports } = reader(chainRead());
+    expect(await ports.readChain("pkg-b", signal())).toMatchObject({
+      status: "found",
+      chain: { receiptMismatch: { segment: 1, detail: "evidencePackageId" } },
+    });
   });
 
   it("stops at the first segment without a signed receipt and heads the chain there", async () => {

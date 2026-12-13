@@ -6,7 +6,8 @@
 // the job registered by its own area and the worker's runner. An intact work
 // passes without an alarm; a missing segment object, a receipt text changed
 // in the database and a recorded head that is not the chain's each raise one
-// alarm for their work only. Invented data only: the golden vectors' invented
+// alarm for their work only, and so do receipts of another package of the
+// same domain (SRV-DNEVNIK-WORKER-PRAVA). Invented data only: the golden vectors' invented
 // segments, an ephemeral key made here, made-up ids.
 import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -57,14 +58,23 @@ const WORK_PENDING = "paket-izmisljeni-b";
 const WORK_NO_OBJECT = "paket-izmisljeni-c";
 const WORK_RECEIPT_EDITED = "paket-izmisljeni-d";
 const WORK_HEAD = "paket-izmisljeni-e";
+const WORK_FOREIGN_RECEIPTS = "paket-izmisljeni-f";
+const WORKS = [
+  WORK_INTACT,
+  WORK_PENDING,
+  WORK_NO_OBJECT,
+  WORK_RECEIPT_EDITED,
+  WORK_HEAD,
+  WORK_FOREIGN_RECEIPTS,
+];
 
 type Row = Record<string, unknown>;
 
 const segments = chain.segments.map((s) => fromHex(s.canonicalUtf8Hex));
 const revisionZero = canonicalizeJcs(chain.documentStates[0]!.value);
 const hashes: string[] = [];
-const receiptTexts: string[] = [];
-const signatures: Row[] = [];
+/** The stored receipt texts and signatures of each work: receipts of its own package. */
+const signedOf = new Map<string, { texts: string[]; signatures: Row[] }>();
 let key: EvidenceDomainKey;
 
 function makeKey(): { privateKey: KeyObject; key: EvidenceDomainKey } {
@@ -86,9 +96,10 @@ function makeKey(): { privateKey: KeyObject; key: EvidenceDomainKey } {
   };
 }
 
-beforeAll(async () => {
-  const signer = makeKey();
-  key = signer.key;
+/** The golden chain's receipts for package `packageId`, signed and stored as the server stores them. */
+async function signChain(packageId: string, privateKey: KeyObject) {
+  const texts: string[] = [];
+  const signatures: Row[] = [];
   let previous: { hash: string; receiptId: string } | null = null;
   for (const [index, bytes] of segments.entries()) {
     const verified = await verifyCanonicalEvidencePayloadV2(bytes);
@@ -98,7 +109,7 @@ beforeAll(async () => {
       receiptSchema: "ductus-evidence-receipt-v2",
       receiptId: `nocna-radnik-potvrda-${index + 1}`,
       evidenceDomainId: DOMAIN,
-      evidencePackageId: chain.evidencePackageId,
+      evidencePackageId: packageId,
       documentId: segment.documentId,
       revision: index + 1,
       clientTransactionId: `nocna-radnik-tx-${index + 1}`,
@@ -117,29 +128,44 @@ beforeAll(async () => {
       acceptedAt: new Date(Date.parse("2026-12-12T09:00:00.000Z") + index * 60_000).toISOString(),
     };
     const digest = await digestEvidenceReceiptPayloadV2(payload);
-    hashes.push(verified.sha256);
     // The database stores the receipt as its own JCS text.
-    receiptTexts.push(digest.canonical);
+    texts.push(digest.canonical);
     signatures.push({
       algorithm: "Ed25519",
       keyId: KEY_ID,
       keyVersion: "1",
       signatureEncoding: "raw",
-      signatureBase64Url: sign(null, digest.signingInput, signer.privateKey).toString("base64url"),
+      signatureBase64Url: sign(null, digest.signingInput, privateKey).toString("base64url"),
     });
     previous = { hash: verified.sha256, receiptId: payload.receiptId };
   }
+  return { texts, signatures };
+}
+
+beforeAll(async () => {
+  const signer = makeKey();
+  key = signer.key;
+  for (const bytes of segments) {
+    const verified = await verifyCanonicalEvidencePayloadV2(bytes);
+    if (!verified.ok) throw new Error("test segment is not canonical");
+    hashes.push(verified.sha256);
+  }
+  for (const work of WORKS) signedOf.set(work, await signChain(work, signer.privateKey));
 });
 
 /** The rows of app.worker_package_signed_chain for one work of the golden chain. */
 function chainRows(
+  work: string,
   change: {
     pendingFrom?: number;
     receipt?: (index: number, text: string) => string;
     head?: string;
     initialDocument?: string;
+    /** Store the receipts of this other package instead of the work's own. */
+    receiptsOf?: string;
   } = {},
 ): Row[] {
+  const { texts: receiptTexts, signatures } = signedOf.get(change.receiptsOf ?? work)!;
   return hashes.map((hash, index) => {
     const pending = change.pendingFrom !== undefined && index >= change.pendingFrom;
     return {
@@ -228,6 +254,7 @@ function mounted(works: Record<string, Row[]>, payloads: Storage = storage()) {
   const log = (level: LogLevel, event: string, fields?: Record<string, unknown>) =>
     lines.push({ level, event, fields });
   const reads = createNightlyChainReader({
+    evidenceDomainId: DOMAIN,
     source: createWorkerNightlyChainSource({
       db: workerPool(works) as never,
       evidenceDomainId: DOMAIN,
@@ -236,6 +263,7 @@ function mounted(works: Record<string, Row[]>, payloads: Storage = storage()) {
     payloads,
   });
   const deps: NightlyChainCheckDeps = {
+    evidenceDomainId: DOMAIN,
     ...reads,
     replayers: SERVER_CHAIN_REPLAYERS,
     ...nightlyChainCheckLogSinks(log),
@@ -254,15 +282,17 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
   it("checks every work changed on the day through the worker's reads and alarms only the broken ones", async () => {
     const { worker, lines, payloads } = mounted(
       {
-        [WORK_INTACT]: chainRows(),
-        [WORK_PENDING]: chainRows({ pendingFrom: hashes.length - 1 }),
-        [WORK_NO_OBJECT]: chainRows(),
-        [WORK_RECEIPT_EDITED]: chainRows({
+        [WORK_INTACT]: chainRows(WORK_INTACT),
+        [WORK_PENDING]: chainRows(WORK_PENDING, { pendingFrom: hashes.length - 1 }),
+        [WORK_NO_OBJECT]: chainRows(WORK_NO_OBJECT),
+        [WORK_RECEIPT_EDITED]: chainRows(WORK_RECEIPT_EDITED, {
           // A changed revision in a stored receipt: still canonical JCS, no longer what was signed.
           receipt: (index, text) =>
             index === 1 ? text.replace('"revision":2', '"revision":3') : text,
         }),
-        [WORK_HEAD]: chainRows({ head: hashes[0]! }),
+        [WORK_HEAD]: chainRows(WORK_HEAD, { head: hashes[0]! }),
+        // Signed under the domain's key and bound to every segment, but receipts of WORK_INTACT.
+        [WORK_FOREIGN_RECEIPTS]: chainRows(WORK_FOREIGN_RECEIPTS, { receiptsOf: WORK_INTACT }),
       },
       storage({ work: WORK_NO_OBJECT, segment: 1 }),
     );
@@ -274,7 +304,7 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
         job: NIGHTLY_CHAIN_CHECK_JOB,
         mode: "dry-run",
         slot: SLOT.toISOString(),
-        count: 5,
+        count: 6,
         code: null,
       },
     ]);
@@ -303,16 +333,24 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
         sequence: null,
         detail: null,
       },
+      {
+        day: "2026-12-12",
+        evidencePackageId: WORK_FOREIGN_RECEIPTS,
+        problem: "receipt_segment_mismatch",
+        segment: 1,
+        sequence: null,
+        detail: "evidencePackageId",
+      },
     ]);
     expect(lines.find((line) => line.event === NIGHTLY_CHAIN_PASS_EVENT)).toEqual({
       level: "error",
       event: NIGHTLY_CHAIN_PASS_EVENT,
-      fields: { day: "2026-12-12", checked: 5, broken: 3, gone: 0, pendingSegments: 1 },
+      fields: { day: "2026-12-12", checked: 6, broken: 4, gone: 0, pendingSegments: 1 },
     });
     expect(
       lines.find((line) => line.event === NIGHTLY_CHAIN_CHECK_RUN_EVENT)?.fields,
     ).toMatchObject({
-      count: 5,
+      count: 6,
     });
     // Every segment is read from the institution's storage under its recorded hash, none twice per work.
     expect(
@@ -328,7 +366,9 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
   });
 
   it("raises no alarm for an intact work and reads only up to the last confirmed segment", async () => {
-    const { deps, payloads } = mounted({ [WORK_PENDING]: chainRows({ pendingFrom: 1 }) });
+    const { deps, payloads } = mounted({
+      [WORK_PENDING]: chainRows(WORK_PENDING, { pendingFrom: 1 }),
+    });
     const summary = await runNightlyChainCheck(deps, SLOT, new AbortController().signal);
     expect(summary).toEqual({
       day: "2026-12-12",
@@ -342,7 +382,10 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
 
   it("raises no alarm for a work of document v4 whose first receipt still waits (Codex #1612)", async () => {
     const { deps, lines } = mounted({
-      [WORK_PENDING]: chainRows({ pendingFrom: 0, initialDocument: REVISION_ZERO_V4_JCS }),
+      [WORK_PENDING]: chainRows(WORK_PENDING, {
+        pendingFrom: 0,
+        initialDocument: REVISION_ZERO_V4_JCS,
+      }),
     });
     const summary = await runNightlyChainCheck(deps, SLOT, new AbortController().signal);
     expect(summary).toEqual({
@@ -359,7 +402,7 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
     const payloads = {
       readImmutable: vi.fn(async () => ({ status: "unavailable" as const, reason: "timeout" })),
     };
-    const { worker, lines } = mounted({ [WORK_INTACT]: chainRows() }, payloads);
+    const { worker, lines } = mounted({ [WORK_INTACT]: chainRows(WORK_INTACT) }, payloads);
     expect(await worker.runPass()).toEqual([
       expect.objectContaining({ count: null, code: "chain_unavailable" }),
     ]);

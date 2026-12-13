@@ -464,6 +464,7 @@ export function createWorkerProcess(
   // SRV-DNEVNIK-WORKER-PRAVA: the nightly check of the writing record, registered by its own area
   // (server/evidence/nightly-check) over the worker's reads; its alarm is a log line at level error.
   const nightlyReads = createNightlyChainReader({
+    evidenceDomainId,
     source: createWorkerNightlyChainSource({ db, evidenceDomainId }),
     readKeys: async () => {
       const read = await readReceiptKeys(db, evidenceDomainId);
@@ -475,6 +476,7 @@ export function createWorkerProcess(
   });
   const nightlyJobs: RetentionJob[] = [];
   registerNightlyChainCheck((job) => nightlyJobs.push(job), {
+    evidenceDomainId,
     ...nightlyReads,
     replayers: NIGHTLY_CHAIN_REPLAYERS,
     ...nightlyChainCheckLogSinks(log),

@@ -190,9 +190,34 @@ describe("readSignedChain", () => {
           payloadDigestSha256: (await digestEvidenceReceiptPayloadV2(PAYLOAD)).sha256,
           signature: SIGNATURE,
         },
+        receiptMismatch: null,
       },
-      { segmentHash: H("c"), receipt: null },
+      { segmentHash: H("c"), receipt: null, receiptMismatch: null },
     ]);
+  });
+
+  it("names the field of a signed receipt of another package or domain, passing the receipt on (SRV-DNEVNIK-WORKER-PRAVA)", async () => {
+    const otherPackage = { ...PAYLOAD, evidencePackageId: "pkg-z" };
+    const otherDomain = { ...PAYLOAD, evidenceDomainId: "7e2b9c40-1d5f-4a83-b6c9-0f4e8d3a2b71" };
+    const { reads } = source([
+      row(1, { receiptPayload: canonicalizeJcs(otherPackage) }),
+      row(2, { receiptPayload: canonicalizeJcs(otherDomain) }),
+    ]);
+    const read = await reads.readSignedChain("pkg-a");
+    expect(read.status).toBe("found");
+    const { segments } = (read as { chain: WorkerSignedChain }).chain;
+    expect(segments.map((segment) => segment.receiptMismatch)).toEqual([
+      "evidencePackageId",
+      "evidenceDomainId",
+    ]);
+    expect(segments[0]?.receipt).toMatchObject({ payload: otherPackage });
+    // The receipt of pkg-a, read as pkg-b's, is not pkg-b's.
+    const asOther = await source([row(1, { headSegmentHash: H("b") })]).reads.readSignedChain(
+      "pkg-b",
+    );
+    expect((asOther as { chain: WorkerSignedChain }).chain.segments[0]?.receiptMismatch).toBe(
+      "evidencePackageId",
+    );
   });
 
   it("passes a receipt text that is not a canonical v2 payload on as stored, so the check names it", async () => {
@@ -200,9 +225,10 @@ describe("readSignedChain", () => {
       const { reads } = source([row(1, { receiptPayload: text, headSegmentHash: H("b") })]);
       const read = await reads.readSignedChain("pkg-a");
       expect(read.status).toBe("found");
-      expect((read as { chain: WorkerSignedChain }).chain.segments[0]?.receipt).toEqual({
-        payload: text,
-        signature: SIGNATURE,
+      expect((read as { chain: WorkerSignedChain }).chain.segments[0]).toEqual({
+        segmentHash: H("b"),
+        receipt: { payload: text, signature: SIGNATURE },
+        receiptMismatch: null,
       });
     }
   });

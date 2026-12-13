@@ -10,7 +10,12 @@
 // predecessor, head) and no break in event numbers or document hash; one
 // signed receipt v2 per segment under the trusted keys, bound to it field by
 // field; findEvidenceStartBreakV2 and replayEvidenceSegmentsV2 from the
-// starting document. A failure names a closed code and the place of the
+// starting document. A caller that knows which package it asked for and the
+// domain it serves (the nightly job) passes them as `expected`: then every
+// receipt must name that package and domain, the first one included
+// (`receipt_segment_mismatch`, detail `evidencePackageId` or
+// `evidenceDomainId`). Without it (the CLI), the first receipt sets both for
+// the rest, as before. A failure names a closed code and the place of the
 // break (segment, event number, a closed reason or field name), never an
 // input value. The daily Merkle root is the CLI's own last step. The server's
 // step replayers (external/storage) are given by the caller through
@@ -121,15 +126,32 @@ export type ChainVerifyResult =
     }
   | { ok: false; problem: ChainVerifyProblem | ChainReadProblem; at: ChainBreak | null };
 
+/** The package and domain a caller asked for: every receipt of the chain must name them. */
+export type ChainExpected = {
+  readonly evidencePackageId: string;
+  readonly evidenceDomainId: string;
+};
+
+/** The first of package and domain a receipt names otherwise than `expected`, or null. */
+export function receiptBindingMismatch(
+  payload: { readonly evidencePackageId?: unknown; readonly evidenceDomainId?: unknown },
+  expected: ChainExpected,
+): "evidencePackageId" | "evidenceDomainId" | null {
+  if (payload.evidencePackageId !== expected.evidencePackageId) return "evidencePackageId";
+  if (payload.evidenceDomainId !== expected.evidenceDomainId) return "evidenceDomainId";
+  return null;
+}
+
 /** The receipt fields that must repeat the segment they confirm, in this order. */
 function receiptSegmentMismatch(
   receipt: SignedEvidenceReceiptV2,
   verified: VerifiedEvidencePayloadV2,
   previous: { hash: string; receiptId: string; packageId: string; domainId: string } | null,
+  expected: ChainExpected | null,
 ): string | null {
   const payload = receipt.payload;
   const segment = verified.segment;
-  const expected: [string, unknown, unknown][] = [
+  const fields: [string, unknown, unknown][] = [
     ["segmentHash", payload.segmentHash, verified.sha256],
     ["predecessorSegmentHash", payload.predecessorSegmentHash, previous?.hash ?? null],
     ["previousReceiptId", payload.previousReceiptId, previous?.receiptId ?? null],
@@ -145,11 +167,15 @@ function receiptSegmentMismatch(
     [
       "evidencePackageId",
       payload.evidencePackageId,
-      previous?.packageId ?? payload.evidencePackageId,
+      expected?.evidencePackageId ?? previous?.packageId ?? payload.evidencePackageId,
     ],
-    ["evidenceDomainId", payload.evidenceDomainId, previous?.domainId ?? payload.evidenceDomainId],
+    [
+      "evidenceDomainId",
+      payload.evidenceDomainId,
+      expected?.evidenceDomainId ?? previous?.domainId ?? payload.evidenceDomainId,
+    ],
   ];
-  return expected.find(([, actual, wanted]) => actual !== wanted)?.[0] ?? null;
+  return fields.find(([, actual, wanted]) => actual !== wanted)?.[0] ?? null;
 }
 
 type Replay = {
@@ -251,10 +277,15 @@ function replayerFor(
   return null;
 }
 
-/** Checks one work's chain: segments, receipts, replay. Never throws for input it is given. */
+/**
+ * Checks one work's chain: segments, receipts, replay. Never throws for input
+ * it is given. With `expected`, every receipt must name that package and
+ * domain; without it, the first receipt sets them for the rest.
+ */
 export async function verifyEvidenceChainSource(
   source: ChainSource,
   replayers: ChainStepReplayers,
+  expected: ChainExpected | null = null,
 ): Promise<ChainVerifyResult> {
   const refuse = (
     problem: ChainVerifyProblem | ChainReadProblem,
@@ -301,6 +332,9 @@ export async function verifyEvidenceChainSource(
     if (!read.ok) return refuse(read.problem, { segment });
     const receipt = read.value;
     if (!isSignedEvidenceReceiptV2(receipt)) return refuse("receipt_malformed", { segment });
+    // A receipt of another package or domain is no receipt of this work, however well it is signed.
+    const binding = expected === null ? null : receiptBindingMismatch(receipt.payload, expected);
+    if (binding !== null) return refuse("receipt_segment_mismatch", { segment, detail: binding });
     const verification = await verifySignedEvidenceReceiptV2(
       receipt,
       {
@@ -308,14 +342,15 @@ export async function verifyEvidenceChainSource(
         // A receipt names its commit; the record holds nothing else to compare them with.
         clientTransactionId: receipt.payload.clientTransactionId,
         revision: receipt.payload.revision,
-        evidenceDomainId: previous?.domainId ?? receipt.payload.evidenceDomainId,
+        evidenceDomainId:
+          expected?.evidenceDomainId ?? previous?.domainId ?? receipt.payload.evidenceDomainId,
       },
       source.keys,
     );
     if (!verification.ok) {
       return refuse("receipt_refused", { segment, detail: verification.reason });
     }
-    const mismatch = receiptSegmentMismatch(receipt, verified[index]!, previous);
+    const mismatch = receiptSegmentMismatch(receipt, verified[index]!, previous, expected);
     if (mismatch !== null) return refuse("receipt_segment_mismatch", { segment, detail: mismatch });
     keyIds.push(receipt.signature.keyId);
     digests.set(receipt.payload.receiptId, receipt.payloadDigestSha256);

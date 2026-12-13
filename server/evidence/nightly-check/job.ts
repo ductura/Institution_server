@@ -5,7 +5,10 @@
 // chain of each with verifyEvidenceChainSource (../chain-verify), the same
 // function the offline CLI runs (scripts/evidence-verify --chain): the hash
 // chain against the recorded head, one signed receipt per segment bound to
-// it, and the replay of the steps from the starting document.
+// it, and the replay of the steps from the starting document. Every receipt
+// must name the package that was asked for and the domain the worker serves
+// (SRV-DNEVNIK-WORKER-PRAVA): one that names another is an alarm for that work
+// (`receipt_segment_mismatch`), never a receipt of it and never a failed night.
 //
 // The result is the number of checked works; every break is an alarm with a
 // closed code and its place (segment, event number, a closed reason or
@@ -22,6 +25,7 @@ import type { EvidenceChainHeadV2, EvidenceDomainKey, JcsJsonValue } from "../..
 import {
   verifyEvidenceChainSource,
   type ChainBreak,
+  type ChainExpected,
   type ChainReadProblem,
   type ChainStepReplayers,
   type ChainVerifyProblem,
@@ -71,6 +75,18 @@ export type NightlyChain = {
   readonly initialDocument: { readonly document: JcsJsonValue } | null;
   readonly keys: readonly EvidenceDomainKey[];
   readonly pendingSegments: number;
+  /**
+   * The first confirmed receipt the reader found naming another package or
+   * domain than the one asked for (its 1-based segment and the field), or
+   * null; the job raises it as `receipt_segment_mismatch` for this work.
+   */
+  readonly receiptMismatch?: NightlyReceiptMismatch | null;
+};
+
+/** A receipt the reader found bound to another package or domain. */
+export type NightlyReceiptMismatch = {
+  readonly segment: number;
+  readonly detail: "evidencePackageId" | "evidenceDomainId";
 };
 
 export type NightlyChainRead =
@@ -129,6 +145,11 @@ export class NightlyChainCheckError extends Error {
 }
 
 export type NightlyChainCheckDeps = {
+  /**
+   * The evidence domain the worker serves (its configuration, never a field of
+   * the record): every receipt must name it and the package it was read for.
+   */
+  readonly evidenceDomainId: string;
   readonly listWorks: NightlyWorksReader;
   /**
    * The server's step replayers, bound with chainStepReplayers over the
@@ -173,10 +194,22 @@ export function nightlyCheckDay(slot: Date): string | null {
 const isCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
+/** Absent, null, or a 1-based segment with one of the two closed fields. */
+function isReceiptMismatch(value: unknown): value is NightlyReceiptMismatch | null | undefined {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== "object") return false;
+  const { segment, detail } = value as Partial<NightlyReceiptMismatch>;
+  return (
+    isCount(segment) &&
+    segment >= 1 &&
+    (detail === "evidencePackageId" || detail === "evidenceDomainId")
+  );
+}
+
 /** A read the port answered, checked before it is used; null when its shape is wrong. */
 function readChainShape(value: unknown): NightlyChain | null {
   if (typeof value !== "object" || value === null) return null;
-  const { segments, receipts, keys, head, initialDocument, pendingSegments } =
+  const { segments, receipts, keys, head, initialDocument, pendingSegments, receiptMismatch } =
     value as Partial<NightlyChain>;
   if (
     !Array.isArray(segments) ||
@@ -184,6 +217,8 @@ function readChainShape(value: unknown): NightlyChain | null {
     !Array.isArray(receipts) ||
     !Array.isArray(keys) ||
     !isCount(pendingSegments) ||
+    !isReceiptMismatch(receiptMismatch) ||
+    (receiptMismatch != null && receiptMismatch.segment > receipts.length) ||
     head === undefined ||
     initialDocument === undefined ||
     (initialDocument !== null &&
@@ -261,18 +296,31 @@ export async function runNightlyChainCheck(
       const chain = readChainShape(read.chain);
       if (chain === null) throw fail("chain_unavailable");
       let alarm: Pick<NightlyChainAlarm, "problem" | "at"> | null;
+      const expected: ChainExpected = {
+        evidencePackageId,
+        evidenceDomainId: deps.evidenceDomainId,
+      };
       try {
-        const result = await verifyEvidenceChainSource(
-          {
-            segments: chain.segments,
-            head: chain.head,
-            receiptCount: chain.receipts.length,
-            receipt: async (index) => ({ ok: true, value: chain.receipts[index] }),
-            initialDocument: async () => ({ ok: true, value: chain.initialDocument }),
-            keys: chain.keys,
-          },
-          deps.replayers,
-        );
+        const mismatch = chain.receiptMismatch ?? null;
+        const result =
+          mismatch !== null
+            ? ({
+                ok: false,
+                problem: "receipt_segment_mismatch",
+                at: { segment: mismatch.segment, sequence: null, detail: mismatch.detail },
+              } as const)
+            : await verifyEvidenceChainSource(
+                {
+                  segments: chain.segments,
+                  head: chain.head,
+                  receiptCount: chain.receipts.length,
+                  receipt: async (index) => ({ ok: true, value: chain.receipts[index] }),
+                  initialDocument: async () => ({ ok: true, value: chain.initialDocument }),
+                  keys: chain.keys,
+                },
+                deps.replayers,
+                expected,
+              );
         alarm = result.ok ? null : { problem: result.problem, at: result.at };
       } catch {
         // One work whose check throws is its own alarm; the other works of the day are still checked.

@@ -21,12 +21,18 @@
 // revision 0 that is no JSON as its text (`invalid_document`). What a retry
 // may cure (a database or storage that does not answer, the keys unread, a
 // work over the export's size) is `unavailable`, and the slot runs again.
+// A confirmed receipt that names another package than the one asked for, or
+// another domain than the worker's, is handed over with its place
+// (`receiptMismatch`): the job raises it as `receipt_segment_mismatch` for that
+// work only, never as a receipt of it and never as a failed night.
 import type { WorkerNightlyChainSource } from "../../database/index.ts";
-import type {
-  NightlyChain,
-  NightlyChainRead,
-  NightlyChainReader,
-  NightlyWorksReader,
+import {
+  receiptBindingMismatch,
+  type NightlyChain,
+  type NightlyChainRead,
+  type NightlyChainReader,
+  type NightlyReceiptMismatch,
+  type NightlyWorksReader,
 } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 
@@ -41,6 +47,8 @@ export type NightlyKeysRead =
   | { readonly status: "unavailable"; readonly reason: string };
 
 export type NightlyChainReaderDeps = {
+  /** The evidence domain the worker serves: every confirmed receipt must name it. */
+  readonly evidenceDomainId: string;
   readonly source: Pick<WorkerNightlyChainSource, "listChanged" | "readSignedChain">;
   /** The receipt keys of the worker's domain (readReceiptKeys over the worker's pool). */
   readonly readKeys: () => Promise<NightlyKeysRead>;
@@ -62,6 +70,21 @@ function initialDocumentOf(text: string | null): NightlyChain["initialDocument"]
   } catch {
     return { document: text };
   }
+}
+
+/** The field binding a receipt elsewhere than to the package asked for and the worker's domain. */
+function bindingOf(
+  receipt: unknown,
+  evidencePackageId: string,
+  evidenceDomainId: string,
+): NightlyReceiptMismatch["detail"] | null {
+  const payload =
+    typeof receipt === "object" && receipt !== null
+      ? (receipt as { payload?: unknown }).payload
+      : undefined;
+  // A receipt with no payload object is not judged here: the check reports it as malformed.
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return null;
+  return receiptBindingMismatch(payload, { evidencePackageId, evidenceDomainId });
 }
 
 /** The list and chain ports of the nightly check. */
@@ -99,6 +122,17 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
       confirmed.push(segment);
     }
     const pendingSegments = chain.segments.length - confirmed.length;
+    // Every confirmed receipt must be one of this package and the worker's domain.
+    let receiptMismatch: NightlyReceiptMismatch | null = null;
+    for (const [index, segment] of confirmed.entries()) {
+      const detail =
+        segment.receiptMismatch ??
+        bindingOf(segment.receipt, evidencePackageId, deps.evidenceDomainId);
+      if (detail !== null) {
+        receiptMismatch = { segment: index + 1, detail };
+        break;
+      }
+    }
     const last = confirmed.at(-1);
     const head =
       last === undefined
@@ -153,6 +187,7 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
         initialDocument: last === undefined ? null : initialDocumentOf(chain.initialDocument),
         keys: keys.keys,
         pendingSegments,
+        receiptMismatch,
       },
     };
   };
