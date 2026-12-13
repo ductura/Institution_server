@@ -93754,6 +93754,149 @@
             "group": "notifications"
           },
           {
+            "key": "notifications.email.rokovi",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.email.komentari",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.email.predaje",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.email.poruke",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.email.mentorstvo",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.email.ustanova",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.email.sustav",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.rokovi",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.komentari",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.predaje",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.poruke",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.mentorstvo",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.ustanova",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.push.sustav",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "notifications"
+          },
+          {
+            "key": "notifications.reminder_offsets",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "1_3",
+            "values": [
+              "off",
+              "1",
+              "3",
+              "7",
+              "1_3",
+              "1_3_7"
+            ],
+            "group": "notifications"
+          },
+          {
             "key": "display.reduced_motion",
             "levels": [
               "personal"

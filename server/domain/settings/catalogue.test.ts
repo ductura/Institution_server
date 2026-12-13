@@ -9,8 +9,14 @@ import {
   checkWriteOf,
   defaultOf,
   fitsDefinition,
+  isMutableNotificationKind,
+  isReminderDue,
+  MANDATORY_NOTIFICATION_KINDS,
+  NOTIFICATION_GROUPS,
+  NOTIFICATION_KIND_GROUPS,
   PERSONAL_SETTINGS,
   personalSettingsOf,
+  reminderDays,
   SETTING_LEVELS,
   timeZoneOf,
   wallInstant,
@@ -534,6 +540,19 @@ const PRIVACY_DEFAULTS = [
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
+const CHANNEL_KEYS = [
+  ...NOTIFICATION_GROUPS.map((group) => `notifications.email.${group}`),
+  ...NOTIFICATION_GROUPS.map((group) => `notifications.push.${group}`),
+  "notifications.reminder_offsets",
+];
+const CHANNEL_DEFAULTS = CHANNEL_KEYS.map((key) => ({
+  key,
+  value: key === "notifications.reminder_offsets" ? "1_3" : key.startsWith("notifications.email."),
+  source: "default" as const,
+  bound: null,
+  updatedAt: null,
+}));
+
 describe("personal settings", () => {
   it("gives every personal key a section and no other key one", () => {
     for (const definition of SETTINGS_CATALOGUE) {
@@ -543,6 +562,7 @@ describe("personal settings", () => {
     }
     expect(PERSONAL_SETTINGS.map((definition) => definition.key)).toEqual([
       "notifications.email",
+      ...CHANNEL_KEYS,
       "display.reduced_motion",
       "view.start_page",
       "view.page_size",
@@ -572,6 +592,7 @@ describe("personal settings", () => {
       ]),
     ).toEqual([
       { key: "notifications.email", value: true, source: "default", bound: null, updatedAt: null },
+      ...CHANNEL_DEFAULTS,
       {
         key: "display.reduced_motion",
         value: true,
@@ -714,6 +735,69 @@ describe("personal settings", () => {
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(code([{ key: "sounds.volume", value: 1 }])).toBe("SETTING_UNKNOWN_KEY");
     expect(code([{ key: "display.reduced_motion", value: 1 }])).toBe("SETTING_INVALID_VALUE");
+  });
+});
+
+// POST-SRV-OBAVIJESTI-KANALI: channels per group of kinds and reminder days.
+describe("notification channels", () => {
+  it("has an e-mail and a push key for every group, personal and boolean", () => {
+    for (const channel of ["email", "push"])
+      for (const group of NOTIFICATION_GROUPS) {
+        const definition = settingOf(`notifications.${channel}.${group}`);
+        expect(definition?.kind, `${channel}.${group}`).toBe("boolean");
+        expect(definition?.levels).toEqual(["personal"]);
+        expect(definition?.group).toBe("notifications");
+        expect(definition?.default).toBe(channel === "email");
+      }
+  });
+
+  it("refuses a channel of a group outside the list and a higher level", () => {
+    expect(settingOf("notifications.email.nepoznato")).toBeUndefined();
+    expect(
+      checkSettingWrite({
+        level: "institution",
+        key: "notifications.push.rokovi",
+        value: true,
+        bound: null,
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("takes only the closed list of reminder offsets", () => {
+    const personal = (value: unknown) =>
+      checkSettingWrite({
+        level: "personal",
+        key: "notifications.reminder_offsets",
+        value,
+        bound: null,
+      });
+    for (const value of ["off", "1", "3", "7", "1_3", "1_3_7"])
+      expect(personal(value).ok).toBe(true);
+    for (const value of ["2", "7_3", "", 1, "OFF"]) expect(personal(value).ok).toBe(false);
+    expect(defaultOf("notifications.reminder_offsets")).toBe("1_3");
+  });
+
+  it("puts every kind in a group and keeps mandatory kinds out of muting", () => {
+    for (const group of NOTIFICATION_KIND_GROUPS.values())
+      expect(NOTIFICATION_GROUPS).toContain(group);
+    expect(isMutableNotificationKind("comment_posted")).toBe(true);
+    for (const kind of MANDATORY_NOTIFICATION_KINDS.keys())
+      expect(isMutableNotificationKind(kind), kind).toBe(false);
+    expect(isMutableNotificationKind("unknown")).toBe(false);
+    expect(isMutableNotificationKind("toString")).toBe(false);
+  });
+
+  it("makes a reminder only on the chosen days", () => {
+    expect(reminderDays("1_3_7")).toEqual([1, 3, 7]);
+    expect(reminderDays("off")).toEqual([]);
+    expect(reminderDays("constructor")).toEqual([]);
+    expect(isReminderDue("3", 3)).toBe(true);
+    expect(isReminderDue("3", 1)).toBe(false);
+    expect(isReminderDue("1_3", 7)).toBe(false);
+    expect(isReminderDue("1_3", 1)).toBe(true);
+    expect(isReminderDue("off", 1)).toBe(false);
+    expect(isReminderDue("7", 1.5)).toBe(false);
+    expect(isReminderDue("bad", 1)).toBe(false);
   });
 });
 

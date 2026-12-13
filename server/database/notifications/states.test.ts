@@ -28,6 +28,7 @@ const refusal = (code: string) => Object.assign(new Error("odbijeno"), { code })
 describe("the lists give the state of each row", () => {
   it("reads the states of the page's ids and adds them; a row without one reads as none", async () => {
     const { notifications, query } = fake(
+      [],
       [
         { id: A, kind: "comment_posted", targetId: B, createdAt: AT, readAt: null },
         { id: B, kind: "comment_posted", targetId: A, createdAt: AT, readAt: null },
@@ -39,8 +40,8 @@ describe("the lists give the state of each row", () => {
       [A, null, null],
       [B, AT.toISOString(), "2026-12-04T07:00:00.000Z"],
     ]);
-    expect(query.mock.calls[1]?.[0]).toContain("institution.notification_states($1::uuid[])");
-    expect(query.mock.calls[1]?.[1]).toEqual([[A, B]]);
+    expect(query.mock.calls[2]?.[0]).toContain("institution.notification_states($1::uuid[])");
+    expect(query.mock.calls[2]?.[1]).toEqual([[A, B]]);
   });
 
   it("an empty page asks for no states", async () => {
@@ -165,5 +166,31 @@ describe("the muted kinds over the newer kinds", () => {
     await expect(
       fake([{ kinds: [] }]).notifications.setMutedKindsAll("token", newer),
     ).rejects.toThrow("unconfirmed");
+  });
+});
+
+// POST-SRV-OBAVIJESTI-KANALI: the inbox passes the caller's chosen reminder days to the generator.
+describe("the inbox follows the chosen reminder days", () => {
+  const daysPassed = async (rows: unknown[]) => {
+    const { notifications, query } = fake(rows, []);
+    expect(await notifications.list("token", null, 300)).toEqual([]);
+    expect(query.mock.calls[0]?.[0]).toContain("settings.read_values('personal', NULL)");
+    expect(query.mock.calls[0]?.[0]).toContain("'notifications.reminder_offsets'");
+    expect(query.mock.calls[1]?.[0]).toContain(
+      "institution.list_notifications($1, $2, $3::integer[])",
+    );
+    return query.mock.calls[1]?.[1];
+  };
+
+  it("passes the days of the stored value, in the same transaction", async () => {
+    expect(await daysPassed([{ value: "off" }])).toEqual([null, 300, []]);
+    expect(await daysPassed([{ value: "7" }])).toEqual([null, 300, [7]]);
+    expect(await daysPassed([{ value: "1_3_7" }])).toEqual([null, 300, [1, 3, 7]]);
+  });
+
+  it("uses the catalogue's default without a row, and no days for a value outside the list", async () => {
+    expect(await daysPassed([])).toEqual([null, 300, [1, 3]]);
+    expect(await daysPassed([{ value: "2" }])).toEqual([null, 300, []]);
+    expect(await daysPassed([{ value: null }])).toEqual([null, 300, []]);
   });
 });
