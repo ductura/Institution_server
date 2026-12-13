@@ -227,6 +227,27 @@ SELECT is(pg_temp.keep('rm', pg_temp.sv('marko', 'doc-a', 'Izmišljeni osvrt še
   'Marko saves the text of the latest package');
 SELECT is(pg_temp.pubid('marko', 'doc-a', pg_temp.k('rm')), pg_temp.k('m2'), 'publishing the text of the latest package answers the latest package');
 SELECT is(pg_temp.rows('work_conclusion_publication'), '2', 'the same text adds no row');
+-- The reused package is remembered for Marko's revision (Codex, #1638): after Vesna's correction,
+-- Marko's retry answers the package it got and does not publish his text over the correction.
+SELECT is(pg_temp.idq(format($q$ SELECT published_package_id::text FROM collaboration.work_conclusion_draft
+    WHERE document_id = 'doc-a' AND author_id = %L $q$, pg_temp.id('marko'))), pg_temp.k('m2'),
+  'the draft revision remembers the reused package');
+SELECT is(pg_temp.keep('r7', pg_temp.sv('vesna', 'doc-a', 'Izmišljeni osvrt sedam.', pg_temp.k('r6'))) ~ '^[0-9]+$', true,
+  'Vesna saves a further correction');
+SELECT is(pg_temp.idq(format($q$ SELECT coalesce(published_package_id::text, '-') FROM collaboration.work_conclusion_draft
+    WHERE document_id = 'doc-a' AND author_id = %L $q$, pg_temp.id('vesna'))), '-',
+  'a save forgets the package of the revision it replaces');
+SELECT is(pg_temp.pub('vesna', 'doc-a', pg_temp.k('r7')), 'true|3|3|true|true|true', 'the further correction is version 3');
+SELECT is(pg_temp.keep('m3', pg_temp.pubid('vesna', 'doc-a', pg_temp.k('r7'))) <> pg_temp.k('m2'), true, 'version 3 is a new package');
+SELECT is(pg_temp.pubid('marko', 'doc-a', pg_temp.k('rm')), pg_temp.k('m2'),
+  'Marko''s retry of his revision answers the package it got, not a new one');
+SELECT is(pg_temp.rows('work_conclusion_publication'), '3', 'the retry after the correction adds no row');
+SELECT is(pg_temp.stu('ana', 'doc-a'), '1:' || pg_temp.k('m3') || '|3|' || pg_temp.txtsha('Izmišljeni osvrt sedam.'),
+  'Ana still reads the correction');
+-- Clearing while holding no draft deletes nothing (Codex, #1638: no draft created after the check is lost).
+SELECT is(pg_temp.sv('lea', 'doc-a', NULL, 'NULL'), 'ZD403: forbidden', 'control: Lea has no relation');
+SELECT is(pg_temp.sv('vesna', 'doc-a', NULL, 'NULL'), 'ZD409: conflict', 'clearing without a revision while a draft exists is a conflict');
+SELECT is(pg_temp.rows('work_conclusion_draft'), '3', 'the refused clear removed no draft');
 SELECT is(pg_temp.idq(format($q$ SELECT body || '|' || version || '|' || content_sha256
     FROM collaboration.work_conclusion_package(%L, %L) $q$, pg_temp.k('m1'), pg_temp.id('fak_a'))),
   'Izmišljeni osvrt pet.|1|' || pg_temp.txtsha('Izmišljeni osvrt pet.'), 'version 1 still reads the same: it is immutable');

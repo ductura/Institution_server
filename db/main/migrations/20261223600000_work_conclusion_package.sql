@@ -6,9 +6,13 @@
 --   work_conclusion_draft.rev        the revision of a draft; every save takes a new one from
 --                                    one sequence, so a draft that is cleared and written again
 --                                    never repeats a revision a client may still hold
+--   work_conclusion_draft.published_package_id
+--                                    the package the current revision of a draft was published
+--                                    as (made or reused); every save clears it, so it always
+--                                    belongs to the revision the row holds
 --   work_conclusion_publication.draft_rev
---                                    the draft revision a package was published from (null for
---                                    a publication of the unlocked SRV-PREDANO-4 entry point)
+--                                    the draft revision a package was made from (null for a
+--                                    publication of the unlocked SRV-PREDANO-4 entry point)
 --   collaboration.work_conclusion_package
 --                                    one package: id, version in the chain, text, instant and
 --                                    the SHA-256 of the UTF-8 text (helper)
@@ -47,13 +51,19 @@ ALTER TABLE collaboration.work_conclusion_draft
 ALTER TABLE collaboration.work_conclusion_draft
   ALTER COLUMN rev SET DEFAULT nextval('collaboration.work_conclusion_draft_rev');
 ALTER SEQUENCE collaboration.work_conclusion_draft_rev OWNED BY collaboration.work_conclusion_draft.rev;
+-- The idempotency key of a publication is (teacher, draft revision). It lives on the draft row,
+-- which every save and publication of that teacher locks, and not on the append-only publication,
+-- so a reused package is remembered too. No foreign key: the orphan sweep removes drafts and
+-- publications of a gone work in one call, and the column is read only next to its own row.
+ALTER TABLE collaboration.work_conclusion_draft ADD COLUMN published_package_id uuid;
 -- A new nullable column without a default: no stored row is rewritten, so the append-only
 -- trigger is not involved.
 ALTER TABLE collaboration.work_conclusion_publication
   ADD COLUMN draft_rev bigint CHECK (draft_rev >= 0);
 
 -- The unlocked save of 20261223570000 keeps its contract and now also moves the revision, so a
--- client that holds the revision before it sees the conflict. Only the ON CONFLICT clause changes.
+-- client that holds the revision before it sees the conflict, and forgets the package of the
+-- revision it replaces. Only the ON CONFLICT clause changes.
 CREATE OR REPLACE FUNCTION collaboration.save_work_conclusion_draft(p_document_id text, p_body text)
 RETURNS TABLE (draft_body text, draft_updated_at timestamptz,
                published_body text, published_at timestamptz)
@@ -78,7 +88,8 @@ BEGIN
             v_scope.author_id, p_body)
     ON CONFLICT (document_id, institution_id, author_id)
     DO UPDATE SET body = EXCLUDED.body, updated_at = statement_timestamp(),
-                  rev = nextval('collaboration.work_conclusion_draft_rev');
+                  rev = nextval('collaboration.work_conclusion_draft_rev'),
+                  published_package_id = NULL;
   END IF;
   RETURN QUERY
     SELECT d.body, d.updated_at, l.body, l.published_at
@@ -162,9 +173,11 @@ BEGIN
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
   IF p_body IS NULL THEN
+    -- Only the revision checked above: clearing while holding no draft deletes nothing, so a
+    -- draft another call created after the check (READ COMMITTED) is never lost.
     DELETE FROM collaboration.work_conclusion_draft d
      WHERE d.document_id = p_document_id AND d.institution_id = v_scope.institution_id
-       AND d.author_id = v_scope.author_id;
+       AND d.author_id = v_scope.author_id AND d.rev = v_current;
   ELSIF v_current IS NULL THEN
     BEGIN
       INSERT INTO collaboration.work_conclusion_draft
@@ -178,7 +191,7 @@ BEGIN
   ELSE
     UPDATE collaboration.work_conclusion_draft d
        SET body = p_body, updated_at = statement_timestamp(),
-           rev = nextval('collaboration.work_conclusion_draft_rev')
+           rev = nextval('collaboration.work_conclusion_draft_rev'), published_package_id = NULL
      WHERE d.document_id = p_document_id AND d.institution_id = v_scope.institution_id
        AND d.author_id = v_scope.author_id;
   END IF;
@@ -195,8 +208,9 @@ $$;
 
 -- Publishes the caller's own draft at revision p_rev as a package. Idempotent: when this teacher
 -- already published this draft revision, the answer is that package and nothing is added (also
--- when a later package replaced it); when the latest package has the same text, the answer is
--- the latest package and nothing is added. A revision the caller does not hold, no draft, a work
+-- when a later package replaced it, and also when that package was reused); when the latest
+-- package has the same text, the answer is the latest package, nothing is added and the revision
+-- remembers it. A revision the caller does not hold, no draft, a work
 -- that is not submitted (or withdrawn) and another publication at the same moment are ZD409.
 -- Answers the draft, the latest package and the package of this call (made_*).
 CREATE FUNCTION collaboration.publish_work_conclusion_package(p_document_id text, p_rev bigint)
@@ -219,7 +233,7 @@ BEGIN
   END IF;
   -- The draft row is locked for the whole call, so a save or another publication of the same
   -- teacher on the same work waits for it.
-  SELECT d.body, d.rev, d.updated_at INTO v_draft
+  SELECT d.body, d.rev, d.updated_at, d.published_package_id INTO v_draft
     FROM collaboration.work_conclusion_draft d
    WHERE d.document_id = p_document_id AND d.institution_id = v_scope.institution_id
      AND d.author_id = v_scope.author_id
@@ -227,10 +241,9 @@ BEGIN
   IF NOT FOUND OR v_draft.rev <> p_rev THEN
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
-  SELECT p.id INTO v_made
-    FROM collaboration.work_conclusion_publication p
-   WHERE p.document_id = p_document_id AND p.institution_id = v_scope.institution_id
-     AND p.author_id = v_scope.author_id AND p.draft_rev = p_rev;
+  -- A retry of this revision answers the package it was published as, made or reused, also
+  -- after another teacher published since.
+  v_made := v_draft.published_package_id;
   IF v_made IS NULL THEN
     IF NOT app.document_submitted(p_document_id) THEN
       RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
@@ -250,6 +263,10 @@ BEGIN
         RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
       END;
     END IF;
+    -- Remember the package of this revision; the revision and the instant of the draft stay.
+    UPDATE collaboration.work_conclusion_draft d SET published_package_id = v_made
+     WHERE d.document_id = p_document_id AND d.institution_id = v_scope.institution_id
+       AND d.author_id = v_scope.author_id;
   END IF;
   RETURN QUERY
     SELECT v_draft.body, v_draft.rev, v_draft.updated_at,

@@ -14,6 +14,8 @@ import type { State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
 
 type Draft = { text: string; rev: number; updatedAt: string };
+/** The package each draft revision was published as (made or reused), by `${account}:${document}`. */
+type Published = Map<string, { rev: number; packageId: string }>;
 type Package = {
   readonly id: string;
   readonly version: number;
@@ -27,6 +29,7 @@ type Conclusion = {
   readonly drafts: Map<string, Draft>;
   /** The packages of each work, oldest first; the last one is the publication shown. */
   readonly packages: Map<string, Package[]>;
+  readonly publishedAs: Published;
   nextRev: number;
 };
 const CONCLUSIONS = new WeakMap<State, Conclusion>();
@@ -35,7 +38,7 @@ const EXPORT_FORMAT = "ductura.work-conclusion.v1" as const;
 function storeOf(state: State): Conclusion {
   let store = CONCLUSIONS.get(state);
   if (store === undefined) {
-    store = { drafts: new Map(), packages: new Map(), nextRev: 1 };
+    store = { drafts: new Map(), packages: new Map(), publishedAs: new Map(), nextRev: 1 };
     CONCLUSIONS.set(state, store);
   }
   return store;
@@ -172,12 +175,17 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
     const store = storeOf(state);
     const draft = store.drafts.get(`${account.id}:${params.documentId}`);
     if (draft === undefined || draft.rev !== body.rev) return { error: "conflict" };
-    const from = `${account.id}:${draft.rev}`;
-    let made = store.packages.get(params.documentId)?.find((p) => p.from === from);
+    const key = `${account.id}:${params.documentId}`;
+    const remembered = store.publishedAs.get(key);
+    let made =
+      remembered?.rev === draft.rev
+        ? store.packages.get(params.documentId)?.find((p) => p.id === remembered.packageId)
+        : undefined;
     if (made === undefined) {
       const work = state.works.find((w) => w.documentId === params.documentId);
       if (work?.submittedAt == null) return { error: "conflict" };
-      made = publishText(store, params.documentId, draft.text, from, now);
+      made = publishText(store, params.documentId, draft.text, `${account.id}:${draft.rev}`, now);
+      store.publishedAs.set(key, { rev: draft.rev, packageId: made.id });
     }
     const latest = latestOf(store, params.documentId)!;
     return {
