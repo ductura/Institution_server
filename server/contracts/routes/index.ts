@@ -136,6 +136,7 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
@@ -869,10 +870,12 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   InfrastructureConnections,
   InfrastructureHost,
   InfrastructureMetrics,
   InfrastructurePoint,
+  InfrastructureServer,
   infrastructureMetricsGet,
   infrastructureMetricsRoutes,
   type InfrastructureConnectionState,
@@ -961,10 +964,30 @@ export {
 } from "./teacher-editor.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work, published to the student.
 export {
+  studentWorkConclusionExportGet,
   studentWorkConclusionGet,
+  teacherWorkConclusionDraftGet,
+  teacherWorkConclusionDraftPut,
+  teacherWorkConclusionExportGet,
   teacherWorkConclusionGet,
+  teacherWorkConclusionPackagesPost,
   teacherWorkConclusionPublishPost,
   teacherWorkConclusionPut,
+  WORK_CONCLUSION_EXPORT_FORMAT,
   WORK_CONCLUSION_MAX_LENGTH,
   workConclusionRoutes,
 } from "./work-conclusion.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments and the student's review request.
+export {
+  MarkedRevisionPlan,
+  MarkedRevisionPlanItem,
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  REVISION_PLAN_REVIEW_MESSAGE_MAX,
+  RevisionPlanMark,
+  revisionPlanMarksGet,
+  revisionPlanMarksRoutes,
+  RevisionPlanReview,
+  revisionPlanReviewPost,
+} from "./revision-plan-marks.ts";

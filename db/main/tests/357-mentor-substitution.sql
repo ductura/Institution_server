@@ -37,7 +37,7 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND pg_get_userbyid(c.relow
   'mentor_substitution: forced RLS, owned by the identity owner, no privilege for the web role')
   FROM pg_class c WHERE c.oid = 'institution.mentor_substitution'::regclass;
 SELECT is((institution.notification_kind_order())[20], 'mentor_substitute',
-          'the new kind follows retention_warning (institution_announcement, 20261223640000, comes after it)');
+          'the new kind follows retention_warning (institution_announcement, 20261223690000, comes after it)');
 
 -- Names, Ana's work and Marko's private note on ms1.
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)

@@ -750,6 +750,17 @@ const PLAN_RESPONSE: Step = {
   body: { kind: "response", state: "revised" },
 };
 
+// SRV-PLAN-DORADE: a plan with marked items, numbered as the plans above (PLAN_ID first).
+const CREATE_MARKED_PLAN: Step = {
+  path: `/api/v1/works/${IDS.document}/marked-revision-plans`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    revision: 1,
+    items: [{ text: "Izmišljeno: navedite izvor.", label: "sources", priority: "required" }],
+  },
+};
+
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
 const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
@@ -2805,6 +2816,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
     request: PLAN_RESPONSE,
   },
+  // SRV-PLAN-DORADE: the teacher confirms a marked plan, both read the marks, the student asks
+  // for a review of it once a revision request is open (the same rule as the revision send).
+  "work.marked-revision-plans.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_MARKED_PLAN,
+  },
+  "work.revision-plan-marks.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_MARKED_PLAN],
+    request: { path: `/api/v1/works/${IDS.document}/revision-plan-marks`, as: "student" },
+  },
+  "work.revision-plan-review.post": {
+    before: [commit("izmisljena-transakcija-1", 0), createRequest, CREATE_MARKED_PLAN],
+    request: {
+      path: `/api/v1/works/${IDS.document}/revision-plans/${PLAN_ID}/review`,
+      as: "student",
+      headers: ORIGIN,
+      body: { message: null },
+    },
+  },
   // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
   // for the application administrator, who reads the list.
   "lekta.faculty-requests.post": {
@@ -3930,6 +3960,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.retention-warnings.list.get": {
     request: { path: "/api/v1/notifications/retention-warnings", as: "student" },
   },
+  // NF-S-PRODULJ-OBAV: rows are covered by deadline-request-notification-routes.test.ts.
+  "notifications.deadline-requests.list.get": {
+    request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
+  },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
     request: {
@@ -4598,6 +4632,76 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: `/api/v1/works/${IDS.document}/conclusion`, as: "student" },
+  },
+  // SRV-PREDANO-6: the locked draft, the idempotent package and the export of the published fields.
+  "teacher.work-conclusion-draft.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`, as: "nastavnik" },
+  },
+  "teacher.work-conclusion-draft.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { text: "Izmišljeni osvrt.", rev: null },
+    },
+  },
+  "teacher.work-conclusion-packages.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt.", rev: null },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/packages`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { rev: 1 },
+    },
+  },
+  "teacher.work-conclusion-export.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion/export`, as: "nastavnik" },
+  },
+  "student.work-conclusion-export.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/conclusion/export`, as: "student" },
   },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },

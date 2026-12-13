@@ -168,6 +168,7 @@ import {
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
   createTeacherEditorRoutesFor,
+  createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
@@ -877,6 +878,26 @@ const SESSION_ROUTES = {
   "work.revision-plan-steps.post": {
     path: `/api/v1/works/${randomUUID()}/revision-plans/${randomUUID()}/items/${randomUUID()}/steps`,
     body: () => ({ kind: "response", state: "revised" }),
+    live: 404,
+  },
+  // SRV-PLAN-DORADE: a work it may not read is 404 for the marks and both writes.
+  "work.marked-revision-plans.post": {
+    path: `/api/v1/works/${randomUUID()}/marked-revision-plans`,
+    body: () => ({
+      revision: 1,
+      items: [{ text: "Izmišljeno: dopunite izvore.", label: "sources", priority: "required" }],
+    }),
+    live: 404,
+  },
+  "work.revision-plan-marks.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/revision-plan-marks`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.revision-plan-review.post": {
+    path: `/api/v1/works/${randomUUID()}/revision-plans/${randomUUID()}/review`,
+    body: () => ({ message: null }),
     live: 404,
   },
   "work.review.post": {
@@ -3121,6 +3142,37 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SRV-PREDANO-6: the locked draft, the package and the exports; nobody's work, so 404 while live.
+  "teacher.work-conclusion-draft.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/draft",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-conclusion-draft.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/draft",
+    body: () => ({ text: "Izmišljeni osvrt.", rev: null }),
+    live: 404,
+  },
+  "teacher.work-conclusion-packages.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/packages",
+    body: () => ({ rev: 1 }),
+    live: 404,
+  },
+  "teacher.work-conclusion-export.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/export",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work-conclusion-export.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/conclusion/export",
+    body: () => undefined,
+    live: 404,
+  },
   "work.revision-due.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/revision-due",
@@ -4166,6 +4218,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.deadline-requests.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/deadline-requests",
+    body: () => undefined,
+    live: 200,
+  },
   // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
   // an announcement are an empty page.
   "notifications.institution-announcements.list.get": {
@@ -5060,6 +5118,7 @@ const FACTORIES = [
   "createAppAdminRouteFor",
   "createFeedbackSnippetRoutesFor",
   "createTeacherEditorRoutesFor",
+  "createRevisionPlanMarksRoutesFor",
   "createLektaFacultyRequestRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
@@ -5336,6 +5395,7 @@ const MOUNTED = [
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
   ...createTeacherEditorRoutesFor(databases.main),
+  ...createRevisionPlanMarksRoutesFor(databases.main),
   ...createLektaFacultyRequestRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),

@@ -36,6 +36,7 @@ import {
   gdocsRoutes,
   teacherEditorRoutes,
   workConclusionRoutes,
+  revisionPlanMarksRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -233,6 +234,7 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   infrastructureMetricsGet,
   type InfrastructureConnections,
   type InfrastructureConnectionState,
@@ -240,9 +242,12 @@ export {
   type InfrastructureMetrics,
   type InfrastructurePoint,
   type InfrastructureRange,
+  type InfrastructureServer,
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
+// SRV-PREDANO-6: the format of the export of a published closing review.
+export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
 // SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
 export {
   PRIVATE_NOTES_PER_WORK,
@@ -730,6 +735,7 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
@@ -871,6 +877,14 @@ export {
   teacherCommentBankUsePost,
   TemplateUsage,
 } from "./routes/index.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments, for server/http/revision-plan-marks.
+export {
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  revisionPlanMarksGet,
+  revisionPlanReviewPost,
+} from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
 export {
   CONTRACT_ONLY,
@@ -953,6 +967,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...gdocsRoutes,
   ...teacherEditorRoutes,
   ...workConclusionRoutes,
+  ...revisionPlanMarksRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
