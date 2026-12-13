@@ -3711,6 +3711,20 @@ export type Operations = {
     success: { status: 200; body: { "marked": boolean; "kinds"?: ("dictation" | "screen_reader" | "dyslexia" | "non_native_language")[]; "considerations"?: ("large_insertions" | "uniform_rhythm" | "long_pauses" | "many_revisions")[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
   };
+  "teacher.studio.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number; "state": string; "scope": string }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.studio.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "revision": number; "state": string; "scope": string };
+    success: { status: 200; body: { "revision": number; "state": string; "scope": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "teacher.submission-confirmation-code.get": {
     params: { "assignmentId": string; "studentId": string };
     query: undefined;

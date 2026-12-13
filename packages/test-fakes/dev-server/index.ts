@@ -110,6 +110,7 @@ import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
 import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
+import { TEACHER_STUDIO_HANDLERS } from "./teacher-studio-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
 import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
@@ -315,6 +316,7 @@ export const DEV_HANDLERS: Handlers = {
   ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
+  ...TEACHER_STUDIO_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
   ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,

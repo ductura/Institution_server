@@ -22,6 +22,7 @@ import { DEMO_CONVERSATION_ID } from "./conversations-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { plantCalendarFeed } from "./calendar-feed-routes.ts";
+import { fakeJournalScope } from "./state.ts";
 import { fakeSessionId } from "./profile-sessions-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
@@ -4638,6 +4639,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
+  },
+  "teacher.studio.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/studio`, as: "nastavnik" },
+  },
+  "teacher.studio.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/studio`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { revision: 0, state: "{}", scope: fakeJournalScope(IDS.teacher) },
+    },
   },
   "teacher.private-notes.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/private-notes`, as: "nastavnik" },

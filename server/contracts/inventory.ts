@@ -1051,6 +1051,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
+  "app/api/teacher/works/[documentId]/studio/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/teacher-studio.ts",
+  },
   // SRV-PREDANO-5 (LAB-EDITOR c.7667436658, approved by the orchestrator
   // 13. 12. 2026): notes beside a passage of a submitted revision; no Ductus route.
   "app/api/teacher/works/[documentId]/revisions/[revision]/text-notes/route.ts": {

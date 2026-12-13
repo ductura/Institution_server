@@ -1218,6 +1218,11 @@ export {
   type TeacherPrivateNotes,
 } from "./teacher-private-notes/index.ts";
 export {
+  createTeacherStudio,
+  isTeacherStudioState,
+  type TeacherStudio,
+} from "./teacher-studio/index.ts";
+export {
   createTeacherReadingProgress,
   type ReadChapter,
   type TeacherReadingProgress,

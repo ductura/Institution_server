@@ -211,6 +211,8 @@ describe("route inventory", () => {
       "teacher.text-note.patch: app/api/teacher/works/[documentId]/text-notes/[noteId]/route.ts is not in the inventory",
       "teacher.text-note.delete: app/api/teacher/works/[documentId]/text-notes/[noteId]/route.ts is not in the inventory",
       "student.text-notes.get: app/api/student/works/[documentId]/revisions/[revision]/text-notes/route.ts is not in the inventory",
+      "teacher.studio.get: app/api/teacher/works/[documentId]/studio/route.ts is not in the inventory",
+      "teacher.studio.put: app/api/teacher/works/[documentId]/studio/route.ts is not in the inventory",
       "teacher.assignment-rubric.get: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "teacher.assignment-rubric.put: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "student.assignment-rubric.get: app/api/student/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
