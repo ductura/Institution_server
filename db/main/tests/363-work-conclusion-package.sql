@@ -1,5 +1,5 @@
 -- SRV-PREDANO-6 (Ductus#2071): the closing review with a draft under optimistic locking and an
--- idempotent publication of an immutable package (20261223600000, on 20261223570000). A save
+-- idempotent publication of an immutable package (20261223630000, on 20261223570000). A save
 -- holds the revision of the draft it replaces, a stale revision is ZD409 and changes nothing, a
 -- revision never repeats, a publication of the same draft revision answers the same package, and
 -- the student reads the latest package with its version and digest. Only a teacher of the work

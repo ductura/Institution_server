@@ -318,6 +318,6 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 -- database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'SRV-PREDANO-6 (20261223600000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'SRV-PREDANO-6 (20261223630000) does not go down; recreate the local database';
 END
 $$;
