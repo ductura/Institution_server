@@ -90,6 +90,7 @@ describe("server/domain imports nothing outside itself", () => {
       "profile",
       "projection",
       "provenance-share",
+      "push",
       "qualitative-coding",
       "questionnaire",
       "research-attachments",

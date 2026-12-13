@@ -57,6 +57,12 @@ export {
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
+  createPushRoutes,
+  createPushRoutesFor,
+  pushConfigOf,
+  type PushConfig,
+} from "./push/index.ts";
+export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
   studentDataExportStorage,

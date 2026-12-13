@@ -1842,6 +1842,41 @@ export type Operations = {
     success: { status: 200; body: { "match": true; "submittedAt": string; "signedAt": string; "keyId": string } | { "match": false }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
+  "push.preferences.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": boolean; "deadline": boolean; "mentorComment": boolean }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "push.preferences.put": {
+    params: undefined;
+    query: undefined;
+    body: { "revision": boolean; "deadline": boolean; "mentorComment": boolean };
+    success: { status: 200; body: { "revision": boolean; "deadline": boolean; "mentorComment": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
+  "push.status.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "enabled": boolean; "applicationServerKey": string | null }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "push.subscription.delete": {
+    params: undefined;
+    query: undefined;
+    body: { "endpoint": string };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
+  "push.subscription.put": {
+    params: undefined;
+    query: undefined;
+    body: { "endpoint": string; "keys": { "p256dh": string; "auth": string }; "expirationTime"?: number | null };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "push_disabled" | "unavailable";
+  };
   "settings.catalogue.get": {
     params: undefined;
     query: undefined;
