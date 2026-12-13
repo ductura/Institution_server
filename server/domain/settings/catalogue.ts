@@ -80,6 +80,73 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
   });
 
 /**
+ * POST-SRV-OBAVIJESTI-KANALI (Daniel 12. 12. 2026., settings and sounds): the
+ * groups of notification kinds a person sets a channel for. Closed list; the
+ * keys notifications.email.<group> and notifications.push.<group> are made
+ * from it. The e-mail channel is stored only: nothing is sent until there is a
+ * provider and a DPA (D-241), and push waits for SRV-PUSH.
+ */
+export const NOTIFICATION_GROUPS = [
+  "rokovi",
+  "komentari",
+  "predaje",
+  "poruke",
+  "mentorstvo",
+  "ustanova",
+  "sustav",
+] as const;
+export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
+
+/** The group of each kind of the notification lists (server/database/notifications). */
+export const NOTIFICATION_KIND_GROUPS: ReadonlyMap<string, NotificationGroup> = new Map([
+  ["deadline_reminder", "rokovi"],
+  ["comment_posted", "komentari"],
+  ["assignment_version", "predaje"],
+  ["submission_recorded", "predaje"],
+  ["submission_received", "predaje"],
+  ["returned_for_revision", "predaje"],
+  ["revision_sent", "predaje"],
+  ["message_posted", "poruke"],
+  ["slot_requested", "poruke"],
+  ["slot_proposed", "poruke"],
+  ["mentorship_opened", "mentorstvo"],
+  ["mentorship_requested", "mentorstvo"],
+  ["course_handover", "ustanova"],
+  ["questionnaire_opened", "ustanova"],
+]);
+
+/**
+ * Kinds that cannot be turned off in the app: account security, decisions
+ * about a deadline and the notice of the institution. They belong to the
+ * groups sustav, rokovi and ustanova, and are never part of the muted kinds.
+ */
+export const MANDATORY_NOTIFICATION_KINDS: ReadonlyMap<string, NotificationGroup> = new Map([
+  ["account_security", "sustav"],
+  ["deadline_decision", "rokovi"],
+  ["institution_notice", "ustanova"],
+]);
+
+/** May the person turn this kind off in the app? Unknown kinds: no. */
+export function isMutableNotificationKind(kind: unknown): boolean {
+  return (
+    typeof kind === "string" &&
+    NOTIFICATION_KIND_GROUPS.has(kind) &&
+    !MANDATORY_NOTIFICATION_KINDS.has(kind)
+  );
+}
+
+const channelKeys = (channel: "email" | "push"): SettingDefinition[] =>
+  NOTIFICATION_GROUPS.map((group) =>
+    define({
+      key: `notifications.${channel}.${group}`,
+      levels: ["personal"],
+      kind: "boolean",
+      default: channel === "email",
+      group: "notifications",
+    }),
+  );
+
+/**
  * The catalogue. Adding a key changes the vector of settings.catalogue.get,
  * which must equal this list; the release sees it as a patch of the fake
  * server (@ductura/test-fakes, scripts/release/level.ts). The interface
@@ -92,6 +159,18 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     levels: ["personal"],
     kind: "boolean",
     default: true,
+    group: "notifications",
+  }),
+  ...channelKeys("email"),
+  ...channelKeys("push"),
+  // The days before a deadline on which a reminder is made (STU-PODSJETNICI);
+  // see reminderDays in ./reminders.ts for the meaning of each value.
+  define({
+    key: "notifications.reminder_offsets",
+    levels: ["personal"],
+    kind: "enum",
+    default: "1_3",
+    values: ["off", "1", "3", "7", "1_3", "1_3_7"],
     group: "notifications",
   }),
   // D-298, personal: display.

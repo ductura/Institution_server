@@ -169,8 +169,16 @@ const VIEW = [
   "shortcuts.single_key=true default",
   "shortcuts.preset=standardni default",
 ];
+// POST-SRV-OBAVIJESTI-KANALI: channels per group and the reminder days, at their defaults.
+const GROUPS = ["rokovi", "komentari", "predaje", "poruke", "mentorstvo", "ustanova", "sustav"];
+const CHANNELS = [
+  ...GROUPS.map((group) => `notifications.email.${group}=true default`),
+  ...GROUPS.map((group) => `notifications.push.${group}=false default`),
+  "notifications.reminder_offsets=1_3 default",
+];
 const DEFAULTS = [
   "notifications.email=true default",
+  ...CHANNELS,
   "display.reduced_motion=false default",
   ...VIEW,
 ];
@@ -182,6 +190,7 @@ const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
 };
 const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
+  ...CHANNELS,
   `display.reduced_motion=${motion} personal`,
   ...VIEW,
 ];
@@ -220,6 +229,7 @@ it("removes a row so the default holds again, and repeating it changes nothing",
   expect(removed.changed).toEqual(["display.reduced_motion"]);
   expect(shown(removed)).toEqual([
     "notifications.email=false personal",
+    ...CHANNELS,
     "display.reduced_motion=false default",
     ...VIEW,
   ]);
