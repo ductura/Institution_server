@@ -261,8 +261,9 @@ SELECT is(pg_temp.ask('anon', $$ SELECT export_id::text FROM app.consume_student
   'ZD410: gone', 'and only once');
 
 -- 10. Downloaded, Ana may ask again (her second of three today).
-SELECT matches(pg_temp.ask('ana', $$ SELECT app.request_own_student_data_export(sha256('treci-token-355'::bytea))::text $$),
-  '^[0-9a-f-]{36}$', 'after the download Ana may ask again');
+INSERT INTO ref VALUES ('own2', pg_temp.ask('ana',
+  $$ SELECT app.request_own_student_data_export(sha256('treci-token-355'::bytea))::text $$));
+SELECT matches((SELECT val FROM ref WHERE name = 'own2'), '^[0-9a-f-]{36}$', 'after the download Ana may ask again');
 
 -- 11. The row keeps its source, and the link hash of a self export may only
 -- be cleared (the trigger and the checks hold for the owner and above).
@@ -279,6 +280,46 @@ SELECT throws_ok(
      VALUES (pg_temp.id('fak_a'), pg_temp.id('nina'), 'approved', pg_temp.id('boris'), 'aai', now(), 'self', 'self',
              sha256('tuđi-token'::bytea)) $$::text,
   '23514'::char(5), NULL::text, 'a self export is only ever for the person who asked'::text);
+
+-- 12. A declaration confirmed after the submission was asked for was never
+-- bound to it (the request pinned none), so it does not leave as the
+-- submission's declaration.
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO declaration.statement (id, institution_id, assignment_id, assignment_version, project_id, principal_id,
+                                   document_id, revision, version, form_text, payload_jcs, content_sha256)
+SELECT '00000000-0000-4000-8000-0000000003d1', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-a',
+       pg_temp.id('ana'), 'doc-a', 1, 1, 'Izmišljeni obrazac izjave.', j.payload,
+       encode(sha256(convert_to(j.payload, 'UTF8')), 'hex')
+  FROM (SELECT declaration.canonical_payload(jsonb_build_object(
+          'declarationSchema', 'ductura-declaration-v1', 'principalId', pg_temp.id('ana')::text,
+          'assignmentId', pg_temp.id('z1')::text, 'assignmentVersion', 2, 'documentId', 'doc-a', 'revision', 1)) AS payload) j;
+RESET ROLE;
+SELECT is(pg_temp.work(format($$ SELECT count(*)::text FROM app.worker_own_student_data_export_declarations(%L) $$,
+                              (SELECT val FROM ref WHERE name = 'own2'))),
+  '0', 'a declaration the submission request did not pin is not the submission''s declaration');
+SELECT ok(pg_get_functiondef('app.worker_own_student_data_export_declarations(uuid)'::regprocedure)
+            LIKE '%st.id = q.declaration_version_id%st.content_sha256 = q.declaration_sha256%',
+  'the declaration is the one the request pinned, with the hash the request recorded');
+
+-- 13. Ana's never-submitted Z2 work becomes a team's shared document she holds,
+-- and she is no member of that team now: it is no longer hers (C-23), so it
+-- leaves neither as a work nor as evidence.
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
+VALUES ('doc-a2', pg_temp.id('fak_a'), pg_temp.id('z2'), '00000000-0000-4000-8000-0000000003c9', pg_temp.id('ana'));
+RESET ROLE;
+SELECT is(pg_temp.work(format($$ SELECT string_agg(document_id, ',' ORDER BY document_id)
+                                   FROM app.worker_own_student_data_export_works(%L) $$,
+                              (SELECT val FROM ref WHERE name = 'own2'))),
+  'doc-a', 'the shared document the holder left is not in her export');
+SELECT is(pg_temp.work(format($$ SELECT count(*)::text FROM app.worker_own_student_data_export_evidence(%L)
+                                  WHERE document_id = 'doc-a2' $$, (SELECT val FROM ref WHERE name = 'own2'))),
+  '0', 'nor its evidence');
+SELECT ok(pg_get_functiondef('app.worker_own_student_data_export_submission_documents(uuid)'::regprocedure)
+            LIKE '%NOT app.team_document_left(s.assignment_id, x.student_id)%'
+          AND pg_get_functiondef('app.worker_own_student_data_export_declarations(uuid)'::regprocedure)
+            LIKE '%NOT app.team_document_left(s.assignment_id, x.student_id)%',
+  'nor a submission or declaration of a team''s document the holder left');
 
 SELECT * FROM finish();
 ROLLBACK;

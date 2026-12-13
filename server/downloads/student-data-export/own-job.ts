@@ -91,13 +91,14 @@ async function prepare(
     deps.exports.ownReads(exportId),
   ]);
   if (read.status !== "ok" || own.status !== "ok") return "own_contents_unavailable";
-  // The same submissions that stand, read by two statements: each must have its work.
+  // The self read decides which submissions are the person's (a team's shared
+  // document left behind is not, C-23); the clerk's read gives their texts and
+  // receipts, and must have every one of them.
   const documents = new Map(own.reads.submissionDocuments.map((d) => [d.submissionId, d]));
-  if (documents.size !== read.contents.submissions.length) return "own_submission_unmatched";
   const submissions: OwnWorksSubmission[] = [];
   for (const submission of read.contents.submissions) {
     const document = documents.get(submission.submissionId);
-    if (document === undefined) return "own_submission_unmatched";
+    if (document === undefined) continue;
     submissions.push({
       submissionId: submission.submissionId,
       documentId: document.documentId,
@@ -110,6 +111,7 @@ async function prepare(
       confirmationCode: submission.confirmationCode,
     });
   }
+  if (submissions.length !== documents.size) return "own_submission_unmatched";
   const built = await buildOwnWorksPackage(
     {
       works: own.reads.works,

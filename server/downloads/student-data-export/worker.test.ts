@@ -275,7 +275,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
     expect(own.ownToPrepare).not.toHaveBeenCalled();
   });
 
-  it("refuses a submission the self reads do not place in a work", async () => {
+  it("leaves out a submission the self reads do not count as the person's", async () => {
     const own = ownPort({
       contents: vi.fn(async () => ({
         status: "ok" as const,
@@ -293,6 +293,32 @@ describe("createStudentDataExportJobWorker with own exports", () => {
           ],
           notes: [],
           accessLog: [],
+        },
+      })),
+    });
+    const { worker, packages } = build({ deliver: null, own: { exports: own, options } });
+    const pass = await worker.runPass();
+    expect(pass).toMatchObject({ ready: 1, failures: [] });
+    expect(Buffer.from(packages.get(EXPORT_OWN)!).toString("utf8")).not.toContain(
+      "Izmišljeni tekst.",
+    );
+  });
+
+  it("refuses a submission of the self reads the clerk's read does not give", async () => {
+    const own = ownPort({
+      ownReads: vi.fn(async () => ({
+        status: "ok" as const,
+        reads: {
+          works: [],
+          submissionDocuments: [
+            {
+              submissionId: "00000000-0000-4000-8000-00000000e0c1",
+              documentId: "izmisljeni-rad",
+              artifactSha256: "a".repeat(64),
+            },
+          ],
+          declarations: [],
+          keys: [],
         },
       })),
     });

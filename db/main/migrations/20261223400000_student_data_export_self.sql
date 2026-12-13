@@ -243,7 +243,9 @@ SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_evidence;
 
 -- The person's works: one document per project of an assignment (as the
--- archive), with its last saved version (the newest checkpoint) only.
+-- archive), with its last saved version (the newest checkpoint) only. A team's
+-- shared document whose holder left the team is no longer the holder's
+-- (app.team_document_left, 20261223380000), as on every submission path.
 CREATE FUNCTION app.own_student_data_export_documents(p_export_id uuid)
 RETURNS TABLE (assignment_id uuid, document_id text, document_kind text, latest_revision bigint, latest_body text,
                latest_saved_at timestamptz)
@@ -259,6 +261,8 @@ AS $$
       SELECT k.revision, k.body, k.created_at FROM evidence.document_checkpoint k
        WHERE k.document_id = d.id AND k.institution_id = d.institution_id
        ORDER BY k.revision DESC LIMIT 1) c ON true
+   -- The holder of a team's shared document who left the team has it no more (C-23).
+   WHERE NOT app.team_document_left(p.assignment_id, x.student_id)
    ORDER BY p.assignment_id, d.id
 $$;
 
@@ -272,26 +276,27 @@ AS $$
     FROM app.own_student_data_export_subject(p_export_id) x
     JOIN evidence.submission s ON s.institution_id = x.institution_id AND s.principal_id = x.student_id
     JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
-   WHERE NOT evidence.submission_withdrawn(s.id)
+   WHERE NOT evidence.submission_withdrawn(s.id) AND NOT app.team_document_left(s.assignment_id, x.student_id)
    ORDER BY s.id
 $$;
 
--- The confirmed declaration of each submitted revision that stands, its
--- newest version; a draft never leaves.
+-- The declaration bound to each submission that stands: the statement its
+-- request pinned (declaration_version_id) with the hash the request recorded,
+-- as declaration.bound_declaration_of reads it; a submission made without a
+-- bound declaration has none, a draft or a stale statement never leaves.
 CREATE FUNCTION app.worker_own_student_data_export_declarations(p_export_id uuid)
 RETURNS TABLE (document_id text, revision bigint, payload_jcs text, content_sha256 text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT DISTINCT ON (st.document_id, st.revision) st.document_id, st.revision, st.payload_jcs, st.content_sha256
+  SELECT q.document_id, s.revision, st.payload_jcs, st.content_sha256
     FROM app.own_student_data_export_subject(p_export_id) x
+    JOIN evidence.submission s ON s.institution_id = x.institution_id AND s.principal_id = x.student_id
+    JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
     JOIN declaration.statement st
-      ON st.institution_id = x.institution_id AND st.principal_id = x.student_id AND st.payload_jcs IS NOT NULL
-   WHERE EXISTS (
-     SELECT 1 FROM evidence.submission s
-       JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
-      WHERE s.institution_id = st.institution_id AND s.principal_id = st.principal_id
-        AND q.document_id = st.document_id AND s.revision = st.revision AND NOT evidence.submission_withdrawn(s.id))
-   ORDER BY st.document_id, st.revision, st.version DESC
+      ON st.id = q.declaration_version_id AND st.institution_id = q.institution_id
+     AND st.content_sha256 = q.declaration_sha256 AND st.payload_jcs IS NOT NULL
+   WHERE NOT evidence.submission_withdrawn(s.id) AND NOT app.team_document_left(s.assignment_id, x.student_id)
+   ORDER BY q.document_id, s.revision, s.id
 $$;
 
 -- The evidence of each work never submitted (no submission that stands): the
@@ -323,6 +328,7 @@ AS $$
        JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
       WHERE s.institution_id = d.institution_id AND s.principal_id = d.principal_id AND q.document_id = d.id
         AND NOT evidence.submission_withdrawn(s.id))
+     AND NOT app.team_document_left(p.assignment_id, x.student_id)
    ORDER BY d.id, sg.sequence_from
 $$;
 
@@ -379,8 +385,19 @@ REVOKE CREATE ON SCHEMA app FROM ductus_evidence;
 
 -- migrate:down
 -- Local only; staging and production only go forward (docs/BACKEND.md §6).
+-- A self export cannot be kept under the earlier checks, so a database that
+-- holds one refuses the rollback before anything is changed.
 SET LOCAL ROLE ductus_migrator;
+-- Only while this rollback runs, to replace the two worker functions; revoked at the end.
+GRANT CREATE ON SCHEMA app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM app.student_data_export WHERE source = 'self') THEN
+    RAISE EXCEPTION 'a self export exists; this rollback cannot keep it';
+  END IF;
+END
+$$;
 DROP FUNCTION app.worker_own_student_data_export_works(uuid);
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
@@ -397,3 +414,85 @@ DROP FUNCTION app.own_student_data_export_subject(uuid);
 DROP FUNCTION app.worker_mark_own_student_data_export_ready(uuid);
 DROP FUNCTION app.worker_own_student_data_exports_to_prepare();
 DROP FUNCTION app.request_own_student_data_export(bytea);
+
+-- The clerk's job and the trigger as 20261210100000 made them.
+CREATE OR REPLACE FUNCTION app.worker_student_data_exports_to_prepare()
+RETURNS TABLE (export_id uuid, institution_id uuid, student_id uuid, job_ref text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT e.id, e.institution_id, e.student_id, e.job_ref
+    FROM app.student_data_export e
+   WHERE e.status = 'approved'
+   ORDER BY e.approved_at, e.id
+$$;
+
+CREATE OR REPLACE FUNCTION app.worker_mark_student_data_export_ready(p_export_id uuid, p_token_hash bytea)
+RETURNS timestamptz
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_status text;
+  v_at timestamptz := pg_catalog.now();
+BEGIN
+  IF p_export_id IS NULL OR p_token_hash IS NULL OR pg_catalog.octet_length(p_token_hash) <> 32 THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  SELECT e.status INTO v_status FROM app.student_data_export e WHERE e.id = p_export_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  IF v_status <> 'approved' THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+  UPDATE app.student_data_export e SET status = 'ready', token_hash = p_token_hash, ready_at = v_at,
+         expires_at = v_at + interval '24 hours'
+   WHERE e.id = p_export_id;
+  RETURN v_at + interval '24 hours';
+END
+$$;
+
+CREATE OR REPLACE FUNCTION app.student_data_export_forward_only() RETURNS trigger
+LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+  IF (OLD.status, NEW.status) NOT IN (('requested', 'approved'), ('approved', 'ready'), ('ready', 'downloaded'),
+                                      ('ready', 'expired'))
+     OR (NEW.id, NEW.institution_id, NEW.student_id, NEW.requested_by, NEW.requested_at, NEW.identity_check_ref)
+        IS DISTINCT FROM (OLD.id, OLD.institution_id, OLD.student_id, OLD.requested_by, OLD.requested_at,
+                          OLD.identity_check_ref)
+     OR (OLD.status <> 'requested'
+         AND (NEW.approved_by, NEW.approved_at, NEW.job_ref) IS DISTINCT FROM (OLD.approved_by, OLD.approved_at, OLD.job_ref))
+     OR (OLD.status = 'ready' AND (NEW.ready_at, NEW.expires_at) IS DISTINCT FROM (OLD.ready_at, OLD.expires_at))
+  THEN
+    RAISE EXCEPTION 'append-only row' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN NEW;
+END
+$$;
+
+-- The checks and columns as 20261210100000 made them (constraint names as PostgreSQL gave them).
+-- squawk-ignore require-concurrent-index-deletion
+DROP INDEX app.student_data_export_self_day_idx;
+-- squawk-ignore require-concurrent-index-deletion
+DROP INDEX app.student_data_export_self_token_idx;
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_self_link_check;
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_approval_check;
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_approver_check;
+-- squawk-ignore ban-drop-constraint
+ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_requester_check;
+-- squawk-ignore constraint-missing-not-valid
+ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_check CHECK (requested_by <> student_id);
+-- squawk-ignore constraint-missing-not-valid
+ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_check2
+  CHECK ((status = 'requested') = (approved_by IS NULL));
+-- squawk-ignore constraint-missing-not-valid
+ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_check3
+  CHECK (num_nonnulls(approved_by, approved_at, job_ref) IN (0, 3));
+-- squawk-ignore ban-drop-column
+ALTER TABLE app.student_data_export DROP COLUMN self_token_hash, DROP COLUMN source;
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA app FROM ductus_identity;
