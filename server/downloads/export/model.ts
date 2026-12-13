@@ -30,6 +30,7 @@ export type ExportRun = {
   readonly text: string;
   readonly bold: boolean;
   readonly italic: boolean;
+  readonly underline?: boolean;
   readonly superscript: boolean;
   readonly subscript: boolean;
   readonly highlight?: string;
@@ -124,6 +125,7 @@ function runOf(text: string, marks: readonly MarkV4[]): ExportRun {
     text,
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
+    ...(marks.includes("underline") ? { underline: true } : {}),
     superscript: marks.some((m) => hasType(m, "sup")),
     subscript: marks.some((m) => hasType(m, "sub")),
     ...(highlight && "color" in highlight ? { highlight: highlight.color } : {}),
