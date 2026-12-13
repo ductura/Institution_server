@@ -3685,6 +3685,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.conversation-messages.list.get": {
     request: { path: "/api/v1/notifications/conversation-messages", as: "student" },
   },
+  // NF-S-ROK-BRISANJA-SRV: rows with a date are covered by retention-warning-routes.test.ts.
+  "notifications.retention-warnings.list.get": {
+    request: { path: "/api/v1/notifications/retention-warnings", as: "student" },
+  },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
   },

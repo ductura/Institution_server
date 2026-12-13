@@ -1108,7 +1108,9 @@ SELECT bag_eq(
     'my_conversations(p_before uuid) definer app',
     'conversation_messages(p_conversation_id uuid, p_before uuid) definer app',
     'read_conversation(p_conversation_id uuid) definer app',
-    'list_conversation_notifications(p_before uuid) definer app'
+    'list_conversation_notifications(p_before uuid) definer app',
+    -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
+    'list_retention_warning_notifications(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -5060,6 +5062,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_conversation_notifications(uuid)'),
   -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
   ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
+  -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 354-retention-warning.sql.
+  ('institution.list_retention_warning_notifications(uuid)'),
   ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
   ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
   ('collaboration.teacher_assessment_objections(uuid)'),

@@ -68,18 +68,21 @@ const LISTS: readonly (readonly [string, string | null])[] = [
   ["mentorship.mentor-changes.list.get", null],
   ["notifications.assessment-objections.list.get", null],
   ["notifications.conversation-messages.list.get", null],
+  // NF-S-ROK-BRISANJA-SRV: the student's notice that an own work will be deleted.
+  ["notifications.retention-warnings.list.get", null],
 ];
 // NF-N-OBJAVA-SRV: the kind of notifications.course-announcements.list.get is in neither
 // NOTIFICATION_KINDS nor NOTIFICATION_KINDS_ALL (a wider enum in notifications.muted-kinds-*
 // would break clients); the store keeps its archive and snooze all the same.
 // NF-A-MENTOR-PRIJENOS-SRV: mentor_changed likewise. NF-N-PRIGOVOR-SRV: the kind of
 // notifications.assessment-objections.list.get likewise. PORUKE-SRV: conversation_message likewise
-// (notifications.conversation-messages.list.get).
+// (notifications.conversation-messages.list.get). NF-S-ROK-BRISANJA-SRV: retention_warning likewise.
 const UNMUTABLE_KINDS = [
   "course_announcement",
   "mentor_changed",
   "assessment_objection",
   "conversation_message",
+  "retention_warning",
 ] as const;
 
 describe("the kinds that keep an archive and a snooze", () => {
@@ -88,7 +91,7 @@ describe("the kinds that keep an archive and a snooze", () => {
     expect(allowedKinds()).toContain("mentorship_opened");
   });
 
-  it("are exactly the kinds the nine lists give, each list with archivedAt and snoozedUntil", () => {
+  it("are exactly the kinds the eleven lists give, each list with archivedAt and snoozedUntil", () => {
     const given = LISTS.flatMap(([id, only]) => {
       const item = itemOf(id);
       expect(Object.keys(item.properties ?? {}), id).toEqual(

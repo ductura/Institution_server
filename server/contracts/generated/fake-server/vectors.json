@@ -68437,6 +68437,142 @@
     }
   },
   {
+    "route": "notifications.retention-warnings.list.get",
+    "name": "inbox",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-obavijesti-0000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [
+          {
+            "id": "00000000-0000-4000-8000-000000002701",
+            "kind": "retention_warning",
+            "targetId": "00000000-0000-4000-8000-00000000a701",
+            "documentId": "izmisljeni-rad-2701",
+            "deletesAt": "2026-11-10T09:30:00.000Z",
+            "createdAt": "2026-10-12T09:30:00.000Z",
+            "readAt": null,
+            "archivedAt": null,
+            "snoozedUntil": null
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "notifications.retention-warnings.list.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-obavijesti-0000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "notifications": [],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "notifications.retention-warnings.list.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002700124"
+      }
+    }
+  },
+  {
+    "route": "notifications.retention-warnings.list.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-obavijesti-0000001"
+      },
+      "query": {
+        "before": "00000000-0000-4000-8000-0000000027ff"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002700125"
+      }
+    }
+  },
+  {
+    "route": "notifications.retention-warnings.list.get",
+    "name": "invalid-input",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-obavijesti-0000001"
+      },
+      "query": {
+        "before": "neispravno"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002700126"
+      }
+    }
+  },
+  {
+    "route": "notifications.retention-warnings.list.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-obavijesti-0000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002700127"
+      }
+    }
+  },
+  {
     "route": "notifications.returned-for-revision.list.get",
     "name": "inbox",
     "request": {
@@ -79135,7 +79271,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.327.0",
+        "apiVersion": "1.328.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -79151,7 +79287,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.327.0",
+        "apiVersion": "1.328.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

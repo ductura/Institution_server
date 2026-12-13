@@ -135,6 +135,7 @@ export {
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
+  RetentionWarningNotificationsPage,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
