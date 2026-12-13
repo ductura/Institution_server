@@ -141,6 +141,7 @@ import {
   createInfrastructurePermissionRoutesFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
@@ -918,6 +919,9 @@ async function main(): Promise<void> {
       // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets; the
       // database decides who reads, changes and removes each one.
       ...createFeedbackSnippetRoutesFor(databases.main),
+      // SRV-ED-1: the teacher editor's template counts and revision plans; the
+      // database decides access from the relation to the template or the work.
+      ...createTeacherEditorRoutesFor(databases.main),
       // SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list; any signed-in account
       // sends a request, the database decides who reads the list.
       ...createLektaFacultyRequestRoutesFor(databases.main),

@@ -62,6 +62,8 @@ function taskOf(task: State["consultationTasks"][number]): Task {
     done: mark?.done ?? false,
     markedAt: mark?.at ?? null,
     createdAt: task.createdAt,
+    kind: task.kind,
+    dueOn: task.dueOn,
   };
 }
 
@@ -257,6 +259,10 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
     if (found.role !== "teacher" || record === undefined) return { error: "not_found" };
     const position = state.consultationTasks.filter((t) => t.recordId === record.id).length + 1;
     if (body.text.trim() === "" || position > MAX_TASKS) return { error: "invalid_input" };
+    // SRV-ED-1: a deadline from the meeting's day to five years after it.
+    const latest = `${Number(record.heldOn.slice(0, 4)) + 5}${record.heldOn.slice(4)}`;
+    if (body.dueOn != null && (body.dueOn < record.heldOn || body.dueOn > latest))
+      return { error: "invalid_input" };
     const task = {
       id: serial("000000c2", state.consultationTasks.length + 1),
       documentId: params.documentId,
@@ -264,6 +270,8 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       position,
       text: body.text,
       createdAt: minuteOf(now),
+      kind: body.kind ?? null,
+      dueOn: body.dueOn ?? null,
       marks: [],
     };
     state.consultationTasks.push(task);

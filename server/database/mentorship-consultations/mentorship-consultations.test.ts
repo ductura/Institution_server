@@ -1,0 +1,120 @@
+// The agreed tasks of the mentorship consultation store over a fake withActor
+// (SRV-ED-1): the statements and parameters, the kind and deadline read with
+// the task, a day that does not exist refused before the database. Every value is invented.
+import { describe, expect, it } from "vitest";
+
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { createMentorshipConsultationStore } from "./index.ts";
+
+const TOKEN = "izmisljeni-token-nastavnika-000000000000001";
+const DOCUMENT = "izmisljeni-rad-0001";
+const RECORD = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11";
+const TASK = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c41";
+const AT = new Date("2026-12-04T12:00:00.000Z");
+
+/** A database row: the camelCase keys of the test become the snake_case columns. */
+const taskRow = (extra: Record<string, unknown> = {}) =>
+  Object.fromEntries(
+    Object.entries({
+      id: TASK,
+      recordId: RECORD,
+      taskPosition: 1,
+      body: "Izmišljeni zadatak.",
+      done: false,
+      markedAt: null,
+      createdAt: AT,
+      kind: null,
+      dueOn: null,
+      ...extra,
+    }).map(([key, value]) => [key.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`), value]),
+  );
+
+/** The write answers its id; the list statement answers `rows`. */
+function fake(rows: Record<string, unknown>[]) {
+  const seen: { sql: string; values: readonly unknown[] }[] = [];
+  const withActor = (async (_token, fn) =>
+    fn({
+      async query(sql: string, values: readonly unknown[] = []) {
+        seen.push({ sql, values });
+        const answer = sql.includes("list_consultation_tasks") ? rows : [{ id: TASK }];
+        return { rows: answer, rowCount: answer.length };
+      },
+    } as unknown as ActorTransaction)) as WithActor;
+  return { store: createMentorshipConsultationStore(withActor), seen };
+}
+
+describe("tasks", () => {
+  it("reads each task with its kind and deadline, null where it has none", async () => {
+    const { store, seen } = fake([
+      taskRow(),
+      taskRow({ id: RECORD, kind: "agreement", dueOn: "2026-12-20" }),
+      taskRow({ id: DOCUMENT, kind: null, dueOn: "2026-12-21" }),
+    ]);
+    const tasks = await store.tasks(TOKEN, DOCUMENT);
+    expect(tasks.map((t) => [t.kind, t.dueOn])).toEqual([
+      [null, null],
+      ["agreement", "2026-12-20"],
+      [null, "2026-12-21"],
+    ]);
+    expect(seen[0]?.sql).toContain("list_consultation_task_details($1)");
+    expect(seen[0]?.sql).toContain("LEFT JOIN");
+    expect(seen[0]?.values).toEqual([DOCUMENT]);
+  });
+});
+
+describe("addTask", () => {
+  it("calls the v2 function with the kind and the deadline and answers the task as listed", async () => {
+    const { store, seen } = fake([taskRow({ kind: "teacher_task", dueOn: "2026-12-20" })]);
+    const task = await store.addTask(TOKEN, DOCUMENT, RECORD, "Izmišljeni zadatak.", {
+      kind: "teacher_task",
+      dueOn: "2026-12-20",
+    });
+    expect(seen[0]?.sql).toContain(
+      "collaboration.add_consultation_task_v2($1, $2::uuid, $3::text, $4::text, $5::date)",
+    );
+    expect(seen[0]?.values).toEqual([
+      DOCUMENT,
+      RECORD,
+      "Izmišljeni zadatak.",
+      "teacher_task",
+      "2026-12-20",
+    ]);
+    expect(task).toMatchObject({ id: TASK, kind: "teacher_task", dueOn: "2026-12-20" });
+  });
+
+  it("sends nulls for a plain task", async () => {
+    const { store, seen } = fake([taskRow()]);
+    const task = await store.addTask(TOKEN, DOCUMENT, RECORD, "Zadatak.");
+    expect(seen[0]?.values).toEqual([DOCUMENT, RECORD, "Zadatak.", null, null]);
+    expect(task).toMatchObject({ kind: null, dueOn: null });
+  });
+
+  it("refuses a day that does not exist with ZD422 before any statement", async () => {
+    for (const dueOn of [
+      "2026-02-30",
+      "2026-13-01",
+      "2026-00-10",
+      "2026-04-31",
+      "2027-02-29",
+      "0000-01-01",
+      "20.12.2026",
+      "2026-1-1",
+      "",
+    ]) {
+      const { store, seen } = fake([taskRow()]);
+      await expect(
+        store.addTask(TOKEN, DOCUMENT, RECORD, "Zadatak.", { kind: null, dueOn }),
+      ).rejects.toMatchObject({ code: "ZD422" });
+      expect(seen).toEqual([]);
+    }
+  });
+
+  it("accepts a leap day and the last day of a month", async () => {
+    for (const dueOn of ["2028-02-29", "2026-12-31", "2026-04-30"]) {
+      const { store } = fake([taskRow({ dueOn: dueOn })]);
+      await expect(
+        store.addTask(TOKEN, DOCUMENT, RECORD, "Zadatak.", { kind: null, dueOn }),
+      ).resolves.toMatchObject({ dueOn });
+    }
+  });
+});

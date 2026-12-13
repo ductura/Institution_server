@@ -2321,6 +2321,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
   },
+  // SRV-ED-1 (Ductus#2071 c.7666470362): the teacher editor's server state; Ductus has no such routes.
+  "app/api/teacher/comment-bank-usage/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  "app/api/teacher/comment-bank/[entryId]/uses/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  "app/api/works/[documentId]/revision-plans/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
+  "app/api/works/[documentId]/revision-plans/[planId]/items/[itemId]/steps/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7666470362",
+  },
 };
 
 /**

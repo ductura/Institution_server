@@ -134,6 +134,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'consultation_record', '163-consultation-record-access.sql'),
     ('collaboration', 'consultation_task', '236-mentorship-opening-consultations.sql'),
     ('collaboration', 'consultation_task_mark', '236-mentorship-opening-consultations.sql'),
+    ('collaboration', 'consultation_task_detail', '356-teacher-editor-server-state.sql'),
     ('collaboration', 'direct_edit_setting', '200-teacher-direct-edit.sql'),
     ('collaboration', 'direct_edit_setting_change', '200-teacher-direct-edit.sql'),
     ('collaboration', 'exercise_rubric_publication', '307-exercise-rubric-publication.sql'),
@@ -150,6 +151,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'revision_request_version', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_response', '110-collaboration-revision-request.sql'),
     ('collaboration', 'revision_send', '259-collaboration-revision-send.sql'),
+    ('collaboration', 'revision_plan', '356-teacher-editor-server-state.sql'),
+    ('collaboration', 'revision_plan_item', '356-teacher-editor-server-state.sql'),
+    ('collaboration', 'revision_plan_step', '356-teacher-editor-server-state.sql'),
     ('collaboration', 'self_note_key', '242-self-note-sealed.sql'),
     ('collaboration', 'suggestion', '260-collaboration-suggestion.sql'),
     ('collaboration', 'suggestion_application', '346-suggestion-application.sql'),
@@ -398,7 +402,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 302, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 306, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
