@@ -4954,6 +4954,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
+  -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
+  ('collaboration.get_work_review_v2(text)'),
   ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
   ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
   ('collaboration.list_consultation_tasks(text)'),

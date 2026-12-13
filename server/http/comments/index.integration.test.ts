@@ -363,6 +363,7 @@ const WORK = rows({
 const reviewRows = (reviewed: number | null, current: number, submitted: readonly number[]) => {
   const mark = rows({
     reviewedRevision: reviewed === null ? null : String(reviewed),
+    reviewedAt: reviewed === null ? null : AT,
     currentRevision: String(current),
   });
   query.mockResolvedValueOnce(mark);
@@ -376,10 +377,13 @@ const changes = () =>
   fetch(`${base()}/works/izmisljeni-rad/changes-since-review`, { headers: cookie });
 
 it("answers the changes without asking for a comparison before a review or when nothing changed", async () => {
-  query.mockResolvedValueOnce(rows({ reviewedRevision: null, currentRevision: "4" }));
+  query.mockResolvedValueOnce(
+    rows({ reviewedRevision: null, reviewedAt: null, currentRevision: "4" }),
+  );
   query.mockResolvedValueOnce(rows());
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: null,
+    reviewedAt: null,
     currentRevision: 4,
     fromRevision: null,
     toRevision: null,
@@ -392,6 +396,7 @@ it("answers the changes without asking for a comparison before a review or when 
   reviewRows(4, 4, [4]);
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: 4,
+    reviewedAt: AT.toISOString(),
     currentRevision: 4,
     fromRevision: 4,
     toRevision: 4,
@@ -410,6 +415,7 @@ it("shows nothing the student wrote after the submission when no new submission 
   reviewRows(5, 9, [5]);
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: 5,
+    reviewedAt: AT.toISOString(),
     currentRevision: 9,
     fromRevision: 5,
     toRevision: 5,
@@ -438,6 +444,7 @@ it("compares the last reviewed submission with the last submission, never the cu
   compare.mockResolvedValueOnce({ status: "ok", from: 2, to: 5, blocks, moves });
   expect(await (await changes()).json()).toEqual({
     reviewedRevision: 3,
+    reviewedAt: AT.toISOString(),
     currentRevision: 9,
     fromRevision: 2,
     toRevision: 5,
@@ -517,6 +524,7 @@ it("reports a move when two submitted blocks with identical text swap ids", asyn
   expect(response.status).toBe(200);
   expect(await response.json()).toStrictEqual({
     reviewedRevision: 3,
+    reviewedAt: AT.toISOString(),
     currentRevision: 9,
     fromRevision: 2,
     toRevision: 5,
@@ -546,6 +554,7 @@ it("returns no structured diff without a pair of submitted revisions", async () 
   expect(response.status).toBe(200);
   expect(await response.json()).toStrictEqual({
     reviewedRevision: 5,
+    reviewedAt: AT.toISOString(),
     currentRevision: 9,
     fromRevision: 5,
     toRevision: 5,
@@ -582,7 +591,9 @@ it.each([
 });
 
 it("answers 404 when the history refuses and 503 for a malformed submission", async () => {
-  query.mockResolvedValueOnce(rows({ reviewedRevision: "2", currentRevision: "4" }));
+  query.mockResolvedValueOnce(
+    rows({ reviewedRevision: "2", reviewedAt: AT, currentRevision: "4" }),
+  );
   query.mockResolvedValueOnce(WORK);
   query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD403" }));
   expect((await changes()).status).toBe(404);
