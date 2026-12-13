@@ -92253,6 +92253,28 @@
             "group": "view"
           },
           {
+            "key": "privacy.show_presence",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "privacy"
+          },
+          {
+            "key": "privacy.photo_visibility",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "institution",
+            "values": [
+              "institution",
+              "shared"
+            ],
+            "group": "privacy"
+          },
+          {
             "key": "network.session_idle_minutes",
             "levels": [
               "network_security"

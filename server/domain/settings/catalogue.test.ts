@@ -509,6 +509,8 @@ const VIEW_DEFAULTS = [
   ["view.works_sort", "rok"],
   ["view.calendar", "tjedan"],
   ["view.show_completed", true],
+  ["privacy.show_presence", true],
+  ["privacy.photo_visibility", "institution"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
@@ -527,6 +529,8 @@ describe("personal settings", () => {
       "view.works_sort",
       "view.calendar",
       "view.show_completed",
+      "privacy.show_presence",
+      "privacy.photo_visibility",
     ]);
   });
 
@@ -582,6 +586,49 @@ describe("personal settings", () => {
       codeOf({ level: "institution", key: "view.show_completed", value: true, bound: null }),
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(defaultOf("view.show_completed")).toBe(true);
+  });
+
+  // POST-SRV-PRIVATNOST-KLJUCEVI: the personal keys of privacy.
+  it("takes both booleans for privacy.show_presence and no other level", () => {
+    expect(personal("privacy.show_presence", true)).toBeNull();
+    expect(personal("privacy.show_presence", false)).toBeNull();
+    expect(personal("privacy.show_presence", null)).toBeNull();
+    for (const value of ["true", 1, 0, "", [], {}, undefined])
+      expect(personal("privacy.show_presence", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    for (const level of ["course", "institution", "system", "network_security"])
+      expect(codeOf({ level, key: "privacy.show_presence", value: true, bound: null }), level).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+    expect(settingOf("privacy.show_presence")?.group).toBe("privacy");
+    expect(defaultOf("privacy.show_presence")).toBe(true);
+  });
+
+  it("takes only institution or shared for privacy.photo_visibility, at no bound", () => {
+    for (const value of ["institution", "shared"])
+      expect(personal("privacy.photo_visibility", value)).toBeNull();
+    expect(personal("privacy.photo_visibility", null)).toBeNull();
+    for (const value of ["", "Institution", "shared ", "everyone", "nobody", 1, true, [], {}])
+      expect(personal("privacy.photo_visibility", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+    expect(
+      codeOf({
+        level: "personal",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: { locked: true },
+      }),
+    ).toBe("SETTING_INVALID_BOUND");
+    expect(
+      codeOf({
+        level: "institution",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: null,
+      }),
+    ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    expect(settingOf("privacy.photo_visibility")?.group).toBe("privacy");
+    expect(defaultOf("privacy.photo_visibility")).toBe("institution");
   });
 
   it("takes several personal keys and refuses the whole set for any wrong item", () => {

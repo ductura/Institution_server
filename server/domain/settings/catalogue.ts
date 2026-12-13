@@ -147,6 +147,28 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: true,
     group: "view",
   }),
+  // POST-SRV-PRIVATNOST-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds):
+  // the personal keys of privacy. This only puts the keys in the catalogue;
+  // applying them when state and picture are read is POST-SRV-PRIVATNOST-PRIMJENA.
+  // show_presence: others see my state (online, busy or away). photo_visibility:
+  // the picture is seen by the whole institution ("institution") or only by
+  // people who share a course or a work with me ("shared"). The defaults keep
+  // what is seen today.
+  define({
+    key: "privacy.show_presence",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "privacy",
+  }),
+  define({
+    key: "privacy.photo_visibility",
+    levels: ["personal"],
+    kind: "enum",
+    default: "institution",
+    values: ["institution", "shared"],
+    group: "privacy",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show

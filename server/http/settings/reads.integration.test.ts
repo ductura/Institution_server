@@ -87,6 +87,8 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "view.works_sort", value: "rok", source: "default", bound: null },
       { key: "view.calendar", value: "tjedan", source: "default", bound: null },
       { key: "view.show_completed", value: true, source: "default", bound: null },
+      { key: "privacy.show_presence", value: true, source: "default", bound: null },
+      { key: "privacy.photo_visibility", value: "institution", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [

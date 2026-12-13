@@ -165,6 +165,8 @@ const VIEW = [
   "view.works_sort=rok default",
   "view.calendar=tjedan default",
   "view.show_completed=true default",
+  "privacy.show_presence=true default",
+  "privacy.photo_visibility=institution default",
 ];
 const DEFAULTS = [
   "notifications.email=true default",
