@@ -161,7 +161,7 @@ describe("work.teacher-notes.get", () => {
 
   it("a throw is 503", async () => {
     port.listNotes = async () => {
-      throw new Error("izmišljeni kvar");
+      throw new Error("zamišljeni kvar");
     };
     const v = vector(GET, "none");
     const got = await fetch((await start()) + notesPath(), { headers: headersOf(v) });
@@ -178,7 +178,7 @@ describe("work.teacher-notes.post", () => {
     expect(calls).toEqual([
       {
         method: "create",
-        args: [TOKEN, WORK, "Izmišljena bilješka: provjeriti izvor.", null],
+        args: [TOKEN, WORK, "Bilješka: provjeriti izvor.", null],
       },
     ]);
   });
@@ -187,13 +187,13 @@ describe("work.teacher-notes.post", () => {
     const v = vector(POST, "created");
     const anchor = {
       nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-      quote: "izmišljeni odlomak",
+      quote: "zamišljeni odlomak",
       prefix: "",
       suffix: "",
       startHint: 0,
       endHint: 18,
     };
-    await post(await start(), v, JSON.stringify({ text: "Izmišljeno.", anchor }));
+    await post(await start(), v, JSON.stringify({ text: "Zamišljeno.", anchor }));
     expect(calls[0]!.args[3]).toEqual(anchor);
   });
 
@@ -211,11 +211,11 @@ describe("work.teacher-notes.post", () => {
   });
 
   it.each([
-    ["an unknown field", { text: "Izmišljeno.", anchor: null, studentId: "x" }],
-    ["no anchor key", { text: "Izmišljeno." }],
-    ["a bidi control", { text: "Izmišljeno \u202E tekst", anchor: null }],
+    ["an unknown field", { text: "Zamišljeno.", anchor: null, studentId: "x" }],
+    ["no anchor key", { text: "Zamišljeno." }],
+    ["a bidi control", { text: "Zamišljeno \u202E tekst", anchor: null }],
     ["a text not in NFC", { text: "Izmišljeno", anchor: null }],
-    ["a control character", { text: "Izmišljeno\u0007", anchor: null }],
+    ["a control character", { text: "Zamišljeno\u0007", anchor: null }],
     ["an anchor with an extra key", { text: "x", anchor: { quote: "y", extra: 1 } }],
   ])("422 for %s, before the port", async (_name, body) => {
     const v = vector(POST, "created");
