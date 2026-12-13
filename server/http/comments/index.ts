@@ -453,9 +453,9 @@ function submittedChangesRoute(
       try {
         const state = await delay.reviewState(scope.token, scope.documentId);
         if (state.status !== "ok") return refusalOf(response, state.status);
-        const { reviewedRevision, currentRevision } = state;
+        const { reviewedRevision, reviewedAt, currentRevision } = state;
         const { fromRevision, toRevision } = roundOf(state);
-        const head = { reviewedRevision, currentRevision, fromRevision, toRevision };
+        const head = { reviewedRevision, reviewedAt, currentRevision, fromRevision, toRevision };
         // No submitted range means no comparison and no access log row.
         if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
           return sendJson(response, 200, { ...head, changed: false, blocks: [], moves: [] });

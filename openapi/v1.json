@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.326.0",
+    "version": "1.327.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -257480,7 +257480,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Each block may name its node as blockId, the id a comment anchor names as nodeId: a removed block by its id in fromRevision, an added or unchanged block by its id in toRevision. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable.",
+            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Each block may name its node as blockId, the id a comment anchor names as nodeId: a removed block by its id in fromRevision, an added or unchanged block by its id in toRevision. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable. reviewedAt is when the caller last marked the work reviewed (the reviewedAt of work.review.post), null exactly when reviewedRevision is null; the server always sends it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -257502,6 +257502,17 @@
                           "minimum": 1,
                           "maximum": 9007199254740991,
                           "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewedAt": {
+                      "anyOf": [
+                        {
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -258055,7 +258066,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions.",
+            "description": "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions. reviewedAt is when the caller last marked the work reviewed (the reviewedAt of work.review.post), null exactly when reviewedRevision is null; the server always sends it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -258074,6 +258085,17 @@
                           "minimum": 1,
                           "maximum": 9007199254740991,
                           "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewedAt": {
+                      "anyOf": [
+                        {
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
+                          "type": "string"
                         },
                         {
                           "type": "null"

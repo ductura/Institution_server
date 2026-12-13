@@ -20,6 +20,7 @@
         },
         "body": {
           "reviewedRevision": null,
+          "reviewedAt": null,
           "currentRevision": 4,
           "fromRevision": null,
           "toRevision": 4,
@@ -48,6 +49,7 @@
         },
         "body": {
           "reviewedRevision": 4,
+          "reviewedAt": "2026-11-21T09:00:00.000Z",
           "currentRevision": 6,
           "fromRevision": 4,
           "toRevision": 4,
@@ -76,6 +78,7 @@
         },
         "body": {
           "reviewedRevision": 3,
+          "reviewedAt": "2026-11-21T09:00:00.000Z",
           "currentRevision": 9,
           "fromRevision": 2,
           "toRevision": 5,

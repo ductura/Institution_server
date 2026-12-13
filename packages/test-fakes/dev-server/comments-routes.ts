@@ -49,7 +49,7 @@ function nextId(state: State): string {
 
 const DRAFTS = new WeakMap<State, Draft[]>();
 const BANKS = new WeakMap<State, Map<string, BankEntry[]>>();
-const REVIEWS = new WeakMap<State, Map<string, number>>();
+const REVIEWS = new WeakMap<State, Map<string, { revision: number; at: string }>>();
 
 const draftsOf = (state: State) => {
   let all = DRAFTS.get(state);
@@ -265,11 +265,9 @@ export const COMMENTS_HANDLERS: Handlers = {
       return { error: "not_found" };
     }
     if (work.revision < 1) return { error: "conflict" };
-    reviewsOf(state).set(`${account.id}:${work.documentId}`, work.revision);
-    return {
-      status: 200,
-      body: { reviewedRevision: work.revision, reviewedAt: now.toISOString() },
-    };
+    const mark = { revision: work.revision, at: now.toISOString() };
+    reviewsOf(state).set(`${account.id}:${work.documentId}`, mark);
+    return { status: 200, body: { reviewedRevision: mark.revision, reviewedAt: mark.at } };
   },
   "work.submitted-round.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -313,12 +311,14 @@ export const COMMENTS_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) !== "teacher") {
       return { error: "not_found" };
     }
-    const reviewed = reviewsOf(state).get(`${account.id}:${work.documentId}`) ?? null;
+    const mark = reviewsOf(state).get(`${account.id}:${work.documentId}`);
+    const reviewed = mark?.revision ?? null;
     const { fromRevision, toRevision } = submittedBounds(reviewed, work.submittedRevisions ?? []);
     return {
       status: 200,
       body: {
         reviewedRevision: reviewed,
+        reviewedAt: mark?.at ?? null,
         currentRevision: work.revision,
         fromRevision,
         toRevision,
@@ -333,12 +333,19 @@ export const COMMENTS_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) !== "teacher") {
       return { error: "not_found" };
     }
-    const reviewedRevision = reviewsOf(state).get(`${account.id}:${work.documentId}`) ?? null;
+    const mark = reviewsOf(state).get(`${account.id}:${work.documentId}`);
+    const reviewedRevision = mark?.revision ?? null;
     const { fromRevision, toRevision } = submittedBounds(
       reviewedRevision,
       work.submittedRevisions ?? [],
     );
-    const head = { reviewedRevision, currentRevision: work.revision, fromRevision, toRevision };
+    const head = {
+      reviewedRevision,
+      reviewedAt: mark?.at ?? null,
+      currentRevision: work.revision,
+      fromRevision,
+      toRevision,
+    };
     if (fromRevision === null || toRevision === null || toRevision <= fromRevision) {
       return { status: 200, body: { ...head, changed: false, blocks: [], moves: [] } };
     }
