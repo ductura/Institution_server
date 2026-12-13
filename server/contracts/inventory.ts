@@ -160,6 +160,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147669559",
   },
+  // NF-S-TIM-DOK-SRV-2: the record of a team's shared document.
+  "app/api/student/assignments/[assignmentId]/team/document/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7660234914",
+  },
+  "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/document/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7660234914",
+  },
   "app/api/courses/[id]/team/view/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7076689558",
@@ -2276,6 +2285,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/assessment-objection-trail/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-N-PRIGOVOR-SRV, orchestrator 6 Dec 2026)",
+  },
+  "app/api/notifications/retention-warnings/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
   },
 };
 

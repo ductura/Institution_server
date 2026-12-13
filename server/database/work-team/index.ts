@@ -55,6 +55,10 @@ const TEACHER_TEAMS = `SELECT team_id AS "teamId", student_id AS "studentId", gi
   FROM app.teacher_teams($1::uuid)`;
 const CREATE_TEAM = "SELECT app.teacher_create_team($1::uuid) AS id";
 const TEAM_MEMBER = "SELECT app.teacher_team_member($1::uuid, $2::uuid, $3::uuid, $4::text)";
+// NF-S-TIM-DOK-SRV-2: the segments of a team's shared document with their authors.
+const TEAM_DOCUMENT = `SELECT document_id AS "documentId", revision, author_id AS "authorId",
+    given_name AS "givenName", family_name AS "familyName", accepted_minute AS "acceptedMinute"
+  FROM app.team_document_record($1::uuid, $2::uuid)`;
 
 /** The refusal the RPCs give for an input they would not accept, so the route answers 422 before a round trip. */
 function invalidInput(): never {
@@ -187,6 +191,28 @@ function teamsOf(rows: readonly TeacherTeamRow[]) {
   };
 }
 
+/** One accepted segment of a team's shared document, as app.team_document_record gives it. */
+export type TeamDocumentRowOf = {
+  documentId: string;
+  /** Null only in the one row of a document opened without a segment yet. */
+  revision: string | number | null;
+  authorId: string | null;
+  givenName: string | null;
+  familyName: string | null;
+  acceptedMinute: Date | null;
+};
+/** The rows of a team's shared document, or why there is none to read (teams off or separate parts). */
+export type TeamDocumentRows = { state: "disabled" } | { state: "rows"; rows: TeamDocumentRowOf[] };
+
+async function teamDocumentRows(
+  tx: ActorTransaction,
+  assignmentId: string,
+  teamId: string,
+): Promise<TeamDocumentRows> {
+  const { rows } = await tx.query<TeamDocumentRowOf>(TEAM_DOCUMENT, [assignmentId, teamId]);
+  return { state: "rows", rows };
+}
+
 /**
  * Where the per-member records of the contribution come from. SRV-1222 (the
  * stored record per submission, provenance-share-v1 §7) is not on this base, so
@@ -284,6 +310,34 @@ export function createWorkTeamStore(withActor: WithActor, source: ContributionSo
       withActor(token, async (tx) => {
         await tx.query(TEAM_MEMBER, [assignmentId, teamId, input.studentId, input.action]);
         return { updated: true as const };
+      }),
+    /**
+     * NF-S-TIM-DOK-SRV-2: the record of the student's own team's shared document.
+     * Teams off or separate parts is `disabled`; no team is no rows (`none`).
+     */
+    studentTeamDocument: (token: string, assignmentId: string) =>
+      withActor(token, async (tx): Promise<TeamDocumentRows> => {
+        const own = await studentState(tx, assignmentId);
+        if (own.state === "disabled" || own.documentMode !== "shared_document") {
+          return { state: "disabled" };
+        }
+        if (own.state === "none") return { state: "rows", rows: [] };
+        return teamDocumentRows(tx, assignmentId, own.team.teamId);
+      }),
+    /** The record of one team's shared document, for the teachers of the course: the same answer. */
+    teacherTeamDocument: (token: string, assignmentId: string, teamId: string) =>
+      withActor(token, async (tx): Promise<TeamDocumentRows> => {
+        const { rows } = await tx.query<TeacherTeamRow>(TEACHER_TEAMS, [assignmentId]);
+        // Another's, an unknown and a malformed team all read the same 404.
+        if (!rows.some((row) => row.teamId === teamId)) notFound();
+        const setting = await tx.query<SettingRow>(GET_SETTING, [assignmentId]);
+        if (
+          setting.rows[0]?.enabled !== true ||
+          setting.rows[0].documentMode !== "shared_document"
+        ) {
+          return { state: "disabled" };
+        }
+        return teamDocumentRows(tx, assignmentId, teamId);
       }),
     /** The contribution of the student's own team: the same answer the teacher reads. */
     studentContribution: (token: string, assignmentId: string) =>

@@ -1303,6 +1303,13 @@ export type Operations = {
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error";
   };
+  "notifications.retention-warnings.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "retention_warning"; "targetId": string; "documentId": string; "deletesAt": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.returned-for-revision.list.get": {
     params: undefined;
     query: { "before"?: string };
@@ -2598,6 +2605,13 @@ export type Operations = {
     success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "pending" } | { "state": "failed" } | { "state": "ready"; "members": ({ "givenName": string; "familyName": string; "categories": ({ "category": "written" | "ai_transferred" | "pasted" | "imported" | "unattributed"; "codePoints": number })[]; "totalCodePoints": number })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.work-team-document.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "ready"; "documentId": string; "changes": ({ "revision": number; "author": { "givenName": string; "familyName": string }; "acceptedAt": string })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.work-team.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -3548,6 +3562,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "pending" } | { "state": "failed" } | { "state": "ready"; "members": ({ "givenName": string; "familyName": string; "categories": ({ "category": "written" | "ai_transferred" | "pasted" | "imported" | "unattributed"; "codePoints": number })[]; "totalCodePoints": number })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.work-team-document.get": {
+    params: { "assignmentId": string; "teamId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "ready"; "documentId": string; "changes": ({ "revision": number; "author": { "givenName": string; "familyName": string }; "acceptedAt": string })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "teacher.work-team-member.post": {

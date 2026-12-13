@@ -684,6 +684,7 @@ export {
   QuestionnaireNotificationsPage,
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
+  RetentionWarningNotificationsPage,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
