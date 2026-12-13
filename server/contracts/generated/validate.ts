@@ -3009,6 +3009,55 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "push.preferences.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['revision'] === 'boolean') &&
+      (typeof value['deadline'] === 'boolean') &&
+      (typeof value['mentorComment'] === 'boolean') &&
+      Object.getOwnPropertyNames(value).length === 3
+    )
+  }),
+  "push.subscription.delete:body": (() => {
+  const local0 = /^https:\/\//;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['endpoint'] === 'string') &&
+      value['endpoint'].length <= 2048 &&
+      value['endpoint'].length >= 9 &&
+      local0.test(value['endpoint']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "push.subscription.put:body": (() => {
+  const local0 = /^https:\/\//;
+  const local1 = /^[A-Za-z0-9_-]+={0,2}$/;
+  const local2 = /^[A-Za-z0-9_-]+={0,2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedKeys = (typeof value === 'object' && value !== null ? value['keys'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['endpoint'] === 'string') &&
+      value['endpoint'].length <= 2048 &&
+      value['endpoint'].length >= 9 &&
+      local0.test(value['endpoint']) &&
+      (typeof value['keys'] === 'object' && value['keys'] !== null && !Array.isArray(value['keys'])) &&
+      (typeof nestedKeys['p256dh'] === 'string') &&
+      nestedKeys['p256dh'].length <= 89 &&
+      nestedKeys['p256dh'].length >= 87 &&
+      local1.test(nestedKeys['p256dh']) &&
+      (typeof nestedKeys['auth'] === 'string') &&
+      nestedKeys['auth'].length <= 24 &&
+      nestedKeys['auth'].length >= 22 &&
+      local2.test(nestedKeys['auth']) &&
+      Object.getOwnPropertyNames(value['keys']).length === 2 &&
+      (value['expirationTime'] !== undefined ? (((Number.isFinite(value['expirationTime'])) || ((value['expirationTime'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['endpoint', 'keys', 'expirationTime'].includes(key))
+    )
+  }
+  })(),
   "settings.personal.patch:body": (() => {
   const local0 = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
   return function check(value: Record<string, unknown>): boolean {

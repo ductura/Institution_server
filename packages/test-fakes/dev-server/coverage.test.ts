@@ -3945,6 +3945,44 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // SRV-PUSH: Web Push is on in the fake with an invented key; the subscription and the switches are kept per account.
+  "push.status.get": { request: { path: "/api/v1/push", as: "student" } },
+  "push.subscription.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/push/subscription",
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1",
+        keys: {
+          p256dh:
+            "BCKJTZejc05MNHYvf8VVrdvek1JPDgwACEjnWiHRvDnV2pF1PRPxlFCBCKSi5DNFSvtJoNAnZTR2hkWtOxabYIg",
+          auth: "Jg5HRNWQ475bysx4SjIoaQ",
+        },
+        expirationTime: null,
+      },
+    },
+  },
+  "push.subscription.delete": {
+    request: {
+      method: "DELETE",
+      path: "/api/v1/push/subscription",
+      as: "student",
+      headers: ORIGIN,
+      body: { endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1" },
+    },
+  },
+  "push.preferences.get": { request: { path: "/api/v1/push/preferences", as: "student" } },
+  "push.preferences.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/push/preferences",
+      as: "student",
+      headers: ORIGIN,
+      body: { revision: true, deadline: false, mentorComment: true },
+    },
+  },
   "work.milestone-versions.cloud-source.get": {
     prepare: (state) => {
       registerFakeCloudMilestoneVersion(state, {

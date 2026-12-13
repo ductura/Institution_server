@@ -1,11 +1,12 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all seven here: the receipt signing worker, the
+// server/worker-main.ts builds all eight here: the receipt signing worker, the
 // reconstruction checkpoint worker, the submission verdict worker, the nightly
 // chain check (EVID-ULOGE-BAZE), the daily checkpoint worker
 // (EVID-DNEVNI-ZIG), the student data export worker (PRAVO-IZVOZ-STUDENT,
-// SRV-1308) and the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
-// reports' purge, over the retention login RETENTION_DATABASE_URL). Every
+// SRV-1308), the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
+// reports' purge, over the retention login RETENTION_DATABASE_URL) and the Web
+// Push sender (SRV-PUSH, off until its switch and VAPID keys). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
@@ -13,6 +14,7 @@
 import {
   createEvidenceChainCheck,
   createProblemReportRetention,
+  createPushQueue,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
@@ -66,6 +68,7 @@ import { PURGE_PROBLEM_REPORTS_JOB, registerPurgeProblemReports } from "../suppo
 import {
   createChainCheckWorker,
   createDailyRootWorker,
+  createPushWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createRetentionWorker,
@@ -73,6 +76,7 @@ import {
   type ChainCheckWorker,
   type DailyRootWorker,
   type LogsChainCheckPort,
+  type PushWorker,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type RetentionJob,
@@ -82,6 +86,7 @@ import {
 
 import { evidenceIngestDependencies, type EvidenceIngestDependencies } from "./evidence-deps.ts";
 import { ownWorksExportNotice } from "./portable-record/index.ts";
+import { createPushDeliver, createPushSend, pushConfigOf, type PushConfig } from "./push/index.ts";
 import { RECEIPT_PDF_LABELS } from "./receipt-pdf.ts";
 import {
   isStudentDataExportDirectory,
@@ -138,8 +143,13 @@ export function workerEnvironmentProblems(env: Env): string[] {
   const anchor = anchorOf(env, fetch);
   if (anchor.status === "invalid")
     for (const problem of anchor.problems) problems.push(`anchor configuration: ${problem}`);
+  // SRV-PUSH: only with the switch on; the problems name a variable, never a value.
+  for (const problem of pushConfigProblems(pushConfigOf(env))) problems.push(problem);
   return problems;
 }
+
+const pushConfigProblems = (config: PushConfig): readonly string[] =>
+  config.enabled ? [] : config.problems;
 
 /**
  * The replayer of the checkpoint recorder for a work whose revision 0 declares
@@ -167,7 +177,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The seven workers of the process and the one call that ends them and the pool. */
+/** The eight workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
@@ -180,6 +190,8 @@ export type WorkerProcess = {
   readonly studentDataExport: StudentDataExportWorker;
   /** The retention jobs: the problem reports' purge after 180 days (PIL-PRIJAVA-PROBLEMA-SRV). */
   readonly retention: RetentionWorker;
+  /** The sender of Web Push (SRV-PUSH); off until the switch and the VAPID keys. */
+  readonly push: PushWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -225,6 +237,10 @@ export type WorkerProcessOptions = {
    * retention jobs do not run. Tests pass a fake.
    */
   readonly retentionDatabase?: RetentionPool | null;
+  /** SRV-PUSH: the push configuration; absent is the environment's (pushConfigOf). */
+  readonly push?: PushConfig;
+  /** SRV-PUSH: the network call to the push services; absent is the platform's. */
+  readonly pushFetch?: typeof fetch;
 };
 
 type AnchorParts =
@@ -301,7 +317,7 @@ function lazyRetentionPool(): RetentionPool {
 }
 
 /**
- * Builds the seven workers over one pool, one signer and one storage. Throws
+ * Builds the eight workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -438,6 +454,19 @@ export function createWorkerProcess(
     log,
   });
 
+  // SRV-PUSH: off until the owner turns the switch on with the VAPID keys in the environment.
+  const pushConfig = options.push ?? pushConfigOf(env);
+  const push = createPushWorker({
+    queue: createPushQueue(db),
+    deliver: pushConfig.enabled
+      ? createPushDeliver({
+          keys: pushConfig.keys,
+          send: createPushSend(options.pushFetch ?? fetch),
+        })
+      : null,
+    log,
+  });
+
   const workers = [
     signing,
     reconstruction,
@@ -446,6 +475,7 @@ export function createWorkerProcess(
     dailyRoot,
     studentDataExport,
     retention,
+    push,
   ] as const;
   let stopping: Promise<void> | null = null;
   return {
@@ -456,6 +486,7 @@ export function createWorkerProcess(
     dailyRoot,
     studentDataExport,
     retention,
+    push,
     start() {
       for (const worker of workers) worker.start();
     },

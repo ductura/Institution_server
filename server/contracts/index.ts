@@ -32,6 +32,7 @@ import {
   sessionsLiveRoutes,
   appStateRoutes,
   gdocsRoutes,
+  pushRoutes,
   teacherEditorRoutes,
   actionLogRoutes,
   retentionGet,
@@ -232,6 +233,14 @@ export {
   type InfrastructureMetrics,
   type InfrastructurePoint,
   type InfrastructureRange,
+} from "./routes/index.ts";
+// SRV-PUSH: the five push routes, for server/http/push.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
@@ -907,6 +916,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...gdocsRoutes,
+  ...pushRoutes,
   ...teacherEditorRoutes,
   ...actionLogRoutes,
   retentionGet,

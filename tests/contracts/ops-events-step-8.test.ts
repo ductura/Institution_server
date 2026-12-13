@@ -44,6 +44,7 @@ import {
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
   createClientErrorRoute,
@@ -816,6 +817,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createResearchAttachmentRoutesFor",
     () => createResearchAttachmentRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  // SRV-PUSH: Web Push status, subscription and switches; the switch is off.
+  ["createPushRoutesFor", () => createPushRoutesFor(STAND_IN, {})],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
   ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],

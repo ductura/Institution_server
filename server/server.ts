@@ -90,6 +90,7 @@ import {
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createPushRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
@@ -786,6 +787,8 @@ async function main(): Promise<void> {
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      // SRV-PUSH: Web Push subscriptions and switches, off until PUSH_ENABLED and the VAPID keys.
+      ...createPushRoutesFor(databases.main, process.env),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and
       // storage as commit; the time is the database's, never the client's.
       // EVID-ZIG-PREDAJE: each receipt is then time stamped (RFC 3161) in the background.

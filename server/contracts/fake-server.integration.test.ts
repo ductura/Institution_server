@@ -35,8 +35,14 @@ function send(
   headers: Record<string, string> = {},
   body: string | Buffer = "",
 ): Promise<Reply> {
+  // Node frames a DELETE body with neither a length nor chunks, as a browser does not:
+  // a DELETE that carries a body (push.subscription.delete, SRV-PUSH) names its length.
+  const framed =
+    method === "DELETE" && body.length > 0 && headers["content-length"] === undefined
+      ? { ...headers, "content-length": String(Buffer.byteLength(body)) }
+      : headers;
   return new Promise((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, method, path, headers }, (res) => {
+    const req = request({ host: "127.0.0.1", port, method, path, headers: framed }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (chunk: Buffer) => chunks.push(chunk));
       res.on("end", () =>
@@ -284,7 +290,8 @@ describe("fake server over HTTP", () => {
     // work.revision-plan-steps.post five each.
     // SRV-PREDANO-1: teacher.private-notes.put five.
     // SRV-PREDANO-3: teacher.reading-progress.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1546);
+    // SRV-PUSH: push.subscription.put, push.subscription.delete and push.preferences.put five each.
+    expect(VECTORS.length - overHttp.length).toBe(1561);
     expect(
       VECTORS.filter(
         (v) =>
