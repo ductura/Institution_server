@@ -11,6 +11,7 @@ import { createCommentRoutesFor } from "./index.ts";
 const DOC = "izmisljeni-rad-v4";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000e3";
 const PACKAGE = "paket-izmisljeni-v4-komentari";
+const REVIEWED_AT = new Date("2026-11-21T09:00:00.000Z");
 it("returns V4 tables and code from the submitted range and preserves the old response", async () => {
   const { tableId, codeId, originalCode, codeEdit, rows, editedRows } = V4_REVIEW;
   const { segments, hashes } = buildV4ReviewWork(DOC);
@@ -25,8 +26,8 @@ it("returns V4 tables and code from the submitted range and preserves the old re
   }
   const query = vi.fn(async (sql: string) => {
     const result = (items: Record<string, unknown>[]) => ({ rows: items, rowCount: items.length });
-    if (sql.includes("collaboration.get_work_review"))
-      return result([{ reviewedRevision: "3", currentRevision: "9" }]);
+    if (sql.includes("collaboration.get_work_review_v2"))
+      return result([{ reviewedRevision: "3", reviewedAt: REVIEWED_AT, currentRevision: "9" }]);
     if (sql.includes("app.teacher_work_get"))
       return result([
         {
@@ -71,6 +72,7 @@ it("returns V4 tables and code from the submitted range and preserves the old re
     const code = { language: "python", caption: "Izračun" };
     expect(body).toMatchObject({
       reviewedRevision: 3,
+      reviewedAt: REVIEWED_AT.toISOString(),
       currentRevision: 9,
       fromRevision: 2,
       toRevision: 5,
