@@ -949,6 +949,12 @@ export type FakeProblemReport = Omit<
 > & {
   readonly reporterId: string;
   statusChangedById: string | null;
+  /** NF-O-PRIJAVE-SRV: when the administrator passed it on; absent or null while not. */
+  escalatedAt?: string | null;
+  /** The operator's state, "open" while absent, and the operator it is assigned to. */
+  operatorState?: "open" | "in_progress" | "resolved";
+  operatorAssigneeId?: string | null;
+  operatorStateChangedAt?: string | null;
 };
 
 /** Three invented reports, one of each kind, so the screens have rows to show. */

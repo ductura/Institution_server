@@ -40,6 +40,19 @@ SELECT is(
           || CASE WHEN has_function_privilege('public', p.oid, 'EXECUTE') THEN ' public' ELSE '' END, ' | ' ORDER BY p.proname)
    FROM pg_proc p
    WHERE p.proname LIKE '%problem\_report%'),
+  -- NF-O-PRIJAVE-SRV (360): the operator's inbox, the escalation and the own
+  -- reports; the inbox's guard is the owner's.
+  'escalate_problem_report(p_reference text) TABLE(reference text, escalated_at timestamp with time zone, changed boolean) '
+  'v definer search_path="" app | my_problem_reports(p_limit integer) TABLE(reference text, category text, created_at '
+  'timestamp with time zone, status text, status_changed_at timestamp with time zone, escalated boolean, operator_state '
+  'text, operator_state_changed_at timestamp with time zone) s definer search_path="" app | '
+  'operator_problem_report_guard() trigger v search_path="" | operator_problem_report_update(p_reference text, p_state '
+  'text, p_assignee uuid) TABLE(reference text, institution_id uuid, state text, assignee_id uuid, state_changed_at '
+  'timestamp with time zone, changed boolean) v definer search_path="" app | operator_problem_reports(p_limit integer) '
+  'TABLE(reference text, institution_id uuid, category text, escalated_at timestamp with time zone, route text, '
+  'app_version text, browser_family text, browser_major integer, sync_state text, api_version text, created_at '
+  'timestamp with time zone, state text, assignee_id uuid, state_changed_at timestamp with time zone) s definer '
+  'search_path="" app | '
   'problem_report_reader(OUT user_id uuid, OUT institution_id uuid, OUT is_admin boolean, OUT is_engineer boolean, '
   'OUT is_teacher boolean) record s search_path="" | problem_report_reporter_role() text s search_path="" | '
   'problem_report_retention() interval i search_path="" | problem_report_routed_to(p_category text, p_course_id uuid, '
@@ -57,7 +70,8 @@ SELECT is(
   'p_browser_major integer, p_sync_state text) text v definer search_path="" app',
   'the calls for ductus_app (submit, the course report, and since SRV-ADMIN-1 the routed read and the state) take no '
   'user, institution or work, the helpers (since PIL-PRIJAVA-PROBLEMA-SRV also role, retention and trail guard) are '
-  'the owner''s, the purge is not the web role''s (340), and PUBLIC calls none'
+  'the owner''s, the purge is not the web role''s (340), since NF-O-PRIJAVE-SRV (360) the operator''s inbox, its '
+  'change (whose only account is an operator as assignee), the escalation and the own reports, and PUBLIC calls none'
 );
 SELECT ok(
   (SELECT c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
