@@ -3390,6 +3390,90 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  // NF-ORIG-SEDMA-VRSTA: the seven kinds, the change and its explanation, the second thresholds.
+  "work.origin-composition-second.get": {
+    before: [
+      {
+        path: `/api/v1/works/${IDS.document}/origin-changes`,
+        as: "student",
+        headers: ORIGIN,
+        body: { kind: "unknown_input", characters: 30 },
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/origin-composition/v2`, as: "nastavnik" },
+  },
+  "work.origin-changes.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/origin-changes`,
+      as: "student",
+      headers: ORIGIN,
+      body: { kind: "unknown_input", characters: 30 },
+    },
+  },
+  "work.origin-change-explanation.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/origin-changes/explanation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { changeId: "5c2a9e14-7b3d-4f61-9a08-2d4e6b8c0f13" },
+    },
+  },
+  "institution.origin-thresholds-second.get": {
+    before: [
+      {
+        path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+        method: "PUT",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { thresholdPercent: 20, strictness: "hard" },
+      },
+    ],
+    request: { path: "/api/v1/institution/origin-thresholds-v2", as: "administrator" },
+  },
+  "institution.origin-threshold-second.put": {
+    request: {
+      path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+      method: "PUT",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { thresholdPercent: 20, strictness: "hard" },
+    },
+  },
+  "institution.origin-threshold-second.delete": {
+    before: [
+      {
+        path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+        method: "PUT",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { thresholdPercent: 20, strictness: "hard" },
+      },
+    ],
+    request: {
+      path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+      method: "DELETE",
+      as: "administrator",
+      headers: ORIGIN,
+    },
+  },
+  "work.origin-thresholds-second.get": {
+    before: [
+      {
+        path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+        method: "PUT",
+        as: "administrator",
+        headers: ORIGIN,
+        body: { thresholdPercent: 0, strictness: "soft" },
+      },
+      {
+        path: `/api/v1/works/${IDS.document}/origin-changes`,
+        as: "student",
+        headers: ORIGIN,
+        body: { kind: "unknown_input", characters: 30 },
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/origin-thresholds/v2`, as: "nastavnik" },
+  },
   "work.event-disputes.post": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: CREATE_EVENT_DISPUTE,
