@@ -16,6 +16,11 @@
 //   (export-recipient-v1 §6, C7 and C8: the artefact has its own deadline,
 //   whether the link was used or not, and its removal never extends the link).
 //
+// NF-S-IZVOZ-SVE-SRV: with `own`, an origin and a storage, each pass also
+// prepares the approved exports a person asked for themselves (the package of
+// all their works). They need no delivery channel: the person holds the link
+// already. Their count is in `ready`, their failures carry an `own_` prefix.
+//
 // One structured log line per pass, counts and closed reasons only, never an
 // export id, a token or content.
 import {
@@ -25,6 +30,12 @@ import {
   type StudentDataExportLink,
   type StudentDataExportStorage,
 } from "./job.ts";
+import {
+  runOwnStudentDataExportPass,
+  type OwnStudentDataExportFailure,
+  type OwnStudentDataExportJobPort,
+} from "./own-job.ts";
+import type { OwnWorksPackageOptions } from "./own-package.ts";
 import type { StudentDataExportLabels } from "./package.ts";
 
 /**
@@ -70,6 +81,15 @@ export type StudentDataExportWorkerDeps = {
   /** The configured origin of the institution (the QR of the receipt PDFs); null when unset. */
   readonly origin: string | null;
   readonly labels: StudentDataExportLabels;
+  /**
+   * NF-S-IZVOZ-SVE-SRV: the self exports' port and what their package needs
+   * beside the origin and the receipt labels (the DOCX labels, the PDF
+   * converter or null, the notice); absent: self exports are not prepared.
+   */
+  readonly own?: {
+    readonly exports: OwnStudentDataExportJobPort;
+    readonly options: Omit<OwnWorksPackageOptions, "origin" | "receiptLabels">;
+  };
   readonly log: StudentDataExportLog;
   readonly now?: () => Date;
   readonly timers?: StudentDataExportWorkerTimers;
@@ -83,7 +103,9 @@ export type StudentDataExportWorkerPass = {
   readonly ready: number;
   readonly expired: number;
   readonly removed: number;
-  readonly failures: readonly (StudentDataExportFailure | "sweep_failed")[];
+  readonly failures: readonly (
+    StudentDataExportFailure | OwnStudentDataExportFailure | "sweep_failed"
+  )[];
   readonly missing: readonly StudentDataExportMissing[];
 };
 
@@ -142,7 +164,8 @@ export function createStudentDataExportJobWorker(
   let stopped = false;
 
   async function sweep(): Promise<StudentDataExportWorkerPass> {
-    const failures: (StudentDataExportFailure | "sweep_failed")[] = [];
+    const failures: (StudentDataExportFailure | OwnStudentDataExportFailure | "sweep_failed")[] =
+      [];
     let ready = 0;
     let expired = 0;
     if (deliver !== null && origin !== null && storage !== null) {
@@ -161,6 +184,15 @@ export function createStudentDataExportJobWorker(
       const expiry = await exports.expire().catch(() => ({ status: "unavailable" }) as const);
       if (expiry.status === "ok") expired = expiry.expired;
       else failures.push("expire_unavailable");
+    }
+    if (deps.own !== undefined && origin !== null && storage !== null) {
+      const own = await runOwnStudentDataExportPass({
+        exports: deps.own.exports,
+        storage,
+        options: { ...deps.own.options, origin, receiptLabels: labels },
+      });
+      ready += own.ready;
+      failures.push(...own.failures);
     }
     let removed = 0;
     if (storage !== null) {

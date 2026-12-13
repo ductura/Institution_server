@@ -2162,6 +2162,25 @@ export const hr = {
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
   },
+  // NF-S-IZVOZ-SVE-SRV: the reasons of a refused own export of all works
+  // (student.data-exports.post) and the notice file of its package
+  // (procitaj-me.txt, server/downloads/student-data-export/own-package.ts).
+  ownWorksExport: {
+    alreadyOpen:
+      "Već imate izvoz u tijeku. Kad bude spreman, preuzmite ga poveznicom koju ste dobili.",
+    dailyLimit:
+      "U posljednja 24 sata zatražili ste tri izvoza. Novi izvoz možete zatražiti kasnije.",
+    notice: {
+      contents:
+        "U paketu su svi Vaši radovi. Za svaku predaju: predani tekst, DOCX, PDF kad je pretvorba dostupna, prenosivi zapis predaje s potvrdom i potpisom, izjava i Vaše napomene. Za rad koji niste predali: zadnja verzija spremljena na poslužitelju i potvrde poslužitelja o primljenim odsječcima.",
+      notIncluded:
+        "Povijest rada, ranije verzije spremljene na poslužitelju i vrijeme pojedine promjene nisu u paketu.",
+      signatures:
+        "Potpisi i otisci (SHA-256) pokazuju samo da zapis nije mijenjan otkad ga je poslužitelj primio. Ne pokazuju tko je tekst napisao.",
+      check:
+        "Potpise možete provjeriti bez mreže javnim ključevima iz datoteke kljucevi-potvrda.json; prenosivi zapis svake predaje ima i vlastite upute za provjeru.",
+    },
+  },
   // STU-KALENDAR-VEZA: the words of the student's calendar feed
   // (server/domain/calendar, iCalendar); {title} is the assignment's title.
   calendarFeed: {

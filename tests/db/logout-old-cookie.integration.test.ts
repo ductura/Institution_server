@@ -3855,6 +3855,11 @@ const SESSION_ROUTES = {
     }),
     live: 403,
   },
+  "student.data-exports.post": {
+    path: "/api/v1/student/data-exports",
+    body: () => ({}),
+    live: 201,
+  },
   "institution.student-data-exports-approve.post": {
     path: `/api/v1/institution/student-data-exports/${randomUUID()}/approve`,
     body: () => ({ reference: "Posao 1/2026" }),

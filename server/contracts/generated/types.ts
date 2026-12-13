@@ -2101,6 +2101,13 @@ export type Operations = {
     success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-content-sha256"?: string } };
     errorCode: "not_allowed" | "unavailable";
   };
+  "student.data-exports.post": {
+    params: undefined;
+    query: undefined;
+    body: { [key: string]: unknown };
+    success: { status: 201; body: { "exportId": string; "token": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "too_many_requests" | "unavailable";
+  };
   "student.deadline-history.get": {
     params: { "assignmentId": string };
     query: undefined;

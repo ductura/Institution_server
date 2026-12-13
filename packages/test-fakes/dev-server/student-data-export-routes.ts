@@ -8,8 +8,9 @@
 // anyone else. The fake has no worker: an export becomes ready only through
 // its state (a test's prepare). The download answers the ZIP headers without
 // bytes; the real package is built by server/privacy/student-data-export.
+// student.data-exports.post is the person's own request for all their works.
 // All values are invented.
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import type { Handlers } from "./server.ts";
 
@@ -77,6 +78,41 @@ export const STUDENT_DATA_EXPORT_HANDLERS: Handlers = {
       tokenHash: null,
     });
     return { status: 201, body: { exportId } };
+  },
+  // NF-S-IZVOZ-SVE-SRV: a signed-in person asks for the package of all their own
+  // works; the token is made here, kept as its SHA-256 and shown only in the
+  // answer. One open export at a time (409), three own requests in 24 hours (429).
+  "student.data-exports.post": ({ state, account, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const own = state.studentDataExports.filter((e) => e.studentId === account.id);
+    if (own.some((e) => OPEN.has(e.state))) {
+      return {
+        error: "conflict",
+        body: { reason: "own_export_already_open", reasonKey: "ownWorksExport.alreadyOpen" },
+      };
+    }
+    const since = now.getTime() - 24 * 60 * 60 * 1000;
+    if (
+      own.filter((e) => e.requestedBy === account.id && Date.parse(e.requestedAt) > since).length >=
+      3
+    ) {
+      return {
+        error: "too_many_requests",
+        body: { reason: "own_export_daily_limit", reasonKey: "ownWorksExport.dailyLimit" },
+      };
+    }
+    const exportId = randomUUID();
+    const token = randomBytes(32).toString("base64url");
+    state.studentDataExports.push({
+      exportId,
+      studentId: account.id,
+      requestedBy: account.id,
+      state: "requested",
+      requestedAt: now.toISOString(),
+      expiresAt: null,
+      tokenHash: studentDataExportTokenHashOf(token),
+    });
+    return { status: 201, body: { exportId, token } };
   },
   "institution.student-data-exports-approve.post": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

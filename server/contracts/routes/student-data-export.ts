@@ -198,6 +198,79 @@ export const studentDataExportStudentsGet = defineRoute({
   errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
 });
 
+// NF-S-IZVOZ-SVE-SRV: the person's own package of all their works. The reasons
+// of the two refusals of the person's own request, sent on every such answer;
+// the text behind reasonKey is in the server's catalogue (locales,
+// ownWorksExport). Optional in v1: a new response field.
+export const OWN_EXPORT_ALREADY_OPEN = "own_export_already_open";
+export const OWN_EXPORT_ALREADY_OPEN_KEY = "ownWorksExport.alreadyOpen";
+export const OWN_EXPORT_DAILY_LIMIT = "own_export_daily_limit";
+export const OWN_EXPORT_DAILY_LIMIT_KEY = "ownWorksExport.dailyLimit";
+const OwnOpenConflict = closed({
+  error: Type.Literal("conflict"),
+  ...problemFields("conflict", 409),
+  reason: Type.Optional(
+    Type.Literal(OWN_EXPORT_ALREADY_OPEN, {
+      description:
+        "An export of the caller (requested, approved or ready) is already open; sent on every 409 of the request.",
+    }),
+  ),
+  reasonKey: Type.Optional(
+    Type.Literal(OWN_EXPORT_ALREADY_OPEN_KEY, {
+      description: "The key of the reason's text in the server's catalogue (locales).",
+    }),
+  ),
+});
+const OwnDailyLimit = closed({
+  error: Type.Literal("too_many_requests"),
+  ...problemFields("too_many_requests", 429),
+  reason: Type.Optional(
+    Type.Literal(OWN_EXPORT_DAILY_LIMIT, {
+      description:
+        "The caller already made 3 requests of their own in the last 24 hours; sent on every 429 of the request.",
+    }),
+  ),
+  reasonKey: Type.Optional(
+    Type.Literal(OWN_EXPORT_DAILY_LIMIT_KEY, {
+      description: "The key of the reason's text in the server's catalogue (locales).",
+    }),
+  ),
+});
+
+export const studentOwnDataExportsPost = defineRoute({
+  id: "student.data-exports.post",
+  method: "POST",
+  path: "/api/v1/student/data-exports",
+  inventory: "app/api/student/data-exports/route.ts",
+  access: "signed_in",
+  summary:
+    "A signed-in person asks for the package of all their own works at once: exactly {}, at most 64 bytes, as application/json. Only the caller's own works are in the package. For each submission it holds the DOCX, the PDF when the converter is configured, the portable record (as student.portable-record.get) with its verifiable signature, the declaration and the notes; for a work never submitted, its last saved version and its evidence. It never holds the work history or intermediate versions, never the time of each change, and nothing in it states who wrote the text. One export may be open at a time (409 conflict) and at most 3 own requests are accepted in 24 hours (429 too_many_requests). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with student.data-export.get within 24 hours after it is ready, and the state is followed in institution.student-data-exports.get, which lists the caller's own exports.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 64,
+    body: Type.Object({}, { maxProperties: 0 }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the request is recorded; the token is shown only here",
+      body: closed({ exportId: ExportId, token: LinkToken }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(409, "conflict", OwnOpenConflict),
+    error(429, "too_many_requests", OwnDailyLimit),
+    error(503, "unavailable"),
+  ],
+});
+
 export const studentDataExportGet = defineRoute({
   id: "student.data-export.get",
   method: "GET",
@@ -225,4 +298,5 @@ export const studentDataExportRoutes = [
   studentDataExportsPost,
   studentDataExportsApprovePost,
   studentDataExportGet,
+  studentOwnDataExportsPost,
 ] as const;
