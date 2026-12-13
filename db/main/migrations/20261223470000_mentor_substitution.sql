@@ -29,9 +29,9 @@
 --
 -- What the substitute never gets (§5 rule 5, D-130): the mentor's private records. Every one of
 -- them is keyed by its author and read only by that author: institution.mentor_note (its policy asks
--- mentor_note.mentor_id and mentorship.mentor_id to be the reader), collaboration.teacher_note,
--- the comment templates, the working style. None of those is changed here, so the substitute reads
--- none of the mentor's notes, and the mentor still reads them. Nor does the substitute act as the
+-- mentor_note.mentor_id to be the reader; below, a live substitute also reads the own notes),
+-- collaboration.teacher_note, the comment templates, the working style. Author stays the key of
+-- each, so the substitute reads none of the mentor's notes and the mentor still reads them. Nor does the substitute act as the
 -- mentor where the mentorship itself is the subject: a request, an opening, a transfer, a grant of
 -- access to a third person (grant_can keeps the mentor as the only granter) and the mentor's own
 -- lists stay the mentor's.
@@ -88,7 +88,9 @@ CREATE TABLE institution.mentor_substitution (
   CONSTRAINT mentor_substitution_decided
     CHECK ((decision IS NULL) = (decided_at IS NULL) AND (decision IS NULL) = (decided_by IS NULL)),
   CONSTRAINT mentor_substitution_decider CHECK (decided_by <> substitute_id AND decided_by <> mentor_id),
-  CONSTRAINT mentor_substitution_ended CHECK ((ended_at IS NULL) = (ended_by IS NULL)),
+  -- ended_by is null only when the mentorship itself closed it (another mentor or its end) with no
+  -- person in the session; see institution.close_mentor_substitutions.
+  CONSTRAINT mentor_substitution_ended CHECK (ended_by IS NULL OR ended_at IS NOT NULL),
   FOREIGN KEY (mentorship_id, institution_id) REFERENCES institution.mentorship (id, institution_id),
   FOREIGN KEY (mentor_id, institution_id) REFERENCES identity.user_account (id, institution_id),
   FOREIGN KEY (substitute_id, institution_id) REFERENCES identity.user_account (id, institution_id),
@@ -136,6 +138,28 @@ CREATE TRIGGER mentor_substitution_fixed BEFORE UPDATE OR DELETE ON institution.
   FOR EACH ROW EXECUTE FUNCTION institution.refuse_mentor_substitution_change();
 CREATE TRIGGER mentor_substitution_no_truncate BEFORE TRUNCATE ON institution.mentor_substitution
   FOR EACH STATEMENT EXECUTE FUNCTION institution.reject_thesis_record_change();
+
+-- A change of the mentorship's mentor (a transfer) or its end closes every open substitution of it
+-- for good: ended now, by the person of the session if there is one. So a mentorship moved away and
+-- back never brings an old substitute back (Codex on #1623). Rows the trigger cannot see do not
+-- exist: every change of a mentorship row runs it.
+CREATE FUNCTION institution.close_mentor_substitutions() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  UPDATE institution.mentor_substitution s
+     SET ended_at = statement_timestamp(),
+         ended_by = (SELECT a.user_id FROM app.current_actor() a WHERE a.institution_id = NEW.institution_id)
+   WHERE s.mentorship_id = NEW.id AND s.institution_id = NEW.institution_id
+     AND s.ended_at IS NULL AND s.decision IS DISTINCT FROM 'declined';
+  RETURN NULL;
+END
+$$;
+REVOKE ALL ON FUNCTION institution.close_mentor_substitutions() FROM PUBLIC;
+CREATE TRIGGER mentorship_closes_substitutions AFTER UPDATE OF mentor_id, ended_at ON institution.mentorship
+  FOR EACH ROW
+  WHEN (OLD.mentor_id IS DISTINCT FROM NEW.mentor_id OR (OLD.ended_at IS NULL AND NEW.ended_at IS NOT NULL))
+  EXECUTE FUNCTION institution.close_mentor_substitutions();
 
 -- Whether p_user_id is, at the statement time, the confirmed and not ended substitute of the open
 -- mentorship p_mentorship_id whose mentor is still the one who proposed. A transfer of the
@@ -321,6 +345,24 @@ AS $$
     AND t.user_id <> p_student_id
     AND institution.work_relation(t.user_id, s.id) = 'teacher'
 $$;
+
+-- As 20261201100300: a note is read only by its author while that author is the mentor of the
+-- open mentorship, or now its live substitute. So a substitute reads the own notes written while
+-- substituting (institution.create_mentor_note lets the substitute write, through
+-- actor_mentorship_role) and never the mentor's (author is not the reader); the mentor never reads
+-- the substitute's (Codex on #1623).
+ALTER POLICY mentor_note_read ON institution.mentor_note
+  USING (institution_id = (SELECT app.current_institution_id())
+         AND mentor_id = (SELECT app.current_user_id())
+         AND (SELECT institution.actor_has_role('teacher'))
+         AND EXISTS (
+           SELECT 1
+           FROM institution.mentorship m
+           WHERE m.id = mentor_note.mentorship_id
+             AND m.institution_id = mentor_note.institution_id
+             AND (m.mentor_id = (SELECT app.current_user_id())
+                  OR m.id = ANY ((SELECT institution.actor_substitute_mentorship_ids())::uuid[]))
+             AND m.ended_at IS NULL));
 
 -- As 20261028100000 (the mentor reads the open mentorships it mentors): the live substitute reads
 -- the mentorship too, through an init plan.

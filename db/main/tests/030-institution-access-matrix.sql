@@ -610,6 +610,8 @@ SELECT bag_eq(
         'mentorship_transfer_item: mentorship_transfer_item_append_only 27 O', 'mentorship_transfer_item: mentorship_transfer_item_no_truncate 34 O',
         -- NF-A-MENTOR-ZAMJENA-SRV: a substitution changes only by its decision and its early end.
         'mentor_substitution: mentor_substitution_fixed 27 O', 'mentor_substitution: mentor_substitution_no_truncate 34 O',
+        -- NF-A-MENTOR-ZAMJENA-SRV: a new mentor or the end of a mentorship closes its substitutions for good.
+        'mentorship: mentorship_closes_substitutions 17 O',
         -- NF-N-ISVU-OCJ-SRV: the export changes only by its one confirmation.
         'isvu_grade_export: isvu_grade_export_fixed 27 O', 'isvu_grade_export: isvu_grade_export_no_truncate 34 O',
         'assignment_group: assignment_group_same_course 23 O',
@@ -958,6 +960,7 @@ SELECT bag_eq(
     'list_mentor_change_notifications(p_before uuid) definer app',
     -- NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute (357).
     'refuse_mentor_substitution_change()',
+    'close_mentor_substitutions() definer',
     'live_substitute(p_mentorship_id uuid, p_user_id uuid)',
     'actor_substitute_mentorship_ids() definer app',
     'mentor_substitution_status(p_decision text, p_ended_at timestamp with time zone, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone, p_still_mentor boolean)',

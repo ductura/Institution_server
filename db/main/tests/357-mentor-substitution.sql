@@ -200,10 +200,32 @@ INSERT INTO institution.mentor_substitution (institution_id, mentorship_id, ment
 VALUES (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id('vesna'),
         now() - interval '1 hour', now() + interval '2 days', 'confirmed', now(), pg_temp.id('iva'));
 SELECT is(pg_temp.vesna_rights(), 'true true false teacher teacher true 1 teacher', 'a live substitution again');
+
+-- The substitute's own working notes: written and read back by her only; Marko's stay his.
+SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.create_mentor_note({ms1}, ''Izmišljena bilješka zamjenice.'')'),
+  '1', 'Vesna writes a note of her own while substituting');
+SELECT is(pg_temp.ask('vesna', 'SELECT string_agg(body, '','') FROM institution.mentor_note'), 'Izmišljena bilješka zamjenice.',
+  'she reads her own note back, and only it');
+SELECT is(pg_temp.ask('marko', 'SELECT string_agg(body, '','') FROM institution.mentor_note'), 'Izmišljena bilješka mentora.',
+  'Marko reads only his own');
+
 UPDATE institution.mentorship SET mentor_id = pg_temp.id('nina') WHERE id = pg_temp.id('ms1');
 SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none', 'another mentor: the substitution is over');
+SELECT is((SELECT count(*)::int FROM institution.mentor_substitution
+            WHERE mentorship_id = pg_temp.id('ms1') AND ended_at IS NULL AND decision IS DISTINCT FROM 'declined'), 0,
+  'the change of mentor closed every open substitution for good');
 UPDATE institution.mentorship SET mentor_id = pg_temp.id('marko') WHERE id = pg_temp.id('ms1');
+SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none',
+  'moved back to Marko, the old substitution does not come back');
+SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.mentor_note'), '0',
+  'nor do her notes once she is no longer the substitute');
+
 -- Without the confirmed teacher role the substitute has nothing either.
+INSERT INTO institution.mentor_substitution (institution_id, mentorship_id, mentor_id, substitute_id, starts_at, ends_at,
+                                             decision, decided_at, decided_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id('vesna'),
+        now() - interval '1 hour', now() + interval '2 days', 'confirmed', now(), pg_temp.id('iva'));
+SELECT is(pg_temp.vesna_rights(), 'true true false teacher teacher true 1 teacher', 'a new live substitution');
 UPDATE institution.institution_role SET revoked_at = now()
  WHERE user_id = pg_temp.id('vesna') AND role = 'teacher' AND institution_id = pg_temp.id('fak_a');
 SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none', 'a revoked role closes it');
