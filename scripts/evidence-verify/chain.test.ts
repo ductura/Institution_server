@@ -12,8 +12,19 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  applySheetSteps,
+  applySlideSteps,
+  canonicalEvidenceSegmentV2,
   canonicalizeJcs,
+  digestCanonicalDocumentV2,
   digestEvidenceReceiptPayloadV2,
+  EVIDENCE_CANONICALIZATION_V2,
+  EVIDENCE_HASH_ALGORITHM_V2,
+  EVIDENCE_SEGMENT_SCHEMA_V2,
+  SHEET_STEP_FORMAT_V1,
+  sheetRevisionZeroDocument,
+  SLIDE_STEP_FORMAT_V1,
+  slidesRevisionZeroDocument,
   evidenceLogInclusionProof,
   evidenceLogLeafHash,
   evidenceLogRoot,
@@ -602,6 +613,142 @@ describe("the evidence chain of a work of document v2", () => {
     const work = await buildV2Work({ formats: ["ductus-edit-steps-v1", "ductus-edit-steps-v3"] });
     const outcome = await check(await v2Package(work));
     expect(outcome).toMatchObject({ exitCode: 1, problem: "unsupported_format" });
+    expect(outcome.at).toMatchObject({ segment: 2 });
+  });
+});
+
+// SRV-DNEVNIK-WORKER-PRAVA (review of #1612, t. 2): the shared check reads a
+// slides and a spreadsheet work with this server's own replayers, so the
+// nightly check never reports such a work as a break of an unknown format.
+describe("the evidence chain of a slides or spreadsheet work", () => {
+  const SLIDE = "11111111-1111-4111-8111-111111111111";
+  const BLOCK = "22222222-2222-4222-8222-222222222222";
+  const SHEET = "00000000-0000-4000-8000-000000000000";
+  type Apply = (doc: unknown, steps: unknown[]) => { ok: true; doc: unknown } | { ok: false };
+
+  /** One segment of one event per step list, from revision 0, with the real hashes. */
+  async function workPackage(
+    zero: unknown,
+    apply: Apply,
+    format: string,
+    stepLists: unknown[][],
+  ): Promise<{ pkg: Package; final: string }> {
+    let doc = zero;
+    const segments: Uint8Array[] = [];
+    let predecessor: string | null = null;
+    for (const [index, steps] of stepLists.entries()) {
+      const before = (await digestCanonicalDocumentV2(doc as JcsJsonValue)).sha256;
+      const applied = apply(doc, steps);
+      if (!applied.ok) throw new Error("test steps refused");
+      doc = applied.doc;
+      const after = (await digestCanonicalDocumentV2(doc as JcsJsonValue)).sha256;
+      const sequence = index + 1;
+      const text = canonicalEvidenceSegmentV2({
+        evidenceSchema: EVIDENCE_SEGMENT_SCHEMA_V2,
+        canonicalization: EVIDENCE_CANONICALIZATION_V2,
+        hashAlgorithm: EVIDENCE_HASH_ALGORITHM_V2,
+        documentId: "dokument-izmisljeni-prezentacija",
+        sessionId: "sesija-izmisljena-prezentacija",
+        segmentId: `odsjecak-izmisljeni-${sequence}`,
+        sequenceFrom: sequence,
+        sequenceTo: sequence,
+        observedStartedAt: "2026-12-12T10:00:00.000Z",
+        observedEndedAt: "2026-12-12T10:00:00.000Z",
+        initialDocumentHash: before,
+        finalDocumentHash: after,
+        predecessorSegmentHash: predecessor,
+        events: [
+          {
+            sequence,
+            source: "editor",
+            steps: steps as never,
+            beforeDocumentHash: before,
+            afterDocumentHash: after,
+          },
+        ],
+        captureContext: { editorModel: "prosemirror", transactionFormat: format as never },
+        evidenceProfileId: "standard-v1",
+      });
+      const bytes = utf8.encode(text);
+      segments.push(bytes);
+      predecessor = sha256(bytes);
+    }
+    return {
+      pkg: {
+        segments,
+        receipts: await receiptsFor(segments, signer),
+        head: { segmentHash: predecessor!, segmentCount: segments.length },
+        initialDocument: null,
+        merkle: null,
+        keys: [trustedKey(signer)],
+      },
+      final: (await digestCanonicalDocumentV2(doc as JcsJsonValue)).sha256,
+    };
+  }
+
+  const slides = () =>
+    workPackage(
+      slidesRevisionZeroDocument(),
+      applySlideSteps as unknown as Apply,
+      SLIDE_STEP_FORMAT_V1,
+      [
+        [{ type: "slideAdd", slideId: SLIDE, layout: "title", index: 1 }],
+        [
+          {
+            type: "blockSet",
+            slideId: SLIDE,
+            index: 0,
+            block: { type: "heading", id: BLOCK, slot: "title", text: "Izmisljeni uvod" },
+          },
+        ],
+      ],
+    );
+  const sheet = () =>
+    workPackage(
+      sheetRevisionZeroDocument(),
+      applySheetSteps as unknown as Apply,
+      SHEET_STEP_FORMAT_V1,
+      [
+        [{ type: "cellSet", sheetId: SHEET, ref: "A1", value: "izmisljeno" }],
+        [{ type: "cellSet", sheetId: SHEET, ref: "B1", formula: "=1+1" }],
+      ],
+    );
+
+  it("passes an intact slides work from its revision 0", async () => {
+    const { pkg, final } = await slides();
+    const outcome = await check(pkg);
+    expect(outcome.problem).toBeNull();
+    expect(outcome.exitCode).toBe(0);
+    expect(outcome.summary).toMatchObject({
+      segments: 2,
+      receipts: 2,
+      transactionFormat: SLIDE_STEP_FORMAT_V1,
+      finalDocumentSha256: final,
+    });
+  });
+
+  it("passes an intact spreadsheet work from its revision 0", async () => {
+    const { pkg, final } = await sheet();
+    const outcome = await check(pkg);
+    expect(outcome.problem).toBeNull();
+    expect(outcome.summary).toMatchObject({
+      transactionFormat: SHEET_STEP_FORMAT_V1,
+      finalDocumentSha256: final,
+    });
+  });
+
+  it("still refuses a slides work whose recorded step does not give the recorded document", async () => {
+    const { pkg } = await slides();
+    const changed = editBytes(pkg.segments[1]!, "Izmisljeni uvod", "Izmijenjeni uvo");
+    const segments = [pkg.segments[0]!, changed];
+    const tampered: Package = {
+      ...pkg,
+      segments,
+      receipts: await receiptsFor(segments, signer),
+      head: { segmentHash: sha256(changed), segmentCount: 2 },
+    };
+    const outcome = await check(tampered);
+    expect(outcome).toMatchObject({ exitCode: 1, problem: "document_hash_mismatch" });
     expect(outcome.at).toMatchObject({ segment: 2 });
   });
 });
