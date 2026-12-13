@@ -29,6 +29,46 @@
               "group": "display"
             },
             {
+              "key": "view.start_page",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "pocetna",
+              "values": ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"],
+              "group": "view"
+            },
+            {
+              "key": "view.page_size",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 25,
+              "min": 10,
+              "max": 100,
+              "group": "view"
+            },
+            {
+              "key": "view.works_sort",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "rok",
+              "values": ["rok", "izmjena", "naziv"],
+              "group": "view"
+            },
+            {
+              "key": "view.calendar",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "tjedan",
+              "values": ["tjedan", "mjesec", "popis"],
+              "group": "view"
+            },
+            {
+              "key": "view.show_completed",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "view"
+            },
+            {
               "key": "network.session_idle_minutes",
               "levels": ["network_security"],
               "kind": "integer",

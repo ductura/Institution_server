@@ -81,6 +81,8 @@ export {
   readTransferPreview,
   type MentorshipTransferStore,
   type TransferPreview,
+  createMentorSubstitutionStore,
+  type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
@@ -739,6 +741,8 @@ export {
   type EvidenceExportSource,
   type EvidenceExportSourceRead,
 } from "./evidence-export/index.ts";
+// SRV-DNEVNIK-WORKER-PRAVA: the worker's reads for the nightly chain check of the writing record.
+export * from "./worker-nightly-chain/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,

@@ -70,6 +70,8 @@ const LISTS: readonly (readonly [string, string | null])[] = [
   ["notifications.conversation-messages.list.get", null],
   // NF-S-ROK-BRISANJA-SRV: the student's notice that an own work will be deleted.
   ["notifications.retention-warnings.list.get", null],
+  // NF-A-MENTOR-ZAMJENA-SRV: the student's notice that a substitute was confirmed.
+  ["mentorship.substitute-notices.list.get", null],
 ];
 // NF-N-OBJAVA-SRV: the kind of notifications.course-announcements.list.get is in neither
 // NOTIFICATION_KINDS nor NOTIFICATION_KINDS_ALL (a wider enum in notifications.muted-kinds-*
@@ -77,12 +79,14 @@ const LISTS: readonly (readonly [string, string | null])[] = [
 // NF-A-MENTOR-PRIJENOS-SRV: mentor_changed likewise. NF-N-PRIGOVOR-SRV: the kind of
 // notifications.assessment-objections.list.get likewise. PORUKE-SRV: conversation_message likewise
 // (notifications.conversation-messages.list.get). NF-S-ROK-BRISANJA-SRV: retention_warning likewise.
+// NF-A-MENTOR-ZAMJENA-SRV: mentor_substitute likewise (mentorship.substitute-notices.list.get).
 const UNMUTABLE_KINDS = [
   "course_announcement",
   "mentor_changed",
   "assessment_objection",
   "conversation_message",
   "retention_warning",
+  "mentor_substitute",
 ] as const;
 
 describe("the kinds that keep an archive and a snooze", () => {
