@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { NOTIFICATION_GROUPS } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
@@ -9,6 +8,15 @@ import { createSettingsReadRoutes } from "./index.ts";
 const TOKEN = "A".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const CATALOGUE = "/api/v1/settings/catalogue";
+const NOTIFICATION_GROUPS = [
+  "rokovi",
+  "komentari",
+  "predaje",
+  "poruke",
+  "mentorstvo",
+  "ustanova",
+  "sustav",
+];
 const VALUES = "/api/v1/settings/values";
 const COURSE = "00000000-0000-4000-8000-000000000001";
 const DATE = "2026-11-20T10:00:00.000Z";

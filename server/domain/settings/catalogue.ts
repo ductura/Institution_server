@@ -98,41 +98,40 @@ export const NOTIFICATION_GROUPS = [
 export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
 
 /** The group of each kind of the notification lists (server/database/notifications). */
-export const NOTIFICATION_KIND_GROUPS: Readonly<Record<string, NotificationGroup>> = Object.freeze({
-  deadline_reminder: "rokovi",
-  comment_posted: "komentari",
-  assignment_version: "predaje",
-  submission_recorded: "predaje",
-  submission_received: "predaje",
-  returned_for_revision: "predaje",
-  revision_sent: "predaje",
-  message_posted: "poruke",
-  slot_requested: "poruke",
-  slot_proposed: "poruke",
-  mentorship_opened: "mentorstvo",
-  mentorship_requested: "mentorstvo",
-  course_handover: "ustanova",
-  questionnaire_opened: "ustanova",
-});
+export const NOTIFICATION_KIND_GROUPS: ReadonlyMap<string, NotificationGroup> = new Map([
+  ["deadline_reminder", "rokovi"],
+  ["comment_posted", "komentari"],
+  ["assignment_version", "predaje"],
+  ["submission_recorded", "predaje"],
+  ["submission_received", "predaje"],
+  ["returned_for_revision", "predaje"],
+  ["revision_sent", "predaje"],
+  ["message_posted", "poruke"],
+  ["slot_requested", "poruke"],
+  ["slot_proposed", "poruke"],
+  ["mentorship_opened", "mentorstvo"],
+  ["mentorship_requested", "mentorstvo"],
+  ["course_handover", "ustanova"],
+  ["questionnaire_opened", "ustanova"],
+]);
 
 /**
  * Kinds that cannot be turned off in the app: account security, decisions
  * about a deadline and the notice of the institution. They belong to the
  * groups sustav, rokovi and ustanova, and are never part of the muted kinds.
  */
-export const MANDATORY_NOTIFICATION_KINDS: Readonly<Record<string, NotificationGroup>> =
-  Object.freeze({
-    account_security: "sustav",
-    deadline_decision: "rokovi",
-    institution_notice: "ustanova",
-  });
+export const MANDATORY_NOTIFICATION_KINDS: ReadonlyMap<string, NotificationGroup> = new Map([
+  ["account_security", "sustav"],
+  ["deadline_decision", "rokovi"],
+  ["institution_notice", "ustanova"],
+]);
 
 /** May the person turn this kind off in the app? Unknown kinds: no. */
 export function isMutableNotificationKind(kind: unknown): boolean {
   return (
     typeof kind === "string" &&
-    Object.hasOwn(NOTIFICATION_KIND_GROUPS, kind) &&
-    !Object.hasOwn(MANDATORY_NOTIFICATION_KINDS, kind)
+    NOTIFICATION_KIND_GROUPS.has(kind) &&
+    !MANDATORY_NOTIFICATION_KINDS.has(kind)
   );
 }
 

@@ -673,10 +673,10 @@ describe("notification channels", () => {
   });
 
   it("puts every kind in a group and keeps mandatory kinds out of muting", () => {
-    for (const group of Object.values(NOTIFICATION_KIND_GROUPS))
+    for (const group of NOTIFICATION_KIND_GROUPS.values())
       expect(NOTIFICATION_GROUPS).toContain(group);
     expect(isMutableNotificationKind("comment_posted")).toBe(true);
-    for (const kind of Object.keys(MANDATORY_NOTIFICATION_KINDS))
+    for (const kind of MANDATORY_NOTIFICATION_KINDS.keys())
       expect(isMutableNotificationKind(kind), kind).toBe(false);
     expect(isMutableNotificationKind("unknown")).toBe(false);
     expect(isMutableNotificationKind("toString")).toBe(false);
