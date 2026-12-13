@@ -1215,6 +1215,130 @@ GRANT EXECUTE ON FUNCTION app.team_document_record(uuid, uuid) TO ductus_app;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
+SET LOCAL ROLE ductus_evidence;
+
+-- The submission of a team's shared document. Its holder submits it, as the
+-- own work it is, only while a current member of the team (who submits for
+-- the team is step 3). After leaving the team, or with teams off, neither the
+-- document nor its submission is the holder's any more: the submission paths
+-- answer as for a work that is not theirs (C-23), as the acceptance and
+-- app.open_student_work do.
+--   app.team_document_left            the holder of the team's document on the
+--                                     assignment, while not a current member
+--   app.request_submission            \
+--   app.record_submission              > unauthorized (withdrawal: not_found),
+--   app.withdraw_submission           /  after the team lock
+--   app.my_submission_reconstruction  \
+--   app.read_submission_record         > not_found; prepare_submission_receipt
+--   app.read_submission_receipt       /  reads the record, so it has none
+-- The readers on the identity side (my_submission_state, my_submission_history,
+-- my_submission_confirmation_code) ask collaboration.actor_role, changed above.
+CREATE FUNCTION app.team_document_left(p_assignment_id uuid, p_user_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM evidence.team_document t
+     WHERE t.assignment_id = p_assignment_id AND t.holder_id = p_user_id
+       AND app.shared_document_team_of(p_assignment_id, p_user_id) IS DISTINCT FROM t.team_id)
+$$;
+REVOKE ALL ON FUNCTION app.team_document_left(uuid, uuid) FROM PUBLIC;
+
+-- Later migrations (20261201100100, 20261220910000) changed some of these in
+-- place, so, as there, each changes in one place of its live body; the bodies
+-- are not repeated, and every replacement must apply exactly once.
+DO $do$
+DECLARE
+  v record;
+  v_def text;
+BEGIN
+  FOR v IN SELECT * FROM (VALUES
+    ('app.request_submission(text,bigint)',
+     $p$  -- Lock order as in commit_evidence_segment: assignment and membership
+$p$,
+     $p$  -- NF-S-TIM-DOK-SRV-2: a team's shared document is submitted by its holder
+  -- only while a current member of the team; the team lock first, as in the
+  -- acceptance, so the holder cannot leave in between.
+  IF app.team_document_team(v_project.assignment_id, v_actor.user_id) IS NOT NULL THEN
+    PERFORM app.lock_team_document(v_project.assignment_id);
+    IF app.team_document_left(v_project.assignment_id, v_actor.user_id) THEN
+      RETURN QUERY SELECT 'unauthorized'::text, NULL::uuid, NULL::timestamptz, NULL::bigint, NULL::integer;
+      RETURN;
+    END IF;
+  END IF;
+  -- Lock order as in commit_evidence_segment: assignment and membership
+$p$),
+    ('app.record_submission(uuid,text)',
+     $p$  -- Lock order as in request_submission: assignment and membership first.
+$p$,
+     $p$  -- NF-S-TIM-DOK-SRV-2: a team's shared document is submitted by its holder
+  -- only while a current member of the team; the team lock first, as in the
+  -- acceptance, so the holder cannot leave in between.
+  IF app.team_document_team(v_request.assignment_id, v_actor.user_id) IS NOT NULL THEN
+    PERFORM app.lock_team_document(v_request.assignment_id);
+    IF app.team_document_left(v_request.assignment_id, v_actor.user_id) THEN
+      RETURN QUERY SELECT 'unauthorized'::text, NULL::uuid, NULL::timestamptz, NULL::timestamptz, NULL::boolean;
+      RETURN;
+    END IF;
+  END IF;
+  -- Lock order as in request_submission: assignment and membership first.
+$p$),
+    ('app.withdraw_submission(uuid,text,text)',
+     $p$  PERFORM 1 FROM app.lock_student_assignment(p_assignment_id);
+$p$,
+     $p$  -- NF-S-TIM-DOK-SRV-2: a team's shared document is submitted by its holder
+  -- only while a current member of the team; the team lock first, as in the
+  -- acceptance, so the holder cannot leave in between.
+  IF app.team_document_team(p_assignment_id, v_actor.user_id) IS NOT NULL THEN
+    PERFORM app.lock_team_document(p_assignment_id);
+    IF app.team_document_left(p_assignment_id, v_actor.user_id) THEN
+      RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text, NULL::jsonb; RETURN;
+    END IF;
+  END IF;
+  PERFORM 1 FROM app.lock_student_assignment(p_assignment_id);
+$p$),
+    ('app.my_submission_reconstruction(uuid)',
+     $p$  IF p_assignment_id IS NULL THEN
+$p$,
+     $p$  -- NF-S-TIM-DOK-SRV-2: nor of a team's document the caller held and left.
+  IF p_assignment_id IS NULL OR app.team_document_left(p_assignment_id, v_actor.user_id) THEN
+$p$),
+    ('app.read_submission_record(uuid)',
+     $p$     AND s.principal_id = v_actor.user_id;
+  IF NOT FOUND THEN
+$p$,
+     $p$     AND s.principal_id = v_actor.user_id
+     -- NF-S-TIM-DOK-SRV-2: nor of a team's document the caller held and left.
+     AND NOT app.team_document_left(s.assignment_id, s.principal_id);
+  IF NOT FOUND THEN
+$p$),
+    ('app.read_submission_receipt(uuid)',
+     $p$      AND NOT evidence.submission_withdrawn(s.id);
+$p$,
+     $p$      AND NOT evidence.submission_withdrawn(s.id)
+      -- NF-S-TIM-DOK-SRV-2: nor of a team's document the caller held and left.
+      AND NOT app.team_document_left(s.assignment_id, s.principal_id);
+$p$)
+  ) AS t (fn, old, new)
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef(v.fn::regprocedure);
+    IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v.old, '')))
+       / pg_catalog.length(v.old) <> 1 THEN
+      RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-2: % does not contain the expected text once', v.fn;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v.old, v.new);
+  END LOOP;
+END
+$do$;
+-- CREATE OR REPLACE keeps the grants; restated so none is executable by PUBLIC.
+REVOKE ALL ON FUNCTION app.request_submission(text, bigint) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.record_submission(uuid, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.withdraw_submission(uuid, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.my_submission_reconstruction(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.read_submission_record(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.read_submission_receipt(uuid) FROM PUBLIC;
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA evidence, app FROM ductus_evidence;
 REVOKE CREATE ON SCHEMA app, collaboration, institution FROM ductus_identity;
 
@@ -1223,6 +1347,102 @@ REVOKE CREATE ON SCHEMA app, collaboration, institution FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
 GRANT CREATE ON SCHEMA app, collaboration, institution TO ductus_identity;
+SET LOCAL ROLE ductus_evidence;
+-- The submission paths back to their live bodies, each in the one place.
+DO $do$
+DECLARE
+  v record;
+  v_def text;
+BEGIN
+  FOR v IN SELECT * FROM (VALUES
+    ('app.request_submission(text,bigint)',
+     $p$  -- NF-S-TIM-DOK-SRV-2: a team's shared document is submitted by its holder
+  -- only while a current member of the team; the team lock first, as in the
+  -- acceptance, so the holder cannot leave in between.
+  IF app.team_document_team(v_project.assignment_id, v_actor.user_id) IS NOT NULL THEN
+    PERFORM app.lock_team_document(v_project.assignment_id);
+    IF app.team_document_left(v_project.assignment_id, v_actor.user_id) THEN
+      RETURN QUERY SELECT 'unauthorized'::text, NULL::uuid, NULL::timestamptz, NULL::bigint, NULL::integer;
+      RETURN;
+    END IF;
+  END IF;
+  -- Lock order as in commit_evidence_segment: assignment and membership
+$p$,
+     $p$  -- Lock order as in commit_evidence_segment: assignment and membership
+$p$),
+    ('app.record_submission(uuid,text)',
+     $p$  -- NF-S-TIM-DOK-SRV-2: a team's shared document is submitted by its holder
+  -- only while a current member of the team; the team lock first, as in the
+  -- acceptance, so the holder cannot leave in between.
+  IF app.team_document_team(v_request.assignment_id, v_actor.user_id) IS NOT NULL THEN
+    PERFORM app.lock_team_document(v_request.assignment_id);
+    IF app.team_document_left(v_request.assignment_id, v_actor.user_id) THEN
+      RETURN QUERY SELECT 'unauthorized'::text, NULL::uuid, NULL::timestamptz, NULL::timestamptz, NULL::boolean;
+      RETURN;
+    END IF;
+  END IF;
+  -- Lock order as in request_submission: assignment and membership first.
+$p$,
+     $p$  -- Lock order as in request_submission: assignment and membership first.
+$p$),
+    ('app.withdraw_submission(uuid,text,text)',
+     $p$  -- NF-S-TIM-DOK-SRV-2: a team's shared document is submitted by its holder
+  -- only while a current member of the team; the team lock first, as in the
+  -- acceptance, so the holder cannot leave in between.
+  IF app.team_document_team(p_assignment_id, v_actor.user_id) IS NOT NULL THEN
+    PERFORM app.lock_team_document(p_assignment_id);
+    IF app.team_document_left(p_assignment_id, v_actor.user_id) THEN
+      RETURN QUERY SELECT 'not_found'::text, NULL::uuid, NULL::text, NULL::text, NULL::jsonb; RETURN;
+    END IF;
+  END IF;
+  PERFORM 1 FROM app.lock_student_assignment(p_assignment_id);
+$p$,
+     $p$  PERFORM 1 FROM app.lock_student_assignment(p_assignment_id);
+$p$),
+    ('app.my_submission_reconstruction(uuid)',
+     $p$  -- NF-S-TIM-DOK-SRV-2: nor of a team's document the caller held and left.
+  IF p_assignment_id IS NULL OR app.team_document_left(p_assignment_id, v_actor.user_id) THEN
+$p$,
+     $p$  IF p_assignment_id IS NULL THEN
+$p$),
+    ('app.read_submission_record(uuid)',
+     $p$     AND s.principal_id = v_actor.user_id
+     -- NF-S-TIM-DOK-SRV-2: nor of a team's document the caller held and left.
+     AND NOT app.team_document_left(s.assignment_id, s.principal_id);
+  IF NOT FOUND THEN
+$p$,
+     $p$     AND s.principal_id = v_actor.user_id;
+  IF NOT FOUND THEN
+$p$),
+    ('app.read_submission_receipt(uuid)',
+     $p$      AND NOT evidence.submission_withdrawn(s.id)
+      -- NF-S-TIM-DOK-SRV-2: nor of a team's document the caller held and left.
+      AND NOT app.team_document_left(s.assignment_id, s.principal_id);
+$p$,
+     $p$      AND NOT evidence.submission_withdrawn(s.id);
+$p$)
+  ) AS t (fn, old, new)
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef(v.fn::regprocedure);
+    IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v.old, '')))
+       / pg_catalog.length(v.old) <> 1 THEN
+      RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-2: % does not contain the expected text once', v.fn;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v.old, v.new);
+  END LOOP;
+END
+$do$;
+-- CREATE OR REPLACE keeps the grants; restated so none is executable by PUBLIC.
+REVOKE ALL ON FUNCTION app.request_submission(text, bigint) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.record_submission(uuid, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.withdraw_submission(uuid, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.my_submission_reconstruction(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.read_submission_record(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.read_submission_receipt(uuid) FROM PUBLIC;
+DROP FUNCTION app.team_document_left(uuid, uuid);
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 
 DROP FUNCTION app.team_document_record(uuid, uuid);

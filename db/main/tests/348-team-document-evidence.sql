@@ -243,6 +243,73 @@ SELECT is(pg_temp.commit('dora', 'tx-dora-4', 'seg-5', 5, 4, 'Dorin nastavak', '
   'unauthorized', 'with teams off nobody writes into the team''s document');
 SELECT is(pg_temp.record('vesna'), '1 Horvat, 2 Babić, 3 Horvat, 4 Babić', 'the record stays readable for the teacher');
 
+-- Submission: the holder submits the team's document only while a current
+-- member; after leaving, she neither submits it nor reads its submission.
+SET LOCAL ROLE ductus_identity;
+INSERT INTO institution.assignment_team_setting
+  (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'));
+RESET ROLE;
+CREATE FUNCTION pg_temp.request(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, $q$ SELECT outcome || coalesce(' ' || submission_request_id, '')
+                                   FROM app.request_submission('doc-a', 4) $q$)
+$$;
+CREATE TEMP TABLE ana_request (id uuid);
+GRANT SELECT ON ana_request TO PUBLIC;
+CREATE FUNCTION pg_temp.on_request(p_actor text, p_sql text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, replace(p_sql, '{request}', quote_literal((SELECT id FROM ana_request)) || '::uuid'))
+$$;
+SELECT is(pg_temp.code('ana', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, (SELECT id FROM team_a))), 'ok',
+  'with teams on again, Ana rejoins her team');
+SELECT is(pg_temp.request('dora'), 'unauthorized', 'a member who is not the holder does not submit (who submits is step 3)');
+INSERT INTO ana_request SELECT split_part(r, ' ', 2)::uuid FROM (SELECT pg_temp.request('ana') AS r) x
+ WHERE split_part(r, ' ', 1) = 'requested';
+SELECT is((SELECT count(*)::integer FROM ana_request), 1, 'Ana, the holder and a member, asks to submit revision 4');
+SELECT isnt(pg_temp.on_request('ana', 'SELECT outcome FROM app.read_submission_record({request})'), 'not_found',
+  'and reads the record of her request');
+SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok',
+  'before the submission is recorded, she leaves the team');
+SELECT is(pg_temp.on_request('ana', format('SELECT outcome FROM app.record_submission({request}, %L)',
+                                           pg_temp.sha('Dorin nastavak'))),
+  'unauthorized', 'the former holder cannot record the submission of the team''s document');
+SELECT is((SELECT count(*)::integer FROM evidence.submission WHERE assignment_id = pg_temp.id('z1')), 0, 'nothing was submitted');
+SELECT is(pg_temp.on_request('ana', 'SELECT outcome FROM app.read_submission_record({request})'), 'not_found',
+  'nor reads the record of her request, with the segments of the others');
+SELECT is(pg_temp.request('ana'), 'unauthorized', 'nor asks to submit it again');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.withdraw_submission({z1}, 'kljuc', '1') $$), 'not_found',
+  'nor withdraws anything of it');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'not_found',
+  'nor reads a reconstruction of its submission');
+SELECT is(pg_temp.ask('ana', $$ SELECT state FROM app.my_submission_state({z1}) $$), 'not_found',
+  'nor its submission state');
+SELECT is(pg_temp.code('ana', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, (SELECT id FROM team_a))), 'ok',
+  'Ana joins again');
+SELECT is(pg_temp.on_request('ana', format('SELECT outcome FROM app.record_submission({request}, %L)',
+                                           pg_temp.sha('Dorin nastavak'))),
+  'recorded', 'and, a member again, records the same request');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'found',
+  'she reads its reconstruction');
+CREATE TEMP TABLE ana_submission AS SELECT id FROM evidence.submission WHERE principal_id = pg_temp.id('ana');
+GRANT SELECT ON ana_submission TO PUBLIC;
+SELECT isnt(pg_temp.ask('ana', format('SELECT outcome FROM app.read_submission_receipt(%L)', (SELECT id FROM ana_submission))),
+  'not_found', 'and its receipt');
+-- With teams off, no one is a current member of the team any more.
+SET LOCAL ROLE ductus_identity;
+INSERT INTO institution.assignment_team_setting
+  (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), false, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'));
+RESET ROLE;
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.read_submission_receipt(%L)', (SELECT id FROM ana_submission))),
+  'not_found', 'with teams off, the holder reads no receipt of the team''s submission');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'not_found',
+  'nor its reconstruction');
+SELECT is(pg_temp.on_request('ana', 'SELECT outcome FROM app.read_submission_record({request})'), 'not_found',
+  'nor its record');
+SELECT is(
+  (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f)
+     FROM unnest(ARRAY['app.team_document_left(uuid,uuid)']) AS f),
+  'app.team_document_left(uuid,uuid):false', 'the web role does not call the submission helper');
+
 -- The rows are only added. The owner cannot change or remove them either.
 SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', $$ UPDATE evidence.team_document SET created_at = now() RETURNING 1 $$),
   'ZD403: append-only row', 'a team document is never changed');
