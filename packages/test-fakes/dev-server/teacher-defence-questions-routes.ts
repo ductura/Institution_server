@@ -3,10 +3,13 @@
 // create/list_defence_questions in PostgreSQL (20261223460000). This fake keeps
 // the same separation: a question is its author's alone, only a teacher of the
 // work writes and lists, and every other caller (the student too) gets 404.
-import { DEFENCE_QUESTIONS_MAX, type Operations } from "../../contracts/index.ts";
+import type { Operations } from "../../contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
+
+/** The bound of create_defence_question (and maxItems of the listing). */
+const DEFENCE_QUESTIONS_MAX = 100;
 
 type Question = {
   readonly id: string;
