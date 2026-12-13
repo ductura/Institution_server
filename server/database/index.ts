@@ -1191,6 +1191,13 @@ export {
 } from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+// SRV-PREDANO-4: the mentor's closing review of a submitted work.
+export {
+  createWorkConclusions,
+  type TeacherWorkConclusion,
+  type WorkConclusionPublished,
+  type WorkConclusions,
+} from "./work-conclusion/index.ts";
 export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";
 export { findRefusedLabels, MIGRATION, readRule, report } from "./plain-label-check.ts";
 // A registry over an environment of the caller's own, for tests/db; in the

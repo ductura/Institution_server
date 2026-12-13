@@ -1,5 +1,5 @@
 -- SRV-PREDANO-5 (Ductus#2071, LAB-EDITOR c.7667436658): notes beside a passage
--- of the text of a submitted work, per work and revision (20261223590000). The
+-- of the text of a submitted work, per work and revision (20261223600000). The
 -- access matrix of the table: only the author reads and changes a note, and
 -- only while a teacher of the work; the student of the work reads only the
 -- confirmed notes of a feedback kind, never a personal note or a draft;

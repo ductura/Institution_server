@@ -284,9 +284,10 @@ GRANT EXECUTE ON FUNCTION
 TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.delete_text_notes(text, uuid) TO ductus_retention;
 
--- Extend the shared sweep (as 20261223540000, which it replaces and which holds
--- the reading progress of SRV-PREDANO-3, the private notes of SRV-PREDANO-1 and
--- the defence questions of 20261223540000)
+-- Extend the shared sweep (as 20261223570000, which it replaces and which holds
+-- the reading progress of SRV-PREDANO-3, the private notes of SRV-PREDANO-1,
+-- the defence questions of 20261223540000 and the closing review of
+-- 20261223570000)
 -- with the text notes of a work that is gone; every table of that definition
 -- stays in, held works, students and assignments are kept as before.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
@@ -318,6 +319,8 @@ BEGIN
             UNION SELECT rp.document_id, rp.institution_id FROM collaboration.teacher_reading_progress rp
             UNION SELECT pn.document_id, pn.institution_id FROM collaboration.teacher_private_note pn
             UNION SELECT dq.document_id, dq.institution_id FROM collaboration.teacher_defence_question dq
+            UNION SELECT cd.document_id, cd.institution_id FROM collaboration.work_conclusion_draft cd
+            UNION SELECT cp.document_id, cp.institution_id FROM collaboration.work_conclusion_publication cp
             UNION SELECT tn.document_id, tn.institution_id FROM collaboration.teacher_text_note tn) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
@@ -370,6 +373,10 @@ BEGIN
                WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id
               UNION SELECT dq.owner_id FROM collaboration.teacher_defence_question dq
                WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id
+              UNION SELECT cd.owner_id FROM collaboration.work_conclusion_draft cd
+               WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id
+              UNION SELECT cp.owner_id FROM collaboration.work_conclusion_publication cp
+               WHERE cp.document_id = w.document_id AND cp.institution_id = w.institution_id
               UNION SELECT tn.owner_id FROM collaboration.teacher_text_note tn
                WHERE tn.document_id = w.document_id AND tn.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
@@ -407,6 +414,10 @@ BEGIN
                WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id
               UNION SELECT dq.assignment_id FROM collaboration.teacher_defence_question dq
                WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id
+              UNION SELECT cd.assignment_id FROM collaboration.work_conclusion_draft cd
+               WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id
+              UNION SELECT cp.assignment_id FROM collaboration.work_conclusion_publication cp
+               WHERE cp.document_id = w.document_id AND cp.institution_id = w.institution_id
               UNION SELECT tn.assignment_id FROM collaboration.teacher_text_note tn
                WHERE tn.document_id = w.document_id AND tn.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
@@ -462,6 +473,10 @@ BEGIN
           WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_defence_question dq
           WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.work_conclusion_draft cd
+          WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.work_conclusion_publication cp
+          WHERE cp.document_id = w.document_id AND cp.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_text_note tn
           WHERE tn.document_id = w.document_id AND tn.institution_id = w.institution_id);
     PERFORM collaboration.delete_work_self_notes(w.document_id, w.institution_id);
@@ -491,6 +506,11 @@ BEGIN
      WHERE o.document_id = w.document_id AND o.institution_id = w.institution_id;
     DELETE FROM collaboration.assessment_publication a
      WHERE a.document_id = w.document_id AND a.institution_id = w.institution_id;
+    DELETE FROM collaboration.work_conclusion_draft cd
+     WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id;
+    -- A correction names the publication it replaces: the whole chain of the work goes at once.
+    DELETE FROM collaboration.work_conclusion_publication cp
+     WHERE cp.document_id = w.document_id AND cp.institution_id = w.institution_id;
   END LOOP;
   RETURN v_rows;
 END
@@ -501,10 +521,10 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only, as 20261223470000 before it, whose sweep this one replaces.
+-- Forward only, as 20261223570000 before it, whose sweep this one replaces.
 -- A local database is made again with db:up.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'SRV-PREDANO-5 (20261223590000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'SRV-PREDANO-5 (20261223600000) does not go down; recreate the local database';
 END
 $$;
