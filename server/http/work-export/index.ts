@@ -125,3 +125,6 @@ export {
   createRepositoryPackageRoute,
   createRepositoryPackageRouteFor,
 } from "./repository-package.ts";
+
+/** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */
+export const WORK_DOCX_LABELS = merlinHr.exportLabels;

@@ -2175,6 +2175,22 @@ const en = {
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
   },
+  ownWorksExport: {
+    alreadyOpen:
+      "You already have an export in progress. When it is ready, download it with the link you received.",
+    dailyLimit:
+      "You have asked for three exports in the last 24 hours. You can ask for a new export later.",
+    notice: {
+      contents:
+        "The package holds all your works. For each submission: the submitted text, the DOCX, the PDF when conversion is available, the portable record of the submission with its receipt and signature, the declaration and your notes. For a work you did not submit: its last version saved on the server and the server's receipts of the segments it received.",
+      notIncluded:
+        "The history of the work, earlier versions saved on the server and the time of a single change are not in the package.",
+      signatures:
+        "The signatures and hashes (SHA-256) show only that the record has not been changed since the server received it. They do not show who wrote the text.",
+      check:
+        "You can check the signatures without a network with the public keys in kljucevi-potvrda.json; the portable record of each submission has its own checking instructions.",
+    },
+  },
   calendarFeed: {
     calendarName: "Ductura: deadlines",
     summary: "Deadline: {title}",

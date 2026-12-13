@@ -886,6 +886,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.student-data-exports.post",
       "institution.student-data-exports-approve.post",
       "student.data-export.get",
+      "student.data-exports.post",
     ],
     routes: () =>
       createStudentDataExportRoutesFor(NO_ACTOR as never, {}, ".").map(
@@ -1799,6 +1800,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.student-data-exports.post",
       "institution.student-data-exports-approve.post",
       "student.data-export.get",
+      "student.data-exports.post",
       "student.deadline-history.get",
       "student.submission-withdrawal.post",
       "student.submission-withdrawal.get",

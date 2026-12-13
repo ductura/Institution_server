@@ -111,12 +111,17 @@ SELECT bag_eq(
             ('app.worker_student_data_export_submissions(uuid)'), ('app.worker_student_data_export_notes(uuid)'),
             ('app.worker_student_data_export_access_log(uuid)'),
             ('app.worker_student_data_export_confirmation_codes(uuid)'),
+            ('app.worker_own_student_data_exports_to_prepare()'), ('app.worker_mark_own_student_data_export_ready(uuid)'),
+            ('app.worker_own_student_data_export_works(uuid)'),
+            ('app.worker_own_student_data_export_submission_documents(uuid)'),
+            ('app.worker_own_student_data_export_declarations(uuid)'),
+            ('app.worker_own_student_data_export_evidence(uuid)'), ('app.worker_own_student_data_export_keys(uuid)'),
             ('app.worker_submissions_to_reconstruct(uuid,integer,uuid)'), ('app.worker_submission_record(uuid,uuid)'),
             ('app.worker_record_submission_reconstruction(uuid,uuid,text)'),
             ('app.worker_evidence_domain_institution(uuid)'),
             ('app.worker_evidence_log_entries(uuid,timestamp with time zone,timestamp with time zone)'),
             ('app.worker_record_chain_check(timestamp with time zone)') $$,
-  'the worker role executes exactly the three worker RPCs, the backlog (107-worker-pending-backlog.sql), the receipt object locator (115-worker-receipt-object.sql), the checkpoint read (123-worker-package-checkpoints.sql), the reconstruction checkpoint write and read (195-reconstruction-checkpoint.sql), the two reads of the reconstruction loop (261-worker-reconstruction-due.sql), the two pg-boss functions of its queue (DAN-517), the assistant sweep (171-assistant-rpcs.sql), its listing of due requests (172-assistant-sweep-due.sql) the three steps of the student data export (184-student-data-export.sql) and the three reads of its package (185-student-data-export-contents.sql) with its confirmation codes (287-student-data-export-confirmation-codes.sql) and the three of the submission verdict (262-submission-reconstruction.sql), the nightly chain check (319-evidence-owner-separation.sql) and the two reads of the daily checkpoint (320-worker-evidence-log.sql)');
+  'the worker role executes exactly the three worker RPCs, the backlog (107-worker-pending-backlog.sql), the receipt object locator (115-worker-receipt-object.sql), the checkpoint read (123-worker-package-checkpoints.sql), the reconstruction checkpoint write and read (195-reconstruction-checkpoint.sql), the two reads of the reconstruction loop (261-worker-reconstruction-due.sql), the two pg-boss functions of its queue (DAN-517), the assistant sweep (171-assistant-rpcs.sql), its listing of due requests (172-assistant-sweep-due.sql) the three steps of the student data export (184-student-data-export.sql) and the three reads of its package (185-student-data-export-contents.sql) with its confirmation codes (287-student-data-export-confirmation-codes.sql), the two steps and five reads of the own export (355-student-data-export-self.sql) and the three of the submission verdict (262-submission-reconstruction.sql), the nightly chain check (319-evidence-owner-separation.sql) and the two reads of the daily checkpoint (320-worker-evidence-log.sql)');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p
       CROSS JOIN unnest(ARRAY['ductus_app', 'ductus_retention', 'ductus_auth', 'ductus_identity', 'ductus_test_stranger']) AS r
