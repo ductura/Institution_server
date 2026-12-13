@@ -9,7 +9,11 @@
 // segments still wait for the signer and are only counted. The head is the
 // one the package recorded when every segment is confirmed, otherwise the
 // last confirmed segment's. The segment bytes come from the storage of the
-// institution the package names, never from anything else.
+// institution the package names, never from anything else. The list asks
+// for the checked day and the one before it: the job wants the works that
+// took a segment or had a receipt signed on the day, and the database records
+// no time of signing, so a segment still waiting for the signer at midnight is
+// checked by the next slot.
 //
 // What says something about the record is passed on, so the check reports it
 // as a break of that one work: a segment the institution's storage says it
@@ -25,6 +29,9 @@ import type {
   NightlyWorksReader,
 } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
+
+/** How far before the checked day the list looks for segments whose receipt may be signed on it. */
+export const SIGNING_LOOKBACK_MS = 86_400_000;
 
 /** The most segment bytes one work may hold here: the evidence export's limit (256 MiB). */
 export const MAX_NIGHTLY_CHAIN_BYTES = 256 * 1024 * 1024;
@@ -65,7 +72,15 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
   const maxBytes = deps.maxBytes ?? MAX_NIGHTLY_CHAIN_BYTES;
 
   const listWorks: NightlyWorksReader = async (from, to, after, limit) => {
-    const read = await deps.source.listChanged(from, to, after, limit);
+    // No time of signing is recorded for a receipt, so "took a segment or had a receipt
+    // signed in [from, to)" is read as "took a segment in [from - 1 day, to)": a segment
+    // still waiting for the signer at midnight is checked by the next slot.
+    const read = await deps.source.listChanged(
+      new Date(from.getTime() - SIGNING_LOOKBACK_MS),
+      to,
+      after,
+      limit,
+    );
     // The job turns a throw into its closed code (works_unavailable); no reason leaves here.
     if (read.status !== "found") throw new Error("works_unavailable");
     return read.ids;

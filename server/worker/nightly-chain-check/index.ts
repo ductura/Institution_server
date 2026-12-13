@@ -3,6 +3,7 @@
 export {
   createNightlyChainReader,
   MAX_NIGHTLY_CHAIN_BYTES,
+  SIGNING_LOOKBACK_MS,
   type NightlyChainReaderDeps,
   type NightlyKeysRead,
 } from "./chain-reader.ts";

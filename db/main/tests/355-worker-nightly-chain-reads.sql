@@ -127,6 +127,8 @@ SELECT is(pg_temp.changed('00000000-0000-4000-8000-0000000000d1', '2026-12-12T00
   'pkg-a', 'a page of one');
 SELECT is(pg_temp.changed('00000000-0000-4000-8000-0000000000d1', '2026-12-11T12:00:00Z', '2026-12-12T12:00:00Z', NULL, 10),
   '-', 'a window of exactly one day is taken');
+SELECT is(pg_temp.changed('00000000-0000-4000-8000-0000000000d1', '2026-12-11T00:00:00Z', '2026-12-13T00:00:00Z', NULL, 10),
+  'pkg-a', 'a window of exactly two days is taken (the day checked and the one before it), one row per package');
 
 SELECT is(pg_temp.changed(d.domain, d.f, d.t, d.after, d.lim), '22023: invalid worker request',
   'list refused: ' || d.label)
@@ -138,7 +140,7 @@ FROM (VALUES
   ('00000000-0000-4000-8000-0000000000d1', '2026-12-12T00:00:00Z', 'infinity', NULL, 10, 'an infinite end'),
   ('00000000-0000-4000-8000-0000000000d1', '2026-12-13T00:00:00Z', '2026-12-13T00:00:00Z', NULL, 10, 'an empty window'),
   ('00000000-0000-4000-8000-0000000000d1', '2026-12-13T00:00:00Z', '2026-12-12T00:00:00Z', NULL, 10, 'a window that ends before it starts'),
-  ('00000000-0000-4000-8000-0000000000d1', '2026-12-12T00:00:00Z', '2026-12-13T00:00:00.001Z', NULL, 10, 'a window over one day'),
+  ('00000000-0000-4000-8000-0000000000d1', '2026-12-11T00:00:00Z', '2026-12-13T00:00:00.001Z', NULL, 10, 'a window over two days'),
   ('00000000-0000-4000-8000-0000000000d1', '2026-12-12T00:00:00Z', '2026-12-13T00:00:00Z', NULL, NULL, 'a NULL limit'),
   ('00000000-0000-4000-8000-0000000000d1', '2026-12-12T00:00:00Z', '2026-12-13T00:00:00Z', NULL, 0, 'a limit of 0'),
   ('00000000-0000-4000-8000-0000000000d1', '2026-12-12T00:00:00Z', '2026-12-13T00:00:00Z', NULL, 501, 'a limit over 500'),

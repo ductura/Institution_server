@@ -71,8 +71,8 @@ export type WorkerNightlyChainSource = {
 
 /** The most packages one page lists (the function refuses more). */
 export const MAX_CHANGED_PACKAGES_PER_READ = 500;
-/** The longest window one read covers (the function refuses more). */
-export const MAX_CHANGED_WINDOW_MS = 86_400_000;
+/** The longest window one read covers (the function refuses more): two days. */
+export const MAX_CHANGED_WINDOW_MS = 2 * 86_400_000;
 /** A chain longer than this is not read whole (as the reconstruction worker reads one). */
 export const MAX_SIGNED_CHAIN_SEGMENTS = 20_000;
 

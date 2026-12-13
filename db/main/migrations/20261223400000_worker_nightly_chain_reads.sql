@@ -10,8 +10,10 @@
 -- * app.worker_packages_with_segments_between lists the packages of the
 --   domain that accepted at least one segment in [p_from, p_to), by package
 --   id in byte order (COLLATE "C", the order the job checks), one page at a
---   time after a cursor. A window is at most one day: the job asks for the
---   day before its slot.
+--   time after a cursor. A window is at most two days: the job checks the day
+--   before its slot, and the worker asks for that day and the one before it,
+--   because no time of signing is recorded for a receipt: a segment still
+--   waiting for the signer at midnight is checked by the next slot.
 -- * app.worker_package_signed_chain gives the accepted segments of one
 --   package in chain order with the first signed receipt of each (NULL while
 --   none is signed, as the evidence export reads it), the head the package
@@ -35,7 +37,7 @@ AS $$
 BEGIN
   IF p_evidence_domain_id IS NULL
      OR p_from IS NULL OR p_to IS NULL OR NOT pg_catalog.isfinite(p_from) OR NOT pg_catalog.isfinite(p_to)
-     OR p_to <= p_from OR p_to - p_from > interval '1 day'
+     OR p_to <= p_from OR p_to - p_from > interval '2 days'
      OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 500
      OR (p_after_package_id IS NOT NULL AND p_after_package_id !~ '^[a-z0-9][a-z0-9_-]{0,127}$') THEN
     RAISE EXCEPTION 'invalid worker request' USING ERRCODE = '22023';

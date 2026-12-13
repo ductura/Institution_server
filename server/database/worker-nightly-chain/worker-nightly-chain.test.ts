@@ -98,7 +98,7 @@ describe("listChanged", () => {
     const bad: [Date, Date, string | null, number][] = [
       [TO, FROM, null, 10],
       [FROM, FROM, null, 10],
-      [FROM, new Date(TO.getTime() + 1), null, 10],
+      [new Date(FROM.getTime() - 86_400_000), new Date(TO.getTime() + 1), null, 10],
       [new Date(Number.NaN), TO, null, 10],
       [FROM, TO, null, 0],
       [FROM, TO, null, 501],

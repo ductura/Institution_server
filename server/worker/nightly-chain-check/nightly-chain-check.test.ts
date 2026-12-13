@@ -189,7 +189,13 @@ describe("createNightlyChainReader", () => {
     const from = new Date("2026-12-12T00:00:00.000Z");
     const to = new Date("2026-12-13T00:00:00.000Z");
     expect(await ok.ports.listWorks(from, to, null, 500, signal())).toEqual(["pkg-a"]);
-    expect(ok.source.listChanged).toHaveBeenCalledWith(from, to, null, 500);
+    // The day before too: a receipt signed on the checked day may confirm a segment of the day before.
+    expect(ok.source.listChanged).toHaveBeenCalledWith(
+      new Date("2026-12-11T00:00:00.000Z"),
+      to,
+      null,
+      500,
+    );
     const failed = reader(chainRead(), {
       listed: { status: "unavailable", reason: "source_failed" },
     });

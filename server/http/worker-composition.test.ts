@@ -830,7 +830,8 @@ describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", ()
         text: expect.any(String),
         values: [
           ENV.WORKER_EVIDENCE_DOMAIN_ID,
-          new Date(slot.getTime() - 86_400_000).toISOString(),
+          // The day checked and the one before it (no time of signing is recorded).
+          new Date(slot.getTime() - 2 * 86_400_000).toISOString(),
           slot.toISOString(),
           null,
           500,
