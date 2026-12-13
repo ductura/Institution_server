@@ -45,6 +45,9 @@ import {
 } from "../index.ts";
 import { deviceOf } from "./device.ts";
 
+// SRV-SESIJE-UREDAJ-PRIJAVA: the login notes the same rough device (server/http/auth-flow.ts).
+export { deviceOf };
+
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
