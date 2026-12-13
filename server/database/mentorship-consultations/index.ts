@@ -21,11 +21,14 @@ const REQUEST_SQL = `SELECT institution.request_consultation_slot_detail(
   $1, $2::timestamptz, $3::text, $4::text, $5::integer, $6::integer) AS id`;
 const CLOSE_SQL =
   "SELECT institution.close_consultation_slot($1, $2::uuid, $3::text, $4::text) AS id";
-// SRV-ED-1 (NAST-5): each task with its kind and deadline, null when it has none.
+// SRV-ED-1 (NAST-5): each task with its kind and deadline, null when it has none,
+// in the order list_consultation_tasks gives (a join alone would not keep it).
 const TASKS_SQL = `SELECT t.id, t.record_id, t.task_position, t.body, t.done, t.marked_at, t.created_at,
        d.kind, to_char(d.due_on, 'YYYY-MM-DD') AS due_on
-  FROM collaboration.list_consultation_tasks($1) t
-  LEFT JOIN collaboration.list_consultation_task_details($1) d ON d.task_id = t.id`;
+  FROM collaboration.list_consultation_tasks($1)
+       WITH ORDINALITY AS t(id, record_id, task_position, body, done, marked_at, created_at, n)
+  LEFT JOIN collaboration.list_consultation_task_details($1) d ON d.task_id = t.id
+  ORDER BY t.n`;
 const ADD_TASK_SQL =
   "SELECT collaboration.add_consultation_task_v2($1, $2::uuid, $3::text, $4::text, $5::date) AS id";
 const MARK_TASK_SQL =
