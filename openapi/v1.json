@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.326.0",
+    "version": "1.327.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -257480,7 +257480,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable. reviewedAt is when the caller last marked the work reviewed (the reviewedAt of work.review.post), null exactly when reviewedRevision is null; the server always sends it.",
+            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Each block may name its node as blockId, the id a comment anchor names as nodeId: a removed block by its id in fromRevision, an added or unchanged block by its id in toRevision. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable. reviewedAt is when the caller last marked the work reviewed (the reviewedAt of work.review.post), null exactly when reviewedRevision is null; the server always sends it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -257601,6 +257601,10 @@
                                         "type": "string"
                                       }
                                     ]
+                                  },
+                                  "blockId": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                    "type": "string"
                                   }
                                 }
                               },
@@ -257641,6 +257645,10 @@
                                         "type": "string"
                                       }
                                     ]
+                                  },
+                                  "blockId": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                    "type": "string"
                                   }
                                 }
                               }
@@ -257769,6 +257777,10 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "blockId": {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                "type": "string"
                               }
                             }
                           },
@@ -257809,6 +257821,10 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "blockId": {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                "type": "string"
                               }
                             }
                           }

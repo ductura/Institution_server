@@ -43,11 +43,13 @@ const anchorText = (max: number) =>
   Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,${max}}${END}` });
 const Hint = Type.Integer({ minimum: 0, maximum: 1_000_000 });
 /** isTextAnchorInput as collaboration.comments.post: exactly six fields; startHint < endHint is the server's (422). */
+/** A node id of the document (isNodeId), as a text anchor names its paragraph. */
+const NodeId = Type.String({
+  pattern:
+    "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+});
 export const TextAnchor = closed({
-  nodeId: Type.String({
-    pattern:
-      "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
-  }),
+  nodeId: NodeId,
   quote: Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,500}${END}` }),
   prefix: anchorText(64),
   suffix: anchorText(64),
@@ -457,8 +459,30 @@ export const workChangesSinceReviewGet = defineRoute({
 const StructuredChange = literals(["unchanged", "removed", "added"]);
 const TableCellIndex = Type.Integer({ minimum: 0, maximum: 2999 });
 const TableCellSpan = Type.Integer({ minimum: 1, maximum: 3000 });
+/**
+ * The node of a structured block (SRV-V21-BLOKID): its id in the revision it
+ * is shown from, the same id a text anchor names as nodeId. Optional and
+ * additive: a block whose node has no id the server reads has none.
+ */
+const BlockId = Type.Optional(NodeId);
+/** ChangeBlock with the node it is in; the same shape, so the change stays additive. */
+const StructuredTextBlock = Type.Union([
+  closed({
+    kind: literals(["paragraph", "bulletItem", "quote"]),
+    text: Type.String(),
+    change: literals(["unchanged", "removed", "added"]),
+    blockId: BlockId,
+  }),
+  closed({
+    kind: Type.Literal("heading"),
+    level: Type.Integer({ minimum: 1, maximum: 6 }),
+    text: Type.String(),
+    change: literals(["unchanged", "removed", "added"]),
+    blockId: BlockId,
+  }),
+]);
 const StructuredChangeBlock = Type.Union([
-  ChangeBlock,
+  StructuredTextBlock,
   closed({
     kind: Type.Literal("table"),
     rows: Type.Array(Type.Array(Type.String({ maxLength: 2000 }), { minItems: 1 }), {
@@ -490,6 +514,7 @@ const StructuredChangeBlock = Type.Union([
       ),
     ),
     change: StructuredChange,
+    blockId: BlockId,
   }),
   closed({
     kind: Type.Literal("codeBlock"),
@@ -497,6 +522,7 @@ const StructuredChangeBlock = Type.Union([
     language: Type.Optional(Type.String()),
     caption: Type.Optional(Type.String()),
     change: StructuredChange,
+    blockId: BlockId,
   }),
 ]);
 
@@ -513,7 +539,7 @@ export const workChangesSinceReviewStructuredGet = defineRoute({
     {
       status: 200,
       description:
-        "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable." +
+        "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Each block may name its node as blockId, the id a comment anchor names as nodeId: a removed block by its id in fromRevision, an added or unchanged block by its id in toRevision. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable." +
         REVIEWED_AT_TEXT,
       body: closed({
         reviewedRevision: Type.Union([Revision, Type.Null()]),
