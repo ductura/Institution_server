@@ -110,6 +110,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-source.ts"],
   },
   {
+    // SRV-VRACANJE-VERZIJE-DNEVNIK: each segment of the record recorded as a restore.
+    fn: "app.read_replay_restores",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/365-replay-restores.sql",
+    callers: ["server/database/replay-restores/index.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     fn: "app.read_replay_sessions",
     returns: "content",
