@@ -933,3 +933,17 @@ export {
   teacherEditorRoutes,
   TemplateUsage,
 } from "./teacher-editor.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments and the student's review request.
+export {
+  MarkedRevisionPlan,
+  MarkedRevisionPlanItem,
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  REVISION_PLAN_REVIEW_MESSAGE_MAX,
+  RevisionPlanMark,
+  revisionPlanMarksGet,
+  revisionPlanMarksRoutes,
+  RevisionPlanReview,
+  revisionPlanReviewPost,
+} from "./revision-plan-marks.ts";

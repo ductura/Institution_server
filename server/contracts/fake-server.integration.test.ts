@@ -288,7 +288,8 @@ describe("fake server over HTTP", () => {
     // NF-O-PRIJAVE-SRV: ops.problem-report-updates.post and
     // support.problem-report-escalations.post five each.
     // NF-A-UVOZ-NASTAVNIKA-SRV: institution.teacher-imports.post and institution.teacher-import-confirm.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1571);
+    // SRV-PLAN-DORADE: work.marked-revision-plans.post and work.revision-plan-review.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1581);
     expect(
       VECTORS.filter(
         (v) =>

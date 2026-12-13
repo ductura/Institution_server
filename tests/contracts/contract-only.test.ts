@@ -42,6 +42,7 @@ import {
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
   createTeacherEditorRoutesFor,
+  createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
@@ -760,6 +761,15 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "work.revision-plan-steps.post",
     ],
     routes: () => createTeacherEditorRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createRevisionPlanMarksRoutesFor(databases.main)",
+    ids: [
+      "work.marked-revision-plans.post",
+      "work.revision-plan-marks.get",
+      "work.revision-plan-review.post",
+    ],
+    routes: () => createRevisionPlanMarksRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createLektaFacultyRequestRoutesFor(databases.main)",
@@ -1778,6 +1788,9 @@ describe("routes the entry point mounts itself", () => {
       "work.revision-plans.get",
       "work.revision-plans.post",
       "work.revision-plan-steps.post",
+      "work.marked-revision-plans.post",
+      "work.revision-plan-marks.get",
+      "work.revision-plan-review.post",
       "lekta.faculty-requests.post",
       "app-admin.lekta-faculty-requests.get",
       "ops.institution-usage.get",
