@@ -118,6 +118,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-source.ts"],
   },
   {
+    // SRV-PRIJEDLOG-DNEVNIK: the accepted teacher's suggestions the record holds, with their anchor.
+    fn: "app.read_replay_suggestions",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/365-replay-suggestions.sql",
+    callers: ["server/database/replay-source.ts"],
+  },
+  {
     fn: "app.read_work_versions",
     returns: "content",
     surfaces: ["replay"],
