@@ -215,6 +215,23 @@ SELECT is(pg_temp.ask('iva', $$ SELECT concat_ws(' ', students, started, coalesc
                                  FROM app.institution_report_totals(NULL, NULL) $$),
   '5 5 - 5', 'the totals count each student once over all the time; the current week is left out');
 
+-- A shared team document: its revisions carry the holder (Ana) as principal,
+-- the member who sent each one is in evidence.segment_author. Dora and Ema
+-- write in Ana's team document, so five students wrote that week.
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id,
+                                        content_hash, created_at)
+SELECT 'd-ana-' || extract(epoch FROM (SELECT start_at FROM wk) + interval '1 day')::bigint, pg_temp.id('fak_a'),
+       r.n, r.n - 1, pg_temp.id('ana'), repeat('f', 64), (SELECT start_at FROM wk) + interval '3 days'
+  FROM (VALUES (2), (3)) AS r (n);
+INSERT INTO evidence.segment_author (segment_id, evidence_package_id, institution_id, document_id, revision, author_id)
+SELECT 's-' || r.n, 'e-team', pg_temp.id('fak_a'),
+       'd-ana-' || extract(epoch FROM (SELECT start_at FROM wk) + interval '1 day')::bigint, r.n, pg_temp.id(r.who)
+  FROM (VALUES (2, 'dora'), (3, 'ema')) AS r (n, who);
+SELECT is(pg_temp.ask('iva', $$ SELECT concat_ws(' ', students, started, writing, submitted)
+                                 FROM app.institution_report_activity({week}, NULL) $$),
+  '5 5 5 5',
+  'a team document''s revision counts for the member who sent it (Ema), not for the holder');
+
 -- 5. The programme filter: five graduate students make a graduate group, and
 -- the unknown programme falls under five.
 INSERT INTO identity.student_study_status (user_id, institution_id, source, study_level, year_of_study, program_years)
@@ -275,7 +292,7 @@ SELECT is((SELECT string_agg(concat_ws(' ', e.report, coalesce((e.week = (SELECT
   'mentor-workload - - 0, mentor-workload - - 1, mentor-workload - graduate 0',
   'every export of the mentor workload is recorded, also one with no row');
 SELECT is((SELECT count(*)::text FROM audit.institution_report_export e WHERE e.exported_by = pg_temp.id('iva')),
-  '20', 'every successful export of the administrator is recorded once');
+  '21', 'every successful export of the administrator is recorded once');
 SELECT is((SELECT count(*)::text FROM audit.institution_report_export e WHERE e.exported_by = pg_temp.id('lea')
              AND e.institution_id = pg_temp.id('fak_b')),
   '4', 'the other administrator''s exports are recorded under the other institution');

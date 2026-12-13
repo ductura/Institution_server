@@ -12,7 +12,8 @@
 --       programme: the students of the programme (student accounts, by the
 --       role now, made before the week ended) and how many of them started a
 --       work (evidence.project), saved a revision after the first
---       (evidence.document_revision > 0) or recorded a submission
+--       (evidence.document_revision > 0; in a shared team document the member
+--       who sent it, evidence.segment_author) or recorded a submission
 --       (evidence.submission) in that week. Without a week the 52 complete
 --       weeks before the start of the current one; without a programme every
 --       programme.
@@ -85,11 +86,16 @@ AS $$
      WHERE p.institution_id = (SELECT scope.institution_id FROM scope)
        AND p.created_at >= p_from AND p.created_at < p_to
     UNION ALL
-    SELECT r.principal_id, r.created_at, 2
+    -- The writer of a revision is its principal, except in a shared team
+    -- document, whose revisions carry the holder: there the member whose
+    -- session sent it (evidence.segment_author, 20261223380000).
+    SELECT COALESCE(a.author_id, r.principal_id), r.created_at, 2
       FROM evidence.document_revision r
       JOIN evidence.document d ON d.id = r.document_id AND d.institution_id = r.institution_id
       JOIN evidence.project p
         ON p.id = d.project_id AND p.institution_id = d.institution_id AND p.principal_id = r.principal_id
+      LEFT JOIN evidence.segment_author a
+        ON a.document_id = r.document_id AND a.institution_id = r.institution_id AND a.revision = r.revision
      WHERE r.institution_id = (SELECT scope.institution_id FROM scope)
        AND r.revision > 0 AND r.created_at >= p_from AND r.created_at < p_to
     UNION ALL
