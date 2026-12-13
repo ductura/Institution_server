@@ -201,13 +201,18 @@ it("answers 503 for a row of an unexpected shape", async () => {
   expect((await put(url, { paragraphId: PARAGRAPH, text: "Provjeriti navod." })).status).toBe(503);
 });
 
-it("mounts both operations of the contract", () => {
+it("mounts both operations of the contract, then the text notes of SRV-PREDANO-5", () => {
   const routes = createTeacherPrivateNotesRoutesFor({
     withActor: () => Promise.reject(new Error("unused")),
   });
   expect(routes.map((route) => route.contract.id)).toEqual([
     teacherPrivateNotesGet.id,
     teacherPrivateNotesPut.id,
+    "teacher.text-notes.get",
+    "teacher.text-notes.post",
+    "teacher.text-note.patch",
+    "teacher.text-note.delete",
+    "student.text-notes.get",
   ]);
 });
 
