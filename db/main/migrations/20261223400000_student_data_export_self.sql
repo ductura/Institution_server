@@ -52,21 +52,33 @@ ALTER TABLE app.student_data_export
 -- A self export: the person requested for themselves, it starts approved
 -- without an approver (approved_at and job_ref still set, so the clerk's
 -- columns keep their meaning), and only an approved one holds its link hash.
+-- Each dropped check is replaced in the same transaction by one that keeps
+-- it for every clerk's row; the table is small and only this migration runs
+-- on it, so the checks and indexes are built at once.
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_check;
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_check2;
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE app.student_data_export DROP CONSTRAINT student_data_export_check3;
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_requester_check
   CHECK (CASE WHEN source = 'self' THEN requested_by = student_id ELSE requested_by <> student_id END);
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_approver_check
   CHECK (CASE WHEN source = 'self' THEN status <> 'requested' AND approved_by IS NULL
               ELSE (status = 'requested') = (approved_by IS NULL) END);
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_approval_check
   CHECK (CASE WHEN source = 'self' THEN approved_at IS NOT NULL AND job_ref IS NOT NULL
               ELSE num_nonnulls(approved_by, approved_at, job_ref) IN (0, 3) END);
+-- squawk-ignore constraint-missing-not-valid
 ALTER TABLE app.student_data_export ADD CONSTRAINT student_data_export_self_link_check
   CHECK ((source = 'self' AND status = 'approved') = (self_token_hash IS NOT NULL));
+-- squawk-ignore require-concurrent-index-creation
 CREATE UNIQUE INDEX student_data_export_self_token_idx ON app.student_data_export (self_token_hash)
   WHERE self_token_hash IS NOT NULL;
+-- squawk-ignore require-concurrent-index-creation
 CREATE INDEX student_data_export_self_day_idx ON app.student_data_export (institution_id, student_id, requested_at)
   WHERE source = 'self';
 
