@@ -90,6 +90,10 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "shortcuts.enabled", value: true, source: "default", bound: null },
       { key: "shortcuts.single_key", value: true, source: "default", bound: null },
       { key: "shortcuts.preset", value: "standardni", source: "default", bound: null },
+      { key: "locale.time_zone", value: "Europe/Zagreb", source: "default", bound: null },
+      { key: "locale.date_format", value: "dd.mm.yyyy", source: "default", bound: null },
+      { key: "locale.time_format", value: "24h", source: "default", bound: null },
+      { key: "locale.week_start", value: "monday", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [
