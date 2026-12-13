@@ -488,6 +488,18 @@ export {
   teacherPrivateNotesGet,
   teacherPrivateNotesPut,
   teacherPrivateNotesRoutes,
+  StudentTextNote,
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  TextNote,
+  TextNoteKind,
+  TextNoteState,
+  TextNoteText,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
 } from "./teacher-private-notes.ts";
 export {
   READING_PROGRESS_MAX_CHAPTERS,
