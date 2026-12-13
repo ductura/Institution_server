@@ -1,6 +1,11 @@
+import { defaultOf, reminderDays } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { withStates } from "./states.ts";
+
+const REMINDER_OFFSETS = "notifications.reminder_offsets";
+const REMINDER_OFFSETS_SQL = `SELECT value FROM settings.read_values('personal', NULL)
+  WHERE key = '${REMINDER_OFFSETS}'`;
 
 // SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221580000): the archive, the snooze and the muted
 // kinds of the caller's own notifications, kept per account so they follow it on every device.
@@ -204,12 +209,19 @@ type QuestionnaireRow = {
 
 export function createNotifications(withActor: WithActor) {
   return {
+    // POST-SRV-OBAVIJESTI-KANALI: the deadline reminder follows the caller's own
+    // notifications.reminder_offsets, read with the caller's rights in the same transaction and
+    // passed as the days (migration 20261223760000); no row is the catalogue's default.
     list: (token: string, before: string | null, reminderSeconds: number) =>
       withActor(token, async (tx) => {
+        const offsets = await tx.query<{ value: unknown }>(REMINDER_OFFSETS_SQL);
+        const days = reminderDays(
+          offsets.rows.length === 0 ? defaultOf(REMINDER_OFFSETS) : offsets.rows[0]?.value,
+        );
         const result = await tx.query<NotificationRow>(
           `SELECT id, kind, target_id AS "targetId", created_at AS "createdAt", read_at AS "readAt"
-           FROM institution.list_notifications($1, $2) ORDER BY created_at DESC, id DESC`,
-          [before, reminderSeconds],
+           FROM institution.list_notifications($1, $2, $3::integer[]) ORDER BY created_at DESC, id DESC`,
+          [before, reminderSeconds, [...days]],
         );
         return withStates(
           tx,

@@ -10,11 +10,22 @@ const COOKIE = `__Host-ductus_session=${"A".repeat(43)}`;
 const ID = "00000000-0000-4000-8000-000000001701";
 const AT = "2026-11-21T08:00:00.000Z";
 const query = vi.fn<ActorTransaction["query"]>();
-const withActor: WithActor = (_token, run) => run({ query: query as ActorTransaction["query"] });
+// POST-SRV-OBAVIJESTI-KANALI: the inbox first reads the caller's reminder days (settings), answered
+// here by `days` (no stored value unless a test sets one); every other query goes to `query`.
+let days: { value: unknown }[] = [];
+const settingsRead = vi.fn((sql: string) => sql.includes("settings.read_values"));
+const withActor: WithActor = (_token, run) =>
+  run({
+    query: ((...args: Parameters<ActorTransaction["query"]>) =>
+      settingsRead(String(args[0]))
+        ? Promise.resolve({ rows: days, rowCount: days.length })
+        : query(...args)) as ActorTransaction["query"],
+  });
 let running: Running;
 
 beforeEach(async () => {
   query.mockReset();
+  days = [];
   // SRV-OBAV-ARHIVA: the lists then read the state of their rows; none is archived or snoozed.
   query.mockResolvedValue({ rows: [], rowCount: 0 });
   running = await startServer({
@@ -50,7 +61,21 @@ it("bounds the inbox page and passes the configured cooldown with the cursor", a
       .map((row) => ({ ...row, createdAt: AT, archivedAt: null, snoozedUntil: null })),
     nextBefore: rows[49]?.id,
   });
-  expect(query.mock.calls[0]?.[1]).toEqual([ID, 900]);
+  expect(query.mock.calls[0]?.[1]).toEqual([ID, 900, [1, 3]]);
+});
+
+it("passes the caller's chosen reminder days to the generator, none when off", async () => {
+  for (const [value, expected] of [
+    ["off", []],
+    ["7", [7]],
+    ["1_3_7", [1, 3, 7]],
+  ] as const) {
+    query.mockClear();
+    days = [{ value }];
+    expect((await get()).status).toBe(200);
+    expect(String(query.mock.calls[0]?.[0])).toContain("list_notifications($1, $2, $3::integer[])");
+    expect(query.mock.calls[0]?.[1]).toEqual([null, 900, expected]);
+  }
 });
 
 it.each(["?before=", "?before=wrong", `?before=${ID}&before=${ID}`, `?before=${ID}&userId=${ID}`])(
