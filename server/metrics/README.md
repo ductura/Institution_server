@@ -16,6 +16,8 @@ Brojači i trajanja za nadzor (zahtjevi, odbijanja, trajanje RPC-a).
 
 `usageMonthStart(month)` i `toInstitutionUsage(raw, month)` (`institution-usage.ts`, NF-O-POTROSNJA-SRV) su čisti servis potrošnje ustanove za operatera: prvi čita mjesec iz upita (bez njega `null`, pa tekući mjesec u Zagrebu bira baza, ne sat servera; neispravan mjesec je `undefined`, a budući odbija baza), drugi iz jsonb objekta `app.institution_usage` gradi odgovor i odbija svaki neispravan ili nedostajući zbroj (nikad ga ne pretvara u nulu). Polja koja baza možda doda kasnije ne prolaze u odgovor. Samo zbrojevi ustanove, bez broja po osobi.
 
+Uzorkivač domaćina (`host-reading.ts`, `host-sampler.ts`, SRV-INFRA-METRIKE) čita `/proc` i `/sys/fs/cgroup`; od SRV-INFRA-METRIKE-PROSIRENJE i `statfs` korijenskog datotečnog sustava (ukupno i zauzeto u bajtovima, kao `df`) te `/proc/net/dev` (zbroj primljenih i poslanih bajtova svih sučelja osim `lo`, iz čega uzorkivač računa bajtove u sekundi prema prethodnom uzorku; brojač koji padne daje `null`). Ime sučelja, točka montiranja ni uređaj ne izlaze iz čitanja.
+
 ## Tko ga zove
 
 `database`, `external/srce-auth`, `external/storage`, `external/keys`, `external/email`, `traffic`, `session`, `roles`, `legal`, `backup`, `deletion`, `downloads`, `profile`, `support` i `http`.
