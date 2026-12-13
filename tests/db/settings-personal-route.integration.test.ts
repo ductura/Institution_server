@@ -165,6 +165,11 @@ const VIEW = [
   "view.works_sort=rok default",
   "view.calendar=tjedan default",
   "view.show_completed=true default",
+  "editor.spellcheck=true default",
+  "editor.line_width=uobicajeno default",
+  "editor.focus_default=false default",
+  "editor.word_count=true default",
+  "editor.reading_rate=1 default",
 ];
 const DEFAULTS = [
   "notifications.email=true default",
