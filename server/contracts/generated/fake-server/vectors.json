@@ -14769,6 +14769,7 @@
         "next": null,
         "replayFormat": "ductus-evidence-replay-v1",
         "resolutions": {},
+        "restores": {},
         "resumeDocuments": {},
         "segmentCount": 1,
         "segments": [
@@ -14816,6 +14817,7 @@
         "next": null,
         "replayFormat": "ductus-evidence-replay-v1",
         "resolutions": {},
+        "restores": {},
         "resumeDocuments": {},
         "segmentCount": 0,
         "segments": [],
@@ -85348,7 +85350,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.349.0",
+        "apiVersion": "1.350.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -85364,7 +85366,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.349.0",
+        "apiVersion": "1.350.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

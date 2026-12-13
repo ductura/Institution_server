@@ -28,6 +28,19 @@
 // of the record is written or changed, and the segment bytes are as stored.
 // No pace, pause or speed is derived from the times (D-239).
 //
+// SRV-VRACANJE-VERZIJE-DNEVNIK (Daniel 13. 12. 2026): the page also names, for
+// each of its segments whose revision the server recorded as a restore of an
+// earlier version (evidence.revision_restore, work.restore.post), that
+// revision and the revision whose text it restored (`restores`). The editor
+// writes a restore as one change of the whole sheet with the source
+// `unattributed`, never `paste`, so neither the steps nor the process summary
+// show it as typing or a paste; this mark says what it was. Read after the
+// listing, through the same viewers and the same cut, like the resolutions.
+// A mark is shown only on a segment whose last change has the shape of a
+// restore (`restoreShaped`): the record names the lowest later revision with
+// the restored text (app.revision_restore_record), which can be a revision
+// typing brought back to that text; such a segment gets no mark, never a
+// wrong one.
 // SRV-PRIJEDLOG-DNEVNIK (owner 13. 12. 2026): the page also names, for each
 // of its segments whose revision holds exactly an accepted teacher's
 // suggestion (the application the student's own commit bound to it), that
@@ -40,6 +53,7 @@
 import type {
   ReplayHead,
   ReplayResolutionReader,
+  ReplayRestoreReader,
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySource,
@@ -95,12 +109,20 @@ export type ReplayReaderDeps = {
   readonly resolutions: ReplayResolutionReader;
   /** Bound to the same session as `source`; the writing session of each segment. */
   readonly sessions: ReplaySessionReader;
+  /** Bound to the same session as `source`; the restores of the record. */
+  readonly restores: ReplayRestoreReader;
   /** Bound to the same session as `source`; the accepted suggestions the record holds. */
   readonly suggestions: ReplaySuggestionReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
 export type ReplayResolution = { kind: "keep_local"; conflictBaseRevision: number };
+
+/**
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: the segment committed `revision`, which the
+ * server recorded as a restore of the text of `restoredFromRevision`.
+ */
+export type ReplayRestore = { kind: "restore"; revision: number; restoredFromRevision: number };
 
 /**
  * REPRO-SESIJE-SRV: one writing session of the record. `number` counts from
@@ -149,6 +171,8 @@ export type ReplayPage = {
   resumeDocuments: Record<string, string>;
   /** Per segment on this page that was committed over a conflict: what it resolved. */
   resolutions: Record<string, ReplayResolution>;
+  /** Per segment on this page whose revision was recorded as a restore: what it restored. */
+  restores: Record<string, ReplayRestore>;
   /** Only on the first page: every writing session of the record up to `head`; else empty. */
   sessions: ReplaySession[];
   /** Per segment on this page whose revision holds an accepted teacher's suggestion. */
@@ -163,6 +187,7 @@ export type ReplayUnavailableReason =
   | "segment_mismatch"
   | "checkpoints_unavailable"
   | "resolutions_unavailable"
+  | "restores_unavailable"
   | "sessions_unavailable"
   | "suggestions_unavailable"
   | "start_missing";
@@ -249,6 +274,19 @@ export function sessionsOf(
 }
 
 /**
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: whether the last change of a segment has the
+ * shape the editor gives a restore (WEB restore-editor.ts: one change of the
+ * whole sheet, source `unattributed`, ORIG-VRSTA-WEB). Typing, a paste or any
+ * other source that happens to bring the text back to an earlier revision is
+ * never shown as a restore. The last event, because the restore is what the
+ * segment's revision ends with; text typed before it in the same segment is
+ * replaced by it.
+ */
+export function restoreShaped(segment: { events: readonly { source: string }[] }): boolean {
+  return segment.events.at(-1)?.source === "unattributed";
+}
+
+/**
  * `pin` is null for the first page and the head that page reported for every
  * later one; any other pairing is answered like an index that does not exist.
  */
@@ -285,6 +323,7 @@ export async function readReplayPage(
     segments: [],
     resumeDocuments: {},
     resolutions: {},
+    restores: {},
     sessions: [],
     suggestions: {},
   };
@@ -331,6 +370,8 @@ export async function readReplayPage(
     previous = before.verified;
   }
   const resumeHashes = new Set<string>();
+  // The segments on this page whose last change is a restore's (restoreShaped).
+  const restoreShapedHashes = new Set<string>();
   let pageBytes = 0;
   let index = from;
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -350,6 +391,7 @@ export async function readReplayPage(
     if (page.segments.length > 0 && pageBytes + cost > MAX_REPLAY_PAGE_BYTES) break;
     // Verified canonical, so the bytes are valid UTF-8 and this text encodes back to them.
     page.segments.push(decoder.decode(current.bytes));
+    if (restoreShaped(verified.segment)) restoreShapedHashes.add(hashes[index] as string);
     pageBytes += cost;
     if (resumes) resumeHashes.add(initial);
     if (index === 0) start = initial;
@@ -420,6 +462,27 @@ export async function readReplayPage(
       page.resolutions[mark.segmentHash] = {
         kind: "keep_local",
         conflictBaseRevision: mark.conflictBaseRevision,
+      };
+    }
+  }
+
+  // SRV-VRACANJE-VERZIJE-DNEVNIK: as the resolutions. A restore is recorded
+  // after the revision it names is committed, so a mark can appear on a later
+  // read of the same page; it never disappears, the table is append-only.
+  let restored;
+  try {
+    restored = await deps.restores.readRestores(documentId);
+  } catch {
+    return unavailable("restores_unavailable");
+  }
+  if (restored.status === "unauthenticated") return { status: "unauthenticated" };
+  if (restored.status !== "found") return unavailable("restores_unavailable");
+  for (const mark of restored.marks) {
+    if (restoreShapedHashes.has(mark.segmentHash)) {
+      page.restores[mark.segmentHash] = {
+        kind: "restore",
+        revision: mark.revision,
+        restoredFromRevision: mark.restoredFromRevision,
       };
     }
   }

@@ -32,6 +32,7 @@
           "next": null,
           "replayFormat": "ductus-evidence-replay-v1",
           "resolutions": {},
+          "restores": {},
           "resumeDocuments": {},
           "segmentCount": 1,
           "segments": [
@@ -79,6 +80,7 @@
           "next": null,
           "replayFormat": "ductus-evidence-replay-v1",
           "resolutions": {},
+          "restores": {},
           "resumeDocuments": {},
           "segmentCount": 0,
           "segments": [],
