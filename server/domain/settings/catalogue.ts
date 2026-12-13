@@ -6,6 +6,13 @@
 import type { AppError, Result } from "../index.ts";
 
 import { LEKTA_PROFILE_IDS } from "./lekta-profiles.ts";
+import {
+  DATE_FORMATS,
+  DEFAULT_TIME_ZONE,
+  TIME_FORMATS,
+  TIME_ZONES,
+  WEEK_STARTS,
+} from "./region.ts";
 
 /** Levels, lowest first, as in settings.value.level. */
 export const SETTING_LEVELS = [
@@ -101,6 +108,40 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     kind: "boolean",
     default: false,
     group: "display",
+  }),
+  // POST-SRV-REGIJA-KLJUCEVI (Daniel 12. 12. 2026.): the region of a person.
+  // The time zone is read by reminders and quiet hours (timeZoneOf).
+  define({
+    key: "locale.time_zone",
+    levels: ["personal"],
+    kind: "enum",
+    default: DEFAULT_TIME_ZONE,
+    values: TIME_ZONES,
+    group: "region",
+  }),
+  define({
+    key: "locale.date_format",
+    levels: ["personal"],
+    kind: "enum",
+    default: "dd.mm.yyyy",
+    values: DATE_FORMATS,
+    group: "region",
+  }),
+  define({
+    key: "locale.time_format",
+    levels: ["personal"],
+    kind: "enum",
+    default: "24h",
+    values: TIME_FORMATS,
+    group: "region",
+  }),
+  define({
+    key: "locale.week_start",
+    levels: ["personal"],
+    kind: "enum",
+    default: "monday",
+    values: WEEK_STARTS,
+    group: "region",
   }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
