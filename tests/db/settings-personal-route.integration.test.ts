@@ -165,6 +165,9 @@ const VIEW = [
   "view.works_sort=rok default",
   "view.calendar=tjedan default",
   "view.show_completed=true default",
+  "shortcuts.enabled=true default",
+  "shortcuts.single_key=true default",
+  "shortcuts.preset=standardni default",
 ];
 const DEFAULTS = [
   "notifications.email=true default",
