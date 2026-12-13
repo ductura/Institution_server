@@ -8,9 +8,11 @@ import {
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
   resolutionsResult,
   sessionsResult,
   sourceResult,
+  suggestionsResult,
 } from "./replay-source.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
@@ -293,5 +295,118 @@ describe("createReplaySessionReader", () => {
     });
     const other = new Error("izmisljeni kvar");
     await expect(readerWith(() => other).reader.readSessions(DOC)).rejects.toBe(other);
+  });
+});
+
+describe("suggestionsResult (SRV-PRIJEDLOG-DNEVNIK)", () => {
+  const ID = "0e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b";
+  const OTHER = "1e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b";
+  const ANCHOR = {
+    nodeId: "0f1e2d3c-4b5a-4968-8776-655443322110",
+    quote: "tri trga",
+    prefix: "ima ",
+    suffix: ".",
+    startHint: 20,
+    endHint: 28,
+  };
+  const row = (patch: Record<string, unknown> = {}) => ({
+    segmentHash: A,
+    suggestionId: ID,
+    authorRole: "teacher",
+    anchor: ANCHOR,
+    revision: "2",
+    beforeRevision: "1",
+    ...patch,
+  });
+
+  it("keeps each event as the database answers it, the revision before as a number", () => {
+    expect(
+      suggestionsResult([
+        row(),
+        row({ segmentHash: B, suggestionId: OTHER, revision: 3, beforeRevision: 2 }),
+      ]),
+    ).toEqual({
+      status: "found",
+      events: [
+        {
+          segmentHash: A,
+          suggestionId: ID,
+          authorRole: "teacher",
+          anchor: ANCHOR,
+          revision: 2,
+          beforeRevision: 1,
+        },
+        {
+          segmentHash: B,
+          suggestionId: OTHER,
+          authorRole: "teacher",
+          anchor: ANCHOR,
+          revision: 3,
+          beforeRevision: 2,
+        },
+      ],
+    });
+    expect(suggestionsResult([])).toEqual({ status: "found", events: [] });
+  });
+
+  it("answers unavailable for any row it cannot vouch for, never a shorter list", () => {
+    for (const bad of [
+      row({ segmentHash: "A".repeat(64) }),
+      row({ suggestionId: "nije-id" }),
+      row({ authorRole: "student" }),
+      row({ authorRole: null }),
+      row({ anchor: { ...ANCHOR, author: "x" } }),
+      row({ anchor: { ...ANCHOR, startHint: 1.5 } }),
+      row({ anchor: null }),
+      row({ revision: "0", beforeRevision: "-1" }),
+      row({ beforeRevision: "0" }),
+      row({ revision: "abc" }),
+      row({ revision: "9007199254740993", beforeRevision: "9007199254740992" }),
+    ]) {
+      expect(suggestionsResult([row({ segmentHash: B, suggestionId: OTHER }), bad])).toEqual({
+        status: "unavailable",
+        reason: "suggestions_malformed",
+      });
+    }
+    // One event per segment and per suggestion.
+    expect(suggestionsResult([row(), row({ suggestionId: OTHER })])).toMatchObject({
+      status: "unavailable",
+    });
+    expect(suggestionsResult([row(), row({ segmentHash: B })])).toMatchObject({
+      status: "unavailable",
+    });
+  });
+});
+
+describe("createReplaySuggestionReader", () => {
+  function readerWith(answer: () => Record<string, unknown>[] | Error) {
+    const seen: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
+    const withActor = (async (token, fn) =>
+      fn({
+        async query(text, values) {
+          seen.push({ text, values, token });
+          const rows = answer();
+          if (rows instanceof Error) throw rows;
+          return { rows: rows as never[], rowCount: rows.length };
+        },
+      })) as WithActor;
+    return { reader: createReplaySuggestionReader(withActor, TOKEN), seen };
+  }
+
+  it("reads through app.read_replay_suggestions with only the document id as a parameter", async () => {
+    const { reader, seen } = readerWith(() => []);
+    await expect(reader.readSuggestions(DOC)).resolves.toEqual({ status: "found", events: [] });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.text).toContain("app.read_replay_suggestions($1)");
+    expect(seen[0]?.values).toEqual([DOC]);
+    expect(seen[0]?.token).toBe(TOKEN);
+  });
+
+  it("answers unauthenticated for ZD401 and rethrows anything else", async () => {
+    await expect(readerWith(zd401).reader.readSuggestions(DOC)).resolves.toEqual({
+      status: "unauthenticated",
+    });
+    const other = new Error("izmisljeni kvar");
+    await expect(readerWith(() => other).reader.readSuggestions(DOC)).rejects.toBe(other);
   });
 });

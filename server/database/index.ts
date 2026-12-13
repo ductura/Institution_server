@@ -258,6 +258,9 @@ export type {
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplaySuggestionEvent,
+  ReplaySuggestionReader,
+  ReplaySuggestionsResult,
 } from "./replay-source.ts";
 export type {
   SettingsWriteOutcome,
@@ -510,6 +513,7 @@ export {
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
 } from "./replay-source.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
@@ -1212,6 +1216,12 @@ export {
   type ReadChapter,
   type TeacherReadingProgress,
 } from "./teacher-reading-progress/index.ts";
+export {
+  createTeacherTextNotes,
+  type StudentTextNote,
+  type TeacherTextNotes,
+  type TextNote,
+} from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work.

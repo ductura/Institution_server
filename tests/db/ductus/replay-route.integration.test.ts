@@ -520,6 +520,8 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
           endedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/),
         },
       ],
+      // SRV-PRIJEDLOG-DNEVNIK: no accepted teacher's suggestion in this record.
+      suggestions: {},
     });
 
     const dora = await ask("dora");
