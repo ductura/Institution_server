@@ -2321,6 +2321,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
   },
+  // SRV-PREDANO-2 (LAB-EDITOR c.7667121802, orchestrator 13 Dec 2026): the mentor's own questions for the defence; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/defence-questions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
 };
 
 /**
