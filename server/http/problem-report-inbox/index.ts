@@ -149,3 +149,10 @@ export function createProblemReportInboxRoutesFor(main: { withActor: WithActor }
     recordActivity: (token) => recordActivity(token, main.withActor),
   });
 }
+
+// NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+export {
+  createOperatorProblemReportRoutes,
+  createOperatorProblemReportRoutesFor,
+  type OperatorProblemReportRouteOptions,
+} from "./operator.ts";

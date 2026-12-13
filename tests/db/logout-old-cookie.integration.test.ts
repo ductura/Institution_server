@@ -177,6 +177,7 @@ import {
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
+  createOperatorProblemReportRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
   createInstitutionOnboardingRoutesFor,
@@ -3739,6 +3740,31 @@ const SESSION_ROUTES = {
     body: () => ({ status: "resolved" }),
     live: 403,
   },
+  // NF-O-PRIJAVE-SRV: a live session that is no operator reads and changes
+  // nothing in the operator's inbox, one that is no confirmed administrator
+  // passes nothing on; its own reports it reads.
+  "ops.problem-reports.get": {
+    method: "GET",
+    path: "/api/v1/ops/problem-reports",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.problem-report-updates.post": {
+    path: "/api/v1/ops/problem-reports/updates",
+    body: () => ({ reference: "PR-0A1B2C3D4E", state: "resolved", assigneeId: null }),
+    live: 403,
+  },
+  "support.problem-report-escalations.post": {
+    path: "/api/v1/problem-reports/escalations",
+    body: () => ({ reference: "PR-0A1B2C3D4E" }),
+    live: 403,
+  },
+  "support.my-problem-reports.get": {
+    method: "GET",
+    path: "/api/v1/me/problem-reports",
+    body: () => undefined,
+    live: 200,
+  },
   // SRV-DOPUSTENJE-INFRA: a live session that is no operator lists, grants and
   // revokes nothing, and without a grant in force the holder's check is 403.
   "ops.infrastructure-permissions.get": {
@@ -4948,6 +4974,7 @@ const FACTORIES = [
   "createOpsBackupsRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
+  "createOperatorProblemReportRoutesFor",
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
@@ -5215,6 +5242,8 @@ const MOUNTED = [
   createOpsBackupsRouteFor(databases.main, {}),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
+  // NF-O-PRIJAVE-SRV: the session is asked of the real database.
+  ...createOperatorProblemReportRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
@@ -5549,6 +5578,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "support.problem-reports.post" ||
         id === "support.problem-reports.get" ||
         id === "support.problem-report-status.post" ||
+        id === "support.problem-report-escalations.post" ||
+        id === "support.my-problem-reports.get" ||
         id === "support.network-tools.get" ||
         id === "support.network-tool-runs.post" ||
         id === "infrastructure.permission.get" ||
