@@ -20,7 +20,7 @@
             "provider": "crossref",
             "score": 1,
             "fields": {
-              "authors": "Zamišljenić, Roko",
+              "authors": "Babić, Roko",
               "title": "Rad",
               "year": "2025",
               "container": "Časopis",
@@ -39,7 +39,7 @@
       "kind": "success",
       "request": {
         "query": {
-          "title": "Nepostojeći zamišljeni naslov"
+          "title": "Nepostojeći naslov"
         },
         "headers": {
           "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"

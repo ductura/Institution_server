@@ -52,7 +52,7 @@ const SCENARIOS = [
     code: "HIDRO2026DEMO",
     course: "Seminar iz urbane hidrologije",
     title: "Kratki osvrt: gradski vrtovi",
-    text: "U zamišljenom Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
+    text: "U Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
     afterDeadline: true,
   },
   {
@@ -60,7 +60,7 @@ const SCENARIOS = [
     account: "demo-student-7",
     code: "UVOZ2026DEMO",
     course: "Seminar iz akademskog pisanja",
-    title: "Esej: uvoz zamišljenog teksta",
+    title: "Esej: uvoz teksta",
     text: "Esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
     afterDeadline: false,
     // SRV-SEED-DOCX-PREGLED: the text arrives as an invented DOCX first.
@@ -284,7 +284,7 @@ async function importDocx(api: Api, documentId: string, text: string) {
   const file = { fileBase64: docxOf(text), fileName: "Esej-izmisljeni.docx" };
   const preview = await json<{ source: string; content: unknown }>(api, `${imports}/preview`, file);
   if (preview.source !== "import" || !JSON.stringify(preview.content).includes(text))
-    throw new Error("Pregled uvoza nije vratio zamišljeni tekst.");
+    throw new Error("Pregled uvoza nije vratio tekst.");
   const { importId, manifestSha256 } = await json<{ importId: string; manifestSha256: string }>(
     api,
     imports,

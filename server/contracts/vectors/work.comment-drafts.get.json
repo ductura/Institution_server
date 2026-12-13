@@ -49,7 +49,7 @@
               "text": "Napomena o izvoru.",
               "anchor": {
                 "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": "",
                 "startHint": 0,
@@ -62,10 +62,10 @@
               "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
               "commentId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
               "position": 2,
-              "text": "Zamišljen nastavak.",
+              "text": "Nastavak.",
               "anchor": {
                 "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": "",
                 "startHint": 0,

@@ -21,7 +21,7 @@
         "body": {
           "documentId": "izmisljeni-rad-0001",
           "studentId": "aaaaaaaa-0000-4000-8000-000000000001",
-          "studentName": "Ivana Zamišljena",
+          "studentName": "Ivana Perić",
           "assignmentId": "bbbbbbbb-0000-4000-8000-000000000002",
           "state": "predano",
           "prevDocumentId": "izmisljeni-rad-0000",
@@ -77,7 +77,7 @@
         "body": {
           "documentId": "izmisljeni-rad-0001",
           "studentId": "aaaaaaaa-0000-4000-8000-000000000001",
-          "studentName": "Ivana Zamišljena",
+          "studentName": "Ivana Perić",
           "assignmentId": "bbbbbbbb-0000-4000-8000-000000000002",
           "state": "ceka",
           "prevDocumentId": "izmisljeni-rad-0000",
@@ -105,7 +105,7 @@
         "body": {
           "documentId": "izmisljeni-rad-0001",
           "studentId": "aaaaaaaa-0000-4000-8000-000000000001",
-          "studentName": "Ivana Zamišljena",
+          "studentName": "Ivana Perić",
           "assignmentId": "bbbbbbbb-0000-4000-8000-000000000002",
           "state": "nije_predano",
           "prevDocumentId": null,

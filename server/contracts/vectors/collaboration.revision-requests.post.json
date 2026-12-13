@@ -17,7 +17,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
@@ -132,7 +132,7 @@
               "request_row_seq": 1,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
@@ -161,7 +161,7 @@
               "request_row_seq": 3,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
@@ -203,7 +203,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
@@ -256,7 +256,7 @@
               "request_row_seq": 1,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
@@ -286,7 +286,7 @@
               "request_row_seq": 3,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
@@ -719,7 +719,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,

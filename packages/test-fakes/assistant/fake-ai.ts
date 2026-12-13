@@ -58,10 +58,10 @@ export const FAKE_AI_MARKERS = Object.freeze({
 } as const);
 
 const ANSWERS = Object.freeze([
-  "Zamišljeni odgovor: pokušajte jasnije povezati ovaj odlomak s prethodnim.",
-  "Zamišljeni odgovor: tvrdnja bi bila uvjerljivija uz jedan konkretan primjer.",
-  "Zamišljeni odgovor: razmislite o kraćim rečenicama i jednoj glavnoj misli po odlomku.",
-  "Zamišljeni odgovor: provjerite slaže li se redoslijed misli s planom rada.",
+  "Odgovor: pokušajte jasnije povezati ovaj odlomak s prethodnim.",
+  "Odgovor: tvrdnja bi bila uvjerljivija uz jedan konkretan primjer.",
+  "Odgovor: razmislite o kraćim rečenicama i jednoj glavnoj misli po odlomku.",
+  "Odgovor: provjerite slaže li se redoslijed misli s planom rada.",
 ]);
 
 export type FakeAiOptions = {

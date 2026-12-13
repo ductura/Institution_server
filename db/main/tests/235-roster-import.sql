@@ -20,7 +20,7 @@ $$;
 CREATE TEMP TABLE input AS
 SELECT jsonb_build_array(
   pg_temp.row('boris@fak-a.example', 'Boris', 'Izmišljeni'),
-  pg_temp.row('ana@fak-a.example', 'Ana', 'Izmišljena'),
+  pg_temp.row('ana@fak-a.example', 'Ana', 'Jurić'),
   pg_temp.row('vesna@fak-a.example', 'Vesna', 'Izmišljena'),
   pg_temp.row('tomo@fak-b.example', 'Tomo', 'Izmišljeni'),
   pg_temp.row('nepostojeci@fak-a.example', 'Netko', 'Nepostojeći')

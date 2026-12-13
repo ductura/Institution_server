@@ -29,7 +29,7 @@ const call = (
   });
 
 const DESCRIPTION = {
-  title: "Zamišljena analiza",
+  title: "Analiza",
   authors: ["Horvat, A."],
   year: 2026,
   versionLabel: null,
@@ -53,7 +53,7 @@ describe("research attachments on the dev fake server", () => {
     const attachment = (upload.body as { attachment: Record<string, unknown> }).attachment;
     expect(attachment).toMatchObject({ mediaType: "text/plain", kind: "code" });
     expect(attachment.citation).toEqual({
-      reference: "Horvat, A. (2026). Zamišljena analiza [Softver].",
+      reference: "Horvat, A. (2026). Analiza [Softver].",
       inText: "(Horvat, 2026)",
     });
 
@@ -70,7 +70,7 @@ describe("research attachments on the dev fake server", () => {
           byteSize: attachment.byteSize as number,
           sha256: attachment.sha256 as string,
           version: 1,
-          title: "Zamišljena analiza",
+          title: "Analiza",
           authors: ["Horvat, A."],
           year: 2026,
           versionLabel: null,

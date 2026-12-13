@@ -37,7 +37,7 @@ export const REPOSITORY_PACKAGE_HANDLERS: Handlers = {
       }
     ).body.members;
     const mentor = state.accounts.find((entry) => entry.roles.includes("teacher"));
-    const title = topic.current?.title ?? "Zamišljeni rad";
+    const title = topic.current?.title ?? "Rad";
     return {
       status: 200,
       body: {
@@ -49,7 +49,7 @@ export const REPOSITORY_PACKAGE_HANDLERS: Handlers = {
           committee: committee as never,
           date: stageReply.body.defenseAt ?? stageReply.body.changedAt ?? new Date().toISOString(),
           type: "master_thesis" as const,
-          publisher: "Zamišljeni fakultet",
+          publisher: "Filozofski fakultet Primjer",
           language: null,
           subject: [],
           description: topic.current?.summary ?? "",

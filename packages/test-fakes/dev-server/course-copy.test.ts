@@ -23,7 +23,7 @@ async function setUp() {
   state.courses.push({
     ...state.courses.find((c) => c.id === IDS.emptyCourse)!,
     id: STRICT,
-    name: "Zamišljeni strogi praktikum",
+    name: "Strogi praktikum",
     aiPolicy: "prohibited",
     codes: [],
   });
@@ -39,7 +39,7 @@ describe("course assignments copy", () => {
     const put = await send(state, milestonesOf(IDS.assignment), {
       method: "PUT",
       headers: teacher,
-      body: { milestones: [{ title: "Zamišljeni nacrt", dueAt: "2026-12-05T12:00:00.000Z" }] },
+      body: { milestones: [{ title: "Nacrt", dueAt: "2026-12-05T12:00:00.000Z" }] },
     });
     expect(put.status).toBe(200);
     const sources = state.assignments.filter((a) => a.courseId === IDS.course).map((a) => a.id);
@@ -70,7 +70,7 @@ describe("course assignments copy", () => {
     expect(moved.json).toMatchObject({
       milestones: [
         {
-          title: "Zamišljeni nacrt",
+          title: "Nacrt",
           dueAt: new Date(Date.parse("2026-12-05T12:00:00.000Z") + 364 * DAY).toISOString(),
         },
       ],
@@ -161,7 +161,7 @@ describe("course assignments copy", () => {
     const put = await send(state, milestonesOf(IDS.assignment), {
       method: "PUT",
       headers: teacher,
-      body: { milestones: [{ title: "Zamišljeni nacrt", dueAt: "2027-03-24T11:00:00.000Z" }] },
+      body: { milestones: [{ title: "Nacrt", dueAt: "2027-03-24T11:00:00.000Z" }] },
     });
     expect(put.status).toBe(200);
     const made = await copy(teacher, IDS.course, {
@@ -177,7 +177,7 @@ describe("course assignments copy", () => {
     expect(copied.content.opensAt).toBe("2027-03-22T08:00:00.000Z");
     expect(copied.content.dueAt).toBe("2027-04-02T21:59:00.000Z");
     expect((await send(state, milestonesOf(main.id), { headers: teacher })).json).toMatchObject({
-      milestones: [{ title: "Zamišljeni nacrt", dueAt: "2027-03-31T10:00:00.000Z" }],
+      milestones: [{ title: "Nacrt", dueAt: "2027-03-31T10:00:00.000Z" }],
     });
   });
 
@@ -186,7 +186,7 @@ describe("course assignments copy", () => {
     await send(state, milestonesOf(IDS.assignment), {
       method: "PUT",
       headers: teacher,
-      body: { milestones: [{ title: "Zamišljeni nacrt", dueAt: "2026-12-05T12:00:00.000Z" }] },
+      body: { milestones: [{ title: "Nacrt", dueAt: "2026-12-05T12:00:00.000Z" }] },
     });
     const single = (body: Record<string, unknown>) =>
       send(state, `/api/v1/teacher/assignments/${IDS.assignment}/copy`, {
@@ -201,7 +201,7 @@ describe("course assignments copy", () => {
     expect(made.status).toBe(201);
     const id = (made.json as { id: string }).id;
     expect((await send(state, milestonesOf(id), { headers: teacher })).json).toMatchObject({
-      milestones: [{ title: "Zamišljeni nacrt", dueAt: "2026-12-12T12:00:00.000Z" }],
+      milestones: [{ title: "Nacrt", dueAt: "2026-12-12T12:00:00.000Z" }],
     });
     // A new opening after the milestone leaves it outside the copy: 422 and no copy.
     const before = state.assignments.length;
@@ -221,7 +221,7 @@ describe("course assignments copy", () => {
     await send(state, milestonesOf(IDS.assignment), {
       method: "PUT",
       headers: teacher,
-      body: { milestones: [{ title: "Zamišljeni nacrt", dueAt: "2026-12-20T12:00:00.000Z" }] },
+      body: { milestones: [{ title: "Nacrt", dueAt: "2026-12-20T12:00:00.000Z" }] },
     });
     const first = await single(later);
     expect(first.status).toBe(201);
@@ -229,7 +229,7 @@ describe("course assignments copy", () => {
       method: "PUT",
       headers: teacher,
       body: {
-        milestones: [{ title: "Zamišljeni raniji nacrt", dueAt: "2026-12-05T12:00:00.000Z" }],
+        milestones: [{ title: "Raniji nacrt", dueAt: "2026-12-05T12:00:00.000Z" }],
       },
     });
     const replay = await single(later);
@@ -252,8 +252,8 @@ describe("course assignments copy", () => {
       headers: teacher,
       body: {
         milestones: [
-          { title: "Zamišljeni prvi nacrt", dueAt: "2027-03-27T01:45:00.000Z" },
-          { title: "Zamišljeni drugi nacrt", dueAt: "2027-03-27T02:15:00.000Z" },
+          { title: "Prvi nacrt", dueAt: "2027-03-27T01:45:00.000Z" },
+          { title: "Drugi nacrt", dueAt: "2027-03-27T02:15:00.000Z" },
         ],
       },
     });

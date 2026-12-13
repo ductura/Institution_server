@@ -25,7 +25,7 @@
           "format": "bibtex",
           "fileName": "literatura.bib",
           "count": 1,
-          "text": "@book{Izmisljeni2019,\n  author = {Zamišljeni, Autor},\n  title = {Zamišljena knjiga o kućnom kompostiranju},\n  year = {2019},\n  address = {Zamišljeni grad},\n  publisher = {Zamišljena naklada},\n  doi = {10.1234/izmisljeno.2019}\n}\n"
+          "text": "@book{Izmisljeni2019,\n  author = {Matić, Autor},\n  title = {Knjiga o kućnom kompostiranju},\n  year = {2019},\n  address = {Lipovac},\n  publisher = {Naklada Lipa},\n  doi = {10.1234/izmisljeno.2019}\n}\n"
         }
       }
     },

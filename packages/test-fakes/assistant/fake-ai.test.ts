@@ -16,7 +16,7 @@ import {
 
 function input(paragraph: string, modelId = FAKE_AI_MODEL_ID, maxResponseBytes?: number) {
   return buildPortInput({
-    instructions: "Zamišljene upute.",
+    instructions: "Upute.",
     data: [{ kind: "paragraph", text: paragraph, truncated: false }],
     tools: [],
     purposeKey: "clarity",
@@ -28,8 +28,8 @@ function input(paragraph: string, modelId = FAKE_AI_MODEL_ID, maxResponseBytes?:
 describe("fake local AI", () => {
   it("answers deterministically and records the call", async () => {
     const fake = createFakeAi();
-    const a = await fake.complete(input("Zamišljeni odlomak."));
-    const b = await fake.complete(input("Zamišljeni odlomak."));
+    const a = await fake.complete(input("Odlomak."));
+    const b = await fake.complete(input("Odlomak."));
     expect(a).toEqual(b);
     expect(a).toMatchObject({ kind: "success", actualMicro: 0n });
     if (a.kind !== "success") throw new Error("expected success");
@@ -39,9 +39,9 @@ describe("fake local AI", () => {
 
   it("never returns an answer above the port's maxResponseBytes", async () => {
     const fake = createFakeAi();
-    const out = await fake.complete(input("Zamišljeni odlomak.", FAKE_AI_MODEL_ID, 10));
+    const out = await fake.complete(input("Odlomak.", FAKE_AI_MODEL_ID, 10));
     expect(out).toEqual({ kind: "provider_error" });
-    const ok = await fake.complete(input("Zamišljeni odlomak.", FAKE_AI_MODEL_ID, 1000));
+    const ok = await fake.complete(input("Odlomak.", FAKE_AI_MODEL_ID, 1000));
     expect(ok.kind).toBe("success");
   });
 

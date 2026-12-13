@@ -119,7 +119,7 @@ DECLARE
   c_instructions constant text :=
     'Opiši kako kućno kompostiranje u gradskom kućanstvu smanjuje količinu otpada. '
     || 'Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.' || E'\n\n'
-    || 'Kolegij, zadatak i tekst su zamišljeni i služe samo za lokalni demo.';
+    || 'Kolegij, zadatak i tekst služe samo za lokalni demo.';
   v_institution uuid;
   v_tokens text[] := ARRAY[]::text[];
   v_ids uuid[] := ARRAY[]::uuid[];
@@ -621,9 +621,9 @@ BEGIN
   v_course := institution.create_course(c_course, '2026/2027', 'partially_allowed');
   PERFORM institution.set_course_holder(v_course, v_teacher);
   PERFORM institution.create_assignment(
-    v_course, c_request, 'Esej: uvoz zamišljenog teksta',
-    'Uvezi zamišljeni tekst iz datoteke i dovrši ga u uređivaču.' || E'\n\n'
-      || 'Kolegij, zadatak i tekst su zamišljeni i služe samo za lokalni demo.',
+    v_course, c_request, 'Esej: uvoz teksta',
+    'Uvezi tekst iz datoteke i dovrši ga u uređivaču.' || E'\n\n'
+      || 'Kolegij, zadatak i tekst služe samo za lokalni demo.',
     'short_paper', '2026-09-01 08:00:00+02', '2027-06-30 23:59:00+02', 'partially_allowed',
     ARRAY['proofreading'], 'basic', true, NULL, NULL, 1);
   RESET ROLE;

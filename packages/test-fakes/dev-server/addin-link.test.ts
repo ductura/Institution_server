@@ -44,7 +44,7 @@ describe("add-in link on the dev fake server", () => {
     expect((await send(state, LINK, { method: "POST", headers: student })).status).toBe(409);
 
     const auth = { authorization: `Bearer ${json(paired).token}` };
-    const snap = { kind: "snapshot", trigger: "save", text: "Zamišljeni tekst." };
+    const snap = { kind: "snapshot", trigger: "save", text: "Tekst." };
     const first = await send(state, "/api/v1/addin/records", { body: snap, headers: auth });
     expect(first.status).toBe(201);
     expect((await send(state, "/api/v1/addin/records", { body: snap, headers: auth })).status).toBe(

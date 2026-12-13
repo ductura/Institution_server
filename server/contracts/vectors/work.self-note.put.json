@@ -15,7 +15,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -27,7 +27,7 @@
         "contentType": "application/json",
         "body": {
           "note": {
-            "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+            "text": "Provjeriti izvor u drugom poglavlju.",
             "place": {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
               "offset": 12
@@ -58,7 +58,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju."
+          "text": "Provjeriti izvor u drugom poglavlju."
         }
       },
       "response": {
@@ -66,7 +66,7 @@
         "contentType": "application/json",
         "body": {
           "note": {
-            "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+            "text": "Provjeriti izvor u drugom poglavlju.",
             "place": null,
             "updatedAt": "2026-11-23T09:00:00.000Z"
           },
@@ -88,7 +88,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -122,7 +122,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -156,7 +156,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -249,7 +249,7 @@
           "content-length": "-1"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -284,7 +284,7 @@
           "content-length": "101"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -402,7 +402,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -496,7 +496,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 1,
@@ -531,7 +531,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12
@@ -565,7 +565,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
+          "text": "Provjeriti izvor u drugom poglavlju.",
           "place": {
             "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
             "offset": 12

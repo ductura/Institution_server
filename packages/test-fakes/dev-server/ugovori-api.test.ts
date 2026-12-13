@@ -7,8 +7,8 @@ import { contractProblems, send, signIn } from "./testing.ts";
 // current version with the creation's groups, outside tools and summary-only
 // mode, and the state of the enrolment code. All values are invented.
 const CONTENT = {
-  title: "Zamišljeni naslov",
-  instructions: "Zamišljene upute.",
+  title: "Naslov",
+  instructions: "Upute.",
   workType: "essay",
   opensAt: "2026-10-01T06:00:00Z",
   dueAt: "2027-01-31T22:59:00Z",
@@ -57,7 +57,7 @@ describe("dev fake server: contracts ahead of their handlers", () => {
     expect((await send(state, url, { headers: await signIn(state, "student") })).status).toBe(404);
     // A later version carries only the content; the creation's three settings stay.
     const published = await send(state, `${url}/versions`, {
-      body: { expectedVersion: 1, ...CONTENT, title: "Zamišljeni drugi naslov" },
+      body: { expectedVersion: 1, ...CONTENT, title: "Drugi naslov" },
       headers: teacher,
     });
     expect(published.status).toBe(201);

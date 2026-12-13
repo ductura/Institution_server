@@ -16,7 +16,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -29,7 +29,7 @@
           "id": "00000000-0000-4000-8000-00000000a7c1",
           "recordId": "00000000-0000-4000-8000-00000000a7b1",
           "position": 1,
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom.",
+          "text": "Dopuniti poglavlje o metodi primjerom.",
           "done": false,
           "markedAt": null,
           "createdAt": "2026-11-23T12:00:00.000Z"
@@ -51,7 +51,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -82,7 +82,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -113,7 +113,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -144,7 +144,7 @@
           "content-type": "application/json",
           "content-length": "4097"
         },
-        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi zami\\u0161ljenim primjerom.\"}"
+        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi primjerom.\"}"
       },
       "response": {
         "status": 413,
@@ -174,7 +174,7 @@
           "content-type": "application/json",
           "content-length": "86"
         },
-        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi zami\\u0161ljenim primjerom.\"}"
+        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi primjerom.\"}"
       },
       "response": {
         "status": 408,
@@ -205,7 +205,7 @@
           "content-length": "-1"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -237,7 +237,7 @@
           "content-length": "9999"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -297,7 +297,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -327,7 +327,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi zami\\u0161ljenim primjerom.\"}"
+        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi primjerom.\"}"
       },
       "response": {
         "status": 415,
@@ -356,7 +356,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi zami\\u0161ljenim primjerom.\""
+        "rawBody": "{\"text\":\"Dopuniti poglavlje o metodi primjerom.\""
       },
       "response": {
         "status": 400,
@@ -386,7 +386,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom.",
+          "text": "Dopuniti poglavlje o metodi primjerom.",
           "unknown": "x"
         }
       },
@@ -418,7 +418,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {
@@ -449,7 +449,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Dopuniti poglavlje o metodi zamišljenim primjerom."
+          "text": "Dopuniti poglavlje o metodi primjerom."
         }
       },
       "response": {

@@ -11,10 +11,10 @@ async function draft(state: State, headers: Record<string, string>): Promise<str
   const answer = await send(state, `/api/v1/works/${IDS.document}/comment-drafts`, {
     headers: { ...headers, ...ORIGIN },
     body: {
-      text: "Zamišljena napomena o izvoru.",
+      text: "Napomena o izvoru.",
       anchor: {
         nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-        quote: "zamišljeni odlomak",
+        quote: "odlomak",
         prefix: "",
         suffix: "",
         startHint: 0,

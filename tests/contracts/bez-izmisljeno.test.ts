@@ -10,7 +10,8 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(import.meta.dirname, "..", "..");
-const FORBIDDEN = /izmišljen/i;
+// The synonym "zamišljen" is no replacement either: it labels the data the same way.
+const FORBIDDEN = /(?:iz|za)mišljen/i;
 
 function walk(dir: string, accept: (path: string) => boolean, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -28,6 +29,10 @@ const SOURCES: string[] = [
   ...walk(join(ROOT, "server/contracts/vectors"), (p) => p.endsWith(".json")),
   ...walk(join(ROOT, "server/contracts/generated"), (p) => p.endsWith(".json")),
   ...walk(join(ROOT, "packages/test-fakes"), (p) => p.endsWith(".ts") && !isTest(p)),
+  ...walk(join(ROOT, "db/main/local"), (p) => p.endsWith(".ts") && !isTest(p)),
+  join(ROOT, "scripts/lokalno/seed-predaja.ts"),
+  join(ROOT, "server/external/isvu/synthetic-isvu-data.json"),
+  join(ROOT, "server/domain/ai-match/fake-assistant-responses.ts"),
   join(ROOT, "openapi/v1.json"),
 ];
 
@@ -49,7 +54,8 @@ describe('no "izmišljen" in seed, fakes and contract vectors', () => {
     expect(FORBIDDEN.test(normalise("Izmišljeni kolegij"))).toBe(true);
     expect(FORBIDDEN.test(normalise('{"a":"IZMI\\u0161LJENO"}'))).toBe(true);
     expect(FORBIDDEN.test(normalise('"x\\\\u0161": "izmi\\\\u0161ljen"'))).toBe(true);
-    expect(FORBIDDEN.test(normalise("Zamišljeni kolegij"))).toBe(false);
+    expect(FORBIDDEN.test(normalise("Zamišljeni kolegij"))).toBe(true);
+    expect(FORBIDDEN.test(normalise("Seminar iz ekologije grada"))).toBe(false);
   });
 
   it("finds the word in no seed, fake, locale, vector or generated file", () => {

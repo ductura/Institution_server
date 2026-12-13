@@ -17,7 +17,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
@@ -52,7 +52,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
@@ -61,7 +61,7 @@
           "body": "Komentar s prijedlogom.",
           "documentId": "izmisljeni-rad-0001",
           "revision": 3,
-          "suggestion": "zamišljeni drugi odlomak"
+          "suggestion": "drugi odlomak"
         }
       },
       "response": {
@@ -184,7 +184,7 @@
               "body": "Komentar nastavnika.",
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "zamišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
@@ -201,7 +201,7 @@
               "also": [],
               "suggestion": {
                 "suggestionId": "5c4b3a29-1807-4f6e-9d5c-4b3a29180701",
-                "text": "zamišljeni drugi odlomak",
+                "text": "drugi odlomak",
                 "state": "pending"
               }
             },
@@ -660,7 +660,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
@@ -761,7 +761,7 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "zamišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,

@@ -22,13 +22,13 @@
           "standard": "dublin-core",
           "metadata": {
             "title": "Tema zavr\u0161nog rada",
-            "creator": "Ivana Zami\u0161ljenovi\u0107",
-            "advisor": "Marko Zami\u0161ljeni\u0107",
+            "creator": "Ivana Perić",
+            "advisor": "Marko Babić",
             "committee": [
               {
                 "name": {
                   "givenName": "Marko",
-                  "familyName": "Zami\u0161ljeni\u0107"
+                  "familyName": "Babić"
                 },
                 "role": "chair"
               },
@@ -78,13 +78,13 @@
           "standard": "dublin-core",
           "metadata": {
             "title": "Tema zavr\u0161nog rada",
-            "creator": "Ivana Zami\u0161ljenovi\u0107",
-            "advisor": "Marko Zami\u0161ljeni\u0107",
+            "creator": "Ivana Perić",
+            "advisor": "Marko Babić",
             "committee": [
               {
                 "name": {
                   "givenName": "Marko",
-                  "familyName": "Zami\u0161ljeni\u0107"
+                  "familyName": "Babić"
                 },
                 "role": "chair"
               },

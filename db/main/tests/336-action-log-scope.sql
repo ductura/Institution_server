@@ -43,7 +43,7 @@ SET CONSTRAINTS evidence.evidence_document_current_revision_fkey,
                 evidence.document_revision_document_id_institution_id_principal_id_fkey IMMEDIATE;
 INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
 SELECT pg_temp.id(n.name), p.institution_id, n.given, n.family
-FROM (VALUES ('vesna', 'Vesna', 'Izmišljena'), ('ana', 'Ana', 'Izmišljena'), ('lea', 'Lea', 'Izmišljena'))
+FROM (VALUES ('vesna', 'Vesna', 'Izmišljena'), ('ana', 'Ana', 'Jurić'), ('lea', 'Lea', 'Izmišljena'))
   AS n (name, given, family)
 JOIN person p ON p.name = n.name
 ON CONFLICT (user_id) DO NOTHING;

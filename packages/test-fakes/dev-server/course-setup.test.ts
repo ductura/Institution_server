@@ -6,15 +6,15 @@ import { contractProblems, send, signIn } from "./testing.ts";
 // SRV-03 on the dev fake server: the administrator's course, the groups of a
 // course and a teacher's new assignment. All values are invented.
 const COURSE = {
-  name: "Zamišljeni kolegij administratorice",
+  name: "Kolegij administratorice",
   academicYear: "2026/2027",
   aiPolicy: "prohibited",
   holderId: IDS.teacher2,
   groups: ["Grupa A"],
 };
 const CONTENT = {
-  title: "Zamišljeni naslov",
-  instructions: "Zamišljene upute.",
+  title: "Naslov",
+  instructions: "Upute.",
   workType: "essay",
   opensAt: "2026-10-01T06:00:00Z",
   dueAt: "2027-01-31T22:59:00Z",

@@ -15,21 +15,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -45,21 +45,21 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -89,23 +89,23 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term",
-              "aliases": ["Naziv", "Drugi zamišljeni naziv"]
+              "aliases": ["Naziv", "Drugi naziv"]
             },
             {
               "term": "IKP",
@@ -121,23 +121,23 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term",
-              "aliases": ["Naziv", "Drugi zamišljeni naziv"]
+              "aliases": ["Naziv", "Drugi naziv"]
             },
             {
               "term": "IKP",
@@ -166,21 +166,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -206,21 +206,21 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -259,21 +259,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -289,21 +289,21 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -338,21 +338,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -369,21 +369,21 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -413,21 +413,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -443,21 +443,21 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -487,21 +487,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -517,21 +517,21 @@
         "status": 200,
         "contentType": "application/json",
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -595,21 +595,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -648,21 +648,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -701,21 +701,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -813,21 +813,21 @@
           "content-length": "-1"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -867,21 +867,21 @@
           "content-length": "7"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1004,21 +1004,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1057,7 +1057,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
@@ -1065,13 +1065,13 @@
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1110,21 +1110,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1163,21 +1163,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1222,21 +1222,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1285,21 +1285,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1344,21 +1344,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1396,21 +1396,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1449,21 +1449,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1502,21 +1502,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1555,21 +1555,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1608,21 +1608,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1661,21 +1661,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
@@ -1714,21 +1714,21 @@
           "content-type": "application/json"
         },
         "body": {
-          "question": "Kako se zamišljeni primjer mijenja kroz godine?",
+          "question": "Kako se primjer mijenja kroz godine?",
           "purposes": [
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
-              "purpose": "Uvesti zamišljeno pitanje rada."
+              "purpose": "Uvesti pitanje rada."
             },
             {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322111",
-              "purpose": "Opisati zamišljenu metodu."
+              "purpose": "Opisati metodu."
             }
           ],
           "terms": [
             {
               "term": "Pojam",
-              "definition": "Pojam zamišljen za primjer.",
+              "definition": "Pojam za primjer.",
               "kind": "term"
             },
             {
