@@ -7,7 +7,7 @@ import type { Mentorship, State } from "./state.ts";
 // sees which substitution and the student's notice after a confirmation. Keyed by the mentorships
 // array, which a reset (POST /__lazni/ponovno) replaces, so a reset also forgets every record.
 type Status = "pending" | "confirmed" | "declined" | "ended";
-type Record_ = {
+type SubstitutionRecord = {
   id: string;
   mentorshipId: string;
   mentorId: string;
@@ -28,7 +28,7 @@ type Notice = {
   workType: Mentorship["workType"];
   createdAt: string;
 };
-type Store = { substitutions: Record_[]; notices: Notice[] };
+type Store = { substitutions: SubstitutionRecord[]; notices: Notice[] };
 const STORES = new WeakMap<object, Store>();
 const storeOf = (state: State): Store => {
   const known = STORES.get(state.mentorships);
@@ -44,12 +44,12 @@ const nameOf = (state: State, id: string) => {
   return found === undefined ? null : { givenName: found.givenName, familyName: found.familyName };
 };
 /** The state now: a confirmed substitution is scheduled, active or expired by the clock. */
-const stateNow = (r: Record_, now: Date) => {
+const stateNow = (r: SubstitutionRecord, now: Date) => {
   if (r.status !== "confirmed") return r.status;
   if (now.getTime() < instant(r.startsAt)) return "scheduled" as const;
   return now.getTime() < instant(r.endsAt) ? ("active" as const) : ("expired" as const);
 };
-const overlaps = (a: Record_, startsAt: string, endsAt: string) =>
+const overlaps = (a: SubstitutionRecord, startsAt: string, endsAt: string) =>
   (a.status === "pending" || a.status === "confirmed") &&
   instant(a.startsAt) < instant(endsAt) &&
   instant(startsAt) < instant(a.endsAt);
@@ -234,10 +234,13 @@ export const MENTOR_SUBSTITUTION_HANDLERS: Handlers = {
       .flatMap((n) => {
         const r = store.substitutions.find((s) => s.id === n.substitutionId);
         if (r === undefined) return [];
-        const { substitutionId: _s, studentId: _student, ...notice } = n;
         return [
           {
-            ...notice,
+            id: n.id,
+            kind: n.kind,
+            targetId: n.targetId,
+            workType: n.workType,
+            createdAt: n.createdAt,
             substituteName: nameOf(state, r.substituteId),
             startsAt: r.startsAt,
             endsAt: r.endsAt,
