@@ -317,9 +317,9 @@ export async function runNightlyChainCheck(
                   receipt: async (index) => ({ ok: true, value: chain.receipts[index] }),
                   initialDocument: async () => ({ ok: true, value: chain.initialDocument }),
                   keys: chain.keys,
+                  expected,
                 },
                 deps.replayers,
-                expected,
               );
         alarm = result.ok ? null : { problem: result.problem, at: result.at };
       } catch {
