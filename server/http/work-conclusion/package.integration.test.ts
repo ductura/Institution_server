@@ -10,7 +10,7 @@ import { createWorkConclusionRoutesFor } from "./index.ts";
 
 // SRV-PREDANO-6: the HTTP adapter of the locked draft, the idempotent package and
 // the export of the published fields. The database is a fake withActor that keeps
-// the same rules as the RPCs (pgTAP 362 proves the RPCs themselves), so here the
+// the same rules as the RPCs (pgTAP 363 proves the RPCs themselves), so here the
 // adapter is checked for its input rules, its mapping and its answers, and the
 // export is read back to the very package that was published.
 const ORIGIN = "https://ductura.example.invalid";

@@ -11,7 +11,7 @@ import { createWorkConclusionRoutesFor } from "./index.ts";
 
 // SRV-PREDANO-6 over HTTP on PostgreSQL: the routes of the locked draft, the idempotent
 // package and the export together with the RPCs of 20261223600000. The rules themselves are
-// pgTAP's (db/main/tests/362-*.sql). Every person, work and text is invented.
+// pgTAP's (db/main/tests/363-work-conclusion-package.sql). Every person, work and text is invented.
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const institutionFixture = () =>
   readFileSync(new URL("institution.inc", FIXTURES), "utf8").replace(

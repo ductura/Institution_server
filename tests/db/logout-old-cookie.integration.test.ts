@@ -168,6 +168,7 @@ import {
   createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -2956,6 +2957,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-IZVJESCA-USTANOVE-CSV: the database checks the administrator and the
+  // actor is none, so a live session is 403 and the old cookie still 401.
+  "institution.reports-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/reports/export?report=totals&format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-STANJE-APP: step 8 lets every account through here, but the database
   // itself checks the operator (identity.platform_operator) and the actor is
   // not on it, so a live session is 403 and the old cookie still 401.
@@ -5013,6 +5022,7 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createInstitutionUsageMetricsRouteFor",
   "createMentorWorkloadRouteFor",
+  "createInstitutionReportsRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createProfileSessionsRoutesFor",
@@ -5276,6 +5286,7 @@ const MOUNTED = [
   createPilotMetricsRouteFor(databases.main),
   createInstitutionUsageMetricsRouteFor(databases.main),
   createMentorWorkloadRouteFor(databases.main),
+  createInstitutionReportsRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   ...createProfileSessionsRoutesFor(databases.main),
