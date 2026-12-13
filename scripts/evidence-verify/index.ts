@@ -24,6 +24,7 @@ export {
   CHAIN_USAGE,
   parseChainArgs,
   runChainVerify,
+  SERVER_CHAIN_REPLAYERS,
   type ChainOutcome,
 } from "./chain.ts";
 export {

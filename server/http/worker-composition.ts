@@ -1,11 +1,13 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all seven here: the receipt signing worker, the
+// server/worker-main.ts builds all eight here: the receipt signing worker, the
 // reconstruction checkpoint worker, the submission verdict worker, the nightly
 // chain check (EVID-ULOGE-BAZE), the daily checkpoint worker
 // (EVID-DNEVNI-ZIG), the student data export worker (PRAVO-IZVOZ-STUDENT,
-// SRV-1308) and the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
-// reports' purge, over the retention login RETENTION_DATABASE_URL). Every
+// SRV-1308), the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
+// reports' purge, over the retention login RETENTION_DATABASE_URL) and the
+// nightly check of the writing record (SRV-DNEVNIK-WORKER-PRAVA: every work
+// changed during the day, checked as the offline CLI checks it). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
@@ -20,6 +22,7 @@ import {
   createStudentDataExportWorker,
   closePools,
   logsChainCheck,
+  createWorkerNightlyChainSource,
   readReceiptKeys,
   retentionDatabase,
   workerDatabase,
@@ -32,12 +35,15 @@ import {
   type StudentDataExportWorker,
 } from "../downloads/index.ts";
 import {
+  chainStepReplayers,
   createPackageCheckpointRecorder,
   createWorkerEvidenceChainSource,
   createWorkerEvidenceLogSource,
   createWorkerReconstructionCheckpointStore,
   isCheckpointOrigin,
+  nightlyChainCheckLogSinks,
   parseWitnessVerifierKey,
+  registerNightlyChainCheck,
   type DailyAnchorDeps,
   type DailyRootSigner,
   type DailyTimeStamper,
@@ -66,6 +72,8 @@ import { PURGE_PROBLEM_REPORTS_JOB, registerPurgeProblemReports } from "../suppo
 import {
   createChainCheckWorker,
   createDailyRootWorker,
+  createNightlyChainCheckWorker,
+  createNightlyChainReader,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createRetentionWorker,
@@ -73,6 +81,7 @@ import {
   type ChainCheckWorker,
   type DailyRootWorker,
   type LogsChainCheckPort,
+  type NightlyChainCheckWorker,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type RetentionJob,
@@ -167,7 +176,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The seven workers of the process and the one call that ends them and the pool. */
+/** The eight workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
@@ -180,6 +189,12 @@ export type WorkerProcess = {
   readonly studentDataExport: StudentDataExportWorker;
   /** The retention jobs: the problem reports' purge after 180 days (PIL-PRIJAVA-PROBLEMA-SRV). */
   readonly retention: RetentionWorker;
+  /**
+   * The nightly check of the writing record of every work changed during the
+   * day (SRV-DNEVNIK-WORKER-PRAVA): the CLI's chain check over the worker's
+   * two read-only functions and the institution's storage.
+   */
+  readonly nightlyChainCheck: NightlyChainCheckWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -253,6 +268,14 @@ function anchorOf(env: Env, fetchPort: AnchorFetch): AnchorParts {
   };
 }
 
+/** The server's step replayers, as the offline CLI binds them (SERVER_CHAIN_REPLAYERS of scripts/evidence-verify). */
+const NIGHTLY_CHAIN_REPLAYERS = chainStepReplayers({
+  v1: createEditStepsV1Replayer,
+  v1OnV2: createEditStepsV1OnV2Replayer,
+  v3: createEditStepsV3Replayer,
+  v4: createEditStepsV4Replayer,
+});
+
 /** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */
 function dailyRootSignerOf(signer: object): DailyRootSigner | null {
   const candidate = signer as Partial<DailyRootSigner>;
@@ -301,7 +324,7 @@ function lazyRetentionPool(): RetentionPool {
 }
 
 /**
- * Builds the seven workers over one pool, one signer and one storage. Throws
+ * Builds the eight workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -438,6 +461,28 @@ export function createWorkerProcess(
     log,
   });
 
+  // SRV-DNEVNIK-WORKER-PRAVA: the nightly check of the writing record, registered by its own area
+  // (server/evidence/nightly-check) over the worker's reads; its alarm is a log line at level error.
+  const nightlyReads = createNightlyChainReader({
+    evidenceDomainId,
+    source: createWorkerNightlyChainSource({ db, evidenceDomainId }),
+    readKeys: async () => {
+      const read = await readReceiptKeys(db, evidenceDomainId);
+      return read.status === "ok"
+        ? { status: "ok", keys: read.keys }
+        : { status: "unavailable", reason: read.reason };
+    },
+    payloads,
+  });
+  const nightlyJobs: RetentionJob[] = [];
+  registerNightlyChainCheck((job) => nightlyJobs.push(job), {
+    evidenceDomainId,
+    ...nightlyReads,
+    replayers: NIGHTLY_CHAIN_REPLAYERS,
+    ...nightlyChainCheckLogSinks(log),
+  });
+  const nightlyChainCheck = createNightlyChainCheckWorker({ job: nightlyJobs[0]!, log });
+
   const workers = [
     signing,
     reconstruction,
@@ -446,6 +491,7 @@ export function createWorkerProcess(
     dailyRoot,
     studentDataExport,
     retention,
+    nightlyChainCheck,
   ] as const;
   let stopping: Promise<void> | null = null;
   return {
@@ -456,6 +502,7 @@ export function createWorkerProcess(
     dailyRoot,
     studentDataExport,
     retention,
+    nightlyChainCheck,
     start() {
       for (const worker of workers) worker.start();
     },
