@@ -113,7 +113,7 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
 // the network tools (OP-PRAVA-ALATI, migration 20261222090000), for the
 // transfers of a leaving mentor's work (NF-A-MENTOR-PRIJENOS-SRV, migration 20261223170000), for
 // the confirmed teacher imports (NF-A-UVOZ-NASTAVNIKA-SRV, migration 20261223550000) and for the
-// announcements to the institution with their number told (NF-A-OBAVIJEST-SRV, migration 20261223690000).
+// announcements to the institution with their number told (NF-A-OBAVIJEST-SRV, migration 20261223760000).
 const UNPUBLISHED = `action NOT IN ('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed', 'institution_announcement_sent')`;
 const COLUMNS = `occurred_at AS "at", actor_role AS "actorRole", action, subject_role AS "subjectRole", outcome,
        actor_name AS "actorName"`;

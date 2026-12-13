@@ -58,7 +58,7 @@ SELECT is(
   'the list is for the web role only, the work check for the identity role only, the trigger for nobody');
 SELECT is((institution.notification_kind_order())[20:22],
   ARRAY['mentor_substitute', 'deadline_request_new', 'deadline_request_decided'],
-  'the two kinds follow every kind stored before (institution_announcement, 20261223690000, comes after them)');
+  'the two kinds follow every kind stored before (institution_announcement, 20261223760000, comes after them)');
 SELECT is((SELECT string_agg(t.tgname || ' ' || t.tgtype, ',') FROM pg_trigger t
             WHERE t.tgrelid = 'institution.deadline_request'::regclass AND t.tgname = 'deadline_request_notify'),
   'deadline_request_notify 21', 'one row trigger after each insert and update of a request');

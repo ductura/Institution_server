@@ -35,8 +35,14 @@ function send(
   headers: Record<string, string> = {},
   body: string | Buffer = "",
 ): Promise<Reply> {
+  // Node frames a DELETE body with neither a length nor chunks, as a browser does not:
+  // a DELETE that carries a body (push.subscription.delete, SRV-PUSH) names its length.
+  const framed =
+    method === "DELETE" && body.length > 0 && headers["content-length"] === undefined
+      ? { ...headers, "content-length": String(Buffer.byteLength(body)) }
+      : headers;
   return new Promise((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, method, path, headers }, (res) => {
+    const req = request({ host: "127.0.0.1", port, method, path, headers: framed }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (chunk: Buffer) => chunks.push(chunk));
       res.on("end", () =>
@@ -287,6 +293,7 @@ describe("fake server over HTTP", () => {
     // SRV-PREDANO-3: teacher.reading-progress.put five.
     // NF-O-PRIJAVE-SRV: ops.problem-report-updates.post and
     // support.problem-report-escalations.post five each.
+    // SRV-PUSH: push.subscription.put, push.subscription.delete and push.preferences.put five each.
     // NF-A-UVOZ-NASTAVNIKA-SRV: institution.teacher-imports.post and institution.teacher-import-confirm.post five each.
     // NF-A-MENTOR-ZAMJENA-SRV: mentorship.substitution.post, mentorship.substitution-decision.post and
     // mentorship.substitution-end.post five each.
@@ -294,7 +301,7 @@ describe("fake server over HTTP", () => {
     // SRV-PLAN-DORADE: work.marked-revision-plans.post and work.revision-plan-review.post five each.
     // SRV-PREDANO-6: teacher.work-conclusion-draft.put and teacher.work-conclusion-packages.post five each.
     // NF-A-OBAVIJEST-SRV: notifications.institution-announcements.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1621);
+    expect(VECTORS.length - overHttp.length).toBe(1636);
     expect(
       VECTORS.filter(
         (v) =>
