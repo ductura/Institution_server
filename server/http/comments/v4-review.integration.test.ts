@@ -76,10 +76,16 @@ it("returns V4 tables and code from the submitted range and preserves the old re
       toRevision: 5,
       changed: true,
       blocks: expect.arrayContaining([
-        { kind: "table", rows: rows, ...layout, change: "removed" },
-        { kind: "table", rows: editedRows, ...layout, change: "added" },
-        { kind: "codeBlock", text: originalCode, ...code, change: "removed" },
-        { kind: "codeBlock", text: originalCode + codeEdit, ...code, change: "added" },
+        { kind: "table", rows: rows, ...layout, change: "removed", blockId: tableId },
+        { kind: "table", rows: editedRows, ...layout, change: "added", blockId: tableId },
+        { kind: "codeBlock", text: originalCode, ...code, change: "removed", blockId: codeId },
+        {
+          kind: "codeBlock",
+          text: originalCode + codeEdit,
+          ...code,
+          change: "added",
+          blockId: codeId,
+        },
       ]),
       moves: expect.arrayContaining([
         {
