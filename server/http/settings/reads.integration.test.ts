@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
+import { NOTIFICATION_GROUPS } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
@@ -81,6 +82,19 @@ it("returns stored rows and the default that applies without them", async () => 
     values: [{ key: "notifications.email", value: false, bound: null, updatedAt: DATE }],
     inherited: [
       { key: "notifications.email", value: true, source: "default", bound: null },
+      ...NOTIFICATION_GROUPS.map((group) => ({
+        key: `notifications.email.${group}`,
+        value: true,
+        source: "default",
+        bound: null,
+      })),
+      ...NOTIFICATION_GROUPS.map((group) => ({
+        key: `notifications.push.${group}`,
+        value: false,
+        source: "default",
+        bound: null,
+      })),
+      { key: "notifications.reminder_offsets", value: "1_3", source: "default", bound: null },
       { key: "display.reduced_motion", value: false, source: "default", bound: null },
       { key: "view.start_page", value: "pocetna", source: "default", bound: null },
       { key: "view.page_size", value: 25, source: "default", bound: null },
