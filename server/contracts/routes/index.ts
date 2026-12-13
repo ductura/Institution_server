@@ -680,10 +680,13 @@ export { teachingTeamRoutes } from "./teaching-team.ts";
 export {
   institutionAssignmentTeamSettingPut,
   studentWorkTeamContributionGet,
+  studentWorkTeamDocumentGet,
   studentWorkTeamPost,
   teacherWorkTeamContributionGet,
+  teacherWorkTeamDocumentGet,
   teacherWorkTeamMemberPost,
   WORK_TEAM_CATEGORIES,
+  WORK_TEAM_DOCUMENT_CHANGES_MAX,
   WORK_TEAM_FORMATIONS,
   WORK_TEAM_NOTICE,
   WORK_TEAM_SIZE_MAX,

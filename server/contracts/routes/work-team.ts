@@ -142,6 +142,35 @@ const Contribution = Type.Union([
   }),
 ]);
 
+/**
+ * NF-S-TIM-DOK-SRV-2: the most changes one record of a team's shared document
+ * lists (one per accepted segment; an answer that would list more is 503).
+ */
+export const WORK_TEAM_DOCUMENT_CHANGES_MAX = 20_000;
+const Minute = Type.String({ pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z${END}` });
+const Revision = Type.Integer({ minimum: 1, maximum: 9_007_199_254_740_991 });
+/**
+ * The one body of both record routes of a team's shared document: every
+ * accepted change of the team's one evidence chain, in chain order, with the
+ * member who sent it and the minute it was accepted (rule 8). Who sent a change
+ * is its place and its source, never a claim of authorship (rule 1), so the
+ * notice is always there. No count, share, rank or comparison of members.
+ */
+const TeamDocument = Type.Union([
+  /** Teams are off, or the team works in separate parts. */
+  closed({ state: Type.Literal("disabled") }),
+  /** The student is in no team, or no member has opened the team's document yet. */
+  closed({ state: Type.Literal("none") }),
+  closed({
+    state: Type.Literal("ready"),
+    documentId: Type.String({ minLength: 1, maxLength: 256 }),
+    changes: Type.Array(closed({ revision: Revision, author: Member, acceptedAt: Minute }), {
+      maxItems: WORK_TEAM_DOCUMENT_CHANGES_MAX,
+    }),
+    notice: Type.Literal(WORK_TEAM_NOTICE),
+  }),
+]);
+
 const noStore = ["cache-control"];
 const refusals = [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")];
 const writeErrors = [
@@ -378,6 +407,46 @@ export const teacherWorkTeamContributionGet = defineRoute({
   errors: refusals,
 });
 
+export const studentWorkTeamDocumentGet = defineRoute({
+  id: "student.work-team-document.get",
+  method: "GET",
+  path: `/api/v1/student/assignments${ASSIGNMENT}/team/document`,
+  inventory: "app/api/student/assignments/[assignmentId]/team/document/route.ts",
+  access: "student_enrolled",
+  summary:
+    "NF-S-TIM-DOK-SRV-2: the record of the shared document of the student's own team, by state: disabled (teams off or separate parts), none (no team, or the document is not opened yet) or ready. ready names the document (opened with evidence.open.post, written with evidence.commit.post as any work) and lists every accepted change in chain order with its revision, the member who sent it and the minute it was accepted, and the permanent notice not_authorship_evidence: who sent a change is its place and source, not a claim of authorship. Only current members read it. The same bytes as teacher.work-team-document.get for the same team. Another's, an unknown or a malformed assignment reads 404.",
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the record of the shared document of the student's team",
+      body: TeamDocument,
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
+export const teacherWorkTeamDocumentGet = defineRoute({
+  id: "teacher.work-team-document.get",
+  method: "GET",
+  path: `/api/v1/teacher/assignments${ASSIGNMENT}/teams/{teamId}/document`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/document/route.ts",
+  access: "course_teacher",
+  summary:
+    "NF-S-TIM-DOK-SRV-2: the record of one team's shared document, the same answer and the same bytes as student.work-team-document.get for a member of that team. The teacher reads the document itself live and in replay as the work it is (documentId). Read by the teachers of the course; another's, an unknown or a malformed assignment or team reads 404.",
+  request: { params: TeamParams },
+  responses: [
+    {
+      status: 200,
+      description: "the record of the team's shared document",
+      body: TeamDocument,
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
 export const workTeamRoutes = [
   institutionAssignmentTeamSettingPut,
   institutionAssignmentTeamSettingGet,
@@ -388,4 +457,6 @@ export const workTeamRoutes = [
   teacherWorkTeamMemberPost,
   studentWorkTeamContributionGet,
   teacherWorkTeamContributionGet,
+  studentWorkTeamDocumentGet,
+  teacherWorkTeamDocumentGet,
 ] as const;

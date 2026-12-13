@@ -188,3 +188,15 @@ export {
   type EvidenceExportResult,
   type EvidenceExportVerification,
 } from "./evidence-export/index.ts";
+// NF-S-TIM-DOK-SRV-2: a team's shared document, one chain with the author of each segment.
+export {
+  attributeChain,
+  TEAM_DOCUMENT_NOTICE,
+  teamDocumentParts,
+  teamDocumentRecord,
+  type TeamContributionInput,
+  type TeamDocumentRecord,
+  type TeamDocumentRow,
+} from "./team-document/index.ts";
+// The reconstruction of a work's chain, which a team's shared document shares with every work.
+export { reconstructSubmission, type SubmissionRecord } from "./submission-reconstruction.ts";
