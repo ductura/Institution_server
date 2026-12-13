@@ -16,7 +16,7 @@
 // Another's, an unknown or a malformed work or plan, and the other side of the
 // relation, are 404 (C-23), as the plan routes. Identity and author are never
 // in a body; times are whole UTC minutes (D-24). A mark and a review are only
-// added (migration 20261223620000_collaboration_revision_plan_marks.sql).
+// added (migration 20261223670000_collaboration_revision_plan_marks.sql).
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";

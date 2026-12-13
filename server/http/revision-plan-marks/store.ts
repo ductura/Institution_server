@@ -1,6 +1,6 @@
 // SRV-PLAN-DORADE (Ductus#2071): the SQL of work.marked-revision-plans.post,
 // work.revision-plan-marks.get and work.revision-plan-review.post, and how a
-// row of the SECURITY DEFINER functions (migration 20261223620000) becomes the
+// row of the SECURITY DEFINER functions (migration 20261223670000) becomes the
 // answer. The database decides who may, which request may be marked and
 // whether a review opens a round; this only shapes the call. A row that is not
 // what the functions return is "unavailable", never a guess.

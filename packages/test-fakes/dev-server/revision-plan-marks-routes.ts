@@ -1,5 +1,5 @@
 // SRV-PLAN-DORADE in the dev fake: the marks of a revision plan and the student's
-// request for a new review, as the functions of 20261223620000 answer. A marked
+// request for a new review, as the functions of 20261223670000 answer. A marked
 // plan is the fake's own plan (work.revision-plans.post of teacher-editor-routes.ts)
 // with a label, a priority and optionally an open or reopened revision request of
 // the same work per item; the review is the fake's revision send itself

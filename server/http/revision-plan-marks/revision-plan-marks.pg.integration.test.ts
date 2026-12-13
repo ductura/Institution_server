@@ -1,6 +1,6 @@
 // The revision plan with marked comments over HTTP on PostgreSQL
 // (SRV-PLAN-DORADE): the routes, the store and the functions of
-// 20261223620000 together. The teacher of the work confirms a plan from two
+// 20261223670000 together. The teacher of the work confirms a plan from two
 // open revision requests; the student of the work and the teacher read the
 // same marks; the student asks for a new review, which is the next round of
 // the revision send; the teacher cannot ask for it and everyone else gets the

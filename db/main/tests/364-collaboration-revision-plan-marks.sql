@@ -1,5 +1,5 @@
 -- SRV-PLAN-DORADE (Ductus#2071): the revision plan with marked comments and
--- the student's request for a new review (20261223620000). The two tables and
+-- the student's request for a new review (20261223670000). The two tables and
 -- their grants; who confirms a marked plan, who reads the marks, who asks for
 -- a review; the label, priority and request rules; the review that is
 -- send_revision itself; and that nothing is changed afterwards. Personas of
