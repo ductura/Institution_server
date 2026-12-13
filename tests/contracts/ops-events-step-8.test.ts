@@ -222,6 +222,7 @@ import {
   createTeacherDeclarationV3RouteFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
+  createTeacherDefenceQuestionsRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createTeacherFastPathRouteFor,
   createTeacherMentorshipRequestRoutesFor,
@@ -726,6 +727,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createNotificationsArchiveRoutesFor", () => createNotificationsArchiveRoutesFor(STAND_IN)],
   ["createCommentRoutesFor", () => createCommentRoutesFor(STAND_IN, STAND_IN)],
   ["createTeacherNotesRoutesFor", () => createTeacherNotesRoutesFor(STAND_IN)],
+  [
+    "createTeacherDefenceQuestionsRoutesFor",
+    () => createTeacherDefenceQuestionsRoutesFor(STAND_IN),
+  ],
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],

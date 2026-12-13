@@ -148,6 +148,11 @@ export {
 export { commentsRoutes } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
+// SRV-PREDANO-2: the mentor's own questions for the defence of a work.
+export {
+  DEFENCE_QUESTIONS_MAX,
+  teacherDefenceQuestionsRoutes,
+} from "./teacher-defence-questions.ts";
 // KOL-SRV-MODEL: the course page of a student.
 export { studentCoursePageRoutes } from "./student-course-page.ts";
 // KOL-SRV-PRAVILA: the teacher reads and enters the rules of the course page.

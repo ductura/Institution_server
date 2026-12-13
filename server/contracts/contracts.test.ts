@@ -507,6 +507,8 @@ describe("route inventory", () => {
       "work.teacher-notes.get: app/api/works/[documentId]/teacher-notes/route.ts is not in the inventory",
       "work.teacher-notes.post: app/api/works/[documentId]/teacher-notes/route.ts is not in the inventory",
       "teacher.note.delete: app/api/teacher-notes/[noteId]/route.ts is not in the inventory",
+      "teacher.defence-questions.get: app/api/teacher/works/[documentId]/defence-questions/route.ts is not in the inventory",
+      "teacher.defence-questions.post: app/api/teacher/works/[documentId]/defence-questions/route.ts is not in the inventory",
       "student.course.get: app/api/student/courses/[courseId]/route.ts is not in the inventory",
       "teacher.course-passing-rules.get: app/api/teacher/courses/[courseId]/passing-rules/route.ts is not in the inventory",
       "teacher.course-passing-rules.put: app/api/teacher/courses/[courseId]/passing-rules/route.ts is not in the inventory",
