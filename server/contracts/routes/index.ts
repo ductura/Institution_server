@@ -888,3 +888,12 @@ export {
 } from "./stanje-app.ts";
 // SRV-GDOCS: import from and export to Google Docs, off behind a switch.
 export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";
+// SRV-PREDANO-4: the mentor's closing review of a submitted work, published to the student.
+export {
+  studentWorkConclusionGet,
+  teacherWorkConclusionGet,
+  teacherWorkConclusionPublishPost,
+  teacherWorkConclusionPut,
+  WORK_CONCLUSION_MAX_LENGTH,
+  workConclusionRoutes,
+} from "./work-conclusion.ts";

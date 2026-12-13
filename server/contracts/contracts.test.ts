@@ -243,6 +243,11 @@ describe("route inventory", () => {
       "gdocs.status.get: app/api/gdocs/route.ts is not in the inventory",
       "gdocs.connect.post: app/api/gdocs/connect/route.ts is not in the inventory",
       "work.gdocs-export.post: app/api/works/[documentId]/gdocs-export/route.ts is not in the inventory",
+      // SRV-PREDANO-4: the mentor's closing review of a submitted work.
+      "teacher.work-conclusion.get: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
+      "teacher.work-conclusion.put: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
+      "teacher.work-conclusion-publish.post: app/api/teacher/works/[documentId]/conclusion/publish/route.ts is not in the inventory",
+      "student.work-conclusion.get: app/api/works/[documentId]/conclusion/route.ts is not in the inventory",
       "ops.action-log.get: app/api/ops/action-log/route.ts is not in the inventory",
       "institution.action-log.get: app/api/institution/action-log/route.ts is not in the inventory",
       "teacher.course-action-log.get: app/api/teacher/courses/[courseId]/action-log/route.ts is not in the inventory",

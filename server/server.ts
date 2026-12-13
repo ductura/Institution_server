@@ -79,6 +79,7 @@ import {
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
@@ -599,6 +600,8 @@ async function main(): Promise<void> {
       ...createTeacherWorkingCriteriaRoutesFor(databases.main, recordTeaching),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
+      // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
+      ...createWorkConclusionRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),
       createSourceSearchRouteFor(databases.main, process.env),
       // Crossref existence check and enrichment of one reference (SRV-CITAT-PROVJERA).
