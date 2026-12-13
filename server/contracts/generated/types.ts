@@ -778,6 +778,13 @@ export type Operations = {
     success: { status: 200; body: { "thresholds": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "thresholdPercent": number; "strictness": "hard" | "soft" })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.reports-export.get": {
+    params: undefined;
+    query: { "report": "activity" | "totals" | "mentor-workload"; "week"?: string; "programme"?: "undergraduate" | "graduate" | "integrated" | "unknown"; "format": "csv" };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.retention.get": {
     params: undefined;
     query: { [key: string]: unknown };
