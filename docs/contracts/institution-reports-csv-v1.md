@@ -1,6 +1,6 @@
 # Zbirna izvješća ustanove u CSV-u (v1)
 
-Zadatak SRV-IZVJESCA-USTANOVE-CSV, odluke vlasnika 12. 12. 2026. (analiza Ductura Studio, „CSV da”) i 13. 12. 2026. (Studio II: filtri tjedan i studijski program, izvoz ukupnih zbrojeva); nalog Ductus#2071, c.7668250882. Ruta `GET /api/v1/institution/reports/export` (`institution.reports-export.get`), migracija [`20261223530000_institution_reports_csv.sql`](../../db/main/migrations/20261223530000_institution_reports_csv.sql), pgTAP [`360-institution-reports-csv.sql`](../../db/main/tests/360-institution-reports-csv.sql) i retci u [`030-institution-access-matrix.sql`](../../db/main/tests/030-institution-access-matrix.sql).
+Zadatak SRV-IZVJESCA-USTANOVE-CSV, odluke vlasnika 12. 12. 2026. (analiza Ductura Studio, „CSV da”) i 13. 12. 2026. (Studio II: filtri tjedan i studijski program, izvoz ukupnih zbrojeva); nalog Ductus#2071, c.7668250882. Ruta `GET /api/v1/institution/reports/export` (`institution.reports-export.get`), migracija [`20261223580000_institution_reports_csv.sql`](../../db/main/migrations/20261223580000_institution_reports_csv.sql), pgTAP [`362-institution-reports-csv.sql`](../../db/main/tests/362-institution-reports-csv.sql) i retci u [`030-institution-access-matrix.sql`](../../db/main/tests/030-institution-access-matrix.sql).
 
 Dokument opisuje što izvješća broje, iz kojih postojećih podataka, tko ih smije izvesti, kako se štiti pojedinac i što se bilježi. Nije pravno mišljenje ni dio DPIA; služi kao ulaz za službenika za zaštitu podataka.
 

@@ -3,7 +3,7 @@
 // files, for its confirmed administrator. Built on institution-usage-metrics-v1
 // and institution-mentor-workload-v1; no row names an account, a person, a
 // course or a work (docs/contracts/institution-reports-csv-v1.md,
-// db/main/migrations/20261223530000_institution_reports_csv.sql).
+// db/main/migrations/20261223580000_institution_reports_csv.sql).
 import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";

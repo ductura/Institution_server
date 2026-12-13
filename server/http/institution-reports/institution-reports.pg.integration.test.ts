@@ -1,6 +1,6 @@
 // SRV-IZVJESCA-USTANOVE-CSV on a real database: the export route
 // (institution.reports-export.get) over the three RPCs of migration
-// 20261223530000. The administrator of another institution gets 403 for
+// 20261223580000. The administrator of another institution gets 403 for
 // everything of hers, a group of four students never leaves the database,
 // and every export, also one with no row, leaves a record. Persons of
 // fixtures/institution.inc: Iva administrator of fak-a, Vesna teacher, Ana,

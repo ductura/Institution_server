@@ -1,7 +1,7 @@
 import type { WithActor } from "../index.ts";
 
 // SRV-IZVJESCA-USTANOVE-CSV: one call of one of the three definer RPCs
-// (db/main/migrations/20261223530000_institution_reports_csv.sql), as one
+// (db/main/migrations/20261223580000_institution_reports_csv.sql), as one
 // JSON array so the function's order survives (WITH ORDINALITY). The call
 // also records the export, in the same transaction as the read. The database
 // decides who reads (ZD401, ZD403) and refuses a filter outside its bounds
