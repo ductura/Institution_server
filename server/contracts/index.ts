@@ -90,6 +90,10 @@ import {
   problemReportsPost,
   problemReportsGet,
   problemReportStatusPost,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  problemReportEscalationsPost,
+  myProblemReportsGet,
   adminActionLogRoutes,
   teacherRoutes,
   teacherSubmissionNotesGet,
@@ -767,6 +771,15 @@ export {
   problemReportStatusPost,
   problemReportsGet,
   RoutedProblemReport,
+  MY_PROBLEM_REPORTS_PAGE,
+  myProblemReportsGet,
+  OPERATOR_PROBLEM_REPORT_STATES,
+  OPERATOR_PROBLEM_REPORTS_PAGE,
+  OperatorProblemReport,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  OwnProblemReport,
+  problemReportEscalationsPost,
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
@@ -931,6 +944,11 @@ export const ROUTES: readonly RouteContract[] = [
   // SRV-ADMIN-1 (NF-7 OA-7, OA-3): reports routed by kind, their state, the action log.
   problemReportsGet,
   problemReportStatusPost,
+  // NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  problemReportEscalationsPost,
+  myProblemReportsGet,
   ...adminActionLogRoutes,
   ...projectionRoutes,
   ...collaborationRoutes,
