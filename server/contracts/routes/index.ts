@@ -487,6 +487,10 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./student-data-export.ts";
 export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
+export {
+  READING_PROGRESS_MAX_CHAPTERS,
+  teacherReadingProgressRoutes,
+} from "./teacher-reading-progress.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export {

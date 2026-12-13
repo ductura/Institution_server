@@ -2320,6 +2320,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/notifications/retention-warnings/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
+  }, // SRV-PREDANO-3 (LAB-EDITOR proposal, orchestrator 13 Dec 2026): the mentor's reading
+  // progress on a work; no Ductus route.
+  "app/api/teacher/works/[documentId]/reading-progress/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
   "app/api/notifications/institution-announcements/route.ts": {
     methods: ["GET"],
