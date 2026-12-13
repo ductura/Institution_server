@@ -639,3 +639,92 @@ it("never lets a row outside its contract out of the retention-warnings list", a
     expect((await get("/retention-warnings")).status).toBe(503);
   }
 });
+
+// NF-S-PRODULJ-OBAV: a request for a longer deadline (to the teachers) and its decision (to the
+// student); the request, its kind and state, the proposed time and the student, a list of its own.
+const PROPOSED_AT = "2026-12-22T22:59:00.000Z";
+const DEADLINE_STUDENT = "00000000-0000-4000-8000-0000000000c1";
+const deadlineRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: i % 2 === 0 ? "deadline_request_new" : "deadline_request_decided",
+  targetId: ASSIGNMENT,
+  requestId: `00000000-0000-4000-8000-${String(1000 + i).padStart(12, "0")}`,
+  requestKind: i % 2 === 0 ? "extension" : "late_exception",
+  state: i % 2 === 0 ? "pending" : "approved",
+  proposedAt: PROPOSED_AT,
+  studentId: DEADLINE_STUDENT,
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const deadlineDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, ...row } = deadlineRow(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, proposedAt: new Date(PROPOSED_AT), createdAt: new Date(AT) };
+};
+
+it("leaves the deadline-request kinds out of the inbox but counts them in the page", async () => {
+  const row = (i: number, kind: string) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  });
+  const rows = [
+    row(1, "deadline_request_new"),
+    row(2, "deadline_request_decided"),
+    row(3, "comment_posted"),
+  ];
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const body = (await (await get()).json()) as { notifications: { id: string }[] };
+  expect(body.notifications.map((n) => n.id)).toEqual([rows[2]?.id]);
+});
+
+it("lists the deadline-request notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => deadlineDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/deadline-requests?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => deadlineRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_deadline_request_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the deadline-requests list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/deadline-requests"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/deadline-requests${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/deadline-requests?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD401" }));
+  expect((await get("/deadline-requests")).status).toBe(401);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/deadline-requests")).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await get("/deadline-requests")).json()).toEqual({
+    notifications: [],
+    nextBefore: null,
+  });
+});
+
+it("never lets a row outside its contract out of the deadline-requests list", async () => {
+  for (const bad of [
+    { kind: "comment_posted" },
+    { state: "rejected" },
+    { requestKind: "other" },
+    { requestId: "x" },
+    { reason: "Bolest." },
+  ]) {
+    query.mockResolvedValueOnce({ rows: [{ ...deadlineDbRow(0), ...bad }], rowCount: 1 });
+    expect((await get("/deadline-requests")).status).toBe(503);
+  }
+});
