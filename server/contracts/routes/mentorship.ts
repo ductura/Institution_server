@@ -4,7 +4,7 @@
 // of those moves on one request, named by its path. The teacher's list of open
 // requests is teacher.mentorship-requests.get (SRV-27), unchanged; the older
 // teacher.mentorship-request-decision.post stays for its clients.
-import { Type } from "@sinclair/typebox";
+import { type TSchema, Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error, problemFields } from "../schema/index.ts";
 
@@ -297,6 +297,207 @@ export const mentorshipTransferRoutes = [
         status: 200,
         description: "one page of notifications",
         body: MentorChangeNotificationsPage,
+        headers: ["cache-control"],
+      },
+    ],
+    errors: [
+      error(401, "unauthorized"),
+      error(404, "not_found"),
+      error(422, "invalid_input"),
+      error(503, "unavailable"),
+    ],
+  }),
+] as const;
+
+// NF-A-MENTOR-ZAMJENA-SRV (Ductus#2071; orchestrator 6 Dec 2026): a mentor's temporary substitute
+// (sick leave, absence; migration 20261223530000_mentor_substitution.sql). The mentor of an open
+// mentorship proposes another confirmed teacher of the institution for a period; an administrator
+// confirms or declines it; while the period runs the substitute holds the mentor's rights on that
+// work and when it ends they end by themselves. The mentor's private notes never pass to the
+// substitute (D-130). The student is told on a confirmation (mentorship.substitute-notices.list.get)
+// and sees each opening by the substitute in the access log (§5 rule 17). Who may is the SECURITY
+// DEFINER RPC's; the caller and the institution come only from the session. Nothing here carries a
+// reason for the absence, a text of a work, a grade or a measure of the writing (PRODUCT §5 rules
+// 1-4, §3).
+const SUBSTITUTIONS_PATH = "/api/v1/mentor-substitutions";
+const SUBSTITUTIONS_INVENTORY = "app/api/mentor-substitutions";
+/** The state of a substitution now: proposed, confirmed for later, running, over or refused. */
+export const MentorSubstitutionStatus = Type.Union([
+  Type.Literal("pending"),
+  Type.Literal("scheduled"),
+  Type.Literal("active"),
+  Type.Literal("expired"),
+  Type.Literal("declined"),
+  Type.Literal("ended"),
+]);
+/** A person's name as the institution holds it; null when it holds none. */
+const PersonName = Type.Union([
+  closed({ givenName: Type.String({ minLength: 1 }), familyName: Type.String({ minLength: 1 }) }),
+  Type.Null(),
+]);
+/** The longest list the server gives, newest proposal first. */
+export const MENTOR_SUBSTITUTIONS_MAX = 200;
+/** One substitution as the caller may see it; part says why. */
+export const MentorSubstitution = closed({
+  substitutionId: Uuid,
+  /** The caller's part: the proposing mentor, the substitute, the student or an administrator. */
+  part: Type.Union([
+    Type.Literal("mentor"),
+    Type.Literal("substitute"),
+    Type.Literal("student"),
+    Type.Literal("admin"),
+  ]),
+  mentorshipId: Uuid,
+  /** The work of the mentorship; null for an administrator (§3) and for one without a work yet. */
+  assignmentId: Type.Union([Uuid, Type.Null()]),
+  /** The student; null for an administrator (§3). */
+  studentId: Type.Union([Uuid, Type.Null()]),
+  workType: WorkType,
+  mentorId: Uuid,
+  mentorName: PersonName,
+  substituteId: Uuid,
+  substituteName: PersonName,
+  /** The period: from startsAt (included) to endsAt (excluded). */
+  startsAt: Instant,
+  endsAt: Instant,
+  status: MentorSubstitutionStatus,
+  proposedAt: Instant,
+  decidedAt: Type.Union([Instant, Type.Null()]),
+  endedAt: Type.Union([Instant, Type.Null()]),
+});
+export const MentorSubstitutionList = closed({
+  substitutions: Type.Array(MentorSubstitution, { maxItems: MENTOR_SUBSTITUTIONS_MAX }),
+});
+const substitutionAnswer = (status: TSchema) => closed({ substitutionId: Uuid, status });
+const substitutionParams = closed({ substitutionId: Type.String({ minLength: 1 }) });
+
+/** A substitute was confirmed for the student's mentorship: who, for which period, and its state. */
+const MentorSubstituteNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("mentor_substitute"),
+  /** The mentorship; it carries no access to anything. */
+  targetId: NotificationId,
+  workType: WorkType,
+  /** The substitute; null when the institution holds no name. */
+  substituteName: PersonName,
+  startsAt: Instant,
+  endsAt: Instant,
+  status: MentorSubstitutionStatus,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE = 50;
+export const MentorSubstituteNotificationsPage = closed({
+  notifications: Type.Array(MentorSubstituteNotification, {
+    maxItems: MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
+  }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+
+export const mentorSubstitutionRoutes = [
+  defineRoute({
+    id: "mentorship.substitution.post",
+    method: "POST",
+    path: "/api/v1/mentorships/{mentorshipId}/substitutions",
+    inventory: "app/api/mentorships/[mentorshipId]/substitutions/route.ts",
+    access: "mentor_teacher",
+    summary:
+      "The mentor of an open mentorship, with the confirmed teacher role, proposes substituteId, a teacher confirmed in the same institution and not revoked, as the temporary substitute from startsAt (included) to endsAt (excluded). Nothing changes until an administrator confirms it. No reason is asked. Another person's, an ended and a missing mentorship and a substitute of another institution, missing, unconfirmed or revoked are 404; the mentor themself or the student as the substitute, a period that does not end after its start, ends in the past, is longer than 366 days or starts more than 366 days ahead is 422; another open or confirmed substitution of the mentorship overlapping the period is 409.",
+    request: {
+      ...json,
+      maxBodyBytes: 1024,
+      params: closed({ mentorshipId: Type.String({ minLength: 1 }) }),
+      body: closed({ substituteId: AnyCaseUuid, startsAt: Instant, endsAt: Instant }),
+    },
+    responses: [
+      {
+        status: 201,
+        description: "the proposal, waiting for an administrator",
+        body: substitutionAnswer(Type.Literal("pending")),
+        headers: ["cache-control"],
+      },
+    ],
+    errors: BODY_ERRORS,
+  }),
+  defineRoute({
+    id: "mentorship.substitutions.get",
+    method: "GET",
+    path: SUBSTITUTIONS_PATH,
+    inventory: `${SUBSTITUTIONS_INVENTORY}/route.ts`,
+    access: "signed_in",
+    summary:
+      "The substitutions the signed-in person has a part in, newest proposal first, at most 200: as the proposing mentor every proposal; as the substitute every confirmed one naming them, with the work to open; as the student every confirmed one of their mentorships; as an administrator every one of the institution, without the student or the work (§3). Each with both teachers' names, the period and its state now. Anyone else gets an empty list.",
+    request: {},
+    responses: [
+      {
+        status: 200,
+        description: "the caller's substitutions",
+        body: MentorSubstitutionList,
+        headers: ["cache-control"],
+      },
+    ],
+    errors: [error(401, "unauthorized"), error(503, "unavailable")],
+  }),
+  defineRoute({
+    id: "mentorship.substitution-decision.post",
+    method: "POST",
+    path: "/api/v1/institution/mentor-substitutions/{substitutionId}/decision",
+    inventory: "app/api/institution/mentor-substitutions/[substitutionId]/decision/route.ts",
+    access: "institution_admin",
+    summary:
+      "A confirmed administrator of the institution confirms or declines a pending proposal. On a confirmation the substitute holds the mentor's rights on the work for the period (status scheduled or active) and the student is told (mentorship.substitute-notices.list.get). A caller who is not an administrator is 403; a proposal of another institution, a missing one and a substitute no longer a confirmed teacher are 404; the administrator as its mentor or substitute is 422; a proposal no longer pending, or one overlapping another confirmed substitution, is 409.",
+    request: {
+      ...json,
+      maxBodyBytes: 1024,
+      params: substitutionParams,
+      body: closed({ decision: Type.Union([Type.Literal("confirm"), Type.Literal("decline")]) }),
+    },
+    responses: [
+      {
+        status: 200,
+        description: "the decided proposal and its state now",
+        body: substitutionAnswer(
+          Type.Union([Type.Literal("scheduled"), Type.Literal("active"), Type.Literal("declined")]),
+        ),
+        headers: ["cache-control"],
+      },
+    ],
+    errors: [...ADMIN_WRITE_ERRORS, error(409, "conflict")],
+  }),
+  defineRoute({
+    id: "mentorship.substitution-end.post",
+    method: "POST",
+    path: `${SUBSTITUTIONS_PATH}/{substitutionId}/end`,
+    inventory: `${SUBSTITUTIONS_INVENTORY}/[substitutionId]/end/route.ts`,
+    access: "signed_in",
+    summary:
+      "The mentor who proposed it (still the mentor, with the confirmed teacher role) or an administrator of the institution ends a pending, scheduled or active substitution now; from then on the substitute has no rights on the work. Anyone else, the substitute and the student included, and an unknown or malformed id read 404; one already over, declined or ended is 409. No body.",
+    request: { params: substitutionParams },
+    responses: [
+      {
+        status: 200,
+        description: "the ended substitution",
+        body: substitutionAnswer(Type.Literal("ended")),
+        headers: ["cache-control"],
+      },
+    ],
+    errors: BASE_ERRORS,
+  }),
+  defineRoute({
+    id: "mentorship.substitute-notices.list.get",
+    method: "GET",
+    path: "/api/v1/notifications/mentor-substitutes",
+    inventory: "app/api/notifications/mentor-substitutes/route.ts",
+    access: "signed_in",
+    summary:
+      "The signed-in student's notifications that an administrator confirmed a temporary substitute for one of their mentorships, newest first, each with the mentorship, its kind of work, the substitute's name, the period and its state now. Only the student of the mentorship is told. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post; archive, snooze and restore it with the notification routes. notifications.list.get leaves these out.",
+    request: { query: closed({ before: Type.Optional(NotificationId) }) },
+    responses: [
+      {
+        status: 200,
+        description: "one page of notifications",
+        body: MentorSubstituteNotificationsPage,
         headers: ["cache-control"],
       },
     ],

@@ -98,6 +98,11 @@ export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+export {
+  createMentorSubstitutionRoutes,
+  createMentorSubstitutionRoutesFor,
+} from "./mentor-substitution/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export {
   createInstitutionUsageMetricsRouteFor,
