@@ -159,6 +159,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'suggestion_application', '346-suggestion-application.sql'),
     ('collaboration', 'teacher_edit', '200-teacher-direct-edit.sql'),
     ('collaboration', 'teacher_note', '158-teacher-notes-access.sql'),
+    ('collaboration', 'teacher_reading_progress', '356-teacher-reading-progress.sql'),
     ('collaboration', 'teacher_working_criterion', '165-teacher-working-criterion-access.sql'),
     ('collaboration', 'work_item_seen', '237-mentorship-self-note-overview.sql'),
     ('collaboration', 'work_message', '164-work-message-access.sql'),
