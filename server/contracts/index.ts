@@ -243,6 +243,8 @@ export {
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
+// SRV-PREDANO-6: the format of the export of a published closing review.
+export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
 // SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
 export {
   PRIVATE_NOTES_PER_WORK,

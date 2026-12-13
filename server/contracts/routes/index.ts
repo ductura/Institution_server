@@ -956,10 +956,16 @@ export {
 } from "./teacher-editor.ts";
 // SRV-PREDANO-4: the mentor's closing review of a submitted work, published to the student.
 export {
+  studentWorkConclusionExportGet,
   studentWorkConclusionGet,
+  teacherWorkConclusionDraftGet,
+  teacherWorkConclusionDraftPut,
+  teacherWorkConclusionExportGet,
   teacherWorkConclusionGet,
+  teacherWorkConclusionPackagesPost,
   teacherWorkConclusionPublishPost,
   teacherWorkConclusionPut,
+  WORK_CONCLUSION_EXPORT_FORMAT,
   WORK_CONCLUSION_MAX_LENGTH,
   workConclusionRoutes,
 } from "./work-conclusion.ts";
