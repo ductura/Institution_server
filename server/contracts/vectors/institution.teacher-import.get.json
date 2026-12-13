@@ -1,0 +1,192 @@
+{
+  "route": "institution.teacher-import.get",
+  "vectors": [
+    {
+      "name": "confirmed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51",
+          "createdAt": "2026-12-13T10:00:00.000Z",
+          "rowCount": 3,
+          "confirmedAt": "2026-12-13T10:05:00.000Z",
+          "imported": 2,
+          "alreadyImported": 0,
+          "candidates": [
+            {
+              "identifier": "ana.izmisljena@fakultet.invalid",
+              "givenName": "Ana",
+              "familyName": "Izmišljena",
+              "personId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d61"
+            },
+            {
+              "identifier": "nova.nastavnica@fakultet.invalid",
+              "givenName": "Nova",
+              "familyName": "Nastavnica",
+              "personId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "not-confirmed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d52"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d52",
+          "createdAt": "2026-12-13T10:01:00.000Z",
+          "rowCount": 0,
+          "confirmedAt": null,
+          "imported": null,
+          "alreadyImported": null,
+          "candidates": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000a7ea0022"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000a7ea0023"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "importId": "nije-uuid"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000a7ea0024"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d5f"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000a7ea0025"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "importId": "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000a7ea0026"
+        }
+      }
+    }
+  ]
+}
