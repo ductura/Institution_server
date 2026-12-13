@@ -211,7 +211,7 @@ export function createNotifications(withActor: WithActor) {
   return {
     // POST-SRV-OBAVIJESTI-KANALI: the deadline reminder follows the caller's own
     // notifications.reminder_offsets, read with the caller's rights in the same transaction and
-    // passed as the days (migration 20261223740000); no row is the catalogue's default.
+    // passed as the days (migration 20261223760000); no row is the catalogue's default.
     list: (token: string, before: string | null, reminderSeconds: number) =>
       withActor(token, async (tx) => {
         const offsets = await tx.query<{ value: unknown }>(REMINDER_OFFSETS_SQL);

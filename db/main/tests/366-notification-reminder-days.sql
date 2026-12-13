@@ -1,4 +1,4 @@
--- POST-SRV-OBAVIJESTI-KANALI (20261223740000): the deadline reminder follows the chosen days of
+-- POST-SRV-OBAVIJESTI-KANALI (20261223760000): the deadline reminder follows the chosen days of
 -- notifications.reminder_offsets, passed to institution.list_notifications as p_reminder_days.
 BEGIN;
 SET LOCAL lc_messages TO 'C';

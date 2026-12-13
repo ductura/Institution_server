@@ -534,6 +534,11 @@ const VIEW_DEFAULTS = [
   ["shortcuts.preset", "standardni"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
+const PRIVACY_DEFAULTS = [
+  ["privacy.show_presence", true],
+  ["privacy.photo_visibility", "institution"],
+].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
+
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
 const CHANNEL_KEYS = [
   ...NOTIFICATION_GROUPS.map((group) => `notifications.email.${group}`),
@@ -571,6 +576,8 @@ describe("personal settings", () => {
       "locale.date_format",
       "locale.time_format",
       "locale.week_start",
+      "privacy.show_presence",
+      "privacy.photo_visibility",
     ]);
   });
 
@@ -597,6 +604,7 @@ describe("personal settings", () => {
       ...["locale.time_zone", "locale.date_format", "locale.time_format", "locale.week_start"].map(
         (key) => expect.objectContaining({ key, source: "default", updatedAt: null }),
       ),
+      ...PRIVACY_DEFAULTS,
     ]);
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
   });
@@ -657,6 +665,49 @@ describe("personal settings", () => {
       expect(personal("shortcuts.preset", value), String(value)).toBe("SETTING_INVALID_VALUE");
     expect(defaultOf("shortcuts.preset")).toBe("standardni");
     expect(settingOf("shortcuts.preset")?.group).toBe("shortcuts");
+  });
+
+  // POST-SRV-PRIVATNOST-KLJUCEVI: the personal keys of privacy.
+  it("takes both booleans for privacy.show_presence and no other level", () => {
+    expect(personal("privacy.show_presence", true)).toBeNull();
+    expect(personal("privacy.show_presence", false)).toBeNull();
+    expect(personal("privacy.show_presence", null)).toBeNull();
+    for (const value of ["true", 1, 0, "", [], {}, undefined])
+      expect(personal("privacy.show_presence", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    for (const level of ["course", "institution", "system", "network_security"])
+      expect(codeOf({ level, key: "privacy.show_presence", value: true, bound: null }), level).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+    expect(settingOf("privacy.show_presence")?.group).toBe("privacy");
+    expect(defaultOf("privacy.show_presence")).toBe(true);
+  });
+
+  it("takes only institution or shared for privacy.photo_visibility, at no bound", () => {
+    for (const value of ["institution", "shared"])
+      expect(personal("privacy.photo_visibility", value)).toBeNull();
+    expect(personal("privacy.photo_visibility", null)).toBeNull();
+    for (const value of ["", "Institution", "shared ", "everyone", "nobody", 1, true, [], {}])
+      expect(personal("privacy.photo_visibility", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+    expect(
+      codeOf({
+        level: "personal",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: { locked: true },
+      }),
+    ).toBe("SETTING_INVALID_BOUND");
+    expect(
+      codeOf({
+        level: "institution",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: null,
+      }),
+    ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    expect(settingOf("privacy.photo_visibility")?.group).toBe("privacy");
+    expect(defaultOf("privacy.photo_visibility")).toBe("institution");
   });
 
   it("takes several personal keys and refuses the whole set for any wrong item", () => {

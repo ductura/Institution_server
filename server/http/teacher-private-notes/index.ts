@@ -20,6 +20,8 @@ import {
   type Route,
 } from "../index.ts";
 
+import { createTeacherTextNotesRoutesFor } from "./text-notes.ts";
+
 // GET and PUT /api/v1/teacher/works/{documentId}/private-notes (SRV-PREDANO-1,
 // Ductus#2071): the mentor's private notes beside a paragraph of a submitted
 // work. The edge only: a live session cookie (401), the work id of the path
@@ -127,5 +129,7 @@ export function createTeacherPrivateNotesRoutesFor({
         void recordActivity(token, withActor).catch(() => undefined);
       },
     },
+    // SRV-PREDANO-5: the notes beside a passage of a submitted revision.
+    ...createTeacherTextNotesRoutesFor({ withActor }),
   ];
 }

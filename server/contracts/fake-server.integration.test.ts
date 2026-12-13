@@ -295,12 +295,14 @@ describe("fake server over HTTP", () => {
     // support.problem-report-escalations.post five each.
     // SRV-PUSH: push.subscription.put, push.subscription.delete and push.preferences.put five each.
     // NF-A-UVOZ-NASTAVNIKA-SRV: institution.teacher-imports.post and institution.teacher-import-confirm.post five each.
+    // SRV-PREDANO-5: teacher.text-notes.post, teacher.text-note.patch and
+    // teacher.text-note.delete five each.
     // NF-A-MENTOR-ZAMJENA-SRV: mentorship.substitution.post, mentorship.substitution-decision.post and
     // mentorship.substitution-end.post five each.
     // SRV-PREDANO-4: teacher.work-conclusion.put and teacher.work-conclusion-publish.post five each.
     // SRV-PLAN-DORADE: work.marked-revision-plans.post and work.revision-plan-review.post five each.
     // SRV-PREDANO-6: teacher.work-conclusion-draft.put and teacher.work-conclusion-packages.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1631);
+    expect(VECTORS.length - overHttp.length).toBe(1646);
     expect(
       VECTORS.filter(
         (v) =>

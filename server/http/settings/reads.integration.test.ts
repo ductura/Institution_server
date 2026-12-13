@@ -116,6 +116,8 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "locale.date_format", value: "dd.mm.yyyy", source: "default", bound: null },
       { key: "locale.time_format", value: "24h", source: "default", bound: null },
       { key: "locale.week_start", value: "monday", source: "default", bound: null },
+      { key: "privacy.show_presence", value: true, source: "default", bound: null },
+      { key: "privacy.photo_visibility", value: "institution", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [

@@ -3145,6 +3145,48 @@ const SESSION_ROUTES = {
     body: () => ({ chapters: ["3f6b2c1e-8a4d-4e2f-9b7c-0d1e2f3a4b5c"] }),
     live: 404,
   },
+  "teacher.text-notes.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.text-notes.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => ({
+      kind: "must",
+      state: "draft",
+      anchor: {
+        nodeId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+        quote: "Izmišljeni izvor",
+        prefix: "",
+        suffix: "",
+        startHint: 0,
+        endHint: 16,
+      },
+      text: "Izmišljena bilješka.",
+    }),
+    live: 404,
+  },
+  "teacher.text-note.patch": {
+    method: "PATCH",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/text-notes/7e470000-0000-4000-8000-000000000001",
+    body: () => ({ rev: 1, state: "confirmed" }),
+    live: 404,
+  },
+  "teacher.text-note.delete": {
+    method: "DELETE",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/text-notes/7e470000-0000-4000-8000-000000000001",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.text-notes.get": {
+    method: "GET",
+    path: "/api/v1/student/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
   "work.imports.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/imports",
