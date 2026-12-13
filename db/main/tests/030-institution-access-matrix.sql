@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9536);
+SELECT plan(9613);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -4820,6 +4820,70 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- 8f. 356-teacher-editor-server-state.sql (SRV-ED-1, 20261223420000): the
+-- comment template use count, the revision plans and the agreed task details.
+-- The cells here are the refusals and the reads; the writes that succeed
+-- (a plan, a step, a task with kind and deadline) are in 356. The template
+-- functions answer the author alone and read a template of nobody as missing;
+-- the plan and detail reads answer the two sides of the work and no one else;
+-- a plan only the teacher of the work confirms, so the invalid revision stops
+-- Vesna at ZD422 and every other actor at ZD403.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT uses::text FROM collaboration.record_comment_template_use('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee') $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.record_comment_template_use, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comment_template_usage()) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ok' END,
+  format('F4S-PRISTUP: collaboration.list_comment_template_usage, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_revision_plans('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_revision_plans, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT count(*)::text FROM collaboration.create_revision_plan('doc-ana-z1', 99, '[{"text": "Izmišljena stavka."}]'::jsonb) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_revision_plan, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT step_seq::text FROM collaboration.add_revision_plan_step('doc-ana-z1',
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeef', 'note', 'revised', NULL) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    WHEN 'ana' THEN 'ZD422: invalid input' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_revision_plan_step, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.add_consultation_task_v2('doc-ana-z1', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+         'Izmišljeni zadatak.', 'agreement', NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_consultation_task_v2, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_consultation_task_details('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_consultation_task_details, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- SRV-MENTOR-PRAVO: app.actor_mentorship_eligible answers only the caller's
 -- own boolean. Ana gets a study row of the last undergraduate year; nobody
 -- else of the fixture has one, so every other account reads false, and a
@@ -5203,7 +5267,13 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text,jsonb)'),
   ('institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text,jsonb)'),
   -- NF-S-IZVOZ-SVE-SRV: every refusal is above; the accepted request, the limits and the link are in 355-student-data-export-self.sql.
-  ('app.request_own_student_data_export(bytea)');
+  ('app.request_own_student_data_export(bytea)'),
+  -- SRV-ED-1: section 8f refuses every actor of these four (a call that raises is not counted);
+  -- the template use, the plan, the step and the task with kind and deadline that succeed are in 356-teacher-editor-server-state.sql.
+  ('collaboration.record_comment_template_use(uuid)'),
+  ('collaboration.create_revision_plan(text,bigint,jsonb)'),
+  ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
+  ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

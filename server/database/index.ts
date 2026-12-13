@@ -54,6 +54,7 @@ export {
 } from "./mentorship/index.ts";
 export {
   createMentorshipConsultationStore,
+  type ConsultationTaskKind,
   type SlotPreparation,
 } from "./mentorship-consultations/index.ts";
 export {
@@ -742,6 +743,13 @@ export {
   type ListAnswer,
   type RecordInput,
 } from "./consultation-records/index.ts";
+export {
+  createTeacherEditorStore,
+  type StepInput,
+  type StepKind,
+  type StepState,
+  type TeacherEditorStore,
+} from "./teacher-editor/index.ts";
 export { createWorkMilestones } from "./work-milestones/index.ts";
 export {
   createMilestoneTemplate,

@@ -28,7 +28,7 @@ type Draft = {
   readonly authorId: string;
   readonly documentId: string;
 };
-type BankEntry = {
+export type BankEntry = {
   readonly id: string;
   readonly kind: "must" | "sugg" | "q" | "praise";
   readonly text: string;
@@ -66,7 +66,7 @@ export function publishDraftsOf(state: State, authorId: string, documentId: stri
   );
   return own.length;
 }
-const bankOf = (state: State, accountId: string) => {
+export const bankOf = (state: State, accountId: string) => {
   let all = BANKS.get(state);
   if (all === undefined) BANKS.set(state, (all = new Map()));
   let one = all.get(accountId);
