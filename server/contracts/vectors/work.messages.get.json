@@ -45,13 +45,13 @@
             {
               "id": "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01",
               "senderRole": "student",
-              "text": "Izmišljena poruka studenta.",
+              "text": "Poruka studenta.",
               "createdAt": "2026-11-21T09:00:00.000Z"
             },
             {
               "id": "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e02",
               "senderRole": "teacher",
-              "text": "Izmišljen odgovor nastavnika.",
+              "text": "Zamišljen odgovor nastavnika.",
               "createdAt": "2026-11-21T09:05:00.000Z"
             }
           ]

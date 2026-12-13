@@ -21,13 +21,13 @@
           "assistants": [
             {
               "id": "7e000000-0000-4000-8000-000000000002",
-              "name": "Izmišljena Asistentica"
+              "name": "Zamišljena Asistentica"
             }
           ],
           "students": [
             {
               "id": "5a000000-0000-4000-8000-000000000001",
-              "name": "Izmišljen Student",
+              "name": "Zamišljen Student",
               "groupId": "9a000000-0000-4000-8000-00000000000a"
             }
           ],
@@ -64,7 +64,7 @@
               "students": [
                 {
                   "id": "5a000000-0000-4000-8000-000000000001",
-                  "name": "Izmišljen Student"
+                  "name": "Zamišljen Student"
                 }
               ]
             }

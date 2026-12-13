@@ -16,7 +16,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -35,14 +35,14 @@
                 "authors": [
                   {
                     "kind": "person",
-                    "family": "Izmišljeni",
+                    "family": "Zamišljeni",
                     "given": "Autor"
                   }
                 ],
                 "year": 2019,
-                "title": "Izmišljena knjiga o kućnom kompostiranju",
-                "place": "Izmišljeni grad",
-                "publisher": "Izmišljena naklada"
+                "title": "Knjiga o kućnom kompostiranju",
+                "place": "Grad",
+                "publisher": "Naklada"
               },
               "doi": "10.1234/izmisljeno.2019",
               "isbn": null,
@@ -72,7 +72,7 @@
         },
         "body": {
           "format": "ris",
-          "text": "TY  - BOOK\nAU  - Izmišljeni, Autor\nTI  - Izmišljena knjiga o kućnom kompostiranju\nDO  - 10.1234/izmisljeno.2019\nER  - \n\nTY  - GEN\nTI  - Nepoznata vrsta\nAU  - Drugi, Autor\nER  - \n\nTY  - CHAP\nAU  - Autor, Treći\nTI  - Poglavlje bez urednika\nT2  - Zbornik\nER  - \n"
+          "text": "TY  - BOOK\nAU  - Zamišljeni, Autor\nTI  - Zamišljena knjiga o kućnom kompostiranju\nDO  - 10.1234/izmisljeno.2019\nER  - \n\nTY  - GEN\nTI  - Nepoznata vrsta\nAU  - Drugi, Autor\nER  - \n\nTY  - CHAP\nAU  - Autor, Treći\nTI  - Poglavlje bez urednika\nT2  - Zbornik\nER  - \n"
         }
       },
       "response": {
@@ -119,7 +119,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -150,7 +150,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -181,7 +181,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -271,7 +271,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -303,7 +303,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -361,7 +361,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -392,7 +392,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {
@@ -423,7 +423,7 @@
         },
         "body": {
           "format": "bibtex",
-          "text": "@book{k, author={Izmišljeni, Autor}, title={Izmišljena knjiga o kućnom kompostiranju}, publisher={Izmišljena naklada}, address={Izmišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
+          "text": "@book{k, author={Zamišljeni, Autor}, title={Zamišljena knjiga o kućnom kompostiranju}, publisher={Zamišljena naklada}, address={Zamišljeni grad}, year={2019}, doi={10.1234/izmisljeno.2019}}"
         }
       },
       "response": {

@@ -55,7 +55,7 @@ function store(state: State): Questionnaire[] {
       {
         id: FAKE_QUESTIONNAIRE_ID,
         courseId: IDS.course,
-        title: "Izmišljeno istraživanje: navike kompostiranja",
+        title: "Zamišljeno istraživanje: navike kompostiranja",
         state: "draft",
         questions: questionsOf([
           {
@@ -129,7 +129,7 @@ function fillStoreOf(state: State): FillStore {
 const FILL_FORM = {
   id: FILL_QUESTIONNAIRE_ID,
   courseId: IDS.course,
-  title: "Izmišljeno istraživanje: navike kompostiranja",
+  title: "Zamišljeno istraživanje: navike kompostiranja",
   questions: [
     {
       id: Q_COMPOST,

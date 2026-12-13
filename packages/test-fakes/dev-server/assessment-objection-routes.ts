@@ -112,7 +112,7 @@ export function seedAssessmentObjection(state: State, documentId: string, id: st
     publicationId: latest.id,
     criterionId: null,
     nodeId: null,
-    text: "Izmišljeni prigovor.",
+    text: "Zamišljeni prigovor.",
     state: "received",
     answer: null,
     answeredBy: null,

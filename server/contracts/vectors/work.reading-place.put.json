@@ -26,7 +26,7 @@
         "contentType": "application/json",
         "body": {
           "note": {
-            "text": "Provjeriti izmišljeni izvor u drugom poglavlju.",
+            "text": "Provjeriti zamišljeni izvor u drugom poglavlju.",
             "place": {
               "nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110",
               "offset": 12

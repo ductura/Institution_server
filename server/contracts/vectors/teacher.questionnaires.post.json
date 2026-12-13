@@ -15,7 +15,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -55,7 +55,7 @@
         "body": {
           "id": "00000000-0000-4000-8000-0000000b1801",
           "courseId": "00000000-0000-4000-8000-0000000a1801",
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "state": "draft",
           "questions": [
             {
@@ -112,7 +112,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -170,7 +170,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -228,7 +228,7 @@
           "sec-fetch-site": "cross-site"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -287,7 +287,7 @@
           "content-length": "262145"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -375,7 +375,7 @@
           "content-length": "-1"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -434,7 +434,7 @@
           "content-length": "1"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -520,7 +520,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -578,7 +578,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -664,7 +664,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -722,7 +722,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",
@@ -780,7 +780,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljeno istraživanje: navike kompostiranja",
+          "title": "Istraživanje: navike kompostiranja",
           "questions": [
             {
               "kind": "single",

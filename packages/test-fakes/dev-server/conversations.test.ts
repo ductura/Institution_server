@@ -38,7 +38,7 @@ describe("conversations", () => {
     const started = await send(state, CONVERSATIONS, {
       method: "POST",
       headers: student,
-      body: { participantIds: [IDS.teacher], title: "Izmišljena tema", body: "Izmišljeno." },
+      body: { participantIds: [IDS.teacher], title: "Zamišljena tema", body: "Zamišljeno." },
     });
     expect(started.status).toBe(201);
     expect((await send(state, "/__lazni/ponovno", { method: "POST" })).status).toBe(200);
@@ -47,7 +47,7 @@ describe("conversations", () => {
     const titles = (list.json as { conversations: Conversation[] }).conversations.map(
       (c) => c.title,
     );
-    expect(titles).not.toContain("Izmišljena tema");
+    expect(titles).not.toContain("Zamišljena tema");
     expect(titles).toEqual([null]);
   });
 
@@ -71,7 +71,7 @@ describe("conversations", () => {
     const { state, student, student2 } = await setUp();
     const start = (body: object) =>
       send(state, CONVERSATIONS, { method: "POST", headers: student, body });
-    const first = await start({ participantIds: [IDS.student2], body: "Izmišljena poruka." });
+    const first = await start({ participantIds: [IDS.student2], body: "Zamišljena poruka." });
     expect(first.status).toBe(201);
     expect(contractProblems("messages.conversations.post", first)).toEqual([]);
     const created = (first.json as { conversation: Conversation }).conversation;
@@ -85,12 +85,12 @@ describe("conversations", () => {
 
     const group = await start({
       participantIds: [IDS.student2],
-      title: "Izmišljena grupa",
+      title: "Zamišljena grupa",
       body: "Grupna poruka.",
     });
     const grouped = (group.json as { conversation: Conversation }).conversation;
     expect(grouped.kind).toBe("group");
-    expect(grouped.title).toBe("Izmišljena grupa");
+    expect(grouped.title).toBe("Zamišljena grupa");
     expect(grouped.conversationId).not.toBe(created.conversationId);
 
     // The other member is told twice and the author never; the list shows the unread count.
@@ -112,7 +112,7 @@ describe("conversations", () => {
     const write = await send(state, `${path}/messages`, {
       method: "POST",
       headers: student,
-      body: { body: "Izmišljen odgovor." },
+      body: { body: "Zamišljen odgovor." },
     });
     expect(write.status).toBe(201);
     expect(contractProblems("messages.conversation-messages.post", write)).toEqual([]);
@@ -129,7 +129,7 @@ describe("conversations", () => {
       conversations: Conversation[];
     };
     expect(list.conversations[0]?.unreadCount).toBe(0);
-    expect(list.conversations[0]?.lastMessage?.body).toBe("Izmišljen odgovor.");
+    expect(list.conversations[0]?.lastMessage?.body).toBe("Zamišljen odgovor.");
 
     // A notification is also marked read with notifications.read.post.
     const one = ((await send(state, NOTICES, { headers: teacher })).json as Notices)
@@ -195,7 +195,7 @@ describe("conversations", () => {
     const start = await send(state, CONVERSATIONS, {
       method: "POST",
       headers: teacher,
-      body: { participantIds: [IDS.student, IDS.student2], body: "Izmišljena prva poruka." },
+      body: { participantIds: [IDS.student, IDS.student2], body: "Zamišljena prva poruka." },
     });
     const path = `${CONVERSATIONS}/${(start.json as { conversation: Conversation }).conversation.conversationId}/messages`;
     const write = (headers: Record<string, string>, text: string) =>

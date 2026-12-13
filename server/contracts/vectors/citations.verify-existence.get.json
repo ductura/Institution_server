@@ -26,7 +26,7 @@
       "kind": "success",
       "request": {
         "query": {
-          "title": "Izmišljeni rad o izmišljenom",
+          "title": "Rad o zamišljenom",
           "year": "2025"
         },
         "headers": {
@@ -39,7 +39,7 @@
         "body": {
           "verdict": "weak",
           "score": 0.7,
-          "matchedTitle": "Izmišljeni rad o nečem drugom"
+          "matchedTitle": "Rad o nečem drugom"
         }
       }
     },

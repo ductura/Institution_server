@@ -21,7 +21,7 @@ describe("consultation record confirmation", () => {
     const created = await send(state, RECORDS, {
       method: "POST",
       headers: teacher,
-      body: { heldOn: "2026-11-18", revision: 1, topic: "Izmišljena tema", agreement: "" },
+      body: { heldOn: "2026-11-18", revision: 1, topic: "Zamišljena tema", agreement: "" },
     });
     expect(created.status).toBe(201);
     const id = (created.json as { id: string }).id;

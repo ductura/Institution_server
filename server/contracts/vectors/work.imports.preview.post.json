@@ -38,7 +38,7 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "Izmišljeni seminar",
+                    "text": "Seminar",
                     "marks": ["imported"]
                   }
                 ]
@@ -54,11 +54,11 @@
                   },
                   {
                     "type": "footnote",
-                    "text": "Izmišljeni izvor, str. 4."
+                    "text": "Izvor, str. 4."
                   },
                   {
                     "type": "text",
-                    "text": " izmišljenog rada.",
+                    "text": " zamišljenog rada.",
                     "marks": ["imported"]
                   }
                 ]

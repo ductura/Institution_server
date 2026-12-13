@@ -20,10 +20,10 @@
             "provider": "crossref",
             "score": 1,
             "fields": {
-              "authors": "Izmišljenić, Roko",
-              "title": "Izmišljeni rad",
+              "authors": "Zamišljenić, Roko",
+              "title": "Rad",
               "year": "2025",
-              "container": "Izmišljeni časopis",
+              "container": "Časopis",
               "doi": "10.99999/izmisljeni"
             },
             "provenance": {
@@ -39,7 +39,7 @@
       "kind": "success",
       "request": {
         "query": {
-          "title": "Nepostojeći izmišljeni naslov"
+          "title": "Nepostojeći zamišljeni naslov"
         },
         "headers": {
           "cookie": "__Host-ductus_session=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"

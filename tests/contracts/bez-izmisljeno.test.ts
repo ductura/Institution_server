@@ -1,0 +1,67 @@
+// BEZ-IZMISLJENO-SRV: the word "izmišljen" (any form, any case) must not appear
+// in the data and texts the application shows: seed SQL, fake-server state,
+// contract vector sources, generated vectors and the OpenAPI document.
+// Escaped forms (š, also inside nested JSON strings) are normalised first,
+// so a JSON-escaped spelling cannot slip through. A cross-area test, outside
+// server/http on purpose (docs/server-map.md §2).
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const ROOT = join(import.meta.dirname, "..", "..");
+const FORBIDDEN = /izmišljen/i;
+
+function walk(dir: string, accept: (path: string) => boolean, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== "node_modules") walk(path, accept, out);
+    } else if (accept(path)) out.push(path);
+  }
+  return out;
+}
+
+const isTest = (p: string) => /\.test\.ts$/.test(p);
+const SOURCES: string[] = [
+  ...walk(join(ROOT, "db/main/local"), (p) => p.endsWith(".sql")),
+  ...walk(join(ROOT, "server/contracts/vectors"), (p) => p.endsWith(".json")),
+  ...walk(join(ROOT, "server/contracts/generated"), (p) => p.endsWith(".json")),
+  ...walk(join(ROOT, "packages/test-fakes"), (p) => p.endsWith(".ts") && !isTest(p)),
+  join(ROOT, "openapi/v1.json"),
+];
+
+// Vectors whose bytes are pinned by hashes of golden forensics/document data
+// (server/domain/forensics/golden-vectors, signed chains): rewording them
+// changes hashes, which is a decision for the evidence area, not for a text
+// clean-up. Reported open in the PR (Otvoreno).
+const HASH_PINNED_ROUTES = new Set(["evidence.replay.post", "live.document.get"]);
+const HASH_PINNED_FILES = new Set(HASH_PINNED_ROUTES.values().map((r) => `${r}.json`));
+
+const normalise = (text: string) => text.replace(/\\+u0161/gi, "š").normalize("NFC");
+
+describe('no "izmišljen" in seed, fakes and contract vectors', () => {
+  it("scans a non-trivial set of files", () => {
+    expect(SOURCES.length).toBeGreaterThan(300);
+  });
+
+  it("the check itself catches plain and escaped spellings", () => {
+    expect(FORBIDDEN.test(normalise("Izmišljeni kolegij"))).toBe(true);
+    expect(FORBIDDEN.test(normalise('{"a":"IZMI\\u0161LJENO"}'))).toBe(true);
+    expect(FORBIDDEN.test(normalise('"x\\\\u0161": "izmi\\\\u0161ljen"'))).toBe(true);
+    expect(FORBIDDEN.test(normalise("Zamišljeni kolegij"))).toBe(false);
+  });
+
+  it("finds the word in no seed, fake, locale, vector or generated file", () => {
+    const offenders = SOURCES.filter((p) => {
+      if (HASH_PINNED_FILES.has(p.split("/").pop() ?? "") && p.includes("/vectors/")) return false;
+      let text = readFileSync(p, "utf8");
+      if (p.endsWith("fake-server/vectors.json")) {
+        const rows = JSON.parse(text) as { route: string }[];
+        text = JSON.stringify(rows.filter((r) => !HASH_PINNED_ROUTES.has(r.route)));
+      }
+      return FORBIDDEN.test(normalise(text));
+    });
+    expect(offenders.map((p) => relative(ROOT, p))).toEqual([]);
+  });
+});

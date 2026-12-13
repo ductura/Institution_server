@@ -83,7 +83,7 @@ describe("feedback snippets on the dev fake server", () => {
       const answer = await send(state, unknown, {
         method,
         headers: write,
-        ...(method === "PUT" ? { body: { text: "Izmišljeno." } } : {}),
+        ...(method === "PUT" ? { body: { text: "Zamišljeno." } } : {}),
       });
       expect(answer.status).toBe(404);
     }

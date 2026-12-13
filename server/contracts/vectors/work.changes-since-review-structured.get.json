@@ -85,7 +85,7 @@
               "kind": "table",
               "rows": [
                 ["Grad", "Broj"],
-                ["Izmišljeni grad", "12"]
+                ["Grad", "12"]
               ],
               "header": true,
               "stripes": false,
@@ -96,7 +96,7 @@
               "kind": "table",
               "rows": [
                 ["Grad", "Broj"],
-                ["Izmišljeni grad", "13"]
+                ["Grad", "13"]
               ],
               "header": true,
               "stripes": false,

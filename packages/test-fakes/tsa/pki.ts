@@ -162,14 +162,14 @@ export async function issueTestCertificate(spec: CertificateSpec): Promise<TestC
 export async function createTestPki(now: Date = new Date()): Promise<TestPki> {
   const at = (days: number): Date => new Date(now.getTime() + days * DAY_MS);
   const root = await issueTestCertificate({
-    commonName: "Ductura testni korijen (izmišljen)",
+    commonName: "Ductura testni korijen (zamišljen)",
     keys: await generateTestKeys(),
     notBefore: at(-3650),
     notAfter: at(3650),
     ca: true,
   });
   const intermediate = await issueTestCertificate({
-    commonName: "Ductura testni posrednik (izmišljen)",
+    commonName: "Ductura testni posrednik (zamišljen)",
     keys: await generateTestKeys(),
     issuer: root,
     notBefore: at(-1825),
@@ -188,26 +188,26 @@ export async function createTestPki(now: Date = new Date()): Promise<TestPki> {
     crlUrl: FAKE_CRL_INTERMEDIATE_URL,
   });
   const tsa = await issueTestCertificate(
-    tsaSpec("Ductura testni TSA (izmišljen)", await generateTestKeys()),
+    tsaSpec("Ductura testni TSA (zamišljen)", await generateTestKeys()),
   );
   const expiredTsa = await issueTestCertificate({
-    ...tsaSpec("Ductura istekli testni TSA (izmišljen)", await generateTestKeys()),
+    ...tsaSpec("Ductura istekli testni TSA (zamišljen)", await generateTestKeys()),
     notBefore: at(-730),
     notAfter: at(-1),
   });
   const wrongEkuTsa = await issueTestCertificate({
-    ...tsaSpec("Ductura testni potpisnik koda (izmišljen)", await generateTestKeys()),
+    ...tsaSpec("Ductura testni potpisnik koda (zamišljen)", await generateTestKeys()),
     eku: [OID_CODE_SIGNING],
   });
   const foreignRoot = await issueTestCertificate({
-    commonName: "Strani testni korijen (izmišljen)",
+    commonName: "Strani testni korijen (zamišljen)",
     keys: await generateTestKeys(),
     notBefore: at(-3650),
     notAfter: at(3650),
     ca: true,
   });
   const foreignTsa = await issueTestCertificate({
-    ...tsaSpec("Strani testni TSA (izmišljen)", await generateTestKeys()),
+    ...tsaSpec("Strani testni TSA (zamišljen)", await generateTestKeys()),
     issuer: foreignRoot,
   });
   return { root, intermediate, tsa, expiredTsa, wrongEkuTsa, foreignRoot, foreignTsa, now };

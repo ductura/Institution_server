@@ -5,7 +5,7 @@ export const FIRST_NAMES = ["Ana", "Marko", "Ivana", "Luka", "Petra", "Matej", "
 
 /** Surnames that are plainly fictional. */
 export const SURNAMES = [
-  "Izmišljenić",
+  "Zamišljenić",
   "Primjerić",
   "Nepostojić",
   "Zamišljenić",
@@ -16,9 +16,9 @@ export const SURNAMES = [
 ];
 
 export const TITLES = [
-  "Izmišljeni slučaj: sudjelovanje stanara u zamišljenoj općini Primjerovo",
+  "Zamišljeni slučaj: sudjelovanje stanara u zamišljenoj općini Primjerovo",
   "Zamišljena općina Primjerovo i dogovaranje o zajedničkim prostorima",
-  "Primjer iz izmišljene zajednice: pravila, rasprave i ishodi",
+  "Primjer iz zamišljene zajednice: pravila, rasprave i ishodi",
   "Kako se u zamišljenom naselju odlučuje o zajedničkome",
 ];
 
@@ -32,10 +32,10 @@ export const MIDDLE_HEADINGS = [
 ];
 
 export const SENTENCES = [
-  "Ovaj rad razmatra izmišljeni slučaj zamišljene općine Primjerovo i njezinih stanovnika.",
+  "Ovaj rad razmatra zamišljeni slučaj zamišljene općine Primjerovo i njezinih stanovnika.",
   "Polazna pretpostavka jest da se javne odluke najbolje razumiju kroz svakodnevna iskustva zajednice.",
   "Autor nastoji pokazati kako se odnos između uprave i građana mijenja kroz vrijeme.",
-  "Podatci korišteni u radu u cijelosti su izmišljeni i služe samo kao primjer.",
+  "Podatci korišteni u radu u cijelosti su zamišljeni i služe samo kao primjer.",
   "Prvi dio razlaže pojmove koji se kasnije koriste u raspravi.",
   "Drugi dio opisuje kako je zamišljeno vijeće donosilo odluke o uređenju zajedničkih prostora.",
   "Raspravu je važno smjestiti u širi povijesni i društveni okvir.",
@@ -72,13 +72,13 @@ export const SENTENCES = [
 
 export const SOURCE_TITLES = [
   "Zajednica i zajednički prostori u zamišljenim naseljima",
-  "Pravila koja nastaju odozdo: izmišljeni primjer",
+  "Pravila koja nastaju odozdo: zamišljeni primjer",
   "Bilješke o dogovaranju među susjedima",
   "Kako se pamte odluke: zamišljena studija slučaja",
   "Sudjelovanje u maloj općini: primjer bez stvarnih osoba",
 ];
 
-export const PUBLISHERS = ["Nakladnik Primjer", "Izdavačka kuća Zamišljeni", "Naklada Izmišljena"];
+export const PUBLISHERS = ["Nakladnik Primjer", "Izdavačka kuća Zamišljeni", "Naklada Zamišljena"];
 export const CITY = "Primjerovo";
 /** The only host in generated addresses: `.invalid` never resolves (RFC 6761). */
 export const INVALID_HOST = "primjer.invalid";

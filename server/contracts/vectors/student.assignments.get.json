@@ -16,7 +16,7 @@
           "courses": [
             {
               "id": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e01",
-              "name": "Izmišljeni kolegij A",
+              "name": "Kolegij A",
               "academicYear": "2026/2027",
               "groups": [
                 {
@@ -27,13 +27,13 @@
               "teachers": [
                 {
                   "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e01",
-                  "givenName": "Izmišljena",
+                  "givenName": "Zamišljena",
                   "familyName": "Nositeljica",
                   "role": "holder"
                 },
                 {
                   "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e02",
-                  "givenName": "Izmišljeni",
+                  "givenName": "Zamišljeni",
                   "familyName": "Suradnik",
                   "role": "collaborator"
                 }
@@ -41,7 +41,7 @@
               "assignments": [
                 {
                   "id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01",
-                  "title": "Izmišljeni zadatak 1",
+                  "title": "Zadatak 1",
                   "dueAt": "2026-12-01T22:59:00.000Z",
                   "noticeFirst": false,
                   "workType": "seminar_paper",
@@ -52,13 +52,13 @@
                 },
                 {
                   "id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e02",
-                  "title": "Izmišljeni zadatak 2",
+                  "title": "Zadatak 2",
                   "dueAt": "2027-01-15T22:59:00.000Z",
                   "noticeFirst": true,
                   "workType": "bachelor_thesis",
                   "mentor": {
                     "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e01",
-                    "givenName": "Izmišljena",
+                    "givenName": "Zamišljena",
                     "familyName": "Nositeljica"
                   },
                   "extendedDueAt": null,
@@ -69,13 +69,13 @@
             },
             {
               "id": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e02",
-              "name": "Izmišljeni kolegij B",
+              "name": "Kolegij B",
               "academicYear": "2026/2027",
               "groups": [],
               "teachers": [
                 {
                   "id": "6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e01",
-                  "givenName": "Izmišljena",
+                  "givenName": "Zamišljena",
                   "familyName": "Nositeljica",
                   "role": "holder"
                 }
@@ -101,17 +101,17 @@
           "courses": [
             {
               "id": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e01",
-              "name": "Izmišljeni kolegij A",
+              "name": "Kolegij A",
               "assignments": [
                 {
                   "id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01",
-                  "title": "Izmišljeni zadatak 1",
+                  "title": "Zadatak 1",
                   "dueAt": "2026-12-01T22:59:00.000Z",
                   "noticeFirst": false
                 },
                 {
                   "id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e02",
-                  "title": "Izmišljeni zadatak 2",
+                  "title": "Zadatak 2",
                   "dueAt": "2027-01-15T22:59:00.000Z",
                   "noticeFirst": true
                 }
@@ -119,7 +119,7 @@
             },
             {
               "id": "0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e02",
-              "name": "Izmišljeni kolegij B",
+              "name": "Kolegij B",
               "assignments": []
             }
           ]

@@ -25,7 +25,7 @@ describe("dev fake server: assistant with the fake local AI (SRV-FAKE-AI-LOKALNO
   it("stays ai_disabled without the explicit switch", async () => {
     const state = createState();
     const headers = { ...(await signIn(state, "student")), ...KEY };
-    const res = await send(state, PATH, { body: body("Izmišljeni odlomak."), headers });
+    const res = await send(state, PATH, { body: body("Zamišljeni odlomak."), headers });
     expect(res.json).toMatchObject({ outcome: "ai_disabled", requestId: null });
   });
 
@@ -33,7 +33,7 @@ describe("dev fake server: assistant with the fake local AI (SRV-FAKE-AI-LOKALNO
     vi.stubEnv(FAKE_AI_ENV, "1");
     const state = createState();
     const headers = { ...(await signIn(state, "student")), ...KEY };
-    const res = await send(state, PATH, { body: body("Izmišljeni odlomak."), headers });
+    const res = await send(state, PATH, { body: body("Zamišljeni odlomak."), headers });
     expect(res.json).toMatchObject({ outcome: "completed" });
     expect(contractProblems("student.assistant-request.post", res)).toEqual([]);
     const refused = await send(state, PATH, { body: body("#odbij odlomak"), headers });
@@ -48,14 +48,14 @@ describe("dev fake server: assistant with the fake local AI (SRV-FAKE-AI-LOKALNO
     const state = createState();
     const teacher = { ...(await signIn(state, "nastavnik")), ...KEY };
     const asTeacher = await send(state, PATH, {
-      body: body("Izmišljeni odlomak."),
+      body: body("Zamišljeni odlomak."),
       headers: teacher,
     });
     expect(asTeacher.json).toMatchObject({ outcome: "forbidden" });
     const student = { ...(await signIn(state, "student")), ...KEY };
     const unknown = await send(state, PATH, {
       body: {
-        ...body("Izmišljeni odlomak."),
+        ...body("Zamišljeni odlomak."),
         assignmentId: "00000000-0000-4000-8000-0000000000ff",
       },
       headers: student,

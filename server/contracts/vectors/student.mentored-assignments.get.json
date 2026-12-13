@@ -17,13 +17,13 @@
             {
               "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f01",
               "mentorshipId": "3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a01",
-              "title": "Završni rad: izmišljena tema",
+              "title": "Završni rad: zamišljena tema",
               "dueAt": "2027-06-15T21:59:00.000Z",
               "noticeFirst": false,
               "workType": "bachelor_thesis",
               "mentor": {
                 "id": "4f5a6b7c-8d9e-4f0a-9b2c-3d4e5f6a7b01",
-                "givenName": "Izmišljena",
+                "givenName": "Zamišljena",
                 "familyName": "Mentorica"
               },
               "extendedDueAt": null
@@ -31,7 +31,7 @@
             {
               "id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f02",
               "mentorshipId": "3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a02",
-              "title": "Diplomski rad: izmišljena tema",
+              "title": "Diplomski rad: zamišljena tema",
               "dueAt": "2027-09-15T21:59:00.000Z",
               "noticeFirst": true,
               "workType": "master_thesis",

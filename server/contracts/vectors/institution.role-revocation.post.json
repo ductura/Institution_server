@@ -84,7 +84,7 @@
             "courses": [
               {
                 "courseId": "00000000-0000-4000-8000-0000023041c1",
-                "name": "Izmišljeni kolegij",
+                "name": "Kolegij",
                 "academicYear": "2026/2027",
                 "holder": true
               }
@@ -419,7 +419,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "izmišljeni"
+          "reason": "zamišljeni"
         }
       },
       "response": {

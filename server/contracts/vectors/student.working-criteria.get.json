@@ -23,7 +23,7 @@
             {
               "teacherId": "00000000-0000-4000-8000-0000000000a1",
               "teacherName": {
-                "givenName": "Izmišljena",
+                "givenName": "Zamišljena",
                 "familyName": "Nastavnica"
               },
               "criteria": [
@@ -43,7 +43,7 @@
                   "id": "sources",
                   "label": "workingCriteria.sources",
                   "assessment": 1,
-                  "note": "Izmišljena napomena o izvorima."
+                  "note": "Napomena o izvorima."
                 },
                 {
                   "id": "method",

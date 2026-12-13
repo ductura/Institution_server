@@ -23,16 +23,16 @@
             {
               "source": {
                 "type": "article",
-                "title": "Izmišljeni rad",
+                "title": "Rad",
                 "authors": [
                   {
-                    "name": "Roko Izmišljenić",
+                    "name": "Roko Zamišljenić",
                     "given": "Roko",
-                    "family": "Izmišljenić"
+                    "family": "Zamišljenić"
                   }
                 ],
                 "year": 2025,
-                "journal": "Izmišljeni časopis"
+                "journal": "Časopis"
               },
               "doi": "10.99999/izmisljeni"
             }

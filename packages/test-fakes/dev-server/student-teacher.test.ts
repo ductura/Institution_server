@@ -218,7 +218,7 @@ describe("dev fake server: settings and support", () => {
       appVersion: "1.4.0",
       browser: { family: "firefox", major: 140 },
       category: "technical",
-      description: "Izmišljeni opis problema.",
+      description: "Zamišljeni opis problema.",
       route: null,
       syncState: null,
     };

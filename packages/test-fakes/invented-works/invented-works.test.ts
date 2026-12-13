@@ -214,4 +214,4 @@ describe("generateInventedWork: invented data only", () => {
   });
 });
 
-const GOLDEN_SHA256 = "22f529d96d11ce503589749827b843dd9a1dfb66356cde4fb96cec7016ae1d2c";
+const GOLDEN_SHA256 = "5a8e5d36f33cec3d4aa00dc34935e2102af114d14e8825206c01e13258cedbae";

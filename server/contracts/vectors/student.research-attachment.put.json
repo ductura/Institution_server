@@ -16,11 +16,11 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni skup podataka o anketi",
+          "title": "Skup podataka o anketi",
           "authors": ["Horvat, A."],
           "year": 2026,
           "versionLabel": "1.1",
-          "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+          "description": "Zbirni odgovori ankete, dopunjeni opis.",
           "license": "CC BY 4.0",
           "includeInSubmission": true
         }
@@ -43,16 +43,16 @@
             "version": 2,
             "describedAt": "2026-11-21T08:00:00.000Z",
             "description": {
-              "title": "Izmišljeni skup podataka o anketi",
+              "title": "Skup podataka o anketi",
               "authors": ["Horvat, A."],
               "year": 2026,
               "versionLabel": "1.1",
-              "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+              "description": "Zbirni odgovori ankete, dopunjeni opis.",
               "license": "CC BY 4.0",
               "includeInSubmission": true
             },
             "citation": {
-              "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.1) [Skup podataka].",
+              "reference": "Horvat, A. (2026). Zamišljeni skup podataka o anketi (verzija 1.1) [Skup podataka].",
               "inText": "(Horvat, 2026)"
             }
           }
@@ -438,11 +438,11 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni skup podataka o anketi",
+          "title": "Skup podataka o anketi",
           "authors": ["Horvat, A."],
           "year": 2026,
           "versionLabel": "1.1",
-          "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+          "description": "Zbirni odgovori ankete, dopunjeni opis.",
           "license": "CC BY 4.0",
           "includeInSubmission": true
         }
@@ -478,11 +478,11 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni skup podataka o anketi",
+          "title": "Skup podataka o anketi",
           "authors": ["Horvat, A."],
           "year": 2026,
           "versionLabel": "1.1",
-          "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+          "description": "Zbirni odgovori ankete, dopunjeni opis.",
           "license": "CC BY 4.0",
           "includeInSubmission": true
         }
@@ -518,11 +518,11 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni skup podataka o anketi",
+          "title": "Skup podataka o anketi",
           "authors": ["Horvat, A."],
           "year": 2026,
           "versionLabel": "1.1",
-          "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+          "description": "Zbirni odgovori ankete, dopunjeni opis.",
           "license": "CC BY 4.0",
           "includeInSubmission": true
         }
@@ -558,11 +558,11 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni skup podataka o anketi",
+          "title": "Skup podataka o anketi",
           "authors": ["Horvat, A."],
           "year": 2026,
           "versionLabel": "1.1",
-          "description": "Izmišljeni zbirni odgovori ankete, dopunjeni opis.",
+          "description": "Zbirni odgovori ankete, dopunjeni opis.",
           "license": "CC BY 4.0",
           "includeInSubmission": true
         }

@@ -124,7 +124,7 @@ export const CLOUD_IMPORT_HANDLERS: Handlers = {
         {
           type: "paragraph",
           id: ids.uuid(),
-          children: [{ type: "text", text: "Izmišljeni odlomak iz oblaka.", marks: [] }],
+          children: [{ type: "text", text: "Zamišljeni odlomak iz oblaka.", marks: [] }],
         },
       ],
       sources: [],
@@ -197,7 +197,7 @@ export const CLOUD_IMPORT_HANDLERS: Handlers = {
                 {
                   type: "paragraph",
                   id: uuid(),
-                  children: [{ type: "text", text: "Izmišljeni odlomak iz oblaka.", marks: [] }],
+                  children: [{ type: "text", text: "Zamišljeni odlomak iz oblaka.", marks: [] }],
                 },
               ],
               sources: [],

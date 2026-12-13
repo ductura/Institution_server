@@ -21,14 +21,14 @@
         "body": {
           "standard": "dublin-core",
           "metadata": {
-            "title": "Izmi\u0161ljena tema zavr\u0161nog rada",
-            "creator": "Ivana Izmi\u0161ljenovi\u0107",
-            "advisor": "Marko Izmi\u0161ljeni\u0107",
+            "title": "Tema zavr\u0161nog rada",
+            "creator": "Ivana Zami\u0161ljenovi\u0107",
+            "advisor": "Marko Zami\u0161ljeni\u0107",
             "committee": [
               {
                 "name": {
                   "givenName": "Marko",
-                  "familyName": "Izmi\u0161ljeni\u0107"
+                  "familyName": "Zami\u0161ljeni\u0107"
                 },
                 "role": "chair"
               },
@@ -39,10 +39,10 @@
             ],
             "date": "2026-12-01T09:00:00.000Z",
             "type": "master_thesis",
-            "publisher": "Izmi\u0161ljeni fakultet",
+            "publisher": "Fakultet",
             "language": null,
             "subject": [],
-            "description": "Izmi\u0161ljeni sa\u017eetak teme."
+            "description": "Sa\u017eetak teme."
           },
           "licence": null,
           "pdf": {
@@ -77,14 +77,14 @@
         "body": {
           "standard": "dublin-core",
           "metadata": {
-            "title": "Izmi\u0161ljena tema zavr\u0161nog rada",
-            "creator": "Ivana Izmi\u0161ljenovi\u0107",
-            "advisor": "Marko Izmi\u0161ljeni\u0107",
+            "title": "Tema zavr\u0161nog rada",
+            "creator": "Ivana Zami\u0161ljenovi\u0107",
+            "advisor": "Marko Zami\u0161ljeni\u0107",
             "committee": [
               {
                 "name": {
                   "givenName": "Marko",
-                  "familyName": "Izmi\u0161ljeni\u0107"
+                  "familyName": "Zami\u0161ljeni\u0107"
                 },
                 "role": "chair"
               },
@@ -95,10 +95,10 @@
             ],
             "date": "2026-12-01T09:00:00.000Z",
             "type": "master_thesis",
-            "publisher": "Izmi\u0161ljeni fakultet",
+            "publisher": "Fakultet",
             "language": null,
             "subject": [],
-            "description": "Izmi\u0161ljeni sa\u017eetak teme."
+            "description": "Sa\u017eetak teme."
           },
           "licence": null,
           "pdf": {

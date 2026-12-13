@@ -17,13 +17,13 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "zamišljeni odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
-          "body": "Izmišljeni komentar nastavnika.",
+          "body": "Komentar nastavnika.",
           "documentId": "izmisljeni-rad-0001",
           "revision": 3
         }
@@ -52,16 +52,16 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "zamišljeni odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
-          "body": "Izmišljeni komentar s prijedlogom.",
+          "body": "Komentar s prijedlogom.",
           "documentId": "izmisljeni-rad-0001",
           "revision": 3,
-          "suggestion": "izmišljeni drugi odlomak"
+          "suggestion": "zamišljeni drugi odlomak"
         }
       },
       "response": {
@@ -87,7 +87,7 @@
         },
         "body": {
           "anchor": null,
-          "body": "Izmišljeni opći komentar.",
+          "body": "Opći komentar.",
           "documentId": "izmisljeni-rad-0001",
           "revision": 3
         }
@@ -115,7 +115,7 @@
         },
         "body": {
           "anchor": null,
-          "body": "Izmišljeni opći komentar.",
+          "body": "Opći komentar.",
           "documentId": "izmisljeni-rad-0001"
         }
       },
@@ -141,7 +141,7 @@
           "action": "reply"
         },
         "body": {
-          "body": "Izmišljeni odgovor.",
+          "body": "Odgovor.",
           "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
         }
       },
@@ -181,10 +181,10 @@
               "position": 1,
               "authorRole": "teacher",
               "isOwn": true,
-              "body": "Izmišljeni komentar nastavnika.",
+              "body": "Komentar nastavnika.",
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "izmišljeni odlomak",
+                "quote": "zamišljeni odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
@@ -201,7 +201,7 @@
               "also": [],
               "suggestion": {
                 "suggestionId": "5c4b3a29-1807-4f6e-9d5c-4b3a29180701",
-                "text": "izmišljeni drugi odlomak",
+                "text": "zamišljeni drugi odlomak",
                 "state": "pending"
               }
             },
@@ -230,7 +230,7 @@
               "position": 1,
               "authorRole": "teacher",
               "isOwn": true,
-              "body": "Izmišljeno opće pitanje.",
+              "body": "Opće pitanje.",
               "anchor": null,
               "state": "open",
               "createdWindow": "2026-11-03T10:05:00.000Z",
@@ -660,13 +660,13 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "zamišljeni odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
-          "body": "Izmišljeni komentar nastavnika.",
+          "body": "Komentar nastavnika.",
           "documentId": "izmisljeni-rad-0001",
           "revision": 0
         }
@@ -728,7 +728,7 @@
           "action": "reply"
         },
         "body": {
-          "body": "Izmišljeni odgovor.",
+          "body": "Odgovor.",
           "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
         }
       },
@@ -761,13 +761,13 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "zamišljeni odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
-          "body": "Izmišljeni komentar nastavnika.",
+          "body": "Komentar nastavnika.",
           "documentId": "izmisljeni-rad-0001"
         }
       },

@@ -13,7 +13,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -24,7 +24,7 @@
         },
         "body": {
           "id": "00000000-0000-4000-8000-00000000019a",
-          "text": "Napomena o izmišljenom seminarskom radu.",
+          "text": "Napomena o zamišljenom seminarskom radu.",
           "createdAt": "2026-12-20T21:10:00.000Z"
         }
       }
@@ -69,7 +69,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -97,7 +97,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -125,7 +125,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -206,7 +206,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -235,7 +235,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -289,7 +289,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -317,7 +317,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -394,7 +394,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu."
+          "text": "Napomena o zamišljenom seminarskom radu."
         }
       },
       "response": {
@@ -506,7 +506,7 @@
         },
         "body": {
           "assignmentId": "00000000-0000-4000-8000-0000000000a1",
-          "text": "Napomena o izmišljenom seminarskom radu.",
+          "text": "Napomena o zamišljenom seminarskom radu.",
           "declaration": true
         }
       },

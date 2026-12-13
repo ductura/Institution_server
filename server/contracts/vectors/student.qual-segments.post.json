@@ -17,9 +17,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -34,8 +34,8 @@
           "paragraph": 0,
           "start": 0,
           "end": 10,
-          "quote": "Izmišljena",
-          "memo": "Izmišljena napomena.",
+          "quote": "Zamišljena",
+          "memo": "Napomena.",
           "createdOn": "2026-11-25"
         }
       }
@@ -94,9 +94,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -131,9 +131,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -168,9 +168,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -200,7 +200,7 @@
           "content-type": "application/json",
           "content-length": "8193"
         },
-        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Izmišljena\"},\"memo\":\"Izmišljena napomena.\"}",
+        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Zamišljena\"},\"memo\":\"Napomena.\"}",
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
         }
@@ -258,7 +258,7 @@
           "content-type": "application/json",
           "content-length": "-1"
         },
-        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Izmišljena\"},\"memo\":\"Izmišljena napomena.\"}",
+        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Zamišljena\"},\"memo\":\"Napomena.\"}",
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
         }
@@ -287,7 +287,7 @@
           "content-type": "application/json",
           "content-length": "3"
         },
-        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Izmišljena\"},\"memo\":\"Izmišljena napomena.\"}",
+        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Zamišljena\"},\"memo\":\"Napomena.\"}",
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
         }
@@ -316,7 +316,7 @@
           "content-type": "application/json",
           "content-length": "60"
         },
-        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Izmišljena\"},\"memo\":\"Izmišljena napomena.\"}",
+        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Zamišljena\"},\"memo\":\"Napomena.\"}",
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
         }
@@ -350,9 +350,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -381,7 +381,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Izmišljena\"},\"memo\":\"Izmišljena napomena.\"}",
+        "rawBody": "{\"codeId\":\"00000000-0000-4000-8000-00000018c001\",\"anchor\":{\"paragraph\":0,\"start\":0,\"end\":10,\"quote\":\"Zamišljena\"},\"memo\":\"Napomena.\"}",
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
         }
@@ -443,9 +443,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -480,9 +480,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -517,9 +517,9 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
-          "memo": "Izmišljena napomena."
+          "memo": "Napomena."
         },
         "params": {
           "id": "00000000-0000-4000-8000-00000018a001"
@@ -662,7 +662,7 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
           "memo": ""
         },
@@ -699,7 +699,7 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           },
           "suggest": true
         },
@@ -735,7 +735,7 @@
             "paragraph": 0,
             "start": 0,
             "end": 10,
-            "quote": "Izmišljena"
+            "quote": "Zamišljena"
           }
         },
         "params": {

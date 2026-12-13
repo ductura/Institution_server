@@ -38,7 +38,7 @@ const announcementsOf = (state: State): Announcement[] => {
         announcementId: DEMO_ANNOUNCEMENT_ID,
         courseId: IDS.course,
         groupId: null,
-        title: "Izmišljena dobrodošlica",
+        title: "Zamišljena dobrodošlica",
         body: "Dobro došli na kolegij. Prvo predavanje je u ponedjeljak.",
         authorId: IDS.teacher,
         correctsId: null,

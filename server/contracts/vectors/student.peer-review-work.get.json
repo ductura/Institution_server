@@ -37,19 +37,19 @@
             "blocks": [
               {
                 "kind": "heading",
-                "text": "Izmišljen naslov rada"
+                "text": "Zamišljen naslov rada"
               },
               {
                 "kind": "paragraph",
-                "text": "Izmišljen prvi odlomak o izmišljenoj temi."
+                "text": "Zamišljen prvi odlomak o zamišljenoj temi."
               },
               {
                 "kind": "quote",
-                "text": "Izmišljen navod."
+                "text": "Zamišljen navod."
               },
               {
                 "kind": "list_item",
-                "text": "Izmišljena stavka popisa."
+                "text": "Stavka popisa."
               }
             ]
           }

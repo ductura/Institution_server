@@ -11,7 +11,7 @@ const STUDENT_PLAN = `/api/v1/student/courses/${IDS.course}/weekly-plan`;
 const b64 = (text: string) => Buffer.from(text, "latin1").toString("base64");
 const PDF = {
   kind: "presentation",
-  title: "Izmišljena predavanja",
+  title: "Zamišljena predavanja",
   fileName: "uvod.pdf",
   fileBase64: b64("%PDF-1.4\nizmisljeno"),
   url: null,
@@ -39,7 +39,7 @@ describe("weekly plan of a course", () => {
       method: "PUT",
       headers: teacher,
       body: {
-        title: "Izmišljeni tjedan",
+        title: "Zamišljeni tjedan",
         startsOn: "2026-10-26",
         note: null,
         assignmentIds: [IDS.assignment],

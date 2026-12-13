@@ -21,7 +21,7 @@
         "body": {
           "course": {
             "courseId": "00000000-0000-4000-8000-0000000c0001",
-            "name": "Izmišljeni kolegij A",
+            "name": "Kolegij A",
             "academicYear": "2026/2027",
             "ects": null,
             "semester": null,
@@ -62,12 +62,12 @@
         "body": {
           "course": {
             "courseId": "00000000-0000-4000-8000-0000000c0001",
-            "name": "Izmišljeni kolegij A",
+            "name": "Kolegij A",
             "academicYear": "2026/2027",
             "ects": 16.5,
             "semester": "full_year",
             "status": "mandatory",
-            "holder": "Izmišljena Nositeljica",
+            "holder": "Zamišljena Nositeljica",
             "hours": [
               {
                 "form": "P",
@@ -94,9 +94,9 @@
           "assignments": [
             {
               "assignmentId": "00000000-0000-4000-8000-0000000c00a1",
-              "title": "Izmišljeni seminarski rad",
+              "title": "Seminarski rad",
               "courseId": "00000000-0000-4000-8000-0000000c0001",
-              "courseName": "Izmišljeni kolegij A",
+              "courseName": "Kolegij A",
               "opensAt": "2026-10-05T08:00:00.000Z",
               "dueAt": "2026-12-20T22:59:00.000Z",
               "workState": "in_progress"
@@ -179,7 +179,7 @@
         "body": {
           "course": {
             "courseId": "00000000-0000-4000-8000-0000000c0001",
-            "name": "Izmišljeni kolegij A",
+            "name": "Kolegij A",
             "academicYear": "2026/2027",
             "ects": null,
             "semester": null,

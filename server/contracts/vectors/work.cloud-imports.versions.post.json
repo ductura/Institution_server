@@ -40,7 +40,7 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "Izmišljeni seminar",
+                    "text": "Seminar",
                     "marks": []
                   }
                 ]
@@ -51,7 +51,7 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "Prvi odlomak izmišljenog rada.",
+                    "text": "Prvi odlomak zamišljenog rada.",
                     "marks": []
                   }
                 ]
