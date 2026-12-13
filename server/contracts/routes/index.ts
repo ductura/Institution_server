@@ -933,3 +933,12 @@ export {
   teacherEditorRoutes,
   TemplateUsage,
 } from "./teacher-editor.ts";
+// SRV-PREDANO-4: the mentor's closing review of a submitted work, published to the student.
+export {
+  studentWorkConclusionGet,
+  teacherWorkConclusionGet,
+  teacherWorkConclusionPublishPost,
+  teacherWorkConclusionPut,
+  WORK_CONCLUSION_MAX_LENGTH,
+  workConclusionRoutes,
+} from "./work-conclusion.ts";
