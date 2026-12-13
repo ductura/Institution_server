@@ -4383,6 +4383,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assessment: 1, note: "Izmišljena napomena." },
     },
   },
+  "teacher.reading-progress.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/reading-progress`, as: "nastavnik" },
+  },
+  "teacher.reading-progress.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/reading-progress`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
   },
