@@ -89,7 +89,9 @@ describe("push worker pass", () => {
     expect(worker.enabled).toBe(true);
 
     expect(await worker.runPass()).toEqual({ reminders: 2, sent: 1, retry: 2, gone: 1, failed: 1 });
-    expect(calls.slice(0, 2)).toEqual(["reminders", "claim:10"]);
+    // One claim per push, and one more that finds the queue empty.
+    expect(calls.filter((call) => call.startsWith("claim"))).toEqual(Array(6).fill("claim:1"));
+    expect(calls.slice(0, 2)).toEqual(["reminders", "claim:1"]);
     expect(given).toEqual(rows);
     // A deliver that throws is a retry, never a lost row.
     expect(recorded).toEqual([
@@ -110,8 +112,27 @@ describe("push worker pass", () => {
     expect(JSON.stringify(lines)).not.toMatch(/fcm\.googleapis|demo-\d|1111/u);
   });
 
+  it("never sends a delivery the queue dropped while an earlier push was on its way", async () => {
+    const rows = [1, 2, 3].map(delivery);
+    const { queue, recorded } = fakeQueue(rows);
+    // While the first push is sent, the subscription of the second is withdrawn.
+    const { deliver, given } = scripted([]);
+    const withdrawing: PushDeliver = async (row) => {
+      if (row.deliveryId === delivery(1).deliveryId) rows.splice(0, 1);
+      return deliver(row);
+    };
+    const worker = createPushWorker({ queue, deliver: withdrawing, log: () => undefined });
+    expect(await worker.runPass()).toEqual({ reminders: 0, sent: 2, retry: 0, gone: 0, failed: 0 });
+    expect(given.map((row) => row.notificationId)).toEqual([
+      delivery(1).notificationId,
+      delivery(3).notificationId,
+    ]);
+    expect(recorded.map(([id]) => id)).not.toContain(delivery(2).deliveryId);
+  });
+
   it("claims at most the batch", async () => {
-    const { queue, calls } = fakeQueue([1, 2, 3].map(delivery));
+    const remaining = [1, 2, 3].map(delivery);
+    const { queue, calls } = fakeQueue(remaining);
     const worker = createPushWorker({
       queue,
       deliver: scripted([]).deliver,
@@ -119,7 +140,8 @@ describe("push worker pass", () => {
       batch: 2,
     });
     expect(await worker.runPass()).toEqual({ reminders: 0, sent: 2, retry: 0, gone: 0, failed: 0 });
-    expect(calls).toContain("claim:2");
+    expect(calls.filter((call) => call.startsWith("claim"))).toEqual(["claim:1", "claim:1"]);
+    expect(remaining).toEqual([delivery(3)]);
   });
 
   it("logs nothing for an empty pass", async () => {

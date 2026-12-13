@@ -18,7 +18,9 @@ const ENDED = "C".repeat(43);
 function pair() {
   const ecdh = createECDH("prime256v1");
   ecdh.generateKeys();
-  return { privateKey: ecdh.getPrivateKey(), publicKey: ecdh.getPublicKey() };
+  // getPrivateKey() drops leading zero bytes; a P-256 scalar is always 32 bytes.
+  const privateKey = Buffer.concat([Buffer.alloc(32), ecdh.getPrivateKey()]).subarray(-32);
+  return { privateKey, publicKey: ecdh.getPublicKey() };
 }
 const server = pair();
 const VAPID_ENV = {

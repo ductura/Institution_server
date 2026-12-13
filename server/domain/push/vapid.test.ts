@@ -1,4 +1,4 @@
-import { createPublicKey, verify } from "node:crypto";
+import { createECDH, createPublicKey, verify } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { parseVapidKeys, vapidAuthorization } from "./index.ts";
@@ -172,5 +172,27 @@ describe("vapidAuthorization", () => {
         now: NOW,
       }),
     ).toThrow(TypeError);
+  });
+});
+
+describe("parseVapidKeys with a scalar that starts with a zero byte", () => {
+  it("takes the 32-byte form (the private key 1, whose public key is the generator)", () => {
+    const privateKey = Buffer.alloc(32);
+    privateKey[31] = 1;
+    const ecdh = createECDH("prime256v1");
+    ecdh.setPrivateKey(privateKey);
+    const result = parseVapidKeys({
+      publicKey: ecdh.getPublicKey().toString("base64url"),
+      privateKey: privateKey.toString("base64url"),
+      subject: "mailto:push@ductura.invalid",
+    });
+    expect(result.ok).toBe(true);
+    // The short form getPrivateKey() would give is refused, never guessed.
+    const short = parseVapidKeys({
+      publicKey: ecdh.getPublicKey().toString("base64url"),
+      privateKey: ecdh.getPrivateKey().toString("base64url"),
+      subject: "mailto:push@ductura.invalid",
+    });
+    expect(short.ok).toBe(false);
   });
 });

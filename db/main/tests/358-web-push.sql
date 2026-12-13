@@ -250,6 +250,23 @@ SELECT is(pg_temp.dels(pg_temp.note('dora', 'comment_posted')), '1 mentor_commen
 DELETE FROM institution.notification_muted_kinds WHERE user_id = pg_temp.id('dora');
 SELECT is(pg_temp.dels(pg_temp.note('dora', 'revision_sent')), '1 revision', 'unmuted, it is queued');
 
+-- Muted after it was queued: the claim expires it instead of handing it out (Codex on #1631).
+DELETE FROM institution.push_delivery;
+INSERT INTO ref SELECT 'n_late_mute', pg_temp.note('dora', 'revision_sent')::text;
+INSERT INTO institution.notification_muted_kinds (user_id, institution_id, kinds)
+VALUES (pg_temp.id('dora'), pg_temp.id('fak_a'), '{revision_sent}');
+SELECT is(pg_temp.w('SELECT count(*)::text FROM app.worker_claim_push_deliveries(100)'), '0',
+  'a kind muted after it was queued is not claimed');
+SELECT is((SELECT bool_and(outcome = 'expired' AND attempts = 0) FROM institution.push_delivery
+            WHERE notification_id = pg_temp.id('n_late_mute')), true, 'it is expired, never attempted');
+DELETE FROM institution.notification_muted_kinds WHERE user_id = pg_temp.id('dora');
+-- Its notification gone: expired as well.
+DELETE FROM institution.push_delivery;
+INSERT INTO ref SELECT 'n_gone', pg_temp.note('dora', 'comment_posted')::text;
+DELETE FROM institution.notification WHERE id = pg_temp.id('n_gone');
+SELECT is(pg_temp.w('SELECT count(*)::text FROM app.worker_claim_push_deliveries(100)'), '0',
+  'a delivery whose notification is gone is not claimed');
+
 -- 6. The worker: claim with a lease, then the outcomes.
 DELETE FROM institution.push_delivery;
 INSERT INTO ref SELECT 'n_vesna', pg_temp.note('vesna', 'comment_posted')::text;

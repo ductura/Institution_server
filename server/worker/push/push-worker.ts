@@ -78,8 +78,12 @@ export function createPushWorker(deps: PushWorkerDeps): PushWorker {
   async function pass(push: PushDeliver): Promise<PushRun> {
     const counts = { reminders: 0, sent: 0, retry: 0, gone: 0, failed: 0 };
     counts.reminders = await queue.deadlineReminders();
-    for (const delivery of await queue.claim(batch)) {
-      if (stopped) break;
+    // One claim per push, right before it is sent: a subscription withdrawn or passed to another
+    // account, a switch turned off or a kind muted while an earlier push was on its way is seen
+    // by the database (the claim expires what is no longer wanted), not sent from memory.
+    for (let sent = 0; sent < batch && !stopped; sent += 1) {
+      const [delivery] = await queue.claim(1);
+      if (delivery === undefined) break;
       let outcome: PushOutcome;
       try {
         outcome = await push(delivery);

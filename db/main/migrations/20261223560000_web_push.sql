@@ -212,6 +212,10 @@ BEGIN
      OR p_auth IS NULL OR p_auth !~ '^[A-Za-z0-9_-]{21}[AQgw]$' THEN
     RAISE EXCEPTION 'invalid push subscription' USING ERRCODE = 'ZD422';
   END IF;
+  -- The account first, then the endpoint (always in this order): the trim to 10 below counts
+  -- the account's rows with no other subscription of the account in flight.
+  PERFORM pg_advisory_xact_lock(
+    hashtextextended('institution.push_subscription_account:' || v_actor.user_id, 0));
   PERFORM pg_advisory_xact_lock(hashtextextended('institution.push_subscription:' || p_endpoint, 0));
   PERFORM institution.drop_push_subscriptions(ARRAY(
     SELECT s.id FROM institution.push_subscription s
@@ -359,9 +363,12 @@ $$;
 REVOKE ALL ON FUNCTION app.worker_push_deadline_reminders() FROM PUBLIC;
 
 -- The worker's next due deliveries, at most p_limit (1 to 100). First a delivery older than
--- 24 hours is expired (a late push says nothing the inbox does not) and a finished one older
--- than 7 days is purged. Each claimed row counts an attempt and is leased: until next_attempt_at
--- no other pass takes it, so a worker that dies sends it again later, at most five times.
+-- 24 hours is expired (a late push says nothing the inbox does not), and so is one that is no
+-- longer wanted: its category switched off or its kind muted in the application since it was
+-- queued, or its notification gone. A finished one older than 7 days is purged. Each claimed
+-- row counts an attempt and is leased: until next_attempt_at no other pass takes it, so a
+-- worker that dies sends it again later, at most five times. The worker claims one at a time,
+-- right before it sends, so what it sends is what is wanted now.
 CREATE FUNCTION app.worker_claim_push_deliveries(p_limit integer)
 RETURNS TABLE (delivery_id uuid, endpoint text, p256dh text, auth text, category text,
                notification_id uuid, attempts integer)
@@ -376,6 +383,13 @@ BEGIN
   END IF;
   UPDATE institution.push_delivery d SET finished_at = v_now, outcome = 'expired'
    WHERE d.finished_at IS NULL AND (d.created_at <= v_now - interval '24 hours' OR d.attempts >= 5);
+  UPDATE institution.push_delivery d SET finished_at = v_now, outcome = 'expired'
+    FROM institution.push_subscription s
+   WHERE d.finished_at IS NULL AND d.next_attempt_at <= v_now AND s.id = d.subscription_id
+     AND (NOT institution.push_category_on(s.user_id, d.category)
+          OR NOT EXISTS (SELECT 1 FROM institution.notification n
+                          WHERE n.id = d.notification_id AND n.recipient_id = s.user_id
+                            AND NOT institution.push_kind_muted(s.user_id, n.kind)));
   DELETE FROM institution.push_delivery d
    WHERE d.finished_at IS NOT NULL AND d.finished_at <= v_now - interval '7 days';
   RETURN QUERY

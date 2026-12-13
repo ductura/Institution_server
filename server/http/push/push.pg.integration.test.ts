@@ -114,7 +114,10 @@ function vapid() {
   const server = keyPair();
   const parsed = parseVapidKeys({
     publicKey: server.getPublicKey().toString("base64url"),
-    privateKey: server.getPrivateKey().toString("base64url"),
+    // getPrivateKey() drops leading zero bytes; a P-256 scalar is always 32 bytes.
+    privateKey: Buffer.concat([Buffer.alloc(32), server.getPrivateKey()])
+      .subarray(-32)
+      .toString("base64url"),
     subject: "mailto:push@ductura.invalid",
   });
   if (!parsed.ok) throw new Error("test keys");
