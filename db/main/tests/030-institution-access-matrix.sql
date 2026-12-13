@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9642);
+SELECT plan(9673);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1862,6 +1862,43 @@ FROM (VALUES
   ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports of an institution
+-- (20261223580000). Only the web role executes the three exports, the
+-- counting helpers and the evidence part are private, and the export record
+-- (audit.institution_report_export) has no privilege for anyone but its owner.
+-- A confirmed administrator exports the own institution, any other account
+-- ZD403, no session ZD401. Groups of fewer than five students, the record of
+-- every export and the cross-tenant check are in 362-institution-reports-csv.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.institution_report_activity(text,text)', 'app.institution_report_totals(text,text)',
+                             'app.institution_report_mentor_workload(text)',
+                             'identity.report_activity_at(timestamp with time zone,date,text)',
+                             'identity.report_totals_at(timestamp with time zone,date,text)',
+                             'identity.report_mentor_workload_rows(text)',
+                             'identity.report_record_export(text,text,text,integer)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may ' || p || ' the export record'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) p
+     WHERE has_table_privilege(r.rolname, 'audit.institution_report_export', p) $$,
+  'SRV-IZVJESCA-USTANOVE-CSV: only ductus_app and the owner execute the reports, nobody else touches the record'
+);
+SELECT is(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM %s', f.call)), c.result,
+  format('SRV-IZVJESCA-USTANOVE-CSV: %s exports %s: %s', c.actor, f.call, c.result))
+FROM (VALUES
+  ('iva', '0'), ('lea', '0'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result)
+CROSS JOIN (VALUES ('app.institution_report_activity(NULL, NULL)'), ('app.institution_report_totals(NULL, NULL)'),
+                   ('app.institution_report_mentor_workload(NULL)')) AS f (call);
 -- KONZ-CITANJE-SRV: the scope of the reads of the action record
 -- (20261222030000). Only the web role executes the two RPCs; each view is
 -- decided by the caller's own relation (administrator, operator, teacher of
@@ -5180,6 +5217,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
+  -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
+  ('collaboration.teacher_work_conclusion(text)'), ('collaboration.save_work_conclusion_draft(text,text)'),
+  ('collaboration.publish_work_conclusion(text)'), ('collaboration.student_work_conclusion(text)'),
   ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),

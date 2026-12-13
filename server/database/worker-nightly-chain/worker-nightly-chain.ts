@@ -1,7 +1,7 @@
 // SRV-DNEVNIK-WORKER-PRAVA: the worker's reads for the nightly chain check of
 // the writing record (server/evidence/nightly-check), over the pool of the
 // worker's own login (a member of ductus_worker only) and the two read-only
-// functions of migration 20261223590000:
+// functions of migration 20261223610000:
 //
 // * app.worker_packages_with_segments_between: the packages of the worker's
 //   domain that accepted a segment in a window, by id in byte order;

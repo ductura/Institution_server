@@ -168,6 +168,7 @@ import {
   createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -254,6 +255,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createWorkConclusionRoutesFor,
   createWorkRevisionDueRoutesFor,
   evidenceIngestDependencies,
   INTERNAL_PATH_PREFIX,
@@ -2955,6 +2957,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-IZVJESCA-USTANOVE-CSV: the database checks the administrator and the
+  // actor is none, so a live session is 403 and the old cookie still 401.
+  "institution.reports-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/reports/export?report=totals&format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-STANJE-APP: step 8 lets every account through here, but the database
   // itself checks the operator (identity.platform_operator) and the actor is
   // not on it, so a live session is 403 and the old cookie still 401.
@@ -3081,6 +3091,31 @@ const SESSION_ROUTES = {
   "student.working-criteria.get": {
     method: "GET",
     path: "/api/v1/student/works/izmisljeni-rad-0001/working-criteria",
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-PREDANO-4: the mentor's closing review; the invented work is nobody's, so 404 while live.
+  "teacher.work-conclusion.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-conclusion.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion",
+    body: () => ({ text: "Izmišljeni osvrt." }),
+    live: 404,
+  },
+  "teacher.work-conclusion-publish.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/publish",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.work-conclusion.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/conclusion",
     body: () => undefined,
     live: 404,
   },
@@ -4816,6 +4851,7 @@ const FACTORIES = [
   "createTeacherPrivateNotesRoutesFor",
   "createTeacherReadingProgressRoutesFor",
   "createWorkRevisionDueRoutesFor",
+  "createWorkConclusionRoutesFor",
   "createSourceLookupRouteFor",
   "createSourceSearchRouteFor",
   "createCitationCheckRoutesFor",
@@ -4955,6 +4991,7 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createInstitutionUsageMetricsRouteFor",
   "createMentorWorkloadRouteFor",
+  "createInstitutionReportsRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createProfileSessionsRoutesFor",
@@ -5070,6 +5107,7 @@ const MOUNTED = [
   ...createTeacherPrivateNotesRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
+  ...createWorkConclusionRoutesFor(databases.main),
   createSourceLookupRouteFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
   ...createCitationCheckRoutesFor(databases.main, ENV),
@@ -5217,6 +5255,7 @@ const MOUNTED = [
   createPilotMetricsRouteFor(databases.main),
   createInstitutionUsageMetricsRouteFor(databases.main),
   createMentorWorkloadRouteFor(databases.main),
+  createInstitutionReportsRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   ...createProfileSessionsRoutesFor(databases.main),
