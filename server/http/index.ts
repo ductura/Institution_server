@@ -599,6 +599,11 @@ export {
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
 export {
+  createTeacherImportRoutes,
+  createTeacherImportRoutesFor,
+  teacherPreviewAnswer,
+} from "./teacher-imports.ts";
+export {
   createGradePreviews,
   createIsvuGradeRoutes,
   createIsvuSourceRoutes,
@@ -690,6 +695,10 @@ export {
   createWorkReviewRoutes,
 } from "./comments/index.ts";
 export { createTeacherNotesRoutes, createTeacherNotesRoutesFor } from "./teacher-notes/index.ts";
+export {
+  createTeacherDefenceQuestionsRoutes,
+  createTeacherDefenceQuestionsRoutesFor,
+} from "./teacher-defence-questions/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,
