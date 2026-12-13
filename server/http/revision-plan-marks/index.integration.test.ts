@@ -250,7 +250,12 @@ describe("the pure checks", () => {
   });
   it("requestsDistinct: a request at most once, items without one any number of times", () => {
     const item = (requestId?: string | null) =>
-      ({ text: "T", label: "content", priority: "required", requestId }) as const;
+      ({
+        text: "T",
+        label: "content",
+        priority: "required",
+        ...(requestId === undefined ? {} : { requestId }),
+      }) as const;
     expect(requestsDistinct([item(null), item(null), item()])).toBe(true);
     expect(requestsDistinct([item(PLAN), item(PLAN)])).toBe(false);
   });
