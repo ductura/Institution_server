@@ -481,6 +481,14 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./student-data-export.ts";
 export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
+export {
+  PRIVATE_NOTES_PER_WORK,
+  ParagraphId,
+  PrivateNote,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+  teacherPrivateNotesRoutes,
+} from "./teacher-private-notes.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export {

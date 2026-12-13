@@ -1151,6 +1151,11 @@ export {
   type WorkingCriterion,
   type WorkingCriterionId,
 } from "./teacher-working-criteria/index.ts";
+export {
+  createTeacherPrivateNotes,
+  type PrivateNote,
+  type TeacherPrivateNotes,
+} from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
 export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";
