@@ -12,6 +12,7 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
   mentorshipConsultationRoutes,
@@ -482,6 +483,14 @@ export {
   MentorshipTransferPreview,
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
+} from "./routes/index.ts";
+// NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
+export {
+  mentorSubstitutionRoutes,
+  MentorSubstitutionList,
+  MENTOR_SUBSTITUTIONS_MAX,
+  MentorSubstituteNotificationsPage,
+  MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
@@ -981,6 +990,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
   ...mentorshipConsultationRoutes,

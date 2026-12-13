@@ -81,6 +81,8 @@ export {
   readTransferPreview,
   type MentorshipTransferStore,
   type TransferPreview,
+  createMentorSubstitutionStore,
+  type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";

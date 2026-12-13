@@ -92,7 +92,8 @@ CREATE POLICY institution_announcement_owner ON institution.institution_announce
   TO ductus_identity USING (true) WITH CHECK (true);
 REVOKE ALL ON institution.institution_announcement FROM PUBLIC;
 
--- The new kind at the end (as 20261223370000, which added retention_warning).
+-- The new kind at the end (as 20261223370000, which added retention_warning), after
+-- mentor_substitute (20261223600000).
 -- squawk-ignore ban-drop-constraint
 ALTER TABLE institution.notification DROP CONSTRAINT notification_kind_check;
 ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
@@ -101,7 +102,8 @@ ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
                   'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                   'submission_received', 'revision_sent', 'mentorship_requested',
                   'course_announcement', 'mentor_changed', 'assessment_objection',
-                  'conversation_message', 'retention_warning', 'institution_announcement')) NOT VALID;
+                  'conversation_message', 'retention_warning', 'mentor_substitute',
+                  'institution_announcement')) NOT VALID;
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE institution.notification VALIDATE CONSTRAINT notification_kind_check;
 
@@ -113,11 +115,12 @@ AS $$
                'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                'submission_received', 'revision_sent', 'mentorship_requested',
                'course_announcement', 'mentor_changed', 'assessment_objection',
-               'conversation_message', 'retention_warning', 'institution_announcement']
+               'conversation_message', 'retention_warning', 'mentor_substitute',
+               'institution_announcement']
 $$;
 REVOKE ALL ON FUNCTION institution.notification_kind_order() FROM PUBLIC;
 
--- As 20261223370000, with the new kind: its list gives the state
+-- As 20261223600000, with the new kind: its list gives the state
 -- (notifications.institution-announcements.list.get).
 CREATE OR REPLACE FUNCTION institution.own_notification_for_update(p_user uuid, p_id uuid)
 RETURNS TABLE (archived_at timestamptz, snoozed_until timestamptz)
@@ -132,7 +135,8 @@ BEGIN
                     'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                     'submission_received', 'revision_sent', 'mentorship_requested',
                     'course_announcement', 'mentor_changed', 'assessment_objection',
-                    'conversation_message', 'retention_warning', 'institution_announcement')
+                    'conversation_message', 'retention_warning', 'mentor_substitute',
+                    'institution_announcement')
      FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';

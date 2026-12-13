@@ -29,6 +29,7 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
   createAdminCourseRouteFor,
@@ -332,6 +333,14 @@ const NF_A_MENTOR_PRIJENOS = [
   "mentorship.transfer.post",
   "mentorship.mentor-changes.list.get",
 ];
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+const NF_A_MENTOR_ZAMJENA = [
+  "mentorship.substitution.post",
+  "mentorship.substitutions.get",
+  "mentorship.substitution-decision.post",
+  "mentorship.substitution-end.post",
+  "mentorship.substitute-notices.list.get",
+];
 const SRV_F4_MEN_R09 = ["mentorship.working-style.get", "mentorship.working-style.put"];
 // SRV-V19-DNEVNIK-RUTE: the six routes of the practice journal.
 const SRV_V19_DNEVNIK = [
@@ -563,6 +572,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createMentorshipTransferRoutesFor(databases.main)",
     ids: NF_A_MENTOR_PRIJENOS,
     routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createMentorSubstitutionRoutesFor(databases.main)",
+    ids: NF_A_MENTOR_ZAMJENA,
+    routes: () => createMentorSubstitutionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-14: a course's new assignment and an assignment's next version.
@@ -1729,6 +1743,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
+      ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",

@@ -1,4 +1,4 @@
--- NF-A-OBAVIJEST-SRV (migration 20261223590000): an administrator's announcement to the whole
+-- NF-A-OBAVIJEST-SRV (migration 20261223640000): an administrator's announcement to the whole
 -- institution or to part of it (institution.post_institution_announcement), the recipient's own list
 -- (institution.list_institution_announcement_notifications) and the line in the administrator's log.
 -- Personas of institution.inc, all invented: fak-a has Iva (administrator), Vesna and Marko
@@ -44,7 +44,7 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND pg_get_userbyid(c.relow
           AND NOT has_table_privilege('ductus_app', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   'institution_announcement: forced RLS, owned by the identity owner, no privilege for the web role')
   FROM pg_class c WHERE c.oid = 'institution.institution_announcement'::regclass;
-SELECT is((institution.notification_kind_order())[20], 'institution_announcement',
+SELECT is((institution.notification_kind_order())[21], 'institution_announcement',
   'the new kind ends the order');
 SELECT is(institution.institution_announcement_daily_limit(), 5, 'at most 5 a day per institution');
 SELECT is(pg_temp.ask('ana', 'SELECT count(*)::text FROM institution.institution_announcement'),

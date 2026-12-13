@@ -1629,6 +1629,27 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641738577",
   },
+  // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice; no Ductus route.
+  "app/api/mentorships/[mentorshipId]/substitutions/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667522350",
+  },
+  "app/api/mentor-substitutions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667522350",
+  },
+  "app/api/institution/mentor-substitutions/[substitutionId]/decision/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667522350",
+  },
+  "app/api/mentor-substitutions/[substitutionId]/end/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667522350",
+  },
+  "app/api/notifications/mentor-substitutes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667522350",
+  },
   "app/api/comment-drafts/[commentId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",

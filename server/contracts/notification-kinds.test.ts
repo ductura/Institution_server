@@ -70,6 +70,8 @@ const LISTS: readonly (readonly [string, string | null])[] = [
   ["notifications.conversation-messages.list.get", null],
   // NF-S-ROK-BRISANJA-SRV: the student's notice that an own work will be deleted.
   ["notifications.retention-warnings.list.get", null],
+  // NF-A-MENTOR-ZAMJENA-SRV: the student's notice that a substitute was confirmed.
+  ["mentorship.substitute-notices.list.get", null],
   // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution.
   ["notifications.institution-announcements.list.get", null],
 ];
@@ -79,6 +81,7 @@ const LISTS: readonly (readonly [string, string | null])[] = [
 // NF-A-MENTOR-PRIJENOS-SRV: mentor_changed likewise. NF-N-PRIGOVOR-SRV: the kind of
 // notifications.assessment-objections.list.get likewise. PORUKE-SRV: conversation_message likewise
 // (notifications.conversation-messages.list.get). NF-S-ROK-BRISANJA-SRV: retention_warning likewise.
+// NF-A-MENTOR-ZAMJENA-SRV: mentor_substitute likewise (mentorship.substitute-notices.list.get).
 // NF-A-OBAVIJEST-SRV: institution_announcement likewise (notifications.institution-announcements.list.get).
 const UNMUTABLE_KINDS = [
   "course_announcement",
@@ -86,6 +89,7 @@ const UNMUTABLE_KINDS = [
   "assessment_objection",
   "conversation_message",
   "retention_warning",
+  "mentor_substitute",
   "institution_announcement",
 ] as const;
 
