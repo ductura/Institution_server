@@ -122,7 +122,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     fn: "app.read_replay_suggestions",
     returns: "content",
     surfaces: ["replay"],
-    proof: "db/main/tests/364-replay-suggestions.sql",
+    proof: "db/main/tests/365-replay-suggestions.sql",
     callers: ["server/database/replay-source.ts"],
   },
   {

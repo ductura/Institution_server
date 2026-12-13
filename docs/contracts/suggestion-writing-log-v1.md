@@ -1,11 +1,11 @@
 # Prihvaćen prijedlog mentora u dnevniku pisanja v1
 
-**Status: ugovor zadatka SRV-PRIJEDLOG-DNEVNIK** (`srv-prijedlog-dnevnik`, `Risk: critical`, evidencija). Izvor je nalog orkestratora na Ductus#2074 (c.7670668032): Daniel 13. 12. 2026. (Ductura Studio II, prototip t. 1, „dodaj sve 3”). Nadogradnja prijedloga nastavnika (SRV-ED42-PRIJEDLOZI, `collaboration.suggestion`) i zapisa primjene (NAS-PROTO-PODRIJETLO-SRV, `collaboration.suggestion_application`). Ugovor je aditivan i unatrag kompatibilan: jedno novo neobavezno polje u odgovoru postojeće rute `evidence.replay.post`; nijedno postojeće polje, bajt segmenta, potpis, format segmenta ni pisanje evidencije se ne mijenja. API 1.343.0.
+**Status: ugovor zadatka SRV-PRIJEDLOG-DNEVNIK** (`srv-prijedlog-dnevnik`, `Risk: critical`, evidencija). Izvor je nalog orkestratora na Ductus#2074 (c.7670668032): Daniel 13. 12. 2026. (Ductura Studio II, prototip t. 1, „dodaj sve 3”). Nadogradnja prijedloga nastavnika (SRV-ED42-PRIJEDLOZI, `collaboration.suggestion`) i zapisa primjene (NAS-PROTO-PODRIJETLO-SRV, `collaboration.suggestion_application`). Ugovor je aditivan i unatrag kompatibilan: jedno novo neobavezno polje u odgovoru postojeće rute `evidence.replay.post`; nijedno postojeće polje, bajt segmenta, potpis, format segmenta ni pisanje evidencije se ne mijenja. API 1.345.0.
 
 Kod:
 
 - migracija `db/main/migrations/20261223680000_suggestion_writing_log.sql` (samo čitanje: `app.read_replay_suggestions` i pomoćna `app.replay_segment_revisions`);
-- pgTAP `db/main/tests/364-replay-suggestions.sql` i redci u `030-institution-access-matrix.sql`;
+- pgTAP `db/main/tests/365-replay-suggestions.sql` i redci u `030-institution-access-matrix.sql`;
 - priključak baze `server/database/replay-source.ts` (`createReplaySuggestionReader`, `suggestionsResult`), popis čitanja rada `server/database/access-log/work-read-paths.ts`;
 - stranica reprodukcije `server/evidence/replay.ts` (`readReplayPage`), HTTP rub `server/http/evidence-replay.ts`;
 - ruta `server/contracts/routes/evidence.ts`, vektori `server/contracts/vectors/evidence.replay.post.json`;

@@ -641,7 +641,7 @@ export const replay = defineRoute({
                 "author), the anchor it was made on and `beforeRevision`, the version before the " +
                 "suggestion. The student's own commit binds it; the teacher writes neither the " +
                 "document nor the chain. A segment without an entry holds no accepted suggestion; " +
-                "the same for owner and teacher. Since 1.343.0.",
+                "the same for owner and teacher. Since 1.345.0.",
             },
           ),
         ),
