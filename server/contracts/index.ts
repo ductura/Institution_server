@@ -91,10 +91,15 @@ import {
   problemReportsPost,
   problemReportsGet,
   problemReportStatusPost,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  problemReportEscalationsPost,
+  myProblemReportsGet,
   adminActionLogRoutes,
   teacherRoutes,
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
+  teacherPrivateNotesRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   assignmentRubricRoutes,
@@ -149,6 +154,7 @@ import {
   notificationsRoutes,
   commentsRoutes,
   teacherNotesRoutes,
+  teacherDefenceQuestionsRoutes,
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
   courseSyllabusRoutes,
@@ -235,6 +241,12 @@ export {
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
+// SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
+export {
+  PRIVATE_NOTES_PER_WORK,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+} from "./routes/index.ts";
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
 export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
@@ -761,6 +773,15 @@ export {
   problemReportStatusPost,
   problemReportsGet,
   RoutedProblemReport,
+  MY_PROBLEM_REPORTS_PAGE,
+  myProblemReportsGet,
+  OPERATOR_PROBLEM_REPORT_STATES,
+  OPERATOR_PROBLEM_REPORTS_PAGE,
+  OperatorProblemReport,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  OwnProblemReport,
+  problemReportEscalationsPost,
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
@@ -885,6 +906,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
+  ...teacherPrivateNotesRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
@@ -925,6 +947,11 @@ export const ROUTES: readonly RouteContract[] = [
   // SRV-ADMIN-1 (NF-7 OA-7, OA-3): reports routed by kind, their state, the action log.
   problemReportsGet,
   problemReportStatusPost,
+  // NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  problemReportEscalationsPost,
+  myProblemReportsGet,
   ...adminActionLogRoutes,
   ...projectionRoutes,
   ...collaborationRoutes,
@@ -974,6 +1001,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...notificationsRoutes,
   ...commentsRoutes,
   ...teacherNotesRoutes,
+  ...teacherDefenceQuestionsRoutes,
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
   ...courseSyllabusRoutes,

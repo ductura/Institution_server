@@ -90,6 +90,7 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
+export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
@@ -144,6 +145,8 @@ export {
   createAnalysisRoutesFor,
 } from "./analysis/index.ts";
 export {
+  createOperatorProblemReportRoutes,
+  createOperatorProblemReportRoutesFor,
   createProblemReportInboxRoutes,
   createProblemReportInboxRoutesFor,
 } from "./problem-report-inbox/index.ts";
@@ -597,6 +600,11 @@ export {
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
 export {
+  createTeacherImportRoutes,
+  createTeacherImportRoutesFor,
+  teacherPreviewAnswer,
+} from "./teacher-imports.ts";
+export {
   createGradePreviews,
   createIsvuGradeRoutes,
   createIsvuSourceRoutes,
@@ -688,6 +696,10 @@ export {
   createWorkReviewRoutes,
 } from "./comments/index.ts";
 export { createTeacherNotesRoutes, createTeacherNotesRoutesFor } from "./teacher-notes/index.ts";
+export {
+  createTeacherDefenceQuestionsRoutes,
+  createTeacherDefenceQuestionsRoutesFor,
+} from "./teacher-defence-questions/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,

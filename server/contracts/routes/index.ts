@@ -148,6 +148,11 @@ export {
 export { commentsRoutes } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
+// SRV-PREDANO-2: the mentor's own questions for the defence of a work.
+export {
+  DEFENCE_QUESTIONS_MAX,
+  teacherDefenceQuestionsRoutes,
+} from "./teacher-defence-questions.ts";
 // KOL-SRV-MODEL: the course page of a student.
 export { studentCoursePageRoutes } from "./student-course-page.ts";
 // KOL-SRV-PRAVILA: the teacher reads and enters the rules of the course page.
@@ -293,8 +298,17 @@ export {
 export { settingsRoutes } from "./settings.ts";
 export { supportRoutes } from "./support.ts";
 export {
+  MY_PROBLEM_REPORTS_PAGE,
+  myProblemReportsGet,
+  OPERATOR_PROBLEM_REPORT_STATES,
+  OPERATOR_PROBLEM_REPORTS_PAGE,
+  OperatorProblemReport,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  OwnProblemReport,
   PROBLEM_REPORTS_PAGE,
   ProblemReportInput,
+  problemReportEscalationsPost,
   problemReportStatusPost,
   problemReportsGet,
   problemReportsPost,
@@ -481,6 +495,14 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./student-data-export.ts";
 export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
+export {
+  PRIVATE_NOTES_PER_WORK,
+  ParagraphId,
+  PrivateNote,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+  teacherPrivateNotesRoutes,
+} from "./teacher-private-notes.ts";
 export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,

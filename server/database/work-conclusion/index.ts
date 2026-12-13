@@ -1,5 +1,5 @@
 // SRV-PREDANO-4 (Ductus#2071): the database port of the mentor's closing review
-// of a submitted work (20261223480000). Each call is one withActor transaction
+// of a submitted work (20261223570000). Each call is one withActor transaction
 // over one RPC of schema collaboration; the RPCs decide who may (a teacher of the
 // work for the draft and the publication, only the author reads a draft, and the
 // student owner for the latest publication). The answer is a closed status, never

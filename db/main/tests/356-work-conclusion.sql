@@ -1,5 +1,5 @@
 -- SRV-PREDANO-4 (Ductus#2071): the mentor's closing review of a submitted work
--- (20261223480000). Only a teacher of the work keeps a draft, and only the teacher
+-- (20261223570000). Only a teacher of the work keeps a draft, and only the teacher
 -- who wrote it reads it; a teacher publishes it only after the work is submitted;
 -- only the student owner reads the latest publication, never a draft, and nothing
 -- before the first one. A publication is appended, never changed. Another teacher

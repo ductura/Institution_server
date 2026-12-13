@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9613);
+SELECT plan(9634);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -274,6 +274,8 @@ SELECT bag_eq(
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
+        -- NF-A-UVOZ-NASTAVNIKA-SRV: the teacher import; cells per actor in 357-teacher-import.sql.
+        'teacher_import', 'teacher_import_entry', 'teacher_candidate',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
         'assignment_group',
         -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
@@ -488,6 +490,9 @@ SELECT bag_eq(
     'isvu_grade_export: isvu_grade_export_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
+    'teacher_import: teacher_import_owner ALL to ductus_identity',
+    'teacher_import_entry: teacher_import_entry_owner ALL to ductus_identity',
+    'teacher_candidate: teacher_candidate_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
     'branding: branding_owner ALL to ductus_identity',
     'branding: branding_read SELECT to ductus_app',
@@ -596,6 +601,10 @@ SELECT bag_eq(
         'assignment_code_tests: assignment_code_tests_immutable 27 O', 'assignment_code_tests: assignment_code_tests_no_truncate 34 O',
         'roster_import: roster_import_fixed 27 O', 'roster_import: roster_import_no_truncate 34 O',
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
+        -- NF-A-UVOZ-NASTAVNIKA-SRV: an import changes only by its confirmation; entries and candidates never.
+        'teacher_import: teacher_import_fixed 27 O', 'teacher_import: teacher_import_no_truncate 34 O',
+        'teacher_import_entry: teacher_import_entry_fixed 27 O', 'teacher_import_entry: teacher_import_entry_no_truncate 34 O',
+        'teacher_candidate: teacher_candidate_fixed 27 O', 'teacher_candidate: teacher_candidate_no_truncate 34 O',
         -- NF-N-OBJAVA-SRV: an announcement of a course is append-only.
         'course_announcement: course_announcement_append_only 27 O', 'course_announcement: course_announcement_no_truncate 34 O',
         -- PORUKE-SRV: a conversation, its members and its messages are append-only (the read mark changes).
@@ -1066,6 +1075,10 @@ SELECT bag_eq(
     'roster_import_ineligible(p_user uuid, p_actor uuid)',
     'preview_roster_import(p_course_id uuid, p_source text, p_rows jsonb) definer app',
     'confirm_roster_import(p_import_id uuid) definer app',
+    'refuse_teacher_import_change()',
+    'preview_teacher_import(p_rows jsonb) definer app',
+    'confirm_teacher_import(p_import_id uuid) definer app',
+    'teacher_import(p_import_id uuid) definer app',
     'check_assignment_group_course()',
     'add_assignment_groups(p_assignment_id uuid, p_group_ids uuid[]) definer app',
     'assignment_groups(p_assignment_id uuid) definer app',
@@ -2014,6 +2027,39 @@ FROM (VALUES
   ('app.operator_action_record', $$ SELECT count(*)::text FROM app.operator_action_record('sign_in', NULL, 'succeeded') $$),
   ('app.operator_action_log', $$ SELECT count(*)::text FROM app.operator_action_log(NULL, 10) $$),
   ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-PRIJAVE-SRV: the operator's inbox of problem reports. Only the web role
+-- executes the four RPCs, the guard is the owner's alone. No account of this
+-- file is an operator, so every account with a session gets ZD403 from the
+-- operator's two; a confirmed administrator (Iva) escalates only a report of
+-- her own institution that reaches her, so a well-formed reference of no
+-- report is ZD404, every other account ZD403; the own reports are read by any
+-- account with a session (none exist here); without a session ZD401. The
+-- operator, the escalation and the reports of either institution are in
+-- 360-operator-problem-report-inbox.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_problem_reports(integer)', 'app.operator_problem_report_update(text,text,uuid)',
+       'app.escalate_problem_report(text)', 'app.my_problem_reports(integer)',
+       'identity.operator_problem_report_guard()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-PRIJAVE-SRV: only ductus_app executes the four RPCs, the guard is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.my_problem_reports' THEN '0'
+       WHEN q.fn = 'app.escalate_problem_report' AND a.actor = 'iva' THEN 'ZD404: not found'
+       ELSE 'ZD403: forbidden' END,
+  format('NF-O-PRIJAVE-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_problem_reports', $$ SELECT count(*)::text FROM app.operator_problem_reports(10) $$),
+  ('app.operator_problem_report_update', $$ SELECT count(*)::text FROM app.operator_problem_report_update('PR-0000000000', 'in_progress', NULL) $$),
+  ('app.escalate_problem_report', $$ SELECT count(*)::text FROM app.escalate_problem_report('PR-0000000000') $$),
+  ('app.my_problem_reports', $$ SELECT count(*)::text FROM app.my_problem_reports(10) $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
@@ -4936,6 +4982,12 @@ INSERT INTO rpc_elsewhere VALUES
   -- 345-operator-action-log.sql; the refusals of every other account are above
   -- (the administrator's read is called above and needs no line here).
   ('app.operator_action_record(text,uuid,text)'), ('app.operator_action_log(uuid,integer)'),
+  -- NF-O-PRIJAVE-SRV: the operator, the escalation and the reports of either institution are in
+  -- 360-operator-problem-report-inbox.sql; the refusals of every other account are above (a
+  -- call that raises is not counted, so the escalation needs its line too; the own reports
+  -- are called above and need none).
+  ('app.operator_problem_reports(integer)'), ('app.operator_problem_report_update(text,text,uuid)'),
+  ('app.escalate_problem_report(text)'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
@@ -5092,6 +5144,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
   ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
+  ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
   -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.
   ('collaboration.list_reading_progress(text)'), ('collaboration.save_reading_progress(text,uuid[])'),
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
@@ -5159,6 +5213,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
   ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),
   ('institution.complete_merlin_package(uuid,uuid,bytea,uuid[])'), ('institution.confirm_roster_import(uuid)'),
+  -- NF-A-UVOZ-NASTAVNIKA-SRV: every actor and case is in 357-teacher-import.sql.
+  ('institution.preview_teacher_import(jsonb)'), ('institution.confirm_teacher_import(uuid)'),
+  ('institution.teacher_import(uuid)'),
   ('institution.confirm_teacher_role(uuid)'), ('institution.consultation_slot_details(text)'),
   ('institution.consultation_slots(text)'),
   ('institution.copy_assignment(uuid,uuid,uuid,timestamp with time zone,timestamp with time zone)'),
@@ -5275,7 +5332,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.record_comment_template_use(uuid)'),
   ('collaboration.create_revision_plan(text,bigint,jsonb)'),
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
-  ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)');
+  ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
+  -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
+  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS
