@@ -311,6 +311,18 @@ export const slotClosePost = defineRoute({
 const RecordId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 });
+/**
+ * SRV-ED-1 (NAST-5 zapisnik): the kind of an agreed task, chosen when it is
+ * written and never changed.
+ */
+export const ConsultationTaskKind = Type.Union([
+  Type.Literal("agreement"),
+  Type.Literal("student_task"),
+  Type.Literal("teacher_task"),
+  Type.Literal("open_question"),
+]);
+/** SRV-ED-1: a deadline, a day from the meeting's day to five years after it (otherwise 422). */
+const TaskDueOn = Type.String({ pattern: `^\\d{4}-\\d{2}-\\d{2}${END}` });
 export const ConsultationTask = closed({
   id: Uuid,
   recordId: Uuid,
@@ -320,6 +332,9 @@ export const ConsultationTask = closed({
   /** The whole UTC minute of the newest mark; null when never marked. */
   markedAt: Type.Union([Minute, Type.Null()]),
   createdAt: Minute,
+  // SRV-ED-1: optional only for contracts:breaking; the server always sends both, null for none.
+  kind: Type.Optional(Type.Union([ConsultationTaskKind, Type.Null()])),
+  dueOn: Type.Optional(Type.Union([TaskDueOn, Type.Null()])),
 });
 const TASK_READ_ERRORS = [
   error(401, "unauthorized"),
@@ -360,7 +375,12 @@ export const consultationTasksPost = defineRoute({
     ...json,
     maxBodyBytes: 4096,
     params: closed({ documentId: DocumentId, recordId: RecordId }),
-    body: closed({ text: Text(TASK_TEXT_MAX) }),
+    body: closed({
+      text: Text(TASK_TEXT_MAX),
+      // SRV-ED-1 (NAST-5): an optional kind and deadline, kept with the task.
+      kind: Type.Optional(Type.Union([ConsultationTaskKind, Type.Null()])),
+      dueOn: Type.Optional(Type.Union([TaskDueOn, Type.Null()])),
+    }),
   },
   responses: [
     {

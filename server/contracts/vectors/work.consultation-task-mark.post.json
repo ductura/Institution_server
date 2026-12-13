@@ -32,7 +32,9 @@
           "text": "Dopuniti poglavlje o metodi izmišljenim primjerom.",
           "done": true,
           "markedAt": "2026-11-24T08:15:00.000Z",
-          "createdAt": "2026-11-23T12:00:00.000Z"
+          "createdAt": "2026-11-23T12:00:00.000Z",
+          "kind": "student_task",
+          "dueOn": "2026-12-01"
         }
       }
     },
@@ -67,7 +69,9 @@
           "text": "Dopuniti poglavlje o metodi izmišljenim primjerom.",
           "done": false,
           "markedAt": "2026-11-24T09:00:00.000Z",
-          "createdAt": "2026-11-23T12:00:00.000Z"
+          "createdAt": "2026-11-23T12:00:00.000Z",
+          "kind": "student_task",
+          "dueOn": "2026-12-01"
         }
       }
     },
