@@ -517,6 +517,14 @@ describe("institution thresholds", () => {
   });
 });
 
+const VIEW_DEFAULTS = [
+  ["view.start_page", "pocetna"],
+  ["view.page_size", 25],
+  ["view.works_sort", "rok"],
+  ["view.calendar", "tjedan"],
+  ["view.show_completed", true],
+].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
+
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
 describe("personal settings", () => {
   it("gives every personal key a section and no other key one", () => {
@@ -528,6 +536,11 @@ describe("personal settings", () => {
     expect(PERSONAL_SETTINGS.map((definition) => definition.key)).toEqual([
       "notifications.email",
       "display.reduced_motion",
+      "view.start_page",
+      "view.page_size",
+      "view.works_sort",
+      "view.calendar",
+      "view.show_completed",
       "locale.time_zone",
       "locale.date_format",
       "locale.time_format",
@@ -553,11 +566,43 @@ describe("personal settings", () => {
         bound: null,
         updatedAt: at,
       },
+      ...VIEW_DEFAULTS,
       ...["locale.time_zone", "locale.date_format", "locale.time_format", "locale.week_start"].map(
         (key) => expect.objectContaining({ key, source: "default", updatedAt: null }),
       ),
     ]);
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
+  });
+
+  // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the personal defaults of the views.
+  it.each([
+    ["view.start_page", ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"]],
+    ["view.works_sort", ["rok", "izmjena", "naziv"]],
+    ["view.calendar", ["tjedan", "mjesec", "popis"]],
+  ])("takes only the listed values of %s", (key, values) => {
+    for (const value of values) expect(personal(key, value)).toBeNull();
+    expect(personal(key, null)).toBeNull();
+    for (const value of ["", "Tjedan", "pocetna ", "home", 1, true, [], {}, undefined])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(settingOf(key)?.levels).toEqual(["personal"]);
+    expect(settingOf(key)?.group).toBe("view");
+  });
+
+  it("holds view.page_size to the whole numbers 10 to 100", () => {
+    for (const value of [10, 11, 50, 100]) expect(personal("view.page_size", value)).toBeNull();
+    for (const value of [9, 101, 0, -10, 25.5, Number.NaN, Infinity, "25", true])
+      expect(personal("view.page_size", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(defaultOf("view.page_size")).toBe(25);
+  });
+
+  it("takes both booleans for view.show_completed and no other level", () => {
+    expect(personal("view.show_completed", true)).toBeNull();
+    expect(personal("view.show_completed", false)).toBeNull();
+    expect(personal("view.show_completed", "true")).toBe("SETTING_INVALID_VALUE");
+    expect(
+      codeOf({ level: "institution", key: "view.show_completed", value: true, bound: null }),
+    ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    expect(defaultOf("view.show_completed")).toBe(true);
   });
 
   it("takes several personal keys and refuses the whole set for any wrong item", () => {

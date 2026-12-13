@@ -109,6 +109,51 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: false,
     group: "display",
   }),
+  // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI (Daniel 12. 12. 2026., settings and
+  // sounds): the personal defaults of the views. The server does not check
+  // that a start page makes sense for the caller's role (the interface does)
+  // and an unknown value never gets here: the catalogue is a closed list, and
+  // the interface falls back to the default for a value it does not know.
+  define({
+    key: "view.start_page",
+    levels: ["personal"],
+    kind: "enum",
+    default: "pocetna",
+    values: ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"],
+    group: "view",
+  }),
+  define({
+    key: "view.page_size",
+    levels: ["personal"],
+    kind: "integer",
+    default: 25,
+    min: 10,
+    max: 100,
+    group: "view",
+  }),
+  define({
+    key: "view.works_sort",
+    levels: ["personal"],
+    kind: "enum",
+    default: "rok",
+    values: ["rok", "izmjena", "naziv"],
+    group: "view",
+  }),
+  define({
+    key: "view.calendar",
+    levels: ["personal"],
+    kind: "enum",
+    default: "tjedan",
+    values: ["tjedan", "mjesec", "popis"],
+    group: "view",
+  }),
+  define({
+    key: "view.show_completed",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "view",
+  }),
   // POST-SRV-REGIJA-KLJUCEVI (Daniel 12. 12. 2026.): the region of a person.
   // The time zone is read by reminders and quiet hours (timeZoneOf).
   define({

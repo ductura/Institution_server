@@ -136,6 +136,7 @@ import {
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -205,6 +206,7 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
   createInstitutionGroupRoutesFor,
@@ -638,6 +640,8 @@ async function main(): Promise<void> {
       ...createTeacherRoleRoutesFor(databases.main),
       // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
       ...createMentorshipTransferRoutesFor(databases.main),
+      // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+      ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
       ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),
@@ -877,6 +881,9 @@ async function main(): Promise<void> {
       // SRV-MENTOR-OPTEREC: the mentor workload for the institution's
       // administrator (its own institution, counts per mentor only).
       createMentorWorkloadRouteFor(databases.main),
+      // SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports of the institution as
+      // CSV for its administrator (groups of five or more, each export recorded).
+      createInstitutionReportsRouteFor(databases.main),
       // NF-O-POTROSNJA-SRV: the usage of one institution per month, for the
       // operator behind step 8; only totals of the institution.
       createInstitutionUsageRouteFor(databases.main),

@@ -82,6 +82,11 @@ it("returns stored rows and the default that applies without them", async () => 
     inherited: [
       { key: "notifications.email", value: true, source: "default", bound: null },
       { key: "display.reduced_motion", value: false, source: "default", bound: null },
+      { key: "view.start_page", value: "pocetna", source: "default", bound: null },
+      { key: "view.page_size", value: 25, source: "default", bound: null },
+      { key: "view.works_sort", value: "rok", source: "default", bound: null },
+      { key: "view.calendar", value: "tjedan", source: "default", bound: null },
+      { key: "view.show_completed", value: true, source: "default", bound: null },
       { key: "locale.time_zone", value: "Europe/Zagreb", source: "default", bound: null },
       { key: "locale.date_format", value: "dd.mm.yyyy", source: "default", bound: null },
       { key: "locale.time_format", value: "24h", source: "default", bound: null },

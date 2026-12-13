@@ -15,6 +15,7 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
@@ -168,6 +169,7 @@ import {
   createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -2956,6 +2958,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-IZVJESCA-USTANOVE-CSV: the database checks the administrator and the
+  // actor is none, so a live session is 403 and the old cookie still 401.
+  "institution.reports-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/reports/export?report=totals&format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-STANJE-APP: step 8 lets every account through here, but the database
   // itself checks the operator (identity.platform_operator) and the actor is
   // not on it, so a live session is 403 and the old cookie still 401.
@@ -3612,6 +3622,39 @@ const SESSION_ROUTES = {
   "mentorship.mentor-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/mentor-changes",
+    body: () => undefined,
+    live: 200,
+  },
+  // NF-A-MENTOR-ZAMJENA-SRV: the account mentors nothing and is no administrator, so the proposal
+  // and the end read 404 and the decision 403; its own lists are empty.
+  "mentorship.substitution.post": {
+    path: `/api/v1/mentorships/${randomUUID()}/substitutions`,
+    body: () => ({
+      substituteId: randomUUID(),
+      startsAt: new Date(Date.now() + 86_400_000).toISOString(),
+      endsAt: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+    }),
+    live: 404,
+  },
+  "mentorship.substitutions.get": {
+    method: "GET",
+    path: "/api/v1/mentor-substitutions",
+    body: () => undefined,
+    live: 200,
+  },
+  "mentorship.substitution-decision.post": {
+    path: `/api/v1/institution/mentor-substitutions/${randomUUID()}/decision`,
+    body: () => ({ decision: "confirm" }),
+    live: 403,
+  },
+  "mentorship.substitution-end.post": {
+    path: `/api/v1/mentor-substitutions/${randomUUID()}/end`,
+    body: () => undefined,
+    live: 404,
+  },
+  "mentorship.substitute-notices.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/mentor-substitutes",
     body: () => undefined,
     live: 200,
   },
@@ -4858,6 +4901,7 @@ const FACTORIES = [
   "createEnrollmentCodeStateRouteFor",
   "createTeacherRoleRoutesFor",
   "createMentorshipTransferRoutesFor",
+  "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
   "createAssignmentGradeRouteFor",
@@ -4982,6 +5026,7 @@ const FACTORIES = [
   "createPilotMetricsRouteFor",
   "createInstitutionUsageMetricsRouteFor",
   "createMentorWorkloadRouteFor",
+  "createInstitutionReportsRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
   "createProfileSessionsRoutesFor",
@@ -5113,6 +5158,7 @@ const MOUNTED = [
   createEnrollmentCodeStateRouteFor(databases.main),
   ...createTeacherRoleRoutesFor(databases.main),
   ...createMentorshipTransferRoutesFor(databases.main),
+  ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
   createAssignmentGradeRouteFor(databases.main),
@@ -5245,6 +5291,7 @@ const MOUNTED = [
   createPilotMetricsRouteFor(databases.main),
   createInstitutionUsageMetricsRouteFor(databases.main),
   createMentorWorkloadRouteFor(databases.main),
+  createInstitutionReportsRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
   ...createProfileSessionsRoutesFor(databases.main),

@@ -158,6 +158,14 @@ const patch = (person: Person, values: unknown) =>
 type State = { values: { key: string; value: unknown; source: string }[]; changed?: string[] };
 const shown = (state: State) =>
   state.values.map(({ key, value, source }) => `${key}=${String(value)} ${source}`);
+// POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the view keys stay at their defaults here.
+const VIEW = [
+  "view.start_page=pocetna default",
+  "view.page_size=25 default",
+  "view.works_sort=rok default",
+  "view.calendar=tjedan default",
+  "view.show_completed=true default",
+];
 // The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
 const REGION = [
   "locale.time_zone=Europe/Zagreb default",
@@ -168,6 +176,7 @@ const REGION = [
 const DEFAULTS = [
   "notifications.email=true default",
   "display.reduced_motion=false default",
+  ...VIEW,
   ...REGION,
 ];
 const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
@@ -179,6 +188,7 @@ const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
 const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
   `display.reduced_motion=${motion} personal`,
+  ...VIEW,
   ...REGION,
 ];
 
@@ -217,6 +227,7 @@ it("removes a row so the default holds again, and repeating it changes nothing",
   expect(shown(removed)).toEqual([
     "notifications.email=false personal",
     "display.reduced_motion=false default",
+    ...VIEW,
     ...REGION,
   ]);
   const again = (await (
