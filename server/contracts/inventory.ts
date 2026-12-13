@@ -1076,6 +1076,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE (Ductus#2071, c.7636772975): Lekta's waiting
+  // list, "ask for your faculty"; no Ductus route.
+  "app/api/lekta/faculty-requests/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/app-admin/lekta-faculty-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026., settings and sounds): the
   // caller's personal settings, read and written together; no Ductus route.
   "app/api/settings/personal/route.ts": {

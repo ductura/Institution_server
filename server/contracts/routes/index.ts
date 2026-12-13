@@ -776,6 +776,18 @@ export {
   teacherFeedbackSnippetsPut,
 } from "./feedback-snippets.ts";
 export {
+  LEKTA_FACULTY_REQUEST_DAILY_LIMIT,
+  LEKTA_FACULTY_REQUEST_LIST_MAX,
+  LEKTA_FACULTY_REQUEST_NAME_MAX_CHARACTERS,
+  LektaFacultyRequestGroup,
+  LektaFacultyRequestInput,
+  LektaFacultyRequestList,
+  appAdminLektaFacultyRequestsGet,
+  lektaFacultyRequestsPost,
+  LektaRequestName,
+  lektaFacultyRequestRoutes,
+} from "./lekta-faculty-requests.ts";
+export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,
   INFRASTRUCTURE_PERMISSIONS_PAGE,

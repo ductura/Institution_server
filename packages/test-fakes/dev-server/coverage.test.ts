@@ -2648,6 +2648,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
+  // for the application administrator, who reads the list.
+  "lekta.faculty-requests.post": {
+    request: {
+      path: "/api/v1/lekta/faculty-requests",
+      as: "student",
+      headers: ORIGIN,
+      body: { facultyName: "Izmišljeni fakultet", studyName: "Izmišljeni studij" },
+    },
+  },
+  "app-admin.lekta-faculty-requests.get": {
+    before: [
+      {
+        path: "/api/v1/lekta/faculty-requests",
+        as: "student",
+        headers: ORIGIN,
+        body: { facultyName: "Izmišljeni fakultet" },
+      },
+    ],
+    request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },
+  },
   // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
   "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state

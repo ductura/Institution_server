@@ -614,6 +614,8 @@ describe("route inventory", () => {
       "teacher.feedback-snippets.post: app/api/teacher/feedback-snippets/route.ts is not in the inventory",
       "teacher.feedback-snippets.put: app/api/teacher/feedback-snippets/[snippetId]/route.ts is not in the inventory",
       "teacher.feedback-snippets.delete: app/api/teacher/feedback-snippets/[snippetId]/route.ts is not in the inventory",
+      "lekta.faculty-requests.post: app/api/lekta/faculty-requests/route.ts is not in the inventory",
+      "app-admin.lekta-faculty-requests.get: app/api/app-admin/lekta-faculty-requests/route.ts is not in the inventory",
       "infrastructure.metrics.get: app/api/infrastructure/metrics/route.ts is not in the inventory",
       "peer-review.round.put: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
       "peer-review.round.get: app/api/teacher/assignments/[assignmentId]/peer-review/route.ts is not in the inventory",
