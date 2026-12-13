@@ -258003,7 +258003,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable.",
+            "description": "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Each block may name its node as blockId, the id a comment anchor names as nodeId: a removed block by its id in fromRevision, an added or unchanged block by its id in toRevision. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -258113,6 +258113,10 @@
                                         "type": "string"
                                       }
                                     ]
+                                  },
+                                  "blockId": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                    "type": "string"
                                   }
                                 }
                               },
@@ -258153,6 +258157,10 @@
                                         "type": "string"
                                       }
                                     ]
+                                  },
+                                  "blockId": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                    "type": "string"
                                   }
                                 }
                               }
@@ -258281,6 +258289,10 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "blockId": {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                "type": "string"
                               }
                             }
                           },
@@ -258321,6 +258333,10 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "blockId": {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+                                "type": "string"
                               }
                             }
                           }
