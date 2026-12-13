@@ -404,6 +404,8 @@ describe("evidence/replay through a real server over real PostgreSQL", () => {
       sessions: [
         { number: 1, firstIndex: 0, lastIndex: 0, startedAt: MINUTE_FORM, endedAt: MINUTE_FORM },
       ],
+      // SRV-PRIJEDLOG-DNEVNIK: no accepted teacher's suggestion in this record.
+      suggestions: {},
     });
     const [session] = page.body.sessions as { startedAt: string; endedAt: string }[];
     expect(session?.endedAt).toBe(session?.startedAt);

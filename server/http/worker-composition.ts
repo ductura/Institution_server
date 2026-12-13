@@ -1,11 +1,14 @@
 // The composition root of the worker process (F4-PM2-R01B, D-71, D-102). The
 // web process (server/server.ts) never builds a worker; the process of
-// server/worker-main.ts builds all seven here: the receipt signing worker, the
+// server/worker-main.ts builds all nine here: the receipt signing worker, the
 // reconstruction checkpoint worker, the submission verdict worker, the nightly
 // chain check (EVID-ULOGE-BAZE), the daily checkpoint worker
 // (EVID-DNEVNI-ZIG), the student data export worker (PRAVO-IZVOZ-STUDENT,
-// SRV-1308) and the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
-// reports' purge, over the retention login RETENTION_DATABASE_URL). Every
+// SRV-1308), the retention worker (PIL-PRIJAVA-PROBLEMA-SRV: the problem
+// reports' purge, over the retention login RETENTION_DATABASE_URL), the
+// nightly check of the writing record (SRV-DNEVNIK-WORKER-PRAVA: every work
+// changed during the day, checked as the offline CLI checks it) and the Web
+// Push sender (SRV-PUSH, off until its switch and VAPID keys). Every
 // port is made once over the pool of the worker's own login (WORKER_DATABASE_URL,
 // a member of ductus_worker only) and the same signer and storage the web
 // process is made of (evidence-deps.ts); no worker reads a key or a path from
@@ -13,12 +16,15 @@
 import {
   createEvidenceChainCheck,
   createProblemReportRetention,
+  createPushQueue,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
+  createOwnStudentDataExportWorker,
   createStudentDataExportWorker,
   closePools,
   logsChainCheck,
+  createWorkerNightlyChainSource,
   readReceiptKeys,
   retentionDatabase,
   workerDatabase,
@@ -26,16 +32,20 @@ import {
 } from "../database/index.ts";
 import {
   createStudentDataExportJobWorker,
+  localPdfConverter,
   type StudentDataExportLink,
   type StudentDataExportWorker,
 } from "../downloads/index.ts";
 import {
+  chainStepReplayers,
   createPackageCheckpointRecorder,
   createWorkerEvidenceChainSource,
   createWorkerEvidenceLogSource,
   createWorkerReconstructionCheckpointStore,
   isCheckpointOrigin,
+  nightlyChainCheckLogSinks,
   parseWitnessVerifierKey,
+  registerNightlyChainCheck,
   type DailyAnchorDeps,
   type DailyRootSigner,
   type DailyTimeStamper,
@@ -64,6 +74,9 @@ import { PURGE_PROBLEM_REPORTS_JOB, registerPurgeProblemReports } from "../suppo
 import {
   createChainCheckWorker,
   createDailyRootWorker,
+  createNightlyChainCheckWorker,
+  createNightlyChainReader,
+  createPushWorker,
   createReceiptSigningWorker,
   createReconstructionWorker,
   createRetentionWorker,
@@ -71,6 +84,8 @@ import {
   type ChainCheckWorker,
   type DailyRootWorker,
   type LogsChainCheckPort,
+  type NightlyChainCheckWorker,
+  type PushWorker,
   type ReceiptSigningWorker,
   type ReconstructionWorker,
   type RetentionJob,
@@ -79,12 +94,15 @@ import {
 } from "../worker/index.ts";
 
 import { evidenceIngestDependencies, type EvidenceIngestDependencies } from "./evidence-deps.ts";
+import { ownWorksExportNotice } from "./portable-record/index.ts";
+import { createPushDeliver, createPushSend, pushConfigOf, type PushConfig } from "./push/index.ts";
 import { RECEIPT_PDF_LABELS } from "./receipt-pdf.ts";
 import {
   isStudentDataExportDirectory,
   studentDataExportDirectory,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
+import { WORK_DOCX_LABELS } from "./work-export/index.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -134,8 +152,13 @@ export function workerEnvironmentProblems(env: Env): string[] {
   const anchor = anchorOf(env, fetch);
   if (anchor.status === "invalid")
     for (const problem of anchor.problems) problems.push(`anchor configuration: ${problem}`);
+  // SRV-PUSH: only with the switch on; the problems name a variable, never a value.
+  for (const problem of pushConfigProblems(pushConfigOf(env))) problems.push(problem);
   return problems;
 }
+
+const pushConfigProblems = (config: PushConfig): readonly string[] =>
+  config.enabled ? [] : config.problems;
 
 /**
  * The replayer of the checkpoint recorder for a work whose revision 0 declares
@@ -163,7 +186,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   return null;
 }
 
-/** The seven workers of the process and the one call that ends them and the pool. */
+/** The eight workers of the process and the one call that ends them and the pool. */
 export type WorkerProcess = {
   readonly signing: ReceiptSigningWorker;
   readonly reconstruction: ReconstructionWorker;
@@ -176,6 +199,14 @@ export type WorkerProcess = {
   readonly studentDataExport: StudentDataExportWorker;
   /** The retention jobs: the problem reports' purge after 180 days (PIL-PRIJAVA-PROBLEMA-SRV). */
   readonly retention: RetentionWorker;
+  /**
+   * The nightly check of the writing record of every work changed during the
+   * day (SRV-DNEVNIK-WORKER-PRAVA): the CLI's chain check over the worker's
+   * two read-only functions and the institution's storage.
+   */
+  readonly nightlyChainCheck: NightlyChainCheckWorker;
+  /** The sender of Web Push (SRV-PUSH); off until the switch and the VAPID keys. */
+  readonly push: PushWorker;
   /** Starts every worker: a pass now, then one every interval. */
   start(): void;
   /** No pass starts after this; resolves when the running ones ended and the pool is closed. */
@@ -221,6 +252,10 @@ export type WorkerProcessOptions = {
    * retention jobs do not run. Tests pass a fake.
    */
   readonly retentionDatabase?: RetentionPool | null;
+  /** SRV-PUSH: the push configuration; absent is the environment's (pushConfigOf). */
+  readonly push?: PushConfig;
+  /** SRV-PUSH: the network call to the push services; absent is the platform's. */
+  readonly pushFetch?: typeof fetch;
 };
 
 type AnchorParts =
@@ -248,6 +283,14 @@ function anchorOf(env: Env, fetchPort: AnchorFetch): AnchorParts {
     },
   };
 }
+
+/** The server's step replayers, as the offline CLI binds them (SERVER_CHAIN_REPLAYERS of scripts/evidence-verify). */
+const NIGHTLY_CHAIN_REPLAYERS = chainStepReplayers({
+  v1: createEditStepsV1Replayer,
+  v1OnV2: createEditStepsV1OnV2Replayer,
+  v3: createEditStepsV3Replayer,
+  v4: createEditStepsV4Replayer,
+});
 
 /** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */
 function dailyRootSignerOf(signer: object): DailyRootSigner | null {
@@ -297,7 +340,7 @@ function lazyRetentionPool(): RetentionPool {
 }
 
 /**
- * Builds the seven workers over one pool, one signer and one storage. Throws
+ * Builds the eight workers over one pool, one signer and one storage. Throws
  * on a configuration `workerEnvironmentProblems` names; nothing is opened
  * before `start` (the pool opens on its first statement).
  */
@@ -392,14 +435,25 @@ export function createWorkerProcess(
   // PRAVO-IZVOZ-STUDENT: the student data export job (SRV-1308) over the worker's login and the
   // package directory the web process's download reads (DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY).
   const exportDirectory = studentDataExportDirectory(env, repositoryRoot);
+  const exportReads = createStudentDataExportWorker(db);
   const studentDataExport = createStudentDataExportJobWorker({
-    exports: createStudentDataExportWorker(db),
+    exports: exportReads,
     storage: isStudentDataExportDirectory(exportDirectory)
       ? studentDataExportStorage(exportDirectory)
       : null,
     deliver: options.deliverStudentDataExportLink ?? null,
     origin: options.appOrigin ?? null,
     labels: RECEIPT_PDF_LABELS,
+    // NF-S-IZVOZ-SVE-SRV: the exports a person asked for themselves need no delivery; the PDF
+    // of each submission when the local converter is configured (as work.export-pdf.get).
+    own: {
+      exports: { contents: exportReads.contents, ...createOwnStudentDataExportWorker(db) },
+      options: {
+        docxLabels: WORK_DOCX_LABELS,
+        convertPdf: localPdfConverter(env.DUCTURA_PDF_RENDERER_ORIGIN) ?? null,
+        readme: ownWorksExportNotice(),
+      },
+    },
     log,
   });
 
@@ -423,6 +477,40 @@ export function createWorkerProcess(
     log,
   });
 
+  // SRV-DNEVNIK-WORKER-PRAVA: the nightly check of the writing record, registered by its own area
+  // (server/evidence/nightly-check) over the worker's reads; its alarm is a log line at level error.
+  const nightlyReads = createNightlyChainReader({
+    evidenceDomainId,
+    source: createWorkerNightlyChainSource({ db, evidenceDomainId }),
+    readKeys: async () => {
+      const read = await readReceiptKeys(db, evidenceDomainId);
+      return read.status === "ok"
+        ? { status: "ok", keys: read.keys }
+        : { status: "unavailable", reason: read.reason };
+    },
+    payloads,
+  });
+  const nightlyJobs: RetentionJob[] = [];
+  registerNightlyChainCheck((job) => nightlyJobs.push(job), {
+    evidenceDomainId,
+    ...nightlyReads,
+    replayers: NIGHTLY_CHAIN_REPLAYERS,
+    ...nightlyChainCheckLogSinks(log),
+  });
+  const nightlyChainCheck = createNightlyChainCheckWorker({ job: nightlyJobs[0]!, log });
+  // SRV-PUSH: off until the owner turns the switch on with the VAPID keys in the environment.
+  const pushConfig = options.push ?? pushConfigOf(env);
+  const push = createPushWorker({
+    queue: createPushQueue(db),
+    deliver: pushConfig.enabled
+      ? createPushDeliver({
+          keys: pushConfig.keys,
+          send: createPushSend(options.pushFetch ?? fetch),
+        })
+      : null,
+    log,
+  });
+
   const workers = [
     signing,
     reconstruction,
@@ -431,6 +519,8 @@ export function createWorkerProcess(
     dailyRoot,
     studentDataExport,
     retention,
+    nightlyChainCheck,
+    push,
   ] as const;
   let stopping: Promise<void> | null = null;
   return {
@@ -441,6 +531,8 @@ export function createWorkerProcess(
     dailyRoot,
     studentDataExport,
     retention,
+    nightlyChainCheck,
+    push,
     start() {
       for (const worker of workers) worker.start();
     },

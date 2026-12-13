@@ -35,8 +35,14 @@ function send(
   headers: Record<string, string> = {},
   body: string | Buffer = "",
 ): Promise<Reply> {
+  // Node frames a DELETE body with neither a length nor chunks, as a browser does not:
+  // a DELETE that carries a body (push.subscription.delete, SRV-PUSH) names its length.
+  const framed =
+    method === "DELETE" && body.length > 0 && headers["content-length"] === undefined
+      ? { ...headers, "content-length": String(Buffer.byteLength(body)) }
+      : headers;
   return new Promise((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, method, path, headers }, (res) => {
+    const req = request({ host: "127.0.0.1", port, method, path, headers: framed }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (chunk: Buffer) => chunks.push(chunk));
       res.on("end", () =>
@@ -155,6 +161,7 @@ describe("fake server over HTTP", () => {
     // student-work.start.post (SRV-1412) five.
     // SRV-1306: five framing vectors each for the three legal hold routes.
     // SRV-1308: five framing vectors each for the two student data export mutations.
+    // NF-S-IZVOZ-SVE-SRV: student.data-exports.post five.
     // work.event-disputes.post (SRV-1315) five.
     // institution.faculty-rules.post (SRV-2001) five.
     // SRV-1520: five framing vectors each for details, delete, submit, request-revision and approve.
@@ -279,7 +286,23 @@ describe("fake server over HTTP", () => {
     // SRV-LEKTA-ZAHTJEV-USTANOVE: lekta.faculty-requests.post five.
     // NF-ORIG-SEDMA-VRSTA: work.origin-changes.post, work.origin-change-explanation.post,
     // institution.origin-threshold-second.put and .delete five each.
-    expect(VECTORS.length - overHttp.length).toBe(1516);
+    // SRV-ED-1: teacher.comment-bank-use.post, work.revision-plans.post and
+    // work.revision-plan-steps.post five each.
+    // SRV-PREDANO-2: teacher.defence-questions.post five.
+    // SRV-PREDANO-1: teacher.private-notes.put five.
+    // SRV-PREDANO-3: teacher.reading-progress.put five.
+    // NF-O-PRIJAVE-SRV: ops.problem-report-updates.post and
+    // support.problem-report-escalations.post five each.
+    // SRV-PUSH: push.subscription.put, push.subscription.delete and push.preferences.put five each.
+    // NF-A-UVOZ-NASTAVNIKA-SRV: institution.teacher-imports.post and institution.teacher-import-confirm.post five each.
+    // SRV-PREDANO-5: teacher.text-notes.post, teacher.text-note.patch and
+    // teacher.text-note.delete five each.
+    // NF-A-MENTOR-ZAMJENA-SRV: mentorship.substitution.post, mentorship.substitution-decision.post and
+    // mentorship.substitution-end.post five each.
+    // SRV-PREDANO-4: teacher.work-conclusion.put and teacher.work-conclusion-publish.post five each.
+    // SRV-PLAN-DORADE: work.marked-revision-plans.post and work.revision-plan-review.post five each.
+    // SRV-PREDANO-6: teacher.work-conclusion-draft.put and teacher.work-conclusion-packages.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1646);
     expect(
       VECTORS.filter(
         (v) =>

@@ -1,0 +1,186 @@
+{
+  "route": "teacher.text-notes.get",
+  "vectors": [
+    {
+      "name": "own-notes",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "revision": "3"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notes": [
+            {
+              "id": "5d1e9a40-2c3b-4f6a-8e7d-1a2b3c4d5e6f",
+              "revision": 3,
+              "kind": "must",
+              "state": "draft",
+              "anchor": {
+                "nodeId": "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+                "quote": "Kućni kompostnik",
+                "prefix": "",
+                "suffix": " tvrdi",
+                "startHint": 0,
+                "endHint": 16
+              },
+              "text": "Dodati navod uz ovu tvrdnju.",
+              "rev": 1,
+              "createdAt": "2026-12-13T08:15:00.000Z",
+              "updatedAt": "2026-12-13T08:15:00.000Z"
+            },
+            {
+              "id": "6e2fab51-3d4c-4a7b-9f8e-2b3c4d5e6f70",
+              "revision": 3,
+              "kind": "personal",
+              "state": "confirmed",
+              "anchor": {
+                "nodeId": "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+                "quote": "Kućni kompostnik",
+                "prefix": "",
+                "suffix": " tvrdi",
+                "startHint": 0,
+                "endHint": 16
+              },
+              "text": "Pitati na obrani.",
+              "rev": 2,
+              "createdAt": "2026-12-13T08:15:00.000Z",
+              "updatedAt": "2026-12-13T08:20:30.250Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-notes",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "revision": "3"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notes": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "revision": "3"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000002701"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "tudi-izmisljeni-rad-0002",
+          "revision": "3"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000002702"
+        }
+      }
+    },
+    {
+      "name": "revision-not-a-number",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "revision": "0"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000002703"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "revision": "3"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000002704"
+        }
+      }
+    }
+  ]
+}

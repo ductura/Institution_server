@@ -54,6 +54,7 @@ export {
 } from "./mentorship/index.ts";
 export {
   createMentorshipConsultationStore,
+  type ConsultationTaskKind,
   type SlotPreparation,
 } from "./mentorship-consultations/index.ts";
 export {
@@ -80,6 +81,8 @@ export {
   readTransferPreview,
   type MentorshipTransferStore,
   type TransferPreview,
+  createMentorSubstitutionStore,
+  type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
@@ -255,6 +258,9 @@ export type {
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplaySuggestionEvent,
+  ReplaySuggestionReader,
+  ReplaySuggestionsResult,
 } from "./replay-source.ts";
 export type {
   SettingsWriteOutcome,
@@ -336,6 +342,15 @@ export type {
   YearOpeningRow,
 } from "./admin-courses.ts";
 export { createRosterImports } from "./roster-imports.ts";
+export { createTeacherImports, TEACHER_IMPORT_DATABASE_STATUSES } from "./institution-groups.ts";
+export type {
+  TeacherCandidate,
+  TeacherImportConfirmOutcome,
+  TeacherImportPreviewOutcome,
+  TeacherImportReadOutcome,
+  TeacherImportRow,
+  TeacherImports,
+} from "./institution-groups.ts";
 export type {
   RosterConfirmOutcome,
   RosterDatabaseStatus,
@@ -498,6 +513,7 @@ export {
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
 } from "./replay-source.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
@@ -600,6 +616,31 @@ export {
   type ResearchAttachmentDescription,
   type ResearchAttachmentKind,
 } from "./research-attachments/index.ts";
+// SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
+export {
+  createPushQueue,
+  createPushStore,
+  encryptPushPayload,
+  parsePushSubscription,
+  parseVapidKeys,
+  PUSH_ENABLED,
+  pushOutcomeOf,
+  pushPayload,
+  pushRequestHeaders,
+  vapidAuthorization,
+  type PushCategory,
+  type PushChange,
+  type PushDelivery,
+  type PushOutcome,
+  type PushPreferences,
+  type PushPreferencesAnswer,
+  type PushQueue,
+  type PushQueuePool,
+  type PushRefusal,
+  type PushStore,
+  type PushSubscriptionKeys,
+  type VapidKeys,
+} from "./push/index.ts";
 export {
   createDeadlineExtensions,
   type DeadlineExtension,
@@ -729,6 +770,8 @@ export {
   type EvidenceExportSource,
   type EvidenceExportSourceRead,
 } from "./evidence-export/index.ts";
+// SRV-DNEVNIK-WORKER-PRAVA: the worker's reads for the nightly chain check of the writing record.
+export * from "./worker-nightly-chain/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,
@@ -742,6 +785,13 @@ export {
   type ListAnswer,
   type RecordInput,
 } from "./consultation-records/index.ts";
+export {
+  createTeacherEditorStore,
+  type StepInput,
+  type StepKind,
+  type StepState,
+  type TeacherEditorStore,
+} from "./teacher-editor/index.ts";
 export { createWorkMilestones } from "./work-milestones/index.ts";
 export {
   createMilestoneTemplate,
@@ -851,12 +901,14 @@ export {
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
 export {
+  createOwnStudentDataExportWorker,
   createStudentDataExports,
   createStudentDataExportWorker,
   type StudentDataExportContents,
   type StudentDataExportRow,
   type StudentDataExports,
   type StudentDataExportState,
+  type OwnStudentDataExportWorkerPort,
   type StudentDataExportWorkerPort,
 } from "./student-data-export/index.ts";
 export {
@@ -1142,6 +1194,11 @@ export {
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
 export {
+  createTeacherDefenceQuestions,
+  type DefenceQuestion,
+  type TeacherDefenceQuestions,
+} from "./teacher-defence-questions/index.ts";
+export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
   type Assessment as WorkingCriterionAssessment,
@@ -1149,8 +1206,35 @@ export {
   type WorkingCriterion,
   type WorkingCriterionId,
 } from "./teacher-working-criteria/index.ts";
+export {
+  createTeacherPrivateNotes,
+  type PrivateNote,
+  type TeacherPrivateNotes,
+} from "./teacher-private-notes/index.ts";
+export {
+  createTeacherReadingProgress,
+  type ReadChapter,
+  type TeacherReadingProgress,
+} from "./teacher-reading-progress/index.ts";
+export {
+  createTeacherTextNotes,
+  type StudentTextNote,
+  type TeacherTextNotes,
+  type TextNote,
+} from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+// SRV-PREDANO-4: the mentor's closing review of a submitted work.
+export {
+  createWorkConclusions,
+  type TeacherWorkConclusion,
+  type TeacherWorkConclusionState,
+  type WorkConclusionLockedDraft,
+  type WorkConclusionPackage,
+  type WorkConclusionPublication,
+  type WorkConclusionPublished,
+  type WorkConclusions,
+} from "./work-conclusion/index.ts";
 export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";
 export { findRefusedLabels, MIGRATION, readRule, report } from "./plain-label-check.ts";
 // A registry over an environment of the caller's own, for tests/db; in the
@@ -1564,11 +1648,20 @@ export {
 } from "./pilot-metrics/index.ts";
 export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
+  createInstitutionReportReader,
+  type InstitutionReportQuery,
+  type InstitutionReportReader,
+  type InstitutionReportResult,
+  type InstitutionReportRows,
+} from "./institution-reports/index.ts";
+export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
 } from "./institution-usage/index.ts";
 export {
+  createOperatorProblemReportInbox,
   createProblemReportInbox,
+  type OperatorProblemReportInbox,
   type ProblemReportInbox,
   type ProblemReportStatus,
   type RoutedProblemReportRow,

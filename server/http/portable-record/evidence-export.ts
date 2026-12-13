@@ -120,3 +120,12 @@ export function createEvidenceExportRouteFor(
     notice: messagesHr.evidenceExport,
   });
 }
+
+/**
+ * NF-S-IZVOZ-SVE-SRV: the notice file (procitaj-me.txt) of a person's package of
+ * all their works, built by the worker: the catalogue's paragraphs, one blank line apart.
+ */
+export function ownWorksExportNotice(): string {
+  const { contents, notIncluded, signatures, check } = messagesHr.ownWorksExport.notice;
+  return [contents, notIncluded, signatures, check].join("\n\n");
+}

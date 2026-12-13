@@ -1,0 +1,385 @@
+// NF-S-IZVOZ-SVE-SRV: the package of ALL own works of one signed-in student,
+// one deterministic ZIP (stored entries, a fixed timestamp, names in a fixed
+// order). The worker reads the data; this builder only arranges it. Per work:
+// each submitted revision as its exact text, a DOCX, a PDF when a converter is
+// given, the portable record (the same bytes student.portable-record.get
+// gives) and the confirmed declaration; for a work never submitted, only its
+// last saved version and the evidence segments with their receipts. Never the
+// work history or any time per change; the only time is the submission time.
+// Nothing here reads a clock, the network or a database; the PDF converter is
+// injected. A missing file is a named gap in the manifest, never a failure.
+import { createHash } from "node:crypto";
+
+import { renderWorkDocx, writeZip, type ExportLabels, type ZipEntry } from "../export/index.ts";
+import type { ConvertDocx } from "../export/pdf/index.ts";
+import {
+  buildPortableRecord,
+  PENDING_DAILY_ROOT,
+  type PortableRecordSource,
+} from "../portable-record/index.ts";
+
+import type { PackageNote, StudentDataExportLabels } from "./package.ts";
+
+export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v1";
+
+export type OwnWorksKey = {
+  keyId: string;
+  keyVersion: string;
+  evidenceDomainId: string;
+  keyBase64Url: string;
+  validFrom: string;
+  validTo: string | null;
+  revokedAt: string | null;
+}; // instants are canonical ISO "YYYY-MM-DDTHH:mm:ss.sssZ"; purpose is always "receipt"
+export type OwnWorksSubmission = {
+  submissionId: string;
+  documentId: string;
+  assignmentId: string;
+  revision: number;
+  requestedAt: string;
+  artifactSha256: string;
+  body: string;
+  receipt: { payload: string; payloadDigestSha256: string; signature: unknown } | null;
+  confirmationCode: string | null;
+};
+export type OwnWorksDeclaration = {
+  documentId: string;
+  revision: number;
+  payload: string;
+  contentSha256: string;
+}; // payload = the confirmed declaration's stored JCS text
+export type OwnWorksEvidenceSegment = {
+  segmentHash: string;
+  receipt: { payload: string; signature: unknown } | null;
+};
+export type OwnWork = {
+  workId: string;
+  workKind: string;
+  assignmentId: string;
+  assignmentTitle: string;
+  courseName: string;
+  academicYear: string;
+  latest: { revision: number; body: string; savedAt: string } | null;
+  evidence: {
+    evidencePackageId: string;
+    evidenceDomainId: string;
+    segments: readonly OwnWorksEvidenceSegment[];
+  } | null;
+};
+export type OwnWorksPackageContents = {
+  works: readonly OwnWork[];
+  submissions: readonly OwnWorksSubmission[];
+  declarations: readonly OwnWorksDeclaration[];
+  notes: readonly PackageNote[];
+  keys: readonly OwnWorksKey[];
+};
+export type OwnWorksPackageOptions = {
+  origin: string;
+  receiptLabels: StudentDataExportLabels;
+  docxLabels: ExportLabels;
+  convertPdf: ConvertDocx | null;
+  readme: string;
+};
+
+export type OwnWorksPackageRefusal =
+  "submission_without_work" | "declaration_malformed" | "evidence_malformed";
+
+export type OwnWorksPackageBuild =
+  | {
+      readonly status: "built";
+      readonly bytes: Uint8Array;
+      /** Lowercase hex SHA-256 of `bytes`. */
+      readonly sha256: string;
+      /** The names in the ZIP, in order. */
+      readonly names: readonly string[];
+    }
+  | { readonly status: "refused"; readonly reason: OwnWorksPackageRefusal };
+
+export const OWN_WORKS_FILES = {
+  readme: "procitaj-me.txt",
+  keys: "kljucevi-potvrda.json",
+  notes: "biljeske.json",
+  manifest: "manifest.json",
+} as const;
+
+const encoder = new TextEncoder();
+const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+const json = (value: unknown) => encoder.encode(`${JSON.stringify(value, null, 2)}\n`);
+const compare = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+/** Code-point order, the same on every machine (no locale collation). */
+const byKey =
+  <T>(key: (value: T) => string) =>
+  (a: T, b: T) =>
+    compare(key(a), key(b));
+const pad = (n: number, width: number) => String(n).padStart(width, "0");
+
+/** The text's file: JSON when the stored body is a JSON object (the editor's document), plain text otherwise. */
+function textFileOf(body: string, stem: string): string {
+  try {
+    const value: unknown = JSON.parse(body);
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) return `${stem}.json`;
+  } catch {
+    // plain text
+  }
+  return `${stem}.txt`;
+}
+
+function parsed(text: string): { ok: true; value: unknown } | { ok: false } {
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** The keyId and keyVersion a stored signature names, or null. */
+function signatureKeyOf(signature: unknown): { keyId: string; keyVersion: string } | null {
+  if (typeof signature !== "object" || signature === null) return null;
+  const { keyId, keyVersion } = signature as Record<string, unknown>;
+  return typeof keyId === "string" && typeof keyVersion === "string" ? { keyId, keyVersion } : null;
+}
+
+const instantsOf = (key: OwnWorksKey) => ({
+  keyId: key.keyId,
+  keyVersion: key.keyVersion,
+  evidenceDomainId: key.evidenceDomainId,
+  keyBase64Url: key.keyBase64Url,
+  validFrom: key.validFrom,
+  validTo: key.validTo,
+  revokedAt: key.revokedAt,
+});
+
+/** The key as the portable record's source takes it. */
+function recordKeyOf(key: OwnWorksKey): PortableRecordSource["key"] {
+  return {
+    algorithm: "Ed25519",
+    keyId: key.keyId,
+    keyVersion: key.keyVersion,
+    encoding: "spki-der",
+    keyBase64Url: key.keyBase64Url,
+    evidenceDomainId: key.evidenceDomainId,
+    purpose: "receipt",
+    validFrom: key.validFrom,
+    validTo: key.validTo,
+    revokedAt: key.revokedAt,
+  };
+}
+
+type Files = { entries: ZipEntry[]; names: string[]; gaps: string[] };
+
+function add(files: Files, name: string, data: Uint8Array): void {
+  files.entries.push({ name, data });
+  files.names.push(name.slice(name.lastIndexOf("/") + 1));
+}
+
+async function addDocxAndPdf(
+  files: Files,
+  folder: string,
+  version: { body: string; revision: number; savedAt: string },
+  stem: string,
+  options: OwnWorksPackageOptions,
+  withPdf: boolean,
+): Promise<void> {
+  const docx = renderWorkDocx({ ...version, labels: options.docxLabels });
+  if (docx.status === "unreadable") {
+    files.gaps.push("docx_unreadable");
+    return;
+  }
+  add(files, `${folder}/${stem}.docx`, docx.bytes);
+  if (!withPdf) return;
+  if (options.convertPdf === null) {
+    files.gaps.push("pdf_converter_missing");
+    return;
+  }
+  try {
+    const pdf = await options.convertPdf(Buffer.from(docx.bytes), "plain");
+    add(files, `${folder}/${stem}.pdf`, Uint8Array.from(pdf));
+  } catch {
+    files.gaps.push("pdf_failed");
+  }
+}
+
+export async function buildOwnWorksPackage(
+  contents: OwnWorksPackageContents,
+  options: OwnWorksPackageOptions,
+): Promise<OwnWorksPackageBuild> {
+  const works = [...contents.works].sort((a, b) => {
+    if (a.academicYear !== b.academicYear) return compare(b.academicYear, a.academicYear);
+    return (
+      compare(a.courseName, b.courseName) ||
+      compare(a.assignmentTitle, b.assignmentTitle) ||
+      compare(a.workId, b.workId)
+    );
+  });
+  const known = new Set(works.map((work) => work.workId));
+  if (contents.submissions.some((s) => !known.has(s.documentId))) {
+    return { status: "refused", reason: "submission_without_work" };
+  }
+  const keys = [...contents.keys].sort(byKey((k) => `${k.keyId}\u0000${k.keyVersion}`));
+
+  const all: ZipEntry[] = [];
+  const listed: unknown[] = [];
+  for (const [index, work] of works.entries()) {
+    const folder = `radovi/${pad(index + 1, 3)}`;
+    all.push({
+      name: `${folder}/rad.json`,
+      data: json({
+        workId: work.workId,
+        workKind: work.workKind,
+        assignmentId: work.assignmentId,
+        assignmentTitle: work.assignmentTitle,
+        courseName: work.courseName,
+        academicYear: work.academicYear,
+      }),
+    });
+    const submissions = contents.submissions
+      .filter((s) => s.documentId === work.workId)
+      .sort(byKey((s) => `${s.requestedAt} ${s.submissionId}`));
+    const listedSubmissions: unknown[] = [];
+    for (const [at, submission] of submissions.entries()) {
+      const sub = `${folder}/predaja-${pad(at + 1, 2)}`;
+      const files: Files = { entries: [], names: [], gaps: [] };
+      add(
+        files,
+        `${sub}/${textFileOf(submission.body, "predani-tekst")}`,
+        encoder.encode(submission.body),
+      );
+      await addDocxAndPdf(
+        files,
+        sub,
+        { body: submission.body, revision: submission.revision, savedAt: submission.requestedAt },
+        "rad",
+        options,
+        true,
+      );
+      if (submission.receipt === null) {
+        files.gaps.push("receipt_pending");
+      } else {
+        const named = signatureKeyOf(submission.receipt.signature);
+        const key =
+          named === null
+            ? undefined
+            : keys.find((k) => k.keyId === named.keyId && k.keyVersion === named.keyVersion);
+        if (key === undefined) {
+          files.gaps.push("portable_record_unavailable:key_missing");
+        } else {
+          const built = await buildPortableRecord({
+            submissionId: submission.submissionId,
+            source: {
+              receiptPayload: submission.receipt.payload,
+              payloadDigestSha256: submission.receipt.payloadDigestSha256,
+              signature: submission.receipt.signature,
+              key: recordKeyOf(key),
+              text: submission.body,
+            },
+            dailyRoot: PENDING_DAILY_ROOT,
+            origin: options.origin,
+            labels: options.receiptLabels,
+            confirmationCode: submission.confirmationCode,
+          });
+          if (built.status === "built") add(files, `${sub}/prenosivi-zapis.zip`, built.bytes);
+          else files.gaps.push(`portable_record_unavailable:${built.reason}`);
+        }
+      }
+      const declaration = contents.declarations.find(
+        (d) => d.documentId === submission.documentId && d.revision === submission.revision,
+      );
+      if (declaration !== undefined) {
+        const payload = parsed(declaration.payload);
+        if (!payload.ok) return { status: "refused", reason: "declaration_malformed" };
+        add(
+          files,
+          `${sub}/izjava.json`,
+          json({ payload: payload.value, contentSha256: declaration.contentSha256 }),
+        );
+      }
+      all.push(...files.entries);
+      listedSubmissions.push({
+        folder: sub,
+        submissionId: submission.submissionId,
+        revision: submission.revision,
+        submittedAt: submission.requestedAt,
+        files: [...files.names].sort(compare),
+        gaps: files.gaps,
+      });
+    }
+
+    let latestVersion: { revision: number; files: string[] } | null = null;
+    const workGaps: string[] = [];
+    if (submissions.length === 0) {
+      const files: Files = { entries: [], names: [], gaps: workGaps };
+      if (work.latest === null) {
+        workGaps.push("no_saved_version");
+      } else {
+        add(
+          files,
+          `${folder}/${textFileOf(work.latest.body, "zadnja-verzija")}`,
+          encoder.encode(work.latest.body),
+        );
+        await addDocxAndPdf(files, folder, work.latest, "zadnja-verzija", options, false);
+      }
+      if (work.evidence !== null) {
+        const segments: unknown[] = [];
+        for (const segment of work.evidence.segments) {
+          let receipt: unknown = null;
+          if (segment.receipt !== null) {
+            const payload = parsed(segment.receipt.payload);
+            if (!payload.ok) return { status: "refused", reason: "evidence_malformed" };
+            receipt = { payload: payload.value, signature: segment.receipt.signature };
+          }
+          segments.push({ segmentHash: segment.segmentHash, receipt });
+        }
+        add(
+          files,
+          `${folder}/evidencija.json`,
+          json({
+            documentId: work.workId,
+            evidencePackageId: work.evidence.evidencePackageId,
+            evidenceDomainId: work.evidence.evidenceDomainId,
+            segments,
+          }),
+        );
+      }
+      all.push(...files.entries);
+      if (work.latest !== null)
+        latestVersion = { revision: work.latest.revision, files: [...files.names].sort(compare) };
+    }
+    listed.push({
+      folder,
+      workId: work.workId,
+      workKind: work.workKind,
+      assignmentId: work.assignmentId,
+      assignmentTitle: work.assignmentTitle,
+      courseName: work.courseName,
+      academicYear: work.academicYear,
+      submissions: listedSubmissions,
+      latestVersion,
+      gaps: workGaps,
+    });
+  }
+
+  const notes = [...contents.notes].sort(byKey((n) => `${n.createdAt} ${n.noteId}`)).map((n) => ({
+    noteId: n.noteId,
+    assignmentId: n.assignmentId,
+    createdAt: n.createdAt,
+    text: n.text,
+  }));
+  all.push(
+    { name: OWN_WORKS_FILES.readme, data: encoder.encode(`${options.readme}\n`) },
+    { name: OWN_WORKS_FILES.keys, data: json({ keys: keys.map(instantsOf) }) },
+    { name: OWN_WORKS_FILES.notes, data: json({ notes }) },
+  );
+  all.sort(byKey((entry) => entry.name));
+  const manifest = {
+    format: OWN_WORKS_EXPORT_FORMAT,
+    works: listed,
+    files: all.map((entry) => ({
+      name: entry.name,
+      bytes: entry.data.byteLength,
+      sha256: sha256(entry.data),
+    })),
+  };
+  const entries = [{ name: OWN_WORKS_FILES.manifest, data: json(manifest) }, ...all];
+  const bytes = writeZip(entries);
+  return { status: "built", bytes, sha256: sha256(bytes), names: entries.map((e) => e.name) };
+}

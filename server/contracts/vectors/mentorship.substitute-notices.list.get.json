@@ -1,0 +1,241 @@
+{
+  "route": "mentorship.substitute-notices.list.get",
+  "vectors": [
+    {
+      "name": "inbox",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000002304781",
+              "kind": "mentor_substitute",
+              "targetId": "00000000-0000-4000-8000-0000023047a1",
+              "workType": "master_thesis",
+              "substituteName": {
+                "givenName": "Marija",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "scheduled",
+              "createdAt": "2026-12-12T09:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000002304782",
+              "kind": "mentor_substitute",
+              "targetId": "00000000-0000-4000-8000-0000023047a1",
+              "workType": "master_thesis",
+              "substituteName": {
+                "givenName": "Marija",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "active",
+              "createdAt": "2026-12-12T09:00:00.000Z",
+              "readAt": "2026-12-12T10:00:00.000Z",
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unnamed-substitute",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000002304783",
+              "kind": "mentor_substitute",
+              "targetId": "00000000-0000-4000-8000-0000023047a1",
+              "workType": "master_thesis",
+              "substituteName": null,
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "scheduled",
+              "createdAt": "2026-12-12T09:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "next-page",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000002304784",
+              "kind": "mentor_substitute",
+              "targetId": "00000000-0000-4000-8000-0000023047a1",
+              "workType": "master_thesis",
+              "substituteName": {
+                "givenName": "Marija",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "scheduled",
+              "createdAt": "2026-12-12T09:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": "00000000-0000-4000-8000-000002304784"
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000002304741"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-0000023047ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000002304742"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        },
+        "query": {
+          "before": "neispravno"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000002304743"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000002304744"
+        }
+      }
+    }
+  ]
+}

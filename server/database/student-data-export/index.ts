@@ -29,7 +29,14 @@ export type StudentDataExportRow = {
 
 type Refusal = {
   status:
-    "unauthenticated" | "forbidden" | "not_found" | "conflict" | "invalid" | "gone" | "unavailable";
+    | "unauthenticated"
+    | "forbidden"
+    | "not_found"
+    | "conflict"
+    | "invalid"
+    | "gone"
+    | "too_many"
+    | "unavailable";
 };
 
 export type StudentDataExports = {
@@ -43,6 +50,16 @@ export type StudentDataExports = {
     jobRef: string,
   ): Promise<{ status: "ok"; exportId: string; state: "approved" } | Refusal>;
   list(token: string): Promise<{ status: "ok"; exports: StudentDataExportRow[] } | Refusal>;
+  /**
+   * NF-S-IZVOZ-SVE-SRV: the caller asks for the package of all their own
+   * works. The server made the link's token and hands it to the caller only;
+   * the database keeps its SHA-256 until the package is ready. A second open
+   * export is conflict, a fourth own request within 24 hours too_many.
+   */
+  requestOwn(
+    token: string,
+    tokenHash: Uint8Array,
+  ): Promise<{ status: "ok"; exportId: string } | Refusal>;
   /**
    * Lets a ready link through once and hands `load` the export id inside the
    * same transaction: if `load` throws, the link stays unused.
@@ -60,6 +77,7 @@ const REFUSALS = new Map<unknown, Refusal["status"]>([
   ["ZD409", "conflict"],
   ["ZD410", "gone"],
   ["ZD422", "invalid"],
+  ["ZD429", "too_many"],
 ]);
 
 /** A refusal of the database by its code; anything else, a throw of `load` too, is unavailable. */
@@ -138,6 +156,22 @@ export function createStudentDataExports(withActor: WithActor): StudentDataExpor
       return { status: "ok", exportId, state: "approved" };
     },
 
+    async requestOwn(token, tokenHash) {
+      if (tokenHash.byteLength !== 32) return { status: "invalid" };
+      let rows: Record<string, unknown>[];
+      try {
+        rows = await ask(
+          token,
+          'SELECT app.request_own_student_data_export($1::bytea)::text AS "exportId"',
+          [Buffer.from(tokenHash)],
+        );
+      } catch (error) {
+        return refusal(error);
+      }
+      const exportId = rows.length === 1 ? rows[0]!.exportId : undefined;
+      if (typeof exportId !== "string" || !UUID.test(exportId)) return { status: "unavailable" };
+      return { status: "ok", exportId };
+    },
     async list(token) {
       let rows: Record<string, unknown>[];
       try {
@@ -408,3 +442,14 @@ export function createStudentDataExportWorker(
     },
   };
 }
+
+// NF-S-IZVOZ-SVE-SRV: the worker's reads of a person's own export of all their works.
+export {
+  createOwnStudentDataExportWorker,
+  type OwnExportDeclaration,
+  type OwnExportKey,
+  type OwnExportReads,
+  type OwnExportSubmissionDocument,
+  type OwnExportWork,
+  type OwnStudentDataExportWorkerPort,
+} from "./own.ts";

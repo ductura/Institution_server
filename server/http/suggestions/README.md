@@ -9,3 +9,5 @@ Postavlja pet ruta prijedloga izmjene teksta nastavnika (SRV-ED42-PRIJEDLOZI, PI
 - `POST /api/v1/suggestions/origins` (`collaboration.suggestion-origins.post`, NAS-PROTO-PODRIJETLO-SRV): rasponi prihvaćenih prijedloga vezani uz točno jednu reviziju (`{documentId, revision}`), isti za studenta vlasnika i nastavnike; raspon postoji samo ako je ta revizija došla v4 segmentom čiji su kanonski hashevi prije i poslije točno stanje na kojem je prijedlog prihvaćen i bajtovi koje je prihvaćanje vratilo.
 
 Rukovatelj provjerava kolačić, vrstu sadržaja, tijelo i oblik ugovora; tko smije i stanje prijedloga odlučuje baza kroz `server/database/suggestions`. Tuđi, nepostojeći i neispravan rad je 404, nastavnik ne može odlučiti (403), druga odluka i promijenjeno stanje su 409. Prijedlog sam ne mijenja rad ni njegovu evidenciju.
+
+Prihvaćen prijedlog koji je studentovo spremanje evidencije vezalo uz reviziju pojavljuje se u reprodukciji (`evidence.replay.post`, polje `suggestions`) kao zaseban događaj dnevnika pisanja s verzijom „prije prijedloga” (SRV-PRIJEDLOG-DNEVNIK, [ugovor](../../../docs/contracts/suggestion-writing-log-v1.md)). Ove rute se zbog toga ne mijenjaju.

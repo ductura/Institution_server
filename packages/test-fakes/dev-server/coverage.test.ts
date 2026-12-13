@@ -40,9 +40,11 @@ import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { fakeGradeExportId } from "./isvu-source-routes.ts";
 import { plantRosterImport } from "./roster-import-routes.ts";
+import { plantTeacherImport } from "./teacher-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
+import { seedSubstitution } from "./mentor-substitution-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
@@ -51,8 +53,14 @@ import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./te
 // a scenario here fails this file.
 
 const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
+const TEACHER_IMPORT = "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51";
+const TEACHER_IMPORT_ROWS = [
+  { identifier: "nova.nastavnica@fakultet.invalid", givenName: "Nova", familyName: "Nastavnica" },
+];
 const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
 const OBJECTION = "00000000-0000-4000-8000-000000002102";
+/** NF-A-MENTOR-ZAMJENA-SRV: an invented proposal planted before the scenarios that need one. */
+const SUBSTITUTION_PENDING = "00000000-0000-4000-8000-0000023047b1";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
 /** POST-SRV-MOJE-SESIJE: an invented second session of the student. */
 const SECOND_SESSION = "izmisljena-druga-sesija-studenta-0000000000";
@@ -83,6 +91,27 @@ const ADDIN_RECORD = "00000000-0000-4000-8000-0000000ad001";
 const ADDIN_TOKEN = "T".repeat(43);
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
+// SRV-PREDANO-5: a note beside a passage of the submitted revision 1.
+const FIRST_TEXT_NOTE = "7e470000-0000-4000-8000-000000000001";
+const TEXT_NOTE_POST = {
+  path: `/api/v1/teacher/works/${IDS.document}/revisions/1/text-notes`,
+  as: "nastavnik",
+  method: "POST",
+  headers: ORIGIN,
+  body: {
+    kind: "must",
+    state: "draft",
+    anchor: {
+      nodeId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+      quote: "Izmišljeni izvor",
+      prefix: "",
+      suffix: "",
+      startHint: 0,
+      endHint: 16,
+    },
+    text: "Izmišljeno: dodati navod.",
+  },
+} as const satisfies Step;
 const PROPOSAL_SOURCE = "https://fakultet.example.invalid/akademski-kalendar.pdf";
 const PROPOSAL_LOAD = {
   path: "/api/v1/institution/faculty-exam-term-proposals",
@@ -723,6 +752,34 @@ const SNIPPET_STEP: Step = {
   body: { text: "Dobra struktura rada." },
 };
 
+// SRV-ED-1: the fake numbers plans and items in order (teacher-editor-routes.ts): the first plan
+// is e7ed1000-...-000000000001, its first item ...002; the first bank entry is c1700000-...-01.
+const PLAN_ID = "e7ed1000-0000-4000-8000-000000000001";
+const PLAN_ITEM_ID = "e7ed1000-0000-4000-8000-000000000002";
+const CREATE_PLAN: Step = {
+  path: `/api/v1/works/${IDS.document}/revision-plans`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { revision: 1, items: [{ text: "Izmišljeno: dopunite uvod primjerom." }] },
+};
+const PLAN_RESPONSE: Step = {
+  path: `/api/v1/works/${IDS.document}/revision-plans/${PLAN_ID}/items/${PLAN_ITEM_ID}/steps`,
+  as: "student",
+  headers: ORIGIN,
+  body: { kind: "response", state: "revised" },
+};
+
+// SRV-PLAN-DORADE: a plan with marked items, numbered as the plans above (PLAN_ID first).
+const CREATE_MARKED_PLAN: Step = {
+  path: `/api/v1/works/${IDS.document}/marked-revision-plans`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    revision: 1,
+    items: [{ text: "Izmišljeno: navedite izvor.", label: "sources", priority: "required" }],
+  },
+};
+
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
 const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
@@ -731,6 +788,13 @@ const NOTE_STEP: Step = {
   body: { text: "Bilješka: provjeriti izvor.", anchor: null },
 };
 const TEACHER_NOTE_ID = "d1300000-0000-4000-8000-000000000001";
+// SRV-PREDANO-2: a teacher's own question for the defence.
+const DEFENCE_QUESTION_STEP: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/defence-questions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { text: "Izmišljeno pitanje: koga uzorak ne obuhvaća?", anchor: null },
+};
 
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
 const MENTOR_NOTES = `/api/v1/mentorships/${IDS.mentorship}/notes`;
@@ -860,6 +924,47 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "mentorship.mentor-changes.list.get": {
     request: { path: "/api/v1/notifications/mentor-changes", as: "student" },
+  },
+  // NF-A-MENTOR-ZAMJENA-SRV: the mentor proposes the second teacher; the administrator decides.
+  "mentorship.substitution.post": {
+    request: {
+      path: `/api/v1/mentorships/${IDS.mentorship}/substitutions`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        substituteId: IDS.teacher2,
+        startsAt: "2027-01-11T08:00:00.000Z",
+        endsAt: "2027-01-25T08:00:00.000Z",
+      },
+    },
+  },
+  "mentorship.substitutions.get": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "pending", IDS.teacher2),
+    request: { path: "/api/v1/mentor-substitutions", as: "nastavnik" },
+  },
+  "mentorship.substitution-decision.post": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "pending", IDS.teacher2),
+    request: {
+      path: `/api/v1/institution/mentor-substitutions/${SUBSTITUTION_PENDING}/decision`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { decision: "confirm" },
+    },
+  },
+  "mentorship.substitution-end.post": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "confirmed", IDS.teacher2),
+    request: {
+      path: `/api/v1/mentor-substitutions/${SUBSTITUTION_PENDING}/end`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "mentorship.substitute-notices.list.get": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "confirmed", IDS.teacher2),
+    request: { path: "/api/v1/notifications/mentor-substitutes", as: "student" },
   },
   // SRV-V19-DNEVNIK-UGOVOR: the practice journal; the invented placement exists from the start.
   "practice.placements.post": {
@@ -1603,6 +1708,34 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/roster-imports/${ROSTER_IMPORT}/confirm`,
       as: "administrator",
       body: {},
+    },
+  },
+  // NF-A-UVOZ-NASTAVNIKA-SRV: the preview of a list with one new teacher, then the confirmation and
+  // the read of a planted import.
+  "institution.teacher-imports.post": {
+    request: {
+      path: "/api/v1/institution/admin/teacher-imports",
+      as: "administrator",
+      body: {
+        csv: "identifikator;ime;prezime\r\nnova.nastavnica@fakultet.invalid;Nova;Nastavnica\r\n",
+      },
+    },
+  },
+  "institution.teacher-import-confirm.post": {
+    prepare: (state) =>
+      plantTeacherImport(state, TEACHER_IMPORT, TEACHER_IMPORT_ROWS, new Date(8.64e15)),
+    request: {
+      path: `/api/v1/institution/admin/teacher-imports/${TEACHER_IMPORT}/confirm`,
+      as: "administrator",
+      body: {},
+    },
+  },
+  "institution.teacher-import.get": {
+    prepare: (state) =>
+      plantTeacherImport(state, TEACHER_IMPORT, TEACHER_IMPORT_ROWS, new Date(8.64e15)),
+    request: {
+      path: `/api/v1/institution/admin/teacher-imports/${TEACHER_IMPORT}`,
+      as: "administrator",
     },
   },
   // SRV-V22-ISVU-POPIS: the trial source's courses of a year, and the preview of one course's students.
@@ -2574,6 +2707,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "resolved" },
     },
   },
+  // NF-O-PRIJAVE-SRV: the administrator passes the technical report on, the
+  // operator (an administrator stands in) reads the inbox and answers.
+  "support.problem-report-escalations.post": {
+    request: {
+      path: "/api/v1/problem-reports/escalations",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { reference: "PR-3B4C5D6E7F" },
+    },
+  },
+  "ops.problem-reports.get": { request: { path: "/api/v1/ops/problem-reports", as: "operater" } },
+  "ops.problem-report-updates.post": {
+    request: {
+      path: "/api/v1/ops/problem-reports/updates",
+      as: "operater",
+      headers: ORIGIN,
+      body: { reference: "PR-0A1B2C3D4E", state: "in_progress", assigneeId: null },
+    },
+  },
+  "support.my-problem-reports.get": {
+    request: { path: "/api/v1/me/problem-reports", as: "student" },
+  },
   "institution.admin-actions.get": {
     request: { path: "/api/v1/institution/admin-actions", as: "administrator" },
   },
@@ -2652,6 +2807,51 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "DELETE",
       headers: ORIGIN,
+    },
+  },
+  // SRV-ED-1: the use counts of the comment bank and the revision plans of a work (NAST-4).
+  "teacher.comment-bank-usage.get": {
+    before: [BANK_STEP],
+    request: { path: "/api/v1/teacher/comment-bank-usage", as: "nastavnik" },
+  },
+  "teacher.comment-bank-use.post": {
+    before: [BANK_STEP],
+    request: {
+      path: `/api/v1/teacher/comment-bank/${BANK_ENTRY_ID}/uses`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "work.revision-plans.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
+    request: { path: `/api/v1/works/${IDS.document}/revision-plans`, as: "student" },
+  },
+  "work.revision-plans.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_PLAN,
+  },
+  "work.revision-plan-steps.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
+    request: PLAN_RESPONSE,
+  },
+  // SRV-PLAN-DORADE: the teacher confirms a marked plan, both read the marks, the student asks
+  // for a review of it once a revision request is open (the same rule as the revision send).
+  "work.marked-revision-plans.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_MARKED_PLAN,
+  },
+  "work.revision-plan-marks.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_MARKED_PLAN],
+    request: { path: `/api/v1/works/${IDS.document}/revision-plan-marks`, as: "student" },
+  },
+  "work.revision-plan-review.post": {
+    before: [commit("izmisljena-transakcija-1", 0), createRequest, CREATE_MARKED_PLAN],
+    request: {
+      path: `/api/v1/works/${IDS.document}/revision-plans/${PLAN_ID}/review`,
+      as: "student",
+      headers: ORIGIN,
+      body: { message: null },
     },
   },
   // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
@@ -3779,6 +3979,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.retention-warnings.list.get": {
     request: { path: "/api/v1/notifications/retention-warnings", as: "student" },
   },
+  // NF-S-PRODULJ-OBAV: rows are covered by deadline-request-notification-routes.test.ts.
+  "notifications.deadline-requests.list.get": {
+    request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
+  },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },
   },
@@ -3900,6 +4104,44 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // SRV-PUSH: Web Push is on in the fake with an invented key; the subscription and the switches are kept per account.
+  "push.status.get": { request: { path: "/api/v1/push", as: "student" } },
+  "push.subscription.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/push/subscription",
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1",
+        keys: {
+          p256dh:
+            "BCKJTZejc05MNHYvf8VVrdvek1JPDgwACEjnWiHRvDnV2pF1PRPxlFCBCKSi5DNFSvtJoNAnZTR2hkWtOxabYIg",
+          auth: "Jg5HRNWQ475bysx4SjIoaQ",
+        },
+        expirationTime: null,
+      },
+    },
+  },
+  "push.subscription.delete": {
+    request: {
+      method: "DELETE",
+      path: "/api/v1/push/subscription",
+      as: "student",
+      headers: ORIGIN,
+      body: { endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1" },
+    },
+  },
+  "push.preferences.get": { request: { path: "/api/v1/push/preferences", as: "student" } },
+  "push.preferences.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/push/preferences",
+      as: "student",
+      headers: ORIGIN,
+      body: { revision: true, deadline: false, mentorComment: true },
+    },
+  },
   "work.milestone-versions.cloud-source.get": {
     prepare: (state) => {
       registerFakeCloudMilestoneVersion(state, {
@@ -3990,6 +4232,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },
+  "teacher.defence-questions.get": {
+    before: [DEFENCE_QUESTION_STEP],
+    request: { path: `/api/v1/teacher/works/${IDS.document}/defence-questions`, as: "nastavnik" },
+  },
+  "teacher.defence-questions.post": { request: DEFENCE_QUESTION_STEP },
   "teacher.note.delete": {
     before: [NOTE_STEP],
     request: {
@@ -4264,6 +4511,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.mentor-workload.get": {
     request: { path: "/api/v1/institution/mentor-workload", as: "administrator" },
   },
+  "institution.reports-export.get": {
+    request: {
+      path: "/api/v1/institution/reports/export?report=activity&week=2026-W48&format=csv",
+      as: "administrator",
+    },
+  },
   "institution.usage-metrics.get": {
     request: { path: "/api/v1/institution/usage-metrics", as: "administrator" },
   },
@@ -4338,8 +4591,187 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assessment: 1, note: "Napomena." },
     },
   },
+  "teacher.reading-progress.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/reading-progress`, as: "nastavnik" },
+  },
+  "teacher.reading-progress.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/reading-progress`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
+  },
+  "teacher.private-notes.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/private-notes`, as: "nastavnik" },
+  },
+  "teacher.private-notes.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/private-notes`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
+    },
+  },
+  "teacher.text-notes.get": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/revisions/1/text-notes`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.text-notes.post": {
+    before: SUBMIT_STEPS,
+    request: TEXT_NOTE_POST,
+  },
+  "teacher.text-note.patch": {
+    before: [...SUBMIT_STEPS, TEXT_NOTE_POST],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/text-notes/${FIRST_TEXT_NOTE}`,
+      as: "nastavnik",
+      method: "PATCH",
+      headers: ORIGIN,
+      body: { rev: 1, state: "confirmed" },
+    },
+  },
+  "teacher.text-note.delete": {
+    before: [...SUBMIT_STEPS, TEXT_NOTE_POST],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/text-notes/${FIRST_TEXT_NOTE}`,
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "student.text-notes.get": {
+    request: {
+      path: `/api/v1/student/works/${IDS.document}/revisions/1/text-notes`,
+      as: "student",
+    },
+  },
+  // SRV-PREDANO-4: the mentor's closing review, published once the work is submitted.
+  "teacher.work-conclusion.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion`, as: "nastavnik" },
+  },
+  "teacher.work-conclusion.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { text: "Izmišljeni osvrt." },
+    },
+  },
+  "teacher.work-conclusion-publish.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "student.work-conclusion.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/conclusion`, as: "student" },
+  },
+  // SRV-PREDANO-6: the locked draft, the idempotent package and the export of the published fields.
+  "teacher.work-conclusion-draft.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`, as: "nastavnik" },
+  },
+  "teacher.work-conclusion-draft.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { text: "Izmišljeni osvrt.", rev: null },
+    },
+  },
+  "teacher.work-conclusion-packages.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt.", rev: null },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/packages`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { rev: 1 },
+    },
+  },
+  "teacher.work-conclusion-export.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion/export`, as: "nastavnik" },
+  },
+  "student.work-conclusion-export.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/conclusion/export`, as: "student" },
   },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },
@@ -4604,6 +5036,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         note: "IZMISLJENA-PROVJERA-2026-01",
       },
     },
+  },
+  "student.data-exports.post": {
+    request: { path: "/api/v1/student/data-exports", as: "student", body: {} },
   },
   "institution.student-data-exports-approve.post": {
     // A request the clerk made: the administrator, who did not request it, approves.

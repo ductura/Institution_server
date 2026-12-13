@@ -240,7 +240,81 @@ describe("agreed tasks", () => {
       done: true,
       markedAt: "2026-12-05T08:15:00.000Z",
       createdAt: "2026-12-04T12:00:00.000Z",
+      kind: null,
+      dueOn: null,
     });
+  });
+
+  it("answers the kind and the deadline of a task as the list reads them (SRV-ED-1)", async () => {
+    query
+      .mockReturnValueOnce([{ id: TASK }])
+      .mockReturnValueOnce([
+        { ...taskRow(true), ...dbRow({ kind: "student_task", dueOn: "2026-12-20" }) },
+      ]);
+    const response = await send(`works/doc-izmisljeni/consultation-tasks/${TASK}/mark`, {
+      done: true,
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ kind: "student_task", dueOn: "2026-12-20" });
+  });
+
+  it("adds a task with its kind and deadline and passes them to the function", async () => {
+    query
+      .mockReturnValueOnce([{ id: TASK }])
+      .mockReturnValueOnce([
+        { ...taskRow(false), ...dbRow({ kind: "open_question", dueOn: "2026-12-20" }) },
+      ]);
+    const response = await send(`works/doc-izmisljeni/consultation-records/${RECORD}/tasks`, {
+      text: "Izmišljeni zadatak.",
+      kind: "open_question",
+      dueOn: "2026-12-20",
+    });
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ kind: "open_question", dueOn: "2026-12-20" });
+    expect(query.mock.calls[0]?.[0]).toContain("add_consultation_task_v2");
+    expect(query.mock.calls[0]?.[1]).toEqual([
+      "doc-izmisljeni",
+      RECORD,
+      "Izmišljeni zadatak.",
+      "open_question",
+      "2026-12-20",
+    ]);
+  });
+
+  it("adds a plain task with a null kind and deadline", async () => {
+    query.mockReturnValueOnce([{ id: TASK }]).mockReturnValueOnce([taskRow(false)]);
+    const response = await send(`works/doc-izmisljeni/consultation-records/${RECORD}/tasks`, {
+      text: "Izmišljeni zadatak.",
+    });
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ kind: null, dueOn: null });
+    expect(query.mock.calls[0]?.[1]).toEqual([
+      "doc-izmisljeni",
+      RECORD,
+      "Izmišljeni zadatak.",
+      null,
+      null,
+    ]);
+  });
+
+  it("is 422 for a day that does not exist or a kind that is not one, before the database", async () => {
+    const path = `works/doc-izmisljeni/consultation-records/${RECORD}/tasks`;
+    expect((await send(path, { text: "Zadatak.", dueOn: "2026-02-30" })).status).toBe(422);
+    expect((await send(path, { text: "Zadatak.", dueOn: "2026-13-01" })).status).toBe(422);
+    expect((await send(path, { text: "Zadatak.", dueOn: "20.12.2026." })).status).toBe(422);
+    expect((await send(path, { text: "Zadatak.", kind: "nepoznata" })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("is 422 for a deadline the function refuses (before the meeting)", async () => {
+    query.mockImplementationOnce(() => {
+      throw refusal("ZD422");
+    });
+    const response = await send(`works/doc-izmisljeni/consultation-records/${RECORD}/tasks`, {
+      text: "Zadatak.",
+      dueOn: "2026-01-01",
+    });
+    expect(response.status).toBe(422);
   });
 
   it("reads a refusal of the database as 404, as the consultation records do", async () => {
