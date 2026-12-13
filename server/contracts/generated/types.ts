@@ -1163,6 +1163,41 @@ export type Operations = {
     success: { status: 200; body: { "requests": ({ "requestId": string; "teacherId": string; "teacherName": { "givenName": string; "familyName": string } | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "requestedAt": string; "state": "requested"; "endedAt": null; "mentorshipId": null; "declineReason"?: null } | { "requestId": string; "teacherId": string; "teacherName": { "givenName": string; "familyName": string } | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "requestedAt": string; "state": "approved"; "endedAt": string; "mentorshipId": string; "declineReason"?: null } | { "requestId": string; "teacherId": string; "teacherName": { "givenName": string; "familyName": string } | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "requestedAt": string; "state": "declined"; "endedAt": string; "mentorshipId": null; "declineReason"?: string | null } | { "requestId": string; "teacherId": string; "teacherName": { "givenName": string; "familyName": string } | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "requestedAt": string; "state": "withdrawn"; "endedAt": string; "mentorshipId": null; "declineReason"?: null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
+  "mentorship.substitute-notices.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "mentor_substitute"; "targetId": string; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "substituteName": { "givenName": string; "familyName": string } | null; "startsAt": string; "endsAt": string; "status": "pending" | "scheduled" | "active" | "expired" | "declined" | "ended"; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "mentorship.substitution-decision.post": {
+    params: { "substitutionId": string };
+    query: undefined;
+    body: { "decision": "confirm" | "decline" };
+    success: { status: 200; body: { "substitutionId": string; "status": "scheduled" | "active" | "declined" }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable" | "unsupported_media_type" | "invalid_json" | "conflict";
+  };
+  "mentorship.substitution-end.post": {
+    params: { "substitutionId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "substitutionId": string; "status": "ended" }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable";
+  };
+  "mentorship.substitution.post": {
+    params: { "mentorshipId": string };
+    query: undefined;
+    body: { "substituteId": string; "startsAt": string; "endsAt": string };
+    success: { status: 201; body: { "substitutionId": string; "status": "pending" }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
+  };
+  "mentorship.substitutions.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "substitutions": ({ "substitutionId": string; "part": "mentor" | "substitute" | "student" | "admin"; "mentorshipId": string; "assignmentId": string | null; "studentId": string | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "mentorId": string; "mentorName": { "givenName": string; "familyName": string } | null; "substituteId": string; "substituteName": { "givenName": string; "familyName": string } | null; "startsAt": string; "endsAt": string; "status": "pending" | "scheduled" | "active" | "expired" | "declined" | "ended"; "proposedAt": string; "decidedAt": string | null; "endedAt": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "unavailable";
+  };
   "mentorship.transfer-preview.get": {
     params: { "teacherId": string };
     query: undefined;

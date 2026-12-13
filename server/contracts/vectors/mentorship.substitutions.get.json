@@ -1,0 +1,306 @@
+{
+  "route": "mentorship.substitutions.get",
+  "vectors": [
+    {
+      "name": "mentor-proposals",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zamjena-00001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "substitutions": [
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b2",
+              "part": "mentor",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": "00000000-0000-4000-8000-0000023047c1",
+              "studentId": "00000000-0000-4000-8000-0000023047d1",
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": {
+                "givenName": "Izmišljeni",
+                "familyName": "Mentor"
+              },
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": {
+                "givenName": "Izmišljena",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "pending",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": null,
+              "endedAt": null
+            },
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b1",
+              "part": "mentor",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": "00000000-0000-4000-8000-0000023047c1",
+              "studentId": "00000000-0000-4000-8000-0000023047d1",
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": {
+                "givenName": "Izmišljeni",
+                "familyName": "Mentor"
+              },
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": {
+                "givenName": "Izmišljena",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "ended",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": "2026-12-11T09:00:00.000Z",
+              "endedAt": "2026-12-15T09:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "substitute",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-zamjenice-zamjena-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "substitutions": [
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b1",
+              "part": "substitute",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": "00000000-0000-4000-8000-0000023047c1",
+              "studentId": "00000000-0000-4000-8000-0000023047d1",
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": {
+                "givenName": "Izmišljeni",
+                "familyName": "Mentor"
+              },
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": {
+                "givenName": "Izmišljena",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "active",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": "2026-12-11T09:00:00.000Z",
+              "endedAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "student",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "substitutions": [
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b3",
+              "part": "student",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": "00000000-0000-4000-8000-0000023047c1",
+              "studentId": "00000000-0000-4000-8000-0000023047d1",
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": null,
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": {
+                "givenName": "Izmišljena",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2027-02-01T08:00:00.000Z",
+              "endsAt": "2027-02-15T08:00:00.000Z",
+              "status": "scheduled",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": "2026-12-11T09:00:00.000Z",
+              "endedAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "admin",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-zamjena-001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "substitutions": [
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b1",
+              "part": "admin",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": null,
+              "studentId": null,
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": {
+                "givenName": "Izmišljeni",
+                "familyName": "Mentor"
+              },
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": {
+                "givenName": "Izmišljena",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "active",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": "2026-12-11T09:00:00.000Z",
+              "endedAt": null
+            },
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b4",
+              "part": "admin",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": null,
+              "studentId": null,
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": {
+                "givenName": "Izmišljeni",
+                "familyName": "Mentor"
+              },
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": null,
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "declined",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": "2026-12-11T10:00:00.000Z",
+              "endedAt": null
+            },
+            {
+              "substitutionId": "00000000-0000-4000-8000-0000023047b5",
+              "part": "admin",
+              "mentorshipId": "00000000-0000-4000-8000-0000023047a1",
+              "assignmentId": null,
+              "studentId": null,
+              "workType": "master_thesis",
+              "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
+              "mentorName": {
+                "givenName": "Izmišljeni",
+                "familyName": "Mentor"
+              },
+              "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
+              "substituteName": {
+                "givenName": "Izmišljena",
+                "familyName": "Zamjenica"
+              },
+              "startsAt": "2026-12-21T08:00:00.000Z",
+              "endsAt": "2027-01-08T08:00:00.000Z",
+              "status": "expired",
+              "proposedAt": "2026-12-10T09:00:00.000Z",
+              "decidedAt": "2026-12-11T09:00:00.000Z",
+              "endedAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "substitutions": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000230473f"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zamjena-000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000002304740"
+        }
+      }
+    }
+  ]
+}

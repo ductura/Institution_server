@@ -43,6 +43,7 @@ import { plantRosterImport } from "./roster-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
+import { seedSubstitution } from "./mentor-substitution-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
@@ -53,6 +54,8 @@ import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./te
 const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
 const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
 const OBJECTION = "00000000-0000-4000-8000-000000002102";
+/** NF-A-MENTOR-ZAMJENA-SRV: an invented proposal planted before the scenarios that need one. */
+const SUBSTITUTION_PENDING = "00000000-0000-4000-8000-0000023047b1";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
 /** POST-SRV-MOJE-SESIJE: an invented second session of the student. */
 const SECOND_SESSION = "izmisljena-druga-sesija-studenta-0000000000";
@@ -879,6 +882,47 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "mentorship.mentor-changes.list.get": {
     request: { path: "/api/v1/notifications/mentor-changes", as: "student" },
+  },
+  // NF-A-MENTOR-ZAMJENA-SRV: the mentor proposes the second teacher; the administrator decides.
+  "mentorship.substitution.post": {
+    request: {
+      path: `/api/v1/mentorships/${IDS.mentorship}/substitutions`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        substituteId: IDS.teacher2,
+        startsAt: "2027-01-11T08:00:00.000Z",
+        endsAt: "2027-01-25T08:00:00.000Z",
+      },
+    },
+  },
+  "mentorship.substitutions.get": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "pending", IDS.teacher2),
+    request: { path: "/api/v1/mentor-substitutions", as: "nastavnik" },
+  },
+  "mentorship.substitution-decision.post": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "pending", IDS.teacher2),
+    request: {
+      path: `/api/v1/institution/mentor-substitutions/${SUBSTITUTION_PENDING}/decision`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { decision: "confirm" },
+    },
+  },
+  "mentorship.substitution-end.post": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "confirmed", IDS.teacher2),
+    request: {
+      path: `/api/v1/mentor-substitutions/${SUBSTITUTION_PENDING}/end`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "mentorship.substitute-notices.list.get": {
+    prepare: (state) => seedSubstitution(state, SUBSTITUTION_PENDING, "confirmed", IDS.teacher2),
+    request: { path: "/api/v1/notifications/mentor-substitutes", as: "student" },
   },
   // SRV-V19-DNEVNIK-UGOVOR: the practice journal; the invented placement exists from the start.
   "practice.placements.post": {
