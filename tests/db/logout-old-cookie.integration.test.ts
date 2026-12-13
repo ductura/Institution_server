@@ -3855,6 +3855,7 @@ const SESSION_ROUTES = {
     }),
     live: 403,
   },
+  // NF-S-IZVOZ-SVE-SRV: the live session records its own export (removed in afterAll).
   "student.data-exports.post": {
     path: "/api/v1/student/data-exports",
     body: () => ({}),
@@ -5340,6 +5341,12 @@ afterAll(async () => {
   ]);
   // The live session of student.qual-codes.post made a code of its own: it refers to user_account too.
   await admin.query("DELETE FROM institution.qual_code WHERE institution_id = $1", [institution]);
+  // The live session of student.data-exports.post recorded an own export, which refers to
+  // user_account; the table refuses every removal by trigger, so it goes with triggers off.
+  await admin.query(
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM app.student_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
+  );
   // user_preference, problem_report and user_pins refer to user_account, so they go first.
   for (const table of [
     "user_preference",
