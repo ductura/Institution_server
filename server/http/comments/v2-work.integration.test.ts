@@ -15,6 +15,7 @@ const COOKIE = `__Host-ductus_session=${"C".repeat(43)}`;
 const DOC = "izmisljeni-rad-v2";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000e3";
 const PACKAGE = "paket-izmisljeni-v2-komentari";
+const REVIEWED_AT = new Date("2026-11-21T09:00:00.000Z");
 
 let running: Running | undefined;
 afterEach(async () => {
@@ -47,8 +48,11 @@ async function serve(work: V2Work, route = "changes-since-review") {
     if (text.includes("app.my_submitted_round")) {
       return { rows: [{ fromRevision: "2", toRevision: "5" }], rowCount: 1 };
     }
-    if (text.includes("collaboration.get_work_review")) {
-      return { rows: [{ reviewedRevision: "1", currentRevision: "3" }], rowCount: 1 };
+    if (text.includes("collaboration.get_work_review_v2")) {
+      return {
+        rows: [{ reviewedRevision: "1", reviewedAt: REVIEWED_AT, currentRevision: "3" }],
+        rowCount: 1,
+      };
     }
     if (text.includes("app.teacher_work_get")) {
       const row = {
@@ -83,6 +87,7 @@ it("answers the changes of a document v2 work replayed from v2 revision 0", asyn
   expect(response.status).toBe(200);
   expect(await response.json()).toStrictEqual({
     reviewedRevision: 1,
+    reviewedAt: REVIEWED_AT.toISOString(),
     currentRevision: 3,
     fromRevision: 1,
     toRevision: 3,

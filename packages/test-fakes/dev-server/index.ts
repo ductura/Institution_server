@@ -81,6 +81,7 @@ import { TEACHER_COURSE_PASSING_RULES_HANDLERS } from "./teacher-course-passing-
 import { COURSE_SYLLABUS_HANDLERS } from "./course-syllabus-routes.ts";
 import { COURSE_WEEKLY_PLAN_HANDLERS } from "./course-weekly-plan-routes.ts";
 import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
+import { CONVERSATION_HANDLERS } from "./conversations-routes.ts";
 import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
@@ -94,12 +95,14 @@ import { PRACTICE_FEEDBACK_HANDLERS } from "./practice-feedback-routes.ts";
 import { INTERVIEW_QUESTION_SUGGESTION_HANDLERS } from "./interview-question-suggestions-routes.ts";
 import { UPCOMING_DEADLINES_HANDLERS } from "./upcoming-deadlines-routes.ts";
 import { CALENDAR_FEED_HANDLERS } from "./calendar-feed-routes.ts";
+import { PROFILE_SESSIONS_HANDLERS } from "./profile-sessions-routes.ts";
 import { DEADLINE_CALENDAR_HANDLERS } from "./deadline-calendar-routes.ts";
 import { QUALITATIVE_MATERIALS_HANDLERS } from "./qualitative-materials-routes.ts";
 import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts";
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
+import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
@@ -262,6 +265,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COURSE_SYLLABUS_HANDLERS,
   ...COURSE_WEEKLY_PLAN_HANDLERS,
   ...COURSE_ANNOUNCEMENT_HANDLERS,
+  ...CONVERSATION_HANDLERS,
   ...ASSESSMENT_OBJECTION_HANDLERS,
   ...RETENTION_WARNING_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
@@ -277,6 +281,8 @@ export const DEV_HANDLERS: Handlers = {
   ...INTERVIEW_QUESTION_SUGGESTION_HANDLERS,
   ...UPCOMING_DEADLINES_HANDLERS,
   ...CALENDAR_FEED_HANDLERS,
+  // POST-SRV-MOJE-SESIJE: the own sessions of the signed-in person.
+  ...PROFILE_SESSIONS_HANDLERS,
   ...DEADLINE_CALENDAR_HANDLERS,
   ...QUALITATIVE_MATERIALS_HANDLERS,
   ...QUALITATIVE_SEGMENTS_HANDLERS,
@@ -286,6 +292,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...APP_ADMIN_HANDLERS,
   ...FEEDBACK_SNIPPET_HANDLERS,
+  ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

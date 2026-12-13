@@ -18,9 +18,11 @@ import {
   type State,
 } from "./index.ts";
 import { fakeCloudConnect } from "./cloud-import-routes.ts";
+import { DEMO_CONVERSATION_ID } from "./conversations-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { plantCalendarFeed } from "./calendar-feed-routes.ts";
+import { fakeSessionId } from "./profile-sessions-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
 import { fakeImportIds } from "./import-routes.ts";
 import {
@@ -52,6 +54,8 @@ const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
 const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
 const OBJECTION = "00000000-0000-4000-8000-000000002102";
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
+/** POST-SRV-MOJE-SESIJE: an invented second session of the student. */
+const SECOND_SESSION = "izmisljena-druga-sesija-studenta-0000000000";
 type Scenario = {
   readonly before?: readonly Step[];
   readonly prepare?: (state: State) => void;
@@ -1882,6 +1886,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "settings.values.put": {
     request: { path: "/api/v1/settings/values", as: "student", method: "PUT", body: SETTING },
   },
+  // POST-SRV-OSOBNO-TEMELJ: the caller's personal settings.
+  "settings.personal.get": { request: { path: "/api/v1/settings/personal", as: "student" } },
+  "settings.personal.patch": {
+    request: {
+      path: "/api/v1/settings/personal",
+      as: "student",
+      method: "PATCH",
+      body: { values: [{ key: "notifications.email", value: false }] },
+    },
+  },
   "sources.lookup.post": {
     request: {
       path: "/api/v1/sources/lookup",
@@ -2018,6 +2032,39 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.course-announcements.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/announcements`, as: "student" },
   },
+  // PORUKE-SRV: conversations between the users of one institution.
+  "messages.conversations.get": {
+    request: { path: "/api/v1/conversations", as: "student" },
+  },
+  "messages.conversations.post": {
+    request: {
+      path: "/api/v1/conversations",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { participantIds: [IDS.student2], body: "Izmišljena prva poruka." },
+    },
+  },
+  "messages.conversation-messages.get": {
+    request: { path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/messages`, as: "student" },
+  },
+  "messages.conversation-messages.post": {
+    request: {
+      path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/messages`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { body: "Izmišljeni odgovor." },
+    },
+  },
+  "messages.read.post": {
+    request: {
+      path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/read`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
   "student.course-syllabus.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/syllabus`, as: "student" },
   },
@@ -2104,6 +2151,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "profile.upcoming-deadlines.get": {
     request: { path: "/api/v1/me/upcoming-deadlines?limit=2", as: "student" },
+  },
+  "profile.sessions.get": {
+    request: { path: "/api/v1/profile/sessions", as: "student" },
+  },
+  "profile.session-close.post": {
+    prepare: (state) => state.sessions.set(SECOND_SESSION, IDS.student),
+    request: {
+      path: `/api/v1/profile/sessions/${fakeSessionId(SECOND_SESSION)}/close`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
+  },
+  "profile.sessions-close-others.post": {
+    prepare: (state) => state.sessions.set(SECOND_SESSION, IDS.student),
+    request: {
+      path: "/api/v1/profile/sessions/close-others",
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+    },
   },
   "student.calendar-feed.get": {
     request: { path: "/api/v1/student/calendar-feed", as: "student" },
@@ -2579,6 +2647,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "DELETE",
       headers: ORIGIN,
     },
+  },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
+  // for the application administrator, who reads the list.
+  "lekta.faculty-requests.post": {
+    request: {
+      path: "/api/v1/lekta/faculty-requests",
+      as: "student",
+      headers: ORIGIN,
+      body: { facultyName: "Izmišljeni fakultet", studyName: "Izmišljeni studij" },
+    },
+  },
+  "app-admin.lekta-faculty-requests.get": {
+    before: [
+      {
+        path: "/api/v1/lekta/faculty-requests",
+        as: "student",
+        headers: ORIGIN,
+        body: { facultyName: "Izmišljeni fakultet" },
+      },
+    ],
+    request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },
   },
   // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
   "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
@@ -3592,6 +3681,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "notifications.course-announcements.list.get": {
     request: { path: "/api/v1/notifications/course-announcements", as: "student" },
+  },
+  "notifications.conversation-messages.list.get": {
+    request: { path: "/api/v1/notifications/conversation-messages", as: "student" },
   },
   // NF-S-ROK-BRISANJA-SRV: rows with a date are covered by retention-warning-routes.test.ts.
   "notifications.retention-warnings.list.get": {

@@ -802,6 +802,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7262447496",
   },
+  // POST-SRV-MOJE-SESIJE (Ductus#2071): the own sessions of the signed-in person; Ductus has no such route.
+  "app/api/profile/sessions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
+  "app/api/profile/sessions/[sessionId]/close/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
+  "app/api/profile/sessions/close-others/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7659196208",
+  },
   // STU-KALENDAR-VEZA (Ductus#2071): the permanent calendar link of a student; Ductus has no such route.
   "app/api/student/calendar-feed/route.ts": {
     methods: ["GET", "POST", "DELETE"],
@@ -1061,6 +1074,22 @@ export const SERVER_SOURCES: Readonly<
   },
   "app/api/teacher/feedback-snippets/[snippetId]/route.ts": {
     methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE (Ductus#2071, c.7636772975): Lekta's waiting
+  // list, "ask for your faculty"; no Ductus route.
+  "app/api/lekta/faculty-requests/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/app-admin/lekta-faculty-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  // POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026., settings and sounds): the
+  // caller's personal settings, read and written together; no Ductus route.
+  "app/api/settings/personal/route.ts": {
+    methods: ["GET", "PATCH"],
     source: "danielrisavi77-create/Ductus#2071",
   },
   // NF-O-ALARMI-SRV (orchestrator 6. 12. 2026.): the operator's board of alarms
@@ -1507,6 +1536,23 @@ export const SERVER_SOURCES: Readonly<
   "app/api/notifications/course-announcements/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064 (NF-N-OBJAVA-SRV, orchestrator 6 Dec 2026)",
+  },
+  // PORUKE-SRV (Ductus#2071): conversations between the users of one institution; Ductus has no such routes.
+  "app/api/conversations/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
+  "app/api/conversations/[conversationId]/messages/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
+  "app/api/conversations/[conversationId]/read/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
+  },
+  "app/api/notifications/conversation-messages/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
   },
   // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice;
   // no Ductus route.

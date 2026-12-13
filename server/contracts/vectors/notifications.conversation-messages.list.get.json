@@ -1,0 +1,223 @@
+{
+  "route": "notifications.conversation-messages.list.get",
+  "vectors": [
+    {
+      "name": "inbox",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000000351051",
+              "kind": "conversation_message",
+              "targetId": "00000000-0000-4000-8000-0000003510c2",
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "messageId": "00000000-0000-4000-8000-000000351033",
+              "createdAt": "2026-12-14T10:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000351052",
+              "kind": "conversation_message",
+              "targetId": "00000000-0000-4000-8000-0000003510c1",
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "messageId": "00000000-0000-4000-8000-000000351031",
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "readAt": "2026-12-14T09:03:00.000Z",
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "more-than-a-page",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000000351051",
+              "kind": "conversation_message",
+              "targetId": "00000000-0000-4000-8000-0000003510c2",
+              "conversationId": "00000000-0000-4000-8000-0000003510c2",
+              "messageId": "00000000-0000-4000-8000-000000351033",
+              "createdAt": "2026-12-14T10:00:00.000Z",
+              "readAt": null,
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": "00000000-0000-4000-8000-000000351051"
+        }
+      }
+    },
+    {
+      "name": "next-page",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-000000351051"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "00000000-0000-4000-8000-000000351052",
+              "kind": "conversation_message",
+              "targetId": "00000000-0000-4000-8000-0000003510c1",
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "messageId": "00000000-0000-4000-8000-000000351031",
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "readAt": "2026-12-14T09:03:00.000Z",
+              "archivedAt": null,
+              "snoozedUntil": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "no-notifications",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [],
+          "nextBefore": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000003510c4"
+        }
+      }
+    },
+    {
+      "name": "cursor-not-own",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        },
+        "query": {
+          "before": "00000000-0000-4000-8000-00000035105f"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000003510c5"
+        }
+      }
+    },
+    {
+      "name": "invalid-cursor",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        },
+        "query": {
+          "before": "neispravno"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000003510c6"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000003510c7"
+        }
+      }
+    }
+  ]
+}

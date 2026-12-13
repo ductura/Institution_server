@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9028);
+SELECT plan(9499);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -228,7 +228,7 @@ SELECT bag_eq(
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal',
-        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof',
+        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
@@ -264,6 +264,8 @@ SELECT bag_eq(
         'course_week', 'course_week_material', 'course_week_assignment',
         -- NF-N-OBJAVA-SRV: announcements of a course; cells in this file and 336-course-announcement.sql.
         'course_announcement',
+        -- PORUKE-SRV: conversations between the users of one institution; cells in this file and 353-conversation-messages.sql.
+        'conversation', 'conversation_member', 'conversation_message', 'conversation_read',
         -- NF-A-MENTOR-PRIJENOS-SRV: the transfer of a mentor's work; cells in this file and 345-mentorship-transfer.sql.
         'mentorship_transfer', 'mentorship_transfer_item',
         -- NF-N-ISVU-OCJ-SRV: the export of grades to the ISVU source (no grade stored); cells in this file and 345-isvu-grade-export.sql.
@@ -410,6 +412,9 @@ SELECT bag_eq(
     'work_rules_choice: work_rules_choice_owner ALL to ductus_identity',
     -- POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, only through the RPCs (351-feedback-snippet.sql).
     'feedback_snippet: feedback_snippet_owner ALL to ductus_identity',
+    -- SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list and its daily quota, only through the RPCs (352-lekta-faculty-request.sql).
+    'lekta_faculty_request: lekta_faculty_request_owner ALL to ductus_identity',
+    'lekta_faculty_request_quota: lekta_faculty_request_quota_owner ALL to ductus_identity',
     'work_attachment: work_attachment_owner ALL to ductus_identity',
     'research_attachment: research_attachment_owner ALL to ductus_identity',
     'research_attachment_version: research_attachment_version_owner ALL to ductus_identity',
@@ -474,6 +479,10 @@ SELECT bag_eq(
     'course_week_material: course_week_material_owner ALL to ductus_identity',
     'course_week_assignment: course_week_assignment_owner ALL to ductus_identity',
     'course_announcement: course_announcement_owner ALL to ductus_identity',
+    'conversation: conversation_owner ALL to ductus_identity',
+    'conversation_member: conversation_member_owner ALL to ductus_identity',
+    'conversation_message: conversation_message_owner ALL to ductus_identity',
+    'conversation_read: conversation_read_owner ALL to ductus_identity',
     'mentorship_transfer: mentorship_transfer_owner ALL to ductus_identity',
     'mentorship_transfer_item: mentorship_transfer_item_owner ALL to ductus_identity',
     'isvu_grade_export: isvu_grade_export_owner ALL to ductus_identity',
@@ -589,6 +598,10 @@ SELECT bag_eq(
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
         -- NF-N-OBJAVA-SRV: an announcement of a course is append-only.
         'course_announcement: course_announcement_append_only 27 O', 'course_announcement: course_announcement_no_truncate 34 O',
+        -- PORUKE-SRV: a conversation, its members and its messages are append-only (the read mark changes).
+        'conversation: conversation_append_only 27 O', 'conversation: conversation_no_truncate 34 O',
+        'conversation_member: conversation_member_append_only 27 O', 'conversation_member: conversation_member_no_truncate 34 O',
+        'conversation_message: conversation_message_append_only 27 O', 'conversation_message: conversation_message_no_truncate 34 O',
         -- NF-A-MENTOR-PRIJENOS-SRV: a transfer and its items are append-only.
         'mentorship_transfer: mentorship_transfer_append_only 27 O', 'mentorship_transfer: mentorship_transfer_no_truncate 34 O',
         'mentorship_transfer_item: mentorship_transfer_item_append_only 27 O', 'mentorship_transfer_item: mentorship_transfer_item_no_truncate 34 O',
@@ -810,6 +823,10 @@ SELECT bag_eq(
     'create_feedback_snippet(p_body text, p_shared_course_id uuid) definer app',
     'update_feedback_snippet(p_id uuid, p_body text, p_shared_course_id uuid) definer app',
     'delete_feedback_snippet(p_id uuid) definer app',
+    -- SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list (352-lekta-faculty-request.sql).
+    'lekta_request_name(p_name text)',
+    'submit_lekta_faculty_request(p_faculty_name text, p_study_name text) definer app',
+    'lekta_faculty_requests() definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
     'guidance_work_role(p_assignment_id uuid, p_student_id uuid)',
     'guidance_course_role(p_course_id uuid)',
@@ -1083,7 +1100,16 @@ SELECT bag_eq(
     -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
     'list_assessment_objection_notifications(p_before uuid) definer app',
     'assessment_objection_trail(p_before uuid) definer app',
-    -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (352-retention-warning.sql).
+    -- PORUKE-SRV: conversations between the users of one institution (353-conversation-messages.sql).
+    'is_conversation_member(p_user_id uuid, p_conversation_id uuid)',
+    'write_conversation_message(p_user_id uuid, p_conversation_id uuid, p_body text)',
+    'start_conversation(p_participants uuid[], p_title text, p_body text) definer app',
+    'post_conversation_message(p_conversation_id uuid, p_body text) definer app',
+    'my_conversations(p_before uuid) definer app',
+    'conversation_messages(p_conversation_id uuid, p_before uuid) definer app',
+    'read_conversation(p_conversation_id uuid) definer app',
+    'list_conversation_notifications(p_before uuid) definer app',
+    -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
     'list_retention_warning_notifications(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
@@ -1718,6 +1744,60 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- POST-SRV-MOJE-SESIJE: the own sessions. Any account reads and closes only
+-- its own; another's session is ZD404, the calling one ZD409, no session
+-- ZD401. Nothing here closes a session the cells below rely on: the closes
+-- are refusals, and Tomo's "close the others" has none to close. Every case,
+-- the closes that succeed included, is in 351-profile-sessions.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.my_sessions()', 'app.note_my_session_device(text,text)', 'app.my_session_actor()',
+       'app.close_my_session(uuid)', 'app.close_my_other_sessions()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'POST-SRV-MOJE-SESIJE: only ductus_app and the owner execute the own sessions'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.my_sessions() WHERE is_current'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s reads the own sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '1'), ('dora', '1'), ('boris', '1'), ('vesna', '1'), ('marko', '1'), ('iva', '1'), ('nina', '1'),
+  ('petra', '1'), ('tomo', '1'), ('lea', '1'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.my_sessions() s
+                                   JOIN identity.session x ON x.id = s.session_id $$), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s does not reach the session table through the read: %s', c.actor, c.result))
+FROM (VALUES ('ana', '42501: permission denied for table session')) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(role, ''-'') FROM app.my_session_actor()'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s acts as %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'student'), ('vesna', 'teacher'), ('iva', 'institution_admin'), ('lea', 'institution_admin'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, format('SELECT app.note_my_session_device(%L, %L)::text', c.browser, c.platform)), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s notes %s %s: %s', c.actor, c.browser, c.platform, c.result))
+FROM (VALUES
+  ('tomo', 'safari', 'ios', 'true'), ('tomo', 'chrome', 'android', 'false'), ('lea', 'agent', 'linux', 'ZD422: invalid input'),
+  ('anon', 'chrome', 'windows', 'ZD401: not authenticated')
+) AS c (actor, browser, platform, result);
+CREATE TEMP TABLE own_session ON COMMIT DROP AS
+  SELECT p.name, s.id FROM person p JOIN identity.session s ON s.user_id = p.id AND s.closed_at IS NULL
+   WHERE s.expires_at > now();
+GRANT SELECT ON own_session TO PUBLIC;
+SELECT is(pg_temp.ask(c.actor, format('SELECT app.close_my_session(%L)::text', (SELECT id FROM own_session WHERE name = c.owner))),
+  c.result, format('POST-SRV-MOJE-SESIJE: %s closes the session of %s: %s', c.actor, c.owner, c.result))
+FROM (VALUES
+  ('ana', 'dora', 'ZD404: not found'), ('ana', 'vesna', 'ZD404: not found'), ('iva', 'ana', 'ZD404: not found'),
+  ('lea', 'tomo', 'ZD404: not found'), ('petra', 'marko', 'ZD404: not found'), ('tomo', 'ana', 'ZD404: not found'),
+  ('ana', 'ana', 'ZD409: the calling session closes by logout'), ('anon', 'ana', 'ZD401: not authenticated'),
+  ('closed', 'ana', 'ZD401: not authenticated')
+) AS c (actor, owner, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.close_my_other_sessions()'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s closes the other own sessions: %s', c.actor, c.result))
+FROM (VALUES ('tomo', '0'), ('anon', 'ZD401: not authenticated'), ('closed', 'ZD401: not authenticated')) AS c (actor, result);
+SELECT is((SELECT count(*)::text FROM identity.session s WHERE s.closed_at IS NULL AND s.expires_at > now()),
+  (SELECT count(*)::text FROM own_session), 'POST-SRV-MOJE-SESIJE: the cells above closed no session');
 -- PIL-KORISTENJE-SRV: the usage numbers of the pilot. Only the web role
 -- executes the two reads, the helpers and the evidence part are private. A
 -- confirmed administrator reads the own institution (28 days x 6 roles, 2
@@ -3425,6 +3505,56 @@ FROM (VALUES
   ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD404'), ('tomo', 'k3', '1'), ('petra', 'k3', 'ZD404')
 ) AS c (actor, course, result);
 
+-- 1i2f. PORUKE-SRV: conversations between the users of one institution (institution.conversation,
+-- conversation_member, conversation_message, conversation_read) only through their definers. Any
+-- account starts one with any account of its own institution, whatever the role; an account of
+-- another institution is the same as none (ZD404). Only a member reads, writes and marks a
+-- conversation; anyone else, the administrator included, is ZD404. The rest is in
+-- 353-conversation-messages.sql.
+INSERT INTO ref SELECT 'conv1', pg_temp.ask('ana', format(
+  $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[%L]::uuid[], NULL, 'Izmišljena poruka.') $q$,
+  pg_temp.id('vesna')));
+SELECT is(
+  (SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END FROM pg_temp.ask(c.actor, format(
+    $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[{%s}]::uuid[], NULL, 'Izmišljeno.') $q$,
+    c.other)) a),
+  c.result, format('PORUKE-SRV: %s starts a conversation with %s: %s', c.actor, c.other, c.result))
+FROM (VALUES
+  ('dora', 'vesna', 'ok'), ('iva', 'boris', 'ok'), ('nina', 'marko', 'ok'), ('petra', 'tomo', 'ok'),
+  ('lea', 'petra', 'ok'), ('ana', 'petra', 'ZD404'), ('tomo', 'iva', 'ZD404'), ('lea', 'iva', 'ZD404'),
+  ('anon', 'ana', 'ZD401'), ('ana', 'ana', 'ZD422')
+) AS c (actor, other, result);
+SELECT is(
+  (SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END FROM pg_temp.ask(c.actor,
+    $q$ SELECT institution.post_conversation_message({conv1}, 'Izmišljen odgovor.')::text $q$) a),
+  c.result, format('PORUKE-SRV: %s writes to the conversation of Ana and Vesna: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'ok'), ('vesna', 'ok'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
+  ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor,
+    'SELECT count(*)::text FROM institution.conversation_messages({conv1}, NULL)'), ':', 1),
+  c.result, format('PORUKE-SRV: %s reads the conversation of Ana and Vesna: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '3'), ('vesna', '3'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
+  ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM institution.my_conversations(NULL)'), ':', 1),
+  c.result, format('PORUKE-SRV: %s lists their own conversations: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '1'), ('vesna', '2'), ('dora', '1'), ('iva', '1'), ('boris', '1'), ('nina', '1'), ('marko', '1'),
+  ('petra', '2'), ('tomo', '1'), ('lea', '1'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(coalesce(pg_temp.ask(c.actor, 'SELECT institution.read_conversation({conv1})::text'), 'null'), ':', 1),
+  c.result, format('PORUKE-SRV: %s marks the conversation of Ana and Vesna read: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', ''), ('vesna', ''), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('petra', 'ZD404'),
+  ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -3871,7 +4001,7 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
                         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request',
                         'faculty_rule_version', 'work_language_override', 'work_accommodation',
-                        'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
+                        'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
                         'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
                         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
                         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note',
@@ -3881,13 +4011,14 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'course_assistant_setting', 'notification_muted_kinds', 'work_team_document', 'work_team_document_change',
                         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
                         'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus',
-                        'mentorship_transfer', 'mentorship_transfer_item', 'isvu_grade_export'])
+                        'mentorship_transfer', 'mentorship_transfer_item', 'isvu_grade_export',
+                        'conversation', 'conversation_member', 'conversation_message', 'conversation_read'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'isvu_grade_export') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -4651,6 +4782,10 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- POST-SRV-MOJE-SESIJE: every refusal of app.close_my_session is above (a call that raises
+  -- is not counted); the close that succeeds would end a session the cells below use, so it
+  -- is in 351-profile-sessions.sql.
+  ('app.close_my_session(uuid)'),
   -- KONZ-UREDJAJ-TRAJNI-SRV: the own session's label for every account, the anonymous
   -- caller and a session without a device are in 346-device-cookie.sql.
   ('app.session_device_label()'),
@@ -4821,6 +4956,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
+  -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
+  ('collaboration.get_work_review_v2(text)'),
   ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
   ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
   ('collaboration.list_consultation_tasks(text)'),
@@ -4921,9 +5058,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_course_announcement_notifications(uuid)'),
   -- NF-A-MENTOR-PRIJENOS-SRV: every actor and case is in 345-mentorship-transfer.sql.
   ('institution.list_mentor_change_notifications(uuid)'),
+  -- PORUKE-SRV: every actor and case is in 353-conversation-messages.sql.
+  ('institution.list_conversation_notifications(uuid)'),
   -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
   ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
-  -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 352-retention-warning.sql.
+  -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 354-retention-warning.sql.
   ('institution.list_retention_warning_notifications(uuid)'),
   ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
   ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
@@ -4960,6 +5099,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- POST-SRV-PREDLOSCI-KOMENTARA: every role, relation, input and institution cell is in 351-feedback-snippet.sql.
   ('institution.feedback_snippets()'), ('institution.create_feedback_snippet(text,uuid)'),
   ('institution.update_feedback_snippet(uuid,text,uuid)'), ('institution.delete_feedback_snippet(uuid)'),
+  -- SRV-LEKTA-ZAHTJEV-USTANOVE: every role, input and limit cell is in 352-lekta-faculty-request.sql.
+  ('institution.submit_lekta_faculty_request(text,text)'), ('institution.lekta_faculty_requests()'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   -- SRV-MOJI-ZADACI-NAPREDAK: every role, relation and institution cell is in 318-student-assignment-progress.sql.
   ('institution.student_assignment_progress()'),

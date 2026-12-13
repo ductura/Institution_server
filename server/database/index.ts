@@ -499,9 +499,12 @@ export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
   readFacultyFormat,
+  readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
   settingsCatalogue,
+  writePersonalSettings,
+  type PersonalSettingWrite,
   type FacultyFormat,
   type LektaPackage,
   type LektaPackageOf,
@@ -996,6 +999,21 @@ export {
   type CourseAnnouncementsResult,
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
+export {
+  type ConversationDraft,
+  type ConversationMessagePostResult,
+  type ConversationMessageRow,
+  type ConversationMessagesPageRead,
+  type ConversationMessagesResult,
+  type ConversationReadResult,
+  type ConversationRow,
+  type ConversationsPageRead,
+  type ConversationsResult,
+  type ConversationStartResult,
+  type MessagesPort,
+  type MessagesRefusal,
+  createMessagesPort,
+} from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   type AssessmentObjectionAnswer,
@@ -1572,6 +1590,12 @@ export {
   type FeedbackSnippets,
 } from "./feedback-snippets/index.ts";
 export {
+  createLektaFacultyRequests,
+  type LektaFacultyRequestGroup,
+  type LektaFacultyRequestInput,
+  type LektaFacultyRequests,
+} from "./lekta-faculty-requests/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,
@@ -1607,6 +1631,20 @@ export {
   type LiveSessionsRead,
   type LiveSessionsReader,
 } from "./sessions-live/index.ts";
+export {
+  createOwnSessionsPort,
+  OWN_SESSION_BROWSERS,
+  OWN_SESSION_PLATFORMS,
+  OWN_SESSIONS_LIMIT,
+  type OwnSessionActor,
+  type OwnSessionActorRole,
+  type OwnSessionClose,
+  type OwnSessionDevice,
+  type OwnSessionRow,
+  type OwnSessionsCloseOthers,
+  type OwnSessionsPort,
+  type OwnSessionsRead,
+} from "./profile-sessions/index.ts";
 export {
   APP_STATE_LOG_LIMIT,
   APP_STATE_VALUES,

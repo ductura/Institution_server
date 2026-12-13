@@ -84,7 +84,7 @@ RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 
--- The new kind at the end (as 20261223210000, which added assessment_objection).
+-- The new kind at the end (as 20261223330000, which added conversation_message).
 -- squawk-ignore ban-drop-constraint
 ALTER TABLE institution.notification DROP CONSTRAINT notification_kind_check;
 ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
@@ -93,7 +93,7 @@ ALTER TABLE institution.notification ADD CONSTRAINT notification_kind_check
                   'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                   'submission_received', 'revision_sent', 'mentorship_requested',
                   'course_announcement', 'mentor_changed', 'assessment_objection',
-                  'retention_warning')) NOT VALID;
+                  'conversation_message', 'retention_warning')) NOT VALID;
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE institution.notification VALIDATE CONSTRAINT notification_kind_check;
 
@@ -105,7 +105,7 @@ AS $$
                'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                'submission_received', 'revision_sent', 'mentorship_requested',
                'course_announcement', 'mentor_changed', 'assessment_objection',
-               'retention_warning']
+               'conversation_message', 'retention_warning']
 $$;
 REVOKE ALL ON FUNCTION institution.notification_kind_order() FROM PUBLIC;
 
@@ -124,7 +124,7 @@ BEGIN
                     'message_posted', 'slot_requested', 'slot_proposed', 'questionnaire_opened',
                     'submission_received', 'revision_sent', 'mentorship_requested',
                     'course_announcement', 'mentor_changed', 'assessment_objection',
-                    'retention_warning')
+                    'conversation_message', 'retention_warning')
      FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';

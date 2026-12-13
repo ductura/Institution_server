@@ -591,11 +591,13 @@ describe("compareStructuredWorkVersions", () => {
             kind,
             ...shape,
             change: "removed",
+            blockId,
           }),
           expect.objectContaining({
             kind,
             ...after,
             change: "added",
+            blockId,
           }),
         ]),
       );

@@ -63,6 +63,9 @@ const OWN_LIST_KINDS = new Set([
   "mentor_changed",
   // NF-N-PRIGOVOR-SRV: assessment_objection has one too (ASSESSMENT_OBJECTIONS).
   "assessment_objection",
+  // PORUKE-SRV: conversation_message has one too (notifications.conversation-messages.list.get,
+  // served by ../messages).
+  "conversation_message",
   // NF-S-ROK-BRISANJA-SRV: retention_warning has one too (RETENTION_WARNINGS).
   "retention_warning",
 ]);

@@ -109,6 +109,7 @@ import {
   createCourseSyllabusRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
+  createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
   createWritingPaceRouteFor,
@@ -143,6 +144,7 @@ import {
   createProblemReportRouteFor,
   createProblemReportsRouteFor,
   createSettingsReadRoutes,
+  createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
   createSourceLookupRouteFor,
   createSourceSearchRouteFor,
@@ -161,10 +163,12 @@ import {
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
+  createProfileSessionsRoutesFor,
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
@@ -2487,6 +2491,44 @@ const SESSION_ROUTES = {
   },
   // NF-N-OBJAVA-SRV: a live session that is no teacher or student of such a course gets 404 and
   // posts nothing.
+  // PORUKE-SRV: a live session lists its (no) conversations and notices; a conversation it is not a
+  // member of, and an account that is none, are 404 and nothing is written.
+  "messages.conversations.get": {
+    method: "GET",
+    path: "/api/v1/conversations",
+    body: () => undefined,
+    live: 200,
+  },
+  "messages.conversations.post": {
+    method: "POST",
+    path: "/api/v1/conversations",
+    body: () => ({ participantIds: [randomUUID()], body: "Izmišljena poruka." }),
+    live: 404,
+  },
+  "messages.conversation-messages.get": {
+    method: "GET",
+    path: `/api/v1/conversations/${randomUUID()}/messages`,
+    body: () => undefined,
+    live: 404,
+  },
+  "messages.conversation-messages.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/messages`,
+    body: () => ({ body: "Izmišljena poruka." }),
+    live: 404,
+  },
+  "messages.read.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/read`,
+    body: () => undefined,
+    live: 404,
+  },
+  "notifications.conversation-messages.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/conversation-messages",
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.course-announcements.post": {
     method: "POST",
     path: `/api/v1/teacher/courses/${randomUUID()}/announcements`,
@@ -2723,6 +2765,27 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // POST-SRV-MOJE-SESIJE: the own sessions. The live session lists itself; a
+  // close of an id that names none of its sessions is 404; "close the others"
+  // finds none to close (each test's account signs in anew).
+  "profile.sessions.get": {
+    method: "GET",
+    path: "/api/v1/profile/sessions",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.session-close.post": {
+    method: "POST",
+    path: "/api/v1/profile/sessions/00000000-0000-4000-8000-00000000dead/close",
+    body: () => undefined,
+    live: 404,
+  },
+  "profile.sessions-close-others.post": {
+    method: "POST",
+    path: "/api/v1/profile/sessions/close-others",
+    body: () => undefined,
+    live: 200,
+  },
   // PIL-KORISTENJE-SRV: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
   "institution.usage-metrics.get": {
@@ -2765,6 +2828,21 @@ const SESSION_ROUTES = {
     path: `/api/v1/teacher/feedback-snippets/${randomUUID()}`,
     body: () => undefined,
     live: 404,
+  },
+  // SRV-LEKTA-ZAHTJEV-USTANOVE: a live session sends a request (204); the live
+  // actor is no application administrator, so the list is 403. The old
+  // cookie is still 401.
+  "lekta.faculty-requests.post": {
+    method: "POST",
+    path: "/api/v1/lekta/faculty-requests",
+    body: () => ({ facultyName: "Izmišljeni fakultet" }),
+    live: 204,
+  },
+  "app-admin.lekta-faculty-requests.get": {
+    method: "GET",
+    path: "/api/v1/app-admin/lekta-faculty-requests",
+    body: () => undefined,
+    live: 403,
   },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
@@ -3174,6 +3252,20 @@ const SESSION_ROUTES = {
     method: "GET",
     path: "/api/v1/settings/values?level=personal",
     body: () => undefined,
+    live: 200,
+  },
+  // POST-SRV-OSOBNO-TEMELJ: the live PATCH removes a row the account does not
+  // hold, so it writes nothing and the accounts of this file keep no settings row.
+  "settings.personal.get": {
+    method: "GET",
+    path: "/api/v1/settings/personal",
+    body: () => undefined,
+    live: 200,
+  },
+  "settings.personal.patch": {
+    method: "PATCH",
+    path: "/api/v1/settings/personal",
+    body: () => ({ values: [{ key: "display.reduced_motion", value: null }] }),
     live: 200,
   },
   // DAN-851-1d2: the interface language. A live POST saves `en` for the
@@ -4516,6 +4608,7 @@ const FACTORIES = [
   "createCourseSyllabusRoutesFor",
   "createCourseWeeklyPlanRoutesFor",
   "createCourseAnnouncementsRoutesFor",
+  "createMessagesRoutesFor",
   "createStudentAssignmentsProgressRouteFor",
   "createStudentArchiveRouteFor",
   "createWritingPaceRouteFor",
@@ -4550,6 +4643,7 @@ const FACTORIES = [
   "createDownloadsManifestRoute",
   "createSettingsValuesPutRouteFor",
   "createSettingsReadRoutes",
+  "createPersonalSettingsRoutesFor",
   "createInterfaceLocaleRoutesFor",
   "createProblemReportRouteFor",
   "createProblemReportsRouteFor",
@@ -4681,6 +4775,7 @@ const FACTORIES = [
   "createMentorWorkloadRouteFor",
   "createInstitutionUsageRouteFor",
   "createSessionsLiveRoutesFor",
+  "createProfileSessionsRoutesFor",
   "createOpsEventsRouteFor",
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
@@ -4694,6 +4789,7 @@ const FACTORIES = [
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
   "createFeedbackSnippetRoutesFor",
+  "createLektaFacultyRequestRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -4762,6 +4858,7 @@ const MOUNTED = [
   ...createCourseSyllabusRoutesFor(databases.main),
   ...createCourseWeeklyPlanRoutesFor(databases.main, ENV, ROOT),
   ...createCourseAnnouncementsRoutesFor(databases.main),
+  ...createMessagesRoutesFor(databases.main),
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentArchiveRouteFor(databases.main),
   createWritingPaceRouteFor(databases.main),
@@ -4794,6 +4891,7 @@ const MOUNTED = [
   createDownloadsManifestRoute(),
   createSettingsValuesPutRouteFor(databases.main, operatorTrail),
   ...createSettingsReadRoutes(databases.main),
+  ...createPersonalSettingsRoutesFor(databases.main),
   ...createInterfaceLocaleRoutesFor(databases.main),
   createProblemReportRouteFor(databases.main),
   createProblemReportsRouteFor(databases.main),
@@ -4933,6 +5031,7 @@ const MOUNTED = [
   createMentorWorkloadRouteFor(databases.main),
   createInstitutionUsageRouteFor(databases.main),
   ...createSessionsLiveRoutesFor(databases.main),
+  ...createProfileSessionsRoutesFor(databases.main),
   // DAN-843-2: an empty log instead of the reader login, which this file has
   // not; the session is still asked of the real main database.
   createOpsEventsRouteFor({ operatorLog: async () => [] }, databases.main),
@@ -4955,6 +5054,7 @@ const MOUNTED = [
   ...createInfrastructurePermissionRoutesFor(databases.main),
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
+  ...createLektaFacultyRequestRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
@@ -5272,6 +5372,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "infrastructure.permission.get" ||
         // APP-ADMIN-PRIJAVA: the problem body, like the holder's check above.
         id === "app-admin.me.get" ||
+        // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
+        id === "app-admin.lekta-faculty-requests.get" ||
+        id.startsWith("lekta.") ||
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
@@ -5301,7 +5404,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the
         // {status} body the two older evidence routes keep.
-        id.startsWith("evidence.log-")
+        id.startsWith("evidence.log-") ||
+        // PORUKE-SRV: the conversation routes answer the problem body.
+        id.startsWith("messages.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })
