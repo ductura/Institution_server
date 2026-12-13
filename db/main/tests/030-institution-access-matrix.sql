@@ -274,6 +274,8 @@ SELECT bag_eq(
         'notification_muted_kinds',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
+        -- NF-A-UVOZ-NASTAVNIKA-SRV: the teacher import; cells per actor in 357-teacher-import.sql.
+        'teacher_import', 'teacher_import_entry', 'teacher_candidate',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
         'assignment_group',
         -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
@@ -488,6 +490,9 @@ SELECT bag_eq(
     'isvu_grade_export: isvu_grade_export_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
+    'teacher_import: teacher_import_owner ALL to ductus_identity',
+    'teacher_import_entry: teacher_import_entry_owner ALL to ductus_identity',
+    'teacher_candidate: teacher_candidate_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
     'branding: branding_owner ALL to ductus_identity',
     'branding: branding_read SELECT to ductus_app',
@@ -596,6 +601,10 @@ SELECT bag_eq(
         'assignment_code_tests: assignment_code_tests_immutable 27 O', 'assignment_code_tests: assignment_code_tests_no_truncate 34 O',
         'roster_import: roster_import_fixed 27 O', 'roster_import: roster_import_no_truncate 34 O',
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
+        -- NF-A-UVOZ-NASTAVNIKA-SRV: an import changes only by its confirmation; entries and candidates never.
+        'teacher_import: teacher_import_fixed 27 O', 'teacher_import: teacher_import_no_truncate 34 O',
+        'teacher_import_entry: teacher_import_entry_fixed 27 O', 'teacher_import_entry: teacher_import_entry_no_truncate 34 O',
+        'teacher_candidate: teacher_candidate_fixed 27 O', 'teacher_candidate: teacher_candidate_no_truncate 34 O',
         -- NF-N-OBJAVA-SRV: an announcement of a course is append-only.
         'course_announcement: course_announcement_append_only 27 O', 'course_announcement: course_announcement_no_truncate 34 O',
         -- PORUKE-SRV: a conversation, its members and its messages are append-only (the read mark changes).
@@ -1066,6 +1075,10 @@ SELECT bag_eq(
     'roster_import_ineligible(p_user uuid, p_actor uuid)',
     'preview_roster_import(p_course_id uuid, p_source text, p_rows jsonb) definer app',
     'confirm_roster_import(p_import_id uuid) definer app',
+    'refuse_teacher_import_change()',
+    'preview_teacher_import(p_rows jsonb) definer app',
+    'confirm_teacher_import(p_import_id uuid) definer app',
+    'teacher_import(p_import_id uuid) definer app',
     'check_assignment_group_course()',
     'add_assignment_groups(p_assignment_id uuid, p_group_ids uuid[]) definer app',
     'assignment_groups(p_assignment_id uuid) definer app',
@@ -5197,6 +5210,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
   ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),
   ('institution.complete_merlin_package(uuid,uuid,bytea,uuid[])'), ('institution.confirm_roster_import(uuid)'),
+  -- NF-A-UVOZ-NASTAVNIKA-SRV: every actor and case is in 357-teacher-import.sql.
+  ('institution.preview_teacher_import(jsonb)'), ('institution.confirm_teacher_import(uuid)'),
+  ('institution.teacher_import(uuid)'),
   ('institution.confirm_teacher_role(uuid)'), ('institution.consultation_slot_details(text)'),
   ('institution.consultation_slots(text)'),
   ('institution.copy_assignment(uuid,uuid,uuid,timestamp with time zone,timestamp with time zone)'),
@@ -5313,7 +5329,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.record_comment_template_use(uuid)'),
   ('collaboration.create_revision_plan(text,bigint,jsonb)'),
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
-  ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)');
+  ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
+  -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
+  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS
