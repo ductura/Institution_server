@@ -66,7 +66,7 @@ const STORED_SESSIONS = new Map<string, ReplaySegmentSession>();
  * first starts from revision 0 unless `initial` says otherwise.
  */
 async function buildRecord(
-  segments: { initial?: string; text?: string }[],
+  segments: { initial?: string; text?: string; source?: "editor" | "unattributed" | "paste" }[],
   documentId = DOCUMENT,
 ): Promise<Stored> {
   const payloads: string[] = [];
@@ -93,7 +93,7 @@ async function buildRecord(
       events: [
         {
           sequence,
-          source: "editor",
+          source: segment.source ?? "editor",
           steps: [
             {
               stepType: "replace",
@@ -1206,7 +1206,7 @@ describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-S
 
 describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-DNEVNIK)", () => {
   it("names the revision and the revision restored from for each restore on this page, and only those", async () => {
-    const record = await buildRecord([{}, {}, {}]);
+    const record = await buildRecord([{}, {}, { source: "unattributed" }]);
     const store = await storeOf(record);
     const restores = restoresOf({
       status: "found",
@@ -1261,7 +1261,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
   });
 
   it("keeps the segment bytes unchanged and gives every reader the same page", async () => {
-    const record = await buildRecord([{}, {}]);
+    const record = await buildRecord([{}, { source: "unattributed" }]);
     const store = await storeOf(record);
     const answer: ReplayRestoresResult = {
       status: "found",
@@ -1290,6 +1290,40 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
     expect(owner.status === "ok" && owner.body).toContain(
       `"restores":{"${record.hashes[1]}":{"kind":"restore","restoredFromRevision":1,"revision":2}}`,
     );
+  });
+
+  it("never names a typed or pasted segment a restore, whatever the record says", async () => {
+    // Revision 2 typed a word and revision 3 deleted it, so revision 3 has the
+    // text of revision 1; work.restore.post(1) records the lowest such
+    // revision, 3, although the restore the student made is revision 4.
+    const record = await buildRecord([
+      {},
+      {},
+      { source: "editor" },
+      { source: "unattributed" },
+      { source: "paste" },
+    ]);
+    const store = await storeOf(record);
+    const restores = restoresOf({
+      status: "found",
+      marks: [
+        { segmentHash: record.hashes[2] as string, revision: 3, restoredFromRevision: 1 },
+        { segmentHash: record.hashes[4] as string, revision: 5, restoredFromRevision: 1 },
+      ],
+    });
+    const result = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      restores,
+    );
+    // The typed segment (revision 3) and the paste (revision 5) carry no mark.
+    expect(result.status === "ok" && result.page.restores).toStrictEqual({});
+    // The bytes sent are the bytes stored: the segments still say what they were.
+    expect(result.status === "ok" && result.page.segments).toStrictEqual(record.payloads);
   });
 
   it("does not read the restores when access is refused or the record is empty", async () => {

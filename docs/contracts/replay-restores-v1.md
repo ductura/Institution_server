@@ -27,9 +27,10 @@ Kod:
 }
 ```
 
-- Ključ je hash segmenta **na ovoj stranici** čija je revizija zabilježena kao vraćanje; segment bez unosa ništa nije vratio.
+- Ključ je hash segmenta **na ovoj stranici** čija je revizija zabilježena kao vraćanje **i** čija je zadnja promjena oblika vraćanja iz editora: jedan događaj s izvorom `unattributed` koji ostavlja završni dokument segmenta (`restoreShaped` u `server/evidence/replay.ts`). Segment bez unosa ništa nije vratio.
 - `revision`: revizija koju je segment potvrdio (prema `revision` iz potvrde segmenta). `restoredFromRevision`: ranija revizija čiji je tekst vraćen, uvijek manja od `revision`.
-- Promjena tog segmenta je vraćanje i klijent je prikazuje kao jedno vraćanje („vraćeno iz verzije N”), ne kao tipkanje ni lijepljenje.
+- Zadnja promjena tog segmenta je vraćanje i klijent je prikazuje kao jedno vraćanje („vraćeno iz verzije N”), ne kao tipkanje ni lijepljenje.
+- **Tipkanje se nikad ne označava kao vraćanje.** `work.restore.post` reviziju bira samo po tekstu (najniža kasnija revizija istog studenta s hashom verzije iz koje se vraća, migracija `20261214100000`). Tipkanje koje tekst slučajno vrati na tu verziju (upisana pa obrisana riječ) ima isti hash, pa zapis može pasti na tu reviziju. Zato poslužitelj oznaku šalje samo za segment čija je zadnja promjena oblika vraćanja; segment čija je zadnja promjena tipkanje (`editor`, `composition`, `keyless-input`), lijepljenje, izrezivanje, ispuštanje ili drugi izvor nikad nije označen, što god zapis kaže (presuda pregleda c.7672266260, t. 1).
 - Šalje se na **svakoj** stranici, kao `resolutions`; vlasnik i nastavnik dobivaju iste bajtove (PRODUCT §5 pravilo 5).
 - Polje je neobavezno u ugovoru zbog klijenata starijih verzija; ovaj poslužitelj ga šalje uvijek.
 
@@ -42,6 +43,9 @@ Kod:
 
 ## Granice i otvoreno
 
-- **Otvoreno za WEB:** oznaka postoji samo kad je vlasnik zabilježio vraćanje kroz `work.restore.post`. WEB stranica vraćanja (`RestoreHost.tsx`) to danas ne zove („Client-only: the evidence contract has no place for them yet”), pa je prije WEB zadatka `restores` uvijek prazan. WEB treba nakon potvrde revizije pozvati `work.restore.post` i u reprodukciji prikazati segment iz `restores` kao vraćanje.
+- **Otvoreno za WEB:** oznaka postoji samo kad je vlasnik zabilježio vraćanje kroz `work.restore.post`. WEB stranica vraćanja (`RestoreHost.tsx`) to danas ne zove („Client-only: the evidence contract has no place for them yet”), pa je prije WEB zadatka `restores` uvijek prazan. WEB treba nakon potvrde revizije pozvati `work.restore.post` i u reprodukciji prikazati segment iz `restores` kao vraćanje. Uvjeti za WEB:
+  - Vraćanje se potvrđuje **u zasebnom segmentu**, kao njegova zadnja promjena: ako se spoji s kasnijim tipkanjem u istom segmentu, hash revizije više nije jednak verziji iz koje se vraća (zapis daje `no_matching_revision`), a zadnja promjena nije vraćanje, pa oznake nema.
+  - `work.restore.post` se zove odmah nakon potvrde te revizije, a vraćanje se potvrđuje u sučelju samo ako je vraćena revizija ona koju je klijent spremio (ugovor `work.restore.post`).
+- **Poznata granica zapisa (izvan ovog zadatka):** ako je ranija revizija s istim tekstom nastala tipkanjem, `work.restore.post` zapis veže na nju (najniža kandidatska), pa pravo vraćanje u reprodukciji ostaje bez oznake (nikad obrnuto: tipkanje se ne označava). Promjena izbora revizije u `app.revision_restore_record` mijenja ugovor `work.restore.post` („the lowest later revision”) i popis verzija, pa je zaseban zadatak.
 - Potpisani sažetak procesa (`ductus-process-summary-v1`) se ne mijenja: vraćanje u njemu ni dosad nije bilo lijepljenje. Broj brisanja (`pasteAndDeletionCounts.deletionCount`) i dalje broji vraćanje kao jedan događaj koji uklanja tekst; to nije tipkanje ni lijepljenje, a promjena brojanja je zaseban zadatak ako se traži.
 - Lažni dev server nema reviziju po segmentu, pa uvijek šalje `restores: {}`.

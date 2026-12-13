@@ -21557,7 +21557,7 @@
                     },
                     "restores": {
                       "additionalProperties": false,
-                      "description": "Per segment hash on this page whose revision the server recorded as a restore of an earlier version (work.restore.post): the revision the segment committed and restoredFromRevision, the earlier revision whose text it put back, always lower. The segment's change is the restore, to be shown as one, never as typing or a paste. A segment without an entry restored nothing; the same for owner and teacher. Sent on every page since 1.345.0.",
+                      "description": "Per segment hash on this page whose revision the server recorded as a restore of an earlier version (work.restore.post) and whose own last change has the shape of the editor's restore (one event of the source unattributed that leaves the segment's final document): the revision the segment committed and restoredFromRevision, the earlier revision whose text it put back, always lower. That last change is the restore, to be shown as one, never as typing or a paste. A segment whose last change is typing, a paste or any other source is never named, even when its text equals the version restored. A segment without an entry restored nothing; the same for owner and teacher. Sent on every page since 1.345.0.",
                       "type": "object",
                       "patternProperties": {
                         "^[0-9a-f]{64}$": {

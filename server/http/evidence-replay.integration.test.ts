@@ -39,6 +39,10 @@ const page = FIRST.response.body as { segments: string[]; startDocument: string 
 const SEGMENT = page.segments[0]!;
 const sha = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const HASH = sha(SEGMENT);
+// SRV-VRACANJE-VERZIJE-DNEVNIK: the same segment ending in the editor's
+// restore, its last change of the source `unattributed`; the vector's ends in a paste.
+const RESTORE_SEGMENT = SEGMENT.replace('"source":"paste"', '"source":"unattributed"');
+const RESTORE_HASH = sha(RESTORE_SEGMENT);
 
 type Row = Record<string, unknown>;
 // The source row per document: what app.read_replay_source answers for this session.
@@ -172,6 +176,12 @@ beforeAll(async () => {
     evidencePackageId: PACKAGE,
     segmentHash: HASH,
     canonicalPayload: SEGMENT,
+  });
+  await store.putImmutable({
+    institutionId: INSTITUTION,
+    evidencePackageId: PACKAGE,
+    segmentHash: RESTORE_HASH,
+    canonicalPayload: RESTORE_SEGMENT,
   });
   server = await startServer({
     host: "127.0.0.1",
@@ -407,17 +417,31 @@ describe("F4-EDI-R05-SRV (B2): the resolutions of the record on the page", () =>
 
 describe("SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of the record on the page", () => {
   it("names the restore and the revision restored from for a listed segment, as the JCS text", async () => {
-    restores = [restoreRow(HASH, "3", "1"), restoreRow("e".repeat(64), "5", "2")];
+    expect(RESTORE_SEGMENT).not.toBe(SEGMENT);
+    sources[DOC] = found([RESTORE_HASH]);
+    sessions = [sessionRow(RESTORE_HASH, "sesija-izmisljena-zv-1", MINUTE)];
+    restores = [restoreRow(RESTORE_HASH, "3", "1"), restoreRow("e".repeat(64), "5", "2")];
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(200);
     const body = JSON.parse(answer.body) as Record<string, unknown>;
     expect(body.restores).toEqual({
-      [HASH]: { kind: "restore", revision: 3, restoredFromRevision: 1 },
+      [RESTORE_HASH]: { kind: "restore", revision: 3, restoredFromRevision: 1 },
     });
     // The segment bytes are as stored: the mark is beside them, never in them.
-    expect(body.segments).toEqual([SEGMENT]);
+    expect(body.segments).toEqual([RESTORE_SEGMENT]);
     expect(answer.body).toBe(JSON.stringify(body));
     expect(answer.body).not.toContain("e".repeat(64));
+  });
+
+  it("never names a typed or pasted segment a restore, although the record names its revision", async () => {
+    // work.restore.post records the lowest later revision with the text restored;
+    // a word typed and deleted again has that text too, and is still typing.
+    restores = [restoreRow(HASH, "3", "1")];
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body.restores).toEqual({});
+    expect(body.segments).toEqual([SEGMENT]);
   });
 
   it("a restore of a later revision is 503 context, never a page without it", async () => {
