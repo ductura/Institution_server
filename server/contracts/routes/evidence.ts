@@ -605,9 +605,10 @@ export const replay = defineRoute({
                 "Per segment hash on this page whose revision the server recorded as a restore " +
                 "of an earlier version (work.restore.post): the revision the segment committed " +
                 "and restoredFromRevision, the earlier revision whose text it put back, always " +
-                "lower. The segment's change is the restore, to be shown as one, never as typing " +
-                "or a paste. A segment without an entry restored nothing; the same for owner and " +
-                "teacher. Sent on every page since 1.345.0.",
+                "lower. Named only for a segment whose last change has the shape of a restore " +
+                "(source unattributed), so the segment's last change is the restore, to be shown " +
+                "as one, never as typing or a paste. A segment without an entry is not shown as a " +
+                "restore; the same for owner and teacher. Sent on every page since 1.345.0.",
             },
           ),
         ),

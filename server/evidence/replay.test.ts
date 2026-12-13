@@ -43,6 +43,7 @@ import {
   isReplayDocumentId,
   readReplayPage,
   type ReplayPage,
+  restoreShaped,
   sessionsOf,
 } from "./replay.ts";
 
@@ -66,7 +67,7 @@ const STORED_SESSIONS = new Map<string, ReplaySegmentSession>();
  * first starts from revision 0 unless `initial` says otherwise.
  */
 async function buildRecord(
-  segments: { initial?: string; text?: string }[],
+  segments: { initial?: string; text?: string; source?: "editor" | "unattributed" }[],
   documentId = DOCUMENT,
 ): Promise<Stored> {
   const payloads: string[] = [];
@@ -93,7 +94,7 @@ async function buildRecord(
       events: [
         {
           sequence,
-          source: "editor",
+          source: segment.source ?? "editor",
           steps: [
             {
               stepType: "replace",
@@ -1206,7 +1207,7 @@ describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-S
 
 describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-DNEVNIK)", () => {
   it("names the revision and the revision restored from for each restore on this page, and only those", async () => {
-    const record = await buildRecord([{}, {}, {}]);
+    const record = await buildRecord([{}, {}, { source: "unattributed" }]);
     const store = await storeOf(record);
     const restores = restoresOf({
       status: "found",
@@ -1261,7 +1262,7 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
   });
 
   it("keeps the segment bytes unchanged and gives every reader the same page", async () => {
-    const record = await buildRecord([{}, {}]);
+    const record = await buildRecord([{}, { source: "unattributed" }]);
     const store = await storeOf(record);
     const answer: ReplayRestoresResult = {
       status: "found",
@@ -1290,6 +1291,53 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
     expect(owner.status === "ok" && owner.body).toContain(
       `"restores":{"${record.hashes[1]}":{"kind":"restore","restoredFromRevision":1,"revision":2}}`,
     );
+  });
+
+  it("never marks a segment whose last change is not a restore's, even when the record names it", async () => {
+    // Review of #1655: app.revision_restore_record records the lowest later
+    // revision with the restored text, which can be one typing brought back to
+    // it (type a word, delete it). That typed segment is never shown as a restore.
+    const record = await buildRecord([{}, {}, {}, { source: "unattributed" }]);
+    const store = await storeOf(record);
+    const restores = restoresOf({
+      status: "found",
+      marks: [
+        { segmentHash: record.hashes[2] as string, revision: 3, restoredFromRevision: 1 },
+        { segmentHash: record.hashes[3] as string, revision: 4, restoredFromRevision: 2 },
+      ],
+    });
+    const result = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      restores,
+    );
+    expect(result.status === "ok" && result.page.restores).toStrictEqual({
+      [record.hashes[3] as string]: { kind: "restore", revision: 4, restoredFromRevision: 2 },
+    });
+  });
+
+  it("takes the shape of a restore from the last change of a segment only", () => {
+    const of = (...sources: string[]) =>
+      restoreShaped({ events: sources.map((source) => ({ source })) });
+    expect(of("unattributed")).toBe(true);
+    expect(of("editor", "unattributed")).toBe(true);
+    for (const other of [
+      "editor",
+      "paste",
+      "drop",
+      "cut",
+      "composition",
+      "keyless-input",
+      "system-replacement",
+    ]) {
+      expect(of(other)).toBe(false);
+      expect(of("unattributed", other)).toBe(false);
+    }
+    expect(of()).toBe(false);
   });
 
   it("does not read the restores when access is refused or the record is empty", async () => {

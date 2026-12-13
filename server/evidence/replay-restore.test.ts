@@ -28,6 +28,8 @@ import {
 } from "../domain/index.ts";
 import { createEditStepsV1OnV2Replayer } from "../external/storage/index.ts";
 
+import { restoreShaped } from "./replay.ts";
+
 const TEXTS = ["Prva izmisljena recenica. ", "Druga izmisljena recenica, ", "i treca."];
 const THRESHOLDS = { sessionBreakAboveMinutes: 30, pasteListedAboveCharacters: 0 };
 
@@ -151,6 +153,68 @@ describe("a restore of an earlier version in the record (SRV-VRACANJE-VERZIJE-DN
       return result.segment;
     });
     expect(pasteAndDeletionCounts(parsed).largestPasteCharacters).toBe(0);
+  });
+
+  it("tells the restore from typing that brings the text back to an earlier revision", async () => {
+    // Review of #1655: type a word and delete it, and the revision has the text
+    // of an earlier one, so the record of a later restore can name it. Only the
+    // restore's own segment has the shape of a restore.
+    const { segments, work } = await recordWithRestore();
+    const typedFrom = 1 + [...TEXTS.slice(0, 2).join("")].length;
+    const typedTo = 1 + [...TEXTS.join("")].length;
+    const current = createEditStepsV1OnV2Replayer().load(
+      JSON.parse(work.documents.at(-1)!) as JcsJsonValue,
+    );
+    const before = await sha256WebCrypto(work.documents.at(-1)!);
+    const after = await sha256WebCrypto(work.documents[2]!);
+    const sequence = TEXTS.length + 1;
+    const deleted = canonicalEvidenceSegmentV2({
+      evidenceSchema: EVIDENCE_SEGMENT_SCHEMA_V2,
+      canonicalization: EVIDENCE_CANONICALIZATION_V2,
+      hashAlgorithm: EVIDENCE_HASH_ALGORITHM_V2,
+      documentId: "dokument-izmisljeni-v2",
+      sessionId: "sesija-izmisljena-v2",
+      segmentId: `odsjecak-izmisljeni-v2-${sequence}`,
+      sequenceFrom: sequence,
+      sequenceTo: sequence,
+      observedStartedAt: "2026-11-20T10:00:00.000Z",
+      observedEndedAt: "2026-11-20T10:00:00.000Z",
+      initialDocumentHash: before,
+      finalDocumentHash: after,
+      predecessorSegmentHash: work.hashes.at(-1)!,
+      events: [
+        {
+          sequence,
+          source: "editor",
+          steps: [
+            {
+              stepType: "replace",
+              from: typedFrom,
+              to: typedTo,
+              removedSha256: await sha256WebCrypto(
+                canonicalizeJcs(current.doc.slice(typedFrom, typedTo).toJSON() as JcsJsonValue),
+              ),
+            },
+          ],
+          beforeDocumentHash: before,
+          afterDocumentHash: after,
+        },
+      ],
+      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
+      evidenceProfileId: "standard-v1",
+    });
+    const parse = async (text: string) => {
+      const verified = await verifyCanonicalEvidencePayloadV2(new TextEncoder().encode(text));
+      if (!verified.ok) throw new Error("invalid segment");
+      return verified.segment;
+    };
+    const typedBack = await parse(deleted);
+    // The deletion lands exactly on the text of revision 2, as a restore of it would.
+    expect(typedBack.finalDocumentHash).toBe(after);
+    expect(restoreShaped(typedBack)).toBe(false);
+    expect(restoreShaped(await parse(segments.at(-1)!))).toBe(true);
+    for (const typed of segments.slice(0, -1))
+      expect(restoreShaped(await parse(typed))).toBe(false);
   });
 
   it("control: the same replacement recorded as a paste is listed as one", async () => {

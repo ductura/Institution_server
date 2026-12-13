@@ -36,6 +36,11 @@
 // `unattributed`, never `paste`, so neither the steps nor the process summary
 // show it as typing or a paste; this mark says what it was. Read after the
 // listing, through the same viewers and the same cut, like the resolutions.
+// A mark is shown only on a segment whose last change has the shape of a
+// restore (`restoreShaped`): the record names the lowest later revision with
+// the restored text (app.revision_restore_record), which can be a revision
+// typing brought back to that text; such a segment gets no mark, never a
+// wrong one.
 import type {
   ReplayHead,
   ReplayResolutionReader,
@@ -234,6 +239,19 @@ export function sessionsOf(
 }
 
 /**
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: whether the last change of a segment has the
+ * shape the editor gives a restore (WEB restore-editor.ts: one change of the
+ * whole sheet, source `unattributed`, ORIG-VRSTA-WEB). Typing, a paste or any
+ * other source that happens to bring the text back to an earlier revision is
+ * never shown as a restore. The last event, because the restore is what the
+ * segment's revision ends with; text typed before it in the same segment is
+ * replaced by it.
+ */
+export function restoreShaped(segment: { events: readonly { source: string }[] }): boolean {
+  return segment.events.at(-1)?.source === "unattributed";
+}
+
+/**
  * `pin` is null for the first page and the head that page reported for every
  * later one; any other pairing is answered like an index that does not exist.
  */
@@ -316,6 +334,8 @@ export async function readReplayPage(
     previous = before.verified;
   }
   const resumeHashes = new Set<string>();
+  // The segments on this page whose last change is a restore's (restoreShaped).
+  const restoreShapedHashes = new Set<string>();
   let pageBytes = 0;
   let index = from;
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -335,6 +355,7 @@ export async function readReplayPage(
     if (page.segments.length > 0 && pageBytes + cost > MAX_REPLAY_PAGE_BYTES) break;
     // Verified canonical, so the bytes are valid UTF-8 and this text encodes back to them.
     page.segments.push(decoder.decode(current.bytes));
+    if (restoreShaped(verified.segment)) restoreShapedHashes.add(hashes[index] as string);
     pageBytes += cost;
     if (resumes) resumeHashes.add(initial);
     if (index === 0) start = initial;
@@ -421,7 +442,7 @@ export async function readReplayPage(
   if (restored.status === "unauthenticated") return { status: "unauthenticated" };
   if (restored.status !== "found") return unavailable("restores_unavailable");
   for (const mark of restored.marks) {
-    if (onPage.has(mark.segmentHash)) {
+    if (restoreShapedHashes.has(mark.segmentHash)) {
       page.restores[mark.segmentHash] = {
         kind: "restore",
         revision: mark.revision,
