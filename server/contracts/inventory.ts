@@ -2372,6 +2372,24 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
+  // SRV-PREDANO-6 (LAB-EDITOR, Ductus#2071 c.7667436658): the same review with a locked draft,
+  // an idempotent publication of an immutable package and an export of the published fields.
+  "app/api/teacher/works/[documentId]/conclusion/draft/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/conclusion/packages/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/conclusion/export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/works/[documentId]/conclusion/export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
   // SRV-PUSH (Graditelj, Ductus#2071 c.7627669847): whether Web Push is on and the key to subscribe with; Ductus has no such route.
   "app/api/push/route.ts": {
     methods: ["GET"],

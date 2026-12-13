@@ -5338,6 +5338,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
   ('collaboration.teacher_work_conclusion(text)'), ('collaboration.save_work_conclusion_draft(text,text)'),
   ('collaboration.publish_work_conclusion(text)'), ('collaboration.student_work_conclusion(text)'),
+  -- SRV-PREDANO-6: actor-level cases are in 363-work-conclusion-package.sql.
+  ('collaboration.teacher_work_conclusion_package(text)'), ('collaboration.save_work_conclusion_draft_rev(text,text,bigint)'),
+  ('collaboration.publish_work_conclusion_package(text,bigint)'), ('collaboration.student_work_conclusion_package(text)'),
   ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),

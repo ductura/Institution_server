@@ -1218,6 +1218,10 @@ export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due
 export {
   createWorkConclusions,
   type TeacherWorkConclusion,
+  type TeacherWorkConclusionState,
+  type WorkConclusionLockedDraft,
+  type WorkConclusionPackage,
+  type WorkConclusionPublication,
   type WorkConclusionPublished,
   type WorkConclusions,
 } from "./work-conclusion/index.ts";
