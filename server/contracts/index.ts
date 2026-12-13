@@ -640,6 +640,8 @@ export {
 export { sourceNotebookRoutes };
 export { SourceAnnotation, SourceAnnotations, sourceAnnotationRoutes } from "./routes/index.ts";
 export { teachingTeamRoutes };
+// SRV-PREDANO-2: the bound of the mentor's questions for the defence, for the dev fake.
+export { DEFENCE_QUESTIONS_MAX } from "./routes/index.ts";
 export { workTeamRoutes };
 export { cspReportRoutes };
 export {
