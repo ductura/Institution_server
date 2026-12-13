@@ -17,6 +17,32 @@ export type TeacherWorkConclusion = {
   readonly published: WorkConclusionPublished | null;
 };
 
+/** SRV-PREDANO-6: a draft with its revision (optimistic locking). */
+export type WorkConclusionLockedDraft = {
+  readonly text: string;
+  readonly rev: number;
+  readonly updatedAt: string;
+};
+/** SRV-PREDANO-6: one published package; never changes once made. */
+export type WorkConclusionPackage = {
+  readonly id: string;
+  readonly version: number;
+  readonly text: string;
+  readonly publishedAt: string;
+  readonly contentSha256: string;
+};
+/** SRV-PREDANO-6: the own draft with its revision and the latest package of the work. */
+export type TeacherWorkConclusionState = {
+  readonly draft: WorkConclusionLockedDraft | null;
+  readonly published: WorkConclusionPackage | null;
+};
+/** SRV-PREDANO-6: a publication: the state after it and the package of this call. */
+export type WorkConclusionPublication = {
+  readonly draft: WorkConclusionLockedDraft;
+  readonly published: WorkConclusionPackage;
+  readonly package: WorkConclusionPackage;
+};
+
 export type WorkConclusionRefusal = {
   readonly status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
@@ -36,14 +62,44 @@ export type WorkConclusions = {
     token: string,
     documentId: string,
   ): Answer<{ readonly published: WorkConclusionPublished | null }>;
+  /** SRV-PREDANO-6: the own draft with its revision and the latest package. */
+  stateForTeacher(
+    token: string,
+    documentId: string,
+  ): Answer<{ readonly state: TeacherWorkConclusionState }>;
+  /** SRV-PREDANO-6: sets (null clears) the own draft only at the held revision (null: none). */
+  saveDraftAt(
+    token: string,
+    documentId: string,
+    text: string | null,
+    rev: number | null,
+  ): Answer<{ readonly state: TeacherWorkConclusionState }>;
+  /** SRV-PREDANO-6: publishes the own draft at revision rev; the same rev answers the same package. */
+  publishPackage(
+    token: string,
+    documentId: string,
+    rev: number,
+  ): Answer<{ readonly publication: WorkConclusionPublication }>;
+  /** SRV-PREDANO-6: the owner's latest package; null before the first publication. */
+  packageForStudent(
+    token: string,
+    documentId: string,
+  ): Answer<{ readonly package: WorkConclusionPackage | null }>;
 };
 
 const VIEW = "draft_body, draft_updated_at, published_body, published_at";
+const PACKAGE = "package_id, package_version, package_body, package_published_at, package_sha256";
+const STATE = `draft_body, draft_rev::text AS draft_rev, draft_updated_at, ${PACKAGE}`;
+const MADE = "made_id, made_version, made_body, made_published_at, made_sha256";
 const SQL = {
   forTeacher: `SELECT ${VIEW} FROM collaboration.teacher_work_conclusion($1)`,
   saveDraft: `SELECT ${VIEW} FROM collaboration.save_work_conclusion_draft($1, $2)`,
   publish: `SELECT ${VIEW} FROM collaboration.publish_work_conclusion($1)`,
   forStudent: "SELECT body, published_at FROM collaboration.student_work_conclusion($1)",
+  stateForTeacher: `SELECT ${STATE} FROM collaboration.teacher_work_conclusion_package($1)`,
+  saveDraftAt: `SELECT ${STATE} FROM collaboration.save_work_conclusion_draft_rev($1, $2, $3)`,
+  publishPackage: `SELECT ${STATE}, ${MADE} FROM collaboration.publish_work_conclusion_package($1, $2)`,
+  packageForStudent: `SELECT ${PACKAGE} FROM collaboration.student_work_conclusion_package($1)`,
 } as const;
 
 /** Thrown inside the transaction for a row of an unexpected shape. */
@@ -91,6 +147,57 @@ function viewOf(rows: readonly Record<string, unknown>[]): TeacherWorkConclusion
   };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const SHA256 = /^[0-9a-f]{64}$/u;
+const DECIMAL = /^(?:0|[1-9][0-9]{0,15})$/u;
+
+/** A revision as the database sends it (bigint as text); only a safe integer is accepted. */
+function revOf(value: unknown): number {
+  if (typeof value !== "string" || !DECIMAL.test(value)) throw new Malformed();
+  const rev = Number(value);
+  if (!Number.isSafeInteger(rev)) throw new Malformed();
+  return rev;
+}
+
+/** The draft of a state row: all three columns present or all null. */
+function lockedDraftOf(row: Record<string, unknown>): WorkConclusionLockedDraft | null {
+  if (row.draft_body === null && row.draft_rev === null && row.draft_updated_at === null) {
+    return null;
+  }
+  if (typeof row.draft_body !== "string" || row.draft_body === "") throw new Malformed();
+  return {
+    text: row.draft_body,
+    rev: revOf(row.draft_rev),
+    updatedAt: instantOf(row.draft_updated_at),
+  };
+}
+
+/** A package under the column prefix `p` (package or made): all present or all null. */
+function packageOf(
+  row: Record<string, unknown>,
+  p: "package" | "made",
+): WorkConclusionPackage | null {
+  const id = row[`${p}_id`];
+  const version = row[`${p}_version`];
+  const text = row[`${p}_body`];
+  const at = row[`${p}_published_at`];
+  const sha = row[`${p}_sha256`];
+  if (id === null && version === null && text === null && at === null && sha === null) return null;
+  if (typeof id !== "string" || !UUID.test(id)) throw new Malformed();
+  if (typeof version !== "number" || !Number.isInteger(version) || version < 1) {
+    throw new Malformed();
+  }
+  if (typeof text !== "string" || text === "") throw new Malformed();
+  if (typeof sha !== "string" || !SHA256.test(sha)) throw new Malformed();
+  return { id, version, text, publishedAt: instantOf(at), contentSha256: sha };
+}
+
+function stateOf(rows: readonly Record<string, unknown>[]): TeacherWorkConclusionState {
+  if (rows.length !== 1) throw new Malformed();
+  const row = rows[0]!;
+  return { draft: lockedDraftOf(row), published: packageOf(row, "package") };
+}
+
 export function createWorkConclusions(withActor: WithActor): WorkConclusions {
   async function run<T>(
     token: string,
@@ -109,7 +216,32 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
     view: viewOf(await rowsOf(tx, sql, params)),
   });
 
+  const state = (sql: string, params: unknown[]) => async (tx: ActorTransaction) => ({
+    status: "ok" as const,
+    state: stateOf(await rowsOf(tx, sql, params)),
+  });
+
   return {
+    stateForTeacher: (token, documentId) => run(token, state(SQL.stateForTeacher, [documentId])),
+    saveDraftAt: (token, documentId, text, rev) =>
+      run(token, state(SQL.saveDraftAt, [documentId, text, rev === null ? null : String(rev)])),
+    publishPackage: (token, documentId, rev) =>
+      run(token, async (tx) => {
+        const rows = await rowsOf(tx, SQL.publishPackage, [documentId, String(rev)]);
+        const { draft, published } = stateOf(rows);
+        const made = packageOf(rows[0]!, "made");
+        // A publication always answers the draft it published, the latest package and its own.
+        if (draft === null || published === null || made === null) throw new Malformed();
+        return { status: "ok" as const, publication: { draft, published, package: made } };
+      }),
+    packageForStudent: (token, documentId) =>
+      run(token, async (tx) => {
+        const rows = await rowsOf(tx, SQL.packageForStudent, [documentId]);
+        if (rows.length > 1) throw new Malformed();
+        const latest = rows.length === 0 ? null : packageOf(rows[0]!, "package");
+        if (rows.length === 1 && latest === null) throw new Malformed();
+        return { status: "ok" as const, package: latest };
+      }),
     forTeacher: (token, documentId) => run(token, view(SQL.forTeacher, [documentId])),
     saveDraft: (token, documentId, text) => run(token, view(SQL.saveDraft, [documentId, text])),
     publish: (token, documentId) =>

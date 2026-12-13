@@ -126,9 +126,196 @@ export const studentWorkConclusionGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// SRV-PREDANO-6 (Ductus#2071, LAB-EDITOR proposal c.7667436658, approved by the orchestrator
+// 13. 12. 2026): the same review with a draft under optimistic locking and an idempotent
+// publication of an immutable package, and an export of only the published fields. These are new
+// routes beside the four above, which keep their contract: a draft has a revision (`rev`, from one
+// sequence, never repeated for the same draft), a save names the revision it replaces (null: no
+// draft) and a stale one is 409; a publication names the draft revision it publishes and the same
+// revision again answers the same package. A package never changes: its id, version (1 for the
+// first publication of the work), text, instant and the SHA-256 of its UTF-8 text stay as they
+// were. Still no grade (Merlin/Studomat), never the author to the student.
+
+/** The export format of a published review (`format` of the export body). */
+export const WORK_CONCLUSION_EXPORT_FORMAT = "ductura.work-conclusion.v1";
+
+const Uuid = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
+/** A draft revision: a non-negative safe integer. */
+const DraftRev = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
+const Sha256 = Type.String({ pattern: "^[0-9a-f]{64}$" });
+
+const LockedDraft = closed({ text: ConclusionText, rev: DraftRev, updatedAt: Instant });
+/** One published package: immutable once made. */
+const ConclusionPackage = closed({
+  id: Uuid,
+  version: Type.Integer({ minimum: 1, maximum: 2147483647 }),
+  text: ConclusionText,
+  publishedAt: Instant,
+  contentSha256: Sha256,
+});
+/** The teacher's view: the own draft with its revision and the latest package of the work. */
+const TeacherConclusionState = closed({
+  draft: Type.Union([LockedDraft, Type.Null()]),
+  published: Type.Union([ConclusionPackage, Type.Null()]),
+});
+/** Only the published fields of the latest package, as a file. */
+const ConclusionExport = closed({
+  format: Type.Literal(WORK_CONCLUSION_EXPORT_FORMAT),
+  documentId: WorkId,
+  packageId: Uuid,
+  version: Type.Integer({ minimum: 1, maximum: 2147483647 }),
+  text: ConclusionText,
+  publishedAt: Instant,
+  contentSha256: Sha256,
+});
+
+const DRAFT_PATH = "/api/v1/teacher/works/{documentId}/conclusion/draft";
+const DRAFT_INVENTORY = "app/api/teacher/works/[documentId]/conclusion/draft/route.ts";
+
+export const teacherWorkConclusionDraftGet = defineRoute({
+  id: "teacher.work-conclusion-draft.get",
+  method: "GET",
+  path: DRAFT_PATH,
+  inventory: DRAFT_INVENTORY,
+  access: "course_teacher",
+  summary:
+    "The caller's own draft of the closing review with its revision (null when none) and the latest published package of the work (null before the first one): id, version, text, instant and the SHA-256 of the text. Only a teacher of the work; another teacher never reads this draft. Everyone else, an unknown work and a malformed id read the same 404. No grade.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the own draft with its revision and the latest package",
+      body: TeacherConclusionState,
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherWorkConclusionDraftPut = defineRoute({
+  id: "teacher.work-conclusion-draft.put",
+  method: "PUT",
+  path: DRAFT_PATH,
+  inventory: DRAFT_INVENTORY,
+  access: "course_teacher",
+  summary:
+    "Sets the caller's own draft of the closing review (a null text clears it) only when rev is the revision of the draft the caller holds, null when the caller holds none; any other revision is 409 and changes nothing. A saved draft gets a new revision. The draft is never shown to the student and never changes a package. Text in NFC, with a non-space, no control character but newline and tab and no bidirectional override, else 422. Only a teacher of the work; everyone else reads 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 64 * 1024,
+    body: closed({
+      text: Type.Union([ConclusionText, Type.Null()]),
+      rev: Type.Union([DraftRev, Type.Null()]),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved draft with its new revision and the latest package",
+      body: TeacherConclusionState,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherWorkConclusionPackagesPost = defineRoute({
+  id: "teacher.work-conclusion-packages.post",
+  method: "POST",
+  path: "/api/v1/teacher/works/{documentId}/conclusion/packages",
+  inventory: "app/api/teacher/works/[documentId]/conclusion/packages/route.ts",
+  access: "course_teacher",
+  summary:
+    "Publishes the caller's own draft at revision rev as an immutable package the student reads; the draft stays. Idempotent: the same revision again answers the package it made and adds nothing, and a draft with the text of the latest package answers that package. A revision the caller does not hold, no draft, a work that is not submitted (or withdrawn) and another publication at the same moment are 409. Answers the draft, the latest package and the package of this call. Touches neither the submission nor the evidence. Only a teacher of the work; everyone else reads 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ rev: DraftRev }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the draft, the latest package and the package of this call",
+      body: closed({
+        draft: LockedDraft,
+        published: ConclusionPackage,
+        package: ConclusionPackage,
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+const EXPORT_HEADERS = ["content-disposition", "cache-control"];
+
+export const teacherWorkConclusionExportGet = defineRoute({
+  id: "teacher.work-conclusion-export.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/conclusion/export",
+  inventory: "app/api/teacher/works/[documentId]/conclusion/export/route.ts",
+  access: "course_teacher",
+  summary:
+    "Downloads the latest published package of the closing review as a JSON file (zavrsni-osvrt-v{version}.json): only the published fields (format, work, package id, version, text, instant, SHA-256 of the text), never a draft, a draft revision, the author or a grade. Before the first publication 404. Only a teacher of the work; everyone else reads the same 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the published fields as a file",
+      body: ConclusionExport,
+      headers: EXPORT_HEADERS,
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const studentWorkConclusionExportGet = defineRoute({
+  id: "student.work-conclusion-export.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/conclusion/export",
+  inventory: "app/api/works/[documentId]/conclusion/export/route.ts",
+  access: "student_owner",
+  summary:
+    "Downloads the latest published closing review of the caller's own work as a JSON file (zavrsni-osvrt-v{version}.json): only the published fields (format, work, package id, version, text, instant, SHA-256 of the text), never a draft, the author, an earlier package or a grade. Before the first publication 404, the same answer as for a teacher, another student, an unknown work and a malformed id.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the published fields as a file",
+      body: ConclusionExport,
+      headers: EXPORT_HEADERS,
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const workConclusionRoutes = [
   teacherWorkConclusionGet,
   teacherWorkConclusionPut,
   teacherWorkConclusionPublishPost,
   studentWorkConclusionGet,
+  teacherWorkConclusionDraftGet,
+  teacherWorkConclusionDraftPut,
+  teacherWorkConclusionPackagesPost,
+  teacherWorkConclusionExportGet,
+  studentWorkConclusionExportGet,
 ] as const;
