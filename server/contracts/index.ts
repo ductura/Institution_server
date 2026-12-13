@@ -233,6 +233,7 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   infrastructureMetricsGet,
   type InfrastructureConnections,
   type InfrastructureConnectionState,
@@ -240,6 +241,7 @@ export {
   type InfrastructureMetrics,
   type InfrastructurePoint,
   type InfrastructureRange,
+  type InfrastructureServer,
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";

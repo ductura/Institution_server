@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { HostReading } from "./host-reading.ts";
-import { busyPercent, createHostSampler } from "./host-sampler.ts";
+import { busyPercent, bytesPerSecond, createHostSampler } from "./host-sampler.ts";
 
 // SRV-INFRA-METRIKE: the in-memory series of the infrastructure view, over
 // fake readings and a fake clock; all numbers invented.
@@ -19,6 +19,9 @@ function reading(over: Partial<HostReading> = {}): HostReading {
     memoryCurrentBytes: null,
     uptimeSeconds: 5,
     residentBytes: 50,
+    diskTotalBytes: 4000,
+    diskUsedBytes: 1000,
+    networkBytes: null,
     ...over,
   };
 }
@@ -41,7 +44,55 @@ describe("the busy share", () => {
   });
 });
 
+describe("bytes per second (SRV-INFRA-METRIKE-PROSIRENJE)", () => {
+  it("is the counter's growth over the time between two readings, whole bytes", () => {
+    expect(bytesPerSecond(1000, 16_000, 15_000)).toBe(1000);
+    expect(bytesPerSecond(0, 10, 3000)).toBe(3);
+    expect(bytesPerSecond(5, 5, 1000)).toBe(0);
+  });
+
+  it("is null without a counter, without time between them or with a counter that went back", () => {
+    expect(bytesPerSecond(null, 10, 1000)).toBeNull();
+    expect(bytesPerSecond(10, null, 1000)).toBeNull();
+    expect(bytesPerSecond(10, 20, 0)).toBeNull();
+    expect(bytesPerSecond(10, 20, -1000)).toBeNull();
+    expect(bytesPerSecond(20, 10, 1000)).toBeNull();
+    expect(bytesPerSecond(0, Number.MAX_SAFE_INTEGER, 1)).toBeNull();
+  });
+});
+
 describe("the host sampler", () => {
+  it("carries the disk and the network rates since the sample before; the first rates are null", async () => {
+    let clock = 0;
+    const counters = [
+      { received: 1000, sent: 5000 },
+      { received: 16_000, sent: 35_000 },
+      null,
+      { received: 100, sent: 200 },
+      { received: 50, sent: 400 },
+    ];
+    let index = 0;
+    const sampler = createHostSampler({
+      read: async () => reading({ networkBytes: counters[index++] ?? null }),
+      intervalMs: 15_000,
+      capacity: 10,
+      now: () => clock,
+    });
+    for (clock = 15_000; clock <= 75_000; clock += 15_000) await sampler.sampleNow();
+    const rates = sampler
+      .since(0)
+      .map((sample) => [sample.networkReceivedBytesPerSecond, sample.networkSentBytesPerSecond]);
+    // first: no reading before; third: no counter; fourth: none before; fifth: received went back.
+    expect(rates).toEqual([
+      [null, null],
+      [1000, 2000],
+      [null, null],
+      [null, null],
+      [null, 13],
+    ]);
+    expect(sampler.latest()).toMatchObject({ diskTotalBytes: 4000, diskUsedBytes: 1000 });
+  });
+
   it("keeps the newest samples up to its capacity, oldest first", async () => {
     let clock = 0;
     let ticks = 0;

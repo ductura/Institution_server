@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.340.0",
+    "version": "1.341.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -22713,6 +22713,135 @@
                         }
                       }
                     },
+                    "servers": {
+                      "minItems": 1,
+                      "maxItems": 1024,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "ordinal",
+                          "uptimeSeconds",
+                          "residentBytes",
+                          "cpuBusyPercent",
+                          "load1",
+                          "memoryUsedBytes",
+                          "diskTotalBytes",
+                          "diskUsedBytes",
+                          "networkReceivedBytesPerSecond",
+                          "networkSentBytesPerSecond"
+                        ],
+                        "properties": {
+                          "ordinal": {
+                            "minimum": 1,
+                            "maximum": 1024,
+                            "type": "integer"
+                          },
+                          "uptimeSeconds": {
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "type": "integer"
+                          },
+                          "residentBytes": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "cpuBusyPercent": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 100,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "load1": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 1000000,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "memoryUsedBytes": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "diskTotalBytes": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "diskUsedBytes": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "networkReceivedBytesPerSecond": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "networkSentBytesPerSecond": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     "host": {
                       "additionalProperties": false,
                       "type": "object",
@@ -22851,6 +22980,54 @@
                           ]
                         },
                         "uptimeSeconds": {
+                          "anyOf": [
+                            {
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diskTotalBytes": {
+                          "anyOf": [
+                            {
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diskUsedBytes": {
+                          "anyOf": [
+                            {
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "networkReceivedBytesPerSecond": {
+                          "anyOf": [
+                            {
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "networkSentBytesPerSecond": {
                           "anyOf": [
                             {
                               "minimum": 0,
@@ -23080,6 +23257,42 @@
                             ]
                           },
                           "residentBytes": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "diskUsedBytes": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "networkReceivedBytesPerSecond": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "networkSentBytesPerSecond": {
                             "anyOf": [
                               {
                                 "minimum": 0,
