@@ -1,6 +1,7 @@
 // SRV-DNEVNIK-NOCNA-PROVJERA: the nightly check of the writing record. Once a
 // day, for the slot that starts at midnight UTC, the job lists every work
-// whose evidence package took a segment during the day before and checks the
+// whose evidence package took a segment, or had a segment's receipt signed,
+// during the day before and checks the
 // chain of each with verifyEvidenceChainSource (../chain-verify), the same
 // function the offline CLI runs (scripts/evidence-verify --chain): the hash
 // chain against the recorded head, one signed receipt per segment bound to
@@ -40,8 +41,12 @@ const PACKAGE_ID = /^[a-z0-9][a-z0-9_-]{0,127}$/u;
 
 /**
  * The list port: the evidence packages of the worker's domain that took at
- * least one segment in [from, to), ordered by id, each id after `after`
- * (null: from the first), at most `limit`.
+ * least one segment, or had the receipt of at least one segment signed, in
+ * [from, to), ordered by id, each id after `after` (null: from the first), at
+ * most `limit`. The second half is what checks a segment still waiting for
+ * the signer when its day's slot ran (the last ones before midnight, or a
+ * whole day while the signer stalls): its receipt is signed on a later day,
+ * and the slot of that day lists the work again and checks it.
  */
 export type NightlyWorksReader = (
   from: Date,
@@ -84,7 +89,8 @@ export type NightlyChainAlarm = {
   /** The day the slot checks (YYYY-MM-DD). */
   readonly day: string;
   readonly evidencePackageId: string;
-  readonly problem: ChainVerifyProblem | ChainReadProblem;
+  /** `check_threw`: the check of this work threw instead of answering; it is never counted intact. */
+  readonly problem: ChainVerifyProblem | ChainReadProblem | "check_threw";
   readonly at: ChainBreak | null;
 };
 
@@ -97,7 +103,10 @@ export type NightlyChainCheckSummary = {
   readonly broken: number;
   /** Listed works that were gone when read. */
   readonly gone: number;
-  /** Segments after the last confirmed one, not checked yet. */
+  /**
+   * Segments after the last confirmed one, not checked yet: the slot of the
+   * day their receipts are signed lists the work again (NightlyWorksReader).
+   */
   readonly pendingSegments: number;
 };
 
@@ -251,27 +260,29 @@ export async function runNightlyChainCheck(
       if (read?.status !== "found") throw fail("chain_unavailable");
       const chain = readChainShape(read.chain);
       if (chain === null) throw fail("chain_unavailable");
-      const result = await verifyEvidenceChainSource(
-        {
-          segments: chain.segments,
-          head: chain.head,
-          receiptCount: chain.receipts.length,
-          receipt: async (index) => ({ ok: true, value: chain.receipts[index] }),
-          initialDocument: async () => ({ ok: true, value: chain.initialDocument }),
-          keys: chain.keys,
-        },
-        deps.replayers,
-      );
+      let alarm: Pick<NightlyChainAlarm, "problem" | "at"> | null;
+      try {
+        const result = await verifyEvidenceChainSource(
+          {
+            segments: chain.segments,
+            head: chain.head,
+            receiptCount: chain.receipts.length,
+            receipt: async (index) => ({ ok: true, value: chain.receipts[index] }),
+            initialDocument: async () => ({ ok: true, value: chain.initialDocument }),
+            keys: chain.keys,
+          },
+          deps.replayers,
+        );
+        alarm = result.ok ? null : { problem: result.problem, at: result.at };
+      } catch {
+        // One work whose check throws is its own alarm; the other works of the day are still checked.
+        alarm = { problem: "check_threw", at: null };
+      }
       checked += 1;
       pendingSegments += chain.pendingSegments;
-      if (!result.ok) {
+      if (alarm !== null) {
         broken += 1;
-        safely(deps.alarm, {
-          day,
-          evidencePackageId,
-          problem: result.problem,
-          at: result.at,
-        });
+        safely(deps.alarm, { day, evidencePackageId, ...alarm });
       }
     }
     if (ids.length < page) break;
