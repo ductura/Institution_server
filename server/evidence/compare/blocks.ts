@@ -28,7 +28,17 @@ export type StructuredCompareBlock =
       readonly language?: string;
       readonly caption?: string;
     };
-export type StructuredCompareEntry = StructuredCompareBlock & { readonly change: CompareChange };
+/**
+ * One entry of the structured difference. `blockId` is the id of the node the
+ * block is in the version it is shown from (SRV-V21-BLOKID): the earlier one
+ * for a removed block, the later one for an added or unchanged block, so it
+ * is the id a comment anchor names (`nodeId`). Missing when that node has no
+ * id the projection reads.
+ */
+export type StructuredCompareEntry = StructuredCompareBlock & {
+  readonly change: CompareChange;
+  readonly blockId?: string;
+};
 
 const PLAIN = new Set(["paragraph", "bulletItem", "quote"]);
 
@@ -128,10 +138,17 @@ const keyOf = (block: StructuredCompareBlock) =>
     ? canonicalizeJcs(block)
     : JSON.stringify([block.kind, block.kind === "heading" ? block.level : 0, block.text]);
 
-const entry = <T extends StructuredCompareBlock>(block: T, change: CompareChange) => ({
-  ...block,
-  change,
-});
+const entry = <T extends StructuredCompareBlock>(
+  block: T,
+  change: CompareChange,
+  blockId?: string | null,
+) => (typeof blockId === "string" ? { ...block, change, blockId } : { ...block, change });
+
+/** The node ids of both versions, one per block; ids of another length are ignored whole. */
+type BlockIds = {
+  readonly before: readonly (string | null)[];
+  readonly after: readonly (string | null)[];
+};
 
 /**
  * The difference from `before` to `after` in block order: every block of
@@ -149,18 +166,30 @@ export function diffBlocks(
   return diffProjectedBlocks(before, after, maxCells);
 }
 
+/**
+ * The difference of `diffBlocks` over structured blocks. With `ids` (the node
+ * ids of each version, as `structuredBlocksOf` gives them) every entry also
+ * names its node: a removed block by its id in `before`, an added or
+ * unchanged block by its id in `after`.
+ */
 export function diffStructuredBlocks(
   before: readonly StructuredCompareBlock[],
   after: readonly StructuredCompareBlock[],
+  ids?: BlockIds,
+  maxCells: number = MAX_COMPARE_DIFF_CELLS,
 ): StructuredCompareEntry[] {
-  return diffProjectedBlocks(before, after, MAX_COMPARE_DIFF_CELLS);
+  return diffProjectedBlocks(before, after, maxCells, ids);
 }
 
 function diffProjectedBlocks<T extends StructuredCompareBlock>(
   before: readonly T[],
   after: readonly T[],
   maxCells: number,
-): (T & { readonly change: CompareChange })[] {
+  ids?: BlockIds,
+): (T & { readonly change: CompareChange; readonly blockId?: string })[] {
+  const usable = ids?.before.length === before.length && ids.after.length === after.length;
+  const was = (i: number) => (usable ? ids.before[i] : undefined);
+  const now = (j: number) => (usable ? ids.after[j] : undefined);
   const a = before.map(keyOf);
   const b = after.map(keyOf);
   let start = 0;
@@ -171,12 +200,12 @@ function diffProjectedBlocks<T extends StructuredCompareBlock>(
     endA--;
     endB--;
   }
-  const result = before.slice(0, start).map((block) => entry(block, "unchanged"));
+  const result = before.slice(0, start).map((block, i) => entry(block, "unchanged", now(i)));
   const n = endA - start;
   const m = endB - start;
   if ((n + 1) * (m + 1) > maxCells) {
-    for (let i = start; i < endA; i++) result.push(entry(before[i]!, "removed"));
-    for (let j = start; j < endB; j++) result.push(entry(after[j]!, "added"));
+    for (let i = start; i < endA; i++) result.push(entry(before[i]!, "removed", was(i)));
+    for (let j = start; j < endB; j++) result.push(entry(after[j]!, "added", now(j)));
   } else {
     // lcs[i * (m + 1) + j]: the longest common subsequence of a[start + i..endA) and b[start + j..endB).
     const lcs = new Uint32Array((n + 1) * (m + 1));
@@ -192,19 +221,21 @@ function diffProjectedBlocks<T extends StructuredCompareBlock>(
     let j = 0;
     while (i < n || j < m) {
       if (i < n && j < m && a[start + i] === b[start + j]) {
-        result.push(entry(before[start + i]!, "unchanged"));
+        result.push(entry(before[start + i]!, "unchanged", now(start + j)));
         i++;
         j++;
       } else if (j >= m || (i < n && lcs[(i + 1) * (m + 1) + j]! >= lcs[i * (m + 1) + j + 1]!)) {
-        result.push(entry(before[start + i]!, "removed"));
+        result.push(entry(before[start + i]!, "removed", was(start + i)));
         i++;
       } else {
-        result.push(entry(after[start + j]!, "added"));
+        result.push(entry(after[start + j]!, "added", now(start + j)));
         j++;
       }
     }
   }
-  for (let i = endA; i < a.length; i++) result.push(entry(before[i]!, "unchanged"));
+  for (let i = endA; i < a.length; i++) {
+    result.push(entry(before[i]!, "unchanged", now(i - a.length + b.length)));
+  }
   return result;
 }
 

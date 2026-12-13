@@ -311,7 +311,10 @@ export function compareStructuredSnapshots(
     status: "ok",
     from,
     to,
-    blocks: diffStructuredBlocks(before.blocks, after.blocks),
+    blocks: diffStructuredBlocks(before.blocks, after.blocks, {
+      before: before.ids,
+      after: after.ids,
+    }),
     moves: moveSummary(before.blocks, after.blocks, before.ids, after.ids),
   };
 }
