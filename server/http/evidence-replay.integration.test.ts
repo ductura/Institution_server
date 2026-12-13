@@ -60,6 +60,25 @@ const sessionRow = (hash: string, session: unknown, minute: unknown): Row =>
     ["accepted_at", minute],
   ]);
 const MINUTE = "2026-10-12T08:03:00.000Z";
+// SRV-PRIJEDLOG-DNEVNIK: what app.read_replay_suggestions answers for this session.
+let suggestions: Row[] | Error = [];
+const SUGGESTION_ID = "0e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b";
+const SUGGESTION_ANCHOR = {
+  nodeId: "5f0c1e8a-3b7d-4c2e-9a61-0d4e8b2f7c13",
+  quote: "čaju",
+  prefix: "o ",
+  suffix: " i",
+  startHint: 24,
+  endHint: 28,
+};
+const suggestionRow = (hash: string, revision: unknown, before: unknown): Row => ({
+  segmentHash: hash,
+  suggestionId: SUGGESTION_ID,
+  authorRole: "teacher",
+  anchor: SUGGESTION_ANCHOR,
+  revision,
+  beforeRevision: before,
+});
 const queries: { text: string; values: readonly unknown[] | undefined; token: unknown }[] = [];
 // A row of app.read_replay_source; its column names are the database's, which
 // only server/database names in code, so the row is built from pairs here.
@@ -78,6 +97,10 @@ const withActor = (async (token, fn) => {
         const asked = (values?.[1] ?? []) as string[];
         const rows = checkpoints.filter((r) => asked.includes(r.content_hash as string));
         return { rows: rows as never[], rowCount: rows.length };
+      }
+      if (text.includes("read_replay_suggestions")) {
+        if (suggestions instanceof Error) throw suggestions;
+        return { rows: suggestions as never[], rowCount: suggestions.length };
       }
       if (text.includes("read_replay_sessions")) {
         if (sessions instanceof Error) throw sessions;
@@ -107,6 +130,7 @@ function reset() {
   checkpoints = [{ content_hash: sha(page.startDocument), body: page.startDocument }];
   resolutions = [];
   sessions = [sessionRow(HASH, "sesija-izmisljena-zv-1", MINUTE)];
+  suggestions = [];
   sources = {
     [DOC]: found([HASH]),
     "dokument-izmisljeni-zv-2": found([]),
@@ -201,7 +225,7 @@ describe("every vector of evidence.replay.post", () => {
 describe("A. access comes from the session and the database only", () => {
   it("the token goes only to withActor; the RPC gets only the document id", async () => {
     await post(JSON.stringify({ documentId: DOC, from: 0 }));
-    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN, TOKEN]);
+    expect(queries.map((q) => q.token)).toEqual([TOKEN, TOKEN, TOKEN, TOKEN, TOKEN]);
     expect(queries[0]?.values).toEqual([DOC]);
     // F4-EDI-R05-SRV (B2): the resolutions are read last, by the document id only.
     expect(queries[2]?.text).toContain("read_replay_resolutions");
@@ -209,6 +233,9 @@ describe("A. access comes from the session and the database only", () => {
     // REPRO-SESIJE-SRV: the sessions after them, by the document id only.
     expect(queries[3]?.text).toContain("read_replay_sessions");
     expect(queries[3]?.values).toEqual([DOC]);
+    // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions last, by the document id only.
+    expect(queries[4]?.text).toContain("read_replay_suggestions");
+    expect(queries[4]?.values).toEqual([DOC]);
     for (const q of queries) expect(JSON.stringify(q.values)).not.toContain(TOKEN);
   });
 
@@ -442,5 +469,55 @@ describe("REPRO-SESIJE-SRV: the writing sessions of the record on the first page
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(503);
     expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+  });
+});
+
+describe("SRV-PRIJEDLOG-DNEVNIK: the accepted teacher's suggestions on the page", () => {
+  it("names the event at its listed segment, with the version before it, as the JCS text", async () => {
+    suggestions = [
+      suggestionRow(HASH, "2", "1"),
+      // A segment past the listing (the record grew since) is not named.
+      {
+        ...suggestionRow("e".repeat(64), 3, 2),
+        suggestionId: "1e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b",
+      },
+    ];
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(200);
+    const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(body.suggestions).toEqual({
+      [HASH]: {
+        kind: "accepted_suggestion",
+        suggestionId: SUGGESTION_ID,
+        authorRole: "teacher",
+        anchor: SUGGESTION_ANCHOR,
+        beforeRevision: 1,
+      },
+    });
+    expect(answer.body).toBe(JSON.stringify(body));
+    expect(answer.body).not.toContain("1e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b");
+  });
+
+  for (const [label, rows] of [
+    ["a role other than teacher", [{ ...suggestionRow(HASH, 2, 1), authorRole: "student" }]],
+    ["a revision before that is not the one before", [suggestionRow(HASH, 2, 0)]],
+    [
+      "an anchor with an extra field",
+      [{ ...suggestionRow(HASH, 2, 1), anchor: { ...SUGGESTION_ANCHOR, authorId: "x" } }],
+    ],
+  ] as const) {
+    it(`${label} is 503 context, never a page without it`, async () => {
+      suggestions = rows as unknown as Row[];
+      const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+      expect(answer.status).toBe(503);
+      expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+    });
+  }
+
+  it("ZD401 from the suggestions is 401", async () => {
+    suggestions = Object.assign(new Error("izmisljeno"), { code: "ZD401" });
+    const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
+    expect(answer.status).toBe(401);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unauthenticated" });
   });
 });
