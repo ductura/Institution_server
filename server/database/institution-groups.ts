@@ -153,3 +153,227 @@ export function createInstitutionGroups(withActor: WithActor): InstitutionGroups
     },
   };
 }
+
+// NF-A-UVOZ-NASTAVNIKA-SRV (Ductus#2071): the port of institution.preview_teacher_import,
+// confirm_teacher_import and teacher_import (migration 20261223470000), the administrator's import
+// of the institution's teachers, in the same form: an outcome, never a throw; who may is the RPC's
+// (a confirmed administrator of the institution); the caller comes only from the session. One call
+// is one withActor transaction of one statement. The database answers snake_case JSON; this is the
+// one place it becomes camelCase.
+
+/** What the database says of a row it was sent. */
+export const TEACHER_IMPORT_DATABASE_STATUSES = [
+  "new",
+  "already_imported",
+  "name_mismatch",
+] as const;
+export type TeacherImportDatabaseStatus = (typeof TEACHER_IMPORT_DATABASE_STATUSES)[number];
+
+export type TeacherImportRow = {
+  readonly identifier: string;
+  readonly givenName: string;
+  readonly familyName: string;
+};
+
+/** ZD401, ZD403, ZD422 by name. */
+export type TeacherImportPreviewOutcome =
+  | {
+      readonly status: "previewed";
+      readonly importId: string;
+      readonly expiresAt: string;
+      /** One per row, in the order sent. */
+      readonly statuses: readonly TeacherImportDatabaseStatus[];
+    }
+  | Refused<"unauthenticated" | "forbidden" | "invalid">
+  | Unavailable;
+
+/** ZD401, ZD403, ZD404, ZD410 (expired) by name. */
+export type TeacherImportConfirmOutcome =
+  | {
+      readonly status: "confirmed";
+      readonly imported: number;
+      readonly alreadyImported: number;
+      readonly alreadyConfirmed: boolean;
+    }
+  | Refused<"unauthenticated" | "forbidden" | "not_found" | "expired">
+  | Unavailable;
+
+export type TeacherCandidate = TeacherImportRow & { readonly personId: string | null };
+export type TeacherImportRecord = {
+  readonly importId: string;
+  readonly createdAt: string;
+  readonly rowCount: number;
+  readonly confirmedAt: string | null;
+  readonly imported: number | null;
+  readonly alreadyImported: number | null;
+  readonly candidates: readonly TeacherCandidate[];
+};
+
+/** ZD401, ZD403, ZD404 by name. */
+export type TeacherImportReadOutcome =
+  | ({ readonly status: "read" } & TeacherImportRecord)
+  | Refused<"unauthenticated" | "forbidden" | "not_found">
+  | Unavailable;
+
+export type TeacherImports = {
+  preview(token: string, rows: readonly TeacherImportRow[]): Promise<TeacherImportPreviewOutcome>;
+  confirm(token: string, importId: string): Promise<TeacherImportConfirmOutcome>;
+  read(token: string, importId: string): Promise<TeacherImportReadOutcome>;
+};
+
+const IMPORT_PREVIEW_SQL = "SELECT institution.preview_teacher_import($1::jsonb) AS answer";
+const IMPORT_CONFIRM_SQL = "SELECT institution.confirm_teacher_import($1::uuid) AS answer";
+const IMPORT_READ_SQL = "SELECT institution.teacher_import($1::uuid) AS answer";
+const MS_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const IMPORT_STATUSES = new Set<string>(TEACHER_IMPORT_DATABASE_STATUSES);
+const IMPORT_MAX_ROWS = 1000;
+const importRefusals = <S extends string>(extra: readonly (readonly [string, S])[]) =>
+  new Map<string, "unauthenticated" | "forbidden" | S>([
+    ["ZD401", "unauthenticated"],
+    ["ZD403", "forbidden"],
+    ...extra,
+  ]);
+const IMPORT_PREVIEW_REFUSED = importRefusals([["ZD422", "invalid"]] as const);
+const IMPORT_CONFIRM_REFUSED = importRefusals([
+  ["ZD404", "not_found"],
+  ["ZD410", "expired"],
+] as const);
+const IMPORT_READ_REFUSED = importRefusals([["ZD404", "not_found"]] as const);
+
+/** A plain object with exactly these own keys, or null. */
+function exactKeys(value: unknown, keys: readonly string[]): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const own = Object.keys(value);
+  if (own.length !== keys.length || !keys.every((key) => Object.hasOwn(value, key))) return null;
+  return value as Record<string, unknown>;
+}
+
+const isImportCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= IMPORT_MAX_ROWS;
+const isLabel = (value: unknown, max: number): value is string =>
+  typeof value === "string" && value.length >= 1 && value.length <= max;
+
+function readCandidate(value: unknown): TeacherCandidate | null {
+  const row = exactKeys(value, ["identifier", "given_name", "family_name", "person_id"]);
+  if (row === null) return null;
+  const { identifier, given_name: givenName, family_name: familyName, person_id: personId } = row;
+  if (!isLabel(identifier, 255) || !isLabel(givenName, 200) || !isLabel(familyName, 200))
+    return null;
+  if (personId !== null && (typeof personId !== "string" || !LOWER_UUID.test(personId)))
+    return null;
+  return { identifier, givenName, familyName, personId };
+}
+
+/** The answer of institution.teacher_import, or null for one of another form. */
+export function readTeacherImportRecord(value: unknown): TeacherImportRecord | null {
+  const answer = exactKeys(value, [
+    "import_id",
+    "created_at",
+    "confirmed_at",
+    "row_count",
+    "imported",
+    "already_imported",
+    "candidates",
+  ]);
+  if (answer === null) return null;
+  const { import_id: importId, created_at: createdAt, confirmed_at: confirmedAt } = answer;
+  const { row_count: rowCount, imported, already_imported: already, candidates } = answer;
+  if (typeof importId !== "string" || !LOWER_UUID.test(importId)) return null;
+  if (typeof createdAt !== "string" || !MS_INSTANT.test(createdAt)) return null;
+  if (!isImportCount(rowCount) || !Array.isArray(candidates)) return null;
+  const confirmed = confirmedAt !== null;
+  if (confirmed && (typeof confirmedAt !== "string" || !MS_INSTANT.test(confirmedAt))) return null;
+  // Counts exist exactly when the import is confirmed, and none is imported before.
+  if (
+    confirmed
+      ? !isImportCount(imported) || !isImportCount(already)
+      : imported !== null || already !== null
+  ) {
+    return null;
+  }
+  if (candidates.length > (confirmed ? (imported as number) : 0)) return null;
+  const read = candidates.map(readCandidate);
+  if (read.some((one) => one === null)) return null;
+  return {
+    importId,
+    createdAt,
+    rowCount,
+    confirmedAt: confirmedAt as string | null,
+    imported: imported as number | null,
+    alreadyImported: already as number | null,
+    candidates: read as TeacherCandidate[],
+  };
+}
+
+export function createTeacherImports(withActor: WithActor): TeacherImports {
+  return {
+    async preview(token, rows) {
+      const sent = rows.length;
+      const read = (result: unknown) => {
+        const answer = exactKeys(single(result, "answer"), ["import_id", "expires_at", "statuses"]);
+        if (answer === null) return null;
+        const { import_id: id, expires_at: expiresAt, statuses } = answer;
+        if (typeof id !== "string" || !LOWER_UUID.test(id)) return null;
+        if (typeof expiresAt !== "string" || !MS_INSTANT.test(expiresAt)) return null;
+        if (!Array.isArray(statuses) || statuses.length !== sent) return null;
+        if (!statuses.every((one) => typeof one === "string" && IMPORT_STATUSES.has(one)))
+          return null;
+        return { importId: id, expiresAt, statuses: statuses as TeacherImportDatabaseStatus[] };
+      };
+      const sentRows = rows.map(({ identifier, givenName, familyName }) => ({
+        identifier,
+        givenName,
+        familyName,
+      }));
+      const outcome = await call(
+        withActor,
+        token,
+        IMPORT_PREVIEW_SQL,
+        [JSON.stringify(sentRows)],
+        read,
+        IMPORT_PREVIEW_REFUSED,
+        "teacher_import_preview_malformed",
+      );
+      return "value" in outcome ? { status: "previewed", ...outcome.value } : outcome;
+    },
+
+    async confirm(token, importId) {
+      const read = (result: unknown) => {
+        const answer = exactKeys(single(result, "answer"), [
+          "imported",
+          "already_imported",
+          "already_confirmed",
+        ]);
+        if (answer === null) return null;
+        const { imported, already_imported: already, already_confirmed: again } = answer;
+        if (!isImportCount(imported) || !isImportCount(already) || typeof again !== "boolean") {
+          return null;
+        }
+        return { imported, alreadyImported: already, alreadyConfirmed: again };
+      };
+      const outcome = await call(
+        withActor,
+        token,
+        IMPORT_CONFIRM_SQL,
+        [importId],
+        read,
+        IMPORT_CONFIRM_REFUSED,
+        "teacher_import_confirm_malformed",
+      );
+      return "value" in outcome ? { status: "confirmed", ...outcome.value } : outcome;
+    },
+
+    async read(token, importId) {
+      const outcome = await call(
+        withActor,
+        token,
+        IMPORT_READ_SQL,
+        [importId],
+        (result) => readTeacherImportRecord(single(result, "answer")),
+        IMPORT_READ_REFUSED,
+        "teacher_import_read_malformed",
+      );
+      return "value" in outcome ? { status: "read", ...outcome.value } : outcome;
+    },
+  };
+}
