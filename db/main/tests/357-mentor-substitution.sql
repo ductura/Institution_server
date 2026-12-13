@@ -226,6 +226,24 @@ INSERT INTO institution.mentor_substitution (institution_id, mentorship_id, ment
 VALUES (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id('vesna'),
         now() - interval '1 hour', now() + interval '2 days', 'confirmed', now(), pg_temp.id('iva'));
 SELECT is(pg_temp.vesna_rights(), 'true true false teacher teacher true 1 teacher', 'a new live substitution');
+-- The same through the administrator's transfer (app.transfer_mentorships): moved to Vesna and back
+-- to Marko, the substitution confirmed before does not come back; only a new proposal and a new
+-- confirmation open the work again.
+SELECT is(pg_temp.ask('iva', 'SELECT mentorships::text FROM app.transfer_mentorships({marko}, {vesna})'), '1',
+  'Iva transfers Marko''s mentorship to Vesna');
+SELECT is(pg_temp.ask('iva', 'SELECT mentorships::text FROM app.transfer_mentorships({vesna}, {marko})'), '1',
+  'and back to Marko');
+SELECT is(pg_temp.ask('marko', 'SELECT institution.actor_mentorship_role({ms1})'), 'teacher', 'Marko mentors the work again');
+SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none',
+  'the substitution from before the transfers stays closed');
+SELECT is((SELECT count(*)::int FROM institution.mentor_substitution
+            WHERE mentorship_id = pg_temp.id('ms1') AND ended_at IS NULL AND decision IS DISTINCT FROM 'declined'), 0,
+  'the transfers closed every open substitution');
+SELECT is(pg_temp.propose('marko', '{vesna}', 'now()', 'now() + interval ''2 days'''), 'pending',
+  'Marko may propose Vesna again');
+SELECT is(pg_temp.ask('iva', format('SELECT status FROM app.decide_mentor_substitution(%L, true)', pg_temp.sid())),
+  'active', 'and Iva confirms the new one');
+SELECT is(pg_temp.vesna_rights(), 'true true false teacher teacher true 1 teacher', 'only the new confirmation opens the work');
 UPDATE institution.institution_role SET revoked_at = now()
  WHERE user_id = pg_temp.id('vesna') AND role = 'teacher' AND institution_id = pg_temp.id('fak_a');
 SELECT is(pg_temp.vesna_rights(), 'false false false none none false 0 none', 'a revoked role closes it');
