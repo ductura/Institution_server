@@ -79135,7 +79135,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.325.0",
+        "apiVersion": "1.326.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -79151,7 +79151,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.325.0",
+        "apiVersion": "1.326.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -124930,6 +124930,167 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000007156"
+      }
+    }
+  },
+  {
+    "route": "student.work-team-document.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "ready",
+        "documentId": "00000000-0000-4000-8000-00000000d301",
+        "changes": [
+          {
+            "revision": 1,
+            "author": {
+              "givenName": "Student",
+              "familyName": "Prvi"
+            },
+            "acceptedAt": "2026-12-10T09:14:00.000Z"
+          },
+          {
+            "revision": 2,
+            "author": {
+              "givenName": "Student",
+              "familyName": "Drugi"
+            },
+            "acceptedAt": "2026-12-10T09:15:00.000Z"
+          },
+          {
+            "revision": 3,
+            "author": {
+              "givenName": "Student",
+              "familyName": "Prvi"
+            },
+            "acceptedAt": "2026-12-10T09:15:00.000Z"
+          }
+        ],
+        "notice": "not_authorship_evidence"
+      }
+    }
+  },
+  {
+    "route": "student.work-team-document.get",
+    "name": "none",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "none"
+      }
+    }
+  },
+  {
+    "route": "student.work-team-document.get",
+    "name": "disabled",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "disabled"
+      }
+    }
+  },
+  {
+    "route": "student.work-team-document.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {},
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000d154"
+      }
+    }
+  },
+  {
+    "route": "student.work-team-document.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b102"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000d155"
+      }
+    }
+  },
+  {
+    "route": "student.work-team-document.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-student-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000d156"
       }
     }
   },
@@ -174660,6 +174821,173 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000007159"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-team-document.get",
+    "name": "ready",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101",
+        "teamId": "00000000-0000-4000-8000-00000000b201"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "ready",
+        "documentId": "00000000-0000-4000-8000-00000000d301",
+        "changes": [
+          {
+            "revision": 1,
+            "author": {
+              "givenName": "Student",
+              "familyName": "Prvi"
+            },
+            "acceptedAt": "2026-12-10T09:14:00.000Z"
+          },
+          {
+            "revision": 2,
+            "author": {
+              "givenName": "Student",
+              "familyName": "Drugi"
+            },
+            "acceptedAt": "2026-12-10T09:15:00.000Z"
+          },
+          {
+            "revision": 3,
+            "author": {
+              "givenName": "Student",
+              "familyName": "Prvi"
+            },
+            "acceptedAt": "2026-12-10T09:15:00.000Z"
+          }
+        ],
+        "notice": "not_authorship_evidence"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-team-document.get",
+    "name": "none",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101",
+        "teamId": "00000000-0000-4000-8000-00000000b201"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "none"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-team-document.get",
+    "name": "disabled",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101",
+        "teamId": "00000000-0000-4000-8000-00000000b201"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "disabled"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-team-document.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {},
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101",
+        "teamId": "00000000-0000-4000-8000-00000000b201"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000d257"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-team-document.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101",
+        "teamId": "00000000-0000-4000-8000-00000000b202"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000d258"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-team-document.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnik-tim-0000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-00000000b101",
+        "teamId": "00000000-0000-4000-8000-00000000b201"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000d259"
       }
     }
   },
