@@ -1188,6 +1188,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7628078878",
   },
+  // SRV-IZVJESCA-USTANOVE-CSV (owner 12. and 13. 12. 2026.): the aggregate
+  // reports of the institution as CSV; no Ductus route.
+  "app/api/institution/reports/export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7668250882",
+  },
   // NF-O-POTROSNJA-SRV (orchestrator 6. 12. 2026.): the usage of one
   // institution per month for the operator; no Ductus route.
   "app/api/ops/institutions/[institutionSlug]/usage/route.ts": {

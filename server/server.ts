@@ -135,6 +135,7 @@ import {
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -867,6 +868,9 @@ async function main(): Promise<void> {
       // SRV-MENTOR-OPTEREC: the mentor workload for the institution's
       // administrator (its own institution, counts per mentor only).
       createMentorWorkloadRouteFor(databases.main),
+      // SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports of the institution as
+      // CSV for its administrator (groups of five or more, each export recorded).
+      createInstitutionReportsRouteFor(databases.main),
       // NF-O-POTROSNJA-SRV: the usage of one institution per month, for the
       // operator behind step 8; only totals of the institution.
       createInstitutionUsageRouteFor(databases.main),
