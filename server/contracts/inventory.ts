@@ -1165,6 +1165,24 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
   },
+  // NF-O-PRIJAVE-SRV (orchestrator 6. 12. 2026.): the operator's inbox of problem
+  // reports, the institution's escalation and the reporter's own reports; no Ductus route.
+  "app/api/ops/problem-reports/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
+  "app/api/ops/problem-reports/updates/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
+  "app/api/problem-reports/escalations/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
+  "app/api/me/problem-reports/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667526326",
+  },
   "app/api/service-notices/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7602925766",
