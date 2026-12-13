@@ -1642,6 +1642,7 @@ export {
 } from "./sessions-live/index.ts";
 export {
   createOwnSessionsPort,
+  createSessionDeviceNote,
   OWN_SESSION_BROWSERS,
   OWN_SESSION_PLATFORMS,
   OWN_SESSIONS_LIMIT,
@@ -1653,6 +1654,7 @@ export {
   type OwnSessionsCloseOthers,
   type OwnSessionsPort,
   type OwnSessionsRead,
+  type SessionDeviceNote,
 } from "./profile-sessions/index.ts";
 export {
   APP_STATE_LOG_LIMIT,

@@ -135,6 +135,26 @@ function actorOf(rows: readonly Row[]): OwnSessionActor | undefined {
   return { userId, sessionId, role: role as OwnSessionActorRole | null };
 }
 
+/**
+ * SRV-SESIJE-UREDAJ-PRIJAVA: notes `device` for the session behind `token`
+ * (the first note stays) and answers whether this call wrote it. The login
+ * calls it right after openSession, so every session carries its device from
+ * the start, not only once it opens its own list. An error is the caller's.
+ */
+export type SessionDeviceNote = (token: string, device: OwnSessionDevice) => Promise<boolean>;
+
+/** The note over one withActor; server/http/auth.ts gives it to the login. */
+export function createSessionDeviceNote(withActor: WithActor): SessionDeviceNote {
+  return (token, device) =>
+    withActor(token, async (tx) => {
+      const { rows } = await tx.query<{ noted: unknown }>(NOTE_SQL, [
+        device.browser,
+        device.platform,
+      ]);
+      return rows[0]?.noted === true;
+    });
+}
+
 /** The port over one withActor; server/http/profile-sessions receives it. */
 export function createOwnSessionsPort(withActor: WithActor): OwnSessionsPort {
   return {
