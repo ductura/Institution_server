@@ -57,6 +57,12 @@ export {
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
+  createPushRoutes,
+  createPushRoutesFor,
+  pushConfigOf,
+  type PushConfig,
+} from "./push/index.ts";
+export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
   studentDataExportStorage,
@@ -90,18 +96,27 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
+export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
+export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
+export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+export {
+  createMentorSubstitutionRoutes,
+  createMentorSubstitutionRoutesFor,
+} from "./mentor-substitution/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export {
   createInstitutionUsageMetricsRouteFor,
   createPilotMetricsRouteFor,
 } from "./pilot-metrics/index.ts";
 export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
+export { createInstitutionReportsRouteFor } from "./institution-reports/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
 export {
@@ -111,6 +126,8 @@ export {
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
 export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
 export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
+export { createTeacherEditorRoutesFor } from "./teacher-editor/index.ts";
+export { createRevisionPlanMarksRoutesFor } from "./revision-plan-marks/index.ts";
 export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
 export {
   createInfrastructurePermissionRoutes,
@@ -141,6 +158,8 @@ export {
   createAnalysisRoutesFor,
 } from "./analysis/index.ts";
 export {
+  createOperatorProblemReportRoutes,
+  createOperatorProblemReportRoutesFor,
   createProblemReportInboxRoutes,
   createProblemReportInboxRoutesFor,
 } from "./problem-report-inbox/index.ts";
@@ -594,6 +613,11 @@ export {
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
 export {
+  createTeacherImportRoutes,
+  createTeacherImportRoutesFor,
+  teacherPreviewAnswer,
+} from "./teacher-imports.ts";
+export {
   createGradePreviews,
   createIsvuGradeRoutes,
   createIsvuSourceRoutes,
@@ -685,6 +709,10 @@ export {
   createWorkReviewRoutes,
 } from "./comments/index.ts";
 export { createTeacherNotesRoutes, createTeacherNotesRoutesFor } from "./teacher-notes/index.ts";
+export {
+  createTeacherDefenceQuestionsRoutes,
+  createTeacherDefenceQuestionsRoutesFor,
+} from "./teacher-defence-questions/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,

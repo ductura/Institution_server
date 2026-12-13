@@ -27,12 +27,23 @@
 // (evidence.segment), read through the same viewers and the same cut; nothing
 // of the record is written or changed, and the segment bytes are as stored.
 // No pace, pause or speed is derived from the times (D-239).
+//
+// SRV-PRIJEDLOG-DNEVNIK (owner 13. 12. 2026): the page also names, for each
+// of its segments whose revision holds exactly an accepted teacher's
+// suggestion (the application the student's own commit bound to it), that
+// event of the writing log (`suggestions`): the suggestion, the role of its
+// author in the relation to the work (never the author), its anchor and the
+// revision before it, the version "before the suggestion". Read after the
+// listing through the same viewers and the same cut, as the resolutions;
+// the segment bytes and the chain are as stored, and nothing is inferred of
+// who wrote the rest of the text.
 import type {
   ReplayHead,
   ReplayResolutionReader,
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySource,
+  ReplaySuggestionReader,
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
@@ -84,6 +95,8 @@ export type ReplayReaderDeps = {
   readonly resolutions: ReplayResolutionReader;
   /** Bound to the same session as `source`; the writing session of each segment. */
   readonly sessions: ReplaySessionReader;
+  /** Bound to the same session as `source`; the accepted suggestions the record holds. */
+  readonly suggestions: ReplaySuggestionReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
@@ -103,6 +116,26 @@ export type ReplaySession = {
   endedAt: string;
 };
 
+/**
+ * SRV-PRIJEDLOG-DNEVNIK: the event "accepted teacher's suggestion" of one
+ * segment. The segment's revision is exactly the suggestion applied to
+ * `beforeRevision`, the version before it.
+ */
+export type ReplaySuggestion = {
+  kind: "accepted_suggestion";
+  suggestionId: string;
+  authorRole: "teacher";
+  anchor: {
+    nodeId: string;
+    quote: string;
+    prefix: string;
+    suffix: string;
+    startHint: number;
+    endHint: number;
+  };
+  beforeRevision: number;
+};
+
 export type ReplayPage = {
   replayFormat: typeof REPLAY_FORMAT;
   segmentCount: number;
@@ -118,6 +151,8 @@ export type ReplayPage = {
   resolutions: Record<string, ReplayResolution>;
   /** Only on the first page: every writing session of the record up to `head`; else empty. */
   sessions: ReplaySession[];
+  /** Per segment on this page whose revision holds an accepted teacher's suggestion. */
+  suggestions: Record<string, ReplaySuggestion>;
 };
 
 export type ReplayUnavailableReason =
@@ -129,6 +164,7 @@ export type ReplayUnavailableReason =
   | "checkpoints_unavailable"
   | "resolutions_unavailable"
   | "sessions_unavailable"
+  | "suggestions_unavailable"
   | "start_missing";
 
 export type ReplayReadResult =
@@ -250,6 +286,7 @@ export async function readReplayPage(
     resumeDocuments: {},
     resolutions: {},
     sessions: [],
+    suggestions: {},
   };
   if (hashes.length === 0) {
     return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
@@ -408,6 +445,31 @@ export async function readReplayPage(
       return unavailable("sessions_unavailable");
     }
     page.sessions = sessions;
+  }
+
+  // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
+  // Read after the listing, as the marks: a binding is written with the
+  // student's commit of its revision, so a listed segment's event is there.
+  // Events of segments not on this page are dropped; a reader that fails
+  // fails the whole page.
+  let accepted;
+  try {
+    accepted = await deps.suggestions.readSuggestions(documentId);
+  } catch {
+    return unavailable("suggestions_unavailable");
+  }
+  if (accepted.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepted.status !== "found") return unavailable("suggestions_unavailable");
+  for (const event of accepted.events) {
+    if (onPage.has(event.segmentHash)) {
+      page.suggestions[event.segmentHash] = {
+        kind: "accepted_suggestion",
+        suggestionId: event.suggestionId,
+        authorRole: event.authorRole,
+        anchor: event.anchor,
+        beforeRevision: event.beforeRevision,
+      };
+    }
   }
   return { status: "ok", body: canonicalizeJcs(page) };
 }

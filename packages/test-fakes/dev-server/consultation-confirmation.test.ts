@@ -66,4 +66,39 @@ describe("consultation record confirmation", () => {
     expect(response.status).toBe(404);
     expect(state.consultations[0]?.confirmation).toBeNull();
   });
+
+  it("keeps the kind and the deadline of a task, null when none, and refuses a deadline out of range", async () => {
+    const state = createState();
+    const teacher = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    state.works.find((w) => w.documentId === IDS.document)!.revision = 1;
+    const created = await send(state, RECORDS, {
+      method: "POST",
+      headers: teacher,
+      body: { heldOn: "2026-11-18", revision: 1, topic: "Izmišljena tema", agreement: "" },
+    });
+    const tasks = `${RECORDS}/${(created.json as { id: string }).id}/tasks`;
+    const add = (body: object) => send(state, tasks, { method: "POST", headers: teacher, body });
+
+    expect((await add({ text: "Izmišljeni zadatak." })).json).toMatchObject({
+      kind: null,
+      dueOn: null,
+    });
+    const typed = await add({ text: "Izmišljeni rok.", kind: "student_task", dueOn: "2026-12-01" });
+    expect(typed.status).toBe(201);
+    expect(typed.json).toMatchObject({ kind: "student_task", dueOn: "2026-12-01" });
+    expect((await add({ text: "Prerano.", dueOn: "2026-11-17" })).status).toBe(422);
+    expect((await add({ text: "Prekasno.", dueOn: "2031-11-19" })).status).toBe(422);
+    const listed = await send(state, `/api/v1/works/${IDS.document}/consultation-tasks`, {
+      headers: teacher,
+    });
+    expect(
+      (listed.json as { tasks: { kind: string | null; dueOn: string | null }[] }).tasks.map((t) => [
+        t.kind,
+        t.dueOn,
+      ]),
+    ).toEqual([
+      [null, null],
+      ["student_task", "2026-12-01"],
+    ]);
+  });
 });

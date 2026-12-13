@@ -87,8 +87,13 @@ function makeSigner(): Signer {
   };
 }
 
-/** A signed receipt v2 for each segment, bound to it as the server binds it. */
-async function receiptsFor(segments: readonly Uint8Array[], signer: Signer) {
+/** A signed receipt v2 for each segment of package `packageId`, bound to it as the server binds it. */
+async function receiptsFor(
+  segments: readonly Uint8Array[],
+  signer: Signer,
+  packageId: string = WORK_A,
+  domainId: string = DOMAIN,
+) {
   const receipts: Record<string, unknown>[] = [];
   let previous: { hash: string; receiptId: string } | null = null;
   for (const [index, bytes] of segments.entries()) {
@@ -98,8 +103,8 @@ async function receiptsFor(segments: readonly Uint8Array[], signer: Signer) {
     const payload: EvidenceReceiptPayloadV2 = {
       receiptSchema: "ductus-evidence-receipt-v2",
       receiptId: `nocna-potvrda-${index + 1}`,
-      evidenceDomainId: DOMAIN,
-      evidencePackageId: chain.evidencePackageId,
+      evidenceDomainId: domainId,
+      evidencePackageId: packageId,
       documentId: segment.documentId,
       revision: index + 1,
       clientTransactionId: `nocna-tx-${index + 1}`,
@@ -145,7 +150,10 @@ function editBytes(bytes: Uint8Array, find: string, replace: string): Uint8Array
 
 const goldenSegments = chain.segments.map((s) => fromHex(s.canonicalUtf8Hex));
 const signer = makeSigner();
+// The same golden record as the work of WORK_A, WORK_B and WORK_C: each with receipts of its own package.
 let intact: NightlyChain;
+let intactB: NightlyChain;
+let intactC: NightlyChain;
 
 beforeAll(async () => {
   intact = {
@@ -156,6 +164,8 @@ beforeAll(async () => {
     keys: [signer.key],
     pendingSegments: 0,
   };
+  intactB = { ...intact, receipts: await receiptsFor(goldenSegments, signer, WORK_B) };
+  intactC = { ...intact, receipts: await receiptsFor(goldenSegments, signer, WORK_C) };
 });
 
 /** A test database of evidence: the works changed on the day and the chain of each. */
@@ -180,6 +190,7 @@ function deps(works: Record<string, NightlyChainRead>, set: Partial<NightlyChain
     reports,
     deps: {
       ...db,
+      evidenceDomainId: DOMAIN,
       replayers: SERVER_CHAIN_REPLAYERS,
       alarm: (event: NightlyChainAlarm) => alarms.push(event),
       report: (summary: unknown) => reports.push(summary),
@@ -197,7 +208,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
       db,
       alarms,
       reports,
-    } = deps({ [WORK_A]: found(intact), [WORK_B]: found(intact) });
+    } = deps({ [WORK_A]: found(intact), [WORK_B]: found(intactB) });
     const summary = await runNightlyChainCheck(d, SLOT, signal());
     expect(summary).toStrictEqual({ day: DAY, checked: 2, broken: 0, gone: 0, pendingSegments: 0 });
     expect(alarms).toStrictEqual([]);
@@ -249,11 +260,93 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
     expect(alarms[0]!.at!.detail).toMatch(/^[a-z_]+$/u);
   });
 
+  it("receipts of another package of the same domain raise receipt_segment_mismatch for that work only (SRV-DNEVNIK-WORKER-PRAVA)", async () => {
+    // WORK_B's chain read with WORK_A's receipts: signed under the domain's key, bound to every segment.
+    const { deps: d, alarms } = deps({
+      [WORK_A]: found(intact),
+      [WORK_B]: found({ ...intactB, receipts: intact.receipts }),
+    });
+    expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({ checked: 2, broken: 1 });
+    expect(alarms).toStrictEqual([
+      {
+        day: DAY,
+        evidencePackageId: WORK_B,
+        problem: "receipt_segment_mismatch",
+        at: { segment: 1, sequence: null, detail: "evidencePackageId" },
+      },
+    ]);
+  });
+
+  it("a receipt of another package from the second segment on is caught at that segment", async () => {
+    const receipts = [intact.receipts[0], intactB.receipts[1]];
+    const { deps: d, alarms } = deps({ [WORK_A]: found({ ...intact, receipts }) });
+    await runNightlyChainCheck(d, SLOT, signal());
+    expect(alarms).toStrictEqual([
+      {
+        day: DAY,
+        evidencePackageId: WORK_A,
+        problem: "receipt_segment_mismatch",
+        at: { segment: 2, sequence: null, detail: "evidencePackageId" },
+      },
+    ]);
+  });
+
+  it("receipts of another domain than the worker's raise receipt_segment_mismatch", async () => {
+    const { deps: d, alarms } = deps(
+      { [WORK_A]: found(intact) },
+      { evidenceDomainId: "0c7e3a91-5d2f-4b68-8e14-a9f6b2d7c350" },
+    );
+    await runNightlyChainCheck(d, SLOT, signal());
+    expect(alarms).toStrictEqual([
+      {
+        day: DAY,
+        evidencePackageId: WORK_A,
+        problem: "receipt_segment_mismatch",
+        at: { segment: 1, sequence: null, detail: "evidenceDomainId" },
+      },
+    ]);
+  });
+
+  it("a mismatch the reader found is the work's alarm; a malformed one fails the slot", async () => {
+    const flagged = deps({
+      [WORK_A]: found({
+        ...intact,
+        receiptMismatch: { segment: 2, detail: "evidenceDomainId" },
+      }),
+      [WORK_B]: found(intactB),
+    });
+    expect(await runNightlyChainCheck(flagged.deps, SLOT, signal())).toMatchObject({
+      checked: 2,
+      broken: 1,
+    });
+    expect(flagged.alarms).toStrictEqual([
+      {
+        day: DAY,
+        evidencePackageId: WORK_A,
+        problem: "receipt_segment_mismatch",
+        at: { segment: 2, sequence: null, detail: "evidenceDomainId" },
+      },
+    ]);
+    for (const receiptMismatch of [
+      { segment: 0, detail: "evidencePackageId" },
+      { segment: 9, detail: "evidencePackageId" },
+      { segment: 1, detail: "segmentHash" },
+      "evidencePackageId",
+    ]) {
+      const { deps: d } = deps({
+        [WORK_A]: found({ ...intact, receiptMismatch } as unknown as NightlyChain),
+      });
+      await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
+        code: "chain_unavailable",
+      });
+    }
+  });
+
   it("a missing receipt and a wrong starting document are breaks too", async () => {
     const { deps: d, alarms } = deps({
       [WORK_A]: found({ ...intact, receipts: intact.receipts.slice(0, 1) }),
       [WORK_B]: found({
-        ...intact,
+        ...intactB,
         initialDocument: { document: chain.documentStates[1]!.value as JcsJsonValue },
       }),
     });
@@ -302,7 +395,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
 
   it("pages through the works in id order and counts every one", async () => {
     const { deps: d, db } = deps(
-      { [WORK_C]: found(intact), [WORK_A]: found(intact), [WORK_B]: found(intact) },
+      { [WORK_C]: found(intactC), [WORK_A]: found(intact), [WORK_B]: found(intactB) },
       { pageSize: 2 },
     );
     const summary = await runNightlyChainCheck(d, SLOT, signal());
@@ -369,6 +462,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
         time >= from.getTime() && time < to.getTime();
       const alarms: NightlyChainAlarm[] = [];
       const d: NightlyChainCheckDeps = {
+        evidenceDomainId: DOMAIN,
         replayers: SERVER_CHAIN_REPLAYERS,
         listWorks: async (from, to, after) =>
           (accepted.some((t) => inRange(t, from, to)) ||
@@ -432,7 +526,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
     Object.defineProperty(throwing, "length", { value: intact.receipts.length });
     const { deps: d, alarms } = deps({
       [WORK_A]: found({ ...intact, receipts: throwing }),
-      [WORK_B]: found(intact),
+      [WORK_B]: found(intactB),
     });
     expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({ checked: 2, broken: 1 });
     expect(alarms).toStrictEqual([
@@ -491,7 +585,7 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
     // The second page must start after the cursor.
     const pages = [[WORK_A, WORK_B], [WORK_B]];
     const { deps: d } = deps(
-      { [WORK_A]: found(intact), [WORK_B]: found(intact) },
+      { [WORK_A]: found(intact), [WORK_B]: found(intactB) },
       { listWorks: async () => pages.shift() ?? [], pageSize: 2 },
     );
     await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({

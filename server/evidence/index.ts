@@ -169,11 +169,14 @@ export {
   type NightlyChainCheckSummary,
   type NightlyChainRead,
   type NightlyChainReader,
+  type NightlyReceiptMismatch,
   type NightlyWorksReader,
 } from "./nightly-check/index.ts";
 export {
   chainStepReplayers,
+  receiptBindingMismatch,
   verifyEvidenceChainSource,
+  type ChainExpected,
   type ChainSource,
   type ChainStepReplayers,
 } from "./chain-verify/index.ts";

@@ -2,8 +2,10 @@
 // offline CLI (scripts/evidence-verify --chain) and the nightly job share.
 export {
   chainStepReplayers,
+  receiptBindingMismatch,
   verifyEvidenceChainSource,
   type ChainBreak,
+  type ChainExpected,
   type ChainRead,
   type ChainReadProblem,
   type ChainSource,

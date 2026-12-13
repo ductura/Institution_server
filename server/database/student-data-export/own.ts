@@ -1,0 +1,337 @@
+// NF-S-IZVOZ-SVE-SRV: the worker's reads of a person's own export of all
+// their works (migration 20261223400000). Every read takes only the export id
+// and answers only while that self export is approved; the person comes from
+// the export row. The rows are checked here before they leave this folder; a
+// row of another form makes the whole read unavailable, never a partial
+// package. The submitted texts, receipts, codes and notes come from the reads
+// the clerk's export already uses (index.ts), which serve any approved export.
+import type { Pool } from "pg";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const SHA256 = /^[0-9a-f]{64}$/;
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+const ACADEMIC_YEAR = /^\d{4}\/\d{4}$/;
+const DOCUMENT_ID_MAX = 256;
+
+export type OwnExportKey = {
+  keyId: string;
+  keyVersion: string;
+  evidenceDomainId: string;
+  keyBase64Url: string;
+  validFrom: string;
+  validTo: string | null;
+  revokedAt: string | null;
+};
+export type OwnExportWork = {
+  workId: string;
+  workKind: string;
+  assignmentId: string;
+  assignmentTitle: string;
+  courseName: string;
+  academicYear: string;
+  /** The newest checkpoint only; null when the work has none. */
+  latest: { revision: number; body: string; savedAt: string } | null;
+  evidence: {
+    evidencePackageId: string;
+    evidenceDomainId: string;
+    segments: { segmentHash: string; receipt: { payload: string; signature: unknown } | null }[];
+  } | null;
+};
+export type OwnExportSubmissionDocument = {
+  submissionId: string;
+  documentId: string;
+  artifactSha256: string;
+};
+export type OwnExportDeclaration = {
+  documentId: string;
+  revision: number;
+  payload: string;
+  contentSha256: string;
+};
+export type OwnExportReads = {
+  works: OwnExportWork[];
+  submissionDocuments: OwnExportSubmissionDocument[];
+  declarations: OwnExportDeclaration[];
+  keys: OwnExportKey[];
+};
+
+type Fail = { status: "unavailable" };
+const FAIL: Fail = { status: "unavailable" };
+type Row = Record<string, unknown>;
+
+export type OwnStudentDataExportWorkerPort = {
+  /** The approved self exports, oldest first. */
+  ownToPrepare(): Promise<{ status: "ok"; exportIds: string[] } | Fail>;
+  /** What only the self package reads beside the clerk's reads. */
+  ownReads(exportId: string): Promise<{ status: "ok"; reads: OwnExportReads } | Fail>;
+  /** approved -> ready; the link the person holds starts its 24 hours. */
+  markOwnReady(
+    exportId: string,
+  ): Promise<{ status: "ok"; expiresAt: string } | { status: "conflict" | "unavailable" }>;
+};
+
+const iso = (column: string, name: string) =>
+  `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "${name}"`;
+
+const WORKS_SQL = `SELECT document_id AS "workId", document_kind AS "workKind", assignment_id::text AS "assignmentId",
+       title AS "assignmentTitle", course_name AS "courseName", academic_year AS "academicYear",
+       latest_revision::text AS "latestRevision", latest_body AS "latestBody", ${iso("latest_saved_at", "latestSavedAt")}
+  FROM app.worker_own_student_data_export_works($1::uuid)`;
+const SUBMISSIONS_SQL = `SELECT submission_id::text AS "submissionId", document_id AS "documentId",
+       artifact_sha256 AS "artifactSha256"
+  FROM app.worker_own_student_data_export_submission_documents($1::uuid)`;
+const DECLARATIONS_SQL = `SELECT document_id AS "documentId", revision::text AS revision, payload_jcs AS payload,
+       content_sha256 AS "contentSha256"
+  FROM app.worker_own_student_data_export_declarations($1::uuid)`;
+const EVIDENCE_SQL = `SELECT document_id AS "documentId", evidence_package_id AS "packageId",
+       evidence_domain_id::text AS "domainId", segment_hash AS "segmentHash", receipt_payload AS payload, signature
+  FROM app.worker_own_student_data_export_evidence($1::uuid)`;
+const KEYS_SQL = `SELECT key_id AS "keyId", key_version AS "keyVersion", evidence_domain_id::text AS "domainId",
+       key_base64url AS "keyBase64Url", ${iso("valid_from", "validFrom")}, ${iso("valid_to", "validTo")},
+       ${iso("revoked_at", "revokedAt")}
+  FROM app.worker_own_student_data_export_keys($1::uuid)`;
+
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const text = (value: unknown): value is string => typeof value === "string" && value.length > 0;
+const documentId = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length > 0 &&
+  value.length <= DOCUMENT_ID_MAX &&
+  value === value.trim() &&
+  !/\p{Cc}/u.test(value);
+const revisionOf = (value: unknown): number | undefined => {
+  const n = Number(value);
+  return typeof value === "string" && /^\d{1,16}$/.test(value) && Number.isSafeInteger(n)
+    ? n
+    : undefined;
+};
+const instantOrNull = (value: unknown): value is string | null =>
+  value === null || (typeof value === "string" && INSTANT.test(value));
+
+async function rowsOf(db: Pick<Pool, "query">, sql: string, exportId: string) {
+  try {
+    return (await db.query<Row>(sql, [exportId])).rows;
+  } catch {
+    // The driver's message can carry the connection string; nothing of it leaves.
+    return undefined;
+  }
+}
+
+function all<T>(rows: Row[], of: (row: Row) => T | undefined): T[] | undefined {
+  const out: T[] = [];
+  for (const row of rows) {
+    const one = of(row);
+    if (one === undefined) return undefined;
+    out.push(one);
+  }
+  return out;
+}
+
+function workOf(row: Row): OwnExportWork | undefined {
+  if (
+    !documentId(row.workId) ||
+    !text(row.workKind) ||
+    typeof row.assignmentId !== "string" ||
+    !UUID.test(row.assignmentId) ||
+    !text(row.assignmentTitle) ||
+    !text(row.courseName) ||
+    typeof row.academicYear !== "string" ||
+    !ACADEMIC_YEAR.test(row.academicYear)
+  ) {
+    return undefined;
+  }
+  let latest: OwnExportWork["latest"];
+  if (row.latestRevision === null && row.latestBody === null && row.latestSavedAt === null) {
+    latest = null;
+  } else {
+    const revision = revisionOf(row.latestRevision);
+    if (
+      revision === undefined ||
+      typeof row.latestBody !== "string" ||
+      typeof row.latestSavedAt !== "string" ||
+      !INSTANT.test(row.latestSavedAt)
+    ) {
+      return undefined;
+    }
+    latest = { revision, body: row.latestBody, savedAt: row.latestSavedAt };
+  }
+  return {
+    workId: row.workId,
+    workKind: row.workKind,
+    assignmentId: row.assignmentId,
+    assignmentTitle: row.assignmentTitle,
+    courseName: row.courseName,
+    academicYear: row.academicYear,
+    latest,
+    evidence: null,
+  };
+}
+
+function keyOf(row: Row): OwnExportKey | undefined {
+  if (
+    !text(row.keyId) ||
+    !text(row.keyVersion) ||
+    typeof row.domainId !== "string" ||
+    !UUID.test(row.domainId) ||
+    typeof row.keyBase64Url !== "string" ||
+    !BASE64URL.test(row.keyBase64Url) ||
+    typeof row.validFrom !== "string" ||
+    !INSTANT.test(row.validFrom) ||
+    !instantOrNull(row.validTo) ||
+    !instantOrNull(row.revokedAt)
+  ) {
+    return undefined;
+  }
+  return {
+    keyId: row.keyId,
+    keyVersion: row.keyVersion,
+    evidenceDomainId: row.domainId,
+    keyBase64Url: row.keyBase64Url,
+    validFrom: row.validFrom,
+    validTo: row.validTo,
+    revokedAt: row.revokedAt,
+  };
+}
+
+/** Puts each evidence row under its work; a row of a work not listed, or of another form, fails the read. */
+function withEvidence(works: OwnExportWork[], rows: Row[]): boolean {
+  const byId = new Map(works.map((work) => [work.workId, work]));
+  for (const row of rows) {
+    const work = typeof row.documentId === "string" ? byId.get(row.documentId) : undefined;
+    if (
+      work === undefined ||
+      !text(row.packageId) ||
+      typeof row.domainId !== "string" ||
+      !UUID.test(row.domainId) ||
+      typeof row.segmentHash !== "string" ||
+      !SHA256.test(row.segmentHash)
+    ) {
+      return false;
+    }
+    let receipt: { payload: string; signature: unknown } | null;
+    if (row.payload === null && row.signature === null) receipt = null;
+    else if (
+      typeof row.payload === "string" &&
+      row.signature !== null &&
+      row.signature !== undefined
+    )
+      receipt = { payload: row.payload, signature: row.signature };
+    else return false;
+    if (work.evidence === null) {
+      work.evidence = {
+        evidencePackageId: row.packageId,
+        evidenceDomainId: row.domainId,
+        segments: [],
+      };
+    } else if (
+      work.evidence.evidencePackageId !== row.packageId ||
+      work.evidence.evidenceDomainId !== row.domainId
+    ) {
+      return false;
+    }
+    work.evidence.segments.push({ segmentHash: row.segmentHash, receipt });
+  }
+  return true;
+}
+
+/** The self export's port over the worker's own login (only the worker process builds it, D-71). */
+export function createOwnStudentDataExportWorker(
+  db: Pick<Pool, "query">,
+): OwnStudentDataExportWorkerPort {
+  return {
+    async ownToPrepare() {
+      let rows: Row[];
+      try {
+        rows = (
+          await db.query<Row>(
+            'SELECT export_id::text AS "exportId" FROM app.worker_own_student_data_exports_to_prepare()',
+          )
+        ).rows;
+      } catch {
+        return FAIL;
+      }
+      const exportIds = all(rows, (row) =>
+        typeof row.exportId === "string" && UUID.test(row.exportId) ? row.exportId : undefined,
+      );
+      return exportIds === undefined ? FAIL : { status: "ok", exportIds };
+    },
+    async ownReads(exportId) {
+      if (!UUID.test(exportId)) return FAIL;
+      const [workRows, submissionRows, declarationRows, evidenceRows, keyRows] = await Promise.all([
+        rowsOf(db, WORKS_SQL, exportId),
+        rowsOf(db, SUBMISSIONS_SQL, exportId),
+        rowsOf(db, DECLARATIONS_SQL, exportId),
+        rowsOf(db, EVIDENCE_SQL, exportId),
+        rowsOf(db, KEYS_SQL, exportId),
+      ]);
+      if (
+        workRows === undefined ||
+        submissionRows === undefined ||
+        declarationRows === undefined ||
+        evidenceRows === undefined ||
+        keyRows === undefined
+      ) {
+        return FAIL;
+      }
+      const works = all(workRows, workOf);
+      const submissionDocuments = all(submissionRows, (row) =>
+        typeof row.submissionId === "string" &&
+        UUID.test(row.submissionId) &&
+        documentId(row.documentId) &&
+        typeof row.artifactSha256 === "string" &&
+        SHA256.test(row.artifactSha256)
+          ? {
+              submissionId: row.submissionId,
+              documentId: row.documentId,
+              artifactSha256: row.artifactSha256,
+            }
+          : undefined,
+      );
+      const declarations = all(declarationRows, (row) => {
+        const revision = revisionOf(row.revision);
+        return documentId(row.documentId) &&
+          revision !== undefined &&
+          typeof row.payload === "string" &&
+          typeof row.contentSha256 === "string" &&
+          SHA256.test(row.contentSha256)
+          ? {
+              documentId: row.documentId,
+              revision,
+              payload: row.payload,
+              contentSha256: row.contentSha256,
+            }
+          : undefined;
+      });
+      const keys = all(keyRows, keyOf);
+      if (
+        works === undefined ||
+        submissionDocuments === undefined ||
+        declarations === undefined ||
+        keys === undefined ||
+        !withEvidence(works, evidenceRows)
+      ) {
+        return FAIL;
+      }
+      return { status: "ok", reads: { works, submissionDocuments, declarations, keys } };
+    },
+    async markOwnReady(exportId) {
+      if (!UUID.test(exportId)) return FAIL;
+      let rows: Row[];
+      try {
+        rows = (
+          await db.query<Row>(
+            'SELECT app.worker_mark_own_student_data_export_ready($1::uuid) AS "expiresAt"',
+            [exportId],
+          )
+        ).rows;
+      } catch (error) {
+        const code = error instanceof Error && "code" in error ? error.code : undefined;
+        return code === "ZD409" ? { status: "conflict" } : FAIL;
+      }
+      const at = rows.length === 1 ? rows[0]!.expiresAt : undefined;
+      return at instanceof Date && !Number.isNaN(at.getTime())
+        ? { status: "ok", expiresAt: at.toISOString() }
+        : FAIL;
+    },
+  };
+}

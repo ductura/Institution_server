@@ -14,6 +14,20 @@ export {
   type StudentDataExportLabels,
 } from "./package.ts";
 export {
+  buildOwnWorksPackage,
+  OWN_WORKS_EXPORT_FORMAT,
+  OWN_WORKS_FILES,
+  type OwnWork,
+  type OwnWorksDeclaration,
+  type OwnWorksEvidenceSegment,
+  type OwnWorksKey,
+  type OwnWorksPackageBuild,
+  type OwnWorksPackageContents,
+  type OwnWorksPackageOptions,
+  type OwnWorksPackageRefusal,
+  type OwnWorksSubmission,
+} from "./own-package.ts";
+export {
   runStudentDataExportPass,
   studentDataExportTokenHash,
   type StudentDataExportFailure,
@@ -40,3 +54,11 @@ export {
   type StudentDataExportWorkerStorage,
   type StudentDataExportWorkerTimers,
 } from "./worker.ts";
+// NF-S-IZVOZ-SVE-SRV: the job of a person's own exports of all their works.
+export {
+  runOwnStudentDataExportPass,
+  type OwnStudentDataExportFailure,
+  type OwnStudentDataExportJobDeps,
+  type OwnStudentDataExportJobPort,
+  type OwnStudentDataExportPass,
+} from "./own-job.ts";

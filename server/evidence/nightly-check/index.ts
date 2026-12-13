@@ -17,6 +17,7 @@ export {
   type NightlyChainCheckProblem,
   type NightlyChainCheckSummary,
   type NightlyChainRead,
+  type NightlyReceiptMismatch,
   type NightlyChainReader,
   type NightlyWorksReader,
   type RegisterNightlyJob,

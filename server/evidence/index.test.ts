@@ -74,6 +74,7 @@ describe("server/evidence public interface", () => {
       "parseWitnessVerifierKey",
       "readEvidenceExport",
       "readReplayPage",
+      "receiptBindingMismatch",
       "reconstructSubmission",
       "reconstructSubmissionRecord",
       "registerNightlyChainCheck",

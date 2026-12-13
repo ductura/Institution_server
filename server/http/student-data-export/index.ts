@@ -9,16 +9,31 @@
 // contract, or a throw, is 503 and the throw is reported, never a partial
 // answer.
 //
+// NF-S-IZVOZ-SVE-SRV: student.data-exports.post lets a signed-in person ask for
+// the package of all their own works. The server makes the one-time link token
+// (32 random bytes, base64url) and the database keeps only its SHA-256; the
+// token is in the 201 answer and nowhere else. A second open export is 409, a
+// fourth own request within 24 hours 429, each with its reason and catalogue
+// key; anything the contract does not name is 503.
+//
 // The download needs no session: the link alone carries the right, as a
 // former student may have none. The link is used and the package read in one
 // transaction, so a package that cannot be read leaves the link unused (503);
 // once sent, the package is removed. A used, expired, unknown or malformed
 // link is the same 410.
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import { Value } from "@sinclair/typebox/value";
 
-import { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY, ROUTES } from "../../contracts/index.ts";
+import {
+  EXPORT_ALREADY_OPEN,
+  EXPORT_ALREADY_OPEN_KEY,
+  OWN_EXPORT_ALREADY_OPEN,
+  OWN_EXPORT_ALREADY_OPEN_KEY,
+  OWN_EXPORT_DAILY_LIMIT,
+  OWN_EXPORT_DAILY_LIMIT_KEY,
+  ROUTES,
+} from "../../contracts/index.ts";
 import {
   createStudentDataExports,
   type StudentDataExportRow,
@@ -75,6 +90,8 @@ export type StudentDataExportRouteOptions = {
   readonly recordActivity: (token: string) => Promise<unknown>;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
+  /** For tests: the 32 bytes of the link token of an own request (default randomBytes). */
+  readonly randomToken?: () => Uint8Array;
 };
 
 /** The stored reference of the identity check: how it was checked and its reference. */
@@ -183,6 +200,70 @@ function requestRoute(options: StudentDataExportRouteOptions): Route {
   };
 }
 
+function requestOwnRoute(options: StudentDataExportRouteOptions): Route {
+  const { contract, body } = contractOf("student.data-exports.post");
+  const input = contract.request.body!;
+  const timeoutMs = options.timeoutMs ?? INSTITUTION_BODY_TIMEOUT_MS;
+  const specOf = (status: number) => {
+    const spec = contract.errors.find((candidate) => candidate.status === status);
+    if (spec === undefined) throw new Error(`no ${status} of ${contract.id}`);
+    return spec;
+  };
+  const openConflict = specOf(409);
+  const dailyLimit = specOf(429);
+  return {
+    contract,
+    async handle(request, response) {
+      const read = await readInstitutionJson(
+        request,
+        response,
+        [],
+        contract.request.maxBodyBytes!,
+        timeoutMs,
+      );
+      if (read === null) return;
+      if (!Value.Check(input, read.value)) return sendProblem(response, 422, "invalid_input");
+      try {
+        const token = Buffer.from(options.randomToken?.() ?? randomBytes(32)).toString("base64url");
+        const result = await options.exports.requestOwn(read.token, linkTokenHash(token));
+        if (result.status === "conflict") {
+          return sendProblemWith(response, openConflict, {
+            reason: OWN_EXPORT_ALREADY_OPEN,
+            reasonKey: OWN_EXPORT_ALREADY_OPEN_KEY,
+          });
+        }
+        if (result.status === "too_many") {
+          return sendProblemWith(response, dailyLimit, {
+            reason: OWN_EXPORT_DAILY_LIMIT,
+            reasonKey: OWN_EXPORT_DAILY_LIMIT_KEY,
+          });
+        }
+        if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.status === "forbidden") return sendProblem(response, 403, "forbidden");
+        if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
+        if (result.status === "ok") {
+          const answer = { exportId: result.exportId, token };
+          if (Value.Check(body!, answer)) {
+            // The token is in this answer only; sendJson states no-store.
+            sendJson(response, 201, answer);
+            void options.recordActivity(read.token).catch(() => undefined);
+            return;
+          }
+        }
+        reportServerError(
+          "route",
+          new Error(`answer outside the contract (${result.status})`),
+          requestIdOf(response),
+          contract.id,
+        );
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), contract.id);
+      }
+      return sendProblem(response, 503, "unavailable");
+    },
+  };
+}
+
 function approveRoute(options: StudentDataExportRouteOptions): Route {
   const { contract, body } = contractOf("institution.student-data-exports-approve.post");
   const input = contract.request.body!;
@@ -264,7 +345,7 @@ function downloadRoute({ exports, storage }: StudentDataExportRouteOptions): Rou
   };
 }
 
-/** The routes over one port: the list, who each export is for, the request, the approval, the download. */
+/** The routes over one port: the list, who each export is for, the request, the approval, the download, the own request. */
 export function createStudentDataExportRoutes(options: StudentDataExportRouteOptions): Route[] {
   return [
     listRoute(options),
@@ -276,6 +357,7 @@ export function createStudentDataExportRoutes(options: StudentDataExportRouteOpt
     requestRoute(options),
     approveRoute(options),
     downloadRoute(options),
+    requestOwnRoute(options),
   ];
 }
 

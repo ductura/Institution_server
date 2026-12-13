@@ -21,6 +21,7 @@ import { successBody } from "./contract.ts";
 import { EVIDENCE_HANDLERS } from "./evidence-routes.ts";
 import { COURSE_SETUP_HANDLERS } from "./course-setup-routes.ts";
 import { ROSTER_IMPORT_HANDLERS } from "./roster-import-routes.ts";
+import { TEACHER_IMPORT_HANDLERS } from "./teacher-import-routes.ts";
 import { ISVU_SOURCE_HANDLERS } from "./isvu-source-routes.ts";
 import { INSTITUTION_HANDLERS } from "./institution-routes.ts";
 import { SETTINGS_HANDLERS } from "./settings-routes.ts";
@@ -30,6 +31,7 @@ import { SOURCE_NOTE_HANDLERS } from "./source-notebook-routes.ts";
 import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
+import { TEACHER_DEFENCE_QUESTIONS_HANDLERS } from "./teacher-defence-questions-routes.ts";
 import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
 import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
@@ -40,6 +42,7 @@ import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { GDOCS_HANDLERS } from "./gdocs-routes.ts";
+import { PUSH_HANDLERS } from "./push-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
@@ -84,6 +87,7 @@ import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
 import { CONVERSATION_HANDLERS } from "./conversations-routes.ts";
 import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
+import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -102,13 +106,18 @@ import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts"
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
+import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
+import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
+import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
+import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
 import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
 import { OPERATOR_ACTIONS_HANDLERS } from "./operator-actions-routes.ts";
 import { INFRASTRUCTURE_METRICS_HANDLERS } from "./infrastructure-metrics-routes.ts";
+import { PROBLEM_REPORT_OPERATOR_HANDLERS } from "./problem-report-operator-routes.ts";
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
@@ -124,6 +133,7 @@ import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
+import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
 import { REPOSITORY_PACKAGE_HANDLERS } from "./repository-package-routes.ts";
@@ -135,6 +145,7 @@ import { PORTABLE_RECORD_HANDLERS } from "./portable-record-routes.ts";
 import { SUBMISSION_PACKAGE_HANDLERS } from "./submission-package-routes.ts";
 import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
 import type { Handlers } from "./server.ts";
+import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
@@ -182,6 +193,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INSTITUTION_HANDLERS,
   ...COURSE_SETUP_HANDLERS,
   ...ROSTER_IMPORT_HANDLERS,
+  ...TEACHER_IMPORT_HANDLERS,
   ...ISVU_SOURCE_HANDLERS,
   ...STUDENT_HANDLERS,
   ...STUDENT_WORK_HANDLERS,
@@ -201,6 +213,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTOR_NOTES_HANDLERS,
   ...MENTOR_WORKING_STYLE_HANDLERS,
   ...MENTORSHIP_TRANSFER_HANDLERS,
+  ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,
   ...QUALITATIVE_CODES_HANDLERS,
@@ -225,11 +238,14 @@ export const DEV_HANDLERS: Handlers = {
   ...NOTIFICATION_ARCHIVE_HANDLERS,
   ...COMMENTS_HANDLERS,
   ...TEACHER_NOTES_HANDLERS,
+  ...TEACHER_DEFENCE_QUESTIONS_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,
   ...GDOCS_HANDLERS,
+  ...WORK_CONCLUSION_HANDLERS,
+  ...PUSH_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
@@ -268,6 +284,7 @@ export const DEV_HANDLERS: Handlers = {
   ...CONVERSATION_HANDLERS,
   ...ASSESSMENT_OBJECTION_HANDLERS,
   ...RETENTION_WARNING_HANDLERS,
+  ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
@@ -288,11 +305,16 @@ export const DEV_HANDLERS: Handlers = {
   ...QUALITATIVE_SEGMENTS_HANDLERS,
   ...OPS_HANDLERS,
   ...SUPPORT_INBOX_HANDLERS,
+  ...PROBLEM_REPORT_OPERATOR_HANDLERS,
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...APP_ADMIN_HANDLERS,
   ...FEEDBACK_SNIPPET_HANDLERS,
+  ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
+  ...PRIVATE_NOTE_HANDLERS,
+  ...REVISION_PLAN_MARK_HANDLERS,
+  ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

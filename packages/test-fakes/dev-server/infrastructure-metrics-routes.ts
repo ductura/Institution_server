@@ -2,6 +2,8 @@
 // decided as in infrastructure-permission-routes.ts (a grant in memory on an
 // institution administrator); the numbers are invented and fixed, the series
 // one point every 15 seconds back from `now`, so a board has something to draw.
+// SRV-INFRA-METRIKE-PROSIRENJE: the disk, the network in bytes per second and
+// the one server under its ordinal, never a name or an address.
 import { isOperatorAccount } from "./state.ts";
 import type { Handlers } from "./server.ts";
 
@@ -9,6 +11,8 @@ const RANGES = { "5m": 5, "15m": 15, "1h": 60 } as const;
 const isEligible = isOperatorAccount;
 const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
+const KIB = 1024;
+const DISK_TOTAL = 64 * GIB;
 
 export const INFRASTRUCTURE_METRICS_HANDLERS: Handlers = {
   "infrastructure.metrics.get": ({ state, account, header, query, now }) => {
@@ -34,6 +38,9 @@ export const INFRASTRUCTURE_METRICS_HANDLERS: Handlers = {
         load1: Math.round((0.6 + 0.3 * wave) * 100) / 100,
         memoryUsedBytes: Math.round(900 * MIB + 120 * MIB * wave),
         residentBytes: Math.round(180 * MIB + 20 * MIB * wave),
+        diskUsedBytes: Math.round(21 * GIB + step * 64 * KIB),
+        networkReceivedBytesPerSecond: Math.round(48 * KIB + 16 * KIB * wave),
+        networkSentBytesPerSecond: Math.round(96 * KIB + 32 * KIB * wave),
       };
     });
     const last = series.at(-1)!;
@@ -46,6 +53,20 @@ export const INFRASTRUCTURE_METRICS_HANDLERS: Handlers = {
         range: range as keyof typeof RANGES,
         sampleIntervalSeconds: 15,
         cluster: { serversReporting: 1 },
+        servers: [
+          {
+            ordinal: 1,
+            uptimeSeconds: 3_600,
+            residentBytes: last.residentBytes,
+            cpuBusyPercent: last.cpuBusyPercent,
+            load1: last.load1,
+            memoryUsedBytes: last.memoryUsedBytes,
+            diskTotalBytes: DISK_TOTAL,
+            diskUsedBytes: last.diskUsedBytes,
+            networkReceivedBytesPerSecond: last.networkReceivedBytesPerSecond,
+            networkSentBytesPerSecond: last.networkSentBytesPerSecond,
+          },
+        ],
         host: {
           cores: 4,
           coreLimit: 2,
@@ -58,6 +79,10 @@ export const INFRASTRUCTURE_METRICS_HANDLERS: Handlers = {
           memoryLimitBytes: 2 * GIB,
           memoryUsedBytes: last.memoryUsedBytes,
           uptimeSeconds: 864_000,
+          diskTotalBytes: DISK_TOTAL,
+          diskUsedBytes: last.diskUsedBytes,
+          networkReceivedBytesPerSecond: last.networkReceivedBytesPerSecond,
+          networkSentBytesPerSecond: last.networkSentBytesPerSecond,
         },
         process: { uptimeSeconds: 3_600, residentBytes: last.residentBytes },
         connections: {
