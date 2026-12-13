@@ -138,9 +138,9 @@ GRANT EXECUTE ON FUNCTION
 TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.delete_defence_questions(text, uuid) TO ductus_retention;
 
--- The retention sweep of 20261223210000, unchanged but for the questions of a
--- work that no longer exists: found, held under a legal hold like every other
--- kind, counted and removed.
+-- The retention sweep of 20261223450000 (20261223210000 with the reading
+-- progress), unchanged but for the questions of a work that no longer exists:
+-- found, held under a legal hold like every other kind, counted and removed.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -167,6 +167,7 @@ BEGIN
             UNION SELECT a.document_id, a.institution_id FROM collaboration.assessment_publication a
             UNION SELECT g.document_id, g.institution_id FROM collaboration.work_grade g
             UNION SELECT o.document_id, o.institution_id FROM collaboration.assessment_objection o
+            UNION SELECT rp.document_id, rp.institution_id FROM collaboration.teacher_reading_progress rp
             UNION SELECT dq.document_id, dq.institution_id FROM collaboration.teacher_defence_question dq) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
@@ -213,6 +214,8 @@ BEGIN
                WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
               UNION SELECT ob.owner_id FROM collaboration.assessment_objection ob
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.owner_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
               UNION SELECT dq.owner_id FROM collaboration.teacher_defence_question dq
                WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
@@ -244,6 +247,8 @@ BEGIN
                WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
               UNION SELECT ob.assignment_id FROM collaboration.assessment_objection ob
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.assignment_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
               UNION SELECT dq.assignment_id FROM collaboration.teacher_defence_question dq
                WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
@@ -293,6 +298,8 @@ BEGIN
           WHERE o.document_id = w.document_id AND o.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.assessment_objection_answer oa
           WHERE oa.document_id = w.document_id AND oa.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.teacher_reading_progress rp
+          WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_defence_question dq
           WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id);
     PERFORM collaboration.delete_work_self_notes(w.document_id, w.institution_id);
@@ -306,6 +313,7 @@ BEGIN
     PERFORM collaboration.delete_work_reviews(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_rubric_levels(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_plans(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_reading_progress(w.document_id, w.institution_id);
     PERFORM collaboration.delete_defence_questions(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
@@ -329,7 +337,7 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only, as 20261223210000, whose retention sweep this one replaces: a
+-- Forward only, as 20261223450000, whose retention sweep this one replaces: a
 -- local database is made again with db:up instead.
 DO $$
 BEGIN
