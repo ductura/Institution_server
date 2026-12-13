@@ -320,7 +320,7 @@ export type Operations = {
     params: undefined;
     query: { "range"?: "5m" | "15m" | "1h" };
     body: undefined;
-    success: { status: 200; body: { "permission": "infrastructure"; "at": string; "range": "5m" | "15m" | "1h"; "sampleIntervalSeconds": number; "cluster": { "serversReporting": number }; "host": { "cores": number | null; "coreLimit": number | null; "cpuBusyPercent": number | null; "load1": number | null; "load5": number | null; "load15": number | null; "memoryTotalBytes": number | null; "memoryAvailableBytes": number | null; "memoryLimitBytes": number | null; "memoryUsedBytes": number | null; "uptimeSeconds": number | null }; "process": { "uptimeSeconds": number; "residentBytes": number | null }; "connections": { "mainDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "logsDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "legalDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "storage": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "signing": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "queue": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno" }; "series": ({ "at": string; "cpuBusyPercent": number | null; "load1": number | null; "memoryUsedBytes": number | null; "residentBytes": number | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "permission": "infrastructure"; "at": string; "range": "5m" | "15m" | "1h"; "sampleIntervalSeconds": number; "cluster": { "serversReporting": number }; "servers"?: ({ "ordinal": number; "uptimeSeconds": number; "residentBytes": number | null; "cpuBusyPercent": number | null; "load1": number | null; "memoryUsedBytes": number | null; "diskTotalBytes": number | null; "diskUsedBytes": number | null; "networkReceivedBytesPerSecond": number | null; "networkSentBytesPerSecond": number | null })[]; "host": { "cores": number | null; "coreLimit": number | null; "cpuBusyPercent": number | null; "load1": number | null; "load5": number | null; "load15": number | null; "memoryTotalBytes": number | null; "memoryAvailableBytes": number | null; "memoryLimitBytes": number | null; "memoryUsedBytes": number | null; "uptimeSeconds": number | null; "diskTotalBytes"?: number | null; "diskUsedBytes"?: number | null; "networkReceivedBytesPerSecond"?: number | null; "networkSentBytesPerSecond"?: number | null }; "process": { "uptimeSeconds": number; "residentBytes": number | null }; "connections": { "mainDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "logsDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "legalDatabase": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "storage": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "signing": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno"; "queue": "ok" | "nedostupno" | "nije_konfigurirano" | "nije_provjereno" }; "series": ({ "at": string; "cpuBusyPercent": number | null; "load1": number | null; "memoryUsedBytes": number | null; "residentBytes": number | null; "diskUsedBytes"?: number | null; "networkReceivedBytesPerSecond"?: number | null; "networkSentBytesPerSecond"?: number | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "infrastructure.permission.get": {
@@ -2633,6 +2633,13 @@ export type Operations = {
     success: { status: 200; body: { "enabledCheckIds": (string)[]; "lektaProfileId": string | null; "citationStyle"?: "fpzg" | "apa" | "chicago" | "ieee" | "vancouver" | "fusnote" }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.work-conclusion-export.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "format": "ductura.work-conclusion.v1"; "documentId": string; "packageId": string; "version": number; "text": string; "publishedAt": string; "contentSha256": string }; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.work-conclusion.get": {
     params: { "documentId": string };
     query: undefined;
@@ -3710,6 +3717,34 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean })[] }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "teacher.work-conclusion-draft.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "draft": { "text": string; "rev": number; "updatedAt": string } | null; "published": { "id": string; "version": number; "text": string; "publishedAt": string; "contentSha256": string } | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.work-conclusion-draft.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "text": string | null; "rev": number | null };
+    success: { status: 200; body: { "draft": { "text": string; "rev": number; "updatedAt": string } | null; "published": { "id": string; "version": number; "text": string; "publishedAt": string; "contentSha256": string } | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
+  "teacher.work-conclusion-export.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "format": "ductura.work-conclusion.v1"; "documentId": string; "packageId": string; "version": number; "text": string; "publishedAt": string; "contentSha256": string }; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.work-conclusion-packages.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "rev": number };
+    success: { status: 200; body: { "draft": { "text": string; "rev": number; "updatedAt": string }; "published": { "id": string; "version": number; "text": string; "publishedAt": string; "contentSha256": string }; "package": { "id": string; "version": number; "text": string; "publishedAt": string; "contentSha256": string } }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "teacher.work-conclusion-publish.post": {
     params: { "documentId": string };

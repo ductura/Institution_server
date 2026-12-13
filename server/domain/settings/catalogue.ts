@@ -226,6 +226,34 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: true,
     group: "view",
   }),
+  // POST-SRV-PRECACI-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds):
+  // the personal keys of the keyboard shortcuts. single_key can be turned off
+  // on its own (WCAG 2.1.4: a shortcut of one character must be switchable
+  // off); preset is the layout: "standardni", or "zamjenski" for keyboards on
+  // which the standard keys collide with Croatian characters. Free remapping
+  // of each key is not here: the catalogue has no kind for a map.
+  define({
+    key: "shortcuts.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "shortcuts",
+  }),
+  define({
+    key: "shortcuts.single_key",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "shortcuts",
+  }),
+  define({
+    key: "shortcuts.preset",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standardni",
+    values: ["standardni", "zamjenski"],
+    group: "shortcuts",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show

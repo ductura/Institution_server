@@ -4577,6 +4577,76 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: `/api/v1/works/${IDS.document}/conclusion`, as: "student" },
   },
+  // SRV-PREDANO-6: the locked draft, the idempotent package and the export of the published fields.
+  "teacher.work-conclusion-draft.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`, as: "nastavnik" },
+  },
+  "teacher.work-conclusion-draft.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { text: "Izmišljeni osvrt.", rev: null },
+    },
+  },
+  "teacher.work-conclusion-packages.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/draft`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt.", rev: null },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/packages`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { rev: 1 },
+    },
+  },
+  "teacher.work-conclusion-export.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/teacher/works/${IDS.document}/conclusion/export`, as: "nastavnik" },
+  },
+  "student.work-conclusion-export.get": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Izmišljeni osvrt." },
+      },
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish`,
+        as: "nastavnik",
+        method: "POST",
+        headers: ORIGIN,
+      },
+    ],
+    request: { path: `/api/v1/works/${IDS.document}/conclusion/export`, as: "student" },
+  },
   "teacher.work-rubric.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric`, as: "nastavnik" },
   },

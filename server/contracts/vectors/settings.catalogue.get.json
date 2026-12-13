@@ -175,6 +175,28 @@
               "group": "view"
             },
             {
+              "key": "shortcuts.enabled",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "shortcuts"
+            },
+            {
+              "key": "shortcuts.single_key",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "shortcuts"
+            },
+            {
+              "key": "shortcuts.preset",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "standardni",
+              "values": ["standardni", "zamjenski"],
+              "group": "shortcuts"
+            },
+            {
               "key": "network.session_idle_minutes",
               "levels": ["network_security"],
               "kind": "integer",

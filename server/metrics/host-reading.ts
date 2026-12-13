@@ -9,10 +9,19 @@
 // cgroup v2, no limit), unreadable or not in its format gives null for its
 // numbers, never an error and never its text. No host name, address, user
 // or environment value is read.
-import { readFile } from "node:fs/promises";
+//
+// SRV-INFRA-METRIKE-PROSIRENJE: the disk is the statfs of the server's root
+// file system (total and used bytes, as df counts them) and the network the
+// byte counters of /proc/net/dev (the process's network namespace, so the
+// container's own) summed over every interface but loopback. No interface
+// name, mount point or device leaves this file.
+import { readFile, statfs } from "node:fs/promises";
 
 /** Processor time since boot, in ticks: busy and all. */
 export type CpuTicks = { readonly busy: number; readonly total: number };
+
+/** Bytes over the network since the interfaces came up, loopback not counted. */
+export type NetworkBytes = { readonly received: number; readonly sent: number };
 
 /** One reading of the host and the process; null where it could not be read. */
 export type HostReading = {
@@ -29,6 +38,9 @@ export type HostReading = {
   readonly memoryCurrentBytes: number | null;
   readonly uptimeSeconds: number | null;
   readonly residentBytes: number | null;
+  readonly diskTotalBytes: number | null;
+  readonly diskUsedBytes: number | null;
+  readonly networkBytes: NetworkBytes | null;
 };
 
 /** The files a reading reads; tests pass other paths. */
@@ -42,6 +54,7 @@ export const HOST_FILES = {
   cpuMax: "/sys/fs/cgroup/cpu.max",
   memoryMax: "/sys/fs/cgroup/memory.max",
   memoryCurrent: "/sys/fs/cgroup/memory.current",
+  netDev: "/proc/net/dev",
 } as const;
 export type HostFile = keyof typeof HOST_FILES;
 
@@ -107,6 +120,61 @@ export function parseUptime(text: string): number | null {
   return value === null ? null : count(Math.floor(value));
 }
 
+/**
+ * /proc/net/dev: the received (first) and sent (ninth) byte counters summed
+ * over every interface but loopback; null without one such line.
+ */
+export function parseNetDev(text: string): NetworkBytes | null {
+  let received = 0;
+  let sent = 0;
+  let interfaces = 0;
+  for (const line of text.split("\n")) {
+    const match = /^\s*([^\s:]+):\s*(\d+(?:\s+\d+){15})\s*$/u.exec(line);
+    if (match === null || match[1] === "lo") continue;
+    const fields = match[2]!.split(/\s+/u).map(Number);
+    received += fields[0]!;
+    sent += fields[8]!;
+    interfaces += 1;
+  }
+  if (interfaces === 0) return null;
+  return Number.isSafeInteger(received) && Number.isSafeInteger(sent) ? { received, sent } : null;
+}
+
+/** The numbers of one statfs, as node:fs gives them. */
+export type DiskStat = {
+  readonly bsize: number;
+  readonly blocks: number;
+  readonly bfree: number;
+};
+
+/** Total and used bytes of a statfs (used = blocks less free blocks, as df); null when out of range. */
+export function diskOf(stat: DiskStat): { total: number; used: number } | null {
+  const { bsize, blocks, bfree } = stat;
+  const counts = [bsize, blocks, bfree].map(Number);
+  if (counts.some((value) => !Number.isSafeInteger(value) || value < 0)) return null;
+  const [size, all, free] = counts as [number, number, number];
+  if (size === 0 || free > all) return null;
+  const total = count(all * size);
+  const used = count((all - free) * size);
+  return total === null || used === null ? null : { total, used };
+}
+
+/** The file system a reading measures: the server's root. */
+export const HOST_DISK_PATH = "/";
+
+export type StatDisk = () => Promise<DiskStat | undefined>;
+
+/** statfs of HOST_DISK_PATH; undefined when it cannot. */
+export function statHostDisk(path: string = HOST_DISK_PATH): StatDisk {
+  return async () => {
+    try {
+      return await statfs(path);
+    } catch {
+      return undefined;
+    }
+  };
+}
+
 export type ReadText = (file: HostFile) => Promise<string | undefined>;
 
 /** Reads one file of HOST_FILES as text; undefined when it cannot. */
@@ -121,10 +189,18 @@ export function readHostFile(paths: Readonly<Record<HostFile, string>> = HOST_FI
   };
 }
 
-/** One reading of every file, in parallel; never rejects. */
-export async function readHost(read: ReadText = readHostFile()): Promise<HostReading> {
+/** One reading of every file and of the disk, in parallel; never rejects. */
+export async function readHost(
+  read: ReadText = readHostFile(),
+  statDisk: StatDisk = statHostDisk(),
+): Promise<HostReading> {
   const names = Object.keys(HOST_FILES) as HostFile[];
-  const texts = await Promise.all(names.map((name) => read(name).catch(() => undefined)));
+  const [texts, stat] = await Promise.all([
+    Promise.all(names.map((name) => read(name).catch(() => undefined))),
+    Promise.resolve()
+      .then(statDisk)
+      .catch(() => undefined),
+  ]);
   const text = Object.fromEntries(names.map((name, i) => [name, texts[i]])) as Record<
     HostFile,
     string | undefined
@@ -139,6 +215,12 @@ export async function readHost(read: ReadText = readHostFile()): Promise<HostRea
     }
   };
   const load = of("loadavg", parseLoad);
+  let disk: { total: number; used: number } | null = null;
+  try {
+    disk = stat === undefined ? null : diskOf(stat);
+  } catch {
+    disk = null;
+  }
   return {
     cores: of("cpuinfo", parseCores),
     coreLimit: of("cpuMax", parseCpuMax),
@@ -152,5 +234,8 @@ export async function readHost(read: ReadText = readHostFile()): Promise<HostRea
     memoryCurrentBytes: of("memoryCurrent", parseByteCount),
     uptimeSeconds: of("uptime", parseUptime),
     residentBytes: of("status", (value) => parseKilobytes(value, "VmRSS")),
+    diskTotalBytes: disk?.total ?? null,
+    diskUsedBytes: disk?.used ?? null,
+    networkBytes: of("netDev", parseNetDev),
   };
 }
