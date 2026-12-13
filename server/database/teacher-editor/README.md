@@ -1,0 +1,28 @@
+# Stanje nastavničkog editora
+
+Poslužiteljska pohrana onoga što je paket nastavničkog editora držao u pregledniku (SRV-ED-1, Ductus#2071; LAB-EDITOR §3).
+
+## Što radi
+
+`createTeacherEditorStore(withActor)` daje, svaki u jednoj transakciji:
+
+- `usage` i `recordUse`: broj uporaba i vrijeme zadnje uporabe svakog predloška iz vlastite banke komentara („Moji komentari”), nad `collaboration.list_comment_template_usage` i `record_comment_template_use`; tuđi ili nepostojeći predložak je ZD403, port ga vraća kao `not_found`;
+- `plans`, `createPlan` i `addStep`: plan dorade (NAST-4) nad `collaboration.list_revision_plans`, `create_revision_plan` i `add_revision_plan_step`. Plan potvrđuje nastavnik rada; na svaku stavku student vlasnik odgovara (`revised`, `kept`), a nastavnik odlučuje (`accepted`, `returned` s razlogom). Drugi redoslijed je ZD409 (`conflict`). Plan, stavka i korak se samo dodaju.
+
+Pristup odlučuje baza odnosom prema radu (nastavnik rada ili student vlasnik, C-23); tuđi, nepoznati i neispravan rad su isti `not_found`. Vremena su cijele UTC minute (D-24). Ishodi su vrijednosti (`ok`, `unauthenticated`, `not_found`, `invalid_input`, `conflict`, `unavailable`); sve drugo se baca.
+
+Vrsta i rok dogovorenih zadataka zapisnika (NAST-5) su u `server/database/mentorship-consultations`.
+
+Testovi: `teacher-editor.test.ts`.
+
+## Koje podatke dira
+
+Samo pet funkcija glavne baze; korisnik i ustanova dolaze iz sesije.
+
+## Što izvozi
+
+`createTeacherEditorStore`, `plansOf`, `usageOf` i tipove odgovora.
+
+## Što ne smije uvoziti
+
+Ništa osim tipa `WithActor` iz `server/database`.

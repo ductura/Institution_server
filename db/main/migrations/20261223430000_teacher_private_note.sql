@@ -354,6 +354,6 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 -- whose sweep this one replaces. A local database is made again with db:up.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'SRV-PREDANO-1 (20261223410000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'SRV-PREDANO-1 (20261223430000) does not go down; recreate the local database';
 END
 $$;

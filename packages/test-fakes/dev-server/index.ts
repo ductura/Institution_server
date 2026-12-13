@@ -102,6 +102,7 @@ import { QUALITATIVE_SEGMENTS_HANDLERS } from "./qualitative-segments-routes.ts"
 import { OPS_HANDLERS } from "./ops-routes.ts";
 import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
+import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
@@ -293,6 +294,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
   ...APP_ADMIN_HANDLERS,
   ...FEEDBACK_SNIPPET_HANDLERS,
+  ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
