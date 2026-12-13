@@ -1317,6 +1317,13 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "course_announcement"; "targetId": string; "courseId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "notifications.deadline-requests.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "deadline_request_new" | "deadline_request_decided"; "targetId": string; "requestId": string; "requestKind": "extension" | "late_exception"; "state": "pending" | "approved" | "declined" | "withdrawn"; "proposedAt": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.list.get": {
     params: undefined;
     query: { "before"?: string };
@@ -4348,6 +4355,13 @@ export type Operations = {
     success: { status: 200; body: { "invitedAt": string | null; "questions": ({ "id": string; "paragraphRef": string | null; "questionText": string; "createdAt": string; "mine": boolean })[]; "explanations": ({ "id": string; "questionId": string | null; "text": string; "createdAt": string })[]; "appointment": { "consultationSlotId": string; "startsAt": string } | { "place": string; "at": string } | null; "heldOn": string | null }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
   };
+  "work.marked-revision-plans.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "revision": number; "items": ({ "text": string; "nodeId"?: string | null; "requestId"?: string | null; "label": "content" | "structure" | "sources" | "language" | "formatting"; "priority": "required" | "recommended" | "optional" })[] };
+    success: { status: 201; body: { "id": string; "revision": number; "createdAt": string; "items": ({ "id": string; "position": number; "text": string; "nodeId": string | null; "requestId": string | null; "label": "content" | "structure" | "sources" | "language" | "formatting"; "priority": "required" | "recommended" | "optional" })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
+  };
   "work.mentor-consent.get": {
     params: { "documentId": string };
     query: undefined;
@@ -4641,6 +4655,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "returned": { "round": number; "revisionDueAt": string | null; "returnedAt": string } | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.revision-plan-marks.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "marks": ({ "planId": string; "itemId": string; "requestId": string | null; "label": "content" | "structure" | "sources" | "language" | "formatting"; "priority": "required" | "recommended" | "optional" })[]; "reviews": ({ "planId": string; "round": number; "requestedAt": string })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.revision-plan-review.post": {
+    params: { "documentId": string; "planId": string };
+    query: undefined;
+    body: { "message": string | null };
+    success: { status: 201; body: { "planId": string; "round": number; "requestedAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict";
   };
   "work.revision-plan-steps.post": {
     params: { "documentId": string; "planId": string; "itemId": string };

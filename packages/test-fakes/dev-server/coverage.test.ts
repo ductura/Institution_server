@@ -750,6 +750,17 @@ const PLAN_RESPONSE: Step = {
   body: { kind: "response", state: "revised" },
 };
 
+// SRV-PLAN-DORADE: a plan with marked items, numbered as the plans above (PLAN_ID first).
+const CREATE_MARKED_PLAN: Step = {
+  path: `/api/v1/works/${IDS.document}/marked-revision-plans`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    revision: 1,
+    items: [{ text: "Izmišljeno: navedite izvor.", label: "sources", priority: "required" }],
+  },
+};
+
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
 const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
@@ -2805,6 +2816,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
     request: PLAN_RESPONSE,
   },
+  // SRV-PLAN-DORADE: the teacher confirms a marked plan, both read the marks, the student asks
+  // for a review of it once a revision request is open (the same rule as the revision send).
+  "work.marked-revision-plans.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_MARKED_PLAN,
+  },
+  "work.revision-plan-marks.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_MARKED_PLAN],
+    request: { path: `/api/v1/works/${IDS.document}/revision-plan-marks`, as: "student" },
+  },
+  "work.revision-plan-review.post": {
+    before: [commit("izmisljena-transakcija-1", 0), createRequest, CREATE_MARKED_PLAN],
+    request: {
+      path: `/api/v1/works/${IDS.document}/revision-plans/${PLAN_ID}/review`,
+      as: "student",
+      headers: ORIGIN,
+      body: { message: null },
+    },
+  },
   // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
   // for the application administrator, who reads the list.
   "lekta.faculty-requests.post": {
@@ -3929,6 +3959,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // NF-S-ROK-BRISANJA-SRV: rows with a date are covered by retention-warning-routes.test.ts.
   "notifications.retention-warnings.list.get": {
     request: { path: "/api/v1/notifications/retention-warnings", as: "student" },
+  },
+  // NF-S-PRODULJ-OBAV: rows are covered by deadline-request-notification-routes.test.ts.
+  "notifications.deadline-requests.list.get": {
+    request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
   },
   "notifications.muted-kinds-all.get": {
     request: { path: "/api/v1/notifications/muted-kinds/all", as: "nastavnik" },

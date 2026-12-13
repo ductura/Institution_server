@@ -2431,6 +2431,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/notifications/retention-warnings/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-S-ROK-BRISANJA-SRV, orchestrator 12 Dec 2026)",
+  },
+  "app/api/notifications/deadline-requests/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7670227762 (NF-S-PRODULJ-OBAV)",
   }, // SRV-PREDANO-3 (LAB-EDITOR proposal, orchestrator 13 Dec 2026): the mentor's reading
   // progress on a work; no Ductus route.
   "app/api/teacher/works/[documentId]/reading-progress/route.ts": {
@@ -2458,6 +2462,20 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/defence-questions/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  // SRV-PLAN-DORADE (Lab-editor proposal c.7660784257 B.8, NALOG c.7669314098): the revision plan
+  // with marked comments and the student's review request; Ductus has no such routes.
+  "app/api/works/[documentId]/marked-revision-plans/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7669314098",
+  },
+  "app/api/works/[documentId]/revision-plan-marks/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7669314098",
+  },
+  "app/api/works/[documentId]/revision-plans/[planId]/review/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7669314098",
   },
 };
 
