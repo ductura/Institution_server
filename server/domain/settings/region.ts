@@ -1,7 +1,7 @@
 // POST-SRV-REGIJA-KLJUCEVI (Daniel 12. 12. 2026.): the personal keys of the
 // region and the pure rule that gives a user's time zone, which reminders and
-// quiet hours use. No I/O; the zone rule is the IANA one, named explicitly, so
-// the host's own zone never matters.
+// quiet hours use. No I/O and no Intl: the zone rule is written out, so the
+// host's own zone never matters.
 
 /** Europe/Zagreb is the default; the list is closed: European zones and UTC. */
 export const DEFAULT_TIME_ZONE = "Europe/Zagreb";
@@ -63,27 +63,33 @@ export function timeZoneOf(rows: readonly ZoneRow[]): string {
 
 const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 
+const HOUR_MS = 3_600_000;
+
+// Standard offset in hours of each zone; every zone but UTC and Istanbul (fixed
+// +3 since 2016) follows the EU rule: summer time (one hour more) from 01:00
+// UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October.
+const WET = ["Europe/Dublin", "Europe/Lisbon", "Europe/London"];
+const EET = ["Europe/Athens", "Europe/Bucharest", "Europe/Helsinki", "Europe/Kyiv", "Europe/Sofia"];
+
+function standardHours(zone: string): number {
+  if (zone === "UTC") return 0;
+  if (zone === "Europe/Istanbul") return 3;
+  if (WET.includes(zone)) return 0;
+  return EET.includes(zone) ? 2 : 1;
+}
+
+/** 01:00 UTC on the last Sunday of a month (0-based), as epoch milliseconds. */
+function lastSundayOneUtc(year: number, month: number): number {
+  const lastDay = new Date(Date.UTC(year, month + 1, 0));
+  return Date.UTC(year, month, lastDay.getUTCDate() - lastDay.getUTCDay(), 1);
+}
+
 function offsetMs(epochMs: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(epochMs));
-  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-  const wall = Date.UTC(
-    get("year"),
-    get("month") - 1,
-    get("day"),
-    get("hour"),
-    get("minute"),
-    get("second"),
-  );
-  return wall - Math.floor(epochMs / 1000) * 1000;
+  const base = standardHours(zone) * HOUR_MS;
+  if (zone === "UTC" || zone === "Europe/Istanbul") return base;
+  const year = new Date(epochMs).getUTCFullYear();
+  const summer = epochMs >= lastSundayOneUtc(year, 2) && epochMs < lastSundayOneUtc(year, 9);
+  return base + (summer ? HOUR_MS : 0);
 }
 
 /**
@@ -112,8 +118,8 @@ export function wallInstant(local: string, zone: string): string | null {
     check.getUTCHours() !== hour
   )
     return null;
-  const before = offsetMs(wall - 36 * 3_600_000, zone);
-  const after = offsetMs(wall + 36 * 3_600_000, zone);
+  const before = offsetMs(wall - 36 * HOUR_MS, zone);
+  const after = offsetMs(wall + 36 * HOUR_MS, zone);
   // The candidates are the instants that read this wall time; the earliest
   // wins (the first of a repeated hour). None: the wall time is in the gap.
   const candidates = [...new Set([before, after])]
