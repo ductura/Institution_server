@@ -91,6 +91,68 @@
               "group": "shortcuts"
             },
             {
+              "key": "locale.time_zone",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "Europe/Zagreb",
+              "values": [
+                "Europe/Zagreb",
+                "UTC",
+                "Europe/Amsterdam",
+                "Europe/Athens",
+                "Europe/Belgrade",
+                "Europe/Berlin",
+                "Europe/Brussels",
+                "Europe/Bucharest",
+                "Europe/Budapest",
+                "Europe/Copenhagen",
+                "Europe/Dublin",
+                "Europe/Helsinki",
+                "Europe/Istanbul",
+                "Europe/Kyiv",
+                "Europe/Lisbon",
+                "Europe/Ljubljana",
+                "Europe/London",
+                "Europe/Madrid",
+                "Europe/Oslo",
+                "Europe/Paris",
+                "Europe/Prague",
+                "Europe/Rome",
+                "Europe/Sarajevo",
+                "Europe/Skopje",
+                "Europe/Sofia",
+                "Europe/Stockholm",
+                "Europe/Vienna",
+                "Europe/Warsaw",
+                "Europe/Zurich"
+              ],
+              "group": "region"
+            },
+            {
+              "key": "locale.date_format",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "dd.mm.yyyy",
+              "values": ["dd.mm.yyyy", "yyyy-mm-dd", "d.month.yyyy"],
+              "group": "region"
+            },
+            {
+              "key": "locale.time_format",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "24h",
+              "values": ["24h", "12h"],
+              "group": "region"
+            },
+            {
+              "key": "locale.week_start",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "monday",
+              "values": ["monday", "sunday"],
+              "group": "region"
+            },
+            {
               "key": "privacy.show_presence",
               "levels": ["personal"],
               "kind": "boolean",
