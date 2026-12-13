@@ -81,19 +81,19 @@ it("lists the caller's notes and sets, replaces and clears one", async () => {
   expect(empty.headers.get("cache-control")).toBe("no-store");
   expect(await empty.json()).toEqual({ notes: [] });
 
-  const saved = await put(url, { paragraphId: PARAGRAPH, text: "Izmišljena bilješka." });
+  const saved = await put(url, { paragraphId: PARAGRAPH, text: "Bilješka uz odlomak." });
   expect(saved.status).toBe(200);
   expect(await saved.json()).toEqual({
     paragraphId: PARAGRAPH,
-    text: "Izmišljena bilješka.",
+    text: "Bilješka uz odlomak.",
     updatedAt: "2026-12-13T08:15:00.250Z",
   });
   expect(spy).toHaveBeenLastCalledWith(
     expect.stringContaining("save_private_note($1, $2::uuid, $3)"),
-    [DOCUMENT, PARAGRAPH, "Izmišljena bilješka."],
+    [DOCUMENT, PARAGRAPH, "Bilješka uz odlomak."],
   );
   await put(url, { paragraphId: PARAGRAPH, text: "Druga bilješka.\nU dva retka." });
-  await put(url, { paragraphId: OTHER, text: "Izmišljeno pitanje za obranu." });
+  await put(url, { paragraphId: OTHER, text: "Pitanje za obranu." });
 
   const listed = await fetch(url, { headers: { cookie: COOKIE } });
   expect(await listed.json()).toEqual({
@@ -103,7 +103,7 @@ it("lists the caller's notes and sets, replaces and clears one", async () => {
         text: "Druga bilješka.\nU dva retka.",
         updatedAt: AT.toISOString(),
       },
-      { paragraphId: OTHER, text: "Izmišljeno pitanje za obranu.", updatedAt: AT.toISOString() },
+      { paragraphId: OTHER, text: "Pitanje za obranu.", updatedAt: AT.toISOString() },
     ],
   });
 
@@ -118,14 +118,16 @@ it("answers the same 404 for a refused relation, an unknown work and a malformed
     throw refusal("ZD403");
   });
   expect((await fetch(url, { headers: { cookie: COOKIE } })).status).toBe(404);
-  const refused = await put(url, { paragraphId: PARAGRAPH, text: "Izmišljeno." });
+  const refused = await put(url, { paragraphId: PARAGRAPH, text: "Provjeriti navod." });
   expect(refused.status).toBe(404);
   expect(((await refused.json()) as { code: string }).code).toBe("not_found");
   const calls = spy.mock.calls.length;
   // A path that is not a work id never reaches the database.
   const malformed = `${base}/api/v1/teacher/works/%20razmak/private-notes`;
   expect((await fetch(malformed, { headers: { cookie: COOKIE } })).status).toBe(404);
-  expect((await put(malformed, { paragraphId: PARAGRAPH, text: "Izmišljeno." })).status).toBe(404);
+  expect((await put(malformed, { paragraphId: PARAGRAPH, text: "Provjeriti navod." })).status).toBe(
+    404,
+  );
   expect(spy.mock.calls.length).toBe(calls);
 });
 
@@ -184,10 +186,10 @@ it("refuses a malformed body before the database", async () => {
 
 it("answers 503 for a row of an unexpected shape", async () => {
   const answers: object[][] = [
-    [note("nije-uuid", "Izmišljeno.", AT)],
-    [note(PARAGRAPH, "Izmišljeno.", AT), note(PARAGRAPH, "Dvaput.", AT)],
+    [note("nije-uuid", "Provjeriti navod.", AT)],
+    [note(PARAGRAPH, "Provjeriti navod.", AT), note(PARAGRAPH, "Dvaput.", AT)],
     [note(PARAGRAPH, 7 as unknown as string, AT)],
-    [note(OTHER, "Izmišljeno.", AT)],
+    [note(OTHER, "Provjeriti navod.", AT)],
     [],
   ];
   const { url } = await fixture(async () => answers.shift()!);
@@ -195,8 +197,8 @@ it("answers 503 for a row of an unexpected shape", async () => {
   expect((await fetch(url, { headers: { cookie: COOKIE } })).status).toBe(503);
   expect((await fetch(url, { headers: { cookie: COOKIE } })).status).toBe(503);
   // A save that answers another paragraph, or no row, is not the save asked for.
-  expect((await put(url, { paragraphId: PARAGRAPH, text: "Izmišljeno." })).status).toBe(503);
-  expect((await put(url, { paragraphId: PARAGRAPH, text: "Izmišljeno." })).status).toBe(503);
+  expect((await put(url, { paragraphId: PARAGRAPH, text: "Provjeriti navod." })).status).toBe(503);
+  expect((await put(url, { paragraphId: PARAGRAPH, text: "Provjeriti navod." })).status).toBe(503);
 });
 
 it("mounts both operations of the contract", () => {

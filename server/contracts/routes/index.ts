@@ -489,6 +489,10 @@ export {
   teacherPrivateNotesPut,
   teacherPrivateNotesRoutes,
 } from "./teacher-private-notes.ts";
+export {
+  READING_PROGRESS_MAX_CHAPTERS,
+  teacherReadingProgressRoutes,
+} from "./teacher-reading-progress.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export {

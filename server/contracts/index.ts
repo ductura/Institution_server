@@ -95,6 +95,8 @@ import {
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
   teacherPrivateNotesRoutes,
+  READING_PROGRESS_MAX_CHAPTERS,
+  teacherReadingProgressRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
   assignmentMilestonesRoutes,
@@ -1036,6 +1038,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
   ...assessmentObjectionRoutes,
+  ...teacherReadingProgressRoutes,
 ];
 
 /**

@@ -21,7 +21,7 @@ describe("private notes beside a paragraph on the dev fake server", () => {
     expect(empty.status).toBe(200);
     expect(empty.json).toEqual({ notes: [] });
 
-    const saved = await put(teacher, { paragraphId: PARAGRAPH, text: "Izmišljena bilješka." });
+    const saved = await put(teacher, { paragraphId: PARAGRAPH, text: "Bilješka uz odlomak." });
     expect(saved.status).toBe(200);
     expect(contractProblems("teacher.private-notes.put", saved)).toEqual([]);
     expect((await put(teacher, { paragraphId: PARAGRAPH, text: "Druga bilješka." })).status).toBe(

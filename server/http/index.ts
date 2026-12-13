@@ -91,6 +91,7 @@ export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
+export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
 export {

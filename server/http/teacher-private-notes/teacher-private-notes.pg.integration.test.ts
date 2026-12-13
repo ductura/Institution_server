@@ -1,10 +1,10 @@
 // The mentor's private notes beside a paragraph over HTTP on PostgreSQL
-// (SRV-PREDANO-1): the routes, the port and the RPCs of 20261223430000
+// (SRV-PREDANO-1): the routes, the port and the RPCs of 20261223470000
 // together. A teacher sets, replaces and clears their own note; a second
 // teacher of the same work reads only their own; the student of the work,
 // another student and a person of another institution get the same 404 on
 // both routes and never see a note. The rules themselves are pgTAP's,
-// db/main/tests/356-teacher-private-note.sql. All values are invented.
+// db/main/tests/357-teacher-private-note.sql. All values are invented.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -90,7 +90,7 @@ it("keeps a private note beside a paragraph its author's alone, over HTTP on Pos
         });
 
       expect(await (await list(TEACHER)).json()).toEqual({ notes: [] });
-      const first = await set(TEACHER, { paragraphId: PARAGRAPH, text: "Izmišljena bilješka." });
+      const first = await set(TEACHER, { paragraphId: PARAGRAPH, text: "Bilješka uz odlomak." });
       expect(first.status).toBe(200);
       const saved = (await first.json()) as { paragraphId: string; updatedAt: string };
       expect(saved.paragraphId).toBe(PARAGRAPH);
@@ -120,9 +120,9 @@ it("keeps a private note beside a paragraph its author's alone, over HTTP on Pos
         const read = await list(token);
         expect(read.status).toBe(404);
         expect(await read.text()).not.toContain("Zamijenjena");
-        expect((await set(token, { paragraphId: PARAGRAPH, text: "Izmišljeno." })).status).toBe(
-          404,
-        );
+        expect(
+          (await set(token, { paragraphId: PARAGRAPH, text: "Provjeriti navod." })).status,
+        ).toBe(404);
         expect((await set(token, { paragraphId: PARAGRAPH, text: null })).status).toBe(404);
       }
       expect(await texts(TEACHER)).toHaveLength(2);

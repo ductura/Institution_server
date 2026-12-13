@@ -1164,6 +1164,11 @@ export {
   type PrivateNote,
   type TeacherPrivateNotes,
 } from "./teacher-private-notes/index.ts";
+export {
+  createTeacherReadingProgress,
+  type ReadChapter,
+  type TeacherReadingProgress,
+} from "./teacher-reading-progress/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
 export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";

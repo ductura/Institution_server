@@ -19,7 +19,7 @@
 --                                          paragraph
 --   collaboration.delete_private_notes     retention only: the notes of a
 --                                          document go with the document
---   collaboration.purge_orphan_work_data   the shared sweep (20261223210000)
+--   collaboration.purge_orphan_work_data   the shared sweep (20261223450000)
 --                                          also removes the notes of a work
 --                                          that is gone
 --
@@ -160,8 +160,10 @@ GRANT EXECUTE ON FUNCTION
 TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.delete_private_notes(text, uuid) TO ductus_retention;
 
--- Extend the shared sweep (as 20261223210000) with the private notes of a work
--- that is gone; held works, students and assignments are kept as before.
+-- Extend the shared sweep (as 20261223450000, which already holds the reading
+-- progress of SRV-PREDANO-3) with the private notes of a work that is gone;
+-- every table of that definition stays in, held works, students and
+-- assignments are kept as before.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -188,6 +190,7 @@ BEGIN
             UNION SELECT a.document_id, a.institution_id FROM collaboration.assessment_publication a
             UNION SELECT g.document_id, g.institution_id FROM collaboration.work_grade g
             UNION SELECT o.document_id, o.institution_id FROM collaboration.assessment_objection o
+            UNION SELECT rp.document_id, rp.institution_id FROM collaboration.teacher_reading_progress rp
             UNION SELECT pn.document_id, pn.institution_id FROM collaboration.teacher_private_note pn) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
@@ -234,6 +237,8 @@ BEGIN
                WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
               UNION SELECT ob.owner_id FROM collaboration.assessment_objection ob
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.owner_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
               UNION SELECT pn.owner_id FROM collaboration.teacher_private_note pn
                WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
@@ -265,6 +270,8 @@ BEGIN
                WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
               UNION SELECT ob.assignment_id FROM collaboration.assessment_objection ob
                WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.assignment_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
               UNION SELECT pn.assignment_id FROM collaboration.teacher_private_note pn
                WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
@@ -314,6 +321,8 @@ BEGIN
           WHERE o.document_id = w.document_id AND o.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.assessment_objection_answer oa
           WHERE oa.document_id = w.document_id AND oa.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.teacher_reading_progress rp
+          WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_private_note pn
           WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id);
     PERFORM collaboration.delete_work_self_notes(w.document_id, w.institution_id);
@@ -327,6 +336,7 @@ BEGIN
     PERFORM collaboration.delete_work_reviews(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_rubric_levels(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_plans(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_reading_progress(w.document_id, w.institution_id);
     PERFORM collaboration.delete_private_notes(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
@@ -350,10 +360,10 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only, as 20261223210000 before it, which does not go down either and
--- whose sweep this one replaces. A local database is made again with db:up.
+-- Forward only, as 20261223210000, which does not go down either; the sweep
+-- this one replaces (20261223450000) is not restored here. A local database is made again with db:up.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'SRV-PREDANO-1 (20261223430000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'SRV-PREDANO-1 (20261223470000) does not go down; recreate the local database';
 END
 $$;

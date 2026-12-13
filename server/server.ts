@@ -79,6 +79,7 @@ import {
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
+  createTeacherReadingProgressRoutesFor,
   createWorkRevisionDueRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
@@ -601,6 +602,8 @@ async function main(): Promise<void> {
       ...createTeacherWorkingCriteriaRoutesFor(databases.main, recordTeaching),
       // The mentor's private notes beside a paragraph of a work (SRV-PREDANO-1).
       ...createTeacherPrivateNotesRoutesFor(databases.main),
+      // The mentor's reading progress on a work (SRV-PREDANO-3).
+      ...createTeacherReadingProgressRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),

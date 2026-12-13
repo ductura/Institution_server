@@ -1,5 +1,5 @@
 -- SRV-PREDANO-1 (Ductus#2071, LAB-EDITOR c.7667121802): the mentor's private
--- notes beside a paragraph of a submitted work (20261223430000). The access
+-- notes beside a paragraph of a submitted work (20261223470000). The access
 -- matrix of the table: only the author reads a note, and only while a teacher
 -- of the work; the student of the work, another teacher of the same work, a
 -- stranger, an administrator and another institution never do. Nothing here
@@ -210,9 +210,9 @@ SELECT is((SELECT count(*) FROM collaboration.teacher_private_note WHERE documen
 -- 10. The orphan sweep removes the notes of a work that is gone and leaves those of an existing work.
 INSERT INTO collaboration.teacher_private_note (institution_id, document_id, assignment_id, owner_id, author_id, paragraph_id, body)
 VALUES (pg_temp.id('fak_a'), 'doc-private-gone', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('vesna'),
-        '6f1c2a10-0000-4000-8000-000000000356', 'Izmišljena bilješka rada kojeg više nema.'),
+        '6f1c2a10-0000-4000-8000-000000000356', 'Bilješka rada kojeg više nema.'),
        (pg_temp.id('fak_a'), 'doc-private-gone', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('marko'),
-        '6f1c2a10-0000-4000-8000-000000000356', 'Druga izmišljena bilješka.');
+        '6f1c2a10-0000-4000-8000-000000000356', 'Druga bilješka rada.');
 SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$),
   '2', 'the sweep counts and removes the two notes of the work that is gone');
 SELECT is((SELECT count(*) FROM collaboration.teacher_private_note WHERE document_id = 'doc-private-gone'), 0::bigint,

@@ -4383,6 +4383,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assessment: 1, note: "Izmišljena napomena." },
     },
   },
+  "teacher.reading-progress.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/reading-progress`, as: "nastavnik" },
+  },
+  "teacher.reading-progress.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/reading-progress`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
   },
@@ -4395,7 +4407,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Izmišljena bilješka." },
+      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
     },
   },
   "teacher.work-rubric.get": {

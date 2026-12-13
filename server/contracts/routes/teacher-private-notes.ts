@@ -8,7 +8,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // SRV-PREDANO-1 (Ductus#2071, LAB-EDITOR c.7667121802, approved by the
 // orchestrator 13. 12. 2026): the mentor's private notes beside a paragraph of
 // a submitted work, one per teacher, work and paragraph, over the RPCs of
-// 20261223430000 (server/database/teacher-private-notes). Like the notes of
+// 20261223470000 (server/database/teacher-private-notes). Like the notes of
 // D-130 (work.teacher-notes.*) a note is its author's alone: only a teacher
 // of the work reads and writes it, and only their own; another teacher of the
 // same work, the student and everyone else never learn that one exists
