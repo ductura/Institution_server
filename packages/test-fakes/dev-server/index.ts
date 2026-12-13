@@ -111,6 +111,7 @@ import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
+import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
@@ -315,6 +316,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
+  ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

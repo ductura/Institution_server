@@ -228,6 +228,141 @@ export function createReplaySessionReader(
   };
 }
 
+/**
+ * SRV-PRIJEDLOG-DNEVNIK: one accepted teacher's suggestion the record holds
+ * at a segment: the revision that segment committed is exactly the bound
+ * application of the suggestion, and `beforeRevision` is the version
+ * "before the suggestion". The author is named only by `authorRole`.
+ */
+export type ReplaySuggestionEvent = {
+  segmentHash: string;
+  suggestionId: string;
+  authorRole: "teacher";
+  anchor: {
+    nodeId: string;
+    quote: string;
+    prefix: string;
+    suffix: string;
+    startHint: number;
+    endHint: number;
+  };
+  revision: number;
+  beforeRevision: number;
+};
+
+export type ReplaySuggestionsResult =
+  | { status: "found"; events: readonly ReplaySuggestionEvent[] }
+  | { status: "unauthenticated" }
+  | { status: "unavailable"; reason: string };
+
+/**
+ * The accepted suggestions of one record, bound to one session: the same
+ * viewers and the same submission cut as the source. A refused or missing
+ * record has none, so refusal looks like absence. The replay route reads it
+ * through readReplayPage.
+ */
+export type ReplaySuggestionReader = {
+  readSuggestions(documentId: string): Promise<ReplaySuggestionsResult>;
+};
+
+const SUGGESTIONS_SQL = `SELECT segment_hash AS "segmentHash", suggestion_id::text AS "suggestionId",
+  author_role AS "authorRole", anchor, revision, before_revision AS "beforeRevision"
+  FROM app.read_replay_suggestions($1)`;
+const SUGGESTION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** A bigint column (node-postgres gives a string) as a safe non-negative integer, or undefined. */
+function revisionOf(value: unknown): number | undefined {
+  if (typeof value !== "string" && typeof value !== "number") return undefined;
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number >= 0 ? number : undefined;
+}
+
+/** The anchor exactly as collaboration.is_text_anchor stores it: six fields, no more. */
+function anchorOf(value: unknown): ReplaySuggestionEvent["anchor"] | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const a = value as Record<string, unknown>;
+  const { nodeId, quote, prefix, suffix, startHint, endHint } = a;
+  if (
+    Object.keys(a).length !== 6 ||
+    typeof nodeId !== "string" ||
+    typeof quote !== "string" ||
+    typeof prefix !== "string" ||
+    typeof suffix !== "string" ||
+    !Number.isSafeInteger(startHint) ||
+    !Number.isSafeInteger(endHint)
+  ) {
+    return undefined;
+  }
+  return {
+    nodeId,
+    quote,
+    prefix,
+    suffix,
+    startHint: startHint as number,
+    endHint: endHint as number,
+  };
+}
+
+/** The rows of app.read_replay_suggestions, checked before they leave this folder. */
+export function suggestionsResult(rows: readonly Row[]): ReplaySuggestionsResult {
+  const malformed = { status: "unavailable", reason: "suggestions_malformed" } as const;
+  const events: ReplaySuggestionEvent[] = [];
+  const segments = new Set<string>();
+  const suggestions = new Set<string>();
+  for (const row of rows) {
+    const hash = row.segmentHash;
+    const id = row.suggestionId;
+    const anchor = anchorOf(row.anchor);
+    const revision = revisionOf(row.revision);
+    const before = revisionOf(row.beforeRevision);
+    if (
+      !isSha256Hex(hash) ||
+      segments.has(hash) ||
+      typeof id !== "string" ||
+      !SUGGESTION_ID.test(id) ||
+      suggestions.has(id) ||
+      row.authorRole !== "teacher" ||
+      anchor === undefined ||
+      revision === undefined ||
+      revision < 1 ||
+      before !== revision - 1
+    ) {
+      return malformed;
+    }
+    // One revision holds at most one application (its partial unique index).
+    segments.add(hash);
+    suggestions.add(id);
+    events.push({
+      segmentHash: hash,
+      suggestionId: id,
+      authorRole: "teacher",
+      anchor,
+      revision,
+      beforeRevision: before,
+    });
+  }
+  return { status: "found", events };
+}
+
+/** The suggestion reader of one session's token; the token is only presented, never a parameter. */
+export function createReplaySuggestionReader(
+  withActor: WithActor,
+  token: string,
+): ReplaySuggestionReader {
+  return {
+    async readSuggestions(documentId) {
+      let rows: Row[];
+      try {
+        rows = (await withActor(token, (tx) => tx.query<Row>(SUGGESTIONS_SQL, [documentId]))).rows;
+      } catch (error) {
+        if (isUnauthenticated(error)) return { status: "unauthenticated" };
+        throw error;
+      }
+      return suggestionsResult(rows);
+    },
+  };
+}
+
 /** The source of one session's token; the token is only presented, never a parameter. */
 export function createReplaySource(withActor: WithActor, token: string): ReplaySource {
   return {

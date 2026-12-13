@@ -91,6 +91,27 @@ const ADDIN_RECORD = "00000000-0000-4000-8000-0000000ad001";
 const ADDIN_TOKEN = "T".repeat(43);
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
+// SRV-PREDANO-5: a note beside a passage of the submitted revision 1.
+const FIRST_TEXT_NOTE = "7e470000-0000-4000-8000-000000000001";
+const TEXT_NOTE_POST = {
+  path: `/api/v1/teacher/works/${IDS.document}/revisions/1/text-notes`,
+  as: "nastavnik",
+  method: "POST",
+  headers: ORIGIN,
+  body: {
+    kind: "must",
+    state: "draft",
+    anchor: {
+      nodeId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+      quote: "Izmišljeni izvor",
+      prefix: "",
+      suffix: "",
+      startHint: 0,
+      endHint: 16,
+    },
+    text: "Izmišljeno: dodati navod.",
+  },
+} as const satisfies Step;
 const PROPOSAL_SOURCE = "https://fakultet.example.invalid/akademski-kalendar.pdf";
 const PROPOSAL_LOAD = {
   path: "/api/v1/institution/faculty-exam-term-proposals",
@@ -4619,6 +4640,41 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
+    },
+  },
+  "teacher.text-notes.get": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/revisions/1/text-notes`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.text-notes.post": {
+    before: SUBMIT_STEPS,
+    request: TEXT_NOTE_POST,
+  },
+  "teacher.text-note.patch": {
+    before: [...SUBMIT_STEPS, TEXT_NOTE_POST],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/text-notes/${FIRST_TEXT_NOTE}`,
+      as: "nastavnik",
+      method: "PATCH",
+      headers: ORIGIN,
+      body: { rev: 1, state: "confirmed" },
+    },
+  },
+  "teacher.text-note.delete": {
+    before: [...SUBMIT_STEPS, TEXT_NOTE_POST],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/text-notes/${FIRST_TEXT_NOTE}`,
+      as: "nastavnik",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "student.text-notes.get": {
+    request: {
+      path: `/api/v1/student/works/${IDS.document}/revisions/1/text-notes`,
+      as: "student",
     },
   },
   // SRV-PREDANO-4: the mentor's closing review, published once the work is submitted.
