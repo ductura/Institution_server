@@ -1,0 +1,566 @@
+// SRV-DNEVNIK-NOCNA-PROVJERA acceptance: an intact work raises no alarm, a
+// deliberately broken segment (and a broken receipt, a removed range) raises
+// one with a closed code and its place, and the job gives the same answer as
+// the offline CLI for the same record, because both run one function. The
+// job runs through the real schedule (registerScheduledJob) as a dry run that
+// writes nothing. Invented data only: the golden vectors' invented segments,
+// an ephemeral key made here, made-up package and receipt ids.
+import { createHash, generateKeyPairSync, sign, type KeyObject } from "node:crypto";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+import {
+  createJobSchedule,
+  EXECUTE_ALLOWED,
+  type ScheduleQueue,
+} from "../../../server/database/queue/schedule/index.ts";
+import {
+  digestEvidenceReceiptPayloadV2,
+  parseJobBody,
+  verifyCanonicalEvidencePayloadV2,
+  type EvidenceDomainKey,
+  type EvidenceReceiptPayloadV2,
+  type JcsJsonValue,
+} from "../../../server/domain/index.ts";
+import {
+  fromHex,
+  loadGoldenVectors,
+} from "../../../server/domain/forensics/golden-vectors/index.ts";
+import {
+  CHAIN_MANIFEST,
+  CHAIN_MANIFEST_FORMAT,
+  runChainVerify,
+  SERVER_CHAIN_REPLAYERS,
+} from "../../../scripts/evidence-verify/index.ts";
+
+import {
+  MAX_NIGHTLY_CHAIN_CHECK_WORKS,
+  NIGHTLY_CHAIN_ALARM_EVENT,
+  NIGHTLY_CHAIN_CHECK_JOB,
+  NIGHTLY_CHAIN_PASS_EVENT,
+  NightlyChainCheckError,
+  nightlyChainCheckJob,
+  nightlyChainCheckLogSinks,
+  nightlyCheckDay,
+  registerNightlyChainCheck,
+  runNightlyChainCheck,
+  type NightlyChain,
+  type NightlyChainAlarm,
+  type NightlyChainCheckDeps,
+  type NightlyChainRead,
+} from "../../../server/evidence/nightly-check/index.ts";
+
+const { chain } = loadGoldenVectors();
+const utf8 = new TextEncoder();
+
+// Random version 4 UUIDs drawn for this test; they name no institution and no person.
+const DOMAIN = "5e1a7c93-2f4b-4d86-9a0e-b3c7d1f6e248";
+const PRINCIPAL = "a9c4e2f7-6b1d-4c38-8e5a-0d7f3b9c1e62";
+const KEY_ID = "nocna-provjera-test-key";
+
+// The slot of 13 Dec 2026 checks 12 Dec 2026.
+const SLOT = new Date("2026-12-13T00:00:00.000Z");
+const DAY = "2026-12-12";
+const NOW = new Date("2026-12-13T02:15:00.000Z");
+
+const WORK_A = "paket-izmisljeni-a";
+const WORK_B = "paket-izmisljeni-b";
+const WORK_C = "paket-izmisljeni-c";
+
+type Signer = { privateKey: KeyObject; key: EvidenceDomainKey };
+
+function makeSigner(): Signer {
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  return {
+    privateKey,
+    key: {
+      algorithm: "Ed25519",
+      keyId: KEY_ID,
+      keyVersion: "1",
+      encoding: "spki-der",
+      keyBase64Url: publicKey.export({ type: "spki", format: "der" }).toString("base64url"),
+      evidenceDomainId: DOMAIN,
+      purpose: "receipt",
+      validFrom: "2026-01-01T00:00:00.000Z",
+      validTo: null,
+      revokedAt: null,
+    } as EvidenceDomainKey,
+  };
+}
+
+/** A signed receipt v2 for each segment, bound to it as the server binds it. */
+async function receiptsFor(segments: readonly Uint8Array[], signer: Signer) {
+  const receipts: Record<string, unknown>[] = [];
+  let previous: { hash: string; receiptId: string } | null = null;
+  for (const [index, bytes] of segments.entries()) {
+    const verified = await verifyCanonicalEvidencePayloadV2(bytes);
+    if (!verified.ok) throw new Error("test segment is not canonical");
+    const segment = verified.segment;
+    const payload: EvidenceReceiptPayloadV2 = {
+      receiptSchema: "ductus-evidence-receipt-v2",
+      receiptId: `nocna-potvrda-${index + 1}`,
+      evidenceDomainId: DOMAIN,
+      evidencePackageId: chain.evidencePackageId,
+      documentId: segment.documentId,
+      revision: index + 1,
+      clientTransactionId: `nocna-tx-${index + 1}`,
+      principalId: PRINCIPAL,
+      sessionId: segment.sessionId,
+      segmentId: segment.segmentId,
+      segmentHash: verified.sha256,
+      predecessorSegmentHash: previous?.hash ?? null,
+      previousReceiptId: previous?.receiptId ?? null,
+      evidenceSchema: segment.evidenceSchema,
+      evidenceProfileId: segment.evidenceProfileId,
+      sequenceFrom: segment.sequenceFrom,
+      sequenceTo: segment.sequenceTo,
+      eventCount: segment.events.length,
+      payloadBytes: verified.byteLength,
+      acceptedAt: new Date(Date.parse("2026-12-12T08:45:00.000Z") + index * 60_000).toISOString(),
+    };
+    const digest = await digestEvidenceReceiptPayloadV2(payload);
+    receipts.push({
+      payload,
+      payloadDigestSha256: digest.sha256,
+      signature: {
+        algorithm: "Ed25519",
+        keyId: KEY_ID,
+        keyVersion: "1",
+        signatureEncoding: "raw",
+        signatureBase64Url: sign(null, digest.signingInput, signer.privateKey).toString(
+          "base64url",
+        ),
+      },
+    });
+    previous = { hash: verified.sha256, receiptId: payload.receiptId };
+  }
+  return receipts;
+}
+
+/** One byte of `bytes` replaced: the first occurrence of `find` by `replace`. */
+function editBytes(bytes: Uint8Array, find: string, replace: string): Uint8Array {
+  const text = new TextDecoder().decode(bytes);
+  if (!text.includes(find)) throw new Error("test edit does not match");
+  return utf8.encode(text.replace(find, replace));
+}
+
+const goldenSegments = chain.segments.map((s) => fromHex(s.canonicalUtf8Hex));
+const signer = makeSigner();
+let intact: NightlyChain;
+
+beforeAll(async () => {
+  intact = {
+    segments: goldenSegments,
+    receipts: await receiptsFor(goldenSegments, signer),
+    head: chain.head,
+    initialDocument: { document: chain.documentStates[0]!.value as JcsJsonValue },
+    keys: [signer.key],
+    pendingSegments: 0,
+  };
+});
+
+/** A test database of evidence: the works changed on the day and the chain of each. */
+function testDatabase(works: Record<string, NightlyChainRead>) {
+  const ids = Object.keys(works).sort();
+  const listWorks = vi.fn(async (_from: Date, _to: Date, after: string | null, limit: number) =>
+    ids.filter((id) => after === null || id > after).slice(0, limit),
+  );
+  const readChain = vi.fn(async (id: string) => works[id] ?? { status: "not_found" as const });
+  return { listWorks, readChain };
+}
+
+const found = (chainOf: NightlyChain): NightlyChainRead => ({ status: "found", chain: chainOf });
+
+function deps(works: Record<string, NightlyChainRead>, set: Partial<NightlyChainCheckDeps> = {}) {
+  const db = testDatabase(works);
+  const alarms: NightlyChainAlarm[] = [];
+  const reports: unknown[] = [];
+  return {
+    db,
+    alarms,
+    reports,
+    deps: {
+      ...db,
+      replayers: SERVER_CHAIN_REPLAYERS,
+      alarm: (event: NightlyChainAlarm) => alarms.push(event),
+      report: (summary: unknown) => reports.push(summary),
+      ...set,
+    } satisfies NightlyChainCheckDeps,
+  };
+}
+
+const signal = () => new AbortController().signal;
+
+describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
+  it("checks every work changed on the day before the slot and raises no alarm for intact ones", async () => {
+    const {
+      deps: d,
+      db,
+      alarms,
+      reports,
+    } = deps({ [WORK_A]: found(intact), [WORK_B]: found(intact) });
+    const summary = await runNightlyChainCheck(d, SLOT, signal());
+    expect(summary).toStrictEqual({ day: DAY, checked: 2, broken: 0, gone: 0, pendingSegments: 0 });
+    expect(alarms).toStrictEqual([]);
+    expect(reports).toStrictEqual([summary]);
+    // The day is the slot's: [12 Dec 00:00, 13 Dec 00:00) UTC, never the clock's.
+    expect(db.listWorks.mock.calls[0]!.slice(0, 2)).toStrictEqual([
+      new Date("2026-12-12T00:00:00.000Z"),
+      SLOT,
+    ]);
+  });
+
+  it("a deliberately broken segment raises an alarm with its closed code and place; the intact work does not", async () => {
+    const broken = {
+      ...intact,
+      segments: [goldenSegments[0]!, editBytes(goldenSegments[1]!, "Dio bez", "Dio sa ")],
+    };
+    const { deps: d, alarms } = deps({ [WORK_A]: found(intact), [WORK_B]: found(broken) });
+    const summary = await runNightlyChainCheck(d, SLOT, signal());
+    expect(summary).toMatchObject({ checked: 2, broken: 1 });
+    expect(alarms).toStrictEqual([
+      {
+        day: DAY,
+        evidencePackageId: WORK_B,
+        problem: "head_mismatch",
+        at: { segment: null, sequence: null, detail: null },
+      },
+    ]);
+  });
+
+  it("a changed first segment breaks its successor: the alarm names segment 2", async () => {
+    const broken = {
+      ...intact,
+      segments: [editBytes(goldenSegments[0]!, "šumi", "šuma"), goldenSegments[1]!],
+    };
+    const { deps: d, alarms } = deps({ [WORK_A]: found(broken) });
+    await runNightlyChainCheck(d, SLOT, signal());
+    expect(alarms.map(({ problem, at }) => ({ problem, at }))).toStrictEqual([
+      { problem: "predecessor_mismatch", at: { segment: 2, sequence: null, detail: null } },
+    ]);
+  });
+
+  it("a receipt signed by another key raises receipt_refused at its segment", async () => {
+    const other = makeSigner();
+    const receipts = [intact.receipts[0], (await receiptsFor(goldenSegments, other))[1]];
+    const { deps: d, alarms } = deps({ [WORK_A]: found({ ...intact, receipts }) });
+    await runNightlyChainCheck(d, SLOT, signal());
+    expect(alarms).toHaveLength(1);
+    expect(alarms[0]).toMatchObject({ problem: "receipt_refused", at: { segment: 2 } });
+    expect(alarms[0]!.at!.detail).toMatch(/^[a-z_]+$/u);
+  });
+
+  it("a missing receipt and a wrong starting document are breaks too", async () => {
+    const { deps: d, alarms } = deps({
+      [WORK_A]: found({ ...intact, receipts: intact.receipts.slice(0, 1) }),
+      [WORK_B]: found({
+        ...intact,
+        initialDocument: { document: chain.documentStates[1]!.value as JcsJsonValue },
+      }),
+    });
+    await runNightlyChainCheck(d, SLOT, signal());
+    expect(alarms.map((a) => [a.evidencePackageId, a.problem])).toStrictEqual([
+      [WORK_A, "receipt_count_mismatch"],
+      [WORK_B, "record_break"],
+    ]);
+  });
+
+  it("gives the CLI's answer for the same record, intact and broken", async () => {
+    const brokenSegments = [
+      goldenSegments[0]!,
+      editBytes(goldenSegments[1]!, "Dio bez", "Dio sa "),
+    ];
+    for (const segments of [goldenSegments, brokenSegments]) {
+      const record = { ...intact, segments };
+      const files = new Map<string, Uint8Array>();
+      const json = (value: unknown) => utf8.encode(JSON.stringify(value));
+      segments.forEach((bytes, i) => files.set(`paket/s${i}.json`, bytes));
+      record.receipts.forEach((receipt, i) => files.set(`paket/p${i}.json`, json(receipt)));
+      files.set("paket/d0.json", json(record.initialDocument!.document));
+      files.set(
+        `paket/${CHAIN_MANIFEST}`,
+        json({
+          format: CHAIN_MANIFEST_FORMAT,
+          segments: segments.map((_, i) => `s${i}.json`),
+          receipts: record.receipts.map((_, i) => `p${i}.json`),
+          head: record.head,
+          initialDocument: "d0.json",
+          merkle: null,
+        }),
+      );
+      files.set("kljucevi.json", json(record.keys));
+      const cli = await runChainVerify(["--chain", "paket", "--public-keys", "kljucevi.json"], {
+        readFile: async (path) => files.get(path) ?? null,
+        join: (a, b) => `${a}/${b}`,
+      });
+      const { deps: d, alarms } = deps({ [WORK_A]: found(record) });
+      await runNightlyChainCheck(d, SLOT, signal());
+      expect(alarms.map(({ problem, at }) => ({ problem, at }))).toStrictEqual(
+        cli.problem === null ? [] : [{ problem: cli.problem, at: cli.at }],
+      );
+    }
+  });
+
+  it("pages through the works in id order and counts every one", async () => {
+    const { deps: d, db } = deps(
+      { [WORK_C]: found(intact), [WORK_A]: found(intact), [WORK_B]: found(intact) },
+      { pageSize: 2 },
+    );
+    const summary = await runNightlyChainCheck(d, SLOT, signal());
+    expect(summary.checked).toBe(3);
+    expect(db.listWorks.mock.calls.map((call) => [call[2], call[3]])).toStrictEqual([
+      [null, 2],
+      [WORK_B, 2],
+    ]);
+    expect(db.readChain.mock.calls.map((call) => call[0])).toStrictEqual([WORK_A, WORK_B, WORK_C]);
+  });
+
+  it("a day without changed works checks nothing and raises nothing", async () => {
+    const { deps: d, alarms } = deps({});
+    expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({ checked: 0, broken: 0 });
+    expect(alarms).toStrictEqual([]);
+  });
+
+  it("a work gone since it was listed is counted as gone, never as checked or broken", async () => {
+    const { deps: d, alarms } = deps({
+      [WORK_A]: found(intact),
+      [WORK_B]: { status: "not_found" },
+    });
+    expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({
+      checked: 1,
+      gone: 1,
+      broken: 0,
+    });
+    expect(alarms).toStrictEqual([]);
+  });
+
+  it("counts segments still waiting for the signer without checking them", async () => {
+    const { deps: d } = deps({ [WORK_A]: found({ ...intact, pendingSegments: 3 }) });
+    expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({
+      checked: 1,
+      pendingSegments: 3,
+    });
+  });
+
+  it("an unread work is never counted as checked: the slot fails with a closed code", async () => {
+    const cases: Record<string, NightlyChainRead | (() => never)>[] = [
+      { [WORK_A]: { status: "unavailable", reason: "storage_unavailable" } },
+      {
+        [WORK_A]: {
+          status: "found",
+          chain: { ...intact, segments: "x" } as unknown as NightlyChain,
+        },
+      },
+      { [WORK_A]: { status: "found", chain: { ...intact, pendingSegments: -1 } } },
+      { [WORK_A]: { status: "something" } as unknown as NightlyChainRead },
+    ];
+    for (const works of cases) {
+      const { deps: d, reports } = deps(works as Record<string, NightlyChainRead>);
+      await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
+        code: "chain_unavailable",
+      });
+      expect(reports).toStrictEqual([]);
+    }
+    const throwing = deps(
+      {},
+      { readChain: async () => Promise.reject(new Error("pg: secret text")) },
+    );
+    throwing.db.listWorks.mockResolvedValueOnce([WORK_A]);
+    const error = await runNightlyChainCheck(throwing.deps, SLOT, signal()).catch(
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(NightlyChainCheckError);
+    expect((error as Error).message).toBe("chain_unavailable");
+  });
+
+  it("refuses a list port answer out of order, repeated, after no cursor, too long or with a malformed id", async () => {
+    const answers: unknown[] = [
+      [WORK_B, WORK_A],
+      [WORK_A, WORK_A],
+      ["Paket-Velikim"],
+      ["../izvan"],
+      [""],
+      [42],
+      "paket",
+      [WORK_A, WORK_B, WORK_C],
+    ];
+    for (const answer of answers) {
+      const { deps: d } = deps({}, { listWorks: async () => answer as string[], pageSize: 2 });
+      await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
+        code: "works_malformed",
+      });
+    }
+    // The second page must start after the cursor.
+    const pages = [[WORK_A, WORK_B], [WORK_B]];
+    const { deps: d } = deps(
+      { [WORK_A]: found(intact), [WORK_B]: found(intact) },
+      { listWorks: async () => pages.shift() ?? [], pageSize: 2 },
+    );
+    await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
+      code: "works_malformed",
+    });
+  });
+
+  it("a list port that fails is works_unavailable; a slot that is not a midnight is day_invalid", async () => {
+    const { deps: d } = deps({}, { listWorks: async () => Promise.reject(new Error("down")) });
+    await expect(runNightlyChainCheck(d, SLOT, signal())).rejects.toMatchObject({
+      code: "works_unavailable",
+    });
+    for (const slot of [NOW, new Date(Number.NaN), new Date(0)]) {
+      await expect(runNightlyChainCheck(deps({}).deps, slot, signal())).rejects.toMatchObject({
+        code: "day_invalid",
+      });
+    }
+    expect(nightlyCheckDay(SLOT)).toBe(DAY);
+    expect(nightlyCheckDay(NOW)).toBeNull();
+  });
+
+  it("stops on an aborted signal and on more works than its bound", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      runNightlyChainCheck(deps({}).deps, SLOT, controller.signal),
+    ).rejects.toMatchObject({
+      code: "aborted",
+    });
+    expect(MAX_NIGHTLY_CHAIN_CHECK_WORKS).toBe(1_000_000);
+  });
+
+  it("an alarm or report sink that throws never undoes the check", async () => {
+    const broken = {
+      ...intact,
+      segments: [goldenSegments[0]!, editBytes(goldenSegments[1]!, "Dio bez", "Dio sa ")],
+    };
+    const { deps: d } = deps(
+      { [WORK_A]: found(broken) },
+      {
+        alarm: () => {
+          throw new Error("sink down");
+        },
+        report: () => {
+          throw new Error("sink down");
+        },
+      },
+    );
+    expect(await runNightlyChainCheck(d, SLOT, signal())).toMatchObject({ checked: 1, broken: 1 });
+  });
+
+  it("passes the composition's error for a closed code", async () => {
+    class Coded extends Error {}
+    const { deps: d } = deps({}, { fail: (code) => new Coded(code) });
+    await expect(runNightlyChainCheck(d, NOW, signal())).rejects.toBeInstanceOf(Coded);
+  });
+});
+
+describe("the nightly chain check in the schedule (registerScheduledJob)", () => {
+  /** A queue that holds created jobs in memory, as the schedule's own tests do. */
+  function memoryQueue(): ScheduleQueue {
+    const jobs: { name: string; body: Record<string, string>; done: boolean }[] = [];
+    return {
+      async enqueue(name, input) {
+        const parsed = parseJobBody(input, ["slotId"]);
+        if (!parsed.ok) return "rejected";
+        jobs.push({ name, body: { ...parsed.body }, done: false });
+        return "queued";
+      },
+      async runOnce(name, handler) {
+        const job = jobs.find((j) => j.name === name && !j.done);
+        if (job === undefined) return { status: "idle" };
+        job.done = true;
+        const result = await handler(job.body, new AbortController().signal);
+        return result.ok ? { status: "completed" } : { status: "failed", code: result.code };
+      },
+    };
+  }
+
+  it("registers as a dry run that is never on the execute list, and its dry run is the check", async () => {
+    const broken = {
+      ...intact,
+      segments: [goldenSegments[0]!, editBytes(goldenSegments[1]!, "Dio bez", "Dio sa ")],
+    };
+    const { deps: d, alarms } = deps({ [WORK_A]: found(intact), [WORK_B]: found(broken) });
+    const runs: unknown[] = [];
+    const schedule = createJobSchedule({ onRun: (run) => runs.push(run) });
+    registerNightlyChainCheck(schedule.registerScheduledJob, d);
+
+    const ticks = await schedule.run(memoryQueue(), NOW);
+
+    expect(EXECUTE_ALLOWED).not.toContain(NIGHTLY_CHAIN_CHECK_JOB);
+    expect(schedule.modes()).toStrictEqual({ [NIGHTLY_CHAIN_CHECK_JOB]: "dry-run" });
+    expect(ticks).toStrictEqual([
+      { name: NIGHTLY_CHAIN_CHECK_JOB, enqueued: "queued", outcome: { status: "completed" } },
+    ]);
+    expect(runs).toStrictEqual([
+      { name: NIGHTLY_CHAIN_CHECK_JOB, mode: "dry-run", slot: SLOT.toISOString(), count: 2 },
+    ]);
+    expect(alarms.map((a) => a.evidencePackageId)).toStrictEqual([WORK_B]);
+  });
+
+  it("a slot whose chain cannot be read fails with the code, and the job definition is frozen", async () => {
+    const { deps: d } = deps({ [WORK_A]: { status: "unavailable", reason: "x" } });
+    const schedule = createJobSchedule();
+    const job = nightlyChainCheckJob(d);
+    expect(Object.isFrozen(job)).toBe(true);
+    expect(job.everyMs).toBe(86_400_000);
+    schedule.registerScheduledJob(job);
+    const ticks = await schedule.run(memoryQueue(), NOW);
+    // Without the composition's ScheduledJobError the schedule records its generic code.
+    expect(ticks[0]!.outcome).toStrictEqual({ status: "failed", code: "job_threw" });
+  });
+});
+
+describe("the operators' alarm", () => {
+  it("is one error line per break with the closed code and place, never a text, a person or a key", async () => {
+    const log = vi.fn();
+    const sinks = nightlyChainCheckLogSinks(log);
+    const broken = {
+      ...intact,
+      segments: [editBytes(goldenSegments[0]!, "šumi", "šuma"), goldenSegments[1]!],
+    };
+    const { deps: d } = deps({ [WORK_A]: found(intact), [WORK_B]: found(broken) }, sinks);
+    await runNightlyChainCheck(d, SLOT, signal());
+
+    expect(log.mock.calls).toStrictEqual([
+      [
+        "error",
+        NIGHTLY_CHAIN_ALARM_EVENT,
+        {
+          day: DAY,
+          evidencePackageId: WORK_B,
+          problem: "predecessor_mismatch",
+          segment: 2,
+          sequence: null,
+          detail: null,
+        },
+      ],
+      [
+        "error",
+        NIGHTLY_CHAIN_PASS_EVENT,
+        { day: DAY, checked: 2, broken: 1, gone: 0, pendingSegments: 0 },
+      ],
+    ]);
+    const written = JSON.stringify(log.mock.calls);
+    const segmentText = new TextDecoder().decode(goldenSegments[0]!);
+    for (const secret of [
+      PRINCIPAL,
+      DOMAIN,
+      signer.key.keyBase64Url,
+      "šumi",
+      segmentText.slice(0, 40),
+    ])
+      expect(written).not.toContain(secret);
+    expect(createHash("sha256").update(written).digest("hex")).toMatch(/^[0-9a-f]{64}$/u);
+  });
+
+  it("an intact day is one info line with the counts", async () => {
+    const log = vi.fn();
+    const { deps: d } = deps({ [WORK_A]: found(intact) }, nightlyChainCheckLogSinks(log));
+    await runNightlyChainCheck(d, SLOT, signal());
+    expect(log.mock.calls).toStrictEqual([
+      [
+        "info",
+        NIGHTLY_CHAIN_PASS_EVENT,
+        { day: DAY, checked: 1, broken: 0, gone: 0, pendingSegments: 0 },
+      ],
+    ]);
+  });
+});

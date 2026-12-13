@@ -1,0 +1,25 @@
+# server/evidence/chain-verify
+
+Provjera lanca evidencije jednog rada, zajednička provjeri bez mreže (`scripts/evidence-verify --chain`, DAN-1563) i noćnoj provjeri (`../nightly-check`, SRV-DNEVNIK-NOCNA-PROVJERA). Kod je premješten iz `scripts/evidence-verify/chain.ts` bez promjene ponašanja, pa CLI i posao zovu istu funkciju.
+
+## Što radi
+
+`verifyEvidenceChainSource(source, replayers)` redom, i staje na prvom prekidu: `verifyEvidenceChainV2` (JCS, hash, prethodnik, glava) i nijedan prekid u brojevima događaja ni hashu dokumenta; za svaki odsječak jedna potpisana potvrda v2 (`verifySignedEvidenceReceiptV2` pouzdanim ključevima) i usporedba njezinih polja s odsječkom; `findEvidenceStartBreakV2` i `replayEvidenceSegmentsV2` od početnog dokumenta s poslužiteljskim replayerom koraka (B-12). Rezultat je sažetak (broj odsječaka i potvrda, glava, oznake ključeva, format, hash završnog dokumenta) i otisci potvrda za Merkle korak CLI-ja, ili zatvoreni kod (`ChainVerifyProblem`, `ChainReadProblem`) s mjestom (`ChainBreak`: odsječak, događaj, razlog ili ime polja potvrde). Ulazne vrijednosti nikad ne izlaze.
+
+Izvor (`ChainSource`) daje odsječke, glavu i ključeve odmah, a potvrde i početni dokument tek kad ih provjera traži, pa CLI ne čita datoteku nakon prvog prekida.
+
+## Tko ga zove
+
+`scripts/evidence-verify/chain.ts` i `server/evidence/nightly-check`.
+
+## Koje podatke dira
+
+Nikakve: radi nad bajtovima koje mu preda pozivatelj.
+
+## Što izvozi
+
+`verifyEvidenceChainSource`, `chainStepReplayers` i tipove `ChainSource`, `ChainRead`, `ChainReadProblem`, `ChainVerifyProblem`, `ChainVerifyResult`, `ChainVerifySummary`, `ChainBreak`, `ChainStepReplayers`.
+
+## Što ne smije uvoziti
+
+Kao područje `evidence`: `domain`, a iz `external/storage` samo tipove. Replayere koraka (`createEditStepsV1Replayer`, `createEditStepsV1OnV2Replayer`, `createEditStepsV3Replayer`, `createEditStepsV4Replayer`) predaje pozivatelj kroz `chainStepReplayers`; CLI ih veže u `SERVER_CHAIN_REPLAYERS`.
