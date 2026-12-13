@@ -155,7 +155,7 @@ export function createInstitutionGroups(withActor: WithActor): InstitutionGroups
 }
 
 // NF-A-UVOZ-NASTAVNIKA-SRV (Ductus#2071): the port of institution.preview_teacher_import,
-// confirm_teacher_import and teacher_import (migration 20261223470000), the administrator's import
+// confirm_teacher_import and teacher_import (migration 20261223530000), the administrator's import
 // of the institution's teachers, in the same form: an outcome, never a throw; who may is the RPC's
 // (a confirmed administrator of the institution); the caller comes only from the session. One call
 // is one withActor transaction of one statement. The database answers snake_case JSON; this is the

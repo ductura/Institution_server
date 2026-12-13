@@ -3,7 +3,7 @@
 // GET /api/v1/institution/admin/teacher-imports/{importId} (NF-A-UVOZ-NASTAVNIKA-SRV, Ductus#2071;
 // contracts institution.teacher-imports.post, institution.teacher-import-confirm.post and
 // institution.teacher-import.get) over institution.preview_teacher_import, confirm_teacher_import
-// and teacher_import (20261223470000). The two writes go behind the same JSON reader as the
+// and teacher_import (20261223530000). The two writes go behind the same JSON reader as the
 // roster import; the read behind the same-origin read of the administrator's reads. The file is
 // read here with the roster import's reader (server/institution parseRosterCsv, the same format):
 // rows the file already rules out (identifier, names, duplicate) never reach the database; the

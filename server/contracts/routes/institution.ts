@@ -685,7 +685,7 @@ export const teacherRolesGet = defineRoute({
 // institution. A candidate is no role: the administrator still confirms the teacher role
 // (institution.role-confirmation.post). Who may: the SECURITY DEFINER RPCs
 // institution.preview_teacher_import, confirm_teacher_import and teacher_import (migration
-// 20261223470000), a confirmed administrator of the institution only. A confirmation is recorded
+// 20261223530000), a confirmed administrator of the institution only. A confirmation is recorded
 // in the admin log (teacher_import_confirmed, not yet published by institution.admin-actions.get).
 
 /** Why a row is not imported: three from reading the file, one from the database. */
