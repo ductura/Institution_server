@@ -169,10 +169,18 @@ const VIEW = [
   "shortcuts.single_key=true default",
   "shortcuts.preset=standardni default",
 ];
+// The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
+const REGION = [
+  "locale.time_zone=Europe/Zagreb default",
+  "locale.date_format=dd.mm.yyyy default",
+  "locale.time_format=24h default",
+  "locale.week_start=monday default",
+];
 const DEFAULTS = [
   "notifications.email=true default",
   "display.reduced_motion=false default",
   ...VIEW,
+  ...REGION,
 ];
 const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
   student: [false, true],
@@ -184,6 +192,7 @@ const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
   `display.reduced_motion=${motion} personal`,
   ...VIEW,
+  ...REGION,
 ];
 
 it("lets a student, teacher, administrator and network engineer write only their own rows", async () => {
@@ -222,6 +231,7 @@ it("removes a row so the default holds again, and repeating it changes nothing",
     "notifications.email=false personal",
     "display.reduced_motion=false default",
     ...VIEW,
+    ...REGION,
   ]);
   const again = (await (
     await patch("student", [{ key: "display.reduced_motion", value: null }])
