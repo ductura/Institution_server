@@ -1,0 +1,424 @@
+// SRV-DNEVNIK-WORKER-PRAVA: the chain reader and the runner of the nightly
+// chain check over scripted ports and a manual clock. Every id, hash, byte
+// and text here is invented.
+import { describe, expect, it, vi } from "vitest";
+
+import type { WorkerSignedChainRead } from "../../database/index.ts";
+import type { LogLevel } from "../../log/index.ts";
+
+import {
+  createNightlyChainCheckWorker,
+  createNightlyChainReader,
+  MAX_NIGHTLY_CATCH_UP_SLOTS,
+  NIGHTLY_CHAIN_CHECK_FAILED_EVENT,
+  NIGHTLY_CHAIN_CHECK_RUN_EVENT,
+  NIGHTLY_CHAIN_CHECK_STALLED_EVENT,
+} from "./index.ts";
+
+const INSTITUTION = "c7a1e5d3-2b9f-4c86-a4e0-6d3b8f1c9e27";
+const H = (letter: string) => letter.repeat(64);
+const KEYS = [{ keyId: "kljuc-izmisljeni" }] as never;
+const DOMAIN = "3f8b1d62-7a4e-4c95-b0d3-e61a9c2f5b84";
+const RECEIPT = (n: number, over: Record<string, unknown> = {}) => ({
+  payload: {
+    receiptId: `potvrda-${n}`,
+    evidencePackageId: "pkg-a",
+    evidenceDomainId: DOMAIN,
+    ...over,
+  },
+  signature: {},
+});
+const signal = () => new AbortController().signal;
+
+function chainRead(over: Partial<{ segments: unknown[]; initialDocument: string | null }> = {}) {
+  return {
+    status: "found",
+    chain: {
+      institutionId: INSTITUTION,
+      headSegmentHash: H("c"),
+      initialDocument: '{"type":"doc","content":[]}',
+      segments: [
+        { segmentHash: H("b"), receipt: RECEIPT(1) },
+        { segmentHash: H("c"), receipt: RECEIPT(2) },
+      ],
+      ...over,
+    },
+  } as WorkerSignedChainRead;
+}
+
+function reader(
+  read: WorkerSignedChainRead,
+  options: {
+    stored?: (hash: string) => unknown;
+    keys?: () => Promise<unknown>;
+    maxBytes?: number;
+    listed?: unknown;
+  } = {},
+) {
+  const payloads = {
+    readImmutable: vi.fn(
+      async ({ segmentHash }: { segmentHash: string }) =>
+        (options.stored?.(segmentHash) ?? {
+          status: "found",
+          bytes: new TextEncoder().encode(segmentHash.slice(0, 4)),
+        }) as never,
+    ),
+  };
+  const source = {
+    listChanged: vi.fn(
+      async () => (options.listed ?? { status: "found", ids: ["pkg-a"] }) as never,
+    ),
+    readSignedChain: vi.fn(async () => read),
+  };
+  return {
+    payloads,
+    source,
+    ports: createNightlyChainReader({
+      evidenceDomainId: DOMAIN,
+      source,
+      readKeys: (options.keys ?? (async () => ({ status: "ok", keys: KEYS }))) as never,
+      payloads,
+      ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
+    }),
+  };
+}
+
+describe("createNightlyChainReader", () => {
+  it("hands the job the whole confirmed chain with the package's head, its starting document and the keys", async () => {
+    const { ports, payloads } = reader(chainRead());
+    const read = await ports.readChain("pkg-a", signal());
+    expect(read).toEqual({
+      status: "found",
+      chain: {
+        segments: [new TextEncoder().encode("bbbb"), new TextEncoder().encode("cccc")],
+        receipts: [RECEIPT(1), RECEIPT(2)],
+        head: { segmentHash: H("c"), segmentCount: 2 },
+        initialDocument: { document: { type: "doc", content: [] } },
+        keys: KEYS,
+        pendingSegments: 0,
+        receiptMismatch: null,
+      },
+    });
+    expect(payloads.readImmutable.mock.calls.map(([input]) => input)).toEqual([
+      { institutionId: INSTITUTION, evidencePackageId: "pkg-a", segmentHash: H("b") },
+      { institutionId: INSTITUTION, evidencePackageId: "pkg-a", segmentHash: H("c") },
+    ]);
+  });
+
+  it("hands over the first confirmed receipt of another package or domain with its place (SRV-DNEVNIK-WORKER-PRAVA)", async () => {
+    const cases: [unknown[], unknown][] = [
+      [
+        [
+          { segmentHash: H("b"), receipt: RECEIPT(1, { evidencePackageId: "pkg-z" }) },
+          { segmentHash: H("c"), receipt: RECEIPT(2) },
+        ],
+        { segment: 1, detail: "evidencePackageId" },
+      ],
+      [
+        [
+          { segmentHash: H("b"), receipt: RECEIPT(1) },
+          {
+            segmentHash: H("c"),
+            receipt: RECEIPT(2, { evidenceDomainId: "9d4c2e17-0b6a-4f38-8a51-c7e3f9b2d604" }),
+          },
+        ],
+        { segment: 2, detail: "evidenceDomainId" },
+      ],
+      // What the database adapter found is taken as it is.
+      [
+        [
+          { segmentHash: H("b"), receipt: RECEIPT(1), receiptMismatch: null },
+          { segmentHash: H("c"), receipt: RECEIPT(2), receiptMismatch: "evidencePackageId" },
+        ],
+        { segment: 2, detail: "evidencePackageId" },
+      ],
+      // A receipt with no payload object is the check's to call malformed; one still waiting is not read.
+      [
+        [
+          { segmentHash: H("b"), receipt: { payload: "nije potvrda" } },
+          { segmentHash: H("c"), receipt: null },
+          { segmentHash: H("d"), receipt: RECEIPT(3, { evidencePackageId: "pkg-z" }) },
+        ],
+        null,
+      ],
+    ];
+    for (const [segments, receiptMismatch] of cases) {
+      const { ports } = reader(chainRead({ segments }));
+      const read = await ports.readChain("pkg-a", signal());
+      expect(read).toMatchObject({ status: "found", chain: { receiptMismatch } });
+    }
+    // A receipt of pkg-a read for pkg-b is not pkg-b's.
+    const { ports } = reader(chainRead());
+    expect(await ports.readChain("pkg-b", signal())).toMatchObject({
+      status: "found",
+      chain: { receiptMismatch: { segment: 1, detail: "evidencePackageId" } },
+    });
+  });
+
+  it("stops at the first segment without a signed receipt and heads the chain there", async () => {
+    const { ports, payloads } = reader(
+      chainRead({
+        segments: [
+          { segmentHash: H("b"), receipt: RECEIPT(1) },
+          { segmentHash: H("c"), receipt: null },
+          { segmentHash: H("d"), receipt: RECEIPT(3) },
+        ],
+      }),
+    );
+    const read = await ports.readChain("pkg-a", signal());
+    expect(read).toMatchObject({
+      status: "found",
+      chain: { head: { segmentHash: H("b"), segmentCount: 1 }, pendingSegments: 2 },
+    });
+    expect(payloads.readImmutable).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives an unconfirmed chain as empty, with no head and nothing read", async () => {
+    const { ports, payloads } = reader(
+      chainRead({ segments: [{ segmentHash: H("b"), receipt: null }] }),
+    );
+    expect(await ports.readChain("pkg-a", signal())).toMatchObject({
+      status: "found",
+      // No starting document either: nothing confirmed is nothing to replay (Codex #1612).
+      chain: { segments: [], receipts: [], head: null, initialDocument: null, pendingSegments: 1 },
+    });
+    expect(payloads.readImmutable).not.toHaveBeenCalled();
+  });
+
+  it("passes on what says something about the record, so the check names the break", async () => {
+    const missing = reader(chainRead(), {
+      stored: (hash) => (hash === H("c") ? { status: "not_found" } : undefined),
+    });
+    const read = await missing.ports.readChain("pkg-a", signal());
+    expect(read.status === "found" && read.chain.segments[1]).toEqual(new Uint8Array(0));
+
+    const notJson = reader(chainRead({ initialDocument: "{nije json" }));
+    expect(await notJson.ports.readChain("pkg-a", signal())).toMatchObject({
+      chain: { initialDocument: { document: "{nije json" } },
+    });
+    const none = reader(chainRead({ initialDocument: null }));
+    expect(await none.ports.readChain("pkg-a", signal())).toMatchObject({
+      chain: { initialDocument: null },
+    });
+  });
+
+  it("reads a package the database no longer has as not_found", async () => {
+    const { ports } = reader({ status: "none" });
+    expect(await ports.readChain("pkg-a", signal())).toEqual({ status: "not_found" });
+  });
+
+  it("is unavailable, for the slot to run again, when a retry may cure it", async () => {
+    const cases: [string, ReturnType<typeof reader>][] = [
+      ["database_source_failed", reader({ status: "unavailable", reason: "source_failed" })],
+      [
+        "storage_unavailable",
+        reader(chainRead(), { stored: () => ({ status: "unavailable", reason: "x" }) }),
+      ],
+      [
+        "storage_unavailable",
+        reader(chainRead(), {
+          stored: () => {
+            throw new Error("veza je pukla");
+          },
+        }),
+      ],
+      ["too_large", reader(chainRead(), { maxBytes: 7 })],
+      [
+        "keys_unavailable",
+        reader(chainRead(), { keys: async () => ({ status: "unavailable", reason: "x" }) }),
+      ],
+      [
+        "keys_unavailable",
+        reader(chainRead(), {
+          keys: async () => {
+            throw new Error("baza ne odgovara");
+          },
+        }),
+      ],
+    ];
+    for (const [reason, { ports }] of cases) {
+      expect(await ports.readChain("pkg-a", signal())).toEqual({ status: "unavailable", reason });
+    }
+    const aborted = new AbortController();
+    aborted.abort();
+    expect(await reader(chainRead()).ports.readChain("pkg-a", aborted.signal)).toEqual({
+      status: "unavailable",
+      reason: "aborted",
+    });
+  });
+
+  it("lists the works of the window through the database and throws when it cannot", async () => {
+    const ok = reader(chainRead());
+    const from = new Date("2026-12-12T00:00:00.000Z");
+    const to = new Date("2026-12-13T00:00:00.000Z");
+    expect(await ok.ports.listWorks(from, to, null, 500, signal())).toEqual(["pkg-a"]);
+    // The day before too: a receipt signed on the checked day may confirm a segment of the day before.
+    expect(ok.source.listChanged).toHaveBeenCalledWith(
+      new Date("2026-12-11T00:00:00.000Z"),
+      to,
+      null,
+      500,
+    );
+    const failed = reader(chainRead(), {
+      listed: { status: "unavailable", reason: "source_failed" },
+    });
+    await expect(failed.ports.listWorks(from, to, null, 500, signal())).rejects.toThrow(
+      "works_unavailable",
+    );
+  });
+});
+
+describe("createNightlyChainCheckWorker", () => {
+  const DAY = 86_400_000;
+  const NOW = new Date("2026-12-13T02:30:00.000Z");
+  type Line = { level: LogLevel; event: string; fields: Record<string, unknown> | undefined };
+
+  function build(candidates: () => Promise<number>) {
+    const lines: Line[] = [];
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(candidates),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({
+      job,
+      log: (level, event, fields) => lines.push({ level, event, fields }),
+      now: () => NOW,
+      stallAfter: 2,
+    });
+    return { worker, job, lines };
+  }
+
+  it("runs the check as a dry run for the slot from midnight UTC, under its own events", async () => {
+    const { worker, job, lines } = build(async () => 4);
+    expect(await worker.runPass()).toEqual([
+      {
+        job: "evidence_nightly_chain_check",
+        mode: "dry-run",
+        slot: "2026-12-13T00:00:00.000Z",
+        count: 4,
+        code: null,
+      },
+    ]);
+    expect(job.execute).not.toHaveBeenCalled();
+    expect(lines).toEqual([
+      {
+        level: "info",
+        event: NIGHTLY_CHAIN_CHECK_RUN_EVENT,
+        fields: {
+          job: "evidence_nightly_chain_check",
+          mode: "dry-run",
+          slot: "2026-12-13T00:00:00.000Z",
+          count: 4,
+        },
+      },
+    ]);
+    expect(NIGHTLY_CHAIN_CHECK_RUN_EVENT).toBe("worker.nightly_chain_check.run");
+  });
+
+  it("tries a failed slot again and says it is stalled at level error", async () => {
+    const { worker, lines } = build(async () => {
+      throw Object.assign(new Error("chain_unavailable"), { code: "chain_unavailable" });
+    });
+    await worker.runPass();
+    await worker.runPass();
+    expect(lines.map((line) => [line.level, line.event, line.fields?.code])).toEqual([
+      ["warn", NIGHTLY_CHAIN_CHECK_FAILED_EVENT, "chain_unavailable"],
+      ["warn", NIGHTLY_CHAIN_CHECK_FAILED_EVENT, "chain_unavailable"],
+      ["error", NIGHTLY_CHAIN_CHECK_STALLED_EVENT, "chain_unavailable"],
+    ]);
+  });
+
+  it("catches up the nights an outage left behind, oldest first, and resumes at the one that failed", async () => {
+    let now = new Date("2026-12-13T02:00:00.000Z");
+    const failing = new Set(["2026-12-13", "2026-12-14"]);
+    const asked: string[] = [];
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(async (slot: Date) => {
+        const day = slot.toISOString().slice(0, 10);
+        asked.push(day);
+        if (failing.has(day))
+          throw Object.assign(new Error("works_unavailable"), { code: "works_unavailable" });
+        return 2;
+      }),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({ job, log: () => undefined, now: () => now });
+    await worker.runPass();
+    now = new Date("2026-12-14T02:00:00.000Z");
+    await worker.runPass();
+    // The outage ends on the 15th: the 13th and 14th are run before the 15th, in order.
+    failing.clear();
+    now = new Date("2026-12-15T02:00:00.000Z");
+    expect(await worker.runPass()).toEqual([
+      expect.objectContaining({ slot: "2026-12-15T00:00:00.000Z", count: 6, code: null }),
+    ]);
+    // The 14th's wake starts again at the 13th, which still fails, so it never reaches the 14th.
+    expect(asked).toEqual(["2026-12-13", "2026-12-13", "2026-12-13", "2026-12-14", "2026-12-15"]);
+    // The next night runs only its own slot.
+    now = new Date("2026-12-16T02:00:00.000Z");
+    await worker.runPass();
+    expect(asked.at(-1)).toBe("2026-12-16");
+    expect(asked).toHaveLength(6);
+    expect(job.execute).not.toHaveBeenCalled();
+  });
+
+  it("stops at the slot that fails and keeps the ones before it done", async () => {
+    let now = new Date("2026-12-13T02:00:00.000Z");
+    const asked: string[] = [];
+    let failOn: string | null = "2026-12-13";
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(async (slot: Date) => {
+        const day = slot.toISOString().slice(0, 10);
+        asked.push(day);
+        if (day === failOn) throw Object.assign(new Error("x"), { code: "chain_unavailable" });
+        return 1;
+      }),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({ job, log: () => undefined, now: () => now });
+    await worker.runPass();
+    now = new Date("2026-12-15T02:00:00.000Z");
+    failOn = "2026-12-14";
+    expect(await worker.runPass()).toEqual([
+      expect.objectContaining({ count: null, code: "chain_unavailable" }),
+    ]);
+    failOn = null;
+    expect(await worker.runPass()).toEqual([expect.objectContaining({ count: 2, code: null })]);
+    expect(asked).toEqual(["2026-12-13", "2026-12-13", "2026-12-14", "2026-12-14", "2026-12-15"]);
+  });
+
+  it("catches up at most a week of nights", async () => {
+    let now = new Date("2026-12-01T02:00:00.000Z");
+    const asked: string[] = [];
+    let fail = true;
+    const job = {
+      name: "evidence_nightly_chain_check",
+      mode: "dry-run" as const,
+      everyMs: DAY,
+      candidates: vi.fn(async (slot: Date) => {
+        asked.push(slot.toISOString().slice(0, 10));
+        if (fail) throw Object.assign(new Error("x"), { code: "works_unavailable" });
+        return 0;
+      }),
+      execute: vi.fn(async () => 99),
+    };
+    const worker = createNightlyChainCheckWorker({ job, log: () => undefined, now: () => now });
+    await worker.runPass();
+    fail = false;
+    now = new Date("2026-12-20T02:00:00.000Z");
+    asked.length = 0;
+    await worker.runPass();
+    expect(asked).toHaveLength(MAX_NIGHTLY_CATCH_UP_SLOTS);
+    expect(asked[0]).toBe("2026-12-14");
+    expect(asked.at(-1)).toBe("2026-12-20");
+  });
+});

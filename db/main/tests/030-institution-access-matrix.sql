@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9793);
+SELECT plan(9801);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2418,6 +2418,23 @@ FROM (VALUES
   ('ductus_auth', 'worker_student_data_export_confirmation_codes', '42501: permission denied for schema app'),
   ('ductus_worker', 'worker_student_data_export_confirmation_codes', '0')
 ) AS c (role, fn, result);
+-- SRV-DNEVNIK-WORKER-PRAVA: the two reads of the nightly chain check of the
+-- writing record. Only the worker runs them; the fixture has no segment in the
+-- window and no package of this id, so they read nothing. The rest is in
+-- 356-worker-nightly-chain-reads.sql.
+SELECT is(pg_temp.ask_as(c.role, 'anon', c.sql), c.result,
+  format('SRV-DNEVNIK-WORKER-PRAVA: %s reads %s: %s', c.role, c.fn, c.result))
+FROM (VALUES
+  ('worker_packages_with_segments_between', 'SELECT count(*)::text FROM app.worker_packages_with_segments_between(''00000000-0000-4000-8000-0000000001ff''::uuid, ''2026-12-12T00:00:00Z''::timestamptz, ''2026-12-13T00:00:00Z''::timestamptz, NULL, 10)'),
+  ('worker_package_signed_chain', 'SELECT count(*)::text FROM app.worker_package_signed_chain(''00000000-0000-4000-8000-0000000001ff''::uuid, ''pkg-matrix'')')
+) AS f (fn, sql)
+CROSS JOIN LATERAL (VALUES
+  ('ductus_app', '42501: permission denied for function ' || f.fn),
+  ('ductus_retention', '42501: permission denied for function ' || f.fn),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '0')
+) AS r (role, result)
+CROSS JOIN LATERAL (SELECT r.role, f.fn, f.sql, r.result) AS c (role, fn, sql, result);
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute app.student_data_export_subject(uuid)'
      FROM (SELECT rolname::text FROM pg_roles
