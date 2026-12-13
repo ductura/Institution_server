@@ -5331,7 +5331,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
   ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
   -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
-  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)');
+  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)'),
+  -- SRV-PLAN-DORADE: every role, relation, input and institution cell is in 361-collaboration-revision-plan-marks.sql.
+  ('collaboration.create_marked_revision_plan(text,bigint,jsonb)'), ('collaboration.list_revision_plan_marks(text)'),
+  ('collaboration.list_revision_plan_reviews(text)'), ('collaboration.request_revision_plan_review(text,uuid,text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS
