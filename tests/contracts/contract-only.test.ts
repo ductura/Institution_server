@@ -44,6 +44,7 @@ import {
   createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -735,6 +736,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createMentorWorkloadRouteFor(databases.main)",
     ids: ["institution.mentor-workload.get"],
     routes: () => [createMentorWorkloadRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "createInstitutionReportsRouteFor(databases.main)",
+    ids: ["institution.reports-export.get"],
+    routes: () => [createInstitutionReportsRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createAppAdminRouteFor(databases.main)",
@@ -1777,6 +1783,7 @@ describe("routes the entry point mounts itself", () => {
       "ops.pilot-metrics.get",
       "institution.usage-metrics.get",
       "institution.mentor-workload.get",
+      "institution.reports-export.get",
       "app-admin.me.get",
       "teacher.feedback-snippets.get",
       "teacher.feedback-snippets.post",

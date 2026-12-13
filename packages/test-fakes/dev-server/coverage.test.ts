@@ -4398,6 +4398,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.mentor-workload.get": {
     request: { path: "/api/v1/institution/mentor-workload", as: "administrator" },
   },
+  "institution.reports-export.get": {
+    request: {
+      path: "/api/v1/institution/reports/export?report=activity&week=2026-W48&format=csv",
+      as: "administrator",
+    },
+  },
   "institution.usage-metrics.get": {
     request: { path: "/api/v1/institution/usage-metrics", as: "administrator" },
   },
