@@ -58,8 +58,9 @@ SELECT bag_eq(
   $$ SELECT relname::text FROM pg_class WHERE relnamespace = 'collaboration'::regnamespace AND relkind = 'r'
       AND relname::text LIKE 'revision%' AND relowner = 'ductus_identity'::regrole AND relrowsecurity AND relforcerowsecurity $$,
   $$ VALUES ('revision_request'), ('revision_request_version'), ('revision_response'), ('revision_send'),
-            ('revision_plan'), ('revision_plan_item'), ('revision_plan_step') $$,
-  'the identity role owns the three request tables, the rounds of 259 and the plan tables of 356, and RLS is forced on each');
+            ('revision_plan'), ('revision_plan_item'), ('revision_plan_step'),
+            ('revision_plan_mark'), ('revision_plan_review') $$,
+  'the identity role owns the three request tables, the rounds of 259, the plan tables of 356 and the marks and reviews of 364, and RLS is forced on each');
 SELECT bag_eq(
   $$ SELECT tablename::text, policyname::text, roles::text, cmd FROM pg_policies
       WHERE schemaname = 'collaboration' AND tablename::text LIKE 'revision%' $$,
@@ -69,7 +70,9 @@ SELECT bag_eq(
             ('revision_send', 'revision_send_owner', '{ductus_identity}', 'ALL'),
             ('revision_plan', 'revision_plan_owner', '{ductus_identity}', 'ALL'),
             ('revision_plan_item', 'revision_plan_item_owner', '{ductus_identity}', 'ALL'),
-            ('revision_plan_step', 'revision_plan_step_owner', '{ductus_identity}', 'ALL') $$,
+            ('revision_plan_step', 'revision_plan_step_owner', '{ductus_identity}', 'ALL'),
+            ('revision_plan_mark', 'revision_plan_mark_owner', '{ductus_identity}', 'ALL'),
+            ('revision_plan_review', 'revision_plan_review_owner', '{ductus_identity}', 'ALL') $$,
   'each table has one policy, for its owner alone');
 SELECT is((SELECT relowner::regrole::text FROM pg_class WHERE oid = 'collaboration.revision_request_seq'::regclass),
   'ductus_identity', 'the identity role owns the counter sequence');

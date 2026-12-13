@@ -91,7 +91,7 @@ export const teacherPrivateNotesPut = defineRoute({
 
 // SRV-PREDANO-5 (Ductus#2071, LAB-EDITOR c.7667436658, approved by the
 // orchestrator 13. 12. 2026): notes beside a marked passage of the text of a
-// submitted work, per work and revision, over the RPCs of 20261223650000. It
+// submitted work, per work and revision, over the RPCs of 20261223730000. It
 // builds on the private notes above: the same module, the same edge and the
 // same rule that only a teacher of the work reads and writes, and only their
 // own. A note has a kind (`personal` is the teacher's own and never reaches

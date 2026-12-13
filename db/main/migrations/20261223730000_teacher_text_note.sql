@@ -284,17 +284,20 @@ GRANT EXECUTE ON FUNCTION
 TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.delete_text_notes(text, uuid) TO ductus_retention;
 
--- Extend the shared sweep (as 20261223570000, which it replaces and which holds
+-- Extend the shared sweep (as 20261223640000, which it replaces and which holds
 -- the reading progress of SRV-PREDANO-3, the private notes of SRV-PREDANO-1,
--- the defence questions of 20261223540000 and the closing review of
--- 20261223570000)
+-- the defence questions of 20261223540000, the closing review of
+-- 20261223570000 and the deadline requests of 20261223640000)
 -- with the text notes of a work that is gone; every table of that definition
--- stays in, held works, students and assignments are kept as before.
+-- stays in, held works, students and assignments are kept as before. The text
+-- notes also count as rows that carry a student and an assignment for the
+-- deadline requests of 20261223640000.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   w record;
+  q record;
   v_rows bigint := 0;
 BEGIN
   FOR w IN
@@ -479,6 +482,60 @@ BEGIN
           WHERE cp.document_id = w.document_id AND cp.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_text_note tn
           WHERE tn.document_id = w.document_id AND tn.institution_id = w.institution_id);
+    -- NF-S-PRODULJ-OBAV: the deadline requests of the work go with it (app.delete_deadline_requests,
+    -- D-12): those of each student and assignment its rows carry, in its institution, unless that
+    -- student still has a work in that assignment (then the requests belong to the live work).
+    FOR q IN
+      SELECT DISTINCT o.assignment_id, o.student_id
+        FROM (
+              SELECT m.assignment_id, m.owner_id FROM collaboration.work_message m
+               WHERE m.document_id = w.document_id AND m.institution_id = w.institution_id
+              UNION SELECT t.assignment_id, t.owner_id FROM collaboration.teacher_note t
+               WHERE t.document_id = w.document_id AND t.institution_id = w.institution_id
+              UNION SELECT l.assignment_id, l.owner_id FROM collaboration.live_state l
+               WHERE l.document_id = w.document_id AND l.institution_id = w.institution_id
+              UNION SELECT r.assignment_id, r.owner_id FROM collaboration.revision_request r
+               WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id
+              UNION SELECT c.assignment_id, c.owner_id FROM collaboration.teacher_working_criterion c
+               WHERE c.document_id = w.document_id AND c.institution_id = w.institution_id
+              UNION SELECT e.assignment_id, e.owner_id FROM collaboration.direct_edit_setting e
+               WHERE e.document_id = w.document_id AND e.institution_id = w.institution_id
+              UNION SELECT e.assignment_id, e.owner_id FROM collaboration.teacher_edit e
+               WHERE e.document_id = w.document_id AND e.institution_id = w.institution_id
+              UNION SELECT v.assignment_id, v.owner_id FROM collaboration.work_review v
+               WHERE v.document_id = w.document_id AND v.institution_id = w.institution_id
+              UNION SELECT r.assignment_id, r.owner_id FROM collaboration.work_rubric_level r
+               WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id
+              UNION SELECT r.assignment_id, r.owner_id FROM collaboration.exercise_rubric_publication r
+               WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id
+              UNION SELECT p.assignment_id, p.owner_id FROM collaboration.assessment_publication p
+               WHERE p.document_id = w.document_id AND p.institution_id = w.institution_id
+              UNION SELECT g.assignment_id, g.owner_id FROM collaboration.work_grade g
+               WHERE g.document_id = w.document_id AND g.institution_id = w.institution_id
+              UNION SELECT ob.assignment_id, ob.owner_id FROM collaboration.assessment_objection ob
+               WHERE ob.document_id = w.document_id AND ob.institution_id = w.institution_id
+              UNION SELECT rp.assignment_id, rp.owner_id FROM collaboration.teacher_reading_progress rp
+               WHERE rp.document_id = w.document_id AND rp.institution_id = w.institution_id
+              UNION SELECT pn.assignment_id, pn.owner_id FROM collaboration.teacher_private_note pn
+               WHERE pn.document_id = w.document_id AND pn.institution_id = w.institution_id
+              UNION SELECT dq.assignment_id, dq.owner_id FROM collaboration.teacher_defence_question dq
+               WHERE dq.document_id = w.document_id AND dq.institution_id = w.institution_id
+              UNION SELECT cd.assignment_id, cd.owner_id FROM collaboration.work_conclusion_draft cd
+               WHERE cd.document_id = w.document_id AND cd.institution_id = w.institution_id
+              UNION SELECT cp.assignment_id, cp.owner_id FROM collaboration.work_conclusion_publication cp
+               WHERE cp.document_id = w.document_id AND cp.institution_id = w.institution_id
+              UNION SELECT tn.assignment_id, tn.owner_id FROM collaboration.teacher_text_note tn
+               WHERE tn.document_id = w.document_id AND tn.institution_id = w.institution_id) o (assignment_id, student_id)
+        JOIN institution.assignment s ON s.id = o.assignment_id AND s.institution_id = w.institution_id
+       WHERE NOT app.student_assignment_has_work(o.assignment_id, o.student_id)
+    LOOP
+      v_rows := v_rows
+        + (SELECT count(*) FROM institution.deadline_request dr
+            WHERE dr.assignment_id = q.assignment_id AND dr.student_id = q.student_id)
+        + (SELECT count(*) FROM audit.deadline_request_event de
+            WHERE de.assignment_id = q.assignment_id AND de.student_id = q.student_id);
+      PERFORM app.delete_deadline_requests(q.assignment_id, q.student_id);
+    END LOOP;
     PERFORM collaboration.delete_work_self_notes(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_items_seen(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_messages(w.document_id, w.institution_id);
@@ -521,10 +578,10 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only, as 20261223570000 before it, whose sweep this one replaces.
+-- Forward only, as 20261223640000 before it, whose sweep this one replaces.
 -- A local database is made again with db:up.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'SRV-PREDANO-5 (20261223650000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'SRV-PREDANO-5 (20261223730000) does not go down; recreate the local database';
 END
 $$;

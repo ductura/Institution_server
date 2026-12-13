@@ -9,7 +9,7 @@ Priključak baze za mentorove privatne bilješke uz odlomak predanog rada (SRV-P
 
 ## Bilješke uz tekst (SRV-PREDANO-5)
 
-`text-notes.ts` je priključak za bilješke uz označeni odlomak predane verzije (migracija `20261223650000`, RPC-ovi `list_text_notes`, `create_text_note`, `update_text_note`, `delete_text_note`, `list_student_text_notes`).
+`text-notes.ts` je priključak za bilješke uz označeni odlomak predane verzije (migracija `20261223730000`, RPC-ovi `list_text_notes`, `create_text_note`, `update_text_note`, `delete_text_note`, `list_student_text_notes`).
 
 - Nastavnik rada čita i mijenja samo svoje bilješke, po radu i verziji. Promjena nosi `rev`; zastarjeli `rev` je `conflict` (ZD409).
 - Student rada dobiva samo potvrđene bilješke vrste `must`, `sugg` ili `praise`, bez autora. Osobna bilješka (`personal`) i nepotvrđeni nacrt (`draft`) nikad ne izlaze; redak takve vrste u studentskom čitanju je `unavailable`.
