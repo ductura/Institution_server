@@ -140,6 +140,7 @@ import { PORTABLE_RECORD_HANDLERS } from "./portable-record-routes.ts";
 import { SUBMISSION_PACKAGE_HANDLERS } from "./submission-package-routes.ts";
 import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
 import type { Handlers } from "./server.ts";
+import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
@@ -237,6 +238,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MILESTONE_VERSION_HANDLERS,
   ...CLOUD_IMPORT_HANDLERS,
   ...GDOCS_HANDLERS,
+  ...WORK_CONCLUSION_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
