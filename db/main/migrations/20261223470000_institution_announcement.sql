@@ -265,6 +265,7 @@ GRANT EXECUTE ON FUNCTION institution.list_institution_announcement_notification
 -- 20261223170000's log with one more source (institution_announcement_sent, after the roster
 -- imports) and one more column at the end, recipient_count (null for every other source). A new
 -- result type, so DROP and CREATE with the same grant (as 20261221830000).
+-- squawk-ignore ban-drop-function
 DROP FUNCTION app.admin_action_log();
 CREATE FUNCTION app.admin_action_log()
 RETURNS TABLE (occurred_at timestamptz, actor_role text, action text, subject_role text, outcome text,
