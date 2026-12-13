@@ -8,8 +8,10 @@ import { ROUTES } from "./index.ts";
 import {
   institutionAssignmentTeamSettingPut,
   studentWorkTeamContributionGet,
+  studentWorkTeamDocumentGet,
   studentWorkTeamPost,
   teacherWorkTeamContributionGet,
+  teacherWorkTeamDocumentGet,
   teacherWorkTeamMemberPost,
   WORK_TEAM_CATEGORIES,
   WORK_TEAM_NOTICE,
@@ -44,7 +46,7 @@ function keysOf(value: unknown, into = new Set<string>()): Set<string> {
 }
 
 describe("work team contract", () => {
-  it("has nine routes and the two contribution routes share one body", () => {
+  it("has eleven routes; the two contribution routes and the two document routes each share one body", () => {
     expect(workTeamRoutes.map((r) => r.id)).toEqual([
       "institution.assignment-team-setting.put",
       "institution.assignment-team-setting.get",
@@ -55,9 +57,14 @@ describe("work team contract", () => {
       "teacher.work-team-member.post",
       "student.work-team-contribution.get",
       "teacher.work-team-contribution.get",
+      "student.work-team-document.get",
+      "teacher.work-team-document.get",
     ]);
     expect(JSON.stringify(teacherWorkTeamContributionGet.responses[0]!.body)).toBe(
       JSON.stringify(studentWorkTeamContributionGet.responses[0]!.body),
+    );
+    expect(JSON.stringify(teacherWorkTeamDocumentGet.responses[0]!.body)).toBe(
+      JSON.stringify(studentWorkTeamDocumentGet.responses[0]!.body),
     );
   });
 

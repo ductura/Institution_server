@@ -2598,6 +2598,13 @@ export type Operations = {
     success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "pending" } | { "state": "failed" } | { "state": "ready"; "members": ({ "givenName": string; "familyName": string; "categories": ({ "category": "written" | "ai_transferred" | "pasted" | "imported" | "unattributed"; "codePoints": number })[]; "totalCodePoints": number })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.work-team-document.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "ready"; "documentId": string; "changes": ({ "revision": number; "author": { "givenName": string; "familyName": string }; "acceptedAt": string })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "student.work-team.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -3548,6 +3555,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "pending" } | { "state": "failed" } | { "state": "ready"; "members": ({ "givenName": string; "familyName": string; "categories": ({ "category": "written" | "ai_transferred" | "pasted" | "imported" | "unattributed"; "codePoints": number })[]; "totalCodePoints": number })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.work-team-document.get": {
+    params: { "assignmentId": string; "teamId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "state": "disabled" } | { "state": "none" } | { "state": "ready"; "documentId": string; "changes": ({ "revision": number; "author": { "givenName": string; "familyName": string }; "acceptedAt": string })[]; "notice": "not_authorship_evidence" }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "teacher.work-team-member.post": {

@@ -183,7 +183,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "app.open_student_work",
     why: "owner_only",
-    note: "the owner opens their own work to write (principal_id = actor)",
+    note: "the owner opens their own work to write (principal_id = actor); with a shared document (NF-S-TIM-DOK-SRV-2) a current member opens the team's one work, which belongs to the team and which each member writes as its student (actor_role 'student', as audit.reader_role never logs the owner), so it is no read of another person's work; a former member opens nothing of it",
     callers: ["server/database/open-work.ts", "server/database/student-work/start.ts"],
   },
   {
@@ -263,6 +263,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "write",
     note: "the student saves their own declaration, answer and explanation of a mismatch with the record",
     callers: ["server/database/statement/index.ts"],
+  },
+  // NF-S-TIM-DOK-SRV-2: the record of a team's shared document (20261223370000).
+  {
+    fn: "app.team_document_record",
+    why: "no_content",
+    note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
+    callers: ["server/database/work-team/index.ts"],
   },
   {
     fn: "collaboration.publish_teacher_direct_edit",
