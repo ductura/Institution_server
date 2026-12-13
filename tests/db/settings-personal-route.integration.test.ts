@@ -156,8 +156,14 @@ const patch = (person: Person, values: unknown) =>
     body: JSON.stringify({ values }),
   });
 type State = { values: { key: string; value: unknown; source: string }[]; changed?: string[] };
+// The two keys these cases write; POST-SRV-PRIKAZ-KLJUCEVI keys are checked apart.
+const WRITTEN = new Set(["notifications.email", "display.reduced_motion"]);
 const shown = (state: State) =>
-  state.values.map(({ key, value, source }) => `${key}=${String(value)} ${source}`);
+  state.values
+    .filter(({ key }) => WRITTEN.has(key))
+    .map(({ key, value, source }) => `${key}=${String(value)} ${source}`);
+const untouched = (state: State) =>
+  state.values.filter(({ key }) => !WRITTEN.has(key)).every(({ source }) => source === "default");
 const DEFAULTS = ["notifications.email=true default", "display.reduced_motion=false default"];
 const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
   student: [false, true],
@@ -172,7 +178,9 @@ const own = (email: boolean, motion: boolean) => [
 
 it("lets a student, teacher, administrator and network engineer write only their own rows", async () => {
   for (const [person, [email, motion]] of Object.entries(OWN) as [Person, [boolean, boolean]][]) {
-    expect(shown((await (await get(person)).json()) as State), person).toEqual(DEFAULTS);
+    const before = (await (await get(person)).json()) as State;
+    expect(shown(before), person).toEqual(DEFAULTS);
+    expect(untouched(before), person).toBe(true);
     const saved = await patch(person, [
       { key: "notifications.email", value: email },
       { key: "display.reduced_motion", value: motion },
@@ -182,6 +190,7 @@ it("lets a student, teacher, administrator and network engineer write only their
     // A value equal to the default is still the person's own row.
     expect(body.changed).toEqual(["notifications.email", "display.reduced_motion"]);
     expect(shown(body)).toEqual(own(email, motion));
+    expect(untouched(body), person).toBe(true);
   }
   // Each still reads exactly their own, and the other institution's student nothing.
   for (const [person, [email, motion]] of Object.entries(OWN) as [Person, [boolean, boolean]][])
