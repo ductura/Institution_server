@@ -32,7 +32,48 @@
           "text": "Dopuniti poglavlje o metodi izmišljenim primjerom.",
           "done": false,
           "markedAt": null,
-          "createdAt": "2026-11-23T12:00:00.000Z"
+          "createdAt": "2026-11-23T12:00:00.000Z",
+          "kind": null,
+          "dueOn": null
+        }
+      }
+    },
+    {
+      "name": "added-with-kind-and-due-date",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-mentorstvo",
+          "recordId": "00000000-0000-4000-8000-00000000a7b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-nastavnik-0000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "text": "Poslati novu verziju poglavlja prije sljedećeg sastanka.",
+          "kind": "student_task",
+          "dueOn": "2026-12-01"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "00000000-0000-4000-8000-00000000a7c3",
+          "recordId": "00000000-0000-4000-8000-00000000a7b1",
+          "position": 3,
+          "text": "Poslati novu verziju poglavlja prije sljedećeg sastanka.",
+          "done": false,
+          "markedAt": null,
+          "createdAt": "2026-11-23T12:00:00.000Z",
+          "kind": "student_task",
+          "dueOn": "2026-12-01"
         }
       }
     },

@@ -32,6 +32,7 @@ import {
   sessionsLiveRoutes,
   appStateRoutes,
   gdocsRoutes,
+  teacherEditorRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -800,6 +801,24 @@ export {
   CSP_REPORT_MAX_BODY_BYTES,
   MAX_COMMIT_BODY_BYTES,
 } from "./routes/index.ts";
+// SRV-ED-1: the teacher editor's template counts and revision plans.
+export {
+  COMMENT_BANK_MAX,
+  REVISION_PLAN_ITEM_TEXT_MAX,
+  REVISION_PLAN_ITEMS_MAX,
+  REVISION_PLAN_REASON_MAX,
+  REVISION_PLAN_STEPS_MAX,
+  REVISION_PLANS_MAX,
+  RevisionPlan,
+  RevisionPlanItem,
+  RevisionPlanStep,
+  revisionPlanStepsPost,
+  revisionPlansGet,
+  revisionPlansPost,
+  teacherCommentBankUsageGet,
+  teacherCommentBankUsePost,
+  TemplateUsage,
+} from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
 export {
   CONTRACT_ONLY,
@@ -878,6 +897,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...gdocsRoutes,
+  ...teacherEditorRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
