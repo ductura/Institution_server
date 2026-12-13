@@ -416,7 +416,7 @@ describe("F4-EDI-R05-SRV (B2): the resolutions of the record on the page", () =>
 });
 
 describe("SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of the record on the page", () => {
-  it("names the restore and the revision restored from for a listed segment, as the JCS text", async () => {
+  it("names the restore and the revision restored from for a restore-shaped segment, as the JCS text", async () => {
     expect(RESTORE_SEGMENT).not.toBe(SEGMENT);
     sources[DOC] = found([RESTORE_HASH]);
     sessions = [sessionRow(RESTORE_HASH, "sesija-izmisljena-zv-1", MINUTE)];
@@ -433,15 +433,18 @@ describe("SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of the record on the page",
     expect(answer.body).not.toContain("e".repeat(64));
   });
 
-  it("never names a typed or pasted segment a restore, although the record names its revision", async () => {
-    // work.restore.post records the lowest later revision with the text restored;
-    // a word typed and deleted again has that text too, and is still typing.
-    restores = [restoreRow(HASH, "3", "1")];
+  it("reads the restores and shows no mark on a segment whose last change is not a restore's", async () => {
+    // The vector's one segment ends with a paste: a record naming it (the
+    // lowest later revision with the same text) is never shown as a restore.
+    restores = [restoreRow(HASH, "3", "1"), restoreRow("e".repeat(64), "5", "2")];
     const answer = await post(JSON.stringify({ documentId: DOC, from: 0 }));
     expect(answer.status).toBe(200);
     const body = JSON.parse(answer.body) as Record<string, unknown>;
     expect(body.restores).toEqual({});
+    // The segment bytes are as stored: a mark is only ever beside them, never in them.
     expect(body.segments).toEqual([SEGMENT]);
+    expect(answer.body).toBe(JSON.stringify(body));
+    expect(queries.some((q) => q.text.includes("read_replay_restores"))).toBe(true);
   });
 
   it("a restore of a later revision is 503 context, never a page without it", async () => {

@@ -43,6 +43,7 @@ import {
   isReplayDocumentId,
   readReplayPage,
   type ReplayPage,
+  restoreShaped,
   sessionsOf,
 } from "./replay.ts";
 
@@ -66,7 +67,7 @@ const STORED_SESSIONS = new Map<string, ReplaySegmentSession>();
  * first starts from revision 0 unless `initial` says otherwise.
  */
 async function buildRecord(
-  segments: { initial?: string; text?: string; source?: "editor" | "unattributed" | "paste" }[],
+  segments: { initial?: string; text?: string; source?: "editor" | "unattributed" }[],
   documentId = DOCUMENT,
 ): Promise<Stored> {
   const payloads: string[] = [];
@@ -1292,23 +1293,17 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
     );
   });
 
-  it("never names a typed or pasted segment a restore, whatever the record says", async () => {
-    // Revision 2 typed a word and revision 3 deleted it, so revision 3 has the
-    // text of revision 1; work.restore.post(1) records the lowest such
-    // revision, 3, although the restore the student made is revision 4.
-    const record = await buildRecord([
-      {},
-      {},
-      { source: "editor" },
-      { source: "unattributed" },
-      { source: "paste" },
-    ]);
+  it("never marks a segment whose last change is not a restore's, even when the record names it", async () => {
+    // Review of #1655: app.revision_restore_record records the lowest later
+    // revision with the restored text, which can be one typing brought back to
+    // it (type a word, delete it). That typed segment is never shown as a restore.
+    const record = await buildRecord([{}, {}, {}, { source: "unattributed" }]);
     const store = await storeOf(record);
     const restores = restoresOf({
       status: "found",
       marks: [
         { segmentHash: record.hashes[2] as string, revision: 3, restoredFromRevision: 1 },
-        { segmentHash: record.hashes[4] as string, revision: 5, restoredFromRevision: 1 },
+        { segmentHash: record.hashes[3] as string, revision: 4, restoredFromRevision: 2 },
       ],
     });
     const result = await page(
@@ -1320,10 +1315,29 @@ describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-D
       SESSIONS,
       restores,
     );
-    // The typed segment (revision 3) and the paste (revision 5) carry no mark.
-    expect(result.status === "ok" && result.page.restores).toStrictEqual({});
-    // The bytes sent are the bytes stored: the segments still say what they were.
-    expect(result.status === "ok" && result.page.segments).toStrictEqual(record.payloads);
+    expect(result.status === "ok" && result.page.restores).toStrictEqual({
+      [record.hashes[3] as string]: { kind: "restore", revision: 4, restoredFromRevision: 2 },
+    });
+  });
+
+  it("takes the shape of a restore from the last change of a segment only", () => {
+    const of = (...sources: string[]) =>
+      restoreShaped({ events: sources.map((source) => ({ source })) });
+    expect(of("unattributed")).toBe(true);
+    expect(of("editor", "unattributed")).toBe(true);
+    for (const other of [
+      "editor",
+      "paste",
+      "drop",
+      "cut",
+      "composition",
+      "keyless-input",
+      "system-replacement",
+    ]) {
+      expect(of(other)).toBe(false);
+      expect(of("unattributed", other)).toBe(false);
+    }
+    expect(of()).toBe(false);
   });
 
   it("does not read the restores when access is refused or the record is empty", async () => {

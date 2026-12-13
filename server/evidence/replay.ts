@@ -36,6 +36,11 @@
 // `unattributed`, never `paste`, so neither the steps nor the process summary
 // show it as typing or a paste; this mark says what it was. Read after the
 // listing, through the same viewers and the same cut, like the resolutions.
+// A mark is shown only on a segment whose last change has the shape of a
+// restore (`restoreShaped`): the record names the lowest later revision with
+// the restored text (app.revision_restore_record), which can be a revision
+// typing brought back to that text; such a segment gets no mark, never a
+// wrong one.
 import type {
   ReplayHead,
   ReplayResolutionReader,
@@ -234,20 +239,16 @@ export function sessionsOf(
 }
 
 /**
- * SRV-VRACANJE-VERZIJE-DNEVNIK: whether the segment ends in a change shaped
- * like the editor's restore of an earlier version (WEB restore-editor.ts):
- * its last change is one event of the source `unattributed` that leaves the
- * segment's final document. Typing (`editor`, `composition`, `keyless-input`),
- * a paste, a cut, a drop or any other source is never a restore.
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: whether the last change of a segment has the
+ * shape the editor gives a restore (WEB restore-editor.ts: one change of the
+ * whole sheet, source `unattributed`, ORIG-VRSTA-WEB). Typing, a paste or any
+ * other source that happens to bring the text back to an earlier revision is
+ * never shown as a restore. The last event, because the restore is what the
+ * segment's revision ends with; text typed before it in the same segment is
+ * replaced by it.
  */
-export function restoreShaped(segment: VerifiedEvidencePayloadV2["segment"]): boolean {
-  const last = segment.events.at(-1);
-  return (
-    last !== undefined &&
-    last.source === "unattributed" &&
-    last.afterDocumentHash === segment.finalDocumentHash &&
-    last.beforeDocumentHash !== last.afterDocumentHash
-  );
+export function restoreShaped(segment: { events: readonly { source: string }[] }): boolean {
+  return segment.events.at(-1)?.source === "unattributed";
 }
 
 /**
@@ -333,15 +334,14 @@ export async function readReplayPage(
     previous = before.verified;
   }
   const resumeHashes = new Set<string>();
+  // The segments on this page whose last change is a restore's (restoreShaped).
+  const restoreShapedHashes = new Set<string>();
   let pageBytes = 0;
   let index = from;
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const encoder = new TextEncoder();
   // The document the first change applies to, asked for only on the first page.
   let start: string | null = null;
-  // SRV-VRACANJE-VERZIJE-DNEVNIK: the segments on this page whose last change
-  // has the shape of the editor's restore (restoreShaped); only these carry a mark.
-  const restoreShapedOnPage = new Set<string>();
   while (index < hashes.length && page.segments.length < MAX_REPLAY_PAGE_SEGMENTS) {
     const current = await read(index);
     if (typeof current === "string") return unavailable(current);
@@ -355,10 +355,10 @@ export async function readReplayPage(
     if (page.segments.length > 0 && pageBytes + cost > MAX_REPLAY_PAGE_BYTES) break;
     // Verified canonical, so the bytes are valid UTF-8 and this text encodes back to them.
     page.segments.push(decoder.decode(current.bytes));
+    if (restoreShaped(verified.segment)) restoreShapedHashes.add(hashes[index] as string);
     pageBytes += cost;
     if (resumes) resumeHashes.add(initial);
     if (index === 0) start = initial;
-    if (restoreShaped(verified.segment)) restoreShapedOnPage.add(verified.sha256);
     previous = verified;
     index++;
   }
@@ -433,12 +433,6 @@ export async function readReplayPage(
   // SRV-VRACANJE-VERZIJE-DNEVNIK: as the resolutions. A restore is recorded
   // after the revision it names is committed, so a mark can appear on a later
   // read of the same page; it never disappears, the table is append-only.
-  // The record names a revision by its text alone: work.restore.post records
-  // the lowest later revision whose text is that of the version restored, and
-  // typing that happens to bring the text back to it (a word typed, then
-  // deleted) has the same hash. A mark is therefore sent only for a segment
-  // whose own last change is a restore (restoreShaped); a typed segment is
-  // never named a restore, whatever the record says.
   let restored;
   try {
     restored = await deps.restores.readRestores(documentId);
@@ -448,7 +442,7 @@ export async function readReplayPage(
   if (restored.status === "unauthenticated") return { status: "unauthenticated" };
   if (restored.status !== "found") return unavailable("restores_unavailable");
   for (const mark of restored.marks) {
-    if (restoreShapedOnPage.has(mark.segmentHash)) {
+    if (restoreShapedHashes.has(mark.segmentHash)) {
       page.restores[mark.segmentHash] = {
         kind: "restore",
         revision: mark.revision,
