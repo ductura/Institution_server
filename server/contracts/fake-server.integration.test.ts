@@ -282,7 +282,8 @@ describe("fake server over HTTP", () => {
     // institution.origin-threshold-second.put and .delete five each.
     // SRV-ED-1: teacher.comment-bank-use.post, work.revision-plans.post and
     // work.revision-plan-steps.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1536);
+    // NF-A-OBAVIJEST-SRV: notifications.institution-announcements.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1541);
     expect(
       VECTORS.filter(
         (v) =>

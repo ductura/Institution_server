@@ -128,6 +128,7 @@ import {
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createOperatorDenialLog,
   createOriginCompositionRoutesFor,
@@ -718,6 +719,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createWorkPlanRoutesFor", () => createWorkPlanRoutesFor(STAND_IN)],
   ["createSelfNoteSealedRoutesFor", () => createSelfNoteSealedRoutesFor(STAND_IN)],
   ["createNotificationsRoutesFor", () => createNotificationsRoutesFor(STAND_IN, STAND_IN)],
+  [
+    "createInstitutionAnnouncementRoutesFor",
+    () => createInstitutionAnnouncementRoutesFor(STAND_IN),
+  ],
   ["createNotificationsArchiveRoutesFor", () => createNotificationsArchiveRoutesFor(STAND_IN)],
   ["createCommentRoutesFor", () => createCommentRoutesFor(STAND_IN, STAND_IN)],
   ["createTeacherNotesRoutesFor", () => createTeacherNotesRoutesFor(STAND_IN)],

@@ -1471,6 +1471,8 @@ export {
 } from "./self-note-sealed/index.ts";
 export {
   createNotifications,
+  type InstitutionAnnouncementDraft,
+  type InstitutionAnnouncementPosted,
   type MutedKindsAnswer,
   type NotificationState,
   type NotificationStateChange,

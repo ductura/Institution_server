@@ -2271,6 +2271,32 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "notifications.institution-announcements.list.get:query": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['before'] !== undefined ? ((typeof value['before'] === 'string') && local0.test(value['before'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['before'].includes(key))
+    )
+  }
+  })(),
+  "notifications.institution-announcements.post:body": (() => {
+  const local0 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local1 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local3 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local4 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local5 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local6 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
+  const local7 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local8 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['audience'] === 'teachers') && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && local0.test(value['title']) && (typeof value['body'] === 'string') && value['body'].length <= 4000 && value['body'].length >= 1 && local1.test(value['body']) && Object.getOwnPropertyNames(value).length === 3) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['audience'] === 'students') && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && local2.test(value['title']) && (typeof value['body'] === 'string') && value['body'].length <= 4000 && value['body'].length >= 1 && local3.test(value['body']) && Object.getOwnPropertyNames(value).length === 3) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['audience'] === 'study_year') && (typeof value['studyYear'] === 'number' && Number.isInteger(value['studyYear'])) && value['studyYear'] <= 8 && value['studyYear'] >= 1 && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && local4.test(value['title']) && (typeof value['body'] === 'string') && value['body'].length <= 4000 && value['body'].length >= 1 && local5.test(value['body']) && Object.getOwnPropertyNames(value).length === 4) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['audience'] === 'course') && (typeof value['courseId'] === 'string') && local6.test(value['courseId']) && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && local7.test(value['title']) && (typeof value['body'] === 'string') && value['body'].length <= 4000 && value['body'].length >= 1 && local8.test(value['body']) && Object.getOwnPropertyNames(value).length === 4))
+    )
+  }
+  })(),
   "notifications.list.get:query": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

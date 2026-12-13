@@ -1254,6 +1254,20 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "course_announcement"; "targetId": string; "courseId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "notifications.institution-announcements.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "institution_announcement"; "targetId": string; "title": string; "body": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "notifications.institution-announcements.post": {
+    params: undefined;
+    query: undefined;
+    body: { "audience": "teachers"; "title": string; "body": string } | { "audience": "students"; "title": string; "body": string } | { "audience": "study_year"; "studyYear": number; "title": string; "body": string } | { "audience": "course"; "courseId": string; "title": string; "body": string };
+    success: { status: 200; body: { "announcementId": string; "recipientCount": number; "emailSentCount": number; "createdAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "notifications.list.get": {
     params: undefined;
     query: { "before"?: string };

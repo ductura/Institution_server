@@ -13,8 +13,9 @@ SELECT no_plan();
 -- 1. Catalogue.
 SELECT is(pg_get_function_result('app.admin_action_log()'::regprocedure),
   'TABLE(occurred_at timestamp with time zone, actor_role text, action text, subject_role text, outcome text,'
-  ' course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer, actor_name text)',
-  'the log ends with the name of the one who acted');
+  ' course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer, actor_name text,'
+  ' recipient_count integer)',
+  'the log carries the name of the one who acted, followed only by the number told by an announcement (357-)');
 SELECT is(pg_get_function_result('app.legal_hold_trail()'::regprocedure),
   'TABLE(occurred_at timestamp with time zone, action text, by_operator boolean, actor_id uuid)',
   'the trail of holds gives the acting account, still no subject, case or reason');

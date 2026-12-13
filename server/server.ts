@@ -223,6 +223,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
@@ -658,6 +659,9 @@ async function main(): Promise<void> {
       // SRV-NF6-SIFRA: the note to self sealed on the device and the wrapped note key (B2).
       ...createSelfNoteSealedRoutesFor(databases.main),
       ...createNotificationsRoutesFor(databases.main, reminderCooldown),
+      // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution (in the application;
+      // by e-mail only with a key, a provider and an address book, none of which is given here).
+      ...createInstitutionAnnouncementRoutesFor(databases.main, process.env),
       // SRV-OBAV-ARHIVA: archive, snooze and muted kinds per account.
       ...createNotificationsArchiveRoutesFor(databases.main),
       // SRV-1703: delayed comments (D-51), the comment bank (N-03) and the changes since the last review (N-05).

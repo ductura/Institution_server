@@ -80,6 +80,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
@@ -4028,6 +4029,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
+  // an announcement are an empty page.
+  "notifications.institution-announcements.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/institution-announcements",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.institution-announcements.post": {
+    path: "/api/v1/institution/admin/announcements",
+    body: () => ({ audience: "students", title: "Obavijest", body: "Tekst obavijesti." }),
+    live: 403,
+  },
   "institution.assessment-objection-trail.get": {
     method: "GET",
     path: "/api/v1/institution/assessment-objection-trail",
@@ -4762,6 +4776,7 @@ const FACTORIES = [
   "createWorkPlanRoutesFor",
   "createSelfNoteSealedRoutesFor",
   "createNotificationsRoutesFor",
+  "createInstitutionAnnouncementRoutesFor",
   "createNotificationsArchiveRoutesFor",
   "createCommentRoutesFor",
   "createTeacherNotesRoutesFor",
@@ -5011,6 +5026,7 @@ const MOUNTED = [
   ...createWorkPlanRoutesFor(databases.main),
   ...createSelfNoteSealedRoutesFor(databases.main),
   ...createNotificationsRoutesFor(databases.main),
+  ...createInstitutionAnnouncementRoutesFor(databases.main),
   ...createNotificationsArchiveRoutesFor(databases.main),
   ...createCommentRoutesFor(databases.main, evidenceDeps),
   ...createTeacherNotesRoutesFor(databases.main),

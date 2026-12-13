@@ -13,4 +13,5 @@ export {
   type EmailService,
 } from "./service.ts";
 export { EMAIL_ERRORS } from "./errors.ts";
+export { ANNOUNCEMENT_EMAIL_MAX, sendAnnouncementEmail, type AddressBook } from "./announcement.ts";
 export type { EmailTransport, EmailTransportResult, OutgoingEmail } from "./transport.ts";
