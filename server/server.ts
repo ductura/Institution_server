@@ -81,6 +81,7 @@ import {
   createTeacherPrivateNotesRoutesFor,
   createTeacherReadingProgressRoutesFor,
   createWorkRevisionDueRoutesFor,
+  createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
   createWorkSourceBibliographyRoutesFor,
   createWorkSourceCheckRouteFor,
@@ -135,6 +136,7 @@ import {
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -610,6 +612,8 @@ async function main(): Promise<void> {
       ...createTeacherReadingProgressRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
+      // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
+      ...createWorkConclusionRoutesFor(databases.main),
       createSourceLookupRouteFor(databases.main, process.env),
       createSourceSearchRouteFor(databases.main, process.env),
       // Crossref existence check and enrichment of one reference (SRV-CITAT-PROVJERA).
@@ -875,6 +879,9 @@ async function main(): Promise<void> {
       // SRV-MENTOR-OPTEREC: the mentor workload for the institution's
       // administrator (its own institution, counts per mentor only).
       createMentorWorkloadRouteFor(databases.main),
+      // SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports of the institution as
+      // CSV for its administrator (groups of five or more, each export recorded).
+      createInstitutionReportsRouteFor(databases.main),
       // NF-O-POTROSNJA-SRV: the usage of one institution per month, for the
       // operator behind step 8; only totals of the institution.
       createInstitutionUsageRouteFor(databases.main),
