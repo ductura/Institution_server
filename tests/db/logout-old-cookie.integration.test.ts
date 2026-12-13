@@ -167,6 +167,7 @@ import {
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
   createTeacherEditorRoutesFor,
+  createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
@@ -876,6 +877,26 @@ const SESSION_ROUTES = {
   "work.revision-plan-steps.post": {
     path: `/api/v1/works/${randomUUID()}/revision-plans/${randomUUID()}/items/${randomUUID()}/steps`,
     body: () => ({ kind: "response", state: "revised" }),
+    live: 404,
+  },
+  // SRV-PLAN-DORADE: a work it may not read is 404 for the marks and both writes.
+  "work.marked-revision-plans.post": {
+    path: `/api/v1/works/${randomUUID()}/marked-revision-plans`,
+    body: () => ({
+      revision: 1,
+      items: [{ text: "Izmišljeno: dopunite izvore.", label: "sources", priority: "required" }],
+    }),
+    live: 404,
+  },
+  "work.revision-plan-marks.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/revision-plan-marks`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.revision-plan-review.post": {
+    path: `/api/v1/works/${randomUUID()}/revision-plans/${randomUUID()}/review`,
+    body: () => ({ message: null }),
     live: 404,
   },
   "work.review.post": {
@@ -5076,6 +5097,7 @@ const FACTORIES = [
   "createAppAdminRouteFor",
   "createFeedbackSnippetRoutesFor",
   "createTeacherEditorRoutesFor",
+  "createRevisionPlanMarksRoutesFor",
   "createLektaFacultyRequestRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
@@ -5351,6 +5373,7 @@ const MOUNTED = [
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
   ...createTeacherEditorRoutesFor(databases.main),
+  ...createRevisionPlanMarksRoutesFor(databases.main),
   ...createLektaFacultyRequestRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
