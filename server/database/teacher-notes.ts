@@ -10,7 +10,7 @@
 // "not there" and "no relation", C-23), ZD422 invalid, anything else
 // unavailable. A row of an unexpected shape is unavailable too.
 //
-// SRV-BILJESKE-RAD (20261223680000): a note also stands on a paragraph or a
+// SRV-BILJESKE-RAD (20261223760000): a note also stands on a paragraph or a
 // comment thread of the work; notes are written and listed through the _v2
 // RPCs, which keep every rule above and decide whether the thread is one of
 // the work the caller can see (one answer, invalid, for every other thread).

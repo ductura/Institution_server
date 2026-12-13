@@ -19,7 +19,7 @@ and `teacher.note.delete` on `/api/v1/teacher-notes/{noteId}`.
   the same work (`threadId`). At most one place; the edge refuses two or more with 422 before the
   port. Whether the thread is one of this work that the author can see (a published comment or
   their own draft) is decided by `collaboration.create_teacher_note_v2` (pgTAP
-  `db/main/tests/365-teacher-note-anchor.sql`); every other thread is the same 422. The list
+  `db/main/tests/367-teacher-note-anchor.sql`); every other thread is the same 422. The list
   answers each note with `paragraphId` and `threadId` (null for none) through
   `list_teacher_notes_v2`.
 - A throw from the port is 503 and is reported.

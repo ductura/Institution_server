@@ -19,7 +19,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // SRV-BILJESKE-RAD (Ductus#2074, LAB-EDITOR c.7660784257): a note also stands
 // on a paragraph (paragraphId, a node id without a quoted passage) or on a
 // comment thread of the same work the author can see (threadId), over
-// create_teacher_note_v2 and list_teacher_notes_v2 (20261223680000). At most
+// create_teacher_note_v2 and list_teacher_notes_v2 (20261223760000). At most
 // one of anchor, paragraphId and threadId is set; none is the work as a whole.
 // Both fields are optional and additive, so an older client keeps working; the
 // summaries stay as they were, since contracts:breaking counts a changed

@@ -5,7 +5,7 @@
 // another institution get the same 404 on all three routes. The rules
 // themselves (and a teacher no longer of the work) are pgTAP's,
 // db/main/tests/158-teacher-notes-access.sql; the places of a note (paragraph,
-// comment thread) are 365-teacher-note-anchor.sql. All values are invented.
+// comment thread) are 367-teacher-note-anchor.sql. All values are invented.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
