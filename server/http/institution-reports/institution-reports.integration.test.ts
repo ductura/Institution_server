@@ -148,10 +148,49 @@ it.each([
   ["an unknown programme", "?report=activity&programme=master&format=csv"],
   ["all as a programme filter", "?report=totals&programme=all&format=csv"],
   ["a week with the mentor workload", "?report=mentor-workload&week=2026-W48&format=csv"],
-])("%s is 422 and reads (and records) nothing", async (_, search) => {
+])("%s is 422 for the administrator and reads (and records) nothing", async (_, search) => {
+  // SRV-IZVJESCA-CSV-SAMO-ADMIN: the database checks the role first and then
+  // refuses the week of the refused query (ZD422) before any read or record.
+  query.mockRejectedValue(Object.assign(new Error("ZD422"), { code: "ZD422" }));
   const response = await get(search);
   expect(response.status).toBe(422);
-  expect(query).not.toHaveBeenCalled();
+  expect(response.headers.get("content-type")).toContain("application/json");
+  expect(query).toHaveBeenCalledTimes(1);
+  const [token, sql, params] = query.mock.calls[0]!;
+  expect(token).toBe(TOKEN);
+  expect(sql).toContain("app.institution_report_totals($1, $2)");
+  expect(params).toEqual(["refused", null]);
+});
+
+it.each([
+  ["ZD403", 403],
+  ["ZD401", 401],
+] as const)(
+  "SRV-IZVJESCA-CSV-SAMO-ADMIN: a bad query of an account the database answers %s is %i, never 422",
+  async (code, status) => {
+    for (const search of [
+      "",
+      "?report=names&format=csv",
+      "?report=activity&format=csv&course=k1",
+    ]) {
+      query.mockRejectedValueOnce(Object.assign(new Error(code), { code }));
+      const response = await get(search);
+      expect(response.status, search).toBe(status);
+      expect(response.headers.get("content-type")).toContain("application/json");
+    }
+  },
+);
+
+it("SRV-IZVJESCA-CSV-SAMO-ADMIN: a bad query is never a file, whatever the database answers", async () => {
+  query.mockResolvedValue(answer([activity({ week: null })]));
+  const response = await get("?report=names&format=csv");
+  expect(response.status).toBe(422);
+  expect(response.headers.get("content-type")).toContain("application/json");
+});
+
+it("SRV-IZVJESCA-CSV-SAMO-ADMIN: a bad query on a database that fails is 503", async () => {
+  query.mockRejectedValue(new Error("connection lost"));
+  expect((await get("?report=names&format=csv")).status).toBe(503);
 });
 
 it("is 401 without a cookie and 403 cross-site, before any read", async () => {
