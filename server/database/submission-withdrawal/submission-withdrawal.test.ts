@@ -160,7 +160,16 @@ describe("histories", () => {
   it("the student's: terms, then the events with numbers and instants", async () => {
     const { port: p, seen } = port(
       [{ outcome: "found", allowed: true, dueAt: new Date("2026-12-20T22:59:00.000Z") }],
-      [event(), event({ kind: "withdrawal", eventId: W, afterDeadline: null, signature: null })],
+      [
+        event({ teamConfirmedAt: null }),
+        event({
+          kind: "withdrawal",
+          eventId: W,
+          afterDeadline: null,
+          signature: null,
+          teamConfirmedAt: null,
+        }),
+      ],
     );
     expect(await p.studentHistory(TOKEN, A)).toEqual({
       status: "read",
@@ -178,6 +187,7 @@ describe("histories", () => {
           receiptPayload: "{}",
           payloadDigestSha256: DIGEST,
           signature: SIG,
+          teamConfirmedAt: null,
         },
         {
           kind: "withdrawal",
@@ -194,6 +204,38 @@ describe("histories", () => {
       ],
     });
     expect(seen.map((s) => s.values)).toEqual([[A], [A]]);
+  });
+
+  it("NF-S-TIM-DOK-SRV-3: a team's submission carries the caller's confirmation time", async () => {
+    const confirmed = new Date("2026-12-20T21:41:00.123Z");
+    const { port: p, seen } = port(
+      [{ outcome: "found", allowed: true, dueAt: new Date("2026-12-20T22:59:00.000Z") }],
+      [event({ teamConfirmedAt: confirmed })],
+    );
+    const read = await p.studentHistory(TOKEN, A);
+    expect(read.status === "read" && read.events.map((e) => e.teamConfirmedAt)).toEqual([
+      confirmed.toISOString(),
+    ]);
+    expect(seen[1]?.text).toContain("app.my_team_submission_confirmations($1::uuid)");
+    expect(seen[1]?.text).toContain("ORDER BY h.n");
+  });
+
+  it("NF-S-TIM-DOK-SRV-3: a confirmation on a withdrawal, or not an instant, is thrown", async () => {
+    for (const row of [
+      event({ kind: "withdrawal", afterDeadline: null, teamConfirmedAt: AT }),
+      event({ teamConfirmedAt: "2026-12-20" }),
+    ]) {
+      await expect(
+        port([{ outcome: "found", allowed: true, dueAt: AT }], [row]).port.studentHistory(TOKEN, A),
+      ).rejects.toThrow();
+    }
+  });
+
+  it("the teacher's history carries no team confirmation", async () => {
+    const { port: p, seen } = port([event()]);
+    const read = await p.teacherHistory(TOKEN, A, S);
+    expect(read.status === "read" && "teamConfirmedAt" in read.events[0]!).toBe(false);
+    expect(seen[0]?.text).not.toContain("my_team_submission_confirmations");
   });
 
   it("not a student of the assignment is not_found, without reading the events", async () => {

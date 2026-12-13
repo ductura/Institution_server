@@ -54,29 +54,41 @@ export const SignedWithdrawalReceipt = closed({
   signature: SignedSubmissionReceipt.properties.signature,
 });
 
-const Event = Type.Union([
-  closed({
-    kind: Type.Literal("submission"),
-    id: Uuid,
-    attempt: Positive,
-    submissionId: Uuid,
-    revision: Positive,
-    at: Instant,
-    afterDeadline: Type.Boolean(),
-    /** Null while the receipt is not bound yet. */
-    receipt: Type.Union([SignedSubmissionReceipt, Type.Null()]),
-  }),
-  closed({
-    kind: Type.Literal("withdrawal"),
-    id: Uuid,
-    attempt: Positive,
-    submissionId: Uuid,
-    revision: Positive,
-    at: Instant,
-    receipt: Type.Union([SignedWithdrawalReceipt, Type.Null()]),
-  }),
-]);
+const SubmissionEventFields = {
+  kind: Type.Literal("submission"),
+  id: Uuid,
+  attempt: Positive,
+  submissionId: Uuid,
+  revision: Positive,
+  at: Instant,
+  afterDeadline: Type.Boolean(),
+  /** Null while the receipt is not bound yet. */
+  receipt: Type.Union([SignedSubmissionReceipt, Type.Null()]),
+};
+const WithdrawalEvent = closed({
+  kind: Type.Literal("withdrawal"),
+  id: Uuid,
+  attempt: Positive,
+  submissionId: Uuid,
+  revision: Positive,
+  at: Instant,
+  receipt: Type.Union([SignedWithdrawalReceipt, Type.Null()]),
+});
+const Event = Type.Union([closed(SubmissionEventFields), WithdrawalEvent]);
 const History = Type.Array(Event, { maxItems: 2000 });
+// NF-S-TIM-DOK-SRV-3: the caller's own history adds, on a submission of a
+// team's shared document, the server time of the caller's own confirmation
+// (null for a submission of one's own work, or one made before joining).
+const StudentHistory = Type.Array(
+  Type.Union([
+    closed({
+      ...SubmissionEventFields,
+      teamConfirmedAt: Type.Optional(Type.Union([Instant, Type.Null()])),
+    }),
+    WithdrawalEvent,
+  ]),
+  { maxItems: 2000 },
+);
 
 const AssignmentParams = closed({ assignmentId: Type.String({ minLength: 1 }) });
 
@@ -153,8 +165,9 @@ export const studentSubmissionHistoryGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the history, possibly empty",
-      body: closed({ withdrawalAllowed: Type.Boolean(), dueAt: Instant, events: History }),
+      description:
+        "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (null for one's own work or a submission made before the caller joined the team)",
+      body: closed({ withdrawalAllowed: Type.Boolean(), dueAt: Instant, events: StudentHistory }),
       headers: ["cache-control"],
     },
   ],
