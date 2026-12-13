@@ -754,6 +754,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
   },
+  // NF-ORIG-SEDMA-VRSTA (Ductus#2071 c.7664131524, after F4): the second version of the thresholds with the seventh kind unknown_input; Ductus has no such route.
+  "app/api/institution/origin-thresholds-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
+  },
+  "app/api/institution/origin-thresholds-v2/[origin]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
+  },
+  "app/api/works/[documentId]/origin-thresholds/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
+  },
   // PIL-P1-RITAM-SRV (Ductus#2052 c.7086920979, P-1 rule 4): the rhythm of typing and the teacher's switch; Ductus has no such route.
   "app/api/works/[documentId]/input-rhythm/route.ts": {
     methods: ["GET", "POST", "DELETE"],
@@ -983,6 +996,19 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/origin-segments/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7140935386",
+  },
+  // NF-ORIG-SEDMA-VRSTA (Ductus#2071 c.7664131524, after F4): the composition of seven kinds and the writers of SRV-0910 over HTTP; Ductus has no such route.
+  "app/api/works/[documentId]/origin-composition/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
+  },
+  "app/api/works/[documentId]/origin-changes/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
+  },
+  "app/api/works/[documentId]/origin-changes/explanation/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
   },
   // SRV-1107 (Ductus#2051 c.7048423903, wave 11, B-9): the teacher's private working criteria; Ductus has no such route.
   "app/api/teacher/works/[documentId]/working-criteria/route.ts": {

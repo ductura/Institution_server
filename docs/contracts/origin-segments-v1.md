@@ -11,7 +11,7 @@ Zadatak: SRV-KARTA-RASPON `podrijetlo-rasponi-odlomaka` (Ductus#2055, nalog c.71
 - Raspon kaže **odakle je tekst došao, nikad tko ga je tipkao**. Nema automatskog zaključka o autorstvu, ni ocjene, ni rangiranja; prikaz uz kartu ostaje napomena „nije dokaz autorstva” (C-6, P-1).
 - Iste vrste kao `parts`, zatvoren popis istim redom: `typed`, `assistant_inserted`, `assistant_match`, `imported_file`, `pasted_known`, `pasted_unknown`.
 - **Izvor unosa nije potvrđen** (ORIG-VRSTA-SRV, Daniel 9. 12. 2026., API 1.257.0): tekst koji nije potvrđen kao tipkanje, lijepljenje, uvoz ni asistent ima `kind: "pasted_unknown"` i neobvezno `unknownInput: true`. To je novo neobvezno polje, a ne sedma vrijednost `kind`, jer bi ona slomila postojeće klijente (`contracts:breaking`). Klijent koji zna samo šest vrsta takav raspon čita kao neobjašnjeno lijepljenje, nikad kao `typed`. Baza ga čuva kao vrstu `unknown_input`, a na žici se `kind: "unknown_input"` nikad ne pojavljuje.
-- **Udjeli i pragovi:** `work.origin-composition.get` i pragovi broje samo `evidence.origin_change` i nikad ne čitaju raspone. Zato ih `unknownInput` ne mijenja: i dalje imaju točno šest vrsta. Posebna sedma vrsta u udjelima dolazi tek nakon F4.
+- **Udjeli i pragovi:** `work.origin-composition.get` i pragovi broje samo `evidence.origin_change` i nikad ne čitaju raspone. Zato ih `unknownInput` ne mijenja: i dalje imaju točno šest vrsta. Posebna sedma vrsta u udjelima došla je nakon F4 u zasebnim rutama druge verzije ([origin-composition-v2.md](origin-composition-v2.md), API 1.328.0); u v1 se promjena `unknown_input` broji kao `pasted_unknown`.
 - Nema teksta, tipke, vremena unosa, brzine ni izvedene mjere.
 - Isti odgovor za studenta vlasnika i za čitatelje rada (nastavnik kolegija, nastavnik seminarske grupe, mentor), kao `work.origin-composition.get` (C-23, `app.origin_work_access`).
 
@@ -73,6 +73,6 @@ Migracija `20261218100000_origin_segments.sql`:
 ## Poznate granice
 
 - Rasponi su ono što je klijent zabilježio, kao i `work_origin_record` (SRV-0910): poslužitelj provjerava oblik, vlasništvo, spremljenu reviziju i nepreklapanje, ali ne uspoređuje raspone s tekstom revizije (granice bloka nisu provjerene na poslužitelju).
-- Upis raspona ide rutom `work.origin-segments.post` (SRV-KARTA-RASPON-RUTA). Upis promjena podrijetla iz SRV-0910 još nema HTTP rutu, pa `changeId` (i time `pasted_known`) klijent za sada ne može dobiti.
+- Upis raspona ide rutom `work.origin-segments.post` (SRV-KARTA-RASPON-RUTA). Upis promjena podrijetla iz SRV-0910 ima HTTP rute od API 1.328.0 (`work.origin-changes.post`, `work.origin-change-explanation.post`, [origin-composition-v2.md](origin-composition-v2.md)), pa klijent dobiva `changeId` i objašnjenjem lijepljenja i `pasted_known`.
 - Tijelo je ograničeno na 2 MiB, pa 10000 raspona stane samo kad su kratki (oko 200 bajtova po rasponu).
 - Prazna revizija nema snimku (najmanje jedan raspon), pa za nju čitanje vraća prethodnu zapisanu reviziju; `revision` u odgovoru to pokazuje.

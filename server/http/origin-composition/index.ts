@@ -3,6 +3,7 @@ import { Value } from "@sinclair/typebox/value";
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createOriginKind,
+  type OriginRecordKind,
   type OriginSegment,
   type OriginSegmentInput,
   type TypedBound,
@@ -41,7 +42,50 @@ const SEGMENTS_BODY = SEGMENTS.responses.find((response) => response.status === 
 // not exactly the contract's, or an empty range, is 422 before the database.
 const RECORD = ROUTES.find((route) => route.id === "work.origin-segments.post")!;
 const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)!.body!;
+// NF-ORIG-SEDMA-VRSTA (Ductus#2071): GET .../origin-composition/v2, the seven
+// kinds with unknown_input on its own, with the access and the 404 of the six;
+// POST .../origin-changes, the owner records one change (unknown_input too,
+// never pasted_known), app.work_origin_record; POST
+// .../origin-changes/explanation, the owner explains one paste,
+// app.work_origin_explain. Anyone but the owner reads the same 404 as an
+// unknown work; a body that is not exactly the contract's is 422.
+const SECOND = ROUTES.find((route) => route.id === "work.origin-composition-second.get")!;
+const SECOND_BODY = SECOND.responses.find((response) => response.status === 200)!.body!;
+const CHANGE = ROUTES.find((route) => route.id === "work.origin-changes.post")!;
+const CHANGE_BODY = CHANGE.responses.find((response) => response.status === 201)!.body!;
+const EXPLAIN = ROUTES.find((route) => route.id === "work.origin-change-explanation.post")!;
+const EXPLAIN_BODY = EXPLAIN.responses.find((response) => response.status === 200)!.body!;
 const BODY_TIMEOUT_MS = 5_000;
+
+type JsonBody = { ok: true; value: unknown } | { ok: false };
+
+/** The JSON body of a write, or false once an answer (415, 413, 408, 400, 422) is sent. */
+async function readContractBody(
+  request: Parameters<Route["handle"]>[0],
+  response: Parameters<typeof sendProblem>[0],
+  contract: (typeof ROUTES)[number],
+): Promise<JsonBody> {
+  const types = request.headersDistinct["content-type"];
+  if (types?.length !== 1 || types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+    refuse(response, 415, "unsupported_media_type");
+    return { ok: false };
+  }
+  const raw = await readBodyWithLimit(request, contract.request.maxBodyBytes!, BODY_TIMEOUT_MS);
+  if (!raw.ok) {
+    refuse(response, raw.status, raw.reason);
+    return { ok: false };
+  }
+  const json = parseJson(raw.bytes);
+  if (!json.ok) {
+    sendProblem(response, 400, "invalid_json");
+    return { ok: false };
+  }
+  if (!Value.Check(contract.request.body!, json.value)) {
+    sendProblem(response, 422, "invalid_input");
+    return { ok: false };
+  }
+  return { ok: true, value: json.value };
+}
 
 type WireSegmentInput = Omit<OriginSegmentInput, "kind"> & {
   kind: Exclude<OriginSegmentInput["kind"], "unknown_input">;
@@ -190,6 +234,79 @@ export function createOriginCompositionRoutesFor(
           return unavailable(response, new Error("invalid origin segments record"), RECORD.id);
         }
         sendJson(response, 201, body);
+      },
+    },
+    {
+      contract: SECOND,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await origin.compositionSecond(token, documentId);
+        if (result.status !== "ok") {
+          if (result.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (result.status === "not_found" || result.status === "invalid") {
+            return sendProblem(response, 404, "not_found");
+          }
+          return unavailable(response, new Error("origin composition unavailable"), SECOND.id);
+        }
+        const body = { parts: result.parts, basis: result.basis };
+        if (!Value.Check(SECOND_BODY, body)) {
+          return unavailable(response, new Error("invalid origin composition"), SECOND.id);
+        }
+        sendJson(response, 200, body);
+      },
+    },
+    {
+      contract: CHANGE,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const json = await readContractBody(request, response, CHANGE);
+        if (!json.ok) return;
+        const input = json.value as { kind: OriginRecordKind; characters: number };
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await origin.record(token, documentId, input.kind, input.characters);
+        if (result.status !== "ok") {
+          if (result.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+          if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
+          return unavailable(response, new Error("origin change not recorded"), CHANGE.id);
+        }
+        const body = { changeId: result.id };
+        if (!Value.Check(CHANGE_BODY, body)) {
+          return unavailable(response, new Error("invalid origin change"), CHANGE.id);
+        }
+        sendJson(response, 201, body);
+      },
+    },
+    {
+      contract: EXPLAIN,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const json = await readContractBody(request, response, EXPLAIN);
+        if (!json.ok) return;
+        const input = json.value as { changeId: string };
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null) return sendProblem(response, 404, "not_found");
+        const result = await origin.explain(token, documentId, input.changeId);
+        if (result.status !== "ok") {
+          if (result.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+          if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
+          return unavailable(response, new Error("origin change not explained"), EXPLAIN.id);
+        }
+        const body = { explained: result.explained };
+        if (!Value.Check(EXPLAIN_BODY, body)) {
+          return unavailable(response, new Error("invalid origin explanation"), EXPLAIN.id);
+        }
+        sendJson(response, 200, body);
       },
     },
   ];

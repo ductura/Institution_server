@@ -10,6 +10,11 @@
 // (20261218100000, app.work_origin_segments and the writer
 // app.work_origin_segments_record); ZD409 (or the key, when two race) is a
 // conflict: the ranges of a revision are recorded once.
+//
+// NF-ORIG-SEDMA-VRSTA (Ductus#2071): the composition of the seven kinds
+// (20261223380000, app.work_origin_composition_v2), unknown_input last; the
+// six-kind composition counts unknown_input as pasted_unknown. A change may be
+// recorded as unknown_input.
 import type { WithActor } from "../index.ts";
 
 export const ORIGIN_KINDS = [
@@ -24,10 +29,15 @@ export type OriginKindName = (typeof ORIGIN_KINDS)[number];
 /** The kinds of a range (ORIG-VRSTA-SRV): the six of the composition, then unknown_input. */
 export const ORIGIN_SEGMENT_KINDS = [...ORIGIN_KINDS, "unknown_input"] as const;
 export type OriginSegmentKindName = (typeof ORIGIN_SEGMENT_KINDS)[number];
+/** The kinds of the second composition (NF-ORIG-SEDMA-VRSTA): the six, then unknown_input. */
+export const ORIGIN_KINDS_WITH_UNKNOWN = ORIGIN_SEGMENT_KINDS;
+export type OriginKindWithUnknownName = OriginSegmentKindName;
+/** The kinds a change is recorded with: pasted_known only through the explanation. */
+export type OriginRecordKind = Exclude<OriginKindWithUnknownName, "pasted_known">;
 
 /** A share with the characters and the number of the recorded changes of its kind. */
-export type OriginPart = {
-  readonly kind: OriginKindName;
+export type OriginPart<Kind extends string = OriginKindName> = {
+  readonly kind: Kind;
   readonly percent: number;
   readonly characters: number;
   readonly changes: number;
@@ -38,6 +48,13 @@ export type OriginBasis = { readonly characters: number; readonly changes: numbe
 type Failure = { readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable" };
 export type OriginCompositionOutcome =
   | { readonly status: "ok"; readonly parts: readonly OriginPart[]; readonly basis: OriginBasis }
+  | Failure;
+export type OriginCompositionSecondOutcome =
+  | {
+      readonly status: "ok";
+      readonly parts: readonly OriginPart<OriginKindWithUnknownName>[];
+      readonly basis: OriginBasis;
+    }
   | Failure;
 export type OriginRecordOutcome = { readonly status: "ok"; readonly id: string } | Failure;
 export type OriginExplainOutcome = { readonly status: "ok"; readonly explained: boolean } | Failure;
@@ -71,11 +88,13 @@ export type OriginSegmentsRecordOutcome =
 
 export type OriginKind = {
   composition(token: string, documentId: string): Promise<OriginCompositionOutcome>;
+  /** The seven kinds, unknown_input on its own (NF-ORIG-SEDMA-VRSTA). */
+  compositionSecond(token: string, documentId: string): Promise<OriginCompositionSecondOutcome>;
   /** The student owner records a change; a paste is recorded as pasted_unknown. */
   record(
     token: string,
     documentId: string,
-    kind: Exclude<OriginKindName, "pasted_known">,
+    kind: OriginRecordKind,
     characters: number,
   ): Promise<OriginRecordOutcome>;
   /** pasted_unknown becomes pasted_known; the original kind stays recorded. */
@@ -124,14 +143,17 @@ function failureOf(thrown: unknown): Failure {
   return { status: "unavailable" };
 }
 
-function toParts(rows: readonly Record<string, unknown>[]): OriginPart[] {
-  if (rows.length !== ORIGIN_KINDS.length) throw new Malformed();
+function toParts<Kind extends string>(
+  rows: readonly Record<string, unknown>[],
+  kinds: readonly Kind[],
+): OriginPart<Kind>[] {
+  if (rows.length !== kinds.length) throw new Malformed();
   return rows.map((row, index) => {
     const percent = typeof row.percent === "string" ? Number(row.percent) : row.percent;
     const characters = wholeOf(row.characters);
     const changes = wholeOf(row.changes);
     if (
-      row.kind !== ORIGIN_KINDS[index] ||
+      row.kind !== kinds[index] ||
       typeof percent !== "number" ||
       !Number.isFinite(percent) ||
       percent < 0 ||
@@ -142,12 +164,12 @@ function toParts(rows: readonly Record<string, unknown>[]): OriginPart[] {
     ) {
       throw new Malformed();
     }
-    return { kind: ORIGIN_KINDS[index]!, percent, characters, changes };
+    return { kind: kinds[index]!, percent, characters, changes };
   });
 }
 
 /** The sum over all kinds; past 2^53-1 the answer cannot be stated exactly. */
-function basisOf(parts: readonly OriginPart[]): OriginBasis {
+function basisOf(parts: readonly OriginPart<string>[]): OriginBasis {
   const characters = parts.reduce((sum, part) => sum + part.characters, 0);
   const changes = parts.reduce((sum, part) => sum + part.changes, 0);
   if (!Number.isSafeInteger(characters) || !Number.isSafeInteger(changes)) throw new Malformed();
@@ -208,7 +230,23 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
               [documentId],
             )
           ).rows;
-          const parts = toParts(rows);
+          const parts = toParts(rows, ORIGIN_KINDS);
+          return { status: "ok", parts, basis: basisOf(parts) };
+        });
+      } catch (thrown) {
+        return failureOf(thrown);
+      }
+    },
+    async compositionSecond(token, documentId) {
+      try {
+        return await withActor(token, async (tx): Promise<OriginCompositionSecondOutcome> => {
+          const rows = (
+            await tx.query<Record<string, unknown>>(
+              "SELECT kind, percent, characters, changes FROM app.work_origin_composition_v2($1)",
+              [documentId],
+            )
+          ).rows;
+          const parts = toParts(rows, ORIGIN_KINDS_WITH_UNKNOWN);
           return { status: "ok", parts, basis: basisOf(parts) };
         });
       } catch (thrown) {

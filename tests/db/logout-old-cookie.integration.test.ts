@@ -2153,6 +2153,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // NF-ORIG-SEDMA-VRSTA: the second version of the thresholds; not an administrator, so 403.
+  "institution.origin-thresholds-second.get": {
+    method: "GET",
+    path: "/api/v1/institution/origin-thresholds-v2",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.origin-threshold-second.put": {
+    method: "PUT",
+    path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+    body: () => ({ thresholdPercent: 20, strictness: "hard" }),
+    live: 403,
+  },
+  "institution.origin-threshold-second.delete": {
+    method: "DELETE",
+    path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-1605: the guidance of a teacher on sources; a live session with no relation to the work or course gets 404 on every one.
   "teacher.source-guidance.get": {
     method: "GET",
@@ -2263,6 +2282,31 @@ const SESSION_ROUTES = {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/origin-composition",
     body: () => undefined,
+    live: 404,
+  },
+  // NF-ORIG-SEDMA-VRSTA: the same for the seven kinds, the comparison of the seven and the writes of a change.
+  "work.origin-composition-second.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/origin-composition/v2",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.origin-thresholds-second.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/origin-thresholds/v2",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.origin-changes.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/origin-changes",
+    body: () => ({ kind: "unknown_input", characters: 12 }),
+    live: 404,
+  },
+  "work.origin-change-explanation.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/origin-changes/explanation",
+    body: () => ({ changeId: "5c2a9e14-7b3d-4f61-9a08-2d4e6b8c0f13" }),
     live: 404,
   },
   // SRV-KARTA-RASPON: the same for the ranges of origin of a revision.
