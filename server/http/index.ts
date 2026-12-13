@@ -691,6 +691,10 @@ export {
 } from "./comments/index.ts";
 export { createTeacherNotesRoutes, createTeacherNotesRoutesFor } from "./teacher-notes/index.ts";
 export {
+  createTeacherDefenceQuestionsRoutes,
+  createTeacherDefenceQuestionsRoutesFor,
+} from "./teacher-defence-questions/index.ts";
+export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,
   createWorkMessagesRoutesFor,

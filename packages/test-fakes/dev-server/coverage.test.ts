@@ -750,6 +750,13 @@ const NOTE_STEP: Step = {
   body: { text: "Izmišljena bilješka: provjeriti izvor.", anchor: null },
 };
 const TEACHER_NOTE_ID = "d1300000-0000-4000-8000-000000000001";
+// SRV-PREDANO-2: a teacher's own question for the defence.
+const DEFENCE_QUESTION_STEP: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/defence-questions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { text: "Izmišljeno pitanje: koga uzorak ne obuhvaća?", anchor: null },
+};
 
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
 const MENTOR_NOTES = `/api/v1/mentorships/${IDS.mentorship}/notes`;
@@ -4057,6 +4064,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/teacher-notes`, as: "nastavnik" },
   },
   "work.teacher-notes.post": { request: NOTE_STEP },
+  "teacher.defence-questions.get": {
+    before: [DEFENCE_QUESTION_STEP],
+    request: { path: `/api/v1/teacher/works/${IDS.document}/defence-questions`, as: "nastavnik" },
+  },
+  "teacher.defence-questions.post": { request: DEFENCE_QUESTION_STEP },
   "teacher.note.delete": {
     before: [NOTE_STEP],
     request: {

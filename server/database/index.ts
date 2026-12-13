@@ -1152,6 +1152,11 @@ export {
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
 export {
+  createTeacherDefenceQuestions,
+  type DefenceQuestion,
+  type TeacherDefenceQuestions,
+} from "./teacher-defence-questions/index.ts";
+export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
   type Assessment as WorkingCriterionAssessment,
