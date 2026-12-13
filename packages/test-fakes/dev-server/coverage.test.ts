@@ -725,6 +725,23 @@ const SNIPPET_STEP: Step = {
   body: { text: "Dobra struktura rada." },
 };
 
+// SRV-ED-1: the fake numbers plans and items in order (teacher-editor-routes.ts): the first plan
+// is e7ed1000-...-000000000001, its first item ...002; the first bank entry is c1700000-...-01.
+const PLAN_ID = "e7ed1000-0000-4000-8000-000000000001";
+const PLAN_ITEM_ID = "e7ed1000-0000-4000-8000-000000000002";
+const CREATE_PLAN: Step = {
+  path: `/api/v1/works/${IDS.document}/revision-plans`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { revision: 1, items: [{ text: "Izmišljeno: dopunite uvod primjerom." }] },
+};
+const PLAN_RESPONSE: Step = {
+  path: `/api/v1/works/${IDS.document}/revision-plans/${PLAN_ID}/items/${PLAN_ITEM_ID}/steps`,
+  as: "student",
+  headers: ORIGIN,
+  body: { kind: "response", state: "revised" },
+};
+
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: a teacher's own note; the fake's first id.
 const NOTE_STEP: Step = {
   path: `/api/v1/works/${IDS.document}/teacher-notes`,
@@ -2662,6 +2679,32 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "DELETE",
       headers: ORIGIN,
     },
+  },
+  // SRV-ED-1: the use counts of the comment bank and the revision plans of a work (NAST-4).
+  "teacher.comment-bank-usage.get": {
+    before: [BANK_STEP],
+    request: { path: "/api/v1/teacher/comment-bank-usage", as: "nastavnik" },
+  },
+  "teacher.comment-bank-use.post": {
+    before: [BANK_STEP],
+    request: {
+      path: `/api/v1/teacher/comment-bank/${BANK_ENTRY_ID}/uses`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
+  "work.revision-plans.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
+    request: { path: `/api/v1/works/${IDS.document}/revision-plans`, as: "student" },
+  },
+  "work.revision-plans.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: CREATE_PLAN,
+  },
+  "work.revision-plan-steps.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_PLAN],
+    request: PLAN_RESPONSE,
   },
   // SRV-LEKTA-ZAHTJEV-USTANOVE: a student asks for a faculty; the operator account stands in
   // for the application administrator, who reads the list.

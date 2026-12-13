@@ -164,6 +164,7 @@ import {
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createTeacherEditorRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
   createPilotMetricsRouteFor,
@@ -839,6 +840,35 @@ const SESSION_ROUTES = {
     method: "DELETE",
     path: `/api/v1/teacher/comment-bank/${randomUUID()}`,
     body: () => undefined,
+    live: 404,
+  },
+  // SRV-ED-1: the caller's own counts (none here); another's or no template is 404.
+  "teacher.comment-bank-usage.get": {
+    method: "GET",
+    path: "/api/v1/teacher/comment-bank-usage",
+    body: () => undefined,
+    live: 200,
+  },
+  "teacher.comment-bank-use.post": {
+    path: `/api/v1/teacher/comment-bank/${randomUUID()}/uses`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-ED-1: a work it may not read is 404 for the plans and both writes.
+  "work.revision-plans.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/revision-plans`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.revision-plans.post": {
+    path: `/api/v1/works/${randomUUID()}/revision-plans`,
+    body: () => ({ revision: 1, items: [{ text: "Izmišljeno: dopunite metodologiju." }] }),
+    live: 404,
+  },
+  "work.revision-plan-steps.post": {
+    path: `/api/v1/works/${randomUUID()}/revision-plans/${randomUUID()}/items/${randomUUID()}/steps`,
+    body: () => ({ kind: "response", state: "revised" }),
     live: 404,
   },
   "work.review.post": {
@@ -4865,6 +4895,7 @@ const FACTORIES = [
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
   "createFeedbackSnippetRoutesFor",
+  "createTeacherEditorRoutesFor",
   "createLektaFacultyRequestRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
@@ -5131,6 +5162,7 @@ const MOUNTED = [
   ...createInfrastructurePermissionRoutesFor(databases.main),
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
+  ...createTeacherEditorRoutesFor(databases.main),
   ...createLektaFacultyRequestRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),

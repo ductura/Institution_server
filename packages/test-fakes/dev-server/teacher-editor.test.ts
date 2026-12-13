@@ -1,0 +1,113 @@
+// SRV-ED-1 on the dev fake server: the use counts of a teacher's comment bank and the revision plans
+// of a work with their steps are kept in the fake's state, so each shows in the next read. All
+// texts are invented.
+import { describe, expect, it } from "vitest";
+
+import { createState, IDS } from "./index.ts";
+import { contractProblems, send, signIn } from "./testing.ts";
+
+const ORIGIN = { origin: "http://localhost:3000" };
+const BANK = "/api/v1/teacher/comment-bank";
+const PLANS = `/api/v1/works/${IDS.document}/revision-plans`;
+
+type Usage = { entries: { id: string; useCount: number; lastUsedAt: string | null }[] };
+type Plan = { id: string; items: { id: string; steps: { seq: number; state: string }[] }[] };
+
+describe("teacher editor state on the dev fake server", () => {
+  it("counts uses, the most used first, and a never used entry has 0 and null", async () => {
+    const state = createState();
+    const teacher = await signIn(state, "nastavnik");
+    const write = { ...teacher, ...ORIGIN };
+    const add = async (text: string) =>
+      (
+        (await send(state, BANK, { method: "POST", headers: write, body: { text, kind: "sugg" } }))
+          .json as { id: string }
+      ).id;
+    const first = await add("Izmišljeno: dopunite uvod.");
+    const second = await add("Izmišljeno: navedite izvor.");
+
+    const unused = await send(state, `${BANK}-usage`, { headers: teacher });
+    expect(contractProblems("teacher.comment-bank-usage.get", unused)).toEqual([]);
+    expect((unused.json as Usage).entries).toEqual([
+      { id: first, useCount: 0, lastUsedAt: null },
+      { id: second, useCount: 0, lastUsedAt: null },
+    ]);
+
+    const used = await send(state, `${BANK}/${second}/uses`, { method: "POST", headers: write });
+    expect(used.status).toBe(200);
+    expect(contractProblems("teacher.comment-bank-use.post", used)).toEqual([]);
+    expect(used.json).toMatchObject({ id: second, useCount: 1 });
+
+    const listed = await send(state, `${BANK}-usage`, { headers: teacher });
+    expect((listed.json as Usage).entries.map((e) => [e.id, e.useCount])).toEqual([
+      [second, 1],
+      [first, 0],
+    ]);
+
+    const unknown = `${BANK}/c1700000-0000-4000-8000-0000000000ff/uses`;
+    expect((await send(state, unknown, { method: "POST", headers: write })).status).toBe(404);
+  });
+
+  it("follows a plan item from response to decision to response, and refuses another order", async () => {
+    const state = createState();
+    const student = await signIn(state, "student");
+    const teacher = await signIn(state, "nastavnik");
+    const studentWrite = { ...student, ...ORIGIN };
+    const teacherWrite = { ...teacher, ...ORIGIN };
+    const read = async () =>
+      ((await send(state, PLANS, { headers: student })).json as { plans: Plan[] }).plans;
+    expect(await read()).toEqual([]);
+
+    const body = { revision: 1, items: [{ text: "Izmišljeno: dopunite uvod primjerom." }] };
+    // A revision the work has not reached is 422 (the fake's work is at revision 0), a student 404.
+    expect((await send(state, PLANS, { method: "POST", headers: teacherWrite, body })).status).toBe(
+      422,
+    );
+    expect((await send(state, PLANS, { method: "POST", headers: studentWrite, body })).status).toBe(
+      404,
+    );
+    state.works[0]!.revision = 1;
+    const created = await send(state, PLANS, {
+      method: "POST",
+      headers: teacherWrite,
+      body,
+    });
+    expect(created.status).toBe(201);
+    expect(contractProblems("work.revision-plans.post", created)).toEqual([]);
+    const plan = created.json as Plan;
+    const steps = `${PLANS}/${plan.id}/items/${plan.items[0]!.id}/steps`;
+    const step = (headers: Record<string, string>, body: object) =>
+      send(state, steps, { method: "POST", headers, body });
+
+    // A decision before any response, and a response by the teacher, are not the caller's turn.
+    expect((await step(teacherWrite, { kind: "decision", state: "accepted" })).status).toBe(409);
+    expect((await step(teacherWrite, { kind: "response", state: "kept" })).status).toBe(404);
+    const response = await step(studentWrite, { kind: "response", state: "revised" });
+    expect(response.status).toBe(201);
+    expect(contractProblems("work.revision-plan-steps.post", response)).toEqual([]);
+    expect((await step(teacherWrite, { kind: "decision", state: "returned" })).status).toBe(422);
+    expect(
+      (
+        await step(teacherWrite, {
+          kind: "decision",
+          state: "returned",
+          text: "Izmišljeno: primjer nije povezan s pitanjem.",
+        })
+      ).status,
+    ).toBe(201);
+    expect((await step(studentWrite, { kind: "response", state: "kept" })).status).toBe(201);
+    expect((await step(teacherWrite, { kind: "decision", state: "accepted" })).status).toBe(201);
+    expect((await step(studentWrite, { kind: "response", state: "revised" })).status).toBe(409);
+
+    const listed = await send(state, PLANS, { headers: student });
+    expect(contractProblems("work.revision-plans.get", listed)).toEqual([]);
+    expect(
+      (listed.json as { plans: Plan[] }).plans[0]!.items[0]!.steps.map((s) => [s.seq, s.state]),
+    ).toEqual([
+      [1, "revised"],
+      [2, "returned"],
+      [3, "kept"],
+      [4, "accepted"],
+    ]);
+  });
+});
