@@ -46,6 +46,13 @@
 --   app.team_document_record       the segments of the team's document in
 --                                  chain order with their authors, for its
 --                                  current members and the teachers
+--   app.work_team_part_states      a current member's part is the team's
+--                                  document: the teachers' list of teams
+--                                  (app.teacher_teams) and the leave rule see
+--                                  its state, not the member's own works only
+--   assistant.create_ai_transfer   the record of an AI transfer into the
+--                                  team's document names the member who
+--                                  sends it, from that member's conversation
 --
 -- Lock order: the team lock (app.team_action) before the package, the
 -- assignment row and the document, everywhere; so a member never leaves
@@ -54,7 +61,7 @@
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
-GRANT CREATE ON SCHEMA app, collaboration, institution TO ductus_identity;
+GRANT CREATE ON SCHEMA app, collaboration, institution, assistant TO ductus_identity;
 
 -- The identity side: who is a current member of which team with a shared
 -- document. Callable only by the owners of the functions that need it.
@@ -1257,9 +1264,76 @@ $$;
 REVOKE ALL ON FUNCTION app.team_document_record(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.team_document_record(uuid, uuid) TO ductus_app;
 
+-- The record of an AI transfer (assistant.create_ai_transfer, 20261220440000,
+-- unchanged but for the student). collaboration.import_owner_scope still says
+-- who may (the student of the work: a current member for the team's document)
+-- and gives the work, but its owner_id is the chain's holder. The transfer is
+-- the sender's: from the sender's own conversation on the assignment, and the
+-- record names the sender, the member whose segment the acceptance above holds
+-- to it (v_author). For an own work the sender is the owner, as before. Changed
+-- in its two places of the live body, as the submission paths below.
+DO $do$
+DECLARE
+  v record;
+  v_def text;
+BEGIN
+  FOR v IN SELECT * FROM (VALUES
+    ($p$     AND c.student_id = scope.owner_id AND c.assignment_id = scope.assignment_id;
+$p$,
+     $p$     AND c.student_id = (SELECT a.user_id FROM app.current_actor() a) AND c.assignment_id = scope.assignment_id;
+$p$),
+    ($p$  VALUES (v_id, scope.institution_id, scope.owner_id, p_document_id, src.conversation_id, p_response_id,
+$p$,
+     $p$  VALUES (v_id, scope.institution_id, (SELECT a.user_id FROM app.current_actor() a), p_document_id,
+          src.conversation_id, p_response_id,
+$p$)
+  ) AS t (old, new)
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef('assistant.create_ai_transfer(text,uuid,text)'::regprocedure);
+    IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v.old, '')))
+       / pg_catalog.length(v.old) <> 1 THEN
+      RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-2: assistant.create_ai_transfer does not contain the expected text once';
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v.old, v.new);
+  END LOOP;
+END
+$do$;
+REVOKE ALL ON FUNCTION assistant.create_ai_transfer(text, uuid, text) FROM PUBLIC;
+
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_evidence;
+
+-- The state of each student's part (app.work_team_part_states, 20261219310000)
+-- with the team's document. A current member of a team with a shared document
+-- writes only into the team's one document, which is its holder's work, so the
+-- member's part is that document: 'in_progress' once it is opened, 'submitted'
+-- while its submission is not withdrawn. It is the state of the team's work,
+-- the same for every member, never a measure of who wrote how much (rule 2).
+-- An own submission still counts, and anyone else keeps the old reading (the
+-- holder after leaving the team included: the document is still that work).
+-- Read by app.teacher_teams and institution.work_team_part_submitted (a member
+-- leaves only until the part is submitted).
+CREATE OR REPLACE FUNCTION app.work_team_part_states(p_assignment_id uuid, p_student_ids uuid[])
+RETURNS TABLE (student_id uuid, work_state text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT u.id,
+         CASE
+           WHEN EXISTS (SELECT 1 FROM evidence.submission s
+                         WHERE s.assignment_id = p_assignment_id AND s.principal_id IN (u.id, d.holder_id)
+                           AND NOT evidence.submission_withdrawn(s.id)) THEN 'submitted'
+           WHEN d.holder_id IS NOT NULL THEN 'in_progress'
+           WHEN EXISTS (SELECT 1 FROM evidence.project p
+                         WHERE p.assignment_id = p_assignment_id AND p.principal_id = u.id) THEN 'in_progress'
+           ELSE 'not_started'
+         END
+    FROM pg_catalog.unnest(p_student_ids) AS u (id)
+    LEFT JOIN evidence.team_document d
+      ON d.assignment_id = p_assignment_id
+     AND d.team_id = app.shared_document_team_of(p_assignment_id, u.id)
+$$;
+REVOKE ALL ON FUNCTION app.work_team_part_states(uuid, uuid[]) FROM PUBLIC;
 
 -- The submission of a team's shared document. Its holder submits it, as the
 -- own work it is, only while a current member of the team (who submits for
@@ -1384,14 +1458,31 @@ REVOKE ALL ON FUNCTION app.read_submission_receipt(uuid) FROM PUBLIC;
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA evidence, app FROM ductus_evidence;
-REVOKE CREATE ON SCHEMA app, collaboration, institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA app, collaboration, institution, assistant FROM ductus_identity;
 
 -- migrate:down
 -- Local only; staging and production only go forward (docs/BACKEND.md §6).
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
-GRANT CREATE ON SCHEMA app, collaboration, institution TO ductus_identity;
+GRANT CREATE ON SCHEMA app, collaboration, institution, assistant TO ductus_identity;
 SET LOCAL ROLE ductus_evidence;
+-- The state of a part back to the member's own works (20261219310000).
+CREATE OR REPLACE FUNCTION app.work_team_part_states(p_assignment_id uuid, p_student_ids uuid[])
+RETURNS TABLE (student_id uuid, work_state text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT u.id,
+         CASE
+           WHEN EXISTS (SELECT 1 FROM evidence.submission s
+                         WHERE s.assignment_id = p_assignment_id AND s.principal_id = u.id
+                           AND NOT evidence.submission_withdrawn(s.id)) THEN 'submitted'
+           WHEN EXISTS (SELECT 1 FROM evidence.project p
+                         WHERE p.assignment_id = p_assignment_id AND p.principal_id = u.id) THEN 'in_progress'
+           ELSE 'not_started'
+         END
+    FROM pg_catalog.unnest(p_student_ids) AS u (id)
+$$;
+REVOKE ALL ON FUNCTION app.work_team_part_states(uuid, uuid[]) FROM PUBLIC;
 -- The submission paths back to their live bodies, each in the one place.
 DO $do$
 DECLARE
@@ -1490,6 +1581,34 @@ SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 
 DROP FUNCTION app.team_document_record(uuid, uuid);
+-- The record of an AI transfer back to the work's owner (20261220440000).
+DO $do$
+DECLARE
+  v record;
+  v_def text;
+BEGIN
+  FOR v IN SELECT * FROM (VALUES
+    ($p$     AND c.student_id = (SELECT a.user_id FROM app.current_actor() a) AND c.assignment_id = scope.assignment_id;
+$p$,
+     $p$     AND c.student_id = scope.owner_id AND c.assignment_id = scope.assignment_id;
+$p$),
+    ($p$  VALUES (v_id, scope.institution_id, (SELECT a.user_id FROM app.current_actor() a), p_document_id,
+          src.conversation_id, p_response_id,
+$p$,
+     $p$  VALUES (v_id, scope.institution_id, scope.owner_id, p_document_id, src.conversation_id, p_response_id,
+$p$)
+  ) AS t (old, new)
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef('assistant.create_ai_transfer(text,uuid,text)'::regprocedure);
+    IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v.old, '')))
+       / pg_catalog.length(v.old) <> 1 THEN
+      RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-2: assistant.create_ai_transfer does not contain the expected text once';
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v.old, v.new);
+  END LOOP;
+END
+$do$;
+REVOKE ALL ON FUNCTION assistant.create_ai_transfer(text, uuid, text) FROM PUBLIC;
 CREATE OR REPLACE FUNCTION institution.can(p_action text, p_document_id text) RETURNS boolean
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -2260,4 +2379,4 @@ DROP FUNCTION app.shared_document_team_of(uuid, uuid);
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA evidence, app FROM ductus_evidence;
-REVOKE CREATE ON SCHEMA app, collaboration, institution FROM ductus_identity;
+REVOKE CREATE ON SCHEMA app, collaboration, institution, assistant FROM ductus_identity;

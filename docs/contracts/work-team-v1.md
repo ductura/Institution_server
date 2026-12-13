@@ -69,6 +69,8 @@ Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je v
 - **Sukobi.** Dva člana koja istodobno pišu dobivaju odgovore lanca kao i dva uređaja istog studenta: `409 stale_base` ili `chain_conflict` sa stanjem, odnosno `keep_local` uz razrješenje. Uživo dobivaju odgovor kanala: token pisanja i `conflict`, isti mehanizam kao izravne izmjene nastavnika. Ništa se ne spaja automatski.
 - **Stari vlastiti rad.** Sadašnji član ne piše ni u jedan drugi rad zadatka, uključujući vlastiti rad započet prije ulaska u tim (commit je `404 not_found`). Jedan lanac je dokument tima.
 - **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne otvara, ne čita i ne šalje ništa od dokumenta. Commit mu je `404 not_found`. Njegove ranije promjene ostaju pripisane njemu.
+- **AI prijenos.** Zapis prijenosa iz asistenta u dokument tima pripada članu koji ga šalje: tekst se uzima iz njegova razgovora na zadatku, a zapis nosi njega, ne nositelja. Odsječak smije povezati samo zapis svog autora. Bivši član ne bilježi prijenos.
+- **Stanje dijela.** Dio sadašnjeg člana je dokument tima. U `teacher.work-teams.get` `workState` zato svakog sadašnjeg člana čita iz dokumenta tima: `in_progress` čim je dokument otvoren, `submitted` dok predaja dokumenta nije povučena. To je stanje zajedničkog rada, isto za sve članove, a ne mjera tko je koliko napisao (pravilo 2). Kad je dokument predan, član više ne izlazi iz tima i nastavnik ga ne uklanja (`409 conflict`, kao za predan vlastiti dio).
 - **Nastavnik.** Nastavnik kolegija čita dokument uživo i u reprodukciji kao rad nositelja (po `documentId`). Isti je to rad, nema posebne rute.
 
 `student.work-team-document.get` i `teacher.work-team-document.get` vraćaju isto tijelo, uniju po `state`:
