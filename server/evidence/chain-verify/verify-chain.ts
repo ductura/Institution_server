@@ -14,7 +14,9 @@
 // break (segment, event number, a closed reason or field name), never an
 // input value. The daily Merkle root is the CLI's own last step. The server's
 // step replayers (external/storage) are given by the caller through
-// chainStepReplayers: this area imports only types from there.
+// chainStepReplayers: this area imports only types from there. A slides or
+// spreadsheet work is replayed by this area's own replayers (../slides,
+// ../sheet), the ones the commit check and the submission verdict use.
 import {
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
@@ -27,6 +29,11 @@ import {
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_JCS,
   REVISION_ZERO_V4_JCS,
+  SHEET_STEP_FORMAT_V1,
+  sheetRevisionZeroDocument,
+  SLIDE_STEP_FORMAT_V1,
+  SLIDES_REVISION_ZERO_JCS,
+  canonicalizeJcs,
   verifyCanonicalEvidencePayloadV2,
   verifyEvidenceChainV2,
   verifySignedEvidenceReceiptV2,
@@ -39,6 +46,8 @@ import {
   type SignedEvidenceReceiptV2,
   type VerifiedEvidencePayloadV2,
 } from "../../domain/index.ts";
+import { sheetStepReplayer } from "../sheet/index.ts";
+import { slidesStepReplayer } from "../slides/index.ts";
 
 /** A part of the chain its source could not give (the CLI's file problems). */
 export type ChainReadProblem = "file_unreadable" | "file_too_large" | "invalid_document";
@@ -218,6 +227,9 @@ export function chainStepReplayers<TV1, TV12, TV3, TV4>(factories: {
  * version are read over document v1, as before, and v3 steps over document v3.
  * v4 steps are read over document v4 (KR-V4-SRV: every text work opened since
  * 20261221230000_open_work_v4.sql), with the server's own v4 replayer.
+ * A slides work (`ductus-slide-steps-v1`) and a spreadsheet work
+ * (`ductus-sheet-steps-v1`) are read from their own revision 0, whatever the
+ * document version, with the replayers the commit check uses.
  */
 function replayerFor(
   replayers: ChainStepReplayers,
@@ -228,6 +240,14 @@ function replayerFor(
   if (format === EDIT_STEP_FORMAT_V1) return replayers.v1();
   if (format === EDIT_STEP_FORMAT_V3) return replayers.v3();
   if (format === EDIT_STEP_FORMAT_V4) return replayers.v4();
+  if (format === SLIDE_STEP_FORMAT_V1)
+    return replayOf(slidesStepReplayer, SLIDES_REVISION_ZERO_JCS);
+  if (format === SHEET_STEP_FORMAT_V1) {
+    return replayOf(
+      sheetStepReplayer,
+      canonicalizeJcs(sheetRevisionZeroDocument() as unknown as JcsJsonValue),
+    );
+  }
   return null;
 }
 

@@ -22,4 +22,4 @@ Nikakve: radi nad bajtovima koje mu preda pozivatelj.
 
 ## Što ne smije uvoziti
 
-Kao područje `evidence`: `domain`, a iz `external/storage` samo tipove. Replayere koraka (`createEditStepsV1Replayer`, `createEditStepsV1OnV2Replayer`, `createEditStepsV3Replayer`, `createEditStepsV4Replayer`) predaje pozivatelj kroz `chainStepReplayers`; CLI ih veže u `SERVER_CHAIN_REPLAYERS`.
+Kao područje `evidence`: `domain`, a iz `external/storage` samo tipove. Replayere koraka (`createEditStepsV1Replayer`, `createEditStepsV1OnV2Replayer`, `createEditStepsV3Replayer`, `createEditStepsV4Replayer`) predaje pozivatelj kroz `chainStepReplayers`; CLI ih veže u `SERVER_CHAIN_REPLAYERS`. Rad prezentacije (`ductus-slide-steps-v1`) i tablice (`ductus-sheet-steps-v1`) čita vlastitim replayerima područja (`../slides`, `../sheet`, isti kao provjera commita i presuda predaje), od njihove revizije 0 (SRV-DNEVNIK-WORKER-PRAVA, pregled #1612 t. 2), pa ni CLI ni noćna provjera takav rad ne prijavljuju kao `unsupported_format`.
