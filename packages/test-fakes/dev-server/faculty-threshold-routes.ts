@@ -4,70 +4,119 @@
 // SRV-1111). Only the administrator reads or replaces the thresholds; there are
 // none until one is written (no defaults), and the set lives per fake state.
 // The comparison is answered to the owner and the readers of a work alike, from
-// the invented shares of origin-routes. The real rules are
+// the shares of origin-routes. The real rules are
 // app.origin_thresholds_put and app.work_origin_threshold_status.
-import { FAKE_ORIGIN_SHARES } from "./origin-routes.ts";
+// NF-ORIG-SEDMA-VRSTA: the second version (...-second.*) knows unknown_input;
+// the first never lists or compares it and compares with the six shares, where
+// unknown_input is counted as pasted_unknown.
+import {
+  FAKE_ORIGIN_KINDS_WITH_UNKNOWN,
+  FAKE_ORIGIN_SHARES,
+  fakeOriginShares,
+  type FakeOriginKind,
+} from "./origin-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type Account, type State } from "./state.ts";
 
-type Threshold = {
-  origin: (typeof FAKE_ORIGIN_SHARES)[number]["kind"];
+type Threshold<Kind extends FakeOriginKind = FakeOriginKind> = {
+  origin: Kind;
   thresholdPercent: number;
   strictness: "hard" | "soft";
 };
+type Six = (typeof FAKE_ORIGIN_SHARES)[number]["kind"];
 
 const kept = new WeakMap<State, Threshold[]>();
 const isAdmin = (account: Account | null): boolean =>
   account?.roles.includes("institution_admin") ?? false;
-const ORDER = FAKE_ORIGIN_SHARES.map((share) => share.kind);
+const SEVEN: readonly FakeOriginKind[] = FAKE_ORIGIN_KINDS_WITH_UNKNOWN;
+const SIX: readonly Six[] = FAKE_ORIGIN_SHARES.map((share) => share.kind);
 
-export const FACULTY_THRESHOLD_HANDLERS: Handlers = {
-  "institution.origin-thresholds.get": ({ state, account, query }) => {
-    if (account === null) return { error: "unauthorized" };
-    if (!isAdmin(account)) return { error: "forbidden" };
-    if (Object.keys(query).length > 0) return { error: "invalid_input" };
-    return { status: 200, body: { thresholds: kept.get(state) ?? [] } };
-  },
-  "institution.origin-threshold.put": ({ state, account, params, body }) => {
-    if (account === null) return { error: "unauthorized" };
-    if (!isAdmin(account)) return { error: "forbidden" };
-    const origin = ORDER.find((kind) => kind === params.origin);
-    if (origin === undefined) return { error: "invalid_input" };
-    const next: Threshold = {
-      origin,
-      thresholdPercent: body.thresholdPercent,
-      strictness: body.strictness,
-    };
-    const before = kept.get(state) ?? [];
-    const was = before.find((threshold) => threshold.origin === origin);
-    const changed =
-      was?.thresholdPercent !== next.thresholdPercent || was?.strictness !== next.strictness;
-    kept.set(
-      state,
-      [...before.filter((threshold) => threshold.origin !== origin), next].sort(
-        (a, b) => ORDER.indexOf(a.origin) - ORDER.indexOf(b.origin),
-      ),
-    );
-    return { status: 200, body: { changed } };
-  },
-  "institution.origin-threshold.delete": ({ state, account, params }) => {
-    if (account === null) return { error: "unauthorized" };
-    if (!isAdmin(account)) return { error: "forbidden" };
-    if (!ORDER.some((kind) => kind === params.origin)) return { error: "invalid_input" };
-    kept.set(
-      state,
-      (kept.get(state) ?? []).filter((threshold) => threshold.origin !== params.origin),
-    );
-    return { status: 204 };
-  },
-  "work.origin-thresholds.get": ({ state, account, params }) => {
-    if (account === null) return { error: "unauthorized" };
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) === null) {
-      return { error: "not_found" };
-    }
-    const comparison = (kept.get(state) ?? []).map((threshold) => {
-      const share = FAKE_ORIGIN_SHARES.find((part) => part.kind === threshold.origin)!.percent;
+function kindIn<Kind extends FakeOriginKind>(
+  kinds: readonly Kind[],
+  value: unknown,
+): Kind | undefined {
+  return kinds.find((kind) => kind === value);
+}
+
+function listOf<Kind extends FakeOriginKind>(
+  state: State,
+  account: Account | null,
+  query: object,
+  kinds: readonly Kind[],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  if (!isAdmin(account)) return { error: "forbidden" as const };
+  if (Object.keys(query).length > 0) return { error: "invalid_input" as const };
+  const thresholds = (kept.get(state) ?? []).filter((threshold): threshold is Threshold<Kind> =>
+    kinds.some((kind) => kind === threshold.origin),
+  );
+  return { status: 200 as const, body: { thresholds } };
+}
+
+function putOf(
+  state: State,
+  account: Account | null,
+  value: unknown,
+  body: { thresholdPercent: number; strictness: "hard" | "soft" },
+  kinds: readonly FakeOriginKind[],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  if (!isAdmin(account)) return { error: "forbidden" as const };
+  const origin = kindIn(kinds, value);
+  if (origin === undefined) return { error: "invalid_input" as const };
+  const next: Threshold = {
+    origin,
+    thresholdPercent: body.thresholdPercent,
+    strictness: body.strictness,
+  };
+  const before = kept.get(state) ?? [];
+  const was = before.find((threshold) => threshold.origin === origin);
+  const changed =
+    was?.thresholdPercent !== next.thresholdPercent || was?.strictness !== next.strictness;
+  kept.set(
+    state,
+    [...before.filter((threshold) => threshold.origin !== origin), next].sort(
+      (a, b) => SEVEN.indexOf(a.origin) - SEVEN.indexOf(b.origin),
+    ),
+  );
+  return { status: 200 as const, body: { changed } };
+}
+
+function removeOf(
+  state: State,
+  account: Account | null,
+  value: unknown,
+  kinds: readonly FakeOriginKind[],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  if (!isAdmin(account)) return { error: "forbidden" as const };
+  const origin = kindIn(kinds, value);
+  if (origin === undefined) return { error: "invalid_input" as const };
+  kept.set(
+    state,
+    (kept.get(state) ?? []).filter((threshold) => threshold.origin !== origin),
+  );
+  return { status: 204 as const };
+}
+
+function compareOf<Kind extends FakeOriginKind>(
+  state: State,
+  account: Account | null,
+  documentId: string,
+  kinds: readonly Kind[],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const work = state.works.find((w) => w.documentId === documentId);
+  if (work === undefined || readerOf(state, work, account) === null) {
+    return { error: "not_found" as const };
+  }
+  const shares = fakeOriginShares(state, work.documentId, kinds.length === SIX.length);
+  const comparison = (kept.get(state) ?? [])
+    .filter((threshold): threshold is Threshold<Kind> =>
+      kinds.some((kind) => kind === threshold.origin),
+    )
+    .map((threshold) => {
+      const share = shares.find((part) => part.kind === threshold.origin)!.percent;
       const exceeded = share > threshold.thresholdPercent;
       const answer: "in_line" | "for_review" | "exceeded" = !exceeded
         ? "in_line"
@@ -81,6 +130,24 @@ export const FACULTY_THRESHOLD_HANDLERS: Handlers = {
         thresholdPercent: threshold.thresholdPercent,
       };
     });
-    return { status: 200, body: { comparison } };
-  },
+  return { status: 200 as const, body: { comparison } };
+}
+
+export const FACULTY_THRESHOLD_HANDLERS: Handlers = {
+  "institution.origin-thresholds.get": ({ state, account, query }) =>
+    listOf(state, account, query, SIX),
+  "institution.origin-threshold.put": ({ state, account, params, body }) =>
+    putOf(state, account, params.origin, body, SIX),
+  "institution.origin-threshold.delete": ({ state, account, params }) =>
+    removeOf(state, account, params.origin, SIX),
+  "work.origin-thresholds.get": ({ state, account, params }) =>
+    compareOf(state, account, params.documentId, SIX),
+  "institution.origin-thresholds-second.get": ({ state, account, query }) =>
+    listOf(state, account, query, SEVEN),
+  "institution.origin-threshold-second.put": ({ state, account, params, body }) =>
+    putOf(state, account, params.origin, body, SEVEN),
+  "institution.origin-threshold-second.delete": ({ state, account, params }) =>
+    removeOf(state, account, params.origin, SEVEN),
+  "work.origin-thresholds-second.get": ({ state, account, params }) =>
+    compareOf(state, account, params.documentId, SEVEN),
 };

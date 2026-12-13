@@ -4,7 +4,9 @@ import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
+  THRESHOLD_ORIGINS_WITH_UNKNOWN,
   type ThresholdOrigin,
+  type ThresholdOriginWithUnknown,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
@@ -31,6 +33,11 @@ import {
 // partial answer. The student and the teacher get the same bytes from the
 // comparison: per kind one of the three words (in_line, for_review, exceeded)
 // with the share measured and the threshold it follows from (NF-NAS-6-SRV).
+//
+// NF-ORIG-SEDMA-VRSTA (Ductus#2071): the same four routes in a second version
+// that knows the seventh kind unknown_input (.../origin-thresholds-v2 and
+// .../works/{documentId}/origin-thresholds/v2), with the same access, answers
+// and errors; only the list of kinds differs.
 const BODY_TIMEOUT_MS = 5_000;
 
 function contractOf(id: string) {
@@ -47,9 +54,38 @@ function deleteContract(id: string) {
 }
 
 /** The kind of origin of the path, or null when it is not on the closed list. */
-function originOf(value: string | undefined): ThresholdOrigin | null {
-  return THRESHOLD_ORIGINS.find((origin) => origin === value) ?? null;
+function originOf<Origin extends string>(
+  value: string | undefined,
+  order: readonly Origin[],
+): Origin | null {
+  return order.find((origin) => origin === value) ?? null;
 }
+
+type Version = {
+  readonly get: string;
+  readonly put: string;
+  readonly del: string;
+  readonly compare: string;
+  readonly origins: readonly ThresholdOriginWithUnknown[];
+  readonly second: boolean;
+};
+
+const FIRST: Version = {
+  get: "institution.origin-thresholds.get",
+  put: "institution.origin-threshold.put",
+  del: "institution.origin-threshold.delete",
+  compare: "work.origin-thresholds.get",
+  origins: THRESHOLD_ORIGINS satisfies readonly ThresholdOrigin[],
+  second: false,
+};
+const SECOND: Version = {
+  get: "institution.origin-thresholds-second.get",
+  put: "institution.origin-threshold-second.put",
+  del: "institution.origin-threshold-second.delete",
+  compare: "work.origin-thresholds-second.get",
+  origins: THRESHOLD_ORIGINS_WITH_UNKNOWN,
+  second: true,
+};
 
 export type FacultyThresholdRoutesOptions = {
   readonly withActor: WithActor;
@@ -57,17 +93,21 @@ export type FacultyThresholdRoutesOptions = {
   readonly recordActivity?: (token: string) => Promise<unknown>;
 };
 
-export function createFacultyThresholdRoutes({
-  withActor,
-  recordActivity: touch,
-}: FacultyThresholdRoutesOptions): Route[] {
+export function createFacultyThresholdRoutes(options: FacultyThresholdRoutesOptions): Route[] {
+  return [...routesOf(options, FIRST), ...routesOf(options, SECOND)];
+}
+
+function routesOf(
+  { withActor, recordActivity: touch }: FacultyThresholdRoutesOptions,
+  version: Version,
+): Route[] {
   const thresholds = createFacultyThresholds(withActor);
-  const get = contractOf("institution.origin-thresholds.get");
-  const put = contractOf("institution.origin-threshold.put");
-  const del = deleteContract("institution.origin-threshold.delete");
-  const compare = contractOf("work.origin-thresholds.get");
+  const get = contractOf(version.get);
+  const put = contractOf(version.put);
+  const del = deleteContract(version.del);
+  const compare = contractOf(version.compare);
   const input = put.contract.request.body;
-  if (input === undefined) throw new Error("no request body of institution.origin-threshold.put");
+  if (input === undefined) throw new Error(`no request body of ${version.put}`);
 
   function unavailable(response: Parameters<typeof sendProblem>[0], id: string, error: unknown) {
     reportServerError("route", error, requestIdOf(response), id);
@@ -84,7 +124,9 @@ export function createFacultyThresholdRoutes({
       if (queryAt >= 0 && new URLSearchParams(target.slice(queryAt + 1)).size > 0) {
         return sendProblem(response, 422, "invalid_input");
       }
-      const result = await thresholds.read(token);
+      const result = version.second
+        ? await thresholds.readSecond(token)
+        : await thresholds.read(token);
       if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
       if (result.status === "forbidden") return sendProblem(response, 403, "forbidden");
       if (result.status !== "ok")
@@ -117,7 +159,7 @@ export function createFacultyThresholdRoutes({
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
-      const origin = originOf(params?.origin);
+      const origin = originOf(params?.origin, version.origins);
       if (origin === null || !Value.Check(input, json.value)) {
         return sendProblem(response, 422, "invalid_input");
       }
@@ -142,7 +184,7 @@ export function createFacultyThresholdRoutes({
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return refuse(response, 401, "unauthorized");
-      const origin = originOf(params?.origin);
+      const origin = originOf(params?.origin, version.origins);
       if (origin === null) return sendProblem(response, 422, "invalid_input");
       const result = await thresholds.clear(token, origin);
       if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
@@ -163,7 +205,9 @@ export function createFacultyThresholdRoutes({
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
       const documentId = workIdFromPath(params?.documentId ?? "");
       if (documentId === null) return sendProblem(response, 404, "not_found");
-      const result = await thresholds.compare(token, documentId);
+      const result = version.second
+        ? await thresholds.compareSecond(token, documentId)
+        : await thresholds.compare(token, documentId);
       if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
       if (result.status === "forbidden" || result.status === "invalid") {
         return sendProblem(response, 404, "not_found");

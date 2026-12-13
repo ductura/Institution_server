@@ -1,0 +1,91 @@
+# Sastav podrijetla v2: sedma vrsta `unknown_input` i upis promjena
+
+**Status: ugovor zadatka NF-ORIG-SEDMA-VRSTA** (`origin-composition-unknown-input`, `Risk: critical`). Nalog orkestratora: Ductus#2071 (c.7664131524), „nakon F4”. Polazište: ORIG-VRSTA-SRV (Daniel 9. 12. 2026.) uveo je vrstu `unknown_input` samo u rasponima i najavio da „posebna sedma vrsta u udjelima dolazi tek nakon F4” ([origin-segments-v1.md](origin-segments-v1.md)). Ugovor je aditivan: sedam novih ruta, nijedna postojeća ruta ni oblik odgovora se ne mijenja. API 1.328.0.
+
+Kod:
+
+- migracija `db/main/migrations/20261223390000_origin_change_unknown_input.sql`;
+- pgTAP `db/main/tests/354-origin-unknown-input.sql`, redci u `030-institution-access-matrix.sql`;
+- rute u `server/contracts/routes/origin-composition.ts` i `origin-thresholds.ts`, vektori `server/contracts/vectors/work.origin-composition-second.get.json`, `work.origin-changes.post.json`, `work.origin-change-explanation.post.json`, `institution.origin-thresholds-second.get.json`, `institution.origin-threshold-second.put.json`, `institution.origin-threshold-second.delete.json`, `work.origin-thresholds-second.get.json`;
+- priključci baze `server/database/origin-kind/`, `server/database/faculty-thresholds/`; HTTP rub `server/http/origin-composition/` i `server/http/faculty-thresholds/` (već montirani u `server/server.ts`);
+- lažni dev server `packages/test-fakes/dev-server/origin-routes.ts` i `faculty-threshold-routes.ts`.
+
+## Zašto nova verzija
+
+`work.origin-composition.get` obećava „uvijek svih šest vrsta ovim redom” (`minItems`/`maxItems` 6, zatvoren popis `kind`), a pragovi isto. Sedma vrijednost zatvorenog popisa postojeće rute lomi klijente v1 (`contracts:breaking`), a nova obvezna stavka u nizu također. Zato sedma vrsta ima zasebne rute druge verzije: nova ruta je minor. Identifikator rute ne smije imati znamenke (`server/contracts/check.ts`), pa nosi riječ `second`, a putanja `v2` (kao [faculty-exam-terms-v2.md](faculty-exam-terms-v2.md)).
+
+## Načela
+
+- Udio kaže **odakle je tekst došao, nikad tko ga je napisao**. Nema modela, klasifikatora, ocjene ni rangiranja; prikaz ostaje uz napomenu „nije dokaz autorstva” (C-6, P-1). Ništa se ne zbraja preko vrsta u „udio asistenta” (D-260).
+- `unknown_input`: tekst čiji izvor nije potvrđen kao tipkanje, lijepljenje, uvoz ni asistent. Zatvoren popis v2, ovim redom: `typed`, `assistant_inserted`, `assistant_match`, `imported_file`, `pasted_known`, `pasted_unknown`, `unknown_input`.
+- **v1 ostaje bajt-isti po obliku.** U v1 se promjena vrste `unknown_input` broji kao `pasted_unknown`. Klijent koji zna šest vrsta tako je čita kao neobjašnjeno lijepljenje, a nikad kao `typed`. Isto pravilo već vrijedi za raspone (ORIG-VRSTA-SRV). Osnovica (`basis`) je u obje verzije ista: sve zabilježene promjene rada.
+- Isti odgovor za studenta vlasnika i za čitatelje rada (nastavnik kolegija, nastavnik seminarske grupe, mentor), kroz `app.origin_work_access` (C-23). Tuđe, nepoznato i neispravno je isti 404.
+- Nema teksta, tipke, vremena, brzine ni izvedene mjere. Nova ruta upisa ne uvodi provjeru vremena: D-316 vrijedi samo za raspone.
+
+## Rute
+
+| Ruta                                                         | Operacija                                    | Pristup                   | Tijelo                             | Odgovor |
+| ------------------------------------------------------------ | -------------------------------------------- | ------------------------- | ---------------------------------- | ------- |
+| `GET /api/v1/works/{documentId}/origin-composition/v2`       | `work.origin-composition-second.get`         | `owner_or_course_teacher` | —                                  | 200     |
+| `POST /api/v1/works/{documentId}/origin-changes`             | `work.origin-changes.post`                   | `student_owner`           | `{ kind, characters }`             | 201     |
+| `POST /api/v1/works/{documentId}/origin-changes/explanation` | `work.origin-change-explanation.post`        | `student_owner`           | `{ changeId }`                     | 200     |
+| `GET /api/v1/institution/origin-thresholds-v2`               | `institution.origin-thresholds-second.get`   | `institution_admin`       | —                                  | 200     |
+| `PUT /api/v1/institution/origin-thresholds-v2/{origin}`      | `institution.origin-threshold-second.put`    | `institution_admin`       | `{ thresholdPercent, strictness }` | 200     |
+| `DELETE /api/v1/institution/origin-thresholds-v2/{origin}`   | `institution.origin-threshold-second.delete` | `institution_admin`       | —                                  | 204     |
+| `GET /api/v1/works/{documentId}/origin-thresholds/v2`        | `work.origin-thresholds-second.get`          | `owner_or_course_teacher` | —                                  | 200     |
+
+Popis pragova ustanove ima putanju `origin-thresholds-v2`, jer bi se `/origin-thresholds/v2` preklapao s `/origin-thresholds/{origin}`.
+
+### `work.origin-composition-second.get`
+
+```
+200 {
+  parts: [ { kind, percent, characters, changes } ],   // točno 7, redom popisa v2
+  basis: { characters, changes }                         // sve zabilježene promjene rada
+}
+```
+
+`percent` je `round(100 * characters / basis.characters, 1)`, a 0 dok je osnovica 0. Polja `characters`, `changes` i `basis` su obvezna (nova ruta nema starih klijenata). Greške: 401, 404, 503.
+
+### `work.origin-changes.post` (granica SRV-0910)
+
+Student vlasnik bilježi jednu promjenu podrijetla, točno `{ kind, characters }`. `kind` je jedna od `typed`, `assistant_inserted`, `assistant_match`, `imported_file`, `pasted_unknown`, `unknown_input`. `pasted_known` nastaje samo objašnjenjem lijepljenja. `characters` je cijeli broj od 1 do 10 000 000. Svaka promjena je novi zapis i nikad se ne prepisuje (`evidence.origin_change`, samo dodavanje). Odgovor 201 `{ changeId }`, a `work.origin-segments.post` uz taj `changeId` veže raspon (`pasted_known` samo uz objašnjenu promjenu).
+
+- 422 `invalid_input`: tijelo koje nije točno ovo (i `pasted_known`, nula znakova, nepoznat ključ).
+- 404 `not_found`: svatko osim vlasnika rada (i nastavnik) te nepoznat ili neispravan rad.
+- Ostalo: 401, 415, 400 `invalid_json`, 413, 408, 403 (zaštita mutacije), 503.
+
+### `work.origin-change-explanation.post`
+
+Student vlasnik objašnjava jedno zabilježeno lijepljenje, točno `{ changeId }`. Promjena vrste `pasted_unknown` tog rada postaje `pasted_known`, a izvorna vrsta ostaje zapisana (`original_kind`). Odgovor 200 `{ explained }`. `false` znači da se ništa nije promijenilo, jer promjena nije neobjašnjeno lijepljenje tog rada: nepoznata, tuđeg rada, već objašnjena ili druge vrste, pa i `unknown_input`. Odgovor ne kaže koji je slučaj, pa ništa ne otkriva o tuđim zapisima. Greške kao kod upisa promjene.
+
+`unknown_input` se ne objašnjava: objašnjenje je samo za lijepljenje (P-1), a proširenje bi bilo nova odluka.
+
+### Pragovi v2
+
+Iste semantike kao v1 ([SRV-1111](../../server/contracts/routes/origin-thresholds.ts)): nema zadanih pragova, prag je cijeli postotak 0–100, `hard` ili `soft`. Svaka izmjena i uklanjanje bilježi se u revizijski trag u istoj transakciji. Usporedba daje jednu od tri riječi (`in_line`, `for_review`, `exceeded`) s `measuredPercent` (X) i `thresholdPercent` (Y), a `in_line` je uvijek X ≤ Y. Razlika je samo popis vrsta:
+
+- v2 popis i usporedba znaju sedam vrsta. X je udio iz `work.origin-composition-second.get`, dakle `pasted_unknown` i `unknown_input` svaki sa svojim udjelom.
+- v1 popis (`institution.origin-thresholds.get`) nikad ne prikazuje prag `unknown_input`. v1 usporedba ga ne uspoređuje, a `pasted_unknown` uspoređuje s udjelom iz v1 sastava, gdje je `unknown_input` pribrojen `pasted_unknown`. Tako je X u v1 uvijek jednak udjelu koji v1 klijent vidi.
+- Prag `unknown_input` postavlja se i uklanja samo kroz v2 (`PUT`/`DELETE .../origin-thresholds-v2/unknown_input`). v1 `PUT` i `DELETE` ga ne poznaju (422), kao i prije.
+
+Isti rad za `pasted_unknown` može zato imati različito stanje u v1 i v2. To je namjerno: svaka verzija uspoređuje udjele koje sama prikazuje.
+
+## Pohrana
+
+Migracija `20261223390000_origin_change_unknown_input.sql`:
+
+- provjera vrste u `evidence.origin_change`, `institution.origin_threshold` i `audit.origin_threshold_event` proširena je na `unknown_input`. Postojeći retci ostaju valjani.
+- `app.work_origin_record`, `app.origin_threshold_put` i `app.origin_threshold_clear` primaju `unknown_input`; potpis, vlasnik i prava su nepromijenjeni. `pasted_known` je i dalje ZD422 pri upisu.
+- `app.origin_composition_of` (v1) broji `unknown_input` kao `pasted_unknown`; `app.origin_thresholds_read` (v1) izostavlja `unknown_input`. `app.work_origin_threshold_status` (v1) je nepromijenjen: spaja šest vrsta sastava v1, pa prag `unknown_input` u njemu ne nastaje.
+- nove funkcije: `app.origin_composition_v2_of` (vlasnik `ductus_evidence`, izvršava samo `ductus_identity`), `app.work_origin_composition_v2`, `app.origin_thresholds_read_v2` i `app.work_origin_threshold_status_v2` (vlasnik `ductus_identity`, izvršava samo `ductus_app`). Sve su SECURITY DEFINER s praznim `search_path`. Pristup je isti kao u prvoj verziji: `app.origin_work_access` za rad, `app.origin_threshold_admin` za pragove.
+
+## Usklađivanje WEB-a
+
+WEB (`ductura/Institution_front_web_chrome`) prelazi na nove rute zasebnim zadatkom, nakon izvatka ugovora (`izvadak-ugovora.mjs --out src/client <op…>`) sa sedam operacija iz tablice. Dok to ne napravi, v1 prikaz ostaje ispravan: `unknown_input` čita kao neobjašnjeno lijepljenje. Karta podrijetla i dalje čita raspone s `unknownInput: true`.
+
+## Poznate granice
+
+- Promjena podrijetla je ono što je klijent zabilježio, kao i u SRV-0910: poslužitelj provjerava oblik, vlasništvo i granice, ali ne uspoređuje promjenu s tekstom revizije.
+- Provjera fizičke mogućnosti iz D-316 vrijedi samo za raspone. Na promjene se ne primjenjuje, jer bi to bila šira upotreba vremena, a ona traži novu odluku.
+- Retci `unknown_input` u rasponima i u promjenama nisu povezani: raspon `unknown_input` i dalje ne nosi `changeId` (422 na žici).
