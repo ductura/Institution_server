@@ -1458,6 +1458,19 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.reports-export.get:query": (() => {
+  const local0 = /^\d{4}-W\d{2}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['report'] === 'activity')) || ((value['report'] === 'totals')) || ((value['report'] === 'mentor-workload'))) &&
+      (value['week'] !== undefined ? ((typeof value['week'] === 'string') && local0.test(value['week'])) : true) &&
+      (value['programme'] !== undefined ? ((((value['programme'] === 'undergraduate')) || ((value['programme'] === 'graduate')) || ((value['programme'] === 'integrated')) || ((value['programme'] === 'unknown')))) : true) &&
+      (value['format'] === 'csv') &&
+      Object.getOwnPropertyNames(value).every(key => ['report', 'week', 'programme', 'format'].includes(key))
+    )
+  }
+  })(),
   "institution.retention.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
