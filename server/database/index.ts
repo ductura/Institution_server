@@ -729,6 +729,8 @@ export {
   type EvidenceExportSource,
   type EvidenceExportSourceRead,
 } from "./evidence-export/index.ts";
+// SRV-DNEVNIK-WORKER-PRAVA: the worker's reads for the nightly chain check of the writing record.
+export * from "./worker-nightly-chain/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,
