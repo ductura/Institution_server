@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(9737);
+SELECT plan(9738);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -546,6 +546,8 @@ SELECT bag_eq(
         'deadline_request: deadline_request_guard 27 O', 'deadline_request: deadline_request_no_truncate 34 O',
         -- STU-PRODUZENJE-ZAHTJEV: the trail of every request is written by a trigger, after the insert or the update (344-deadline-extension-request.sql).
         'deadline_request: deadline_request_trail 21 O',
+        -- NF-S-PRODULJ-OBAV: the teachers are told of a new request, the student of a decision (365-notification-deadline-requests.sql).
+        'deadline_request: deadline_request_notify 21 O',
         'course_member: course_member_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
@@ -1124,6 +1126,9 @@ SELECT bag_eq(
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
     'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- NF-S-PRODULJ-OBAV: the notifications of a request and of its decision (365-notification-deadline-requests.sql).
+    'notify_deadline_request() definer',
+    'list_deadline_request_notifications(p_before uuid) definer app',
     -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
     'list_assessment_objection_notifications(p_before uuid) definer app',
     'assessment_objection_trail(p_before uuid) definer app',
@@ -1187,6 +1192,15 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.submission_work_of(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'NF-N-OBAV-SRV: only its owner and the identity role read the work of a submission, never ductus_app'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.student_assignment_has_work(uuid,uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-S-PRODULJ-OBAV: only its owner and the identity role (the retention sweep) ask whether a student has a work'
 );
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
@@ -5205,7 +5219,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.delete_comment(uuid)'), ('collaboration.delete_comment_template(uuid)'),
   ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
-  -- SRV-BILJESKE-RAD: every role, relation, place and bound cell is in 364-teacher-note-anchor.sql.
+  -- SRV-BILJESKE-RAD: every role, relation, place and bound cell is in 365-teacher-note-anchor.sql.
   ('collaboration.create_teacher_note_v2(text,text,jsonb,uuid,uuid)'), ('collaboration.list_teacher_notes_v2(text)'),
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
   -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
@@ -5331,6 +5345,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
   -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 354-retention-warning.sql.
   ('institution.list_retention_warning_notifications(uuid)'),
+  -- NF-S-PRODULJ-OBAV: every actor and case is in 365-notification-deadline-requests.sql.
+  ('institution.list_deadline_request_notifications(uuid)'),
   ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
   ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
   ('collaboration.teacher_assessment_objections(uuid)'),
@@ -5413,7 +5429,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
   ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
   -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
-  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)');
+  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)'),
+  -- SRV-PLAN-DORADE: every role, relation, input and institution cell is in 364-collaboration-revision-plan-marks.sql.
+  ('collaboration.create_marked_revision_plan(text,bigint,jsonb)'), ('collaboration.list_revision_plan_marks(text)'),
+  ('collaboration.list_revision_plan_reviews(text)'), ('collaboration.request_revision_plan_review(text,uuid,text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

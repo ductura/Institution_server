@@ -426,6 +426,9 @@ ALTER TABLE collaboration.consultation_task_detail DISABLE TRIGGER consultation_
 ALTER TABLE collaboration.revision_plan DISABLE TRIGGER revision_plan_no_truncate;
 ALTER TABLE collaboration.revision_plan_item DISABLE TRIGGER revision_plan_item_no_truncate;
 ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_no_truncate;
+-- The marks and reviews of a plan (SRV-PLAN-DORADE) are reached by the same cascade; they are append only.
+ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_no_truncate;
+ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',
