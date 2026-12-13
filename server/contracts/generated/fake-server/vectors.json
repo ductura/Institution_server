@@ -79135,7 +79135,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.325.0",
+        "apiVersion": "1.326.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -79151,7 +79151,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.325.0",
+        "apiVersion": "1.326.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -179253,6 +179253,7 @@
       },
       "body": {
         "reviewedRevision": null,
+        "reviewedAt": null,
         "currentRevision": 4,
         "fromRevision": null,
         "toRevision": 4,
@@ -179281,6 +179282,7 @@
       },
       "body": {
         "reviewedRevision": 4,
+        "reviewedAt": "2026-11-21T09:00:00.000Z",
         "currentRevision": 6,
         "fromRevision": 4,
         "toRevision": 4,
@@ -179309,6 +179311,7 @@
       },
       "body": {
         "reviewedRevision": 3,
+        "reviewedAt": "2026-11-21T09:00:00.000Z",
         "currentRevision": 9,
         "fromRevision": 2,
         "toRevision": 5,
@@ -179478,6 +179481,7 @@
       },
       "body": {
         "reviewedRevision": null,
+        "reviewedAt": null,
         "currentRevision": 4,
         "fromRevision": null,
         "toRevision": 4,
@@ -179505,6 +179509,7 @@
       },
       "body": {
         "reviewedRevision": 4,
+        "reviewedAt": "2026-11-21T09:00:00.000Z",
         "currentRevision": 6,
         "fromRevision": 4,
         "toRevision": 4,
@@ -179532,6 +179537,7 @@
       },
       "body": {
         "reviewedRevision": 2,
+        "reviewedAt": "2026-11-21T09:00:00.000Z",
         "currentRevision": 6,
         "fromRevision": 2,
         "toRevision": 4,

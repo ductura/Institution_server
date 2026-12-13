@@ -414,6 +414,16 @@ const BlockMove = closed({
   to: MovePlace,
 });
 
+/**
+ * SRV-V21-REVIEWEDAT: when the caller last marked the work reviewed (the
+ * reviewedAt of work.review.post), null exactly when reviewedRevision is null.
+ * Optional only because a field added to a published response must be
+ * (scripts/check-breaking.ts); this server always sends it.
+ */
+const ReviewedAt = Type.Union([Instant, Type.Null()]);
+const REVIEWED_AT_TEXT =
+  " reviewedAt is when the caller last marked the work reviewed (the reviewedAt of work.review.post), null exactly when reviewedRevision is null; the server always sends it.";
+
 export const workChangesSinceReviewGet = defineRoute({
   id: "work.changes-since-review.get",
   method: "GET",
@@ -427,9 +437,11 @@ export const workChangesSinceReviewGet = defineRoute({
     {
       status: 200,
       description:
-        "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions.",
+        "the changes of the round since the last review, between two submitted revisions. fromRevision is the last submission at or before reviewedRevision and toRevision is the last submission of the work. currentRevision reports how far the live text is. blocks and moves describe only the submitted range. If a submission is missing or the range is empty, changed is false and both lists are empty. The server always sends fromRevision and toRevision. moves names blocks that kept their id. moved means the same text at another position. changed means the same id with different text. changed is true if there is a move entry or a block is added or removed, including when moved blocks have identical text. from and to give the block index and nearest preceding heading (null before the first heading) in the two submitted revisions." +
+        REVIEWED_AT_TEXT,
       body: closed({
         reviewedRevision: Type.Union([Revision, Type.Null()]),
+        reviewedAt: Type.Optional(ReviewedAt),
         currentRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
         fromRevision: Type.Optional(Type.Union([Revision, Type.Null()])),
         toRevision: Type.Optional(Type.Union([Revision, Type.Null()])),
@@ -501,9 +513,11 @@ export const workChangesSinceReviewStructuredGet = defineRoute({
     {
       status: 200,
       description:
-        "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable.",
+        "Text, tables and code blocks from the two submitted revisions only. Tables carry rows and layout attributes, and code blocks preserve line breaks. Moves name stable block IDs and positions in the submitted revisions. When there is no submitted range, changed is false and both lists are empty. If a submitted block cannot be projected, the whole comparison is unavailable." +
+        REVIEWED_AT_TEXT,
       body: closed({
         reviewedRevision: Type.Union([Revision, Type.Null()]),
+        reviewedAt: Type.Optional(ReviewedAt),
         currentRevision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
         fromRevision: Type.Union([Revision, Type.Null()]),
         toRevision: Type.Union([Revision, Type.Null()]),

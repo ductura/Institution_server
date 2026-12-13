@@ -19,6 +19,10 @@
 // one and a withdrawn one alike: each was handed in, with its receipt). The
 // state is read again after the history (READ COMMITTED gives each statement
 // its own snapshot), so a submission made between the reads is never an error.
+//
+// SRV-V21-REVIEWEDAT: the state is read through get_work_review_v2
+// (20261223360000), get_work_review's body with the instant of the mark
+// added; the revision and its instant are both there or both null.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export type CommentDraft = {
@@ -45,6 +49,11 @@ export type CommentDelayResult<T> = ({ readonly status: "ok" } & T) | CommentDel
 /** The reviewed revision (null before the first review) and the current one. */
 export type WorkReviewState = {
   readonly reviewedRevision: number | null;
+  /**
+   * When the caller last marked the work reviewed (SRV-V21-REVIEWEDAT), ISO
+   * 8601; null exactly when reviewedRevision is null.
+   */
+  readonly reviewedAt: string | null;
   readonly currentRevision: number;
   /**
    * The revision of every submission of the work, ascending and distinct,
@@ -123,7 +132,7 @@ const SQL = {
   markReviewed:
     'SELECT reviewed_revision::text AS "reviewedRevision", reviewed_at AS "reviewedAt" FROM collaboration.mark_work_reviewed($1)',
   reviewState:
-    'SELECT reviewed_revision::text AS "reviewedRevision", current_revision::text AS "currentRevision" FROM collaboration.get_work_review($1)',
+    'SELECT reviewed_revision::text AS "reviewedRevision", reviewed_at AS "reviewedAt", current_revision::text AS "currentRevision" FROM collaboration.get_work_review_v2($1)',
   work: 'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)',
   submittedRound:
     'SELECT from_revision::text AS "fromRevision", to_revision::text AS "toRevision" FROM app.my_submitted_round($1)',
@@ -245,8 +254,11 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
 
   const reviewRow = async (tx: ActorTransaction, documentId: string) => {
     const row = await one(tx, SQL.reviewState, [documentId]);
+    // The revision and its instant come from one row of the mark: both or neither.
+    if ((row.reviewedRevision === null) !== (row.reviewedAt === null)) throw new Malformed();
     return {
       reviewedRevision: row.reviewedRevision === null ? null : revision(row.reviewedRevision),
+      reviewedAt: row.reviewedAt === null ? null : instant(row.reviewedAt),
       currentRevision: revision(row.currentRevision),
     };
   };

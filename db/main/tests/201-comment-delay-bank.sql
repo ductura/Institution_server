@@ -40,19 +40,21 @@ SELECT is_empty(
         'collaboration.reply_comment_draft(text,uuid,text)'::regprocedure, 'collaboration.list_comment_drafts(text)'::regprocedure,
         'collaboration.discard_comment_draft(uuid)'::regprocedure, 'collaboration.publish_comments(text)'::regprocedure,
         'collaboration.mark_work_reviewed(text)'::regprocedure, 'collaboration.get_work_review(text)'::regprocedure,
-        'collaboration.delete_work_reviews(text,uuid)'::regprocedure)
+        'collaboration.delete_work_reviews(text,uuid)'::regprocedure, 'collaboration.get_work_review_v2(text)'::regprocedure)
         AND (NOT p.prosecdef OR p.proowner <> 'ductus_identity'::regrole OR NOT 'search_path=""' = ANY (p.proconfig)) $$,
-  'the eight functions are SECURITY DEFINER functions of the identity role with an empty search_path');
+  'the nine functions are SECURITY DEFINER functions of the identity role with an empty search_path');
 SELECT bag_eq(
   $$ SELECT r || ' ' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence', 'ductus_test_stranger']) AS r
       CROSS JOIN unnest(ARRAY['collaboration.create_comment_draft(text,text,jsonb)', 'collaboration.reply_comment_draft(text,uuid,text)',
         'collaboration.list_comment_drafts(text)', 'collaboration.discard_comment_draft(uuid)', 'collaboration.publish_comments(text)',
-        'collaboration.mark_work_reviewed(text)', 'collaboration.get_work_review(text)', 'collaboration.delete_work_reviews(text,uuid)']) AS f
+        'collaboration.mark_work_reviewed(text)', 'collaboration.get_work_review(text)', 'collaboration.delete_work_reviews(text,uuid)',
+        'collaboration.get_work_review_v2(text)']) AS f
       WHERE has_function_privilege(r, f, 'EXECUTE') $$,
   $$ VALUES ('ductus_app collaboration.create_comment_draft(text,text,jsonb)'), ('ductus_app collaboration.reply_comment_draft(text,uuid,text)'),
             ('ductus_app collaboration.list_comment_drafts(text)'), ('ductus_app collaboration.discard_comment_draft(uuid)'),
             ('ductus_app collaboration.publish_comments(text)'), ('ductus_app collaboration.mark_work_reviewed(text)'),
-            ('ductus_app collaboration.get_work_review(text)'), ('ductus_retention collaboration.delete_work_reviews(text,uuid)') $$,
+            ('ductus_app collaboration.get_work_review(text)'), ('ductus_app collaboration.get_work_review_v2(text)'),
+            ('ductus_retention collaboration.delete_work_reviews(text,uuid)') $$,
   'the web role drafts, publishes and records reviews; only the retention role deletes marks');
 SELECT ok(NOT has_function_privilege('ductus_app', 'collaboration.document_revision(text)', 'EXECUTE'),
   'the web role cannot read a revision directly');
@@ -213,8 +215,27 @@ RESET ROLE;
 SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision || '/' || current_revision FROM collaboration.get_work_review('doc-a') $$)::text IS NULL, true,
   'before any review the reviewed revision is empty (null) and the current one is 1');
 SELECT is(pg_temp.ask('vesna', $$ SELECT current_revision FROM collaboration.get_work_review('doc-a') $$), '1', 'the current revision is read');
+-- SRV-V21-REVIEWEDAT (20261223360000): get_work_review_v2 adds the instant
+-- of the mark and nothing else; before a review both are null.
+SELECT is(pg_temp.ask('vesna', $$ SELECT coalesce(reviewed_revision::text, 'none') || '/' || coalesce(reviewed_at::text, 'none') || '/' || current_revision
+    FROM collaboration.get_work_review_v2('doc-a') $$), 'none/none/1',
+  'v2: before any review the reviewed revision and its instant are null and the current one is 1');
 SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision FROM collaboration.mark_work_reviewed('doc-a') $$), '1',
   'Vesna marks revision 1 as reviewed');
+SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision || '/' || current_revision || '/' || (reviewed_at IS NOT NULL)
+    FROM collaboration.get_work_review_v2('doc-a') $$), '1/1/true',
+  'v2: after the review the reviewed revision, the current one and an instant are read');
+SELECT is((SELECT reviewed_at FROM collaboration.work_review WHERE document_id = 'doc-a' AND teacher_id = pg_temp.id('vesna'))::text,
+  pg_temp.ask('vesna', $$ SELECT reviewed_at FROM collaboration.get_work_review_v2('doc-a') $$),
+  'v2: the instant read back is the one mark_work_reviewed stored');
+SELECT is(pg_temp.ask('marko', $$ SELECT coalesce(reviewed_revision::text, 'none') || '/' || coalesce(reviewed_at::text, 'none')
+    FROM collaboration.get_work_review_v2('doc-a') $$), 'none/none',
+  'v2: the mark and its instant are the teacher''s own: another teacher of the work has neither');
+SELECT is(pg_temp.ask(a.name, $$ SELECT reviewed_at FROM collaboration.get_work_review_v2('doc-a') $$), 'ZD403: forbidden',
+  'v2: ' || a.name || ' reads no review instant')
+FROM (VALUES ('ana'), ('dora'), ('petra'), ('tomo')) AS a (name);
+SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_at FROM collaboration.get_work_review_v2('doc-nema') $$), 'ZD403: forbidden',
+  'v2: a missing work reads as a forbidden one');
 SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision FROM collaboration.get_work_review('doc-a') $$), '1', 'it is read back');
 SELECT is(pg_temp.ask('marko', $$ SELECT coalesce(reviewed_revision::text, 'none') FROM collaboration.get_work_review('doc-a') $$), 'none',
   'the mark is the teacher''s own: another teacher of the work has none');
@@ -234,6 +255,10 @@ RESET ROLE;
 SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision || '/' || current_revision FROM collaboration.get_work_review('doc-a') $$), '1/2',
   'after the student writes on, the reviewed revision stays 1 and the current one is 2');
 SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision FROM collaboration.mark_work_reviewed('doc-a') $$), '2', 'a new review moves the mark to 2');
+SELECT is(pg_temp.ask('vesna', $$ SELECT reviewed_revision || '/' || current_revision FROM collaboration.get_work_review_v2('doc-a') $$)
+    || '/' || ((SELECT reviewed_at FROM collaboration.work_review WHERE document_id = 'doc-a' AND teacher_id = pg_temp.id('vesna'))::text
+               = pg_temp.ask('vesna', $$ SELECT reviewed_at FROM collaboration.get_work_review_v2('doc-a') $$)),
+  '2/2/true', 'v2: after the new review the instant read is the new mark''s');
 SELECT is((SELECT count(*) FROM collaboration.work_review WHERE document_id = 'doc-a'), 1::bigint, 'the mark is one row per teacher and work');
 
 -- 7. Nothing written in the evidence schema's chain by comments or drafts beyond the revisions inserted above.
