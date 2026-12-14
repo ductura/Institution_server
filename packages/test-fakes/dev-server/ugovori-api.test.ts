@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { NOTICE_TEMPLATE_VERSION } from "../../../server/institution/index.ts";
+
 import { createState, IDS } from "./index.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
 
@@ -27,7 +29,11 @@ describe("dev fake server: contracts ahead of their handlers", () => {
     const url = `/api/v1/student/assignments/${IDS.assignment}/notice`;
     const notice = await send(state, url, { headers: await signIn(state, "student") });
     expect(contractProblems("student.notice.get", notice)).toEqual([]);
-    expect(notice.json).toMatchObject({ versionNo: 1, acknowledgedAt: expect.any(String) });
+    expect(notice.json).toMatchObject({
+      versionNo: 1,
+      templateVersion: NOTICE_TEMPLATE_VERSION,
+      acknowledgedAt: expect.any(String),
+    });
     expect((await send(state, url, { headers: await signIn(state, "student-2") })).status).toBe(
       404,
     );
