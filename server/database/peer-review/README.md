@@ -1,6 +1,6 @@
 # server/database/peer-review
 
-Adapter anonimne recenzije `createPeerReviewStore(withActor)` za svaku radnju pokreće jednu transakciju `withActor`. Koristi funkcije sheme `app` iz migracija `20261219340000` i `20261223840000`.
+Adapter anonimne recenzije `createPeerReviewStore(withActor)` za svaku radnju pokreće jednu transakciju `withActor`. Koristi funkcije sheme `app` iz migracija `20261219340000` i `20261223860000`.
 
 - Nastavnik koristi `set_peer_review_round_v2`, `peer_review_round_v2`, `allocate_peer_review`, `peer_review_overview_v2`, `peer_review_detail`, `moderate_peer_review` i `withdraw_peer_review`.
 - Student koristi `peer_review_tasks_v2`, `peer_review_work`, `peer_review_task_info`, `add_peer_review_v2`, `peer_reviews_received_v2` i `respond_peer_review`.

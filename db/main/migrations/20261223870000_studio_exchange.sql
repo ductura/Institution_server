@@ -575,6 +575,6 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 -- Forward only as in 20261223820000, whose sweep this migration extends.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'studio_exchange (20261223850000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'studio_exchange (20261223870000) does not go down; recreate the local database';
 END
 $$;

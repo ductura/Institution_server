@@ -1,4 +1,4 @@
-// In-memory counterpart of 20261223850000_studio_exchange.sql.
+// In-memory counterpart of 20261223870000_studio_exchange.sql.
 // The authenticated account chooses neither its role nor its side in a pair.
 import { randomUUID } from "node:crypto";
 
