@@ -6,7 +6,7 @@ Korak 8 [karte servera](../server-map.md#3-tok-jednog-zahtjeva) traži postojeć
 
 Operater je i dalje postojeći račun s važećim retkom u `identity.platform_operator`. Uloga administratora aplikacije ili mrežnog inženjera sama ne upisuje taj redak. Migracija ne imenuje nijednog operatera i ne daje pristup sadržaju radova.
 
-Ovaj korak uvodi trajni izvor potvrde i čitanje stanja. Sam ne priključuje operaterske putanje u `server.ts`; priključak mora koristiti stvarnu provjeru potpisa WebAuthna i izričito konfigurirane dopuštene mreže. Zadani `NO_OPERATORS` i `NO_SECOND_FACTOR` ostaju zatvoreni.
+`server/server.ts` priključuje čitanje članstva i potvrde kroz `createOperatorPolicyFor` kada je `OPERATOR_ALLOWED_NETWORKS` valjan i neprazan. Bez konfiguriranih mreža ostaju zatvoreni zadani `NO_OPERATORS` i `NO_SECOND_FACTOR`; nevaljana konfiguracija odbija pokretanje. Priključak ne dodaje operatere niti mijenja ovlasti drugih uloga.
 
 ## Potvrda u bazi
 
@@ -45,6 +45,23 @@ Svako čitanje ponovno provjerava sesiju, članstvo i opoziv ključa, bez predme
 
 - `db/main/tests/381-operator-session-factor.sql`: prisilan RLS, prava svih uloga, granice argumenata, zabrana potvrđivanja kroz aplikacijski SQL, odvajanje sesija, brojač, rok, opoziv i odjava.
 - `tests/db/operator-session-factor.integration.test.ts`: pravi PostgreSQL i promatrana čekanja na retke, suparničke potvrde, odjava, opoziv ključa, brisanje sesije s postojećim dokazom i istek tijekom čekanja.
-- Ti testovi namjerno zovu pouzdani poziv baze i nisu dokaz provjere kriptografskog potpisa. Taj dokaz pripada putanji HTTP → WebAuthn → autentikacijska uloga → ova funkcija.
+- Ti testovi namjerno zovu pouzdani poziv baze i nisu dokaz provjere kriptografskog potpisa.
+- `tests/db/operator-oidc-webauthn.integration.test.ts` spaja lokalni testni OIDC pružatelj sa stvarnom provjerom potpisa, pravi HTTP i PostgreSQL, stvarno potpisanu WebAuthn tvrdnju te istu tvornicu politike kao produkcijski poslužitelj. Pokriva privilegirani upis i njegov trag, odvajanje sesija, loš i ponovljen potpis, pogrešnu ulogu, istek potvrde, opoziv ključa i članstva, prestanak sesije između čitanja te pogrešnu ili nepostavljenu mrežnu konfiguraciju. Identiteti i ključevi su sintetički; test ne pristupa stvarnom AAI-ju ni fizičkom uređaju.
+
+## HTTP i mrežni uvjeti
+
+`createDatabases` zadržava popis i registraciju ključeva nad aplikacijskim `withActor`, a završetak tvrdnje priključuje na `confirmWebAuthnSession` nad zasebnim bazenom `auth`. Ruta poziva taj pisač tek nakon uspješnog `verifyAssertion`. Registracija ključa sama ne potvrđuje drugi faktor sesije. U bazu se šalje SHA-256 tokena, nikad token. Migracija i ispravan `AUTH_DATABASE_URL` potrebni su za svaki završetak tvrdnje WebAuthna, i kada su operaterske putanje zatvorene.
+
+Oba čitanja operaterske politike koriste `app.operator_session_state()` u novoj transakciji, bez predmemorije. Ako je članstvo opozvano između čitanja, drugi poziv vraća `not_listed` i zahtjev završava s 403; odjavljena ili istekla sesija završava s 401. Kvar izvora završava s 503.
+
+`OPERATOR_ALLOWED_NETWORKS` sadrži dopuštene klijentske adrese ili CIDR raspone, odvojene zarezom: najviše 16 unosa i 256 znakova, bez host bitova; najširi raspon je IPv4 `/8` odnosno IPv6 `/16`. Prazan popis generičkog IP sloja znači da taj sloj ne ograničava adresu, ali produkcijska tvornica bez izričitog nepraznog popisa ne priključuje izvore ovlasti i operaterski pristup ostaje zatvoren. Obične aplikacijske putanje ne ovise o tom popisu.
+
+Izvor adrese ostaje postojeći korak 2 pipelinea: socket, pravilno konfigurirani povjerljivi proxyji ili valjana potpisana adresa web poslužitelja. Popis se ne kopira iz `TRUSTED_PROXIES`, zajedničkih raspona pružatelja ni proizvoljnog `X-Forwarded-For`. Stvarne klijentske mreže i pouzdan izvor njihove adrese moraju biti potvrđeni za okruženje; ova promjena ih ne postavlja.
+
+## Uključivanje i upis ključa
+
+Najprije se primjenjuje migracija i provjerava zasebna autentikacijska prijava. Prvi ključ odabranog računa registrira se i provjeri prije vlasnikova upisa članstva `identity.platform_operator`. Tek potom uključuje se potvrđeni popis klijentskih mreža. Nijedna migracija ni test ne upisuje stvarni račun ili stvarnu mrežu.
+
+Postojeći RPC za registraciju dopušta prvi ključ kada nema aktivnog ključa, a odbija dodatni aktivni ključ i nakon potvrde drugog faktora. To sprječava da ukradena obična sesija računa s aktivnim ključem registrira svoj ključ. Oporavak drugim registriranim ključem iz D-262 Q06 još nema postupak upisa kroz ovaj API; ova promjena ne proširuje registraciju ni oporavak. Operatersko članstvo ne treba dodijeliti računu bez prethodno provjerenog ključa.
 
 Migracija se dodaje unaprijed; postojeće migracije ostaju nepromijenjene. Agent je primjenjuje samo u izoliranoj lokalnoj bazi. Staging i produkcija zadržavaju vlasnikov postupak objave.

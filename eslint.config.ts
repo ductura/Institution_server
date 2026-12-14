@@ -97,6 +97,7 @@ const FIXED_NAMES = ["NODE_ENV", "PORT", "IdToken", "AccessToken", "application_
 // the others are the libpq, psql and dbmate variables those scripts strip or
 // set. A closed list of exact names, only for properties.
 const ENV_NAMES = [
+  "OPERATOR_ALLOWED_NETWORKS",
   "DUCTUS_NATIVE_PGHOST",
   "DUCTUS_NATIVE_PGPORT",
   "DUCTUS_NATIVE_PGSOCKET",
