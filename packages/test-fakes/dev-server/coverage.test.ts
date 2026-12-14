@@ -1,15 +1,16 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../../server/contracts/index.ts";
 import { slidesSnapshotText, type SlidesDocument } from "../../../server/domain/index.ts";
 import { prepareDocxImport } from "../../../server/import/index.ts";
 
-import { ROUTE_TABLE } from "../fake-server/index.ts";
+import type { Operations } from "../../contracts/index.ts";
+import { ROUTE_TABLE, VECTORS } from "../fake-server/index.ts";
 import { errorCodes, type RouteId } from "./contract.ts";
 import {
+  CODES,
   createState,
   DEV_HANDLERS,
   EMPTY_DOCUMENT,
@@ -22,6 +23,8 @@ import { DEMO_CONVERSATION_ID } from "./conversations-routes.ts";
 import { seedOpening } from "./course-openings-routes.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
 import { plantCalendarFeed } from "./calendar-feed-routes.ts";
+import { pushSubscriptionScenario } from "./push-scenario.ts";
+import { FAKE_ORIGIN_SEGMENTS } from "./origin-routes.ts";
 import { fakeJournalScope } from "./state.ts";
 import { fakeSessionId } from "./profile-sessions-routes.ts";
 import { DEV_LOG } from "./evidence-log-routes.ts";
@@ -31,7 +34,7 @@ import {
   fakeMilestoneVersionRead,
   registerFakeCloudMilestoneVersion,
 } from "./milestone-version-routes.ts";
-import { fakePeerReviewId, fakePeerTaskId } from "./peer-review-routes.ts";
+import { fakePeerReviewId, fakePeerTaskId, seedReceivedReview } from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
@@ -40,7 +43,7 @@ import { studentDataExportTokenHashOf } from "./student-data-export-routes.ts";
 import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { fakeGradeExportId } from "./isvu-source-routes.ts";
-import { plantRosterImport } from "./roster-import-routes.ts";
+import { FAKE_AAI_IDENTIFIERS, plantRosterImport } from "./roster-import-routes.ts";
 import { plantTeacherImport } from "./teacher-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
@@ -53,18 +56,39 @@ import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./te
 // fits the contract. A route added to ROUTE_TABLE without a handler or without
 // a scenario here fails this file.
 
-const ROSTER_IMPORT = "5d1c2b3a-4f5e-4a6b-9c7d-8e9f0a1b2c31";
-const TEACHER_IMPORT = "6e2d3c4b-5a6f-4b7c-8d9e-0f1a2b3c4d51";
-const TEACHER_IMPORT_ROWS = [
-  { identifier: "nova.nastavnica@fakultet.invalid", givenName: "Nova", familyName: "Nastavnica" },
-];
-const OBJECTED_PUBLICATION = "00000000-0000-4000-8000-000000002101";
-const OBJECTION = "00000000-0000-4000-8000-000000002102";
+// Use only the named success example's JSON body. Session headers come from signIn.
+function example<R extends RouteId>(route: R, name: string) {
+  const match = VECTORS.find((v) => v.route === route && v.name === name);
+  if (!match || match.response.status >= 300 || match.request.body === undefined)
+    throw new Error(`Missing request example: ${route} / ${name}`);
+  return {
+    body: structuredClone(match.request.body) as Operations[R]["body"],
+    origin: match.request.headers?.origin,
+  };
+}
+
+// These fixtures are local to one run and only ever planted in the in-memory state.
+const newLink = () => randomBytes(32).toString("base64url");
+const CALENDAR_LINK = newLink();
+const EXPORT_LINK = newLink();
+const EXPORT_ID = randomUUID();
+const ROSTER_IMPORT = randomUUID();
+const TEACHER_IMPORT = randomUUID();
+const NEW_TEACHER = {
+  identifier: `teacher-${randomUUID()}@example.invalid`,
+  givenName: "Nova",
+  familyName: "Nastavnica",
+};
+const TEACHER_IMPORT_ROWS = [NEW_TEACHER];
+const PLAN_NODE = randomUUID();
+const SUBMITTED_PARAGRAPH = randomUUID();
+const OBJECTED_PUBLICATION = randomUUID();
+const OBJECTION = randomUUID();
 /** NF-A-MENTOR-ZAMJENA-SRV: an invented proposal planted before the scenarios that need one. */
-const SUBSTITUTION_PENDING = "00000000-0000-4000-8000-0000023047b1";
+const SUBSTITUTION_PENDING = randomUUID();
 type Step = Sent & { readonly path: string; readonly as?: AccountKey };
 /** POST-SRV-MOJE-SESIJE: an invented second session of the student. */
-const SECOND_SESSION = "izmisljena-druga-sesija-studenta-0000000000";
+const SECOND_SESSION = newLink();
 type Scenario = {
   readonly before?: readonly Step[];
   readonly prepare?: (state: State) => void;
@@ -88,10 +112,12 @@ const GRADES_PREVIEW = {
     ],
   },
 } as const satisfies Step;
-const ADDIN_RECORD = "00000000-0000-4000-8000-0000000ad001";
-const ADDIN_TOKEN = "T".repeat(43);
+const ADDIN_RECORD = randomUUID();
+const ADDIN_TOKEN = newLink();
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
-const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
+const PAIR = example("addin.pair.post", "paired-word");
+if (!PAIR.origin) throw new Error("Missing test origin");
+const ORIGIN = { origin: PAIR.origin, "sec-fetch-site": "same-origin" };
 // SRV-PREDANO-5: a note beside a passage of the submitted revision 1.
 const FIRST_TEXT_NOTE = "7e470000-0000-4000-8000-000000000001";
 const TEXT_NOTE_POST = {
@@ -103,7 +129,7 @@ const TEXT_NOTE_POST = {
     kind: "must",
     state: "draft",
     anchor: {
-      nodeId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043",
+      nodeId: SUBMITTED_PARAGRAPH,
       quote: "Izmišljeni izvor",
       prefix: "",
       suffix: "",
@@ -113,7 +139,9 @@ const TEXT_NOTE_POST = {
     text: "Izmišljeno: dodati navod.",
   },
 } as const satisfies Step;
-const PROPOSAL_SOURCE = "https://fakultet.example.invalid/akademski-kalendar.pdf";
+const PROPOSAL_SOURCE = example("institution.faculty-exam-term-proposals.post", "loaded").body
+  .sources[0]!.url;
+const TERM_SOURCE = example("institution.faculty-exam-terms.post", "created").body.sourceUrl;
 const PROPOSAL_LOAD = {
   path: "/api/v1/institution/faculty-exam-term-proposals",
   as: "administrator",
@@ -148,16 +176,8 @@ const FIRST_PROPOSAL =
 const EVIDENCE = { ...ORIGIN, "ductus-protocol": "1" };
 const SEGMENT = evidenceSegment(createState());
 // SRV-USTANOVA-ZNAK: an invented 1x1 PNG as the logo of the display mark.
-const BRANDING_BODY = {
-  shortLabel: "DEMO",
-  universityNameHr: "Izmišljeno sveučilište",
-  universityNameEn: "Invented University",
-  sourceUrl: "https://primjer.invalid/znak.png",
-  permissionNote: "Izmišljena napomena o dopuštenju.",
-  logoMediaType: "image/png",
-  logoBase64:
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
-};
+const BRANDING_BODY = example("institution.branding.put", "with-logo").body;
+if (!BRANDING_BODY.logoBase64) throw new Error("Missing example logo");
 const ONBOARDING_BODY = {
   slug: "demo-fakultet",
   displayName: "Izmišljena ustanova C",
@@ -168,7 +188,9 @@ const ONBOARDING_BODY = {
   institutionAdminSeats: 3,
   requestRef: "URBROJ-2026-0123",
 };
-const BRANDING_LOGO_SHA256 = "1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817";
+const BRANDING_LOGO_SHA256 = createHash("sha256")
+  .update(Buffer.from(BRANDING_BODY.logoBase64, "base64"))
+  .digest("hex");
 const commit = (txid: string, baseRevision: number): Step => ({
   path: "/api/v1/evidence/commit",
   as: "student",
@@ -186,17 +208,17 @@ const READING_PLACE = `/api/v1/works/${IDS.document}/reading-place`;
 const PLAN = `/api/v1/works/${IDS.document}/plan`;
 const PLAN_BODY = {
   question: "Izmišljeno pitanje rada?",
-  purposes: [{ nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", purpose: "Izmišljena svrha." }],
+  purposes: [{ nodeId: PLAN_NODE, purpose: "Izmišljena svrha." }],
   terms: [
     { term: "Izmišljeni pojam", definition: "Izmišljena definicija.", kind: "term" as const },
   ],
 };
-const PLACE = { nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", offset: 12 };
+const PLACE = { nodeId: PLAN_NODE, offset: 12 };
 const NOTE_BODY = { text: "Izmišljena bilješka za sebe.", place: PLACE };
 // SRV-NF6-SIFRA: invented bytes in base64url, of the lengths the contract fixes.
 const B64 = (byte: number, length: number) => Buffer.alloc(length, byte).toString("base64url");
 const SEALED_NOTE = `/api/v1/works/${IDS.document}/sealed-self-note`;
-const NOTE_KEY_ID = "6f1e2d3c-4b5a-4968-8776-6554433221a1";
+const NOTE_KEY_ID = randomUUID();
 const NOTE_KEY_BODY = {
   v: 1,
   keyId: NOTE_KEY_ID,
@@ -296,7 +318,7 @@ const livePut: Step = {
   body: LIVE,
 };
 // SRV-ED42-PRIJEDLOZI: the live state and the pending suggestion of the suggestion scenarios.
-const SUGGESTION_ID = "5a5a5a5a-0000-4000-8000-000000000001";
+const SUGGESTION_ID = randomUUID();
 function prepareSuggestion(state: State) {
   const work = state.works.find((w) => w.documentId === IDS.document)!;
   work.live = {
@@ -310,7 +332,7 @@ function prepareSuggestion(state: State) {
       ],
       schemaVersion: 1,
     }),
-    token: "00000000-0000-4000-8000-0000000000aa",
+    token: randomUUID(),
   };
   state.suggestions.push({
     suggestionId: SUGGESTION_ID,
@@ -368,20 +390,7 @@ const VERSION = {
 };
 const A = `/api/v1/institution/assignments/${IDS.assignment}`;
 // SRV-1803: an invented DOCX, its import into the demo work and the preview's hash.
-const DOCX_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-const DOCX_BASE64 = Buffer.from(
-  zipSync({
-    "[Content_Types].xml": strToU8(
-      `${DOCX_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
-    ),
-    "_rels/.rels": strToU8(
-      `${DOCX_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
-    ),
-    "word/document.xml": strToU8(
-      `${DOCX_HEAD}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Izmišljeni uvezeni odlomak.</w:t></w:r></w:p></w:body></w:document>`,
-    ),
-  }),
-).toString("base64");
+const DOCX_BASE64 = example("work.imports.post", "preview").body.fileBase64;
 const IMPORTS = `/api/v1/works/${IDS.document}/imports`;
 const POST_IMPORT: Step = {
   path: IMPORTS,
@@ -531,7 +540,7 @@ const SAVE_SOURCE: Step = {
   body: { record: WORK_SOURCE },
 };
 const SOURCE_NOTES = `/api/v1/works/${IDS.document}/sources/${WORK_SOURCE.id}/notes`;
-const NOTE_ID = "00000000-0000-4000-8000-00000000b001";
+const NOTE_ID = randomUUID();
 const ADD_NOTE: Step = {
   path: SOURCE_NOTES,
   as: "student",
@@ -560,7 +569,7 @@ const seedAnnotation = (state: State) => {
     },
   ]);
 };
-const QUAL_MATERIAL_ID = "00000000-0000-4000-8000-00000018a001";
+const QUAL_MATERIAL_ID = randomUUID();
 const seedQualMaterialOfStudent = (state: State) => {
   seedQualMaterial(state, IDS.student, {
     id: QUAL_MATERIAL_ID,
@@ -723,7 +732,7 @@ const DRAFT_STEP: Step = {
   body: {
     text: "Izmišljena napomena o izvoru.",
     anchor: {
-      nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+      nodeId: randomUUID(),
       quote: "izmišljeni odlomak",
       prefix: "",
       suffix: "",
@@ -797,7 +806,7 @@ const PARAGRAPH_NOTE_STEP: Step = {
   body: {
     text: "Izmišljeno, uz cijeli odlomak.",
     anchor: null,
-    paragraphId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+    paragraphId: randomUUID(),
   },
 };
 // SRV-PREDANO-2: a teacher's own question for the defence.
@@ -821,7 +830,7 @@ const PRACTICE_ENTRY: Step = {
 };
 // SRV-V19-RECENZIJA-UGOVOR: an open round of one review and one rubric, allocated.
 const PEER = `/api/v1/teacher/assignments/${IDS.assignment}/peer-review`;
-const PEER_ROUND: Step = {
+const PEER_ROUND = {
   path: PEER,
   as: "nastavnik",
   method: "PUT",
@@ -832,7 +841,7 @@ const PEER_ROUND: Step = {
     reviewsPerStudent: 1,
     rubrics: [{ key: "argument", label: "Jasnoca argumenta" }],
   },
-};
+} satisfies Step;
 const PEER_ALLOCATE: Step = {
   path: `${PEER}/allocations`,
   as: "nastavnik",
@@ -857,6 +866,11 @@ const PEER_REVIEW: Step = {
   headers: ORIGIN,
   body: { byRubric: [{ key: "argument", text: "Izmisljena recenzija." }] },
 };
+const MODERATED_ROUND: Step = {
+  ...PEER_ROUND,
+  body: { ...PEER_ROUND.body, moderated: true },
+};
+const RECEIVED_ID = randomUUID();
 const REQUEST_MENTORSHIP: Step = {
   path: MENTORSHIP_REQUESTS,
   as: "student",
@@ -867,7 +881,7 @@ const MENTORSHIP_REQUEST = `${MENTORSHIP_REQUESTS}/b1400000-0000-4000-8000-00000
 
 /** SRV-ED-KOM-VISE-MJESTA: an invented text anchor. */
 const COMMENT_PLACE = {
-  nodeId: "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
+  nodeId: randomUUID(),
   quote: "drugo mjesto",
   prefix: "",
   suffix: "",
@@ -1019,6 +1033,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "peer-review.teacher-overview.get": {
     before: [PEER_ROUND, PEER_ALLOCATE],
     request: { path: `${PEER}/overview`, as: "nastavnik" },
+  },
+  "peer-review.review.get": {
+    before: [MODERATED_ROUND, PEER_ALLOCATE, PEER_REVIEW],
+    request: { path: `${PEER}/reviews/${fakePeerReviewId(PEER_TASK)}`, as: "nastavnik" },
+  },
+  "peer-review.moderation.post": {
+    before: [MODERATED_ROUND, PEER_ALLOCATE, PEER_REVIEW],
+    request: {
+      path: `${PEER}/reviews/${fakePeerReviewId(PEER_TASK)}/moderation`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { action: "approve" },
+    },
+  },
+  "student.peer-review-response.post": {
+    before: [MODERATED_ROUND, PEER_ALLOCATE],
+    prepare: (state) => seedReceivedReview(state, IDS.assignment, IDS.student, RECEIVED_ID),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/reviews/${RECEIVED_ID}/response`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { response: "Izmišljeni odgovor." },
+    },
   },
   "peer-review.review-withdrawal.post": {
     before: [PEER_ROUND, PEER_ALLOCATE, PEER_REVIEW],
@@ -1329,7 +1368,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/student/assistant/requests",
       as: "student",
-      headers: { ...ORIGIN, "idempotency-key": "5f0c3a9e-2b7d-4c1e-9a6f-0d8e7b4c2a11" },
+      headers: { ...ORIGIN, "idempotency-key": randomUUID() },
       body: {
         assignmentId: IDS.assignment,
         conversationId: null,
@@ -1448,7 +1487,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "auth.backchannel-logout.post": {
     request: {
       path: "/api/v1/auth/backchannel-logout",
-      body: "logout_token=izmisljeni",
+      body: new URLSearchParams({ logout_token: newLink() }).toString(),
       headers: { "content-type": "application/x-www-form-urlencoded" },
     },
   },
@@ -1462,7 +1501,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/auth/webauthn/assertion",
       as: "student",
-      body: { authenticatorData: "AA", clientDataJSON: "AA", credentialId: "AA", signature: "AA" },
+      body: {
+        authenticatorData: B64(0, 1),
+        clientDataJSON: B64(0, 1),
+        credentialId: B64(0, 1),
+        signature: B64(0, 1),
+      },
     },
   },
   "auth.webauthn-challenge.post": {
@@ -1476,20 +1520,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/auth/webauthn/registration",
       as: "student",
-      body: { authenticatorData: "AA", clientDataJSON: "AA", credentialId: "AA" },
+      body: { authenticatorData: B64(0, 1), clientDataJSON: B64(0, 1), credentialId: B64(0, 1) },
     },
   },
   "public.verification.post": {
     request: {
       path: "/api/v1/public/verification",
-      body: {
-        submissionId: "00000000-0000-4000-8000-00000000c0de",
-        artifactSha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-      },
+      body: example("public.verification.post", "match").body,
     },
   },
   "public.verification-code.post": {
-    request: { path: "/api/v1/public/verification/code", body: { code: "DK7M-4Q9P-X2HT-R8VN" } },
+    request: {
+      path: "/api/v1/public/verification/code",
+      body: example("public.verification-code.post", "match").body,
+    },
   },
   "client.context.post": {
     request: {
@@ -1709,7 +1753,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
       body: {
         source: "merlin",
-        csv: "identifikator;ime;prezime\r\ndemo-student-2@demo.ductus.test;Marko;Ljubić\r\n",
+        csv: `identifikator;ime;prezime\r\n${FAKE_AAI_IDENTIFIERS["student-2"]};Marko;Ljubić\r\n`,
       },
     },
   },
@@ -1729,7 +1773,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/institution/admin/teacher-imports",
       as: "administrator",
       body: {
-        csv: "identifikator;ime;prezime\r\nnova.nastavnica@fakultet.invalid;Nova;Nastavnica\r\n",
+        csv: `identifikator;ime;prezime\r\n${NEW_TEACHER.identifier};${NEW_TEACHER.givenName};${NEW_TEACHER.familyName}\r\n`,
       },
     },
   },
@@ -1771,7 +1815,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/teacher/courses/${IDS.course}/isvu-grades/${fakeGradeExportId(1)}/confirm`,
       as: "nastavnik",
-      body: { requestKey: "4b1d2c3e-5f6a-4b7c-8d9e-0a1b2c3d4e5f" },
+      body: { requestKey: randomUUID() },
     },
   },
   "institution.admin-courses.get": {
@@ -1792,7 +1836,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `${C}/assignments`,
       as: "nastavnik",
       body: (({ expectedVersion: _v, ...content }) => ({
-        requestKey: "b15e6f70-8192-4da4-8eb5-f60718293a05",
+        requestKey: randomUUID(),
         ...content,
       }))(VERSION),
     },
@@ -1892,7 +1936,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/institution/enrollments",
       as: "student-2",
-      body: { code: "UPIS2026DEMO" },
+      body: { code: CODES.valid },
     },
   },
   "institution.role-confirmation.post": {
@@ -2279,9 +2323,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       plantAddinLink(state, {
         assignmentId: IDS.assignment,
         studentId: IDS.student,
-        code: "ABCD2345",
+        code: PAIR.body.code,
       }),
-    request: { path: "/api/v1/addin/pair", body: { code: "abcd-2345", application: "word" } },
+    request: {
+      path: "/api/v1/addin/pair",
+      body: {
+        code: `${PAIR.body.code.slice(0, 4)}-${PAIR.body.code.slice(4)}`.toLowerCase(),
+        application: PAIR.body.application,
+      },
+    },
   },
   "addin.records.post": {
     prepare: (state) =>
@@ -2344,14 +2394,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     },
   },
   "public.calendar-feed.get": {
-    prepare: (state) =>
-      plantCalendarFeed(
-        state,
-        IDS.student,
-        "izmisljeniKalendarskiToken0000000000000000".slice(0, 43),
-      ),
+    prepare: (state) => plantCalendarFeed(state, IDS.student, CALENDAR_LINK),
     request: {
-      path: `/api/v1/public/calendar/${"izmisljeniKalendarskiToken0000000000000000".slice(0, 43)}`,
+      path: `/api/v1/public/calendar/${CALENDAR_LINK}`,
     },
   },
   "teacher.deadline-calendar.get": {
@@ -2389,7 +2434,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: "/api/v1/student/enrollments",
       as: "student-2",
-      body: { code: "UPIS2026DEMO" },
+      body: { code: CODES.valid },
     },
   },
   "student.notice.get": {
@@ -2984,7 +3029,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
       headers: ORIGIN,
       body: {
-        hrEduPersonUniqueId: "student@demo-fakultet.invalid",
+        hrEduPersonUniqueId: `student@${ONBOARDING_BODY.aaiHomeOrg}`,
         requestRef: "URBROJ-2026-0124",
       },
     },
@@ -3495,7 +3540,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/practice-feedback`,
       as: "student",
-      headers: { ...ORIGIN, "idempotency-key": "5f0c3a9e-2b7d-4c1e-9a6f-0d8e7b4c2a11" },
+      headers: { ...ORIGIN, "idempotency-key": randomUUID() },
       body: { paragraph: "Izmišljeni odlomak vježbe o vodenim mlinovima." },
     },
     // No provider in the dev server: a student of the assignment reads ai_disabled.
@@ -3596,9 +3641,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
       body: {
         revision: 4,
-        segments: [
-          { blockId: "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51", start: 0, end: 40, kind: "typed" },
-        ],
+        segments: [{ blockId: FAKE_ORIGIN_SEGMENTS[0]!.blockId, start: 0, end: 40, kind: "typed" }],
       },
     },
   },
@@ -3627,7 +3670,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/origin-changes/explanation`,
       as: "student",
       headers: ORIGIN,
-      body: { changeId: "5c2a9e14-7b3d-4f61-9a08-2d4e6b8c0f13" },
+      body: { changeId: randomUUID() },
     },
   },
   "institution.origin-thresholds-second.get": {
@@ -3731,7 +3774,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
           kind: "spreadsheet",
           sheets: [
             {
-              id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              id: randomUUID(),
               name: "Demo",
               rows: 10,
               columns: 3,
@@ -3886,7 +3929,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       // SRV-ED-ROKOVI: with the student's own deadline of a chapter.
       body: {
         ...PLAN_BODY,
-        dues: [{ nodeId: "1f0e2d3c-4b5a-4968-8776-655443322110", dueOn: "2027-01-15" }],
+        dues: [{ nodeId: PLAN_NODE, dueOn: "2027-01-15" }],
         expectedStateVersion: "0",
       },
     },
@@ -3908,7 +3951,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/seen`,
       as: "nastavnik",
       headers: ORIGIN,
-      body: { items: [{ kind: "comment", id: "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e05" }] },
+      body: { items: [{ kind: "comment", id: randomUUID() }] },
     },
   },
   "work.seen-by-student.get": {
@@ -3917,7 +3960,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         path: `/api/v1/works/${IDS.document}/seen`,
         as: "student",
         headers: ORIGIN,
-        body: { items: [{ kind: "revision_request", id: "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e06" }] },
+        body: { items: [{ kind: "revision_request", id: randomUUID() }] },
       },
     ],
     request: { path: `/api/v1/works/${IDS.document}/seen-by-student`, as: "nastavnik" },
@@ -4146,15 +4189,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/push/subscription",
       as: "student",
       headers: ORIGIN,
-      body: {
-        endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1",
-        keys: {
-          p256dh:
-            "BCKJTZejc05MNHYvf8VVrdvek1JPDgwACEjnWiHRvDnV2pF1PRPxlFCBCKSi5DNFSvtJoNAnZTR2hkWtOxabYIg",
-          auth: "Jg5HRNWQ475bysx4SjIoaQ",
-        },
-        expirationTime: null,
-      },
+      body: pushSubscriptionScenario("put"),
     },
   },
   "push.subscription.delete": {
@@ -4163,7 +4198,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/push/subscription",
       as: "student",
       headers: ORIGIN,
-      body: { endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1" },
+      body: pushSubscriptionScenario("delete"),
     },
   },
   "push.preferences.get": { request: { path: "/api/v1/push/preferences", as: "student" } },
@@ -4460,7 +4495,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {
         name: "Zimski ispitni rok",
         startsOn: "2027-02-01",
-        sourceUrl: "https://fakultet.example.invalid/rokovi",
+        sourceUrl: TERM_SOURCE,
       },
     },
   },
@@ -4473,7 +4508,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         body: {
           name: "Zimski ispitni rok",
           startsOn: "2027-02-01",
-          sourceUrl: "https://fakultet.example.invalid/rokovi",
+          sourceUrl: TERM_SOURCE,
         },
       },
     ],
@@ -4502,7 +4537,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         startsOn: "2027-02-01",
         endsOn: "2027-02-14",
         kind: "regular",
-        sourceUrl: "https://fakultet.example.invalid/rokovi",
+        sourceUrl: TERM_SOURCE,
       },
     },
   },
@@ -4640,6 +4675,24 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
   },
+  "work.studio-exchange.get": {
+    request: { path: `/api/v1/works/${IDS.document}/studio-exchange/portfolio`, as: "nastavnik" },
+  },
+  "work.studio-exchange.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/studio-exchange/portfolio`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        lane: "portfolio",
+        op: "create",
+        period: "Jesen",
+        skill: "method",
+        text: "Primjer osvrta.",
+      },
+    },
+  },
   "teacher.studio.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/studio`, as: "nastavnik" },
   },
@@ -4661,7 +4714,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "PUT",
       headers: ORIGIN,
-      body: { paragraphId: "3f2b77f9-75eb-4a08-82e7-9dead1f54043", text: "Bilješka uz odlomak." },
+      body: { paragraphId: SUBMITTED_PARAGRAPH, text: "Bilješka uz odlomak." },
     },
   },
   "teacher.text-notes.get": {
@@ -5090,7 +5143,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     // A request the clerk made: the administrator, who did not request it, approves.
     prepare: (state) => {
       state.studentDataExports.push({
-        exportId: "00000000-0000-4000-8000-0000000001f1",
+        exportId: EXPORT_ID,
         studentId: IDS.student,
         requestedBy: IDS.noRole,
         state: "requested",
@@ -5100,7 +5153,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       });
     },
     request: {
-      path: "/api/v1/institution/student-data-exports/00000000-0000-4000-8000-0000000001f1/approve",
+      path: `/api/v1/institution/student-data-exports/${EXPORT_ID}/approve`,
       as: "administrator",
       body: { reference: "IZMISLJENI-POSAO-2026-01" },
     },
@@ -5109,16 +5162,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     // A ready export whose link is the token below; the fake has no worker.
     prepare: (state) => {
       state.studentDataExports.push({
-        exportId: "00000000-0000-4000-8000-0000000001f1",
+        exportId: EXPORT_ID,
         studentId: IDS.student,
         requestedBy: IDS.noRole,
         state: "ready",
         requestedAt: "2026-11-21T09:15:00.000Z",
         expiresAt: "2999-01-01T00:00:00.000Z",
-        tokenHash: studentDataExportTokenHashOf("IzmisljeniTokenPoveznice0123456789abcdefghi"),
+        tokenHash: studentDataExportTokenHashOf(EXPORT_LINK),
       });
     },
-    request: { path: "/api/v1/student/data-export/IzmisljeniTokenPoveznice0123456789abcdefghi" },
+    request: { path: `/api/v1/student/data-export/${EXPORT_LINK}` },
   },
   "institution.legal-hold-release.post": {
     // A hold another administrator placed: the one who placed it may not release it.
@@ -5326,7 +5379,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       body: {
         scope: "some",
-        requestKey: "d2e00000-0000-4000-8000-0000000000a1",
+        requestKey: randomUUID(),
         studentIds: [IDS.student],
         dueAt: "2030-01-01T12:00:00.000Z",
         reasonId: "justified",
@@ -5340,7 +5393,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       headers: ORIGIN,
       body: {
-        requestKey: "d2e00000-0000-4000-8000-0000000000a2",
+        requestKey: randomUUID(),
         documentIds: [IDS.document],
         comment: "Doradi uvod.",
         revisionDueAt: "2026-12-10T12:00:00Z",
@@ -5354,7 +5407,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       headers: ORIGIN,
       body: {
-        requestKey: "d2e00000-0000-4000-8000-0000000000a3",
+        requestKey: randomUUID(),
         documentIds: [IDS.document],
       },
     },
@@ -5513,7 +5566,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/copy`,
       as: "nastavnik",
-      body: { requestKey: "00000000-0000-4000-8000-000000190401", courseId: IDS.course },
+      body: { requestKey: randomUUID(), courseId: IDS.course },
     },
   },
   "teacher.course-openings.post": {
@@ -5569,7 +5622,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/courses/${IDS.course}/assignments-copy`,
       as: "nastavnik",
       body: {
-        requestKey: "00000000-0000-4000-8000-000000220001",
+        requestKey: randomUUID(),
         targetCourseId: IDS.emptyCourse,
         shiftDays: 364,
       },
@@ -5624,7 +5677,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/packages`,
       as: "nastavnik",
-      body: { requestKey: "4b1e2c3d-0000-4000-8000-00000000aaa1" },
+      body: { requestKey: randomUUID() },
     },
   },
   "teacher.merlin-package.get": {

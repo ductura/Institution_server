@@ -172,11 +172,13 @@ it("maps work refusals and never returns a malformed row", async () => {
   expect((await get(url)).status).toBe(503);
 });
 
-it("exposes Studio only on the two teacher routes", () => {
+it("separates the two private teacher routes from explicit sharing", () => {
   expect(
     ROUTES.filter((route) => route.id.includes("studio")).map(({ id, access }) => [id, access]),
   ).toEqual([
     ["teacher.studio.get", "course_teacher"],
     ["teacher.studio.put", "course_teacher"],
+    ["work.studio-exchange.get", "owner_or_course_teacher"],
+    ["work.studio-exchange.post", "owner_or_course_teacher"],
   ]);
 });

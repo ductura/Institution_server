@@ -7,7 +7,7 @@ import { createPeerReviewRoutesFor } from "./index.ts";
 
 // The routes over a scripted database: shape checks, the refusals of the RPCs
 // and the reasons they become, the anonymous answers a student reads, and the
-// text of a review kept out of every teacher answer and every log. Who may do
+// text of a review kept out of the teacher overview and every log. Who may do
 // what is the database's (db/main/tests/249-peer-review.sql). Everything here
 // is invented.
 const ORIGIN = "https://ductura.example.invalid";
@@ -190,6 +190,7 @@ it("turns each ZD409 into the reason its route declares, and an undeclared one i
 
 it("gives the work a reviewer reads without any identifier of a person, work or task", async () => {
   query.mockImplementation((sql, values) => {
+    if (sql.includes("app.peer_review_task_info")) return [{ moderated: false }];
     expect(sql).toContain("app.peer_review_work");
     expect(values).toEqual([TASK]);
     const leak = { reviewerId: REVIEWER, authorId: AUTHOR, submissionId: WORK, taskId: TASK };
@@ -370,6 +371,7 @@ it("sets a round and writes a review through the RPCs, and logs no review text w
         ROUND_BODY.dueAt,
         2,
         JSON.stringify(ROUND_BODY.rubrics),
+        null,
       ]);
       return [
         {
@@ -383,7 +385,7 @@ it("sets a round and writes a review through the RPCs, and logs no review text w
       ];
     }
     expect(sql).toContain("app.add_peer_review");
-    expect(values).toEqual([TASK, JSON.stringify(REVIEW_BODY.byRubric), SECRET_TEXT]);
+    expect(values).toEqual([TASK, JSON.stringify(REVIEW_BODY.byRubric), SECRET_TEXT, null]);
     return [{ reviewId: REVIEW }];
   });
   const put = await call(TEACHER, { method: "PUT", body: ROUND_BODY });
@@ -404,6 +406,278 @@ it("sets a round and writes a review through the RPCs, and logs no review text w
     });
     expect(logged).toHaveBeenCalled();
     expect(JSON.stringify(logged.mock.calls)).not.toContain(SECRET_TEXT);
+  } finally {
+    logged.mockRestore();
+  }
+});
+
+const DETAIL = `${TEACHER}/reviews/${REVIEW}`;
+const MODERATE = `${DETAIL}/moderation`;
+const RESPOND = `${STUDENT}/reviews/${REVIEW}/response`;
+const PRIVATE_REASON = "Obrazloži primjer u drugom odlomku.";
+const RESPONSE = "Dopunjen je izmišljeni primjer.";
+const MARKS = [{ key: "clarity", label: "Jasnoća", text: SECRET_TEXT }];
+const ATTEMPT = {
+  reviewId: REVIEW,
+  byRubric: MARKS,
+  general: null,
+  submittedAt: new Date("2026-12-02T10:00:00Z"),
+};
+
+it("opts a new round into moderation and distinguishes false from an omitted choice", async () => {
+  for (const moderated of [true, false]) {
+    query.mockImplementation((sql, values) => {
+      if (sql.includes("app.set_peer_review_round_v2")) expect(values?.[5]).toBe(moderated);
+      else expect(sql).toContain("app.peer_review_round_v2");
+      return [
+        {
+          ...ROUND_BODY,
+          roundId: ROUND,
+          moderated,
+          opensAt: new Date(ROUND_BODY.opensAt),
+          dueAt: new Date(ROUND_BODY.dueAt),
+          allocatedAt: null,
+          state: "not_allocated",
+          submittedWorks: 6,
+          minSubmissions: 5,
+        },
+      ];
+    });
+    const round = {
+      ...ROUND_BODY,
+      roundId: ROUND,
+      allocatedAt: null,
+      ...(moderated ? { moderated } : {}),
+    };
+    const put = await call(TEACHER, { method: "PUT", body: { ...ROUND_BODY, moderated } });
+    expect(await put.json()).toEqual({ round });
+    expect(await (await call(TEACHER)).json()).toEqual({
+      round,
+      state: "not_allocated",
+      submittedWorks: 6,
+      minSubmissions: 5,
+    });
+  }
+  query.mockImplementation(() => {
+    throw refuse("ZD422");
+  });
+  expect(
+    await problem(await call(TEACHER, { method: "PUT", body: { ...ROUND_BODY, moderated: true } })),
+  ).toEqual({ status: 422, code: "invalid_input" });
+});
+
+it("keeps response text off the allocation list and reads only one moderated attempt for its teacher", async () => {
+  query.mockImplementation((sql, values) => {
+    if (sql.includes("app.peer_review_overview_v2")) {
+      return [
+        {
+          ...ATTEMPT,
+          moderated: true,
+          moderation: "approved",
+          state: "submitted",
+          response: RESPONSE,
+          reviewerId: REVIEWER,
+          reviewerGivenName: "Ivo",
+          reviewerFamilyName: "Zorić",
+          authorId: AUTHOR,
+          authorGivenName: "Ana",
+          authorFamilyName: "Babić",
+        },
+      ];
+    }
+    expect(sql).toContain("app.peer_review_detail");
+    expect(values).toEqual([ASSIGNMENT, REVIEW]);
+    return [
+      { ...ATTEMPT, moderation: "approved", reason: null, response: RESPONSE, authorId: AUTHOR },
+    ];
+  });
+  const overview = await (await call(`${TEACHER}/overview`)).json();
+  expect(overview).toEqual({
+    allocations: [
+      {
+        reviewer: { id: REVIEWER, givenName: "Ivo", familyName: "Zorić" },
+        author: { id: AUTHOR, givenName: "Ana", familyName: "Babić" },
+        reviewId: REVIEW,
+        moderated: true,
+        moderation: "approved",
+        state: "submitted",
+      },
+    ],
+  });
+  expect(await (await call(DETAIL)).json()).toEqual({
+    ...ATTEMPT,
+    submittedAt: ATTEMPT.submittedAt.toISOString(),
+    moderation: "approved",
+    reason: null,
+    response: RESPONSE,
+  });
+});
+
+it("gives a reviewer their returned draft and reason on the task and work, without identities", async () => {
+  const draft = {
+    moderated: true,
+    moderation: "returned",
+    reason: PRIVATE_REASON,
+    response: null,
+    reviewId: REVIEW,
+    byRubric: MARKS,
+    general: null,
+  };
+  const dueAt = new Date(ROUND_BODY.dueAt);
+  query.mockImplementation((sql, values) => {
+    if (sql.includes("app.peer_review_work")) {
+      return [{ rubrics: ROUND_BODY.rubrics, ord: null, kind: null, body: null }];
+    }
+    expect(values).toEqual([sql.includes("app.peer_review_task_info") ? TASK : ASSIGNMENT]);
+    return [
+      {
+        ...draft,
+        byRubric: [{ ...MARKS[0], authorId: AUTHOR }],
+        reviewerId: REVIEWER,
+        roundState: "open",
+        taskId: TASK,
+        taskState: "pending",
+        dueAt,
+      },
+    ];
+  });
+  expect(await (await call(`${STUDENT}/tasks`)).json()).toEqual({
+    state: "open",
+    tasks: [{ taskId: TASK, state: "pending", dueAt: ROUND_BODY.dueAt, ...draft }],
+  });
+  expect(await (await call(`${TASK_PATH}/work`)).json()).toEqual({
+    rubrics: ROUND_BODY.rubrics,
+    document: { blocks: [] },
+    ...draft,
+  });
+});
+
+it("returns only anonymous published fields and the author's own response to the author", async () => {
+  query.mockImplementation((sql) => {
+    expect(sql).toContain("app.peer_reviews_received_v2");
+    return [
+      {
+        ...ATTEMPT,
+        moderated: true,
+        response: RESPONSE,
+        reason: PRIVATE_REASON,
+        reviewerId: REVIEWER,
+      },
+    ];
+  });
+  expect(await (await call(`${STUDENT}/received`)).json()).toEqual({
+    reviews: [
+      {
+        ...ATTEMPT,
+        submittedAt: ATTEMPT.submittedAt.toISOString(),
+        moderated: true,
+        response: RESPONSE,
+      },
+    ],
+  });
+});
+
+it("binds a return, approval, revised review and author response to the requested attempt", async () => {
+  const writes = [
+    {
+      path: MODERATE,
+      body: { action: "return", reason: PRIVATE_REASON },
+      rpc: "app.moderate_peer_review",
+      values: [ASSIGNMENT, REVIEW, "return", PRIVATE_REASON],
+    },
+    {
+      path: MODERATE,
+      body: { action: "approve" },
+      rpc: "app.moderate_peer_review",
+      values: [ASSIGNMENT, REVIEW, "approve", null],
+    },
+    {
+      path: RESPOND,
+      body: { response: RESPONSE },
+      rpc: "app.respond_peer_review",
+      values: [ASSIGNMENT, REVIEW, RESPONSE],
+    },
+    {
+      path: `${TASK_PATH}/review`,
+      body: { ...REVIEW_BODY, previousReviewId: REVIEW },
+      rpc: "app.add_peer_review_v2",
+      values: [TASK, JSON.stringify(REVIEW_BODY.byRubric), SECRET_TEXT, REVIEW],
+    },
+  ];
+  for (const { path, body, rpc, values } of writes) {
+    query.mockImplementation((sql, args) => {
+      expect(sql).toContain(rpc);
+      expect(args).toEqual(values);
+      return [{ reviewId: REVIEW }];
+    });
+    const result = await call(path, { body });
+    expect(result.status).toBe(201);
+    expect(await result.json()).toEqual({ reviewId: REVIEW });
+    const code = rpc === "app.add_peer_review_v2" ? "already_reviewed" : "conflict";
+    query.mockImplementation(() => {
+      throw refuse("ZD409", code);
+    });
+    expect(await problem(await call(path, { body }))).toEqual({ status: 409, code });
+  }
+  query.mockImplementation(() => {
+    throw refuse("ZD409", "closed");
+  });
+  expect(await problem(await call(MODERATE, { body: writes[0]!.body }))).toEqual({
+    status: 409,
+    code: "closed",
+  });
+});
+
+it("refuses incomplete moderation decisions, oversized or blank text, and extra fields before the database", async () => {
+  for (const body of [
+    { action: "return" },
+    { action: "approve", reason: PRIVATE_REASON },
+    { action: "return", reason: " " },
+    { action: "return", reason: "a".repeat(601) },
+  ])
+    expect((await call(MODERATE, { body })).status).toBe(422);
+  for (const body of [
+    { response: " " },
+    { response: RESPONSE, author: AUTHOR },
+    { response: "a".repeat(4001) },
+  ]) {
+    expect((await call(RESPOND, { body })).status).toBe(422);
+  }
+  for (const path of [DETAIL, MODERATE, RESPOND])
+    expect(
+      (
+        await call(path, {
+          cookie: "",
+          body: path === DETAIL ? undefined : {},
+        })
+      ).status,
+    ).toBe(401);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("returns a generic 404 or 503 without logging the attempt, reason or response", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  try {
+    for (const [path, body] of [
+      [DETAIL, undefined],
+      [MODERATE, { action: "return", reason: PRIVATE_REASON }],
+      [RESPOND, { response: RESPONSE }],
+    ] as const) {
+      query.mockImplementation(() => {
+        throw refuse("ZD404");
+      });
+      expect(await problem(await call(path, { body }))).toEqual({ status: 404, code: "not_found" });
+      query.mockImplementation(() => {
+        throw new Error([SECRET_TEXT, PRIVATE_REASON, RESPONSE].join(" "));
+      });
+      expect(await problem(await call(path, { body }))).toEqual({
+        status: 503,
+        code: "unavailable",
+      });
+    }
+    expect(logged).toHaveBeenCalled();
+    for (const text of [SECRET_TEXT, PRIVATE_REASON, RESPONSE])
+      expect(JSON.stringify(logged.mock.calls)).not.toContain(text);
   } finally {
     logged.mockRestore();
   }

@@ -82,6 +82,30 @@ const ByRubric = Type.Array(closed({ key: RubricKey, text: ReviewText }), {
   minItems: 1,
   maxItems: PEER_REVIEW_RUBRICS_MAX,
 });
+const LabeledReview = Type.Array(closed({ key: RubricKey, label: Label, text: ReviewText }), {
+  minItems: 1,
+  maxItems: PEER_REVIEW_RUBRICS_MAX,
+});
+const Moderation = Type.Union([
+  Type.Literal("awaiting"),
+  Type.Literal("returned"),
+  Type.Literal("approved"),
+]);
+// Legacy rounds keep their original wire format. Only the reviewer gets
+// their last draft and the teacher's private reason with a task.
+const Moderated = {
+  moderated: Type.Optional(Type.Boolean()),
+  moderation: Type.Optional(Type.Union([Moderation, Type.Null()])),
+};
+const ReviewerFields = {
+  ...Moderated,
+  reviewId: Type.Optional(Type.Union([Id, Type.Null()])),
+  byRubric: Type.Optional(Type.Union([LabeledReview, Type.Null()])),
+  general: Type.Optional(Type.Union([ReviewText, Type.Null()])),
+  reason: Type.Optional(Type.Union([Reason, Type.Null()])),
+  response: Type.Optional(Type.Union([ReviewText, Type.Null()])),
+};
+
 const Person = closed({ id: Id, givenName: PersonName, familyName: PersonName });
 
 const AssignmentParams = closed({ assignmentId: Type.String({ minLength: 1 }) });
@@ -90,6 +114,7 @@ const TaskParams = closed({ taskId: IdParam });
 
 const Round = closed({
   roundId: Id,
+  moderated: Type.Optional(Type.Boolean()),
   opensAt: Instant,
   dueAt: Instant,
   reviewsPerStudent: PerStudent,
@@ -147,6 +172,8 @@ export const peerReviewRoundPut = defineRoute({
   request: {
     params: AssignmentParams,
     body: closed({
+      // Mode is fixed by the first PUT. A later explicit change is invalid_input.
+      moderated: Type.Optional(Type.Boolean()),
       opensAt: Instant,
       dueAt: Instant,
       reviewsPerStudent: PerStudent,
@@ -235,6 +262,7 @@ export const peerReviewTeacherOverviewGet = defineRoute({
         allocations: Type.Array(
           closed({
             reviewId: Type.Union([Id, Type.Null()]),
+            ...Moderated,
             reviewer: Person,
             author: Person,
             state: Type.Union([
@@ -298,9 +326,12 @@ export const studentPeerReviewTasksGet = defineRoute({
           Type.Literal("open"),
           Type.Literal("closed"),
         ]),
-        tasks: Type.Array(closed({ taskId: Id, state: TaskState, dueAt: Instant }), {
-          maxItems: PEER_REVIEW_TASKS_MAX,
-        }),
+        tasks: Type.Array(
+          closed({ taskId: Id, state: TaskState, dueAt: Instant, ...ReviewerFields }),
+          {
+            maxItems: PEER_REVIEW_TASKS_MAX,
+          },
+        ),
       }),
       headers: noStore,
     },
@@ -323,6 +354,7 @@ export const studentPeerReviewWorkGet = defineRoute({
       description: "the rubrics and the anonymised work",
       body: closed({
         rubrics: Rubrics,
+        ...ReviewerFields,
         document: closed({
           blocks: Type.Array(Block, { maxItems: PEER_REVIEW_BLOCKS_MAX }),
         }),
@@ -343,7 +375,12 @@ export const studentPeerReviewPost = defineRoute({
     "The allocated reviewer writes the review of the task's work: one text of 1 to 4000 code points for each rubric of the round (exactly those keys, once each, else 422 invalid_input) and an optional general comment of up to 4000 code points. It is written once and only added: it cannot be changed or removed by the student. After the deadline it is 409 closed; a second one for the same task is 409 already_reviewed. A task that is not the caller's, an unknown or a malformed one reads 404, as does one of a round that is not yet open. There is no score and no rating.",
   request: {
     params: TaskParams,
-    body: closed({ byRubric: ByRubric, general: Type.Optional(ReviewText) }),
+    body: closed({
+      byRubric: ByRubric,
+      general: Type.Optional(ReviewText),
+      // Returned attempts only. Stale resubmissions are already_reviewed.
+      previousReviewId: Type.Optional(Id),
+    }),
     contentType: "application/json",
     // 7 texts of 4000 code points of 4 bytes each, plus keys and quotes.
     maxBodyBytes: 131_072,
@@ -376,10 +413,9 @@ export const studentPeerReviewsReceivedGet = defineRoute({
         reviews: Type.Array(
           closed({
             reviewId: Id,
-            byRubric: Type.Array(closed({ key: RubricKey, label: Label, text: ReviewText }), {
-              minItems: 1,
-              maxItems: PEER_REVIEW_RUBRICS_MAX,
-            }),
+            byRubric: LabeledReview,
+            moderated: Type.Optional(Type.Boolean()),
+            response: Type.Optional(Type.Union([ReviewText, Type.Null()])),
             general: Type.Union([ReviewText, Type.Null()]),
             submittedAt: Instant,
           }),
@@ -392,6 +428,89 @@ export const studentPeerReviewsReceivedGet = defineRoute({
   errors: refusals,
 });
 
+export const peerReviewReviewGet = defineRoute({
+  id: "peer-review.review.get",
+  method: "GET",
+  path: `${TEACHER_PATH}/reviews/{reviewId}`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/peer-review/reviews/[reviewId]/route.ts",
+  access: "course_teacher",
+  summary:
+    "The assignment teacher reads a moderated attempt by the reviewId in the overview, with its private return reason and any anonymous response. An unmoderated, inaccessible, malformed or unknown review reads 404.",
+  request: { params: ReviewParams },
+  responses: [
+    {
+      status: 200,
+      description: "the attempt under review",
+      body: closed({
+        reviewId: Id,
+        byRubric: LabeledReview,
+        general: Type.Union([ReviewText, Type.Null()]),
+        submittedAt: Instant,
+        moderation: Moderation,
+        reason: Type.Union([Reason, Type.Null()]),
+        response: Type.Union([ReviewText, Type.Null()]),
+      }),
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
+export const peerReviewModerationPost = defineRoute({
+  id: "peer-review.moderation.post",
+  method: "POST",
+  path: `${TEACHER_PATH}/reviews/{reviewId}/moderation`,
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/peer-review/reviews/[reviewId]/moderation/route.ts",
+  access: "course_teacher",
+  summary:
+    "The assignment teacher approves the current awaiting attempt for anonymous delivery or returns it privately to its reviewer with a reason of 1 to 600 code points. A stale or decided attempt is 409 conflict. A return past the deadline is 409 closed. No other assignment or unmoderated review is accessible.",
+  request: {
+    params: ReviewParams,
+    body: Type.Union([
+      closed({ action: Type.Literal("approve") }),
+      closed({ action: Type.Literal("return"), reason: Reason }),
+    ]),
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the decided attempt",
+      body: closed({ reviewId: Id }),
+      headers: noStore,
+    },
+  ],
+  errors: [...writeErrors, error(409, "conflict"), error(409, "closed")],
+});
+
+export const studentPeerReviewResponsePost = defineRoute({
+  id: "student.peer-review-response.post",
+  method: "POST",
+  path: `${STUDENT_PATH}/reviews/{reviewId}/response`,
+  inventory:
+    "app/api/student/assignments/[assignmentId]/peer-review/reviews/[reviewId]/response/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The author responds once to an approved, unwithdrawn moderated review of their own work. The response is 1 to 4000 code points and is visible to the reviewer without an author identity. A second response is 409 conflict. An inaccessible, malformed or unknown review reads 404.",
+  request: {
+    params: ReviewParams,
+    body: closed({ response: ReviewText }),
+    contentType: "application/json",
+    maxBodyBytes: 32768,
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the review with a response",
+      body: closed({ reviewId: Id }),
+      headers: noStore,
+    },
+  ],
+  errors: [...writeErrors, error(409, "conflict")],
+});
+
 export const peerReviewRoutes = [
   peerReviewRoundPut,
   peerReviewRoundGet,
@@ -402,4 +521,7 @@ export const peerReviewRoutes = [
   studentPeerReviewWorkGet,
   studentPeerReviewPost,
   studentPeerReviewsReceivedGet,
+  peerReviewReviewGet,
+  peerReviewModerationPost,
+  studentPeerReviewResponsePost,
 ] as const;

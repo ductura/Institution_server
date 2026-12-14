@@ -1,11 +1,11 @@
-// SRV-V19-RECENZIJA-RUTE (Ductus#2055; val 19): the nine routes of the
+// SRV-V19-RECENZIJA-RUTE (Ductus#2055; val 19): the routes of the
 // anonymous peer review (server/contracts/routes/peer-review.ts,
 // docs/contracts/peer-review-v1.md). The handler checks the shape; the database
 // decides who may do what from the relation (student enrolled, teacher of the
 // course) and answers another's, an unknown and a malformed assignment, task or
 // review with the same 404 (C-23). What a student reads is anonymous by its
-// shape (server/domain/peer-review); the text of a review is never logged and no
-// teacher route carries it. Nothing here grades, ranks or sanctions.
+// shape (server/domain/peer-review). Only the detail route for an opt-in
+// moderated round gives a teacher the text. No review or response is logged.
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
@@ -28,11 +28,14 @@ const roundPut = route("peer-review.round.put");
 const roundGet = route("peer-review.round.get");
 const allocatePost = route("peer-review.allocate.post");
 const overviewGet = route("peer-review.teacher-overview.get");
+const reviewGet = route("peer-review.review.get");
+const moderationPost = route("peer-review.moderation.post");
 const withdrawalPost = route("peer-review.review-withdrawal.post");
 const tasksGet = route("student.peer-review-tasks.get");
 const workGet = route("student.peer-review-work.get");
 const reviewPost = route("student.peer-review.post");
 const receivedGet = route("student.peer-reviews-received.get");
+const responsePost = route("student.peer-review-response.post");
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/iu;
@@ -78,11 +81,14 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
     roundGet,
     allocatePost,
     overviewGet,
+    reviewGet,
+    moderationPost,
     withdrawalPost,
     tasksGet,
     workGet,
     reviewPost,
     receivedGet,
+    responsePost,
   ] as const;
   return contracts.map((contract) => ({
     contract,
@@ -135,6 +141,17 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
           result = await store.allocate(token, assignmentId);
         } else if (contract === overviewGet) {
           result = await store.overview(token, assignmentId);
+        } else if (contract === reviewGet) {
+          result = await store.detail(token, assignmentId, reviewId);
+        } else if (contract === moderationPost) {
+          result = await store.moderate(
+            token,
+            assignmentId,
+            reviewId,
+            body.action === "return"
+              ? { action: "return", reason: String(body.reason) }
+              : { action: "approve" },
+          );
         } else if (contract === withdrawalPost) {
           result = await store.withdraw(token, assignmentId, reviewId, String(body.reason));
         } else if (contract === tasksGet) {
@@ -143,6 +160,8 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
           result = await store.work(token, taskId);
         } else if (contract === reviewPost) {
           result = await store.addReview(token, taskId, body as never);
+        } else if (contract === responsePost) {
+          result = await store.respond(token, assignmentId, reviewId, String(body.response));
         } else {
           result = await store.received(token, assignmentId);
         }

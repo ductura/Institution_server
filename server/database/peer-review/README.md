@@ -1,11 +1,13 @@
 # server/database/peer-review
 
-Adapter anonimne recenzije (val 19, SRV-V19-RECENZIJA-RUTE): `createPeerReviewStore(withActor)`. Svaki poziv je jedna `withActor` transakcija s `app.*` RPC-ima iz migracije `20261219340000`:
+Adapter anonimne recenzije `createPeerReviewStore(withActor)` za svaku radnju pokreće jednu transakciju `withActor`. Koristi funkcije sheme `app` iz migracija `20261219340000` i `20261223840000`.
 
-- nastavnik: `set_peer_review_round`, `peer_review_round`, `allocate_peer_review`, `peer_review_overview`, `withdraw_peer_review`;
-- student: `peer_review_tasks`, `peer_review_work`, `add_peer_review`, `peer_reviews_received`.
+- Nastavnik koristi `set_peer_review_round_v2`, `peer_review_round_v2`, `allocate_peer_review`, `peer_review_overview_v2`, `peer_review_detail`, `moderate_peer_review` i `withdraw_peer_review`.
+- Student koristi `peer_review_tasks_v2`, `peer_review_work`, `peer_review_task_info`, `add_peer_review_v2`, `peer_reviews_received_v2` i `respond_peer_review`.
 
 Klijent nikad ne piše izravno u tablice.
+
+U krugu bez nastavničke provjere adapter čuva izvorni oblik odgovora. Ako se provjera uključi pri otvaranju kruga, trenutačna predaja ima vlastiti identifikator. Baza provjerava taj identifikator pri odluci i ponovnoj predaji. Razlog povrata dostupan je samo recenzentu i nastavniku. Autor rada dobiva isključivo objavljene recenzije i vlastite odgovore.
 
 - **Dodjela:** radi je samo baza. Ovdje se ništa ne dodjeljuje.
 - **Odgovori studentu:** grade se polje po polje kroz `server/domain/peer-review`, pa ništa osim ugovorenih polja ne izlazi.
