@@ -679,6 +679,18 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7149250861",
   },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/reviews/[reviewId]/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/reviews/[reviewId]/moderation/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/reviews/[reviewId]/response/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
   // SRV-V15-UGOVOR (Ductus#2055 c.7163756092, val 15): a small calculation in the request, no stored dataset; Ductus has no such route.
   "app/api/analysis/catalogue/route.ts": {
     methods: ["GET"],
@@ -1050,6 +1062,14 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/private-notes/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  "app/api/works/[documentId]/studio-exchange/[lane]/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/studio-exchange.ts",
+  },
+  "app/api/teacher/works/[documentId]/studio/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/teacher-studio.ts",
   },
   // SRV-PREDANO-5 (LAB-EDITOR c.7667436658, approved by the orchestrator
   // 13. 12. 2026): notes beside a passage of a submitted revision; no Ductus route.

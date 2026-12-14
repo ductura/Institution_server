@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10050);
+SELECT plan(10253);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -246,7 +246,7 @@ SELECT bag_eq(
         -- NF-S-TIM-DOK-SRV-1: the shared document of a team; cells in 347-work-team-document.sql.
         'work_team_document', 'work_team_document_change',
         -- SRV-V19-RECENZIJA-BAZA: anonymous peer review; cells in 249-peer-review.sql.
-        'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal',
+        'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response',
         -- SRV-V18-UPITNIK-BAZA: questionnaires without a person on the sheet; cells in 247-questionnaire.sql.
         'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer',
         'questionnaire_participation',
@@ -469,6 +469,9 @@ SELECT bag_eq(
     'peer_review_round: peer_review_round_owner ALL to ductus_identity',
     'peer_review_allocation: peer_review_allocation_owner ALL to ductus_identity',
     'peer_review: peer_review_owner ALL to ductus_identity',
+    'peer_review_attempt: peer_review_attempt_owner ALL to ductus_identity',
+    'peer_review_decision: peer_review_decision_owner ALL to ductus_identity',
+    'peer_review_response: peer_review_response_owner ALL to ductus_identity',
     'peer_review_withdrawal: peer_review_withdrawal_owner ALL to ductus_identity',
     'questionnaire: questionnaire_owner ALL to ductus_identity',
     'questionnaire_question: questionnaire_question_owner ALL to ductus_identity',
@@ -600,6 +603,9 @@ SELECT bag_eq(
         'peer_review_round: peer_review_round_append_only 27 O', 'peer_review_round: peer_review_round_no_truncate 34 O',
         'peer_review_allocation: peer_review_allocation_append_only 27 O', 'peer_review_allocation: peer_review_allocation_no_truncate 34 O',
         'peer_review: peer_review_append_only 27 O', 'peer_review: peer_review_no_truncate 34 O',
+        'peer_review_attempt: peer_review_attempt_append_only 27 O', 'peer_review_attempt: peer_review_attempt_no_truncate 34 O',
+        'peer_review_decision: peer_review_decision_append_only 27 O', 'peer_review_decision: peer_review_decision_no_truncate 34 O',
+        'peer_review_response: peer_review_response_append_only 27 O', 'peer_review_response: peer_review_response_no_truncate 34 O',
         'peer_review_withdrawal: peer_review_withdrawal_append_only 27 O', 'peer_review_withdrawal: peer_review_withdrawal_no_truncate 34 O',
         'questionnaire: questionnaire_guard 27 O', 'questionnaire: questionnaire_no_truncate 34 O',
         'questionnaire: questionnaire_notify_insert 5 O', 'questionnaire: questionnaire_notify_update 17 O',
@@ -1014,6 +1020,7 @@ SELECT bag_eq(
     'work_team_document_mode_of(p_assignment_id uuid)',
     'work_team_part_submitted(p_assignment_id uuid, p_student_id uuid)',
     'peer_review_rubrics_valid(p_rubrics jsonb)',
+    'peer_review_labeled(p_rubrics jsonb, p_body jsonb)',
     'reject_peer_review_record_change()',
     'peer_review_min_submissions(p_reviews_per_student integer)',
     'peer_review_pairs(p_round_id uuid, p_students uuid[], p_reviews_per_student integer)',
@@ -4262,7 +4269,17 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)',
        'app.peer_review_round(uuid)', 'app.allocate_peer_review(uuid)', 'app.peer_review_tasks(uuid)',
        'app.peer_review_work(uuid)', 'app.add_peer_review(uuid,jsonb,text)', 'app.peer_reviews_received(uuid)',
-       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)']) f
+       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)',
+       'app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)',
+       'app.peer_review_round_v2(uuid)',
+       'app.add_peer_review_v2(uuid,jsonb,text,uuid)',
+       'app.moderate_peer_review(uuid,uuid,text,text)',
+       'app.respond_peer_review(uuid,uuid,text)',
+       'app.peer_review_overview_v2(uuid)',
+       'app.peer_review_detail(uuid,uuid)',
+       'app.peer_review_tasks_v2(uuid)',
+       'app.peer_review_task_info(uuid)',
+       'app.peer_reviews_received_v2(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-V19-RECENZIJA-BAZA: only ductus_app and the owner execute the review RPCs'
 );
@@ -4270,7 +4287,17 @@ SELECT ok((SELECT bool_and(has_function_privilege('ductus_app', f, 'EXECUTE') AN
              FROM unnest(ARRAY['app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)',
        'app.peer_review_round(uuid)', 'app.allocate_peer_review(uuid)', 'app.peer_review_tasks(uuid)',
        'app.peer_review_work(uuid)', 'app.add_peer_review(uuid,jsonb,text)', 'app.peer_reviews_received(uuid)',
-       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)']) f
+       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)',
+       'app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)',
+       'app.peer_review_round_v2(uuid)',
+       'app.add_peer_review_v2(uuid,jsonb,text,uuid)',
+       'app.moderate_peer_review(uuid,uuid,text,text)',
+       'app.respond_peer_review(uuid,uuid,text)',
+       'app.peer_review_overview_v2(uuid)',
+       'app.peer_review_detail(uuid,uuid)',
+       'app.peer_review_tasks_v2(uuid)',
+       'app.peer_review_task_info(uuid)',
+       'app.peer_reviews_received_v2(uuid)']) f
              JOIN pg_proc p ON p.oid = f::regprocedure),
   'SRV-V19-RECENZIJA-BAZA: the web role calls the review RPCs, all SECURITY DEFINER');
 SELECT is_empty(
@@ -4368,7 +4395,7 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note',
                         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
-                        'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
+                        'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
                         'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'work_team_document', 'work_team_document_change',
                         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
                         'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus',
@@ -4379,7 +4406,7 @@ CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -5122,6 +5149,17 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- A kind on a published thread is restricted to the work's teacher.
+-- This fixture has no revision 1. The teacher reaches the revision check.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.create_typed_comment('doc-ana-z1', 'Izmišljeni komentar.', NULL, 1, 'q', NULL, NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_typed_comment, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8f. 356-teacher-editor-server-state.sql (SRV-ED-1, 20261223420000): the
 -- comment template use count, the revision plans and the agreed task details.
 -- The cells here are the refusals and the reads; the writes that succeed
@@ -5207,6 +5245,17 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- The moderated round and its actor-level checks are in 382-peer-review-moderation.sql.
+  ('app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)'),
+  ('app.peer_review_round_v2(uuid)'),
+  ('app.add_peer_review_v2(uuid,jsonb,text,uuid)'),
+  ('app.moderate_peer_review(uuid,uuid,text,text)'),
+  ('app.respond_peer_review(uuid,uuid,text)'),
+  ('app.peer_review_overview_v2(uuid)'),
+  ('app.peer_review_detail(uuid,uuid)'),
+  ('app.peer_review_tasks_v2(uuid)'),
+  ('app.peer_review_task_info(uuid)'),
+  ('app.peer_reviews_received_v2(uuid)'),
   -- POST-SRV-MOJE-SESIJE: every refusal of app.close_my_session is above (a call that raises
   -- is not counted); the close that succeeds would end a session the cells below use, so it
   -- is in 351-profile-sessions.sql.
@@ -5386,6 +5435,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_general_comment(text,text)'),
   -- ED-D-PRIJEDLOG-SRV: section 8e refuses every actor here; the written suggestion is in 321.
   ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
+  ('collaboration.create_typed_comment(text,text,jsonb,bigint,text,text,text)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
@@ -5408,6 +5458,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
   ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
+  -- 383-studio-exchange.sql covers role, relation and both participants on every operation.
+  ('collaboration.get_studio_exchange(text,text)'), ('collaboration.write_studio_exchange(text,text,text)'),
+  ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
   -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
   ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
   -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.

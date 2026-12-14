@@ -523,6 +523,12 @@ export {
   teacherTextNotesPost,
 } from "./teacher-private-notes.ts";
 export {
+  STUDIO_STATE_BYTES,
+  teacherStudioGet,
+  teacherStudioPut,
+  teacherStudioRoutes,
+} from "./teacher-studio.ts";
+export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
 } from "./teacher-reading-progress.ts";
@@ -1012,3 +1018,4 @@ export {
   RevisionPlanReview,
   revisionPlanReviewPost,
 } from "./revision-plan-marks.ts";
+export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";

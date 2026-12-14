@@ -406,6 +406,9 @@ ALTER TABLE institution.work_team_document_change DISABLE TRIGGER work_team_docu
 ALTER TABLE institution.peer_review_round DISABLE TRIGGER peer_review_round_no_truncate;
 ALTER TABLE institution.peer_review_allocation DISABLE TRIGGER peer_review_allocation_no_truncate;
 ALTER TABLE institution.peer_review DISABLE TRIGGER peer_review_no_truncate;
+ALTER TABLE institution.peer_review_attempt DISABLE TRIGGER peer_review_attempt_no_truncate;
+ALTER TABLE institution.peer_review_decision DISABLE TRIGGER peer_review_decision_no_truncate;
+ALTER TABLE institution.peer_review_response DISABLE TRIGGER peer_review_response_no_truncate;
 ALTER TABLE institution.peer_review_withdrawal DISABLE TRIGGER peer_review_withdrawal_no_truncate;
 -- The code tests of an assignment (SRV-V21-KOD-TESTOVI-DB) reference the assignment; they are append only.
 ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_tests_no_truncate;

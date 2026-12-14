@@ -193,3 +193,127 @@ describe("peer review access after a change of membership", () => {
     expect(review.status).toBe(404);
   });
 });
+
+describe("optional peer moderation", () => {
+  it("keeps the original mode when an unallocated round is edited", async () => {
+    const { state, teacher } = await setup(1);
+    const change = await send(state, ROUND, {
+      method: "PUT",
+      headers: teacher,
+      body: { ...round(1, -1, 24), moderated: true },
+    });
+    expect(change.status).toBe(422);
+    expect((await send(state, ROUND, { headers: teacher })).json).not.toHaveProperty(
+      "round.moderated",
+      true,
+    );
+  });
+
+  it("holds the review until approval, returns it privately and releases one anonymous response", async () => {
+    const state = createState();
+    const teacher = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    const student = { ...(await signIn(state, "student")), ...ORIGIN };
+    const other = { ...(await signIn(state, "student-2")), ...ORIGIN };
+    // A seven-person ring with three assignments each covers every pair exactly once.
+    state.courses
+      .find((c) => c.id === IDS.course)!
+      .studentIds.push(IDS.student2, "51000000-0000-4000-8000-000000000099");
+    const put = async (extra: object) =>
+      send(state, ROUND, {
+        method: "PUT",
+        headers: teacher,
+        body: { ...round(3, -1, 24), ...extra },
+      });
+    expect((await put({ moderated: true })).json).toMatchObject({ round: { moderated: true } });
+    expect((await put({})).json).toMatchObject({ round: { moderated: true } });
+    expect(
+      (await send(state, ROUND + "/allocations", { method: "POST", headers: teacher })).status,
+    ).toBe(201);
+    const rows = async () =>
+      (
+        (await send(state, ROUND + "/overview", { headers: teacher })).json as {
+          allocations: Row[];
+        }
+      ).allocations;
+    const pair = (await rows()).find(
+      (r) =>
+        [IDS.student, IDS.student2].some((id) => id === r.reviewer.id) &&
+        [IDS.student, IDS.student2].some((id) => id === r.author.id),
+    )!;
+    const [reviewer, author] =
+      pair.reviewer.id === IDS.student ? [student, other] : [other, student];
+    const received = "/api/v1/student/assignments/" + IDS.assignment + "/peer-review/received";
+    const inbox = async () => (await send(state, received, { headers: author })).json;
+    const post = (url: string, headers: typeof student, body: unknown) =>
+      send(state, url, { method: "POST", headers, body });
+    const text = (value: string) => ({ byRubric: [{ key: "argument", text: value }] });
+    let id = "",
+      task = "";
+    for (let i = 1; i <= 3; i++) {
+      task =
+        "/api/v1/student/peer-review/tasks/" + fakePeerTaskId(IDS.assignment, pair.reviewer.id, i);
+      const submission = await post(task + "/review", reviewer, text("Neobjavljena prva verzija."));
+      expect(submission.status).toBe(201);
+      id = (submission.json as { reviewId: string }).reviewId;
+      if ((await rows()).some((r) => r.reviewId === id && r.author.id === pair.author.id)) break;
+    }
+    const detail = (review: string) => ROUND + "/reviews/" + review;
+    const decide = (review: string, body: unknown) =>
+      post(detail(review) + "/moderation", teacher, body);
+    expect(await inbox()).toEqual({ reviews: [] });
+    expect((await send(state, detail(id), { headers: author })).status).toBe(404);
+    expect((await send(state, detail(id), { headers: teacher })).json).toMatchObject({
+      moderation: "awaiting",
+      byRubric: [{ text: "Neobjavljena prva verzija." }],
+    });
+    expect((await decide(id, { action: "return", reason: "Preciziraj poveznicu." })).status).toBe(
+      201,
+    );
+    expect((await decide(id, { action: "approve" })).status).toBe(409);
+    expect((await send(state, task + "/work", { headers: reviewer })).json).toMatchObject({
+      moderation: "returned",
+      reason: "Preciziraj poveznicu.",
+    });
+    expect(await inbox()).toEqual({ reviews: [] });
+    expect(
+      (await post(task + "/review", reviewer, text("Bez veze s vraćenim osvrtom."))).status,
+    ).toBe(409);
+    const revised = await post(task + "/review", reviewer, {
+      ...text("Odobreni osvrt."),
+      previousReviewId: id,
+    });
+    expect(revised.status).toBe(201);
+    const next = (revised.json as { reviewId: string }).reviewId;
+    expect(next).not.toBe(id);
+    expect(await inbox()).toEqual({ reviews: [] });
+    expect((await decide(next, { action: "approve" })).status).toBe(201);
+    const visible = await inbox();
+    expect(visible).toMatchObject({
+      reviews: [{ reviewId: next, moderated: true, byRubric: [{ text: "Odobreni osvrt." }] }],
+    });
+    for (const secret of [
+      pair.reviewer.id,
+      pair.author.id,
+      "Preciziraj",
+      "Neobjavljena",
+      "reviewer",
+      "givenName",
+    ])
+      expect(JSON.stringify(visible)).not.toContain(secret);
+    const response =
+      "/api/v1/student/assignments/" +
+      IDS.assignment +
+      "/peer-review/reviews/" +
+      next +
+      "/response";
+    const message = { response: "Uvrstit ću taj primjer." };
+    expect((await post(response, reviewer, message)).status).toBe(404);
+    expect((await post(response, author, message)).status).toBe(201);
+    expect((await post(response, author, message)).status).toBe(409);
+    expect((await send(state, task + "/work", { headers: reviewer })).json).toMatchObject(message);
+    expect(
+      (await post(detail(next) + "/withdrawal", teacher, { reason: "Povučen osvrt." })).status,
+    ).toBe(201);
+    expect(await inbox()).toEqual({ reviews: [] });
+  });
+});

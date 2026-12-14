@@ -13,8 +13,10 @@ const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, 
 // quote in one call, bound to the live state the anchor was checked on.
 const CREATE_WITH_SUGGESTION =
   "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
+const CREATE_WITH_KIND =
+  "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
 export const ACTS = {
-  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion"] },
+  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion", "kind"] },
   reply: { keys: ["threadId", "body"], sql: "SELECT collaboration.reply_comment($1, $2) AS id" },
   resolve: { keys: ["threadId"], sql: "SELECT collaboration.resolve_thread($1)" },
   reopen: { keys: ["threadId"], sql: "SELECT collaboration.reopen_thread($1)" },
@@ -176,6 +178,7 @@ export async function execute(
   if (action === "create") {
     const { documentId, body, anchor } = input;
     const revision = input.revision ?? null;
+    if (input.kind !== undefined && revision === null) return { status: 422 };
     let hash: string | undefined;
     let v1 = false;
     if (anchor !== null) {
@@ -191,6 +194,17 @@ export async function execute(
       // Only a v1 document takes a suggestion (accept reads v1 only), so a work at
       // another version answers 409 and nothing is written, as the standalone create.
       if (!v1) return { status: 409 };
+    }
+    if (input.kind !== undefined) {
+      const { rows } = await tx.query(CREATE_WITH_KIND, [
+        ...params,
+        input.kind,
+        input.suggestion ?? null,
+        input.suggestion === undefined ? null : hash,
+      ]);
+      return { status: 200, body: rows[0] };
+    }
+    if (input.suggestion !== undefined) {
       const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
       return { status: 200, body: rows[0] };
     }

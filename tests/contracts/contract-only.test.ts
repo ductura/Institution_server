@@ -367,17 +367,20 @@ const SRV_V19_GRUPA = [
   "student.work-team-document.get",
   "teacher.work-team-document.get",
 ];
-// SRV-V19-RECENZIJA-RUTE: the nine routes of the anonymous peer review.
+// SRV-V19-RECENZIJA-RUTE: the routes of the anonymous peer review.
 const SRV_V19_RECENZIJA = [
   "peer-review.round.put",
   "peer-review.round.get",
   "peer-review.allocate.post",
   "peer-review.teacher-overview.get",
+  "peer-review.review.get",
+  "peer-review.moderation.post",
   "peer-review.review-withdrawal.post",
   "student.peer-review-tasks.get",
   "student.peer-review-work.get",
   "student.peer-review.post",
   "student.peer-reviews-received.get",
+  "student.peer-review-response.post",
 ];
 // SRV-V18-KODIRANJE-SIFRARNIK: the four routes of the codebook of qualitative coding.
 const SRV_V18_SIFRARNIK = [
