@@ -176,6 +176,7 @@ describe("student routes", () => {
           ],
     );
     const response = await student("GET");
+    expect(response.headers.get("Ductura-Link-Guard")).toBe("1");
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       link: expect.objectContaining({ state: "paired", source: "addin_libreoffice" }),
@@ -200,6 +201,43 @@ describe("student routes", () => {
       headers: { cookie: COOKIE },
     });
     expect(response.status).toBe(422);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("only advertises guarded disconnect on successful reads", async () => {
+    const { student } = await serve(() => failure("ZD404"));
+    const response = await student("GET");
+    expect(response.status).toBe(404);
+    expect(response.headers.has("Ductura-Link-Guard")).toBe(false);
+  });
+
+  it("checks the expected link of a disconnect against the changed row", async () => {
+    const { send } = await serve(() => [{ ...PENDING_ROW, state: "revoked", revokedAt: LATER }]);
+    const disconnect = (id: string) =>
+      send(`/student/assignments/${WORK}/addin-link`, {
+        method: "DELETE",
+        headers: { cookie: COOKIE, origin: ORIGIN, "Ductura-Expected-Link-Id": id },
+      });
+    const stale = await disconnect("1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c02");
+    expect(stale.status).toBe(404);
+    expect(await stale.json()).toMatchObject({ code: "not_found" });
+    const ok = await disconnect(LINK);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ link: { linkId: LINK, state: "revoked" } });
+  });
+
+  it("refuses empty, malformed and repeated expected link headers before the database", async () => {
+    const { calls, send } = await serve(() => []);
+    for (const values of [[""], [LINK + "x"], [LINK, LINK]]) {
+      const headers = new Headers({ cookie: COOKIE, origin: ORIGIN });
+      for (const value of values) headers.append("Ductura-Expected-Link-Id", value);
+      const response = await send(`/student/assignments/${WORK}/addin-link`, {
+        method: "DELETE",
+        headers,
+      });
+      expect(response.status).toBe(404);
+      expect(await response.json()).toMatchObject({ code: "not_found" });
+    }
     expect(calls).toHaveLength(0);
   });
 
