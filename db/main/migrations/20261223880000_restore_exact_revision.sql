@@ -1,7 +1,8 @@
 -- A restore is attached to the exact committed revision named by the verified
 -- receipt. The optional target does not establish authority: the server checks
--- the same owner, institution and committed content hash as the source. The
--- legacy two-argument entry keeps its existing behavior for older clients.
+-- the same owner, institution and committed content hash as the source, plus
+-- a signed receipt for that exact target. The legacy two-argument entry keeps
+-- its existing behavior for older clients.
 -- migrate:up
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_evidence, ductus_identity;
@@ -20,10 +21,19 @@ BEGIN
       ON source.document_id = d.id AND source.institution_id = d.institution_id
     JOIN evidence.document_revision target
       ON target.document_id = d.id AND target.institution_id = d.institution_id
+    JOIN evidence.package p
+      ON p.document_id = target.document_id AND p.institution_id = target.institution_id
+      AND p.principal_id = target.principal_id
+    JOIN evidence.receipt receipt
+      ON receipt.evidence_package_id = p.id AND receipt.institution_id = p.institution_id
+      AND receipt.principal_id = target.principal_id
     WHERE d.id = p_document_id AND d.institution_id = v_actor.institution_id AND d.principal_id = v_actor.user_id
       AND source.revision = p_from_revision AND target.revision = p_revision AND p_revision > p_from_revision
       AND source.principal_id = v_actor.user_id AND target.principal_id = v_actor.user_id
       AND target.content_hash = source.content_hash
+      AND receipt.status = 'signed'
+      AND receipt.receipt_payload::jsonb->>'documentId' = target.document_id
+      AND receipt.receipt_payload::jsonb->>'revision' = target.revision::text
   ) THEN
     o_outcome := 'no_matching_revision';
     RETURN;
