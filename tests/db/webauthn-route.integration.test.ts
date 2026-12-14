@@ -36,6 +36,7 @@ const issuer = `https://issuer-wa-${suffix}.test`;
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 3 });
 const databases = createDatabases();
+const deviceHashes: Buffer[] = [];
 let auth: pg.Pool;
 let server: Running;
 
@@ -46,6 +47,8 @@ async function signIn(count: number): Promise<string[]> {
   const tokens: string[] = [];
   for (let i = 0; i < count; i += 1) {
     const { token, tokenHash } = newSessionToken();
+    const newDeviceHash = randomBytes(32);
+    deviceHashes.push(newDeviceHash);
     const opened = await createOpenSession(auth)({
       issuer,
       subject: `sub-wa-${accounts}`,
@@ -53,6 +56,7 @@ async function signIn(count: number): Promise<string[]> {
       homeOrg,
       teacherEligible: false,
       tokenHash,
+      newDeviceHash,
     });
     if (!opened.ok) throw new Error(`openSession refused: ${opened.reason}`);
     tokens.push(token);
@@ -153,6 +157,7 @@ beforeAll(async () => {
   const url = new URL(ADMIN_URL);
   url.username = AUTH_LOGIN;
   url.password = password;
+  vi.stubEnv("AUTH_DATABASE_URL", url.href);
   auth = new pg.Pool({ connectionString: url.href, max: 2 });
   server = await startServer({
     host: "127.0.0.1",
@@ -181,9 +186,11 @@ afterAll(async () => {
     institution,
   ]);
   await admin.query("DELETE FROM identity.institution WHERE id = $1", [institution]);
+  await admin.query("DELETE FROM identity.device WHERE hash = ANY($1::bytea[])", [deviceHashes]);
   await admin.query(`DROP ROLE IF EXISTS ${AUTH_LOGIN}`);
   await admin.end();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("WebAuthn over real HTTP and PostgreSQL", () => {
@@ -297,7 +304,7 @@ describe("WebAuthn over real HTTP and PostgreSQL", () => {
     expect(await stored(key.credentialId)).toEqual([]);
   });
 
-  it("two confirmations with one counter meet at the UPDATE: exactly one wins (#180)", async () => {
+  it("two confirmations with one counter meet at the credential lock: exactly one wins (#180)", async () => {
     const [one = "", two = ""] = await signIn(2);
     const key = device();
     expect((await register(one, key)).status).toBe(204);
@@ -318,7 +325,7 @@ describe("WebAuthn over real HTTP and PostgreSQL", () => {
       for (let i = 0; i < 200 && waiting < 2; i += 1) {
         const { rows } = await admin.query<{ n: string }>(
           `SELECT count(*)::text AS n FROM pg_catalog.pg_stat_activity
-            WHERE wait_event_type = 'Lock' AND query LIKE '%use_webauthn_credential%'`,
+            WHERE wait_event_type = 'Lock' AND query LIKE '%confirm_webauthn_session%'`,
         );
         waiting = Number(rows[0]?.n ?? 0);
         if (waiting < 2) await new Promise((resolve) => setTimeout(resolve, 25));

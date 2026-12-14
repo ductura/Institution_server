@@ -546,6 +546,7 @@ export {
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
+export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
 export {
   createDeviceLabelReader,
