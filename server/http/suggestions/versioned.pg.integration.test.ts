@@ -13,12 +13,17 @@ import {
   createActorReader,
   createEvidenceCommitHistory,
   createEvidenceCommitter,
+  createPendingReceiptObjectSource,
+  createPendingReceiptQueue,
+  createPendingReceiptStore,
   createReplaySuggestionReader,
   createWorkOpener,
   type WithActor,
 } from "../../database/index.ts";
 import {
+  createCheckPendingReceiptObject,
   createEvidenceService,
+  createSignPendingReceipt,
   verifyCanonicalEvidencePayloadV2,
   verifyVersionedDocumentSnapshot,
 } from "../../evidence/index.ts";
@@ -30,6 +35,7 @@ import {
   createCollaborationCommentsRouteFor,
   createDatabases,
   createEvidenceCommitRoute,
+  createEvidenceReplayRoute,
   createLayers,
   startServer,
 } from "../index.ts";
@@ -125,7 +131,7 @@ function segmentOf(edit: {
   };
 }
 
-it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leaves a mixed edit unattributed", async () => {
+async function checkSuggestions(signing: "inline" | "deferred") {
   const db = await createTestDatabase("main", { authority: true });
   try {
     await db.exec(
@@ -186,6 +192,7 @@ it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leav
       hash: documentHash,
     };
     expect(sha(jcs(zero.canonical))).toBe(documentHash);
+    const payloads = new InMemoryEvidencePayloadStore();
     const running = await startServer({
       host: "127.0.0.1",
       port: 0,
@@ -196,18 +203,23 @@ it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leav
         createCollaborationCommentsRouteFor({ withActor }),
         createEvidenceCommitRoute({
           actorReader: createActorReader(withActor),
-
+          asyncSigning: true,
           evidence: createEvidenceService({
             committer: createEvidenceCommitter(withActor, signer.provider),
-            payloads: new InMemoryEvidencePayloadStore(),
+            payloads,
             history: createEvidenceCommitHistory(withActor),
             textReplayerOf: (version) => (version === 4 ? replayer : null),
           }),
         }),
+        createEvidenceReplayRoute({
+          actorReader: createActorReader(withActor),
+          withActor,
+          payloads,
+        }),
       ],
     });
     try {
-      const post = async (token: string, path: string, body: unknown) => {
+      const post = async (token: string, path: string, body: unknown, protocol = "1") => {
         const answer = await fetch(`http://127.0.0.1:${running.port}/api/v1${path}`, {
           method: "POST",
           headers: {
@@ -215,20 +227,30 @@ it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leav
             origin: ORIGIN,
             "sec-fetch-site": "same-origin",
             "content-type": "application/json",
-            "ductus-protocol": "1",
+            "ductus-protocol": protocol,
           },
           body: JSON.stringify(body),
         });
         return { status: answer.status, body: (await answer.json()) as Record<string, unknown> };
       };
-      const commit = (tx: string, baseRevision: number, edit: ReturnType<typeof segmentOf>) =>
-        post(ana, "/evidence/commit", {
-          documentId,
-          clientTransactionId: tx,
-          baseRevision,
-          segments: [edit.segment],
-          document: edit.document,
-        });
+      const commit = (
+        tx: string,
+        baseRevision: number,
+        edit: ReturnType<typeof segmentOf>,
+        protocol = "1",
+      ) =>
+        post(
+          ana,
+          "/evidence/commit",
+          {
+            documentId,
+            clientTransactionId: tx,
+            baseRevision,
+            segments: [edit.segment],
+            document: edit.document,
+          },
+          protocol,
+        );
       const publish = async (state: State) => {
         const current = await db.query<{ writeToken: string }>(
           'SELECT write_token AS "writeToken" FROM collaboration.live_state WHERE document_id = $1',
@@ -453,13 +475,22 @@ it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leav
         steps: [replace(`!${PREFIX}`, "četiri trga", "pet trgova")],
       });
       expect(second.text).toBe(jcs(exact.after.canonical));
-      expect(await commit("tx-prijedlog-tocan", 2, exact)).toMatchObject({
-        status: 200,
-        body: { status: "committed", revision: 3 },
+      const protocol = signing === "deferred" ? "2" : "1";
+      expect(await commit("tx-prijedlog-tocan", 2, exact, protocol)).toMatchObject({
+        status: signing === "deferred" ? 202 : 200,
+        body: {
+          status: "committed",
+          revision: 3,
+          ...(signing === "deferred" ? { receipt: { status: "pending_signature" } } : {}),
+        },
       });
-      expect(await commit("tx-prijedlog-tocan", 2, exact)).toMatchObject({
-        status: 200,
-        body: { status: "duplicate", revision: 3 },
+      expect(await commit("tx-prijedlog-tocan", 2, exact, protocol)).toMatchObject({
+        status: signing === "deferred" ? 202 : 200,
+        body: {
+          status: "duplicate",
+          revision: 3,
+          ...(signing === "deferred" ? { receipt: { status: "pending_signature" } } : {}),
+        },
       });
       expect(await applications()).toEqual(
         expect.arrayContaining([
@@ -477,22 +508,224 @@ it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leav
           },
         ]),
       );
+      const expectedEvents = [
+        {
+          segmentHash: exact.segmentHash,
+          suggestionId: second.suggestionId,
+          authorRole: "teacher",
+          anchor: second.anchor,
+          revision: 3,
+          beforeRevision: 2,
+        },
+      ];
+      const expectedSegments = [initial, mixed, exact].map((edit) =>
+        Buffer.from(edit.segment, "base64").toString("utf8"),
+      );
+      const marksOf = (events: typeof expectedEvents) =>
+        Object.fromEntries(
+          events.map((event) => [
+            event.segmentHash,
+            {
+              kind: "accepted_suggestion",
+              suggestionId: event.suggestionId,
+              authorRole: event.authorRole,
+              anchor: event.anchor,
+              beforeRevision: event.beforeRevision,
+            },
+          ]),
+        );
+      let pageBeforeSigning: Record<string, unknown> | null = null;
+      if (signing === "deferred") {
+        const laterEvents: typeof expectedEvents = [];
+        const readPending = async () => {
+          const pages: Record<string, unknown>[] = [];
+          for (const token of [ana, vesna]) {
+            expect(await post(token, "/suggestions/origins", { documentId, revision: 3 })).toEqual({
+              status: 200,
+              body: { revision: 3, ranges: [] },
+            });
+            expect(
+              await createReplaySuggestionReader(withActor, token).readSuggestions(documentId),
+            ).toEqual({ status: "found", events: laterEvents });
+            const page = await post(token, "/evidence/replay", { documentId, from: 0 });
+            expect(page.status).toBe(200);
+            expect(page.body.segments).toEqual(expectedSegments);
+            expect(page.body.segmentCount).toBe(expectedSegments.length);
+            expect(page.body.suggestions).toEqual(marksOf(laterEvents));
+            pages.push(page.body);
+          }
+          expect(pages[0]).toEqual(pages[1]);
+          return pages[0]!;
+        };
+        await readPending();
+        expect(await post(ana, "/suggestions/list", { documentId })).toMatchObject({
+          status: 200,
+          body: {
+            suggestions: expect.arrayContaining([
+              expect.objectContaining({ suggestionId: second.suggestionId, state: "accepted" }),
+            ]),
+          },
+        });
+
+        // A storage fault remains the existing closed error; pending alone
+        // did not turn the valid record above into an error or a partial page.
+        payloads.unavailableReason = "synthetic_storage_unavailable";
+        expect(await post(ana, "/evidence/replay", { documentId, from: 0 })).toEqual({
+          status: 503,
+          body: { status: "unavailable", stage: "storage" },
+        });
+        payloads.unavailableReason = null;
+
+        // Advance to the same base and accept the same replacement again.
+        // The later signed revision has identical canonical before/result
+        // hashes, but cannot publish or take over the original candidate.
+        await publish(exact.after);
+        const reverted = segmentOf({
+          documentId,
+          evidenceProfileId,
+          id: "prijedlog-novija-osnova",
+          sequence: 5,
+          before: exact.after,
+          predecessor: exact.segmentHash,
+          steps: [replace(`!${PREFIX}`, "pet trgova", "četiri trga")],
+        });
+        expect(reverted.after.hash).toBe(mixed.after.hash);
+        expect(await commit("tx-prijedlog-novija-osnova", 3, reverted)).toMatchObject({
+          status: 200,
+          body: { status: "committed", revision: 4 },
+        });
+        await publish(reverted.after);
+        const later = await accept(reverted.after, `!${PREFIX}`, "četiri trga", "pet trgova");
+        expect(later.suggestionId).not.toBe(second.suggestionId);
+        const repeated = segmentOf({
+          documentId,
+          evidenceProfileId,
+          id: "prijedlog-noviji-isti-hashevi",
+          sequence: 6,
+          before: reverted.after,
+          predecessor: reverted.segmentHash,
+          steps: [replace(`!${PREFIX}`, "četiri trga", "pet trgova")],
+        });
+        expect(repeated.after.hash).toBe(exact.after.hash);
+        expect(await commit("tx-prijedlog-noviji-isti-hashevi", 4, repeated)).toMatchObject({
+          status: 200,
+          body: { status: "committed", revision: 5 },
+        });
+        expectedSegments.push(
+          ...[reverted, repeated].map((edit) =>
+            Buffer.from(edit.segment, "base64").toString("utf8"),
+          ),
+        );
+        laterEvents.push({
+          segmentHash: repeated.segmentHash,
+          suggestionId: later.suggestionId,
+          authorRole: "teacher",
+          anchor: later.anchor,
+          revision: 5,
+          beforeRevision: 4,
+        });
+        await readPending();
+        const candidates = await applications();
+        expect(candidates.filter((row) => row.revision !== null)).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ suggestionId: second.suggestionId, revision: "3" }),
+            expect.objectContaining({ suggestionId: later.suggestionId, revision: "5" }),
+          ]),
+        );
+
+        // The actual worker adapters select their own role for every query.
+        // The first signer is rejected; a second attempt dies at attachment;
+        // neither failure is permitted to publish the pending candidate.
+        const workerDb = (failAttach = false) => ({
+          async query(text: string, values?: unknown[]) {
+            if (failAttach && text.includes("worker_attach_receipt_signature")) {
+              throw new Error("synthetic worker stopped before attaching signature");
+            }
+            return exclusive(db, async () => {
+              await db.exec("SET LOCAL ROLE ductus_worker");
+              try {
+                return await db.query(text, values);
+              } finally {
+                await db.exec("RESET ROLE");
+              }
+            });
+          },
+        });
+        const workerConnection = workerDb();
+        const queue = createPendingReceiptQueue(workerConnection as never);
+        const pending = await queue.pendingReceipts(DOMAIN, 100, null);
+        expect(pending.status).toBe("ok");
+        if (pending.status !== "ok") throw new Error(pending.reason);
+        expect(pending.rows).toHaveLength(1);
+        const target = pending.rows[0]!;
+        expect(JSON.parse(target.receiptPayloadText)).toMatchObject({
+          documentId,
+          revision: 3,
+          segmentHash: exact.segmentHash,
+        });
+        const checkObject = createCheckPendingReceiptObject({
+          source: createPendingReceiptObjectSource(workerConnection as never),
+          locator: payloads,
+          presence: payloads,
+        });
+        const store = createPendingReceiptStore(workerConnection as never);
+        const rejected = createSignPendingReceipt({
+          signer: testSigner("nepoznati-izmisljeni-kljuc").provider,
+          store,
+          checkObject,
+          signTimeoutMs: 5_000,
+        });
+        expect(await rejected(target)).toMatchObject({ status: "signer_rejected" });
+        await readPending();
+        const interrupted = createSignPendingReceipt({
+          signer: signer.provider,
+          store: createPendingReceiptStore(workerDb(true) as never),
+          checkObject,
+          signTimeoutMs: 5_000,
+        });
+        expect(await interrupted(target)).toMatchObject({ status: "unavailable", stage: "store" });
+        pageBeforeSigning = await readPending();
+        const signed = await createSignPendingReceipt({
+          signer: signer.provider,
+          store,
+          checkObject,
+          signTimeoutMs: 5_000,
+        })(target);
+        expect(signed.status).toBe("signed");
+        if (signed.status !== "signed") throw new Error(signed.status);
+        expect(signed.signedReceipt.payload).toMatchObject({ documentId, revision: 3 });
+        expect(
+          await store.attachSignature({
+            receiptId: target.receiptId,
+            payloadDigestSha256: signed.signedReceipt.payloadDigestSha256,
+            signature: signed.signedReceipt.signature,
+          }),
+        ).toMatchObject({ outcome: "already_signed", signature: signed.signedReceipt.signature });
+        expect(await queue.pendingReceipts(DOMAIN, 100, null)).toEqual({ status: "ok", rows: [] });
+        expect(await commit("tx-prijedlog-tocan", 2, exact, "2")).toMatchObject({
+          status: 200,
+          body: { status: "duplicate", revision: 3 },
+        });
+        expect(await applications()).toEqual(candidates);
+        expectedEvents.push(...laterEvents);
+      }
       for (const token of [ana, vesna]) {
         expect(
           await createReplaySuggestionReader(withActor, token).readSuggestions(documentId),
         ).toEqual({
           status: "found",
-          events: [
-            {
-              segmentHash: exact.segmentHash,
-              suggestionId: second.suggestionId,
-              authorRole: "teacher",
-              anchor: second.anchor,
-              revision: 3,
-              beforeRevision: 2,
-            },
-          ],
+          events: expectedEvents,
         });
+        const page = await post(token, "/evidence/replay", { documentId, from: 0 });
+        expect(page.status).toBe(200);
+        expect(page.body.segments).toEqual(expectedSegments);
+        expect(page.body.suggestions).toEqual(marksOf(expectedEvents));
+        if (pageBeforeSigning !== null) {
+          expect({ ...page.body, suggestions: {} }).toEqual({
+            ...pageBeforeSigning,
+            suggestions: {},
+          });
+        }
         expect(await post(token, "/suggestions/origins", { documentId, revision: 2 })).toEqual({
           status: 200,
           body: { revision: 2, ranges: [] },
@@ -522,4 +755,10 @@ it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leav
   } finally {
     await db.close();
   }
-});
+}
+
+it("creates and accepts v4 over HTTP, binds exact hashes for both roles and leaves a mixed edit unattributed", () =>
+  checkSuggestions("inline"));
+
+it("publishes a deferred suggestion only after its own historical receipt is signed by the worker", () =>
+  checkSuggestions("deferred"));

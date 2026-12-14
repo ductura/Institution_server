@@ -5,8 +5,10 @@
 -- acceptance, by the student owner, on the live state, once; a rolled back
 -- acceptance leaves nothing; the binding at the evidence commit only to the
 -- head revision of a supported segment whose canonical hashes are exactly the
--- recorded ones, once per revision; the ranges only for that exact revision
--- and only to the student owner and the teacher of the work; a student's
+-- recorded ones, once per revision; this is private correlation until that
+-- exact revision's receipt is signed. The ranges then appear for the owner
+-- and teacher, even after a later head; another signed receipt cannot unlock
+-- them. A student's
 -- ranges of origin cannot claim a teacher's suggestion; the retention delete.
 -- Personas of institution.inc and evidence-acceptance.inc, all invented: Ana
 -- writes doc-a in Vesna's course K1 (fak-a), Dora is another student of K1,
@@ -14,6 +16,7 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
+\ir fixtures/suggestion-receipt-signing.inc
 SELECT no_plan();
 
 -- Invented live states before and after the suggestion (the database keeps
@@ -32,7 +35,8 @@ CREATE FUNCTION pg_temp.r(p_name text) RETURNS text LANGUAGE sql VOLATILE AS $$
   SELECT val FROM ref WHERE name = p_name
 $$;
 -- The 10-argument evidence acceptance; p_v4 picks the schema of the descriptor.
-CREATE FUNCTION pg_temp.commit(p_request text, p_n integer, p_initial text, p_final text, p_v4 boolean)
+CREATE FUNCTION pg_temp.commit(p_request text, p_n integer, p_initial text, p_final text, p_v4 boolean,
+  p_v3 boolean DEFAULT false)
 RETURNS text LANGUAGE sql VOLATILE AS $$
   SELECT pg_temp.ask('ana', format(
     'SELECT outcome FROM app.commit_evidence_segment(%L, %L, %s, %L, %L, %L::jsonb, %L, %L, %L, %L::jsonb)',
@@ -41,7 +45,8 @@ RETURNS text LANGUAGE sql VOLATILE AS $$
         p_hash => repeat(p_n::text, 64),
         p_predecessor => CASE WHEN p_n = 1 THEN NULL ELSE repeat((p_n - 1)::text, 64) END),
       '{evidenceSchema}',
-      to_jsonb(CASE WHEN p_v4 THEN 'ductus-evidence-segment-v4' ELSE 'ductus-evidence-segment-v2' END)),
+      to_jsonb(CASE WHEN p_v4 THEN 'ductus-evidence-segment-v4'
+                   WHEN p_v3 THEN 'ductus-evidence-segment-v3' ELSE 'ductus-evidence-segment-v2' END)),
     repeat(p_n::text, 64), 'synthetic://pkg-a/' || p_request, p_final,
     CASE WHEN p_v4 THEN '[]' END))
 $$;
@@ -76,6 +81,12 @@ CREATE FUNCTION pg_temp.applications() RETURNS text LANGUAGE sql VOLATILE AS $$
   SELECT coalesce(string_agg(concat_ws('|', s.text, a.revision, a.range_start, a.range_end), ';' ORDER BY s.seq), 'none')
     FROM collaboration.suggestion_application a JOIN collaboration.suggestion s ON s.id = a.suggestion_id
 $$;
+CREATE FUNCTION pg_temp.replay(p_actor text) RETURNS text LANGUAGE sql VOLATILE AS $$
+  SELECT pg_temp.ask(p_actor, $q$
+    SELECT coalesce(string_agg(concat_ws(':', suggestion_id = {s1}::uuid,
+      segment_hash = repeat('2', 64), revision, before_revision, author_role), ',' ORDER BY revision), 'none')
+      FROM app.read_replay_suggestions('doc-a') $q$)
+$$;
 
 -- 1. Catalogue: forced RLS, only the owner's policy, no runtime grant; the
 -- three definer RPCs only for the web role, the evidence helper only for the
@@ -94,19 +105,28 @@ SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc 
     WHERE p.oid IN ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'::regprocedure,
                     'collaboration.bind_suggestion_application(text,bigint)'::regprocedure,
                     'collaboration.suggestion_origin_ranges(text,bigint)'::regprocedure,
-                    'app.suggestion_revision_hashes(text,bigint)'::regprocedure)
+                    'app.suggestion_revision_hashes(text,bigint)'::regprocedure,
+                    'app.suggestion_revision_signed(text,bigint)'::regprocedure)
       AND p.prosecdef AND r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.oid <> p.proowner
       AND has_function_privilege(r.oid, p.oid, 'EXECUTE') $$,
   $$ VALUES ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)', 'ductus_app'),
             ('collaboration.bind_suggestion_application(text,bigint)', 'ductus_app'),
             ('collaboration.suggestion_origin_ranges(text,bigint)', 'ductus_app'),
-            ('app.suggestion_revision_hashes(text,bigint)', 'ductus_identity') $$,
+            ('app.suggestion_revision_hashes(text,bigint)', 'ductus_identity'),
+            ('app.suggestion_revision_signed(text,bigint)', 'ductus_identity') $$,
   'the RPCs are definers for the web role alone; the evidence helper for the identity role alone');
 SELECT ok(NOT has_function_privilege('public', 'collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)', 'EXECUTE')
       AND NOT has_function_privilege('public', 'collaboration.bind_suggestion_application(text,bigint)', 'EXECUTE')
       AND NOT has_function_privilege('public', 'collaboration.suggestion_origin_ranges(text,bigint)', 'EXECUTE')
-      AND NOT has_function_privilege('public', 'app.suggestion_revision_hashes(text,bigint)', 'EXECUTE'),
+      AND NOT has_function_privilege('public', 'app.suggestion_revision_hashes(text,bigint)', 'EXECUTE')
+      AND NOT has_function_privilege('public', 'app.suggestion_revision_signed(text,bigint)', 'EXECUTE'),
   'and nothing for PUBLIC');
+SELECT is((SELECT format('%s|%s|%s|%s', proowner::regrole, prosecdef, provolatile, 'search_path=""' = ANY (proconfig))
+    FROM pg_proc WHERE oid = 'app.suggestion_revision_signed(text,bigint)'::regprocedure),
+  'ductus_evidence|t|s|t', 'the signed-receipt helper is evidence-owned, STABLE, SECURITY DEFINER with an empty path');
+SELECT ok(NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE')
+  AND NOT has_schema_privilege('ductus_identity', 'collaboration', 'CREATE'),
+  'the publication migration leaves no schema create privilege');
 
 -- Fixture: revision 1 is the live state b0 (a v4 segment), Ana publishes it,
 -- Vesna suggests three texts on it.
@@ -172,16 +192,39 @@ SELECT is(pg_temp.record('ana', pg_temp.r('s2')), 'ZD409: not allowed', 'a rejec
 -- 8. The binding: only the head revision of a supported segment whose canonical
 -- hashes are exactly the recorded base and result.
 SELECT is(pg_temp.bind('ana', 1), '0', 'revision 1 (b0 from another text) binds nothing');
+-- v3 has the same publication rule. Roll the fixture back so the v2 and v4
+-- paths below keep their independent hashes, head and ownership assertions.
+SAVEPOINT before_v3_commit;
+SELECT pg_temp.commit('rq-v3', 2, pg_temp.r('b0'), pg_temp.r('b1'), false, true) = 'reserved'
+  AND pg_temp.bind('ana', 2) = '1' AS v3_candidate \gset
+SELECT pg_temp.ranges('ana', 2) = 'none' AND pg_temp.ranges('vesna', 2) = 'none' AS v3_pending \gset
+SELECT pg_temp.replay('ana') AS v3_replay_ana_pending, pg_temp.replay('vesna') AS v3_replay_vesna_pending \gset
+SELECT pg_temp.sign_suggestion_receipt('ana', 'rq-v3') = 'signed'
+  AND pg_temp.ranges('ana', 2) = 't:' || pg_temp.r('node') || ':0:5'
+  AND pg_temp.ranges('vesna', 2) = 't:' || pg_temp.r('node') || ':0:5' AS v3_signed \gset
+SELECT pg_temp.replay('ana') AS v3_replay_ana_signed, pg_temp.replay('vesna') AS v3_replay_vesna_signed \gset
+ROLLBACK TO SAVEPOINT before_v3_commit;
+SELECT ok(:'v3_candidate'::boolean, 'a supported v3 segment captures the exact private candidate');
+SELECT ok(:'v3_pending'::boolean, 'neither role reads a pending v3 candidate');
+SELECT ok(:'v3_signed'::boolean, 'both roles read v3 only after its own receipt is attached');
+SELECT is(:'v3_replay_ana_pending'::text, 'none', 'Ana reads no v3 replay event while the exact receipt is pending');
+SELECT is(:'v3_replay_vesna_pending'::text, 'none', 'Vesna reads no v3 replay event while the exact receipt is pending');
+SELECT is(:'v3_replay_ana_signed'::text, 't:t:2:1:teacher', 'Ana reads the exact v3 suggestion and segment after attachment');
+SELECT is(:'v3_replay_vesna_signed'::text, 't:t:2:1:teacher', 'Vesna reads the same exact v3 suggestion and segment after attachment');
 SELECT is(pg_temp.commit('rq-2', 2, pg_temp.r('b0'), pg_temp.r('b1'), false), 'reserved', 'revision 2: b0 to b1 in a v2 segment');
 -- The v2 entry is the ordinary editor's real wire form, including on v4
 -- documents. Roll its successful binding back to exercise the old v4 cases
 -- below independently, with their original failure and authority assertions.
 SAVEPOINT before_v2_binding;
-SELECT pg_temp.bind('ana', 2) = '1'
+SELECT pg_temp.bind('ana', 2) = '1' AS v2_candidate \gset
+SELECT pg_temp.ranges('ana', 2) = 'none' AND pg_temp.ranges('vesna', 2) = 'none' AS v2_pending \gset
+SELECT pg_temp.sign_suggestion_receipt('ana', 'rq-2') = 'signed'
   AND pg_temp.ranges('ana', 2) = 't:' || pg_temp.r('node') || ':0:5'
   AND pg_temp.ranges('vesna', 2) = 't:' || pg_temp.r('node') || ':0:5' AS v2_bound \gset
 ROLLBACK TO SAVEPOINT before_v2_binding;
-SELECT ok(:'v2_bound'::boolean, 'a supported v2 segment binds the exact application and both roles read it');
+SELECT ok(:'v2_candidate'::boolean, 'a supported v2 segment captures the exact private candidate');
+SELECT ok(:'v2_pending'::boolean, 'neither role reads a pending v2 candidate');
+SELECT ok(:'v2_bound'::boolean, 'both roles read v2 only after its own receipt is attached');
 SELECT is(pg_temp.commit('rq-3', 3, pg_temp.r('b1'), pg_temp.r('b0'), true), 'reserved', 'revision 3: back to b0, v4');
 SELECT is(pg_temp.bind('ana', 3), '0', 'other hashes bind nothing');
 SELECT is(pg_temp.commit('rq-4', 4, pg_temp.r('b0'), pg_temp.r('bx'), true), 'reserved', 'revision 4: b0 to another text, v4');
@@ -207,7 +250,42 @@ SELECT is(pg_temp.bind('ana', 6), '1', 'revision 6 binds the application');
 SELECT is(pg_temp.bind('ana', 6), '0', 'a retry binds nothing more');
 SELECT is(pg_temp.applications(), 'drugi odlomak|6|0|5', 'bound to revision 6, once');
 
--- 9. The ranges: exactly revision 6, to the owner and the teacher of the work.
+-- 9. Private correlation is not publication. Sign an earlier equal result,
+-- a receipt of another institution/document and then a later package head.
+-- None is the pending target's own receipt.
+SELECT is(pg_temp.ranges(a.name, 6), 'none', a.name || ' reads no range while revision 6 is pending')
+FROM (VALUES ('ana'), ('vesna')) a(name);
+SELECT is(pg_temp.sign_suggestion_receipt('ana', 'rq-2'), 'signed', 'an earlier equal result is signed');
+SELECT is(pg_temp.ranges(a.name, 6), 'none', a.name || ' cannot substitute an earlier signed equal result')
+FROM (VALUES ('ana'), ('vesna')) a(name);
+SELECT is(pg_temp.call('tomo', 'pkg-b', 'rq-foreign',
+  pg_temp.descriptor(p_package => 'pkg-b', p_document => 'doc-b', p_segment => 'segment-b-1', p_hash => repeat('b', 64)),
+  0, repeat('c', 64), pg_temp.r('b1'), repeat('b', 64)), 'reserved', 'another institution commits the same result');
+SELECT is(pg_temp.sign_suggestion_receipt('tomo', 'rq-foreign', 'pkg-b', 'suggestion-key-b'), 'signed',
+  'the foreign work signs its own receipt');
+SELECT is(pg_temp.ranges(a.name, 6), 'none', a.name || ' cannot substitute a signed receipt of another work and institution')
+FROM (VALUES ('ana'), ('vesna')) a(name);
+SAVEPOINT before_later_head;
+SELECT pg_temp.commit('rq-later', 7, pg_temp.r('b1'), pg_temp.r('b1'), true) = 'reserved'
+  AND pg_temp.sign_suggestion_receipt('ana', 'rq-later') = 'signed' AS later_signed \gset
+SELECT pg_temp.ranges('ana', 6) = 'none' AND pg_temp.ranges('vesna', 6) = 'none' AS later_hidden \gset
+SELECT pg_temp.sign_suggestion_receipt('ana', 'rq-6') = 'signed'
+  AND pg_temp.sign_suggestion_receipt('ana', 'rq-6') = 'already_signed'
+  AND pg_temp.bind('ana', 6) = '0'
+  AND pg_temp.applications() = 'drugi odlomak|6|0|5' AS historical_signed \gset
+SELECT pg_temp.ranges('ana', 6) = 't:' || pg_temp.r('node') || ':0:5'
+  AND pg_temp.ranges('vesna', 6) = 't:' || pg_temp.r('node') || ':0:5' AS historical_ranges \gset
+ROLLBACK TO SAVEPOINT before_later_head;
+SELECT ok(:'later_signed'::boolean, 'a later package head with the same result is signed');
+SELECT ok(:'later_hidden'::boolean, 'a later signed equal head does not publish the pending target');
+SELECT ok(:'historical_signed'::boolean, 'signing the exact historical target and retrying never rebinds it');
+SELECT ok(:'historical_ranges'::boolean, 'both roles read the exact signed target after a later head');
+SELECT is(pg_temp.sign_suggestion_receipt('ana', 'rq-6'), 'signed', 'the exact v4 target is signed for the remaining checks');
+SELECT is(pg_temp.ask_as('ductus_identity', 'ana', $$ SELECT app.suggestion_revision_signed('doc-a', 6)::text $$),
+  'true', 'the private helper proves the signed exact revision in its caller institution');
+SELECT is(pg_temp.ask_as('ductus_identity', 'tomo', $$ SELECT app.suggestion_revision_signed('doc-a', 6)::text $$),
+  'false', 'the private helper cannot read the signed revision of another institution');
+-- The ranges: exactly revision 6, to the owner and the teacher of the work.
 SELECT is(pg_temp.ranges('ana', 6), 't:' || pg_temp.r('node') || ':0:5', 'Ana reads the range of revision 6');
 SELECT is(pg_temp.ranges('vesna', 6), 't:' || pg_temp.r('node') || ':0:5', 'Vesna reads the same range');
 SELECT is(pg_temp.ranges('ana', 5), 'none', 'revision 5 holds no range');

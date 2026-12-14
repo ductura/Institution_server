@@ -12,13 +12,16 @@
 //
 // NAS-PROTO-PODRIJETLO-SRV (20261223230000, 20261223890000): a new revision
 // asks collaboration.bind_suggestion_application, in the same transaction, to
-// bind the recorded application of an accepted teacher's suggestion whose
-// base and result are exactly the canonical hashes of the revision before and
-// of this one. The database reads those hashes itself; nothing here is the
-// client's claim. The RPC never raises: an error inside it is rolled back by
-// its own exception block (withActor allows no SAVEPOINT here), so the
-// revision stays committed and simply binds nothing, and a suggestion never
-// costs the student a revision.
+// privately bind the recorded application of an accepted teacher's suggestion
+// whose base and result are exactly the canonical hashes of the revision
+// before and of this one. revision and bound_at freeze that candidate, even
+// while its receipt is pending; neither field publishes a marker. The origin
+// and replay readers require this exact revision's own signed receipt, also
+// after a later commit advances the head. The database reads the hashes itself;
+// nothing here is the client's claim. The RPC never raises: an error inside
+// it is rolled back by its own exception block (withActor allows no SAVEPOINT
+// here), so the revision stays committed and simply binds nothing. A suggestion
+// never costs the student a revision.
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,

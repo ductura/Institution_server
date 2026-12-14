@@ -7,13 +7,17 @@
 -- and the revision before it ("before the suggestion"); (2) the owner and the
 -- teacher read the same rows, anyone else none, as for a missing document,
 -- and the teacher's read is logged in audit.access_log as replay; (3) an
--- unbound, pending, rejected or mismatched application is no event; (4) the
+-- unbound, pending, rejected or mismatched application is no event; a private
+-- candidate whose exact receipt still awaits signature is no event either;
+-- signing a different receipt cannot publish it, and historical signing
+-- publishes the original candidate without a new binding; (4) the
 -- submission cuts the read; (5) nothing is written: no right on a table
 -- changes and the helper is not the web role's. Every person, document and
 -- text below is invented; the documents are those of the shared fixture.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
+\ir fixtures/suggestion-receipt-signing.inc
 SELECT no_plan();
 
 -- What a reader gets: "segment letter:suggestion:role:revision:before:quote", in order, or "-".
@@ -102,14 +106,10 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'r-3',
                        p_hash => repeat('9', 64), p_predecessor => repeat('c', 64)),
     2, repeat('e', 64), repeat('f', 64), repeat('9', 64)), 'reserved', 'fixture: segment 3, revision 3');
 
--- The helper: each segment's revision with the hashes of it and of the one before.
-SELECT is(pg_temp.ask_as('ductus_evidence', 'ana', $$
-    SELECT string_agg(format('%s:%s:%s', left(x.segment_hash, 1), x.revision,
-             (x.base_hash = b.content_hash AND x.result_hash = r.content_hash)::text), ',' ORDER BY x.revision)
-      FROM app.replay_segment_revisions('doc-a', ARRAY[repeat('b', 64), repeat('c', 64), repeat('9', 64)]) x
-      JOIN evidence.document_revision r ON r.document_id = 'doc-a' AND r.revision = x.revision
-      JOIN evidence.document_revision b ON b.document_id = 'doc-a' AND b.revision = x.revision - 1 $$),
-  'b:1:true,c:2:true,9:3:true', 'each row is the committed revision of its segment with the stored hashes');
+-- The helper does not publish any of the still-pending revisions.
+SELECT is(pg_temp.ask_as('ductus_evidence', 'ana', $$ SELECT count(*)::text
+    FROM app.replay_segment_revisions('doc-a', ARRAY[repeat('b', 64), repeat('c', 64), repeat('9', 64)]) $$),
+  '0', 'the replay helper hides every pending receipt');
 SELECT is(pg_temp.ask_as('ductus_identity', 'tomo', $$ SELECT count(*)::text
     FROM app.replay_segment_revisions('doc-a', ARRAY[repeat('b', 64)]) $$), '0',
   'the helper stays in the session''s institution: an actor of another institution gets no row');
@@ -126,6 +126,31 @@ SELECT pg_temp.applied('b1', 'rejected', 1, pg_temp.h('a'), pg_temp.h('d'));
 SELECT pg_temp.applied('c1', 'accepted', NULL, pg_temp.h('d'), pg_temp.h('e'));
 SELECT pg_temp.applied('d1', 'pending', NULL, pg_temp.h('a'), pg_temp.h('d'));
 
+SELECT is(pg_temp.events(a.name), '-', a.name || ' reads no event for private candidates with pending receipts')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-1'), 'signed', 'an earlier revision is signed');
+SELECT is(pg_temp.events(a.name), '-', a.name || ' cannot substitute an earlier signed receipt')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.call('tomo', 'pkg-b', 'r-foreign',
+  pg_temp.descriptor(p_package => 'pkg-b', p_document => 'doc-b', p_segment => 'segment-b-1', p_hash => repeat('d', 64)),
+  0, repeat('c', 64), repeat('e', 64), repeat('d', 64)), 'reserved', 'a foreign work commits the same result as revision 2');
+SELECT is(pg_temp.sign_suggestion_receipt('tomo', 'r-foreign', 'pkg-b', 'suggestion-key-b'), 'signed',
+  'the foreign work signs its own receipt');
+SELECT is(pg_temp.events(a.name), '-', a.name || ' cannot substitute a foreign signed receipt with the same result')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-3'), 'signed', 'the later package head is signed first');
+SELECT is(pg_temp.events(a.name), '9:a3:teacher:3:2:tri trga',
+  a.name || ' reads the signed head but not the pending historical candidate')
+FROM (VALUES ('ana'), ('vesna')) AS a (name);
+SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-2'), 'signed', 'the exact historical target is signed after its head advanced');
+SELECT is(pg_temp.sign_suggestion_receipt('ana', 'r-2'), 'already_signed', 'repeated attachment leaves the exact receipt signed once');
+SELECT is(pg_temp.ask_as('ductus_evidence', 'ana', $$
+    SELECT string_agg(format('%s:%s:%s', left(x.segment_hash, 1), x.revision,
+             (x.base_hash = b.content_hash AND x.result_hash = r.content_hash)::text), ',' ORDER BY x.revision)
+      FROM app.replay_segment_revisions('doc-a', ARRAY[repeat('b', 64), repeat('c', 64), repeat('9', 64)]) x
+      JOIN evidence.document_revision r ON r.document_id = 'doc-a' AND r.revision = x.revision
+      JOIN evidence.document_revision b ON b.document_id = 'doc-a' AND b.revision = x.revision - 1 $$),
+  'b:1:true,c:2:true,9:3:true', 'each signed row is its own committed revision and stored canonical hashes');
 SELECT is(pg_temp.events(a.name), 'c:a1:teacher:2:1:tri trga,9:a3:teacher:3:2:tri trga',
   a.name || ' reads each bound accepted suggestion at its segment, with the revision before it')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
