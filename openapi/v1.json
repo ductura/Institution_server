@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.355.0",
+    "version": "1.356.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -335433,6 +335433,7 @@
       "post": {
         "operationId": "work.restore.post",
         "summary": "The student who owns the work records that it restored the text of an earlier revision, exactly {fromRevision}. The server records it against the lowest later revision of the same student whose committed text is that of fromRevision and that has no record yet; the client never names that revision. Answers 200 {outcome, revision} with the revision the record is against: recorded (the revision just recorded) or already_recorded (the restore of fromRevision was recorded before and no later revision is left to record; the latest revision recorded as its restore), or 200 {outcome} with no_matching_revision (no such later revision is saved, as when the student typed before the save; nothing is recorded). A client confirms the restore only when that revision is the one it saved. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
+        "description": "API 1.356.0 adds an optional exact target. The published summary describes legacy requests without revision. The owning student records a restore with {fromRevision, revision?}. When revision is supplied, the server verifies that this exact later committed revision belongs to the same student and has exactly the source revision's content hash. It records only that revision; a retry returns already_recorded for the same pair, never consumes another matching revision. A different existing annotation, missing revision or different bytes returns no_matching_revision. Without revision, the legacy lowest-later-unrecorded match is unchanged. Answers 200 {outcome, revision} for recorded or already_recorded, or {outcome: no_matching_revision}. The client confirms only the revision its verified receipt names. Invalid or nonincreasing revisions are 422. Anyone but the owner, an unknown and a malformed work get 404.",
         "x-access": "student_owner",
         "x-inventory": "app/api/works/[documentId]/restores/route.ts",
         "parameters": [
@@ -335460,6 +335461,11 @@
                   "fromRevision": {
                     "minimum": 1,
                     "maximum": 9007199254740990,
+                    "type": "integer"
+                  },
+                  "revision": {
+                    "minimum": 2,
+                    "maximum": 9007199254740991,
                     "type": "integer"
                   }
                 }

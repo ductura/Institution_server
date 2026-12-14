@@ -4,7 +4,7 @@
 -- grants; the record of the application only in the transaction of the
 -- acceptance, by the student owner, on the live state, once; a rolled back
 -- acceptance leaves nothing; the binding at the evidence commit only to the
--- head revision of a v4 segment whose canonical hashes are exactly the
+-- head revision of a supported segment whose canonical hashes are exactly the
 -- recorded ones, once per revision; the ranges only for that exact revision
 -- and only to the student owner and the teacher of the work; a student's
 -- ranges of origin cannot claim a teacher's suggestion; the retention delete.
@@ -169,11 +169,19 @@ SELECT is(pg_temp.applications(), 'drugi odlomak|0|5', 'one unbound application'
 SELECT is(pg_temp.decide('ana', pg_temp.r('s2'), 'reject'), NULL, 'Ana rejects s2');
 SELECT is(pg_temp.record('ana', pg_temp.r('s2')), 'ZD409: not allowed', 'a rejected suggestion takes no application');
 
--- 8. The binding: only the head revision of a v4 segment whose canonical
+-- 8. The binding: only the head revision of a supported segment whose canonical
 -- hashes are exactly the recorded base and result.
 SELECT is(pg_temp.bind('ana', 1), '0', 'revision 1 (b0 from another text) binds nothing');
 SELECT is(pg_temp.commit('rq-2', 2, pg_temp.r('b0'), pg_temp.r('b1'), false), 'reserved', 'revision 2: b0 to b1 in a v2 segment');
-SELECT is(pg_temp.bind('ana', 2), '0', 'a v2 segment binds nothing');
+-- The v2 entry is the ordinary editor's real wire form, including on v4
+-- documents. Roll its successful binding back to exercise the old v4 cases
+-- below independently, with their original failure and authority assertions.
+SAVEPOINT before_v2_binding;
+SELECT pg_temp.bind('ana', 2) = '1'
+  AND pg_temp.ranges('ana', 2) = 't:' || pg_temp.r('node') || ':0:5'
+  AND pg_temp.ranges('vesna', 2) = 't:' || pg_temp.r('node') || ':0:5' AS v2_bound \gset
+ROLLBACK TO SAVEPOINT before_v2_binding;
+SELECT ok(:'v2_bound'::boolean, 'a supported v2 segment binds the exact application and both roles read it');
 SELECT is(pg_temp.commit('rq-3', 3, pg_temp.r('b1'), pg_temp.r('b0'), true), 'reserved', 'revision 3: back to b0, v4');
 SELECT is(pg_temp.bind('ana', 3), '0', 'other hashes bind nothing');
 SELECT is(pg_temp.commit('rq-4', 4, pg_temp.r('b0'), pg_temp.r('bx'), true), 'reserved', 'revision 4: b0 to another text, v4');
@@ -203,7 +211,7 @@ SELECT is(pg_temp.applications(), 'drugi odlomak|6|0|5', 'bound to revision 6, o
 SELECT is(pg_temp.ranges('ana', 6), 't:' || pg_temp.r('node') || ':0:5', 'Ana reads the range of revision 6');
 SELECT is(pg_temp.ranges('vesna', 6), 't:' || pg_temp.r('node') || ':0:5', 'Vesna reads the same range');
 SELECT is(pg_temp.ranges('ana', 5), 'none', 'revision 5 holds no range');
-SELECT is(pg_temp.ranges('ana', 2), 'none', 'nor revision 2, with the same text in a v2 segment');
+SELECT is(pg_temp.ranges('ana', 2), 'none', 'nor revision 2, whose separate binding was rolled back');
 SELECT is(pg_temp.ranges('ana', 7), 'none', 'nor a revision that does not exist');
 SELECT is(pg_temp.ranges('dora', 6), 'ZD404: not found', 'another student: not found');
 SELECT is(pg_temp.ranges('marko', 6), 'ZD404: not found', 'a teacher of another course: not found');

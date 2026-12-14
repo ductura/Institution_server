@@ -10,7 +10,7 @@
 // message. Deferred signing (protocol 2, DAN-518) is ported as it is and off
 // unless the caller asks for it.
 //
-// NAS-PROTO-PODRIJETLO-SRV (20261223230000): a new revision from a v4 segment
+// NAS-PROTO-PODRIJETLO-SRV (20261223230000, 20261223890000): a new revision
 // asks collaboration.bind_suggestion_application, in the same transaction, to
 // bind the recorded application of an accepted teacher's suggestion whose
 // base and result are exactly the canonical hashes of the revision before and
@@ -22,7 +22,7 @@
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
-  EVIDENCE_SEGMENT_SCHEMA_V4,
+  isEvidenceSegmentSchema,
   type EvidenceReceiptPayloadV2,
   type EvidenceSegmentDescriptorV2,
   isEvidenceReceiptPayloadV2,
@@ -292,15 +292,15 @@ async function pendingReceipt(
 
 /**
  * Binds the application of an accepted suggestion the new revision holds; a
- * v2 or v3 segment never asks. The RPC answers 0 or 1 and contains its own
- * faults; a failure of the call itself is a failure of the transaction, as
+ * validated segment of every supported schema asks. The RPC answers 0 or 1
+ * and contains its own faults; a failure of the call itself is a failure of the transaction, as
  * any other statement of the commit.
  */
 async function bindSuggestionApplication(
   tx: ActorTransaction,
   input: EvidenceCommitInput,
 ): Promise<void> {
-  if (input.descriptor.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4) return;
+  if (!isEvidenceSegmentSchema(input.descriptor.evidenceSchema)) return;
   await tx.query(BIND_SQL, [input.documentId, input.baseRevision + 1]);
 }
 

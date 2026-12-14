@@ -37,7 +37,7 @@ LANGUAGE sql AS $$
     pg_temp.descriptor(p_segment => 'segment-a-' || p_revision, p_sequence_from => p_revision,
                        p_sequence_to => p_revision, p_hash => repeat(p_segment_hash, 64),
                        p_predecessor => CASE WHEN p_revision > 1 THEN repeat(
-                         (ARRAY['b', 'c', '7', '8', '9'])[(p_revision - 1)::int], 64) END),
+                         (ARRAY['b', 'c', '7', '8', '9', 'e', 'f', '6'])[(p_revision - 1)::int], 64) END),
     p_revision - 1, repeat(p_from, 64), repeat(p_to, 64), repeat(p_segment_hash, 64))
 $$;
 
@@ -166,6 +166,44 @@ SELECT matches(pg_temp.ask_as('ductus_evidence', 'anon', format($$ INSERT INTO e
   '^23514:', 'a revision cannot restore itself');
 SELECT matches(pg_temp.ask('ana', $$ SELECT count(*)::text FROM evidence.revision_restore $$),
   '^42501:', 'the web role cannot read the table directly');
+
+-- Exact targets leave an earlier equal revision untouched, including after a retry.
+CREATE FUNCTION pg_temp.restore_exact(p_actor text, p_from bigint, p_revision bigint, p_document text DEFAULT 'doc-a')
+RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    $q$ SELECT string_agg(outcome || coalesce('@' || revision, ''), ',')
+          FROM app.record_revision_restore(%L, %L::bigint, %L::bigint) $q$,
+    p_document, p_from, p_revision))
+$$;
+SELECT is(pg_temp.commit(6, 'd', 'd', 'e'), 'reserved', 'fixture: an earlier equal revision 6');
+SELECT is(pg_temp.commit(7, 'd', 'e', 'f'), 'reserved', 'fixture: revision 7 differs');
+SELECT is(pg_temp.commit(8, 'e', 'd', '6'), 'reserved', 'fixture: exact restored revision 8');
+SELECT is(pg_temp.restore_exact('ana', 1, 8), 'recorded@8', 'exact target skips the earlier equal revision');
+SELECT is(pg_temp.restore_exact('ana', 1, 8), 'already_recorded@8', 'retry refers to the same pair');
+SELECT is(pg_temp.records(), '3<1,4<2,5<1,8<1', 'retry never consumes revision 6');
+SELECT is(pg_temp.restore_exact('ana', 3, 8), 'no_matching_revision', 'an existing annotation cannot be relabelled');
+SELECT is(pg_temp.restore_exact('ana', 2, 6), 'no_matching_revision', 'exact target must have the complete source hash');
+SELECT is(pg_temp.restore_exact('ana', 1, 99), 'no_matching_revision', 'a missing target is not recorded');
+SELECT is(pg_temp.restore_exact(a.name, 1, 8), 'not_found', a.name || ' cannot target another owner''s revision')
+FROM (VALUES ('vesna'), ('dora'), ('marko'), ('iva'), ('boris'), ('nina'), ('petra'), ('tomo')) AS a (name);
+SELECT is(pg_temp.restore_exact('ana', 1, 8, 'doc-b'), 'not_found', 'an exact target does not cross institutions or works');
+SELECT is(pg_temp.restore_exact('anon', 0, 0), 'ZD401: not authenticated', 'exact entry checks session before input');
+SELECT is(pg_temp.restore_exact('ana', 1, t.revision), 'ZD422: invalid input', 'invalid exact target is refused')
+FROM (VALUES (NULL::bigint), (0), (1), (9007199254740992)) AS t(revision);
+SELECT is(pg_temp.records(), '3<1,4<2,5<1,8<1', 'all refused exact calls leave the record unchanged');
+SELECT bag_eq(
+  $$ SELECT r || ' ' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                          'ductus_identity', 'ductus_evidence', 'ductus_test_stranger']) AS r
+      CROSS JOIN unnest(ARRAY['app.record_revision_restore(text,bigint,bigint)', 'app.revision_restore_record(text,bigint,bigint)']) AS f
+      WHERE has_function_privilege(r, f, 'EXECUTE') $$,
+  $$ VALUES ('ductus_app app.record_revision_restore(text,bigint,bigint)'),
+            ('ductus_identity app.record_revision_restore(text,bigint,bigint)'),
+            ('ductus_identity app.revision_restore_record(text,bigint,bigint)'),
+            ('ductus_evidence app.revision_restore_record(text,bigint,bigint)') $$,
+  'exact entry keeps the same narrow execution rights');
+SELECT ok(NOT has_function_privilege('public', 'app.record_revision_restore(text,bigint,bigint)', 'EXECUTE')
+  AND NOT has_function_privilege('public', 'app.revision_restore_record(text,bigint,bigint)', 'EXECUTE'),
+  'PUBLIC executes neither exact overload');
 
 SELECT * FROM finish();
 ROLLBACK;

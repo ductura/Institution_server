@@ -1627,6 +1627,7 @@ export {
 } from "./direct-edit/index.ts";
 export {
   applySuggestionToLive,
+  isSuggestionAnchorAt,
   createSuggestions,
   type SuggestionAnchorInput,
   type SuggestionOriginRange,

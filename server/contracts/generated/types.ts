@@ -4715,7 +4715,7 @@ export type Operations = {
   "work.restore.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "fromRevision": number };
+    body: { "fromRevision": number; "revision"?: number };
     success: { status: 200; body: { "outcome": "recorded" | "already_recorded"; "revision": number } | { "outcome": "no_matching_revision" }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };

@@ -119,12 +119,15 @@ export const workRestorePost = defineRoute({
   access: "student_owner",
   summary:
     "The student who owns the work records that it restored the text of an earlier revision, exactly {fromRevision}. The server records it against the lowest later revision of the same student whose committed text is that of fromRevision and that has no record yet; the client never names that revision. Answers 200 {outcome, revision} with the revision the record is against: recorded (the revision just recorded) or already_recorded (the restore of fromRevision was recorded before and no later revision is left to record; the latest revision recorded as its restore), or 200 {outcome} with no_matching_revision (no such later revision is saved, as when the student typed before the save; nothing is recorded). A client confirms the restore only when that revision is the one it saved. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
+  description:
+    "API 1.356.0 adds an optional exact target. The published summary describes legacy requests without revision. The owning student records a restore with {fromRevision, revision?}. When revision is supplied, the server verifies that this exact later committed revision belongs to the same student and has exactly the source revision's content hash. It records only that revision; a retry returns already_recorded for the same pair, never consumes another matching revision. A different existing annotation, missing revision or different bytes returns no_matching_revision. Without revision, the legacy lowest-later-unrecorded match is unchanged. Answers 200 {outcome, revision} for recorded or already_recorded, or {outcome: no_matching_revision}. The client confirms only the revision its verified receipt names. Invalid or nonincreasing revisions are 422. Anyone but the owner, an unknown and a malformed work get 404.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
     body: closed({
       fromRevision: Type.Integer({ minimum: 1, maximum: RESTORE_MAX_FROM_REVISION }),
+      revision: Type.Optional(Type.Integer({ minimum: 2, maximum: Number.MAX_SAFE_INTEGER })),
     }),
   },
   responses: [
