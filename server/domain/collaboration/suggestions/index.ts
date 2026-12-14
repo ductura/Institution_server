@@ -1,6 +1,7 @@
 export {
   appliedRange,
   applySuggestion,
+  isSuggestionAnchorAt,
   type AppliedRange,
   type ApplyOutcome,
   type SuggestionChange,

@@ -119,7 +119,11 @@ describe("work.restore.post", () => {
   });
 
   it.each([
-    ["a revision the client claims for itself", { fromRevision: 1, revision: 3 }],
+    ["an unknown extra field", { fromRevision: 1, arbitraryRevision: 3 }],
+    ["a target equal to the source", { fromRevision: 3, revision: 3 }],
+    ["a target before the source", { fromRevision: 3, revision: 2 }],
+    ["an explicit null target", { fromRevision: 1, revision: null }],
+    ["a target outside safe integers", { fromRevision: 1, revision: 9007199254740992 }],
     ["revision 0", { fromRevision: 0 }],
     ["a revision past the bound", { fromRevision: 9_007_199_254_740_991 }],
     ["a fraction", { fromRevision: 1.5 }],
@@ -133,6 +137,25 @@ describe("work.restore.post", () => {
     });
     expect(got.status).toBe(422);
     expect(calls).toEqual([]);
+  });
+
+  it("passes the exact target and rejects a successful answer naming any other revision", async () => {
+    reply = async () => ({ status: "ok", outcome: "recorded", revision: 8 });
+    const base = await start();
+    const send = () =>
+      post(base, "izmisljeni-rad-0001", {
+        headers: STUDENT,
+        body: JSON.stringify({ fromRevision: 1, revision: 8 }),
+      });
+    expect(await (await send()).json()).toEqual({ outcome: "recorded", revision: 8 });
+    expect(calls[0]).toEqual([
+      "izmisljeni-token-rada-000000000000000000001",
+      "izmisljeni-rad-0001",
+      1,
+      8,
+    ]);
+    reply = async () => ({ status: "ok", outcome: "already_recorded", revision: 3 });
+    expect((await send()).status).toBe(503);
   });
 
   it.each([

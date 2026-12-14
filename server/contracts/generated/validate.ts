@@ -9329,7 +9329,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['fromRevision'] === 'number' && Number.isInteger(value['fromRevision'])) &&
       value['fromRevision'] <= 9007199254740990 &&
       value['fromRevision'] >= 1 &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['revision'] !== undefined ? ((typeof value['revision'] === 'number' && Number.isInteger(value['revision'])) && value['revision'] <= 9007199254740991 && value['revision'] >= 2) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['fromRevision', 'revision'].includes(key))
     )
   }),
   "work.return-for-revision.post:params": (() => {

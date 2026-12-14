@@ -63,6 +63,7 @@ beforeAll(async () => {
       "",
     ),
   );
+  await db.exec(readFileSync(new URL("suggestion-receipt-signing.inc", FIXTURES), "utf8"));
   // The test database runs in a transaction of its own, so the calls here
   // are not separate transactions: a refused accept is rolled back by
   // withActor in production, which suggestions.test.ts shows (it throws).
@@ -209,8 +210,8 @@ describe("suggestions over PostgreSQL", () => {
 
   // NAS-PROTO-PODRIJETLO-SRV: the acceptance of the first test recorded its
   // application; a v4 revision whose canonical hashes are exactly its base
-  // and result binds it, as commit-evidence.ts asks, and only that revision
-  // answers the range.
+  // and result binds it privately, as commit-evidence.ts asks. Only its own
+  // signed receipt allows that revision to answer the range and replay event.
   it("binds the accepted suggestion to the v4 revision that holds exactly it, and reads it only there", async () => {
     const before = snapshot(TEXT);
     const after = snapshot("Izmišljeni grad ima četiri trga.");
@@ -287,6 +288,19 @@ describe("suggestions over PostgreSQL", () => {
     });
     expect(await bind(VESNA, 2)).toBe(0);
     expect(await bind(ANA, 2)).toBe(0);
+    expect(await bound()).toEqual(["2"]);
+
+    for (const token of [ANA, VESNA]) {
+      expect(await store.origins(token, "doc-a", 2)).toEqual({ status: "ok", ranges: [] });
+      expect(await createReplaySuggestionReader(withActor, token).readSuggestions("doc-a")).toEqual(
+        { status: "found", events: [] },
+      );
+    }
+    // The shared synthetic envelope exercises the real attachment RPC;
+    // versioned.pg.integration.test.ts verifies the cryptographic worker path.
+    expect(
+      (await db.query("SELECT pg_temp.sign_suggestion_receipt('ana', 'pg-2') AS outcome")).rows,
+    ).toEqual([{ outcome: "signed" }]);
     expect(await bound()).toEqual(["2"]);
 
     const range = { nodeId: NODE, start: 20, end: 31 };

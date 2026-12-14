@@ -25,6 +25,34 @@ function fake(answer: unknown[] | Error) {
 }
 
 describe("createRevisionRestore", () => {
+  it("asks for one exact revision and refuses a different returned revision", async () => {
+    const { record, seen } = fake([{ outcome: "recorded", revision: "8" }]);
+    expect(await record(TOKEN, DOCUMENT, 1, 8)).toEqual({
+      status: "ok",
+      outcome: "recorded",
+      revision: 8,
+    });
+    expect(seen).toEqual([
+      {
+        token: TOKEN,
+        sql: "SELECT outcome, revision::text AS revision FROM app.record_revision_restore($1, $2::bigint, $3::bigint)",
+        values: [DOCUMENT, 1, 8],
+      },
+    ]);
+    expect(
+      await fake([{ outcome: "already_recorded", revision: "3" }]).record(TOKEN, DOCUMENT, 1, 8),
+    ).toEqual({ status: "unavailable" });
+  });
+
+  it.each([null, 0, 1, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
+    "refuses invalid exact revision %s before the database",
+    async (target) => {
+      const { record, seen } = fake([]);
+      expect(await record(TOKEN, DOCUMENT, 1, target as number)).toEqual({ status: "invalid" });
+      expect(seen).toEqual([]);
+    },
+  );
+
   it("calls app.record_revision_restore once with the work and the revision", async () => {
     const { record, seen } = fake([{ outcome: "recorded", revision: "3" }]);
     expect(await record(TOKEN, DOCUMENT, 2)).toEqual({

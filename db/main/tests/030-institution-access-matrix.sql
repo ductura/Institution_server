@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10253);
+SELECT plan(10270);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2763,14 +2763,16 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.record_revision_restore(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.record_revision_restore(text,bigint)',
+                            'app.record_revision_restore(text,bigint,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.revision_restore_record(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.revision_restore_record(text,bigint)',
+                            'app.revision_restore_record(text,bigint,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'INT-21 C: only ductus_app and the owner execute the record; only the identity role and the owner the helper'
 );
@@ -2790,6 +2792,27 @@ FROM (VALUES ('', 'empty'), (' doc-nema', 'a blank at its edge'), ('doc' || chr(
   AS d (id, label);
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 0) $$),
   'ZD422: invalid input', 'INT-21 C: a revision below 1 is refused before the access');
+
+-- The exact-revision entry has the same closed authority as the legacy entry.
+-- Successful exact bindings and repeated hashes are exercised in 227.
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 1, 2) $$), 1, 9),
+  c.outcome, format('INT-21 C exact: %s records a restore of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+SELECT is(
+  pg_temp.ask('ana', format($$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore(%L, 1, 2) $$, d.id)),
+  'not_found', 'INT-21 C exact: a malformed id gets the answer for a missing work: ' || d.label)
+FROM (VALUES ('', 'empty'), (' doc-nema', 'a blank at its edge'), ('doc' || chr(1), 'a control character'))
+  AS d (id, label);
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 0, 2) $$),
+  'ZD422: invalid input', 'INT-21 C exact: a source below 1 is refused before the access');
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 1, 1) $$),
+  'ZD422: invalid input', 'INT-21 C exact: the target must follow the source');
 
 -- 1f-quater. SRV-ED-VERZIJA-TOCKA: the names of saved points
 -- (evidence.revision_point) only through app.record_revision_point and
@@ -4781,14 +4804,22 @@ SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc 
     WHERE p.oid IN ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'::regprocedure,
                     'collaboration.bind_suggestion_application(text,bigint)'::regprocedure,
                     'collaboration.suggestion_origin_ranges(text,bigint)'::regprocedure,
-                    'app.suggestion_revision_hashes(text,bigint)'::regprocedure)
+                    'app.suggestion_revision_hashes(text,bigint)'::regprocedure,
+                    'app.suggestion_revision_signed(text,bigint)'::regprocedure)
       AND p.prosecdef AND r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.oid <> p.proowner
       AND has_function_privilege(r.oid, p.oid, 'EXECUTE') $$,
   $$ VALUES ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)', 'ductus_app'),
             ('collaboration.bind_suggestion_application(text,bigint)', 'ductus_app'),
             ('collaboration.suggestion_origin_ranges(text,bigint)', 'ductus_app'),
-            ('app.suggestion_revision_hashes(text,bigint)', 'ductus_identity') $$,
-  'record/bind_suggestion_application and suggestion_origin_ranges: definer, web role only; the evidence helper: identity role only');
+            ('app.suggestion_revision_hashes(text,bigint)', 'ductus_identity'),
+            ('app.suggestion_revision_signed(text,bigint)', 'ductus_identity') $$,
+  'record/bind_suggestion_application and suggestion_origin_ranges: definer, web role only; the evidence helpers: identity role only');
+SELECT is_empty($$ SELECT r.rolname FROM pg_roles r
+    WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+      AND r.rolname NOT IN ('ductus_identity', 'ductus_evidence')
+      AND has_function_privilege(r.oid, 'app.suggestion_revision_signed(text,bigint)', 'EXECUTE')
+    UNION ALL SELECT 'public' WHERE has_function_privilege('public', 'app.suggestion_revision_signed(text,bigint)', 'EXECUTE') $$,
+  'signed suggestion eligibility adds no app, worker or PUBLIC execution right');
 
 -- 7. F4S-PRISTUP: the state of the fixture again, for sections 7 to 9.
 -- Section 5 ended Ana's membership and revoked the roles of Marko and Iva,

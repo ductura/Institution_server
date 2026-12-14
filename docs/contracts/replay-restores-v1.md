@@ -30,7 +30,7 @@ Kod:
 - Ključ je hash segmenta **na ovoj stranici** čija je revizija zabilježena kao vraćanje; segment bez unosa ništa nije vratio.
 - `revision`: revizija koju je segment potvrdio (prema `revision` iz potvrde segmenta). `restoredFromRevision`: ranija revizija čiji je tekst vraćen, uvijek manja od `revision`.
 - Oznaka se šalje **samo** za segment čija zadnja promjena ima oblik vraćanja: zadnji događaj segmenta ima izvor `unattributed` (kako editor piše vraćanje; `restoreShaped` u `server/evidence/replay.ts`). Zadnja promjena takvog segmenta je vraćanje i klijent je prikazuje kao jedno vraćanje („vraćeno iz verzije N”), ne kao tipkanje ni lijepljenje.
-- Zapis vraćanja (`app.revision_restore_record`) veže se na **najnižu** kasniju reviziju s istim tekstom. To može biti revizija do koje je dovelo tipkanje (npr. upisana pa obrisana riječ). Segment takve revizije nema oblik vraćanja, pa oznaku ne dobiva: reprodukcija tada vraćanje ne označava, ali nikad ne označava tipkanje kao vraćanje (pregled #1655).
+- Poziv `work.restore.post` bez neobaveznog polja `revision` zadržava povijesno pravilo: zapis vraćanja (`app.revision_restore_record`) veže se na **najnižu** kasniju reviziju s istim tekstom. To može biti revizija do koje je dovelo tipkanje (npr. upisana pa obrisana riječ). Segment takve revizije nema oblik vraćanja, pa oznaku ne dobiva: reprodukcija tada vraćanje ne označava, ali nikad ne označava tipkanje kao vraćanje (pregled #1655). Od API-ja 1.356.0 novi klijent navodi točnu potvrđenu reviziju kroz `revision`, kako je opisano niže.
 - Šalje se na **svakoj** stranici, kao `resolutions`; vlasnik i nastavnik dobivaju iste bajtove (PRODUCT §5 pravilo 5).
 - Polje je neobavezno u ugovoru zbog klijenata starijih verzija; ovaj poslužitelj ga šalje uvijek.
 
@@ -41,10 +41,20 @@ Kod:
 - Zapis vraćanja nastaje nakon što je revizija potvrđena (`work.restore.post`), pa se oznaka može pojaviti tek pri kasnijem čitanju iste stranice; jednom zapisana ne nestaje (tablica je samo za dodavanje).
 - `app.replay_restore_marks` izvršava samo `ductus_identity` (vlasnik `ductus_evidence`), `app.read_replay_restores` samo `ductus_app` (vlasnik `ductus_identity`); ustanova dolazi iz sesije, nikad iz parametra. Nijedna tablica ni pravo na tablici se ne mijenja.
 
-## Granice i otvoreno
+## Granice i uvjeti
 
-- **Otvoreno za vlasnika:** zbog pravila „najniža kasnija revizija” u `work.restore.post` pravo vraćanje može ostati bez oznake kad je ranija revizija slučajno imala isti tekst. Promjena pravila (npr. najviša nezabilježena revizija) mijenja opis i ponašanje postojeće rute `work.restore.post`, pa nije u ovom PR-u.
+- **Stariji klijenti:** poziv bez `revision` i dalje može ostaviti pravo vraćanje bez oznake kad je ranija revizija slučajno imala isti tekst. Poziv s točnim `revision` uklanja tu neodređenost bez promjene povijesnog ponašanja starih klijenata.
 - **Uvjet za WEB:** oznaka postoji samo ako editor vraćanje potvrdi u zasebnom segmentu, odnosno ako je vraćanje zadnja promjena revizije. Ako se vraćanje u istom segmentu spoji s kasnijim tipkanjem, tekst revizije više nije tekst verzije iz koje se vraća, pa zapisa ni oznake nema.
-- **Otvoreno za WEB:** oznaka postoji samo kad je vlasnik zabilježio vraćanje kroz `work.restore.post`. WEB stranica vraćanja (`RestoreHost.tsx`) to danas ne zove („Client-only: the evidence contract has no place for them yet”), pa je prije WEB zadatka `restores` uvijek prazan. WEB treba nakon potvrde revizije pozvati `work.restore.post` i u reprodukciji prikazati segment iz `restores` kao vraćanje.
+- **Uvjet za WEB:** oznaka postoji samo kad je vlasnik zabilježio vraćanje kroz `work.restore.post`. Klijent nakon provjerene potvrde revizije mora pozvati tu rutu s izvornom i točnom ciljnom revizijom te u reprodukciji prikazati segment iz `restores` kao vraćanje.
 - Potpisani sažetak procesa (`ductus-process-summary-v1`) se ne mijenja: vraćanje u njemu ni dosad nije bilo lijepljenje. Broj brisanja (`pasteAndDeletionCounts.deletionCount`) i dalje broji vraćanje kao jedan događaj koji uklanja tekst; to nije tipkanje ni lijepljenje, a promjena brojanja je zaseban zadatak ako se traži.
 - Lažni dev server nema reviziju po segmentu, pa uvijek šalje `restores: {}`.
+
+## Dovršavanje stvarnog zapisivanja, API 1.356.0
+
+`work.restore.post` sada prima i neobavezni `revision`: `{fromRevision, revision}`. Novi klijent navodi reviziju iz provjerene potvrde upravo spremljenog segmenta. Poslužitelj ne vjeruje tom broju samom po sebi: provjerava vlasnika, ustanovu, isti rad, postojanje kasnije revizije i jednakost cijelog kanonskog hasha izvornog i ciljnog dokumenta. Uz to zahtijeva potpisanu potvrdu upravo tog rada i ciljne revizije; potvrda ranije ili kasnije revizije ili drugog rada nije dovoljna. Potpisani cilj vrijedi i nakon što je rad napredovao na noviju reviziju. Uspjeh mora navesti točno traženu reviziju. Ponovljeni zahtjev za isti par vraća `already_recorded` i nikada ne potroši raniju ili kasniju reviziju jednakog sadržaja.
+
+Poziv bez `revision` zadržava povijesno ponašanje opisano iznad. Time stariji klijenti ostaju kompatibilni, a novi klijent uklanja opisanu neodređenost najniže kasnije revizije. Ciljna potvrda koja još čeka potpis (`pending_signature`), pogrešan hash, nepostojeći cilj ili već drugačije označen cilj daju `no_matching_revision` bez upisa oznake; nevaljani ili nerastući brojevi daju 422. Prava, format segmenta, potpisi i nepromjenjivost povijesti ostaju isti.
+
+Implementacija je u migraciji `20261223880000_restore_exact_revision.sql`, dvama preopterećenjima postojećih funkcija. Klijent mora izdvojiti vraćanje, sačuvati identifikatore i sve ostale kanonske podatke te pričekati provjerenu potvrdu. Za dokument koji je već potpuno jednak nema promjene ni izmišljenog događaja vraćanja.
+
+Regresije su u `db/main/tests/227-revision-restore.sql`, matrici `030-institution-access-matrix.sql`, testovima priključka baze i HTTP rute. Obuhvaćaju odbijanje nepotpisanog cilja bez upisa oznake, potpisane potvrde pogrešne revizije ili rada, uspjeh nakon potpisivanja točnog cilja i nakon novijeg pisanja, ponavljanje istog para, postojeću drugačiju oznaku, pogrešan hash, pristup druge uloge ili ustanove te nevaljane brojeve.
