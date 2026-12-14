@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.351.0",
+    "version": "1.352.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -9077,6 +9077,26 @@
                         "description": "The revision of the work the thread is written on: required of a teacher, optional for the owning student. It must exist for the document and be one the caller may read (a teacher's: up to the newest standing submission, or the current revision before there is one; not only the newest); otherwise 422.",
                         "type": "integer"
                       },
+                      "kind": {
+                        "anyOf": [
+                          {
+                            "const": "must",
+                            "type": "string"
+                          },
+                          {
+                            "const": "sugg",
+                            "type": "string"
+                          },
+                          {
+                            "const": "q",
+                            "type": "string"
+                          },
+                          {
+                            "const": "praise",
+                            "type": "string"
+                          }
+                        ]
+                      },
                       "suggestion": {
                         "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){0,2000}(?![\\s\\S])",
                         "description": "ED-D-PRIJEDLOG-SRV: only a teacher of the work, only on a thread with an anchor. The same call writes the thread and a suggestion of this text for the anchor's quote (collaboration.suggestions), bound to the live state the anchor was checked on; the student owner decides it with /api/v1/suggestions/accept or /reject. A student is 403; a text equal to the quote is 422; a submitted work, a live state that changed and the 500th suggestion of the work are 409. Nothing is written on any refusal.",
@@ -9166,6 +9186,26 @@
                         "maximum": 9007199254740991,
                         "description": "The revision of the work the thread is written on: required of a teacher, optional for the owning student. It must exist for the document and be one the caller may read (a teacher's: up to the newest standing submission, or the current revision before there is one; not only the newest); otherwise 422.",
                         "type": "integer"
+                      },
+                      "kind": {
+                        "anyOf": [
+                          {
+                            "const": "must",
+                            "type": "string"
+                          },
+                          {
+                            "const": "sugg",
+                            "type": "string"
+                          },
+                          {
+                            "const": "q",
+                            "type": "string"
+                          },
+                          {
+                            "const": "praise",
+                            "type": "string"
+                          }
+                        ]
                       }
                     }
                   }

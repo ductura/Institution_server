@@ -77,6 +77,9 @@ const CommentSuggestionId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 });
 
+/** Optional on create. Only the teacher of the work, with a named revision. */
+const TeacherCommentKind = literals(["must", "sugg", "q", "praise"]);
+
 /** One body per action; the action in the path picks which one the server reads. */
 const COMMENT_BODIES = [
   closed({
@@ -84,6 +87,7 @@ const COMMENT_BODIES = [
     body: CommentBody,
     documentId: WorkId,
     revision: NewThreadRevision,
+    kind: Type.Optional(TeacherCommentKind),
     suggestion: Type.Optional(CommentSuggestionText),
   }),
   closed({ body: CommentBody, threadId: Id }),
@@ -95,6 +99,7 @@ const COMMENT_BODIES = [
     body: CommentBody,
     documentId: WorkId,
     revision: NewThreadRevision,
+    kind: Type.Optional(TeacherCommentKind),
   }),
 ] as const;
 
@@ -114,7 +119,7 @@ const commentView = (standing: boolean) =>
     deletedWindow: standing ? Type.Null() : Window,
     /** Optional in the schema only so older clients stay valid; the server always sends it (null = no kind). */
     kind: Type.Optional(
-      Type.Union([literals(["must", "sugg", "q", "praise"]), Type.Null()], {
+      Type.Union([TeacherCommentKind, Type.Null()], {
         description:
           "The kind a teacher gave the comment when writing it (must, sugg, q, praise; EDI-R20); null for a comment without one and for every student's.",
       }),

@@ -315,6 +315,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/http/collaboration-comments/store.ts"],
   },
   {
+    fn: "collaboration.create_typed_comment",
+    why: "no_content",
+    note: "publishes the teacher's comment with its kind and optional suggestion; returns only the new thread id",
+    callers: ["server/http/collaboration-comments/store.ts"],
+  },
+  {
     fn: "collaboration.decide_suggestion",
     why: "owner_only",
     note: "only the student owner decides; accept answers the owner's own live state to apply the suggestion to",

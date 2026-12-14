@@ -214,6 +214,7 @@ SELECT bag_eq(
             ('collaboration.send_back_comment_thread(uuid,text)'),
             ('collaboration.add_comment_thread_place(text,uuid,jsonb)'),
             ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
+            ('collaboration.create_typed_comment(text,text,jsonb,bigint,text,text,text)'),
             ('collaboration.list_comments_v2(text)'),
             ('collaboration.record_comment_template_use(uuid)'),
             ('collaboration.list_comment_template_usage()'),

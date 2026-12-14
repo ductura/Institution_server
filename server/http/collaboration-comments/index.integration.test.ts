@@ -178,6 +178,47 @@ it.each([{ quote: "odsjeci" }, { nodeId: ID }, { prefix: "drukčiji " }])(
   },
 );
 
+it.each(["must", "sugg", "q", "praise"])(
+  "passes the teacher kind %s and a checked revision",
+  async (kind) => {
+    query.mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+    expect((await post("create", { ...INPUT, anchor: null, revision: 3, kind })).status).toBe(200);
+    expect(query.mock.calls).toEqual([
+      [
+        expect.stringContaining("collaboration.create_typed_comment("),
+        [INPUT.documentId, INPUT.body, null, 3, kind, null, null],
+      ],
+    ]);
+  },
+);
+
+it.each([{ kind: "q" }, { kind: null, revision: 1 }, { kind: "other", revision: 1 }])(
+  "rejects malformed typed comments before reading (%j)",
+  async (changes) => {
+    expect((await post("create", { ...INPUT, ...changes })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  },
+);
+
+it("keeps an empty replacement when a teacher supplies a kind and suggestion", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  expect(
+    (await post("create", { ...INPUT, revision: 3, kind: "sugg", suggestion: "" })).status,
+  ).toBe(200);
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [
+      expect.stringContaining("collaboration.create_typed_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3, "sugg", "", HASH],
+    ],
+  ]);
+});
+
 // ED-D-PRIJEDLOG-SRV: the thread and its suggestion in one call, bound to the
 // live state the anchor was checked on; an empty text is a suggestion too.
 it.each(["drugi odlomak", ""])(
