@@ -204,6 +204,43 @@ describe("operator session factor database boundary", () => {
     }
   });
 
+  it("session deletion removes an existing proof and refuses a confirmation already waiting", async () => {
+    await confirm(0, 1);
+    const lock = await admin.connect();
+    try {
+      await lock.query("BEGIN");
+      await lock.query("SELECT id FROM identity.session WHERE token_hash=$1 FOR UPDATE", [
+        sessions[0]!.tokenHash,
+      ]);
+      const attempt = outcome(confirm(0, 2));
+      await waiting(1);
+      await lock.query("DELETE FROM identity.session WHERE token_hash=$1", [
+        sessions[0]!.tokenHash,
+      ]);
+      await lock.query("COMMIT");
+      expect(await attempt).toBe("ZD401");
+      expect(
+        (
+          await admin.query(
+            "SELECT count(*)::integer AS n FROM identity.session_webauthn_confirmation WHERE institution_id=$1",
+            [institution],
+          )
+        ).rows[0]?.n,
+      ).toBe(0);
+      expect(
+        (
+          await admin.query(
+            "SELECT sign_count::integer AS n FROM identity.webauthn_credential WHERE credential_id=$1",
+            [credential],
+          )
+        ).rows[0]?.n,
+      ).toBe(1);
+    } finally {
+      await lock.query("ROLLBACK");
+      lock.release();
+    }
+  });
+
   it("absolute expiry during a credential lock wait uses the clock after the wait", async () => {
     await admin.query(
       "UPDATE identity.session SET expires_at=clock_timestamp()+interval '2 seconds' WHERE token_hash=$1",

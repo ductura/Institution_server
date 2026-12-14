@@ -10,7 +10,9 @@ Ovaj korak uvodi trajni izvor potvrde i čitanje stanja. Sam ne priključuje ope
 
 ## Potvrda u bazi
 
-`identity.session_webauthn_confirmation` sadrži jedan redak po sesiji: identifikator sesije, identifikator registriranog ključa, vrijeme potvrde i vrijeme isteka. Ne sadrži token, hash tokena, potpis ni podatke AAI-ja. Strani ključevi uklanjaju potvrdu kada se ukloni sesija ili ključ. Tablica ima prisilan RLS; čita je i piše samo `ductus_identity` kroz funkcije.
+`identity.session_webauthn_confirmation` sadrži jedan redak po sesiji: identifikator sesije, ustanovu, identifikator registriranog ključa, vrijeme potvrde i vrijeme isteka. Ustanova je obvezna, bez zadane vrijednosti; uzima se iz zaključane sesije, a ključ mora pripadati istom računu i ustanovi. Čitanje ponovno provjerava ustanovu dokaza, sesije i ključa te račun ključa. Tablica ne sadrži token, hash tokena, potpis ni podatke AAI-ja. Ima prisilan RLS; čita je i piše samo `ductus_identity` kroz funkcije.
+
+Poput `identity.session_device`, dokaz nema strani ključ prema kratkotrajnoj sesiji. Privatni `AFTER DELETE` trigger vlasnika uklanja dokaz kada se ukloni sesija, uključujući postojeći postupak zadržavanja `app.purge_ended_sessions`. Nema kaskadnog brisanja ni izmjene stupaca postojećih tablica. Dokaz nema ni strani ključ prema ključu WebAuthna: brisanje ili opoziv ključa odmah ga čini neupotrebljivim pri čitanju, a fizički redak uklanja se s njegovom sesijom. Postojeći katalog ključeva ostaje bez novih triggera i indeksa.
 
 Potvrda vrijedi **15 minuta**, najdulje do apsolutnog isteka sesije. To je izričita izvedbena granica svježine, a ne rok izveden iz vremena izazova WebAuthna. Izazov zasebno vrijedi 120 sekundi. Potvrda ne prelazi na drugu istodobnu sesiju istog računa. `last_used_at` ključa nikad nije dokaz drugog faktora sesije.
 
@@ -42,7 +44,7 @@ Svako čitanje ponovno provjerava sesiju, članstvo i opoziv ključa, bez predme
 ## Dokaz
 
 - `db/main/tests/381-operator-session-factor.sql`: prisilan RLS, prava svih uloga, granice argumenata, zabrana potvrđivanja kroz aplikacijski SQL, odvajanje sesija, brojač, rok, opoziv i odjava.
-- `tests/db/operator-session-factor.integration.test.ts`: pravi PostgreSQL i promatrana čekanja na retke, suparničke potvrde, odjava, opoziv ključa i istek tijekom čekanja.
+- `tests/db/operator-session-factor.integration.test.ts`: pravi PostgreSQL i promatrana čekanja na retke, suparničke potvrde, odjava, opoziv ključa, brisanje sesije s postojećim dokazom i istek tijekom čekanja.
 - Ti testovi namjerno zovu pouzdani poziv baze i nisu dokaz provjere kriptografskog potpisa. Taj dokaz pripada putanji HTTP → WebAuthn → autentikacijska uloga → ova funkcija.
 
 Migracija se dodaje unaprijed; postojeće migracije ostaju nepromijenjene. Agent je primjenjuje samo u izoliranoj lokalnoj bazi. Staging i produkcija zadržavaju vlasnikov postupak objave.

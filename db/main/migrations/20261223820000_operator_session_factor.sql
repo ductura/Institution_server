@@ -11,8 +11,9 @@ GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 CREATE TABLE identity.session_webauthn_confirmation (
-  session_id uuid PRIMARY KEY REFERENCES identity.session (id) ON DELETE CASCADE,
-  credential_id uuid NOT NULL REFERENCES identity.webauthn_credential (id) ON DELETE CASCADE,
+  session_id uuid PRIMARY KEY,
+  institution_id uuid NOT NULL,
+  credential_id uuid NOT NULL,
   confirmed_at timestamptz NOT NULL,
   expires_at timestamptz NOT NULL,
   CHECK (expires_at > confirmed_at AND expires_at <= confirmed_at + interval '15 minutes')
@@ -24,6 +25,23 @@ ALTER TABLE identity.session_webauthn_confirmation FORCE ROW LEVEL SECURITY;
 CREATE POLICY session_webauthn_confirmation_owner ON identity.session_webauthn_confirmation
   TO ductus_identity USING (true) WITH CHECK (true);
 REVOKE ALL ON identity.session_webauthn_confirmation FROM PUBLIC, ductus_app, ductus_auth;
+
+-- As session_device, this carries the session's institution but no FK to
+-- the short-lived session. Its owner removes the proof when retention
+-- removes that session; no application FK cascades (024, 033, 181, 351).
+-- A removed credential immediately invalidates the proof through the reader's
+-- join, and the proof is physically removed with its session, not the key.
+CREATE FUNCTION identity.forget_session_webauthn_confirmation() RETURNS trigger
+LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+  DELETE FROM identity.session_webauthn_confirmation f WHERE f.session_id = OLD.id;
+  RETURN NULL;
+END
+$$;
+REVOKE ALL ON FUNCTION identity.forget_session_webauthn_confirmation() FROM PUBLIC;
+CREATE TRIGGER forget_session_webauthn_confirmation AFTER DELETE ON identity.session
+  FOR EACH ROW EXECUTE FUNCTION identity.forget_session_webauthn_confirmation();
 
 -- One statement consumes the verified counter and confirms the session. The
 -- session lock precedes the credential lock; logout either precedes this
@@ -69,11 +87,12 @@ BEGIN
      SET sign_count = p_sign_count, last_used_at = GREATEST(v_now, created_at)
    WHERE id = v_credential.id;
   INSERT INTO identity.session_webauthn_confirmation
-    (session_id, credential_id, confirmed_at, expires_at)
-  VALUES (v_session.id, v_credential.id, v_now,
+    (session_id, institution_id, credential_id, confirmed_at, expires_at)
+  VALUES (v_session.id, v_session.institution_id, v_credential.id, v_now,
           LEAST(v_now + interval '15 minutes', v_session.expires_at))
   ON CONFLICT (session_id) DO UPDATE
-     SET credential_id = EXCLUDED.credential_id, confirmed_at = EXCLUDED.confirmed_at,
+     SET institution_id = EXCLUDED.institution_id, credential_id = EXCLUDED.credential_id,
+         confirmed_at = EXCLUDED.confirmed_at,
          expires_at = EXCLUDED.expires_at;
   RETURN true;
 END
@@ -104,6 +123,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM identity.session_webauthn_confirmation f
                JOIN identity.webauthn_credential c ON c.id = f.credential_id
               WHERE f.session_id = v_session.id AND f.confirmed_at <= v_now AND f.expires_at > v_now
+                AND f.institution_id = v_session.institution_id
                 AND c.user_id = v_session.user_id AND c.institution_id = v_session.institution_id
                 AND c.revoked_at IS NULL) THEN
     RETURN 'confirmed';
@@ -122,4 +142,6 @@ REVOKE CREATE ON SCHEMA identity, app FROM ductus_identity;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.operator_session_state();
 DROP FUNCTION identity.confirm_webauthn_session(bytea,bytea,bigint);
+DROP TRIGGER forget_session_webauthn_confirmation ON identity.session;
+DROP FUNCTION identity.forget_session_webauthn_confirmation();
 DROP TABLE identity.session_webauthn_confirmation;
