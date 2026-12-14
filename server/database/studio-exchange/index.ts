@@ -1,6 +1,6 @@
 import type { WithActor } from "../index.ts";
 
-export type ExchangeLane = "audio" | "portfolio" | "mentors";
+export type ExchangeLane = "audio" | "portfolio" | "private" | "mentors";
 type Refused = {
   status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };

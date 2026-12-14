@@ -47,7 +47,7 @@ function validFields(entry: object): boolean {
   return true;
 }
 
-type Feed = { items: { lane: string }[]; candidates: object[] };
+type Feed = { items: { lane: string; history?: object[] }[]; candidates: object[] };
 
 // A valid item on a different lane, or teacher identities in a student
 // feed, must never pass the generic success schema on their own.
@@ -56,7 +56,10 @@ function visibleFeed(body: Feed, lane: ExchangeLane): boolean {
     (lane === "mentors" || body.candidates.length === 0) &&
     body.candidates.every(validFields) &&
     body.items.length <= (lane === "audio" ? 5 : 100) &&
-    body.items.every((item) => item.lane === lane && validFields(item))
+    body.items.every(
+      (item) =>
+        item.lane === lane && validFields(item) && (item.history?.every(validFields) ?? true),
+    )
   );
 }
 
@@ -69,7 +72,10 @@ export function createStudioExchangeRoutesFor({ withActor }: { withActor: WithAc
       if (token === undefined) return refuse(response, 401, "unauthorized");
       const documentId = workIdFromPath(params?.documentId ?? "");
       const lane = params?.lane;
-      if (documentId === null || (lane !== "audio" && lane !== "portfolio" && lane !== "mentors")) {
+      if (
+        documentId === null ||
+        (lane !== "audio" && lane !== "portfolio" && lane !== "private" && lane !== "mentors")
+      ) {
         return refuse(response, 404, "not_found");
       }
 

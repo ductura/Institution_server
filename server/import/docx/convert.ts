@@ -29,7 +29,7 @@ export type BlockKind =
   | { kind: "heading"; level: HeadingLevel }
   | { kind: "bulletItem" }
   | { kind: "quote" };
-export type TextRun = { text: string; marks: Mark[] };
+export type TextRun = { text: string; marks: Mark[]; underline?: boolean };
 /** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
 export type FootnoteRun = { footnote: string };
 export type Run = TextRun | FootnoteRun;
@@ -193,7 +193,12 @@ export function collectRuns(element: XmlElement, context: Context, runs: Run[]):
 function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   const rPr = childW(run, "rPr");
   const marks: Mark[] = [];
+  let underline = false;
   if (rPr !== undefined) {
+    if (context.v4 !== undefined) {
+      const u = childW(rPr, "u");
+      underline = u !== undefined && (valOf(u) ?? "single") === "single";
+    }
     if (toggle(childW(rPr, "b"))) marks.push("bold");
     if (toggle(childW(rPr, "i"))) marks.push("italic");
     // A run whose mark is a tracked insertion counts once, like w:ins.
@@ -202,6 +207,11 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
   }
   const inInstruction = () => context.fields.includes(true);
   let text = "";
+  const flush = () => {
+    if (text === "") return;
+    runs.push({ text, marks: canonicalMarks(marks), ...(underline ? { underline } : {}) });
+    text = "";
+  };
   for (const child of elementsOf(run)) {
     if (child.ns !== W_NS) {
       context.v4?.other(child);
@@ -234,8 +244,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
       case "footnoteReference": {
         const id = attributeOf(child, W_NS, "id");
         if (context.v4 === undefined || inInstruction() || id === undefined) break;
-        if (text !== "") runs.push({ text, marks: canonicalMarks(marks) });
-        text = "";
+        flush();
         runs.push({ footnote: id });
         break;
       }
@@ -251,7 +260,7 @@ function readRun(run: XmlElement, context: Context, runs: Run[]): void {
         break;
     }
   }
-  if (text !== "") runs.push({ text, marks: canonicalMarks(marks) });
+  flush();
 }
 
 function inlineOf(runs: readonly Run[]): InlineNode[] {

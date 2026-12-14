@@ -1,5 +1,5 @@
 -- migrate:up
--- Only material deliberately shared on this work belongs here. Student,
+-- Reflections stay private until the owner explicitly shares them. Student,
 -- audio and mentor views have different readers. Neither a work grant for
 -- reading nor a committee seat makes someone a participant in a pair.
 SET LOCAL ROLE ductus_migrator;
@@ -14,11 +14,11 @@ CREATE TABLE collaboration.studio_exchange (
   owner_id uuid NOT NULL,
   author_id uuid NOT NULL,
   partner_id uuid,
-  lane text NOT NULL CHECK (lane IN ('audio','portfolio','mentors')),
+  lane text NOT NULL CHECK (lane IN ('audio','portfolio','private','mentors')),
   revision bigint NOT NULL DEFAULT 1 CHECK (revision BETWEEN 1 AND 9007199254740991),
   payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
   created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
-  CHECK ((lane = 'portfolio') = (author_id = owner_id)),
+  CHECK ((lane IN ('portfolio','private')) = (author_id = owner_id)),
   CHECK ((lane = 'mentors') = (partner_id IS NOT NULL)),
   CHECK (partner_id NOT IN (author_id, owner_id)),
   FOREIGN KEY (assignment_id, institution_id) REFERENCES institution.assignment (id, institution_id),
@@ -48,11 +48,11 @@ BEGIN
     FROM collaboration.document_scope(p_document_id) d;
   v_role := collaboration.actor_role(institution_id, assignment_id, owner_id);
   is_teacher := v_role = 'teacher';
-  IF v_role IS NULL OR (is_teacher AND actor_id = owner_id)
+  IF v_role IS NULL OR (is_teacher AND (actor_id = owner_id OR p_lane = 'private'))
      OR (NOT is_teacher AND (actor_id <> owner_id OR p_lane = 'mentors')) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  IF p_lane IS NULL OR p_lane NOT IN ('audio','portfolio','mentors') THEN
+  IF p_lane IS NULL OR p_lane NOT IN ('audio','portfolio','private','mentors') THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   IF p_lane = 'mentors' THEN
@@ -93,6 +93,7 @@ BEGIN
        AND CASE e.lane
              WHEN 'audio' THEN s.actor_id IN (e.author_id, e.owner_id)
              WHEN 'portfolio' THEN s.is_teacher OR s.actor_id = e.owner_id
+             WHEN 'private' THEN s.actor_id = e.owner_id
              WHEN 'mentors' THEN s.actor_id IN (e.author_id, e.partner_id) AND o.id IS NOT NULL
            END
   )
@@ -117,6 +118,7 @@ DECLARE
   v_id uuid;
   v_item collaboration.studio_exchange%ROWTYPE;
   v_side text;
+  v_target text;
   v_payload jsonb;
   v_clip text;
 BEGIN
@@ -135,9 +137,11 @@ BEGIN
   END IF;
   required_fields := CASE
     WHEN p_lane = 'audio' AND op = 'create' THEN ARRAY['nodeId','quote','note','audio']
-    WHEN p_lane = 'portfolio' AND op = 'create' THEN ARRAY['period','skill','text']
+    WHEN p_lane IN ('portfolio','private') AND op = 'create' THEN ARRAY['period','skill','text']
     WHEN p_lane = 'mentors' AND op = 'create' THEN ARRAY['nodeId','quote','topic','lead','otherId']
-    WHEN p_lane IN ('audio','portfolio') AND op = 'revoke' THEN ARRAY['id']
+    WHEN p_lane IN ('audio','portfolio','private') AND op = 'revoke' THEN ARRAY['id']
+    WHEN p_lane = 'private' AND op = 'share' THEN ARRAY['id']
+    WHEN p_lane = 'portfolio' AND op = 'withdraw' THEN ARRAY['id']
     WHEN p_lane = 'mentors' AND op = 'approve' THEN ARRAY['id']
     WHEN (p_lane = 'portfolio' AND op = 'feedback') OR
          (p_lane = 'mentors' AND op IN ('second','propose','return')) THEN ARRAY['id','text']
@@ -164,19 +168,27 @@ BEGIN
       END IF;
     ELSIF p_lane = 'portfolio' THEN
       v_payload := v_payload || jsonb_build_object('feedback', '');
-    ELSE
+    ELSIF p_lane = 'mentors' THEN
       v_partner := (cmd->>'otherId')::uuid;
       IF v_partner = s.actor_id OR NOT v_partner = ANY(s.teachers) THEN
         RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
       END IF;
-      v_payload := v_payload || jsonb_build_object('second','','proposal','','objection','','final','','proposedBy','');
+      v_payload := v_payload || jsonb_build_object('second','','proposal','','objection','','final','','proposedBy','',
+                                                   'history','[]'::jsonb);
     END IF;
-    PERFORM pg_advisory_xact_lock(hashtextextended('studio_exchange:' || p_lane || ':' || p_document_id, 0));
+  END IF;
+  -- The same destination lock protects creates and transfers from exceeding
+  -- the feed limit. Transfers retain the entry ID and advance its revision.
+  v_target := CASE op WHEN 'share' THEN 'portfolio' WHEN 'withdraw' THEN 'private' ELSE p_lane END;
+  IF op = 'create' OR v_target <> p_lane THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended('studio_exchange:' || v_target || ':' || p_document_id, 0));
     IF (SELECT count(*) FROM collaboration.studio_exchange e
-         WHERE e.institution_id = s.institution_id AND e.document_id = p_document_id AND e.lane = p_lane)
-       >= (CASE WHEN p_lane = 'audio' THEN 5 ELSE 100 END) THEN
+         WHERE e.institution_id = s.institution_id AND e.document_id = p_document_id AND e.lane = v_target)
+       >= (CASE WHEN v_target = 'audio' THEN 5 ELSE 100 END) THEN
       RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
     END IF;
+  END IF;
+  IF op = 'create' THEN
     INSERT INTO collaboration.studio_exchange
       (institution_id, document_id, assignment_id, owner_id, author_id, partner_id, lane, payload)
     VALUES (s.institution_id, p_document_id, s.assignment_id, s.owner_id, s.actor_id, v_partner, p_lane, v_payload);
@@ -189,7 +201,7 @@ BEGIN
   SELECT e.* INTO v_item FROM collaboration.studio_exchange e
    WHERE e.id = v_id AND e.institution_id = s.institution_id AND e.document_id = p_document_id
      AND e.assignment_id = s.assignment_id AND e.owner_id = s.owner_id AND e.lane = p_lane
-     AND (e.lane = 'portfolio' OR (e.lane = 'audio' AND e.author_id = s.actor_id)
+     AND (e.lane = 'portfolio' OR (e.lane IN ('audio','private') AND e.author_id = s.actor_id)
           OR (e.lane = 'mentors' AND s.actor_id IN (e.author_id,e.partner_id)
               AND e.author_id = ANY(s.teachers) AND e.partner_id = ANY(s.teachers)))
    FOR UPDATE;
@@ -202,7 +214,11 @@ BEGIN
   END IF;
   v_payload := v_item.payload;
   v_side := CASE WHEN v_item.author_id = s.actor_id THEN 'lead' ELSE 'second' END;
-  IF op = 'feedback' THEN
+  IF op = 'share' THEN
+    v_payload := v_payload || jsonb_build_object('feedback','');
+  ELSIF op = 'withdraw' THEN
+    v_payload := v_payload - 'feedback';
+  ELSIF op = 'feedback' THEN
     v_payload := v_payload || jsonb_build_object('feedback', cmd->>'text');
   ELSIF op = 'second' AND v_side = 'second' AND v_payload->>'second' = '' THEN
     v_payload := v_payload || jsonb_build_object('second', cmd->>'text');
@@ -210,12 +226,22 @@ BEGIN
     v_payload := v_payload || jsonb_build_object('proposal', cmd->>'text', 'proposedBy', v_side);
   ELSIF op IN ('approve','return') AND v_payload->>'proposal' <> '' AND v_payload->>'final' = ''
         AND v_payload->>'proposedBy' <> v_side THEN
-    v_payload := v_payload || CASE WHEN op = 'approve' THEN jsonb_build_object('final',v_payload->>'proposal')
-      ELSE jsonb_build_object('proposal','','proposedBy','','objection',cmd->>'text') END;
+    IF op = 'approve' THEN
+      v_payload := v_payload || jsonb_build_object('final',v_payload->>'proposal');
+    ELSE
+      IF jsonb_array_length(v_payload->'history') >= 50 THEN
+        RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+      END IF;
+      v_payload := v_payload || jsonb_build_object(
+        'proposal','','proposedBy','','objection',cmd->>'text',
+        'history', (v_payload->'history') || jsonb_build_object(
+          'proposal', v_payload->>'proposal', 'proposedBy', v_payload->>'proposedBy', 'objection', cmd->>'text'
+        ));
+    END IF;
   ELSE
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
-  UPDATE collaboration.studio_exchange SET payload = v_payload, revision = revision + 1 WHERE id = v_id;
+  UPDATE collaboration.studio_exchange SET lane = v_target, payload = v_payload, revision = revision + 1 WHERE id = v_id;
 EXCEPTION WHEN data_exception THEN
   RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
 END

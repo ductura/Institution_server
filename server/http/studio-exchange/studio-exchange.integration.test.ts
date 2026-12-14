@@ -21,6 +21,7 @@ const REFLECTION = {
   skill: "Argumentacija",
   text: "Primjer.",
 };
+const DRAFT = { ...REFLECTION, lane: "private" };
 const MENTOR = { id: randomUUID(), name: "Izmišljena osoba" };
 const TOPIC = { lane: "mentors", ...PASSAGE, topic: "Pitanje", lead: "Prvi savjet." };
 
@@ -69,8 +70,8 @@ it("checks session, path, origin, content type and JSON before a database call",
   expect((await post(path, {}, { ...HEADERS, "content-type": "text/plain" })).status).toBe(415);
   expect((await fetch(path, { method: "POST", headers: HEADERS, body: "{" })).status).toBe(400);
   expect((await get(path.replace(encodeURIComponent(WORK), "%20rad"))).status).toBe(404);
-  expect((await get(url + "private")).status).toBe(404);
-  expect((await post(url + "private", {})).status).toBe(404);
+  expect((await get(url + "unknown")).status).toBe(404);
+  expect((await post(url + "unknown", {})).status).toBe(404);
   expect(operation).not.toHaveBeenCalled();
 });
 
@@ -104,6 +105,10 @@ it("confirms each accepted command without echoing any content", async () => {
     { ...REFLECTION, op: "create" },
     { lane: "portfolio", op: "feedback", ...ITEM, text: "Savjet." },
     { lane: "portfolio", op: "revoke", ...ITEM },
+    { ...DRAFT, op: "create" },
+    { lane: "private", op: "share", ...ITEM },
+    { lane: "private", op: "revoke", ...ITEM },
+    { lane: "portfolio", op: "withdraw", ...ITEM },
     { ...TOPIC, op: "create", otherId: MENTOR.id },
     ...["second", "propose", "return"].map((op) => ({
       lane: "mentors",
@@ -127,6 +132,7 @@ it("confirms each accepted command without echoing any content", async () => {
 it("returns only the requested lane and never caches the response", async () => {
   const feeds = [
     { items: [{ ...AUDIO, ...ITEM, own: false }], candidates: [] },
+    { items: [{ ...DRAFT, ...ITEM }], candidates: [] },
     { items: [{ ...REFLECTION, ...ITEM, feedback: "" }], candidates: [] },
     {
       items: [
@@ -178,6 +184,67 @@ it("does not pass through cross-lane data, identities, unknown fields or invalid
     const response = await get(url + "audio");
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain(MENTOR.id);
+  }
+});
+
+it("accepts only the source lane for reflection transfers and rejects mixed lists", async () => {
+  const feeds = [
+    { items: [{ ...DRAFT, ...ITEM }], candidates: [] },
+    { items: [{ ...DRAFT, ...ITEM, feedback: "Prethodni komentar." }], candidates: [] },
+    { items: [{ ...DRAFT, ...ITEM }], candidates: [MENTOR] },
+  ];
+  const { url, operation } = await fixture(async () => [{ feed: JSON.stringify(feeds.shift()) }]);
+  for (const [lane, op] of [
+    ["private", "withdraw"],
+    ["portfolio", "share"],
+    ["private", "feedback"],
+  ]) {
+    expect((await post(url + lane, { ...ITEM, lane, op })).status).toBe(422);
+  }
+  expect(operation).not.toHaveBeenCalled();
+  for (const lane of ["portfolio", "private", "private"]) {
+    const response = await get(url + lane);
+    expect(response.status).toBe(503);
+    expect(await response.text()).not.toContain(DRAFT.text);
+  }
+});
+
+it("checks each returned mentor proposal and limits the history to fifty exchanges", async () => {
+  const note = { proposal: "Usporedi.", proposedBy: "second", objection: "Objasni." };
+  const history = [
+    [note],
+    [{ ...note, objection: "  " }],
+    [{ ...note, proposedBy: "" }],
+    Array(51).fill(note),
+  ];
+  const { url } = await fixture(async () => [
+    {
+      feed: JSON.stringify({
+        candidates: [],
+        items: [
+          {
+            ...TOPIC,
+            ...ITEM,
+            side: "lead",
+            second: "Savjet.",
+            proposal: "",
+            proposedBy: "",
+            objection: note.objection,
+            final: "",
+            otherName: MENTOR.name,
+            history: history.shift(),
+          },
+        ],
+      }),
+    },
+  ]);
+  const accepted = await get(url + "mentors");
+  expect(accepted.status).toBe(200);
+  expect(await accepted.json()).toMatchObject({ items: [{ history: [note] }] });
+  while (history.length) {
+    const invalid = await get(url + "mentors");
+    expect(invalid.status).toBe(503);
+    expect(await invalid.text()).not.toContain(note.proposal);
   }
 });
 

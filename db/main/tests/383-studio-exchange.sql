@@ -51,13 +51,13 @@ SELECT is(jsonb_array_length(pg_temp.feed('vesna','mentors')::jsonb->'candidates
           'self, unrelated and unconfirmed teachers are not offered');
 SELECT is(pg_temp.feed('vesna','audio','unknown'), 'ZD403: forbidden', 'an unknown work opens nothing');
 SELECT ok(pg_temp.feed(a,l) LIKE 'ZD401:%', a || ' reads no ' || l)
-  FROM unnest(ARRAY['anon','closed','expired']) a CROSS JOIN unnest(ARRAY['audio','portfolio','mentors']) l;
+  FROM unnest(ARRAY['anon','closed','expired']) a CROSS JOIN unnest(ARRAY['audio','portfolio','private','mentors']) l;
 SELECT is(pg_temp.feed(a,l),'ZD403: forbidden', a || ' reads no ' || l)
   FROM unnest(ARRAY['dora','iva','nina','boris','petra','tomo','lea']) a
-  CROSS JOIN unnest(ARRAY['audio','portfolio','mentors']) l;
+  CROSS JOIN unnest(ARRAY['audio','portfolio','private','mentors']) l;
 SELECT is(pg_temp.share(a,l,'{}'),'ZD403: forbidden', a || ' writes no ' || l)
   FROM unnest(ARRAY['dora','iva','nina','boris','petra','tomo','lea']) a
-  CROSS JOIN unnest(ARRAY['audio','portfolio','mentors']) l;
+  CROSS JOIN unnest(ARRAY['audio','portfolio','private','mentors']) l;
 SELECT is(pg_temp.share('ana','audio','{"op":"create"}'), 'ZD403: forbidden', 'only a teacher shares audio');
 SELECT is(pg_temp.share('vesna','audio', jsonb_build_object('op','create','nodeId','a','quote','Prva.','note','','audio',b)),
           'ZD422: invalid input', 'invalid, oversized or non-audio data does not enter the exchange')
@@ -103,6 +103,47 @@ SELECT is(pg_temp.feed('vesna','portfolio')::jsonb->>'items', '[]', 'revoke with
 SELECT is((SELECT count(*)::text FROM collaboration.studio_exchange WHERE lane = 'portfolio'), '0',
           'revoke removes the entry and feedback together');
 
+SELECT is(pg_temp.share('ana','private','{"op":"create","period":"1.","skill":"Kriterij","text":"Moj osvrt."}'),
+          '', 'student saves a private reflection');
+SELECT is(pg_temp.feed('ana','private')::jsonb #>> '{items,0,text}', 'Moj osvrt.', 'owner can reopen the draft');
+SELECT is(pg_temp.feed('vesna','portfolio')::jsonb->>'items', '[]', 'a private draft is not shared');
+SELECT is(pg_temp.feed(a,'private'), 'ZD403: forbidden', 'no teacher can open the private feed')
+  FROM unnest(ARRAY['vesna','marko']) a;
+SELECT is(pg_temp.step('vesna','private',op,1), 'ZD403: forbidden', 'teachers cannot change a draft')
+  FROM unnest(ARRAY['share','revoke']) op;
+SELECT is(pg_temp.step('ana','private','share',2), 'ZD409: conflict', 'stale share fails');
+SELECT is(pg_temp.step('ana','private','share',1), '', 'owner shares an existing draft');
+SELECT is(pg_temp.feed('ana','private')::jsonb->>'items', '[]', 'sharing moves the entry without a duplicate');
+SELECT is(pg_temp.feed('vesna','portfolio')::jsonb #>> '{items,0,text}', 'Moj osvrt.', 'teacher may read it now');
+SELECT is(pg_temp.step('vesna','portfolio','feedback',2,'Dopuni.'), '', 'teacher sends feedback');
+SELECT is(pg_temp.step('vesna','portfolio','withdraw',3), 'ZD403: forbidden', 'a teacher cannot withdraw the reflection');
+SELECT is(pg_temp.step('ana','portfolio','withdraw',2), 'ZD409: conflict', 'check the new feedback before withdrawing');
+SELECT is(pg_temp.step('ana','portfolio','withdraw',3), '', 'owner withdraws the shared reflection');
+SELECT is(pg_temp.feed('vesna','portfolio')::jsonb->>'items', '[]', 'withdrawal ends access');
+SELECT ok((pg_temp.feed('ana','private')::jsonb #> '{items,0}') - 'id' =
+          '{"revision":4,"lane":"private","period":"1.","skill":"Kriterij","text":"Moj osvrt."}'::jsonb,
+          'private copy retains only the original reflection, without feedback');
+SELECT is(pg_temp.step('ana','private','share',4), '', 'owner can share again');
+SELECT is(pg_temp.feed('vesna','portfolio')::jsonb #>> '{items,0,feedback}', '', 'old feedback is not restored');
+SELECT is(pg_temp.step('ana','portfolio','withdraw',5), '', 'owner withdraws again');
+SELECT is(pg_temp.step('ana','private','revoke',6), '', 'owner deletes the private entry');
+SELECT is(pg_temp.feed('ana','private')::jsonb->>'items', '[]', 'no copy remains');
+
+INSERT INTO collaboration.studio_exchange (institution_id, document_id, assignment_id, owner_id, author_id, lane, payload)
+SELECT pg_temp.id('fak_a'), 'doc-a', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('ana'), lane,
+       jsonb_build_object('period','1.','skill','Kriterij','text',i::text)
+  FROM unnest(ARRAY['portfolio','private']) lane CROSS JOIN generate_series(1,100) i;
+SELECT is(pg_temp.step('ana','private','share',1), 'ZD409: conflict', 'share observes portfolio capacity');
+SELECT is(pg_temp.step('ana','portfolio','withdraw',1), 'ZD409: conflict', 'withdraw observes private capacity');
+SELECT is(pg_temp.share('ana','private','{"op":"create","period":"1.","skill":"Kriterij","text":"Prvi."}'),
+          'ZD409: conflict', 'cannot create more than 100 drafts');
+SELECT is((SELECT count(*)::text FROM collaboration.studio_exchange WHERE revision = 1), '200',
+          'failed moves leave both collections unchanged');
+SET LOCAL ROLE ductus_retention;
+SELECT collaboration.delete_studio_exchange('doc-a', pg_temp.id('fak_a'));
+RESET ROLE;
+SELECT is(pg_temp.feed('ana','private')::jsonb->>'items', '[]', 'retention removes private entries too');
+
 CREATE FUNCTION pg_temp.pair_with(b text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.share('vesna', 'mentors', jsonb_build_object(
     'op','create','otherId',pg_temp.id(b),'nodeId','a','quote','Prva.','topic','Odlomak','lead','Prijedlog.'))
@@ -125,8 +166,40 @@ SELECT is(pg_temp.step('marko','mentors','approve',5), 'ZD409: conflict', 'partn
 SELECT is(pg_temp.step('vesna','mentors','approve',4), 'ZD409: conflict', 'cannot approve outdated proposal');
 SELECT is(pg_temp.step('vesna','mentors','approve',5), '', 'only the other teacher approves');
 SELECT is(pg_temp.feed('marko','mentors')::jsonb #>> '{items,0,final}', 'Drugi.', 'both see the agreed text');
+SELECT ok(pg_temp.feed(a,'mentors')::jsonb #> '{items,0,history}' =
+          '[{"proposal":"Prvi.","proposedBy":"lead","objection":"Proširiti."}]'::jsonb,
+          'both teachers retain proposal and return note after approval')
+  FROM unnest(ARRAY['vesna','marko']) a;
 SELECT is(pg_temp.step('marko','mentors','return',6,'Povrat.'), 'ZD409: conflict', 'final decision is closed');
 SELECT is(pg_temp.feed('ana','mentors'), 'ZD403: forbidden', 'the student has no access to the private negotiation');
+SET LOCAL ROLE ductus_retention;
+SELECT collaboration.delete_studio_exchange('doc-a', pg_temp.id('fak_a'));
+RESET ROLE;
+SELECT is(pg_temp.pair_with('marko'), '', 'create a second discussion');
+SELECT is(pg_temp.step('marko','mentors','second',1,'Preporuka.'), '', 'partner responds');
+DO $$
+BEGIN
+  FOR i IN 1..50 LOOP
+    IF pg_temp.step('marko','mentors','propose',2*i,'Prijedlog '||i) <> '' THEN
+      RAISE EXCEPTION 'failed to propose %', i;
+    END IF;
+    IF pg_temp.step('vesna','mentors','return',2*i+1,'Napomena '||i) <> '' THEN
+      RAISE EXCEPTION 'failed to return %', i;
+    END IF;
+  END LOOP;
+END
+$$;
+SELECT is(pg_temp.step('marko','mentors','propose',102,'Završni.'), '', 'one more proposal for approval');
+SELECT is(pg_temp.step('vesna','mentors','return',103,'Ponovi.'), 'ZD409: conflict', 'the 51st return fails');
+SELECT is(pg_temp.step('vesna','mentors','approve',103), '', 'approval remains possible after the limit');
+SELECT is(jsonb_array_length(pg_temp.feed('vesna','mentors')::jsonb #> '{items,0,history}')::text, '50',
+          'the history holds exactly 50 returns');
+SELECT is(pg_temp.feed('vesna','mentors')::jsonb #>> '{items,0,history,0,proposal}', 'Prijedlog 1',
+          'the first proposal is preserved');
+SELECT is(pg_temp.feed('marko','mentors')::jsonb #>> '{items,0,history,49,objection}', 'Napomena 50',
+          'return history follows proposal order');
+SELECT is(pg_temp.feed('marko','mentors')::jsonb #>> '{items,0,history,49,proposedBy}', 'second',
+          'the proposer is always relative to the pair, not the current viewer');
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('marko') AND member_to IS NULL;
 SELECT is(pg_temp.feed('marko','mentors'), 'ZD403: forbidden', 'removal ends access');

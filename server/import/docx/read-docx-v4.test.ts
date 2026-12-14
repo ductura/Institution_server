@@ -135,6 +135,25 @@ describe("convertDocumentV4: output size", () => {
   });
 });
 
+it("keeps single underlining only in v4 and respects an explicit reset", () => {
+  const bytes = pack(
+    para(
+      run("A", '<w:b/><w:i/><w:u w:val="single"/>') + run("B", '<w:b/><w:i/><w:u w:val="none"/>'),
+    ),
+  );
+  expect(readOk(bytes).content.nodes).toMatchObject([
+    {
+      children: [imported("A", ["bold", "italic", "underline"]), imported("B", ["bold", "italic"])],
+    },
+  ]);
+  const v2 = readDocx(bytes, limits);
+  expect(v2.ok).toBe(true);
+  if (!v2.ok) return;
+  expect(v2.content.nodes).toMatchObject([
+    { children: [{ text: "AB", marks: ["bold", "italic"] }] },
+  ]);
+});
+
 describe("readDocxV4: footnotes", () => {
   const bytes = withNotes(
     para(run("Kompost se zrije ") + note("1") + run(" tri mjeseca.", "<w:i/>")),

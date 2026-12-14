@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.354.0",
+    "version": "1.355.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -348661,7 +348661,7 @@
     "/api/v1/works/{documentId}/studio-exchange/{lane}": {
       "get": {
         "operationId": "work.studio-exchange.get",
-        "summary": "Lists only explicitly shared recordings or reflections visible to this work participant, or discussions between the two authorised teachers. Candidates are returned only to an eligible teacher in the mentors lane.",
+        "summary": "Lists student-only drafts, explicitly shared recordings or reflections, or discussions and returned proposals between two authorised teachers, according to the requested lane. Candidates are returned only to an eligible teacher in the mentors lane.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/studio-exchange/[lane]/route.ts",
         "parameters": [
@@ -348686,6 +348686,10 @@
                 },
                 {
                   "const": "portfolio",
+                  "type": "string"
+                },
+                {
+                  "const": "private",
                   "type": "string"
                 },
                 {
@@ -348840,6 +348844,48 @@
                               "id",
                               "revision",
                               "lane",
+                              "period",
+                              "skill",
+                              "text"
+                            ],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                                "type": "string"
+                              },
+                              "revision": {
+                                "minimum": 1,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              "lane": {
+                                "const": "private",
+                                "type": "string"
+                              },
+                              "period": {
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "type": "string"
+                              },
+                              "skill": {
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "type": "string"
+                              },
+                              "text": {
+                                "minLength": 1,
+                                "maxLength": 1800,
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "revision",
+                              "lane",
                               "nodeId",
                               "quote",
                               "topic",
@@ -348884,6 +348930,43 @@
                                 "minLength": 1,
                                 "maxLength": 1800,
                                 "type": "string"
+                              },
+                              "history": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "proposal",
+                                    "proposedBy",
+                                    "objection"
+                                  ],
+                                  "properties": {
+                                    "proposal": {
+                                      "minLength": 1,
+                                      "maxLength": 1800,
+                                      "type": "string"
+                                    },
+                                    "proposedBy": {
+                                      "anyOf": [
+                                        {
+                                          "const": "lead",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "const": "second",
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "objection": {
+                                      "minLength": 1,
+                                      "maxLength": 1800,
+                                      "type": "string"
+                                    }
+                                  }
+                                }
                               },
                               "second": {
                                 "maxLength": 1800,
@@ -349073,7 +349156,7 @@
       },
       "post": {
         "operationId": "work.studio-exchange.post",
-        "summary": "Shares or withdraws a recording or portfolio entry, or advances a two-teacher discussion. The lane must match the path. Updates compare the visible revision. Confirmation requires the other teacher and does not publish to the student.",
+        "summary": "Saves or removes a private student reflection, shares or withdraws a portfolio entry or recording, or advances a two-teacher discussion. The lane must match the path. Updates compare the visible revision. Confirmation requires the other teacher and does not publish to the student.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/studio-exchange/[lane]/route.ts",
         "parameters": [
@@ -349098,6 +349181,10 @@
                 },
                 {
                   "const": "portfolio",
+                  "type": "string"
+                },
+                {
+                  "const": "private",
                   "type": "string"
                 },
                 {
@@ -349167,6 +349254,42 @@
                     "properties": {
                       "lane": {
                         "const": "portfolio",
+                        "type": "string"
+                      },
+                      "period": {
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "type": "string"
+                      },
+                      "skill": {
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "type": "string"
+                      },
+                      "text": {
+                        "minLength": 1,
+                        "maxLength": 1800,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "create",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "lane",
+                      "period",
+                      "skill",
+                      "text",
+                      "op"
+                    ],
+                    "properties": {
+                      "lane": {
+                        "const": "private",
                         "type": "string"
                       },
                       "period": {
@@ -349269,6 +349392,72 @@
                       },
                       "op": {
                         "const": "revoke",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "revision",
+                      "lane",
+                      "op"
+                    ],
+                    "properties": {
+                      "id": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
+                      },
+                      "revision": {
+                        "minimum": 1,
+                        "maximum": 9007199254740991,
+                        "type": "integer"
+                      },
+                      "lane": {
+                        "const": "private",
+                        "type": "string"
+                      },
+                      "op": {
+                        "anyOf": [
+                          {
+                            "const": "share",
+                            "type": "string"
+                          },
+                          {
+                            "const": "revoke",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "revision",
+                      "lane",
+                      "op"
+                    ],
+                    "properties": {
+                      "id": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
+                      },
+                      "revision": {
+                        "minimum": 1,
+                        "maximum": 9007199254740991,
+                        "type": "integer"
+                      },
+                      "lane": {
+                        "const": "portfolio",
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "withdraw",
                         "type": "string"
                       }
                     }

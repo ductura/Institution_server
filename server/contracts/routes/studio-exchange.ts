@@ -6,6 +6,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 const lane = Type.Union([
   Type.Literal("audio"),
   Type.Literal("portfolio"),
+  Type.Literal("private"),
   Type.Literal("mentors"),
 ]);
 const params = closed({ documentId: WorkId, lane });
@@ -23,18 +24,25 @@ const audio = {
   note: optionalText,
   audio: Type.String({ minLength: 18, maxLength: 413360 }),
 };
-const portfolio = { lane: Type.Literal("portfolio"), period: label, skill: label, text };
+const reflection = { period: label, skill: label, text };
+const portfolio = { lane: Type.Literal("portfolio"), ...reflection };
+const draft = { lane: Type.Literal("private"), ...reflection };
 const mentors = { lane: Type.Literal("mentors"), ...passage, topic: text, lead: text };
 const side = Type.Union([Type.Literal("lead"), Type.Literal("second")]);
+const history = Type.Array(closed({ proposal: text, proposedBy: side, objection: text }), {
+  maxItems: 50,
+});
 const feed = closed({
   candidates: Type.Array(closed({ id: Id, name: text })),
   items: Type.Array(
     Type.Union([
       closed({ ...version, ...audio, own: Type.Boolean() }),
       closed({ ...version, ...portfolio, feedback: optionalText }),
+      closed({ ...version, ...draft }),
       closed({
         ...version,
         ...mentors,
+        history: Type.Optional(history),
         second: optionalText,
         proposal: optionalText,
         objection: optionalText,
@@ -50,12 +58,19 @@ const feed = closed({
 const command = Type.Union([
   closed({ ...audio, op: Type.Literal("create") }),
   closed({ ...portfolio, op: Type.Literal("create") }),
+  closed({ ...draft, op: Type.Literal("create") }),
   closed({ ...mentors, op: Type.Literal("create"), otherId: Id }),
   closed({
     ...version,
     lane: Type.Union([Type.Literal("audio"), Type.Literal("portfolio")]),
     op: Type.Literal("revoke"),
   }),
+  closed({
+    ...version,
+    lane: Type.Literal("private"),
+    op: Type.Union([Type.Literal("share"), Type.Literal("revoke")]),
+  }),
+  closed({ ...version, lane: Type.Literal("portfolio"), op: Type.Literal("withdraw") }),
   closed({ ...version, lane: Type.Literal("portfolio"), op: Type.Literal("feedback"), text }),
   closed({
     ...version,
@@ -76,7 +91,7 @@ export const studioExchangeGet = defineRoute({
   method: "GET",
   ...work,
   summary:
-    "Lists only explicitly shared recordings or reflections visible to this work participant, or discussions between the two authorised teachers. Candidates are returned only to an eligible teacher in the mentors lane.",
+    "Lists student-only drafts, explicitly shared recordings or reflections, or discussions and returned proposals between two authorised teachers, according to the requested lane. Candidates are returned only to an eligible teacher in the mentors lane.",
   request: { params },
   responses: [{ status: 200, description: "entries visible in one lane of the work", body: feed }],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
@@ -86,7 +101,7 @@ export const studioExchangePost = defineRoute({
   method: "POST",
   ...work,
   summary:
-    "Shares or withdraws a recording or portfolio entry, or advances a two-teacher discussion. The lane must match the path. Updates compare the visible revision. Confirmation requires the other teacher and does not publish to the student.",
+    "Saves or removes a private student reflection, shares or withdraws a portfolio entry or recording, or advances a two-teacher discussion. The lane must match the path. Updates compare the visible revision. Confirmation requires the other teacher and does not publish to the student.",
   request: { params, contentType: "application/json", maxBodyBytes: 524288, body: command },
   responses: [
     {

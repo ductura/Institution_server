@@ -29,7 +29,7 @@ function context(state: State, account: Account, documentId: string, lane: Lane)
       !course.studentIds.includes(account.id)
     )
       return;
-  } else if (!taughtWork(state, account, documentId)) return;
+  } else if (lane === "private" || !taughtWork(state, account, documentId)) return;
   const teachers =
     lane === "mentors"
       ? state.accounts.filter(
@@ -49,6 +49,7 @@ function context(state: State, account: Account, documentId: string, lane: Lane)
   if (!byWork.has(key)) byWork.set(key, []);
   const entries = byWork.get(key)!;
   function visible({ author, partner, item }: Entry): Item | undefined {
+    if (item.lane === "private") return student && author === account.id ? item : undefined;
     if (item.lane === "portfolio") return item;
     if (item.lane === "audio")
       return student || author === account.id ? { ...item, own: !student } : undefined;
@@ -97,6 +98,9 @@ export const STUDIO_EXCHANGE_HANDLERS: Handlers = {
       if (body.lane === "portfolio") {
         const { lane, period, skill, text } = body;
         entries.unshift({ author, item: { ...base, lane, period, skill, text, feedback: "" } });
+      } else if (body.lane === "private") {
+        const { lane, period, skill, text } = body;
+        entries.unshift({ author, item: { ...base, lane, period, skill, text } });
       } else if (body.lane === "audio") {
         const { lane, nodeId, quote, note, audio } = body;
         entries.unshift({ author, item: { ...base, lane, nodeId, quote, note, audio, own: true } });
@@ -114,6 +118,7 @@ export const STUDIO_EXCHANGE_HANDLERS: Handlers = {
             quote,
             topic,
             lead,
+            history: [],
             second: "",
             proposal: "",
             objection: "",
@@ -131,6 +136,21 @@ export const STUDIO_EXCHANGE_HANDLERS: Handlers = {
       if (!entry || !item || item.revision !== body.revision) return { error: "conflict" };
       if (body.op === "revoke") {
         entries.splice(index, 1);
+      } else if (
+        (body.op === "share" && item.lane === "private") ||
+        (body.op === "withdraw" && item.lane === "portfolio")
+      ) {
+        const lane = body.op === "share" ? "portfolio" : "private";
+        const destination = context(state, account, params.documentId, lane);
+        if (!destination?.student) return { error: "not_found" };
+        if (destination.entries.length >= 100) return { error: "conflict" };
+        const { id, revision, period, skill, text } = item;
+        const copy = { id, revision: revision + 1, period, skill, text };
+        entries.splice(index, 1);
+        destination.entries.unshift({
+          author: entry.author,
+          item: lane === "portfolio" ? { ...copy, lane, feedback: "" } : { ...copy, lane },
+        });
       } else if (body.op === "feedback" && item.lane === "portfolio") {
         entry.item = { ...item, revision: item.revision + 1, feedback: body.text };
       } else if (item.lane === "mentors" && !item.final) {
@@ -145,6 +165,16 @@ export const STUDIO_EXCHANGE_HANDLERS: Handlers = {
         ) {
           if (body.op === "approve") item.final = item.proposal;
           else {
+            const history = item.history ?? [];
+            if (history.length >= 50 || !item.proposedBy) return { error: "conflict" };
+            item.history = [
+              ...history,
+              {
+                proposal: item.proposal,
+                proposedBy: item.proposedBy,
+                objection: body.text,
+              },
+            ];
             item.proposal = "";
             item.proposedBy = "";
             item.objection = body.text;
