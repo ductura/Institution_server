@@ -381,6 +381,60 @@ describe("OIDC, WebAuthn and the real production operator policy", () => {
     expect((await ops(token)).status).toBe(403);
   });
 
+  it("a live unconfirmed peer cannot replace the operator's last revoked key", async () => {
+    const peer = await signIn("operator");
+    expect((await api("me", peer)).status).toBe(200);
+    expect((await ops(peer)).status).toBe(403);
+    await admin.query(
+      "UPDATE identity.webauthn_credential SET revoked_at=clock_timestamp() WHERE user_id=$1",
+      [operator],
+    );
+    const replacement = createSoftwareAuthenticator({ rpId: "localhost", origin });
+    const made = replacement.register(await challenge(peer, "registration"));
+    const registration = await api("auth/webauthn/registration", peer, {
+      clientDataJSON: wire(made.clientDataJSON),
+      authenticatorData: wire(made.authenticatorData),
+      credentialId: wire(made.credentialId),
+    });
+    const confirmation = await api(
+      "auth/webauthn/assertion",
+      peer,
+      await assertion(peer, replacement),
+    );
+    const access = await ops(peer);
+    const { rows } = await admin.query<{ keys: number; proofs: number }>(
+      `SELECT (SELECT count(*)::integer FROM identity.webauthn_credential
+                WHERE credential_id=$1) AS keys,
+              (SELECT count(*)::integer FROM identity.session_webauthn_confirmation f
+                 JOIN identity.session s ON s.id=f.session_id
+                WHERE s.token_hash=sha256(convert_to($2,'UTF8'))) AS proofs`,
+      [replacement.credentialId, peer],
+    );
+    expect({
+      registration: registration.status,
+      confirmation: confirmation.status,
+      access: access.status,
+      ...rows[0],
+    }).toEqual({ registration: 403, confirmation: 403, access: 403, keys: 0, proofs: 0 });
+    expect((await api("me", peer)).status).toBe(200);
+  });
+
+  it("an account never listed as an operator still bootstraps after a revoked ordinary key", async () => {
+    const token = await signIn("ordinary-bootstrap");
+    const old = createSoftwareAuthenticator({ rpId: "localhost", origin });
+    await register(token, old);
+    await admin.query(
+      "UPDATE identity.webauthn_credential SET revoked_at=clock_timestamp() WHERE credential_id=$1",
+      [old.credentialId],
+    );
+    const replacement = createSoftwareAuthenticator({ rpId: "localhost", origin });
+    await register(token, replacement);
+    expect(
+      (await api("auth/webauthn/assertion", token, await assertion(token, replacement))).status,
+    ).toBe(204);
+    expect((await ops(token)).status).toBe(403);
+  });
+
   it.each(["proof", "credential", "membership"] as const)(
     "revoking or expiring %s denies the next operator request",
     async (kind) => {
