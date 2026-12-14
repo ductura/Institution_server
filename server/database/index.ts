@@ -10,6 +10,7 @@ import {
   type InstitutionProvisioning,
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
+import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
@@ -879,6 +880,8 @@ export {
   type ReturnsForRevision,
 } from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
+export { createConfirmWebAuthnSession, createOperatorSessionReader } from "./operator-session.ts";
+export type { ConfirmWebAuthnSession, OperatorSessionState } from "./operator-session.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
@@ -1249,6 +1252,7 @@ export { createRegistry, POOLS, type Registry } from "./registry.ts";
 
 let appWithActor: WithActor | undefined;
 let authOpenSession: OpenSession | undefined;
+let authConfirmWebAuthnSession: ConfirmWebAuthnSession | undefined;
 let authBackchannelLogout: BackchannelLogout | undefined;
 let authRecordStudyStatus: RecordLoginStudyStatus | undefined;
 let authInstitutionProvisioning: InstitutionProvisioning | undefined;
@@ -1370,6 +1374,13 @@ export const openSession: OpenSession = async (input) => {
   const pool = registry.pool("auth");
   authOpenSession ??= createOpenSession(pool);
   return authOpenSession(input);
+};
+
+/** Completes a verified assertion; the ordinary app role cannot confirm MFA. */
+export const confirmWebAuthnSession: ConfirmWebAuthnSession = async (...input) => {
+  const pool = registry.pool("auth");
+  authConfirmWebAuthnSession ??= createConfirmWebAuthnSession(pool);
+  return authConfirmWebAuthnSession(...input);
 };
 
 /**

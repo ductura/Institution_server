@@ -20,7 +20,13 @@ vi.mock("pg", () => {
   return { default: Object.fromEntries([["Pool", Pool]]) };
 });
 
-import { backchannelLogout, closePools, openSession, withActor } from "./index.ts";
+import {
+  backchannelLogout,
+  closePools,
+  confirmWebAuthnSession,
+  openSession,
+  withActor,
+} from "./index.ts";
 
 beforeEach(() => {
   vi.stubEnv("APP_DATABASE_URL", "postgres://app:invented@db.invalid:5432/ductura");
@@ -31,6 +37,7 @@ describe("closePools", () => {
   it("ends the application and auth pools once, then refuses every way in", async () => {
     await expect(withActor("invented-token", async () => undefined)).rejects.toThrow();
     await expect(openSession({} as Parameters<typeof openSession>[0])).rejects.toThrow();
+    await expect(confirmWebAuthnSession("A".repeat(43), Buffer.from([1]), 1)).rejects.toThrow();
     expect(pools).toHaveLength(2);
 
     await closePools();
@@ -40,6 +47,9 @@ describe("closePools", () => {
     await expect(withActor("invented-token", async () => undefined)).rejects.toThrow(closed);
     await expect(openSession({} as Parameters<typeof openSession>[0])).rejects.toThrow(closed);
     await expect(backchannelLogout({} as Parameters<typeof backchannelLogout>[0])).rejects.toThrow(
+      closed,
+    );
+    await expect(confirmWebAuthnSession("A".repeat(43), Buffer.from([1]), 2)).rejects.toThrow(
       closed,
     );
     expect(pools).toHaveLength(2);

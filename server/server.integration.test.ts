@@ -190,6 +190,11 @@ describe("dist/server.js", () => {
       { APP_ORIGIN: `https://${CANARY}.invalid/x` },
       "APP_ORIGIN is not a bare http(s) origin",
     ],
+    [
+      "a malformed operator client network",
+      { OPERATOR_ALLOWED_NETWORKS: `${CANARY}.invalid/24` },
+      "OPERATOR_ALLOWED_NETWORKS is not a list of addresses and CIDR ranges",
+    ],
     // F4S-16: a development or test build never starts on a public https address.
     [
       "NODE_ENV test on a public https APP_ORIGIN",

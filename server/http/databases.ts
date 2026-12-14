@@ -8,6 +8,7 @@ import {
   actorReader,
   type ActorReader,
   closePools,
+  confirmWebAuthnSession,
   createSettingsWriter,
   createWebAuthnCredentials,
   databaseHealth,
@@ -31,7 +32,7 @@ export type Databases = {
     readonly workOpener: WorkOpener;
     /** settings.set_value over the same withActor (DAN-826-2b; PUT /api/v1/settings/values). */
     readonly settingsWriter: SettingsWriter;
-    /** The WebAuthn credential RPCs over the same withActor (DAN-840-3b; the routes of 840-3c and 3d). */
+    /** Reads/registration use withActor; verified assertion completion uses the separate auth login. */
     readonly webauthnCredentials: WebAuthnCredentials;
   };
   /** The state of main, logs and legal, each apart; the input of readiness (S-1M-a). */
@@ -59,7 +60,10 @@ export function createDatabases(): Databases {
       actorReader,
       workOpener,
       settingsWriter: createSettingsWriter(withActor),
-      webauthnCredentials: createWebAuthnCredentials(withActor),
+      webauthnCredentials: {
+        ...createWebAuthnCredentials(withActor),
+        use: confirmWebAuthnSession,
+      },
     },
     health: databaseHealth,
     metricSamples: metricSampleStore,
