@@ -223,10 +223,10 @@ it("asks for a session before anything else", async () => {
 
 it("accepts only the named submission and reports stale confirmations", async () => {
   const path = "/works/doc-a/submission-acceptance";
-  const row = { submission_id: MENTOR, revision: "4", accepted_at: null };
+  const row = { submissionId: MENTOR, revision: "4", acceptedAt: null };
   const { get, send, query } = await serve(
     [row],
-    [{ ...row, accepted_at: new Date(AT) }],
+    [{ ...row, acceptedAt: new Date(AT) }],
     sqlError("ZD409"),
   );
   expect(await (await get(path)).json()).toEqual({

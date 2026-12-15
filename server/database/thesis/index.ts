@@ -104,14 +104,18 @@ export function createThesisStore(withActor: WithActor) {
     acceptance: (token: string, documentId: string, expected: string | null) =>
       withActor(token, async (tx) => {
         const row = await one<{
-          submission_id: string;
+          submissionId: string;
           revision: string;
-          accepted_at: Date | null;
-        }>(tx, "SELECT * FROM app.submission_acceptance($1,$2)", [documentId, expected]);
+          acceptedAt: Date | null;
+        }>(
+          tx,
+          `SELECT submission_id AS "submissionId", revision, accepted_at AS "acceptedAt" FROM app.submission_acceptance($1,$2)`,
+          [documentId, expected],
+        );
         return {
-          submissionId: row.submission_id,
+          submissionId: row.submissionId,
           revision: Number(row.revision),
-          acceptedAt: row.accepted_at?.toISOString() ?? null,
+          acceptedAt: row.acceptedAt?.toISOString() ?? null,
         };
       }),
     forms: (token: string) =>
