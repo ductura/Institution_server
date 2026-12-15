@@ -159,8 +159,7 @@ export function createTeacherEditorRoutes(
         try {
           const answer = await store.plans(token, documentId);
           if (answer.status !== "ok") return refusal(response, answer.status);
-          const sources = new URLSearchParams(request.url?.split("?")[1]).get("sources");
-          if (sources === "1")
+          if (request.headers.prefer === "include-plan-sources")
             return sendJson(response, 200, { plans: answer.plans, linked: true });
           // Older clients reject unknown response fields.
           const plans = answer.plans.map((plan) => ({

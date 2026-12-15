@@ -84,10 +84,17 @@ it("keeps comment usage, revision plans with their steps and task details along 
       ],
     });
     try {
-      const call = async (actor: string, method: string, path: string, body?: unknown) => {
+      const call = async (
+        actor: string,
+        method: string,
+        path: string,
+        body?: unknown,
+        sources = false,
+      ) => {
         const response = await fetch(`http://127.0.0.1:${server.port}/api/v1/${path}`, {
           method,
           headers: {
+            ...(sources ? { prefer: "include-plan-sources" } : {}),
             cookie: `__Host-ductus_session=${actor.repeat(43)}`,
             ...(method === "GET"
               ? {}
@@ -343,7 +350,7 @@ it("keeps comment usage, revision plans with their steps and task details along 
       expect(published.status).toBe(201);
       expect(published.body.items).toMatchObject(linkedItems);
       for (const actor of ["A", "D"]) {
-        const fetched = await call(actor, "GET", plans + "?sources=1");
+        const fetched = await call(actor, "GET", plans, undefined, true);
         expect(fetched.body.linked).toBe(true);
         expect(fetched.body.plans).toHaveLength(3);
         expect((fetched.body.plans as Json[])[2]).toEqual(published.body);

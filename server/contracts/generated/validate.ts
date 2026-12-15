@@ -9454,13 +9454,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
-  "work.revision-plans.get:query": (function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (value['sources'] !== undefined ? ((value['sources'] === '1')) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['sources'].includes(key))
-    )
-  }),
   "work.revision-plans.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

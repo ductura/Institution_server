@@ -63,12 +63,12 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
     state.commentBankUses.set(params.entryId, { useCount, lastUsedAt });
     return { status: 200, body: { id: params.entryId, useCount, lastUsedAt } };
   },
-  "work.revision-plans.get": ({ state, account, params, query }) => {
+  "work.revision-plans.get": ({ state, account, params, header }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (readerOf(state, work, account) === null) return { error: "not_found" };
     const plans = state.revisionPlans.filter((p) => p.documentId === params.documentId);
-    const linked = query?.sources === "1";
+    const linked = header("prefer") === "include-plan-sources";
     return {
       status: 200,
       body: {

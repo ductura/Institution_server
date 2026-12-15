@@ -132,11 +132,8 @@ export const revisionPlansGet = defineRoute({
   path: "/api/v1/works/{documentId}/revision-plans",
   inventory: "app/api/works/[documentId]/revision-plans/route.ts",
   access: "owner_or_course_teacher",
-  summary: `With sources=1, also returns linked=true and saved thread IDs. The revision plans of a work, oldest first, each item in order with its steps in order. The same list for the student who owns the work and the teacher of the work; another's, an unknown or a malformed work is 404.`,
-  request: {
-    params: closed({ documentId: WorkId }),
-    query: closed({ sources: Type.Optional(Type.Literal("1")) }),
-  },
+  summary: `The revision plans of a work, oldest first, each item in order with its steps in order. The same list for the student who owns the work and the teacher of the work; another's, an unknown or a malformed work is 404.`,
+  request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
       status: 200,
@@ -156,7 +153,7 @@ export const revisionPlansPost = defineRoute({
   path: "/api/v1/works/{documentId}/revision-plans",
   inventory: "app/api/works/[documentId]/revision-plans/route.ts",
   access: "course_teacher",
-  summary: `The teacher of the work confirms a revision plan for a revision of the same work: exactly {revision, items}, items 1 to ${REVISION_PLAN_ITEMS_MAX} of {text, nodeId?, threadId?} (text 1 to ${REVISION_PLAN_ITEM_TEXT_MAX} code points, not blank; nodeId a block id or null, threadId identifies a teacher comment on that block of this work at or before this revision), at most 16 KiB. A revision of another work, a blank text or more than ${REVISION_PLANS_MAX} plans a work is 422. The student and anyone else get 404. Answers 201 with the plan, whose items have no steps yet; a plan is never changed.`,
+  summary: `The teacher of the work confirms a revision plan for a revision of the same work: exactly {revision, items}, items 1 to ${REVISION_PLAN_ITEMS_MAX} of {text, nodeId?} (text 1 to ${REVISION_PLAN_ITEM_TEXT_MAX} code points, not blank; nodeId a block id or null), at most 16 KiB. A revision of another work, a blank text or more than ${REVISION_PLANS_MAX} plans a work is 422. The student and anyone else get 404. Answers 201 with the plan, whose items have no steps yet; a plan is never changed.`,
   request: {
     ...json,
     maxBodyBytes: 16 * 1024,

@@ -4763,7 +4763,7 @@ export type Operations = {
   };
   "work.revision-plans.get": {
     params: { "documentId": string };
-    query: { "sources"?: "1" };
+    query: undefined;
     body: undefined;
     success: { status: 200; body: { "linked"?: true; "plans": ({ "id": string; "revision": number; "createdAt": string; "items": ({ "id": string; "position": number; "text": string; "nodeId": string | null; "threadId"?: string; "steps": ({ "seq": number; "kind": "response" | "decision"; "state": "revised" | "kept" | "accepted" | "returned"; "text": string | null; "createdAt": string })[] })[] })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
