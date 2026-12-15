@@ -419,6 +419,7 @@ export type FakeRevisionPlan = {
     position: number;
     text: string;
     nodeId: string | null;
+    threadId?: string;
     steps: Operations["work.revision-plan-steps.post"]["success"]["body"][];
   }[];
 };

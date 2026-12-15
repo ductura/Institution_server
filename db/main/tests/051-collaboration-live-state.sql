@@ -219,6 +219,7 @@ SELECT bag_eq(
             ('collaboration.record_comment_template_use(uuid)'),
             ('collaboration.list_comment_template_usage()'),
             ('collaboration.list_revision_plans(text)'),
+            ('collaboration.list_revision_plans_v2(text)'),
             ('collaboration.create_revision_plan(text,bigint,jsonb)'),
             ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
             ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
