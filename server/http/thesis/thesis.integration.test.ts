@@ -220,3 +220,26 @@ it("asks for a session before anything else", async () => {
   expect(response.status).toBe(401);
   expect(query).not.toHaveBeenCalled();
 });
+
+it("accepts only the named submission and reports stale confirmations", async () => {
+  const path = "/works/doc-a/submission-acceptance";
+  const row = { submission_id: MENTOR, revision: "4", accepted_at: null };
+  const { get, send, query } = await serve(
+    [row],
+    [{ ...row, accepted_at: new Date(AT) }],
+    sqlError("ZD409"),
+  );
+  expect(await (await get(path)).json()).toEqual({
+    submissionId: MENTOR,
+    revision: 4,
+    acceptedAt: null,
+  });
+  expect((await send("PUT", path, {})).status).toBe(422);
+  expect(await (await send("PUT", path, { submissionId: MENTOR })).json()).toEqual({
+    submissionId: MENTOR,
+    revision: 4,
+    acceptedAt: AT,
+  });
+  expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
+  expect((await send("PUT", path, { submissionId: MENTOR })).status).toBe(409);
+});

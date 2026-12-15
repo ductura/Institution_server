@@ -3337,6 +3337,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { message: "Dobro." },
     },
   },
+  "work.submission-acceptance.get": {
+    before: SUBMIT_STEPS,
+    request: { path: `/api/v1/works/${IDS.document}/submission-acceptance`, as: "student" },
+  },
+  "work.submission-acceptance.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      method: "PUT",
+      path: `/api/v1/works/${IDS.document}/submission-acceptance`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { submissionId: PORTABLE_SUBMISSION },
+    },
+  },
   "work.return-for-revision.post": {
     before: SUBMIT_STEPS,
     request: {

@@ -101,6 +101,19 @@ export type ThesisFormInputValue = {
 
 export function createThesisStore(withActor: WithActor) {
   return {
+    acceptance: (token: string, documentId: string, expected: string | null) =>
+      withActor(token, async (tx) => {
+        const row = await one<{
+          submission_id: string;
+          revision: string;
+          accepted_at: Date | null;
+        }>(tx, "SELECT * FROM app.submission_acceptance($1,$2)", [documentId, expected]);
+        return {
+          submissionId: row.submission_id,
+          revision: Number(row.revision),
+          acceptedAt: row.accepted_at?.toISOString() ?? null,
+        };
+      }),
     forms: (token: string) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<FormRow>(`SELECT ${FORM} FROM app.read_thesis_forms()`);

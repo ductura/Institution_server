@@ -717,6 +717,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116184562",
   },
+  "app/api/works/[documentId]/submission-acceptance/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "Ductura: final decision on a specific submission",
+  },
   "app/api/works/[documentId]/mentor-consent/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7116184562",
