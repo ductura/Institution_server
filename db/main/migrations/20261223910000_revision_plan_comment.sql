@@ -5,7 +5,8 @@ SET LOCAL ROLE ductus_identity;
 
 -- Historical items remain unlinked. Never infer a thread from a shared paragraph.
 ALTER TABLE collaboration.revision_plan_item ADD COLUMN thread_id uuid,
-  ADD FOREIGN KEY (thread_id, institution_id) REFERENCES collaboration.comment_thread (id, institution_id);
+  ADD CONSTRAINT revision_plan_item_thread_fk FOREIGN KEY (thread_id, institution_id)
+  REFERENCES collaboration.comment_thread (id, institution_id) NOT VALID;
 
 CREATE OR REPLACE FUNCTION collaboration.create_revision_plan(p_document_id text, p_revision bigint, p_items jsonb)
 RETURNS TABLE (plan_id uuid, plan_minute timestamptz, item_id uuid, item_position smallint)
