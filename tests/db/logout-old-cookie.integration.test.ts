@@ -1704,6 +1704,18 @@ const SESSION_ROUTES = {
     body: () => ({ state: "submitted" }),
     live: 404,
   },
+  "work.submission-acceptance.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/submission-acceptance",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.submission-acceptance.put": {
+    method: "PUT",
+    path: "/api/v1/works/izmisljeni-rad-0001/submission-acceptance",
+    body: () => ({ submissionId: "00000000-0000-4000-8000-000000000a06" }),
+    live: 404,
+  },
   "work.mentor-consent.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/mentor-consent",
