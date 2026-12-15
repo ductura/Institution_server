@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.356.0",
+    "version": "1.357.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -339251,7 +339251,7 @@
     "/api/v1/works/{documentId}/revision-plans": {
       "get": {
         "operationId": "work.revision-plans.get",
-        "summary": "The revision plans of a work, oldest first, each item in order with its steps in order. The same list for the student who owns the work and the teacher of the work; another's, an unknown or a malformed work is 404.",
+        "summary": "With sources=1, also returns linked=true and saved thread IDs. The revision plans of a work, oldest first, each item in order with its steps in order. The same list for the student who owns the work and the teacher of the work; another's, an unknown or a malformed work is 404.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/revision-plans/route.ts",
         "parameters": [
@@ -339261,6 +339261,15 @@
             "required": true,
             "schema": {
               "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "1",
               "type": "string"
             }
           }
@@ -339277,6 +339286,10 @@
                     "plans"
                   ],
                   "properties": {
+                    "linked": {
+                      "const": true,
+                      "type": "boolean"
+                    },
                     "plans": {
                       "maxItems": 100,
                       "type": "array",
@@ -339341,6 +339354,10 @@
                                       "type": "null"
                                     }
                                   ]
+                                },
+                                "threadId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                  "type": "string"
                                 },
                                 "steps": {
                                   "maxItems": 200,
@@ -339559,7 +339576,7 @@
       },
       "post": {
         "operationId": "work.revision-plans.post",
-        "summary": "The teacher of the work confirms a revision plan for a revision of the same work: exactly {revision, items}, items 1 to 30 of {text, nodeId?} (text 1 to 1000 code points, not blank; nodeId a block id or null), at most 16 KiB. A revision of another work, a blank text or more than 100 plans a work is 422. The student and anyone else get 404. Answers 201 with the plan, whose items have no steps yet; a plan is never changed.",
+        "summary": "The teacher of the work confirms a revision plan for a revision of the same work: exactly {revision, items}, items 1 to 30 of {text, nodeId?, threadId?} (text 1 to 1000 code points, not blank; nodeId a block id or null, threadId identifies a teacher comment on that block of this work at or before this revision), at most 16 KiB. A revision of another work, a blank text or more than 100 plans a work is 422. The student and anyone else get 404. Answers 201 with the plan, whose items have no steps yet; a plan is never changed.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/works/[documentId]/revision-plans/route.ts",
         "parameters": [
@@ -339603,6 +339620,10 @@
                       "properties": {
                         "text": {
                           "pattern": "^(?=[\\s\\S]*\\S)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,1000}(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "threadId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
                           "type": "string"
                         },
                         "nodeId": {
@@ -339691,6 +339712,10 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "threadId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                            "type": "string"
                           },
                           "steps": {
                             "maxItems": 200,

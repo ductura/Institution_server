@@ -159,7 +159,15 @@ export function createTeacherEditorRoutes(
         try {
           const answer = await store.plans(token, documentId);
           if (answer.status !== "ok") return refusal(response, answer.status);
-          sendJson(response, 200, { plans: answer.plans });
+          const sources = new URLSearchParams(request.url?.split("?")[1]).get("sources");
+          if (sources === "1")
+            return sendJson(response, 200, { plans: answer.plans, linked: true });
+          // Older clients reject unknown response fields.
+          const plans = answer.plans.map((plan) => ({
+            ...plan,
+            items: plan.items.map(({ threadId: _source, ...item }) => item),
+          }));
+          sendJson(response, 200, { plans });
         } catch (error) {
           unavailable(response, revisionPlansGet.id, error);
         }
@@ -176,7 +184,7 @@ export function createTeacherEditorRoutes(
         if (documentId === null) return sendProblem(response, 404, "not_found");
         const { revision, items } = body as {
           revision: number;
-          items: { text: string; nodeId?: string | null }[];
+          items: { text: string; nodeId?: string | null; threadId?: string }[];
         };
         if (!items.every((item) => isCleanText(item.text))) {
           return sendProblem(response, 422, "invalid_input");
