@@ -137,6 +137,11 @@ export function createThesisRoutesFor(main: { withActor: WithActor }): Route[] {
       case "work.thesis-form.put":
         if (!Value.Check(WorkThesisFormInput, json)) return null;
         return store.setWorkForm(token, documentId, code, json.state);
+      case "work.submission-acceptance.get":
+        return store.acceptance(token, documentId, null);
+      case "work.submission-acceptance.put":
+        if (!Value.Check(contract.request.body, json)) return null;
+        return store.acceptance(token, documentId, json.submissionId);
       case "work.mentor-consent.get":
         return store.consent(token, documentId);
       case "work.mentor-consent.put":

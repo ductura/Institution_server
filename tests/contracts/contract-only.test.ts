@@ -411,6 +411,8 @@ const SRV_F4_PLAN = [
   "work.plan.state.put",
 ];
 const SRV_MENTOR_2 = [
+  "work.submission-acceptance.get",
+  "work.submission-acceptance.put",
   "institution.thesis-forms.get",
   "institution.thesis-forms.post",
   "institution.thesis-settings.get",

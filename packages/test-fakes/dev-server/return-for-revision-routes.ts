@@ -3,11 +3,46 @@ import { randomUUID } from "node:crypto";
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
 
+const accepted = new WeakMap<object, string>();
+
 // SRV-1606: the teacher returns a whole submitted work for revision. As on the
 // server: only a submitted work, the teacher of its course (the student owner is
 // refused, everybody else does not see it); the work is open again and the
 // student submits anew. The fake keeps no history of rounds for it.
 export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
+  "work.submission-acceptance.get": ({ state, account, params }) => {
+    if (!account) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (
+      !work ||
+      !readerOf(state, work, account) ||
+      work.state !== "submitted" ||
+      !work.submissionReceipt
+    )
+      return { error: "not_found" };
+    const { submissionId, revision } = work.submissionReceipt.payload;
+    return {
+      status: 200,
+      body: { submissionId, revision, acceptedAt: accepted.get(work.submissionReceipt) ?? null },
+    };
+  },
+  "work.submission-acceptance.put": ({ state, account, params, body }) => {
+    if (!account) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    const reader = readerOf(state, work, account);
+    if (!work || !reader) return { error: "not_found" };
+    if (reader !== "teacher") return { error: "forbidden" };
+    if (
+      work.state !== "submitted" ||
+      !work.submissionReceipt ||
+      work.submissionReceipt.payload.submissionId !== body.submissionId
+    )
+      return { error: "conflict" };
+    const { submissionId, revision } = work.submissionReceipt.payload;
+    const acceptedAt = accepted.get(work.submissionReceipt) ?? new Date().toISOString();
+    accepted.set(work.submissionReceipt, acceptedAt);
+    return { status: 200, body: { submissionId, revision, acceptedAt } };
+  },
   "work.return-for-revision.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((entry) => entry.documentId === params.documentId);
