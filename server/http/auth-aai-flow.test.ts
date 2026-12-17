@@ -152,9 +152,58 @@ describe("login against an AAI@EduHr-shaped provider", () => {
       // KONZ-UREDJAJ-TRAJNI-SRV: no device cookie was presented, so only a fresh one.
       presentedDeviceHash: null,
       newDeviceHash: expect.any(Buffer),
+      // IDE-F1-SRV-AAI-SCOPE: no eduPersonScopedAffiliation was released.
+      homeScope: null,
     });
     expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/"(?:djelatnik|student)"/);
     expect(deps.closeSession).not.toHaveBeenCalled();
+  });
+
+  // IDE-F1-SRV-AAI-SCOPE: the scope of eduPersonScopedAffiliation reaches
+  // openSession as the home scope, from the verified claims alone.
+  it("hands the scope of the scoped affiliation to openSession as the home scope", async () => {
+    idp.state.next = {
+      userinfo: (body) => ({
+        ...body,
+        eduPersonScopedAffiliation: ["student@aai.ductus.test", "member@aai.ductus.test"],
+      }),
+    };
+    expect((await complete(await begin())).status).toBe(303);
+    expect(deps.openSession.mock.calls[0]![0]).toMatchObject({ homeScope: "aai.ductus.test" });
+    // Only the scope leaves; the affiliation values never do.
+    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/student@|member@/);
+  });
+
+  it("logs in with a null home scope for an ambiguous or unknown scope", async () => {
+    for (const scoped of [
+      ["student@aai.ductus.test", "employee@druga.ductus.test"],
+      ["student@not_a_scope"],
+      [],
+    ]) {
+      deps.openSession.mockClear();
+      idp.state.next = { userinfo: (body) => ({ ...body, eduPersonScopedAffiliation: scoped }) };
+      expect((await complete(await begin())).status).toBe(303);
+      expect(deps.openSession.mock.calls[0]![0]).toMatchObject({ homeScope: null });
+    }
+  });
+
+  it("never takes the home scope from the request", async () => {
+    const attempt = await begin();
+    const callback = new URL(idp.approve(attempt.authorize, CALLBACK));
+    callback.searchParams.set("homeScope", "napadac.invalid");
+    callback.searchParams.set("eduPersonScopedAffiliation", "student@napadac.invalid");
+    const response = await finishLogin(
+      new Request(callback, {
+        headers: {
+          cookie: `${attempt.cookie}; homeScope=napadac.invalid`,
+          "x-home-scope": "napadac.invalid",
+        },
+      }),
+      deps,
+    );
+    expect(response.status).toBe(303);
+    expect(deps.openSession.mock.calls[0]![0]).toMatchObject({ homeScope: null });
+    expect(JSON.stringify(deps.openSession.mock.calls)).not.toMatch(/napadac/);
   });
 
   // DAN-474 (#1620 E1, E5): the session id of the ID token reaches
