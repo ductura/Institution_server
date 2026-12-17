@@ -1075,6 +1075,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
   },
+  // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
+  // live defence of a work; Ductus has no such route.
+  "app/api/works/[documentId]/defence/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/defence/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/works/[documentId]/defence/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
   // SRV-PREDANO-5 (LAB-EDITOR c.7667436658, approved by the orchestrator
   // 13. 12. 2026): notes beside a passage of a submitted revision; no Ductus route.
   "app/api/teacher/works/[documentId]/revisions/[revision]/text-notes/route.ts": {

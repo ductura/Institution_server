@@ -1019,3 +1019,12 @@ export {
   revisionPlanReviewPost,
 } from "./revision-plan-marks.ts";
 export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";
+// STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+  workDefenceRoutes,
+} from "./work-defence.ts";

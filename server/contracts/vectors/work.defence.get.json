@@ -1,0 +1,233 @@
+{
+  "route": "work.defence.get",
+  "vectors": [
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "revision": 0,
+          "rounds": []
+        }
+      }
+    },
+    {
+      "name": "rounds",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "revision": 8,
+          "rounds": [
+            {
+              "round": 1,
+              "state": "concluded",
+              "steps": [
+                {
+                  "step": 1,
+                  "kind": "open",
+                  "text": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+                  "anchor": {
+                    "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+                    "quote": "izmišljeni uzorak od 120 studenata",
+                    "prefix": "",
+                    "suffix": "",
+                    "startHint": 0,
+                    "endHint": 34
+                  },
+                  "feedback": null,
+                  "own": false
+                },
+                {
+                  "step": 2,
+                  "kind": "reply",
+                  "text": "Izmišljeno obrazloženje: uzorak je prigodan.",
+                  "anchor": {
+                    "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+                    "quote": "izmišljena anketa provedena je u svibnju",
+                    "prefix": "",
+                    "suffix": "",
+                    "startHint": 0,
+                    "endHint": 40
+                  },
+                  "feedback": null,
+                  "own": true
+                },
+                {
+                  "step": 3,
+                  "kind": "follow_up",
+                  "text": "Kako ste to provjerili?",
+                  "anchor": null,
+                  "feedback": "Izmišljena povratna informacija.",
+                  "own": false
+                },
+                {
+                  "step": 4,
+                  "kind": "reply",
+                  "text": "Usporedbom s izmišljenom tablicom.",
+                  "anchor": {
+                    "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+                    "quote": "izmišljena anketa provedena je u svibnju",
+                    "prefix": "",
+                    "suffix": "",
+                    "startHint": 0,
+                    "endHint": 40
+                  },
+                  "feedback": null,
+                  "own": true
+                },
+                {
+                  "step": 5,
+                  "kind": "counter",
+                  "text": "Zastupajte suprotno stajalište.",
+                  "anchor": null,
+                  "feedback": null,
+                  "own": false
+                },
+                {
+                  "step": 6,
+                  "kind": "reply",
+                  "text": "Drukčije tumačenje otvara izmišljena tablica.",
+                  "anchor": {
+                    "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+                    "quote": "izmišljena anketa provedena je u svibnju",
+                    "prefix": "",
+                    "suffix": "",
+                    "startHint": 0,
+                    "endHint": 40
+                  },
+                  "feedback": null,
+                  "own": true
+                },
+                {
+                  "step": 7,
+                  "kind": "conclude",
+                  "text": null,
+                  "anchor": null,
+                  "feedback": "Izmišljeni zaključak obrane.",
+                  "own": false
+                }
+              ]
+            },
+            {
+              "round": 2,
+              "state": "open",
+              "steps": [
+                {
+                  "step": 1,
+                  "kind": "open",
+                  "text": "Izmišljeno drugo pitanje?",
+                  "anchor": {
+                    "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+                    "quote": "izmišljeni uzorak od 120 studenata",
+                    "prefix": "",
+                    "suffix": "",
+                    "startHint": 0,
+                    "endHint": 34
+                  },
+                  "feedback": null,
+                  "own": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {},
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-002074151001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-002074151002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-002074151003"
+        }
+      }
+    }
+  ]
+}

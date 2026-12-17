@@ -716,6 +716,7 @@ export {
   createTeacherDefenceQuestionsRoutes,
   createTeacherDefenceQuestionsRoutesFor,
 } from "./teacher-defence-questions/index.ts";
+export { createWorkDefenceRoutes, createWorkDefenceRoutesFor } from "./work-defence/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,
