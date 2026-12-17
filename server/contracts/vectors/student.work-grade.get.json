@@ -48,7 +48,7 @@
             "id": "00000000-0000-4000-8000-000000337d02",
             "grade": "3",
             "previousGrade": null,
-            "reason": "Izmišljeni razlog promjene.",
+            "reason": "Razlog promjene.",
             "justificationId": "00000000-0000-4000-8000-000000337a01",
             "publishedAt": "2026-12-02T10:00:00.000Z"
           },
@@ -57,7 +57,7 @@
               "id": "00000000-0000-4000-8000-000000337d02",
               "grade": "3",
               "previousGrade": null,
-              "reason": "Izmišljeni razlog promjene.",
+              "reason": "Razlog promjene.",
               "justificationId": "00000000-0000-4000-8000-000000337a01",
               "publishedAt": "2026-12-02T10:00:00.000Z"
             }
@@ -88,7 +88,7 @@
             "id": "00000000-0000-4000-8000-000000337d04",
             "grade": "5",
             "previousGrade": "3",
-            "reason": "Izmišljeni ispravak nakon pregleda.",
+            "reason": "Ispravak nakon pregleda.",
             "justificationId": "00000000-0000-4000-8000-000000337a02",
             "publishedAt": "2026-12-04T10:00:00.000Z"
           },
@@ -97,7 +97,7 @@
               "id": "00000000-0000-4000-8000-000000337d02",
               "grade": "3",
               "previousGrade": null,
-              "reason": "Izmišljeni razlog promjene.",
+              "reason": "Razlog promjene.",
               "justificationId": "00000000-0000-4000-8000-000000337a01",
               "publishedAt": "2026-12-02T10:00:00.000Z"
             },
@@ -105,7 +105,7 @@
               "id": "00000000-0000-4000-8000-000000337d04",
               "grade": "5",
               "previousGrade": "3",
-              "reason": "Izmišljeni ispravak nakon pregleda.",
+              "reason": "Ispravak nakon pregleda.",
               "justificationId": "00000000-0000-4000-8000-000000337a02",
               "publishedAt": "2026-12-04T10:00:00.000Z"
             }
@@ -136,7 +136,7 @@
             "id": "00000000-0000-4000-8000-000000337d04",
             "grade": "5",
             "previousGrade": "3",
-            "reason": "Izmišljeni ispravak nakon pregleda.",
+            "reason": "Ispravak nakon pregleda.",
             "justificationId": "00000000-0000-4000-8000-000000337a02",
             "publishedAt": "2026-12-04T10:00:00.000Z",
             "points": {
@@ -153,7 +153,7 @@
               "id": "00000000-0000-4000-8000-000000337d02",
               "grade": "3",
               "previousGrade": null,
-              "reason": "Izmišljeni razlog promjene.",
+              "reason": "Razlog promjene.",
               "justificationId": "00000000-0000-4000-8000-000000337a01",
               "publishedAt": "2026-12-02T10:00:00.000Z",
               "points": {
@@ -166,7 +166,7 @@
               "id": "00000000-0000-4000-8000-000000337d04",
               "grade": "5",
               "previousGrade": "3",
-              "reason": "Izmišljeni ispravak nakon pregleda.",
+              "reason": "Ispravak nakon pregleda.",
               "justificationId": "00000000-0000-4000-8000-000000337a02",
               "publishedAt": "2026-12-04T10:00:00.000Z",
               "points": {

@@ -116,7 +116,7 @@ describe("SRV-09: the student's assignments from the seed", () => {
     const courses = got.body.courses as Record<string, unknown>[];
     expect(courses).toContainEqual({
       id: expect.any(String),
-      name: "Izmišljeni seminar iz ekologije grada",
+      name: "Seminar iz ekologije grada",
       academicYear: "2026/2027",
       assignments: [
         {

@@ -19,7 +19,7 @@
           "institutions": [
             {
               "slug": "demo-ustanova-c",
-              "displayName": "Izmišljena ustanova C",
+              "displayName": "Ustanova C",
               "aaiHomeOrg": "demo-ustanova-c.invalid",
               "studentSeats": 500,
               "teacherSeats": 40,

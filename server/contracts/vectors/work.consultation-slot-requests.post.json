@@ -18,7 +18,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -38,7 +38,7 @@
           "topic": "Metoda istraživanja",
           "closing": null,
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -96,7 +96,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -132,7 +132,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -168,7 +168,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -201,7 +201,7 @@
           "content-type": "application/json",
           "content-length": "32769"
         },
-        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Izmi\\u0161ljena priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}}"
+        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}}"
       },
       "response": {
         "status": 413,
@@ -230,7 +230,7 @@
           "content-type": "application/json",
           "content-length": "240"
         },
-        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Izmi\\u0161ljena priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}}"
+        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}}"
       },
       "response": {
         "status": 408,
@@ -263,7 +263,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -300,7 +300,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -364,7 +364,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -396,7 +396,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Izmi\\u0161ljena priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}}"
+        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}}"
       },
       "response": {
         "status": 415,
@@ -424,7 +424,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Izmi\\u0161ljena priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}"
+        "rawBody": "{\"startsAt\":\"2026-12-04T13:00:00+01:00\",\"topic\":\"Metoda istra\\u017eivanja\",\"preparation\":{\"text\":\"Priprema: dovr\\u0161en pregled literature, pitanje o metodi.\",\"changedParagraphs\":4,\"resolvedComments\":2}"
       },
       "response": {
         "status": 400,
@@ -456,7 +456,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           },
@@ -493,7 +493,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -529,7 +529,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -565,7 +565,7 @@
           "startsAt": "2026-12-04T13:00:00+01:00",
           "topic": "Metoda istraživanja",
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }

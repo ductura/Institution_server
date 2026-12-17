@@ -57,7 +57,7 @@ const FULL = vector(GET, "with-logo").response.body as {
 const PNG = Buffer.from(vector(LOGO, "png").response.body as string, "base64");
 const STORED: StoredBranding = {
   shortLabel: "DEMO",
-  universityNameHr: "Izmišljeno sveučilište",
+  universityNameHr: "Sveučilište",
   universityNameEn: "Invented University",
   logo: {
     mediaType: "image/png",
@@ -67,7 +67,7 @@ const STORED: StoredBranding = {
     bytes: PNG.length,
   },
   sourceUrl: "https://primjer.invalid/znak.png",
-  permissionNote: "Izmišljena napomena o dopuštenju.",
+  permissionNote: "Napomena o dopuštenju.",
   updatedAt: "2026-12-03T09:30:00.000Z",
 };
 

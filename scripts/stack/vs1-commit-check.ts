@@ -127,7 +127,7 @@ SELECT a, :'course', :'inst', 1, :'teacher'
   FROM unnest(ARRAY[:'assignment', :'second', :'control']::uuid[]) AS a;
 INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type,
   opens_at, due_at, ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
-SELECT a, 1, 'Zadatak (test)', 'Upute za izmišljeni zadatak.', 'essay', now(),
+SELECT a, 1, 'Zadatak (test)', 'Upute za probni zadatak.', 'essay', now(),
   now() + interval '30 days', 'partially_allowed', '{proofreading}', 'basic', true, :'teacher'
   FROM unnest(ARRAY[:'assignment', :'second', :'control']::uuid[]) AS a;
 INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)

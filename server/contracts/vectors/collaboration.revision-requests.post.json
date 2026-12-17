@@ -17,14 +17,14 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
           "documentId": "izmisljeni-rad-0001",
-          "instruction": "Izmišljena uputa za doradu.",
+          "instruction": "Uputa za doradu.",
           "requestedRevision": 40
         }
       },
@@ -54,7 +54,7 @@
         },
         "body": {
           "expectedSeq": 2,
-          "explanation": "Izmišljeno objašnjenje dorade.",
+          "explanation": "Objašnjenje dorade.",
           "kind": "done",
           "requestId": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c01",
           "responseRevision": 44
@@ -132,14 +132,14 @@
               "request_row_seq": 1,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "izmišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
                 "endHint": 28
               },
               "version": 1,
-              "instruction": "Izmišljena uputa za doradu.",
+              "instruction": "Uputa za doradu.",
               "requested_revision": 40,
               "opened_is_own": true,
               "opened_window": "2026-11-04T09:00:00.000Z",
@@ -161,19 +161,19 @@
               "request_row_seq": 3,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "izmišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
                 "endHint": 28
               },
               "version": 1,
-              "instruction": "Izmišljena uputa za doradu.",
+              "instruction": "Uputa za doradu.",
               "requested_revision": 40,
               "opened_is_own": true,
               "opened_window": "2026-11-04T09:00:00.000Z",
               "response_kind": "done",
-              "response_explanation": "Izmišljeno objašnjenje dorade.",
+              "response_explanation": "Objašnjenje dorade.",
               "response_revision": 44,
               "response_is_own": false,
               "response_window": "2026-11-05T10:00:00.000Z",
@@ -203,14 +203,14 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
           "documentId": "izmisljeni-rad-0001",
-          "instruction": "Izmišljena uputa za doradu.",
+          "instruction": "Uputa za doradu.",
           "requestedRevision": 40,
           "dueAt": "2030-01-15T22:00:00.000Z"
         }
@@ -256,14 +256,14 @@
               "request_row_seq": 1,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "izmišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
                 "endHint": 28
               },
               "version": 1,
-              "instruction": "Izmišljena uputa za doradu.",
+              "instruction": "Uputa za doradu.",
               "requested_revision": 40,
               "opened_is_own": true,
               "opened_window": "2026-11-04T09:00:00.000Z",
@@ -286,19 +286,19 @@
               "request_row_seq": 3,
               "anchor": {
                 "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-                "quote": "izmišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": " teksta",
                 "startHint": 10,
                 "endHint": 28
               },
               "version": 1,
-              "instruction": "Izmišljena uputa za doradu.",
+              "instruction": "Uputa za doradu.",
               "requested_revision": 40,
               "opened_is_own": true,
               "opened_window": "2026-11-04T09:00:00.000Z",
               "response_kind": "done",
-              "response_explanation": "Izmišljeno objašnjenje dorade.",
+              "response_explanation": "Objašnjenje dorade.",
               "response_revision": 44,
               "response_is_own": false,
               "response_window": "2026-11-05T10:00:00.000Z",
@@ -719,14 +719,14 @@
         "body": {
           "anchor": {
             "nodeId": "0f1e2d3c-4b5a-4968-8776-655443322110",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "",
             "suffix": " teksta",
             "startHint": 10,
             "endHint": 28
           },
           "documentId": "izmisljeni-rad-0001",
-          "instruction": "Izmišljena uputa za doradu.",
+          "instruction": "Uputa za doradu.",
           "requestedRevision": 40,
           "dueAt": "2030-01-15T22:00:30.000Z"
         }

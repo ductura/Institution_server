@@ -50,14 +50,14 @@
                 "authors": [
                   {
                     "kind": "person",
-                    "family": "Izmišljeni",
+                    "family": "Matić",
                     "given": "Autor"
                   }
                 ],
                 "year": 2019,
-                "title": "Izmišljena knjiga o kućnom kompostiranju",
-                "place": "Izmišljeni grad",
-                "publisher": "Izmišljena naklada"
+                "title": "Knjiga o kućnom kompostiranju",
+                "place": "Grad",
+                "publisher": "Naklada"
               },
               "doi": "10.1234/izmisljeno.2019",
               "isbn": "9780000000002",
@@ -74,12 +74,12 @@
                 "authors": [
                   {
                     "kind": "organization",
-                    "name": "Izmišljena udruga",
+                    "name": "Udruga",
                     "acronym": "IU"
                   }
                 ],
                 "year": 2024,
-                "title": "Izmišljena mrežna stranica",
+                "title": "Mrežna stranica",
                 "url": "https://izvor.example.invalid/kompost",
                 "accessed": "2026-11-02"
               },
