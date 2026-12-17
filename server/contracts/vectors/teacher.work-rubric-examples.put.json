@@ -19,9 +19,9 @@
           "examples": [
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             }
           ]
         }
@@ -38,9 +38,9 @@
           "examples": [
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             }
           ]
         }
@@ -523,9 +523,9 @@
           "examples": [
             {
               "kind": "fine",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             }
           ]
         }
@@ -561,8 +561,8 @@
           "examples": [
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru."
             }
           ]
         }
@@ -598,57 +598,57 @@
           "examples": [
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             },
             {
               "kind": "good",
-              "title": "Izmišljeni dobar navod",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "title": "Primjer dobrog navoda",
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             }
           ]
         }
@@ -685,8 +685,8 @@
             {
               "kind": "good",
               "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "text": "Izmišljeni odlomak o izvoru.",
-              "why": "Pokazuje izmišljeni postupak navođenja."
+              "text": "Odlomak primjera o izvoru.",
+              "why": "Pokazuje postupak navođenja."
             }
           ]
         }
