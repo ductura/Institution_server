@@ -5501,6 +5501,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
   -- 383-studio-exchange.sql covers role, relation and both participants on every operation.
   ('collaboration.get_studio_exchange(text,text)'), ('collaboration.write_studio_exchange(text,text,text)'),
+  -- STUDIO-09-SRV: 384-studio-assessment.sql covers each role, the pair, the seal and every input.
+  ('collaboration.list_studio_assessments(text)'), ('collaboration.write_studio_assessment(text,text)'),
   ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
   -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
   ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),

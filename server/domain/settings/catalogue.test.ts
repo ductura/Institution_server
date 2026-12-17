@@ -548,6 +548,11 @@ const VIEW_DEFAULTS = [
 const PRIVACY_DEFAULTS = [
   ["privacy.show_presence", true],
   ["privacy.photo_visibility", "institution"],
+  ["editor.spellcheck", true],
+  ["editor.line_width", "uobicajeno"],
+  ["editor.focus_default", false],
+  ["editor.word_count", true],
+  ["editor.reading_rate", "1"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
@@ -590,6 +595,11 @@ describe("personal settings", () => {
       "locale.week_start",
       "privacy.show_presence",
       "privacy.photo_visibility",
+      "editor.spellcheck",
+      "editor.line_width",
+      "editor.focus_default",
+      "editor.word_count",
+      "editor.reading_rate",
     ]);
   });
 
@@ -760,6 +770,35 @@ describe("personal settings", () => {
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(settingOf("privacy.photo_visibility")?.group).toBe("privacy");
     expect(defaultOf("privacy.photo_visibility")).toBe("institution");
+  });
+
+  // POST-SRV-EDITOR-KLJUCEVI: the personal keys of the editor.
+  it.each([
+    ["editor.line_width", ["usko", "uobicajeno", "siroko"]],
+    ["editor.reading_rate", ["0.75", "1", "1.25", "1.5"]],
+  ])("takes only the listed values of %s", (key, values) => {
+    for (const value of values) expect(personal(key, value)).toBeNull();
+    expect(personal(key, null)).toBeNull();
+    for (const value of ["", "Usko", "široko", "2", "1.0", 1, 1.25, true, [], {}, undefined])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(settingOf(key)?.levels).toEqual(["personal"]);
+    expect(settingOf(key)?.group).toBe("editor");
+  });
+
+  it.each([
+    ["editor.spellcheck", true],
+    ["editor.focus_default", false],
+    ["editor.word_count", true],
+  ])("takes both booleans for %s and no other level or value", (key, fallback) => {
+    expect(personal(key, true)).toBeNull();
+    expect(personal(key, false)).toBeNull();
+    expect(personal(key, "true")).toBe("SETTING_INVALID_VALUE");
+    expect(personal(key, 1)).toBe("SETTING_INVALID_VALUE");
+    expect(codeOf({ level: "institution", key, value: true, bound: null })).toBe(
+      "SETTING_LEVEL_NOT_ALLOWED",
+    );
+    expect(defaultOf(key)).toBe(fallback);
+    expect(settingOf(key)?.group).toBe("editor");
   });
 
   it("takes several personal keys and refuses the whole set for any wrong item", () => {
