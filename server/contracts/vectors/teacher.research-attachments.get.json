@@ -32,16 +32,16 @@
               "version": 1,
               "describedAt": "2026-11-20T10:15:00.000Z",
               "description": {
-                "title": "Izmišljeni skup podataka o anketi",
+                "title": "Skup podataka o anketi",
                 "authors": ["Horvat, A."],
                 "year": 2026,
                 "versionLabel": "1.0",
-                "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+                "description": "Zbirni odgovori ankete među studentima.",
                 "license": "CC BY 4.0",
                 "includeInSubmission": true
               },
               "citation": {
-                "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+                "reference": "Horvat, A. (2026). Skup podataka o anketi (verzija 1.0) [Skup podataka].",
                 "inText": "(Horvat, 2026)"
               }
             }
@@ -60,16 +60,16 @@
                 "sha256": "ef306e609441173f9f9581e8ea4dbdbd9fc342dd33f082626e4c003a7689b672",
                 "version": 1,
                 "description": {
-                  "title": "Izmišljeni skup podataka o anketi",
+                  "title": "Skup podataka o anketi",
                   "authors": ["Horvat, A."],
                   "year": 2026,
                   "versionLabel": "1.0",
-                  "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+                  "description": "Zbirni odgovori ankete među studentima.",
                   "license": "CC BY 4.0",
                   "includeInSubmission": true
                 },
                 "citation": {
-                  "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+                  "reference": "Horvat, A. (2026). Skup podataka o anketi (verzija 1.0) [Skup podataka].",
                   "inText": "(Horvat, 2026)"
                 }
               }
@@ -109,16 +109,16 @@
               "version": 1,
               "describedAt": "2026-11-20T10:15:00.000Z",
               "description": {
-                "title": "Izmišljeni skup podataka o anketi",
+                "title": "Skup podataka o anketi",
                 "authors": ["Horvat, A."],
                 "year": 2026,
                 "versionLabel": "1.0",
-                "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+                "description": "Zbirni odgovori ankete među studentima.",
                 "license": "CC BY 4.0",
                 "includeInSubmission": true
               },
               "citation": {
-                "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+                "reference": "Horvat, A. (2026). Skup podataka o anketi (verzija 1.0) [Skup podataka].",
                 "inText": "(Horvat, 2026)"
               }
             }

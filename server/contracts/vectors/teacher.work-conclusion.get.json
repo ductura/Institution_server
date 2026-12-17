@@ -43,11 +43,11 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
             "updatedAt": "2026-12-13T09:30:00.000Z"
           },
           "published": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T08:00:00.000Z"
           }
         }

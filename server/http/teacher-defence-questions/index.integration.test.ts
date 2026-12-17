@@ -172,7 +172,7 @@ describe("teacher.defence-questions.post", () => {
     expect(calls).toEqual([
       {
         method: "create",
-        args: [TOKEN, WORK, "Izmišljeno pitanje: koga uzorak ne obuhvaća?", null],
+        args: [TOKEN, WORK, "Pitanje: koga uzorak ne obuhvaća?", null],
       },
     ]);
   });

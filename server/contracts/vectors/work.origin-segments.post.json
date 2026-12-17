@@ -396,7 +396,7 @@
           "content-type": "application/json",
           "content-length": "2097153"
         },
-        "rawBody": "{\"heldOn\":\"2026-11-18\",\"revision\":3,\"topic\":\"Izmišljena struktura rada\",\"agreement\":\"Dodati zaključak do petka.\"}"
+        "rawBody": "{\"heldOn\":\"2026-11-18\",\"revision\":3,\"topic\":\"Struktura rada\",\"agreement\":\"Dodati zaključak do petka.\"}"
       },
       "response": {
         "status": 413,

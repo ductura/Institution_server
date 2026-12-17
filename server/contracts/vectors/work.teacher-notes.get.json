@@ -44,10 +44,10 @@
           "notes": [
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
-              "text": "Izmišljena bilješka: provjeriti izvor.",
+              "text": "Bilješka: provjeriti izvor.",
               "anchor": {
                 "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                "quote": "izmišljeni odlomak",
+                "quote": "odlomak",
                 "prefix": "",
                 "suffix": "",
                 "startHint": 0,
@@ -59,7 +59,7 @@
             },
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
-              "text": "Izmišljeno, cijeli rad.",
+              "text": "Bilješka za cijeli rad.",
               "anchor": null,
               "paragraphId": null,
               "threadId": null,
@@ -67,7 +67,7 @@
             },
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c23",
-              "text": "Izmišljeno, uz cijeli odlomak.",
+              "text": "Bilješka uz cijeli odlomak.",
               "anchor": null,
               "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
               "threadId": null,
@@ -75,7 +75,7 @@
             },
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c24",
-              "text": "Izmišljeno, uz komentar: pitati na konzultacijama.",
+              "text": "Bilješka uz komentar: pitati na konzultacijama.",
               "anchor": null,
               "paragraphId": null,
               "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31",

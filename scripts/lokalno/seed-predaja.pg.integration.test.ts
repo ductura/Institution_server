@@ -25,7 +25,7 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         FROM institution.assignment a
         JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
         JOIN institution.course c ON c.id = a.course_id
-        WHERE c.name = 'Izmišljeni seminar iz urbane hidrologije'
+        WHERE c.name = 'Seminar iz urbane hidrologije'
           AND v.title = 'Kratki osvrt: gradski vrtovi'
       `)
       ).rows;
@@ -47,8 +47,8 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         FROM institution.assignment a
         JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
         JOIN institution.course c ON c.id = a.course_id
-        WHERE c.name = 'Izmišljeni seminar iz akademskog pisanja'
-          AND v.title = 'Esej: uvoz izmišljenog teksta'
+        WHERE c.name = 'Seminar iz akademskog pisanja'
+          AND v.title = 'Esej: uvoz teksta'
       `)
       ).rows;
     // SEED-PREDANI-RAD: one assignment that allows import, made once.

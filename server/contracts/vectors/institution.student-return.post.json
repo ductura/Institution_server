@@ -387,7 +387,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "izmišljeni"
+          "reason": "pogrešan upis"
         }
       },
       "response": {

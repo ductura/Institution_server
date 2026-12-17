@@ -310,7 +310,7 @@
           "errorClass": "type_error",
           "kind": "error",
           "page": "assignments",
-          "message": "Izmišljena poruka greške"
+          "message": "Poruka greške"
         }
       },
       "response": {
