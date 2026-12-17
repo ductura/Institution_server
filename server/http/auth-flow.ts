@@ -37,8 +37,8 @@ import {
   sessionSetCookie,
 } from "../session/index.ts";
 
-import { FAILURE_STYLE } from "./security/headers.ts";
 import { deviceOf } from "./profile-sessions/index.ts";
+import { FAILURE_STYLE } from "./security/index.ts";
 
 export type AuthDeps = {
   config: AuthConfig;
