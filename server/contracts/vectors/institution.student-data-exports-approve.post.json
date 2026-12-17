@@ -131,7 +131,7 @@
           "content-type": "application/json",
           "content-length": "2049"
         },
-        "rawBody": "{\"reason\":\"Izmišljeni razlog: slučaj je zaključen.\"}",
+        "rawBody": "{\"reason\":\"Razlog: slučaj je zaključen.\"}",
         "params": {
           "exportId": "00000000-0000-4000-8000-0000000001f1"
         }

@@ -22,7 +22,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -40,7 +40,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina.",
+          "feedback": "Obrazloženje razina.",
           "replaces": null,
           "publishedAt": "2026-12-01T10:00:00.000Z"
         }
@@ -62,7 +62,7 @@
         "body": {
           "rubricVersion": 0,
           "selectedLevels": [],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -75,7 +75,7 @@
           "id": "00000000-0000-4000-8000-000000336a01",
           "rubricVersion": 0,
           "selectedLevels": [],
-          "feedback": "Izmišljeno obrazloženje razina.",
+          "feedback": "Obrazloženje razina.",
           "replaces": null,
           "publishedAt": "2026-12-01T10:00:00.000Z"
         }
@@ -102,7 +102,7 @@
               "level": 2
             }
           ],
-          "feedback": "Izmišljeno ispravljeno obrazloženje."
+          "feedback": "Ispravljeno obrazloženje."
         }
       },
       "response": {
@@ -120,7 +120,7 @@
               "level": 2
             }
           ],
-          "feedback": "Izmišljeno ispravljeno obrazloženje.",
+          "feedback": "Ispravljeno obrazloženje.",
           "replaces": "00000000-0000-4000-8000-000000336a01",
           "publishedAt": "2026-12-02T10:00:00.000Z"
         }
@@ -147,7 +147,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -184,7 +184,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -221,7 +221,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -317,7 +317,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -355,7 +355,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -419,7 +419,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -456,7 +456,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -493,7 +493,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -530,7 +530,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -623,7 +623,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina.",
+          "feedback": "Obrazloženje razina.",
           "points": 10
         }
       },
@@ -661,7 +661,7 @@
               "level": 3
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {
@@ -735,7 +735,7 @@
               "level": 1
             }
           ],
-          "feedback": "Izmišljeno obrazloženje razina."
+          "feedback": "Obrazloženje razina."
         }
       },
       "response": {

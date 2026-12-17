@@ -84,7 +84,7 @@ function prng(seed: number): () => number {
 }
 
 export const sentence = (index: number): string =>
-  `Izmišljena rečenica broj ${index} o kućnom kompostiranju. `
+  `Rečenica broj ${index} o kućnom kompostiranju. `
     .slice(0, CHARS_PER_SAVE)
     .padEnd(CHARS_PER_SAVE, "x");
 

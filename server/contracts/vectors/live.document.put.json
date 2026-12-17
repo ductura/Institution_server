@@ -21,7 +21,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -61,7 +61,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada ",
+                  "text": "Tekst rada ",
                   "type": "text"
                 },
                 {
@@ -111,7 +111,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -151,7 +151,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -191,7 +191,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -231,7 +231,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -271,7 +271,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -311,7 +311,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -352,7 +352,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -390,7 +390,7 @@
           "content-type": "text/plain",
           "if-match": "\"1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9\""
         },
-        "rawBody": "{\"nodes\": [{\"children\": [{\"marks\": [], \"text\": \"Izmi\\u0161ljeni tekst rada.\", \"type\": \"text\"}], \"id\": \"0f1e2d3c-4b5a-4968-8776-655443322110\", \"type\": \"paragraph\"}], \"schemaVersion\": 1}"
+        "rawBody": "{\"nodes\": [{\"children\": [{\"marks\": [], \"text\": \"Tekst rada.\", \"type\": \"text\"}], \"id\": \"0f1e2d3c-4b5a-4968-8776-655443322110\", \"type\": \"paragraph\"}], \"schemaVersion\": 1}"
       },
       "response": {
         "status": 415,
@@ -424,7 +424,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -467,7 +467,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -511,7 +511,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -550,7 +550,7 @@
           "if-match": "\"1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9\"",
           "content-length": "2097153"
         },
-        "rawBody": "{\"nodes\": [{\"children\": [{\"marks\": [], \"text\": \"Izmi\\u0161ljeni tekst rada.\", \"type\": \"text\"}], \"id\": \"0f1e2d3c-4b5a-4968-8776-655443322110\", \"type\": \"paragraph\"}], \"schemaVersion\": 1}"
+        "rawBody": "{\"nodes\": [{\"children\": [{\"marks\": [], \"text\": \"Tekst rada.\", \"type\": \"text\"}], \"id\": \"0f1e2d3c-4b5a-4968-8776-655443322110\", \"type\": \"paragraph\"}], \"schemaVersion\": 1}"
       },
       "response": {
         "status": 413,
@@ -616,7 +616,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],
@@ -691,7 +691,7 @@
               "children": [
                 {
                   "marks": [],
-                  "text": "Izmišljeni tekst rada.",
+                  "text": "Tekst rada.",
                   "type": "text"
                 }
               ],

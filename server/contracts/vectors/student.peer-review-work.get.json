@@ -37,19 +37,19 @@
             "blocks": [
               {
                 "kind": "heading",
-                "text": "Izmišljen naslov rada"
+                "text": "Naslov rada"
               },
               {
                 "kind": "paragraph",
-                "text": "Izmišljen prvi odlomak o izmišljenoj temi."
+                "text": "Prvi odlomak o temi."
               },
               {
                 "kind": "quote",
-                "text": "Izmišljen navod."
+                "text": "Navod."
               },
               {
                 "kind": "list_item",
-                "text": "Izmišljena stavka popisa."
+                "text": "Stavka popisa."
               }
             ]
           }
@@ -92,19 +92,19 @@
             "blocks": [
               {
                 "kind": "heading",
-                "text": "Izmišljen naslov rada"
+                "text": "Naslov rada"
               },
               {
                 "kind": "paragraph",
-                "text": "Izmišljen prvi odlomak o izmišljenoj temi."
+                "text": "Prvi odlomak o gradskim vrtovima."
               },
               {
                 "kind": "quote",
-                "text": "Izmišljen navod."
+                "text": "Navod."
               },
               {
                 "kind": "list_item",
-                "text": "Izmišljena stavka popisa."
+                "text": "Stavka popisa."
               }
             ]
           },
@@ -115,20 +115,20 @@
             {
               "key": "argument",
               "label": "Jasnoća argumenta",
-              "text": "Izmišljena ocjena kriterija argument."
+              "text": "Ocjena kriterija argument."
             },
             {
               "key": "izvori",
               "label": "Korištenje izvora",
-              "text": "Izmišljena ocjena kriterija izvori."
+              "text": "Ocjena kriterija izvori."
             },
             {
               "key": "struktura",
               "label": "Struktura rada",
-              "text": "Izmišljena ocjena kriterija struktura."
+              "text": "Ocjena kriterija struktura."
             }
           ],
-          "general": "Izmišljen opći komentar.",
+          "general": "Opći komentar.",
           "reason": "Obrazloži prijedlog na primjeru iz rada.",
           "response": null
         }

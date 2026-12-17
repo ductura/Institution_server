@@ -16,7 +16,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -33,7 +33,7 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": "sources",
             "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "received",
             "answer": null,
             "correctedPublicationId": null,
@@ -58,7 +58,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer."
+          "text": "Smatram da je izvor naveden u popisu literature."
         }
       },
       "response": {
@@ -73,7 +73,7 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": null,
             "nodeId": null,
-            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "received",
             "answer": null,
             "correctedPublicationId": null,
@@ -198,7 +198,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "Tema!",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -231,7 +231,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "method",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -264,7 +264,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Dvadeset prvi izmi\u0161ljeni prigovor.",
+          "text": "Dvadeset prvi prigovor.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -297,7 +297,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
           "grade": "5"
@@ -331,7 +331,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002107",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -364,7 +364,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Jo\u0161 jedan izmi\u0161ljeni prigovor.",
+          "text": "Jo\u0161 jedan prigovor.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -397,7 +397,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Prekasni izmi\u0161ljeni prigovor.",
+          "text": "Prekasni prigovor.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -427,7 +427,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 403,
@@ -455,7 +455,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 403,
@@ -483,7 +483,7 @@
           "sec-fetch-site": "cross-site",
           "content-type": "application/json"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 403,
@@ -512,7 +512,7 @@
           "content-type": "application/json",
           "content-length": "16385"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 413,
@@ -541,7 +541,7 @@
           "content-type": "application/json",
           "content-length": "237"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 408,
@@ -570,7 +570,7 @@
           "content-type": "application/json",
           "content-length": "-1"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 400,
@@ -599,7 +599,7 @@
           "content-type": "application/json",
           "content-length": "1"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 400,
@@ -628,7 +628,7 @@
           "content-type": "application/json",
           "content-length": "237"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 400,
@@ -656,7 +656,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\"}"
       },
       "response": {
         "status": 415,
@@ -684,7 +684,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\""
+        "rawBody": "{\"publicationId\":\"00000000-0000-4000-8000-000000002101\",\"text\":\"Smatram da je izvor naveden u popisu literature.\",\"criterionId\":\"sources\",\"nodeId\":\"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b\""
       },
       "response": {
         "status": 400,
@@ -714,7 +714,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -746,7 +746,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }
@@ -779,7 +779,7 @@
         },
         "body": {
           "publicationId": "00000000-0000-4000-8000-000000002101",
-          "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+          "text": "Smatram da je izvor naveden u popisu literature.",
           "criterionId": "sources",
           "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
         }

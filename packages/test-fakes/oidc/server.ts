@@ -284,11 +284,11 @@ function pageNote(staging: boolean, action: "prijave" | "odjave"): { tag: string
   return staging
     ? {
         tag: "Samo testno okruženje",
-        text: `Ovo nije AAI@EduHr. Lažni pružatelj ${action} za testno okruženje; računi su izmišljeni.`,
+        text: `Ovo nije AAI@EduHr. Lažni pružatelj ${action} za testno okruženje; računi su testni i nisu stvarni.`,
       }
     : {
         tag: "Samo lokalno i CI",
-        text: `Ovo nije AAI@EduHr. Lažni pružatelj ${action} za lokalni rad i CI; računi su izmišljeni.`,
+        text: `Ovo nije AAI@EduHr. Lažni pružatelj ${action} za lokalni rad i CI; računi su testni i nisu stvarni.`,
       };
 }
 

@@ -16,7 +16,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -78,7 +78,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -109,7 +109,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -140,7 +140,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -170,7 +170,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -201,7 +201,7 @@
           "content-type": "text/plain"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -293,7 +293,7 @@
           "content-length": "-1"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -325,7 +325,7 @@
           "content-length": "9999"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -446,7 +446,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -477,7 +477,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -508,7 +508,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
@@ -539,7 +539,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "message": "Izmišljeno: dodala sam izvore i preoblikovala uvod."
+          "message": "Dodala sam izvore i preoblikovala uvod."
         }
       },
       "response": {
