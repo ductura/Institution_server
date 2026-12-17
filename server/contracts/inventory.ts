@@ -1071,6 +1071,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "server/contracts/routes/studio-exchange.ts",
   },
+  // STUDIO-09-SRV (Ductura Studio 60, functions 23, 37 and 38; Ductus#2074 c.7817859423).
+  "app/api/works/[documentId]/studio-assessments/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/studio-assessment.ts",
+  },
   "app/api/teacher/works/[documentId]/studio/route.ts": {
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
