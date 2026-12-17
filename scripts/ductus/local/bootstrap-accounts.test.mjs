@@ -138,7 +138,7 @@ test("real browser redirects: wrong target and partial failure block grant; retr
   const forbiddenPort = await serve(bounce);
   const loginPage = `<h1>Demo prijava</h1><form method="post" action="/interaction/one/login">
     <button name="account" value="demo-student">Demo studentica</button>
-    <button name="account" value="demo-student-2">Demo student 2</button>
+    <button name="account" value="demo-student-12">Demo student 12</button>
     <button name="account" value="demo-teacher">Demo nastavnik</button>
     <button name="account" value="demo-teacher-2">Demo nastavnica</button>
     <button name="account" value="demo-b-teacher">Ustanova B: nastavnica</button>
@@ -169,7 +169,7 @@ test("real browser redirects: wrong target and partial failure block grant; retr
       if (attack === "port") return redirect(res, `${forbiddenPort}/?account=${id}`);
       if (attack === "chain") return redirect(res, `${oidc}/redirect/first?account=${id}`);
       if (attack === "remote") return redirect(res, "https://outside.example/stolen");
-      if (attack === "partial" && id === "demo-student-2") {
+      if (attack === "partial" && id === "demo-student-12") {
         res.writeHead(503);
         res.end("failure");
         return;
