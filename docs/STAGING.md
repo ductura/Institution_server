@@ -459,6 +459,20 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
 
 `REVOKE` pokreni i kad naredba ili provjera padne. Postupak je 9. 12. 2026. dvaput prošao lokalno (PostgreSQL 17, superuser), a na svježoj bazi nakon seeda prvi put kao vlasnik bez superusera i bez `BYPASSRLS` sa zadanom ulogom `ductus_identity` (naredba gore, provjera 16|80|4|13|4). Novi računi (`demo-profesor`, `demo-docentica`, `demo-asistentica`, `demo-student-8` do `-11`) prijavljuju se na stagingu tek kad se `ductura-fake-oidc-staging` ponovno objavi s novim `packages/test-fakes/oidc/accounts.ts`; podaci u bazi ne ovise o tome.
 
+### 6d. FSB demo za studenticu 2 (DEMO-FSB)
+
+`db/main/local/demo-fsb.sql` dodaje treću izmišljenu ustanovu `fsb` (Fakultet strojarstva i brodogradnje, Sveučilište u Zagrebu, `aai_home_org` `fsb.hr`) s administraticom `demo-fsb-admin`, nastavnicima `demo-fsb-nastavnik`, `demo-fsb-nastavnica` i `demo-fsb-docent`, šest kolegija (Nauka o čvrstoći, Termodinamika, Mehanika fluida, Elementi konstrukcija, Tehnologija materijala, Brodske konstrukcije) sa zadacima i rokovima, ispitnim rokovima te mentorstvom završnog rada za `demo-student-2` (Marta Antolić). Ustanova proizlazi iz matične organizacije računa u lažnom pružatelju (`fsb.hr`), ne iz koda. Ide nakon koraka 6, samo u staging. Staging pružatelj `ductura-fake-oidc-staging` treba ponovno objaviti s novim `accounts.ts`. Datoteka sadrži issuer dvaput, pa je provjera zamjene `== 2`:
+
+```sh
+{
+  sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' db/main/local/demo-fsb.sql \
+    | perl -0pe 's{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 2 or die "issuer count\n"'
+  echo "RESET ROLE;"
+} | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
+```
+
+Uloge se dodjeljuju i oduzimaju kao u koraku 6c. Račun `demo-student-2` više nije u `demo-fakultet`: njegovo mjesto tamo zauzima `demo-student-12` (Marko Ljubić).
+
 ### 7. Provjera
 
 1. U Renderu **Manual Deploy** zadnjeg commita grane. Log ne smije sadržavati `.env*` u kontekstu gradnje ([DEPLOY.md](DEPLOY.md)).
