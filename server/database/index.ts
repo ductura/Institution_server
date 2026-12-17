@@ -1221,6 +1221,7 @@ export {
   type TeacherPrivateNotes,
 } from "./teacher-private-notes/index.ts";
 export { createStudioExchange, type ExchangeLane } from "./studio-exchange/index.ts";
+export { createStudioAssessments } from "./studio-assessment/index.ts";
 export {
   createTeacherStudio,
   isTeacherStudioState,
@@ -1676,6 +1677,12 @@ export {
   type MilestoneCloudSourceRefusal,
 } from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
+export {
+  createReviewFlagsReader,
+  type ReviewFlagFacts,
+  type ReviewFlagsRead,
+  type ReviewFlagsReader,
+} from "./review-flags/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {
   createPilotMetricsReader,

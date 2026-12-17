@@ -1,5 +1,5 @@
 -- SRV-PREDANO-7 (LAB-EDITOR proposal Ductus#2071 c.7667436658): the teacher's reading progress on
--- one submitted version of a work, the chapters marked as read in that version (20261223950000).
+-- one submitted version of a work, the chapters marked as read in that version (20261223980000).
 -- The access matrix of the table: only the author reads a row, only while a teacher of the work,
 -- and only for a revision the student submitted and did not withdraw; the student of the work,
 -- another teacher of the same work, a stranger, an administrator and another institution never

@@ -1,180 +1,228 @@
 -- migrate:up
--- SRV-PREDANO-7 (LAB-EDITOR proposal Ductus#2071 c.7667436658, approved by the orchestrator on
--- 13 Dec 2026): the teacher's reading progress on one submitted version of a work, the chapters
--- the teacher has marked as read in that version. It is SRV-PREDANO-3 (20261223450000) keyed by
--- the version as well: the same teacher's own working note, the same rules, a separate table so
--- that neither the approved contract of the work's progress nor its rows change. The student
--- never gets it from the server, it never enters the summary, an export or the submission, it is
--- not part of the access log (Ductus docs/PRODUCT.md §5 rule 17), and no number, rank or grade is
--- computed from it. Nothing here writes the document, a revision, a segment, a receipt or a hash.
---
---   collaboration.teacher_version_reading_progress  one row per author, work, submitted revision
---                                                   and chapter marked as read; forced RLS,
---                                                   owner policy only
---   collaboration.submitted_revision_of             whether a revision is one the student
---                                                   submitted and did not withdraw (helper)
---   collaboration.list_version_reading_progress     the caller's own chapters in one version
---   collaboration.save_version_reading_progress     replaces the caller's chapters in one version
---   collaboration.delete_version_reading_progress   retention only: the rows of a document go
---   collaboration.purge_orphan_work_data            the shared sweep, extended with the new table
---
--- A version is a revision the student submitted for the assignment and did not withdraw: the live
--- submission or an earlier round (returned for revision), read from app.submission_history_of. A
--- withdrawn submission is not a version the teacher received. Access comes from the relation
--- (C-23): a teacher of that work (collaboration.actor_role, decided on every call), and only the
--- author reads the rows; another teacher of the same work does not. The institution and the
--- author come from the session. Errors carry no input: ZD401 no session, ZD403 no relation or a
--- revision that is not a version (one answer also for a document that does not exist), ZD422
--- invalid input (a null, a revision below 1, a repeated chapter or more than 500).
+-- STUDIO-09 (Ductura Studio 60, functions 23, 37 and 38): a sealed comparison
+-- between the author of a work and one of its teachers. A teacher opens a
+-- round on a criterion, the method of the work or one passage. Each side
+-- commits its answer once. Neither side receives the other answer until both
+-- have committed, so neither assessment can follow the other. A round belongs
+-- to the teacher who opened it and the author; other teachers of the work do
+-- not see it. Like the private Studio, access is derived on every call from
+-- the current relation, and retention follows the work. The text of the work
+-- is never stored here: a passage is named only by its node.
 SET LOCAL ROLE ductus_migrator;
--- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-CREATE TABLE collaboration.teacher_version_reading_progress (
+CREATE TABLE collaboration.studio_assessment (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   institution_id uuid NOT NULL,
   document_id text NOT NULL CHECK (length(document_id) BETWEEN 1 AND 256),
-  revision bigint NOT NULL CHECK (revision BETWEEN 1 AND 9007199254740991),
   assignment_id uuid NOT NULL,
   owner_id uuid NOT NULL,
-  author_id uuid NOT NULL,
-  node_id uuid NOT NULL,
-  read_at timestamptz NOT NULL DEFAULT statement_timestamp(),
-  PRIMARY KEY (document_id, institution_id, author_id, revision, node_id),
-  CHECK (author_id <> owner_id),
+  teacher_id uuid NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('rubric','method','understanding')),
+  node_id text NOT NULL CHECK (length(node_id) BETWEEN 1 AND 256),
+  topic text NOT NULL CHECK (collaboration.is_comment_body(topic)),
+  student_level text CHECK (student_level IN ('revisit','partial','met')),
+  student_note text CHECK (student_note IS NULL OR collaboration.is_comment_body(student_note)),
+  student_at timestamptz,
+  teacher_level text CHECK (teacher_level IN ('revisit','partial','met')),
+  teacher_note text CHECK (teacher_note IS NULL OR collaboration.is_comment_body(teacher_note)),
+  teacher_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  CHECK (teacher_id <> owner_id),
+  CHECK ((student_at IS NULL) = (student_note IS NULL)),
+  CHECK ((teacher_at IS NULL) = (teacher_note IS NULL)),
+  -- Understanding compares words only; a criterion and a method carry a level.
+  CHECK (CASE WHEN kind = 'understanding' THEN student_level IS NULL AND teacher_level IS NULL
+              ELSE (student_level IS NULL) = (student_at IS NULL)
+               AND (teacher_level IS NULL) = (teacher_at IS NULL) END),
   FOREIGN KEY (assignment_id, institution_id) REFERENCES institution.assignment (id, institution_id),
   FOREIGN KEY (owner_id, institution_id) REFERENCES identity.user_account (id, institution_id),
-  FOREIGN KEY (author_id, institution_id) REFERENCES identity.user_account (id, institution_id)
+  FOREIGN KEY (teacher_id, institution_id) REFERENCES identity.user_account (id, institution_id)
 );
-
-ALTER TABLE collaboration.teacher_version_reading_progress ENABLE ROW LEVEL SECURITY;
-ALTER TABLE collaboration.teacher_version_reading_progress FORCE ROW LEVEL SECURITY;
-CREATE POLICY teacher_version_reading_progress_owner ON collaboration.teacher_version_reading_progress
+CREATE INDEX studio_assessment_document ON collaboration.studio_assessment (document_id, institution_id);
+ALTER TABLE collaboration.studio_assessment ENABLE ROW LEVEL SECURITY;
+ALTER TABLE collaboration.studio_assessment FORCE ROW LEVEL SECURITY;
+CREATE POLICY studio_assessment_owner ON collaboration.studio_assessment
   TO ductus_identity USING (true) WITH CHECK (true);
 
--- Whether p_revision is a revision the student of the work submitted for the assignment and did
--- not withdraw. No access check: only the two functions below, which check the relation first,
--- call it; no runtime role may execute it.
-CREATE FUNCTION collaboration.submitted_revision_of(p_assignment_id uuid, p_student_id uuid, p_revision bigint)
-RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-  WITH h AS (SELECT * FROM app.submission_history_of(p_assignment_id, p_student_id))
-  SELECT EXISTS (
-    SELECT 1 FROM h s
-     WHERE s.kind = 'submission' AND s.revision = p_revision
-       AND NOT EXISTS (SELECT 1 FROM h x WHERE x.kind = 'withdrawal' AND x.submission_id = s.submission_id))
-$$;
-
--- The caller's own chapters in one version of a work, earliest first, then by node. Only while
--- the caller is a teacher of the work and the revision is a version; another teacher's rows
--- never come.
-CREATE FUNCTION collaboration.list_version_reading_progress(p_document_id text, p_revision bigint)
-RETURNS TABLE (node_id uuid, read_at timestamptz)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+-- The caller and its side of the work, derived afresh. A team document is
+-- answered only by its owner, as in the Studio exchange.
+CREATE FUNCTION collaboration.studio_assessment_scope(
+  p_document_id text,
+  OUT institution_id uuid, OUT assignment_id uuid, OUT owner_id uuid,
+  OUT actor_id uuid, OUT is_teacher boolean
+) LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 DECLARE
-  actor record;
-  scope record;
+  v_role text;
 BEGIN
-  SELECT * INTO actor FROM institution.require_actor();
-  SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
-  IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
+  SELECT a.user_id INTO actor_id FROM institution.require_actor() a;
+  SELECT d.institution_id, d.assignment_id, d.principal_id INTO institution_id, assignment_id, owner_id
+    FROM collaboration.document_scope(p_document_id) d;
+  v_role := collaboration.actor_role(institution_id, assignment_id, owner_id);
+  IF v_role IS NULL OR (v_role = 'teacher' AND actor_id = owner_id)
+     OR (v_role = 'student' AND actor_id <> owner_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  IF p_revision IS NULL OR p_revision < 1 THEN
-    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
-  END IF;
-  IF NOT collaboration.submitted_revision_of(scope.assignment_id, scope.principal_id, p_revision) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-  END IF;
-  RETURN QUERY
-    SELECT r.node_id, r.read_at
-      FROM collaboration.teacher_version_reading_progress r
-     WHERE r.document_id = p_document_id AND r.institution_id = scope.institution_id
-       AND r.author_id = actor.user_id AND r.revision = p_revision
-     ORDER BY r.read_at, r.node_id;
+  is_teacher := v_role = 'teacher';
+END
+$$;
+REVOKE ALL ON FUNCTION collaboration.studio_assessment_scope(text) FROM PUBLIC;
+
+CREATE FUNCTION collaboration.list_studio_assessments(p_document_id text)
+RETURNS text LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  s record;
+  v_result text;
+BEGIN
+  SELECT * INTO s FROM collaboration.studio_assessment_scope(p_document_id);
+  WITH sides AS (
+    SELECT a.id, a.created_at, a.kind, a.node_id, a.topic,
+           CASE WHEN s.is_teacher THEN a.teacher_at ELSE a.student_at END AS own_at,
+           CASE WHEN s.is_teacher THEN a.teacher_level ELSE a.student_level END AS own_level,
+           CASE WHEN s.is_teacher THEN a.teacher_note ELSE a.student_note END AS own_note,
+           CASE WHEN s.is_teacher THEN a.student_at ELSE a.teacher_at END AS other_at,
+           CASE WHEN s.is_teacher THEN a.student_level ELSE a.teacher_level END AS other_level,
+           CASE WHEN s.is_teacher THEN a.student_note ELSE a.teacher_note END AS other_note
+      FROM collaboration.studio_assessment a
+     WHERE a.document_id = p_document_id AND a.institution_id = s.institution_id
+       AND a.assignment_id = s.assignment_id AND a.owner_id = s.owner_id
+       AND (NOT s.is_teacher OR a.teacher_id = s.actor_id)
+  )
+  SELECT jsonb_build_object('items', coalesce(jsonb_agg(jsonb_build_object(
+      'id', x.id, 'kind', x.kind, 'nodeId', x.node_id, 'topic', x.topic,
+      'own', CASE WHEN x.own_at IS NULL THEN 'null'::jsonb
+                  ELSE jsonb_build_object('level', x.own_level, 'note', x.own_note) END,
+      -- The seal: the other answer only after the caller has committed its own.
+      'other', CASE WHEN x.own_at IS NULL OR x.other_at IS NULL THEN 'null'::jsonb
+                    ELSE jsonb_build_object('level', x.other_level, 'note', x.other_note) END,
+      'otherAnswered', x.other_at IS NOT NULL
+    ) ORDER BY x.created_at DESC, x.id), '[]'::jsonb))::text
+    INTO v_result FROM sides x;
+  RETURN v_result;
 END
 $$;
 
--- Replaces the caller's chapters in one version with the given set, as save_reading_progress
--- does for the work: a chapter left out is unmarked, one that stays keeps its read_at, a new one
--- is read now; an empty array clears them. A null, a null chapter, a repeated chapter or more
--- than 500 is ZD422, never silently merged or cut. Returns what the caller now keeps in that
--- version, as list_version_reading_progress.
-CREATE FUNCTION collaboration.save_version_reading_progress(p_document_id text, p_revision bigint, p_node_ids uuid[])
-RETURNS TABLE (node_id uuid, read_at timestamptz)
-LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+CREATE FUNCTION collaboration.write_studio_assessment(p_document_id text, p_command text)
+RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
-#variable_conflict use_column
 DECLARE
-  actor record;
-  scope record;
+  s record;
+  cmd jsonb;
+  op text;
+  v_row collaboration.studio_assessment%ROWTYPE;
+  v_level text;
 BEGIN
-  SELECT * INTO actor FROM institution.require_actor();
-  SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
-  IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-  END IF;
-  -- One dimension first: array_position refuses a deeper array with its own error.
-  IF p_revision IS NULL OR p_revision < 1
-     OR p_node_ids IS NULL OR coalesce(array_ndims(p_node_ids), 1) <> 1 THEN
+  SELECT * INTO s FROM collaboration.studio_assessment_scope(p_document_id);
+  IF p_command IS NULL OR octet_length(p_command) > 16384 OR p_command IS NOT JSON OBJECT WITH UNIQUE KEYS THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  IF array_position(p_node_ids, NULL) IS NOT NULL
-     OR cardinality(p_node_ids) > 500
-     OR (SELECT count(DISTINCT n) FROM unnest(p_node_ids) AS n) <> cardinality(p_node_ids) THEN
+  cmd := p_command::jsonb;
+  op := cmd->>'op';
+  IF jsonb_typeof(cmd->'op') IS DISTINCT FROM 'string' OR op NOT IN ('open','answer','withdraw') THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  IF NOT collaboration.submitted_revision_of(scope.assignment_id, scope.principal_id, p_revision) THEN
+  IF op IN ('open','withdraw') AND NOT s.is_teacher THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  -- One replacement at a time per institution, work, version and author, also while no row
-  -- exists yet: two concurrent saves under READ COMMITTED would otherwise keep the union.
-  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
-    'collaboration.save_version_reading_progress:' || scope.institution_id || ':' || actor.user_id
-      || ':' || p_revision || ':' || p_document_id, 0));
-  DELETE FROM collaboration.teacher_version_reading_progress r
-   WHERE r.document_id = p_document_id AND r.institution_id = scope.institution_id
-     AND r.author_id = actor.user_id AND r.revision = p_revision AND NOT (r.node_id = ANY (p_node_ids));
-  INSERT INTO collaboration.teacher_version_reading_progress
-    (institution_id, document_id, revision, assignment_id, owner_id, author_id, node_id)
-  SELECT scope.institution_id, p_document_id, p_revision, scope.assignment_id, scope.principal_id, actor.user_id, n
-    FROM unnest(p_node_ids) AS n
-  ON CONFLICT (document_id, institution_id, author_id, revision, node_id) DO NOTHING;
-  RETURN QUERY
-    SELECT r.node_id, r.read_at
-      FROM collaboration.teacher_version_reading_progress r
-     WHERE r.document_id = p_document_id AND r.institution_id = scope.institution_id
-       AND r.author_id = actor.user_id AND r.revision = p_revision
-     ORDER BY r.read_at, r.node_id;
+
+  IF op = 'open' THEN
+    IF (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(cmd) k) IS DISTINCT FROM ARRAY['kind','nodeId','op','topic']
+       OR jsonb_typeof(cmd->'kind') IS DISTINCT FROM 'string'
+       OR cmd->>'kind' NOT IN ('rubric','method','understanding')
+       OR jsonb_typeof(cmd->'nodeId') IS DISTINCT FROM 'string'
+       OR length(cmd->>'nodeId') NOT BETWEEN 1 AND 256 OR cmd->>'nodeId' !~ '^[^[:space:][:cntrl:]]+$'
+       OR jsonb_typeof(cmd->'topic') IS DISTINCT FROM 'string'
+       OR NOT collaboration.is_comment_body(cmd->>'topic') THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+    END IF;
+    -- One lock per work keeps concurrent rounds within the limit.
+    PERFORM pg_advisory_xact_lock(hashtextextended('studio_assessment:' || p_document_id, 0));
+    IF (SELECT count(*) FROM collaboration.studio_assessment a
+         WHERE a.institution_id = s.institution_id AND a.document_id = p_document_id) >= 100 THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    INSERT INTO collaboration.studio_assessment
+      (institution_id, document_id, assignment_id, owner_id, teacher_id, kind, node_id, topic)
+    VALUES (s.institution_id, p_document_id, s.assignment_id, s.owner_id, s.actor_id,
+            cmd->>'kind', cmd->>'nodeId', cmd->>'topic');
+    RETURN;
+  END IF;
+
+  IF jsonb_typeof(cmd->'id') IS DISTINCT FROM 'string'
+     OR (op = 'withdraw' AND (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(cmd) k) IS DISTINCT FROM ARRAY['id','op'])
+     OR (op = 'answer' AND (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(cmd - 'level') k)
+                           IS DISTINCT FROM ARRAY['id','note','op']) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  -- A round the caller may not see reads as a stale one.
+  SELECT a.* INTO v_row FROM collaboration.studio_assessment a
+   WHERE a.id = (cmd->>'id')::uuid AND a.institution_id = s.institution_id AND a.document_id = p_document_id
+     AND a.assignment_id = s.assignment_id AND a.owner_id = s.owner_id
+     AND (NOT s.is_teacher OR a.teacher_id = s.actor_id)
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+
+  IF op = 'withdraw' THEN
+    -- Only before the author has committed: a committed answer is never lost.
+    IF v_row.student_at IS NOT NULL THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    DELETE FROM collaboration.studio_assessment WHERE id = v_row.id;
+    RETURN;
+  END IF;
+
+  IF jsonb_typeof(cmd->'note') IS DISTINCT FROM 'string' OR NOT collaboration.is_comment_body(cmd->>'note')
+     OR (v_row.kind = 'understanding') = (cmd ? 'level')
+     OR (cmd ? 'level' AND (jsonb_typeof(cmd->'level') IS DISTINCT FROM 'string'
+                            OR cmd->>'level' NOT IN ('revisit','partial','met'))) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  v_level := cmd->>'level';
+  -- An answer is committed once and never changed, so it cannot follow the other one.
+  IF s.is_teacher THEN
+    IF v_row.teacher_at IS NOT NULL THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    UPDATE collaboration.studio_assessment
+       SET teacher_level = v_level, teacher_note = cmd->>'note', teacher_at = statement_timestamp()
+     WHERE id = v_row.id;
+  ELSE
+    IF v_row.student_at IS NOT NULL THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
+    UPDATE collaboration.studio_assessment
+       SET student_level = v_level, student_note = cmd->>'note', student_at = statement_timestamp()
+     WHERE id = v_row.id;
+  END IF;
+EXCEPTION WHEN data_exception THEN
+  RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
 END
 $$;
 
--- For the retention role and the shared sweep only, as delete_reading_progress: the chapters of
--- every version go when the work goes. No rows: nothing happens. Takes and returns no text but
--- the id.
-CREATE FUNCTION collaboration.delete_version_reading_progress(p_document_id text, p_institution_id uuid) RETURNS void
+CREATE FUNCTION collaboration.delete_studio_assessments(p_document_id text, p_institution_id uuid) RETURNS void
 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
-  DELETE FROM collaboration.teacher_version_reading_progress r
-   WHERE r.document_id = p_document_id AND r.institution_id = p_institution_id
+  DELETE FROM collaboration.studio_assessment a
+   WHERE a.document_id = p_document_id AND a.institution_id = p_institution_id
 $$;
-
 REVOKE ALL ON FUNCTION
-  collaboration.submitted_revision_of(uuid, uuid, bigint),
-  collaboration.list_version_reading_progress(text, bigint),
-  collaboration.save_version_reading_progress(text, bigint, uuid[]),
-  collaboration.delete_version_reading_progress(text, uuid)
+  collaboration.list_studio_assessments(text),
+  collaboration.write_studio_assessment(text, text),
+  collaboration.delete_studio_assessments(text, uuid)
 FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION
-  collaboration.list_version_reading_progress(text, bigint),
-  collaboration.save_version_reading_progress(text, bigint, uuid[])
+  collaboration.list_studio_assessments(text),
+  collaboration.write_studio_assessment(text, text)
 TO ductus_app;
-GRANT EXECUTE ON FUNCTION collaboration.delete_version_reading_progress(text, uuid) TO ductus_retention;
+GRANT EXECUTE ON FUNCTION collaboration.delete_studio_assessments(text, uuid) TO ductus_retention;
 
--- Extend the complete sweep from 20261223870000 with the reading progress of each version of a
--- work that is gone, as 20261223450000 did for the work's own progress.
+-- Extend the complete sweep from 20261223870000 with sealed Studio rounds,
+-- including legal holds on the work, student and assignment, and deadline requests.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -210,7 +258,7 @@ BEGIN
             UNION SELECT tn.document_id, tn.institution_id FROM collaboration.teacher_text_note tn
             UNION SELECT ts.document_id, ts.institution_id FROM collaboration.studio_exchange ts
             UNION SELECT ts.document_id, ts.institution_id FROM collaboration.teacher_studio ts
-            UNION SELECT vr.document_id, vr.institution_id FROM collaboration.teacher_version_reading_progress vr) k
+            UNION SELECT sa.document_id, sa.institution_id FROM collaboration.studio_assessment sa) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
      ORDER BY k.institution_id, k.document_id
@@ -272,8 +320,8 @@ BEGIN
                WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
               UNION SELECT ts.owner_id FROM collaboration.teacher_studio ts
                WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
-              UNION SELECT vr.owner_id FROM collaboration.teacher_version_reading_progress vr
-               WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id) o (student_id)
+              UNION SELECT sa.owner_id FROM collaboration.studio_assessment sa
+               WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
     ) OR EXISTS (
       SELECT 1
@@ -319,8 +367,8 @@ BEGIN
                WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
               UNION SELECT ts.assignment_id FROM collaboration.teacher_studio ts
                WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
-              UNION SELECT vr.assignment_id FROM collaboration.teacher_version_reading_progress vr
-               WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id) a (assignment_id)
+              UNION SELECT sa.assignment_id FROM collaboration.studio_assessment sa
+               WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
     );
     v_rows := v_rows
@@ -384,8 +432,8 @@ BEGIN
           WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_studio ts
           WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id)
-      + (SELECT count(*) FROM collaboration.teacher_version_reading_progress vr
-          WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id);
+      + (SELECT count(*) FROM collaboration.studio_assessment sa
+          WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id);
     -- NF-S-PRODULJ-OBAV: the deadline requests of the work go with it (app.delete_deadline_requests,
     -- D-12): those of each student and assignment its rows carry, in its institution, unless that
     -- student still has a work in that assignment (then the requests belong to the live work).
@@ -434,8 +482,8 @@ BEGIN
                WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
               UNION SELECT ts.assignment_id, ts.owner_id FROM collaboration.teacher_studio ts
                WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
-              UNION SELECT vr.assignment_id, vr.owner_id FROM collaboration.teacher_version_reading_progress vr
-               WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id) o (assignment_id, student_id)
+              UNION SELECT sa.assignment_id, sa.owner_id FROM collaboration.studio_assessment sa
+               WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id) o (assignment_id, student_id)
         JOIN institution.assignment s ON s.id = o.assignment_id AND s.institution_id = w.institution_id
        WHERE NOT app.student_assignment_has_work(o.assignment_id, o.student_id)
     LOOP
@@ -463,7 +511,7 @@ BEGIN
     PERFORM collaboration.delete_text_notes(w.document_id, w.institution_id);
     PERFORM collaboration.delete_studio_exchange(w.document_id, w.institution_id);
     PERFORM collaboration.delete_teacher_studio(w.document_id, w.institution_id);
-    PERFORM collaboration.delete_version_reading_progress(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_studio_assessments(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
     DELETE FROM collaboration.work_grade g
@@ -486,7 +534,6 @@ BEGIN
 END
 $$;
 
-
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
@@ -495,6 +542,6 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 -- Forward only as in 20261223870000, whose sweep this migration extends.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'teacher_version_reading_progress (20261223950000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'studio_assessment (20261223960000) does not go down; recreate the local database';
 END
 $$;

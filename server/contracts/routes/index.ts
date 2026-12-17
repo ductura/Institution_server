@@ -383,6 +383,7 @@ export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
 export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
 export { autotyperFlagRoutes } from "./autotyper-flag.ts";
+export { reviewFlagsRoutes } from "./review-flags.ts";
 export { declarationRequiredRoutes } from "./declaration-required.ts";
 // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
 export { assignmentProfileToolsRoutes } from "./assignments.ts";
@@ -1020,3 +1021,8 @@ export {
   revisionPlanReviewPost,
 } from "./revision-plan-marks.ts";
 export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";
+export {
+  studioAssessmentsGet,
+  studioAssessmentsPost,
+  studioAssessmentRoutes,
+} from "./studio-assessment.ts";

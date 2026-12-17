@@ -24,7 +24,7 @@ import { WorkId } from "./versions.ts";
 // working note. Only the teacher of the work who marked the chapters reads and
 // writes them; nothing of it reaches the student, the document, its hash chain
 // or the access log, and no number, rank or grade is computed from it
-// (20261223950000). The text read writes a row of the access log, as every
+// (20261223980000). The text read writes a row of the access log, as every
 // teacher's read of a saved version does (surface replay).
 
 const RevisionText = Type.String({ pattern: "^[1-9][0-9]{0,15}(?![\\s\\S])" });

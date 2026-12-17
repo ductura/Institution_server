@@ -1,6 +1,6 @@
 # server/database/teacher-version-reading-progress
 
-Priključak baze za napredak čitanja nastavnika po predanoj verziji rada (SRV-PREDANO-7, Ductus#2071 c.7667436658). To je napredak čitanja iz SRV-PREDANO-3 (`teacher-reading-progress`) vezan i uz verziju: ista radna bilješka nastavnika, ista pravila i granice. Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (`list_version_reading_progress`, `save_version_reading_progress`, migracija 20261223950000).
+Priključak baze za napredak čitanja nastavnika po predanoj verziji rada (SRV-PREDANO-7, Ductus#2071 c.7667436658). To je napredak čitanja iz SRV-PREDANO-3 (`teacher-reading-progress`) vezan i uz verziju: ista radna bilješka nastavnika, ista pravila i granice. Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (`list_version_reading_progress`, `save_version_reading_progress`, migracija 20261223980000).
 
 - Verzija je revizija koju je student predao i nije povukao: živa predaja ili ranija runda vraćena na doradu. Povučena predaja, spremljena nepredana revizija i nepostojeća revizija su isti `not_found` kao tuđi rad.
 - Čita i piše samo nastavnik rada koji je autor; student, drugi nastavnik i nepoznat rad dobivaju isti `not_found`.

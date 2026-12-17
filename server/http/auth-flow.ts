@@ -22,6 +22,7 @@ import {
 
 import { SIGN_IN_FAILURE, type SignInFailureCode } from "../contracts/index.ts";
 import type { OpenSession, SessionDeviceNote } from "../database/index.ts";
+import { homeScopeFromClaims } from "../identity/index.ts";
 import { logEvent } from "../log/index.ts";
 import {
   clearedSessionSetCookie,
@@ -433,6 +434,9 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
     opened = await deps.openSession({
       issuer: verified.issuer,
       ...claims.identity,
+      // IDE-F1-SRV-AAI-SCOPE: from the verified claims alone, never the
+      // request; null for an unknown, empty or ambiguous scope.
+      homeScope: homeScopeFromClaims(verified.idToken, verified.userinfo),
       tokenHash,
       presentedDeviceHash: presentedDevice === undefined ? null : hashSessionToken(presentedDevice),
       newDeviceHash: freshDevice.hash,

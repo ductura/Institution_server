@@ -1,5 +1,5 @@
 // SRV-PREDANO-7 (Ductus#2071 c.7667436658): the database port of the teacher's
-// reading progress on one submitted version of a work (20261223950000), the
+// reading progress on one submitted version of a work (20261223980000), the
 // version-keyed twin of teacher-reading-progress (SRV-PREDANO-3). Each call is
 // one withActor transaction over one RPC of schema collaboration; the RPCs
 // decide who may (a teacher of the work, only the author reads the rows) and
