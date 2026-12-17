@@ -223,6 +223,7 @@ import {
   createCourseOpeningRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
   createAssistantRoutesFor,
@@ -4504,6 +4505,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // IDE-F3-SRV-ZASTAVICE-PRAGOVI: a live session that reads no such work gets 404.
+  "work.review-flags.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/review-flags",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-1109: a live session that teaches no such assignment gets 404.
   "teacher.merlin-roster.get": {
     method: "GET",
@@ -5106,6 +5114,7 @@ const FACTORIES = [
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
   "createAutotyperFlagRouteFor",
+  "createReviewFlagsRouteFor",
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
@@ -5370,6 +5379,7 @@ const MOUNTED = [
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
   createAutotyperFlagRouteFor(databases.main),
+  createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),

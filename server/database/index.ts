@@ -1670,6 +1670,12 @@ export {
   type MilestoneCloudSourceRefusal,
 } from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
+export {
+  createReviewFlagsReader,
+  type ReviewFlagFacts,
+  type ReviewFlagsRead,
+  type ReviewFlagsReader,
+} from "./review-flags/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {
   createPilotMetricsReader,
