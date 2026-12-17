@@ -203,6 +203,8 @@ SELECT bag_eq(
             ('collaboration.save_private_note(text,uuid,text)'),
             ('collaboration.get_studio_exchange(text,text)'),
             ('collaboration.write_studio_exchange(text,text,text)'),
+            ('collaboration.list_studio_assessments(text)'),
+            ('collaboration.write_studio_assessment(text,text)'),
             ('collaboration.get_teacher_studio(text)'),
             ('collaboration.save_teacher_studio(text,bigint,text)'),
             ('collaboration.list_text_notes(text,bigint)'),
