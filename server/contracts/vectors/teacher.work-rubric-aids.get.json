@@ -27,9 +27,9 @@
               "examples": [
                 {
                   "kind": "good",
-                  "title": "Izmišljeni dobar navod",
-                  "text": "Izmišljeni odlomak o izvoru.",
-                  "why": "Pokazuje izmišljeni postupak navođenja."
+                  "title": "Primjer dobrog navoda",
+                  "text": "Primjer odlomka o izvoru.",
+                  "why": "Pokazuje postupak navođenja."
                 }
               ]
             },
