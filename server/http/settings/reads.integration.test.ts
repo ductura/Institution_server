@@ -127,6 +127,11 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "locale.week_start", value: "monday", source: "default", bound: null },
       { key: "privacy.show_presence", value: true, source: "default", bound: null },
       { key: "privacy.photo_visibility", value: "institution", source: "default", bound: null },
+      { key: "editor.spellcheck", value: true, source: "default", bound: null },
+      { key: "editor.line_width", value: "uobicajeno", source: "default", bound: null },
+      { key: "editor.focus_default", value: false, source: "default", bound: null },
+      { key: "editor.word_count", value: true, source: "default", bound: null },
+      { key: "editor.reading_rate", value: "1", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [
