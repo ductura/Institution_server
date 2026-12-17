@@ -106,9 +106,11 @@ import {
   teacherPrivateNotesRoutes,
   teacherStudioRoutes,
   studioExchangeRoutes,
+  studioAssessmentRoutes,
   workDefenceRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
+  teacherSubmissionVersionRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
   assignmentMilestonesRoutes,
@@ -124,6 +126,7 @@ import {
   aiTransferRoutes,
   inputRhythmRoutes,
   autotyperFlagRoutes,
+  reviewFlagsRoutes,
   declarationRequiredRoutes,
   assignmentProfileToolsRoutes,
   declarationQuestionRoutes,
@@ -268,6 +271,7 @@ export {
 } from "./routes/index.ts";
 export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
 export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { studioAssessmentsGet, studioAssessmentsPost } from "./routes/index.ts";
 export {
   DEFENCE_ROUNDS_MAX,
   DEFENCE_STEPS_MAX,
@@ -974,6 +978,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...aiTransferRoutes,
   ...inputRhythmRoutes,
   ...autotyperFlagRoutes,
+  ...reviewFlagsRoutes,
   ...declarationRequiredRoutes,
   ...assignmentProfileToolsRoutes,
   ...declarationQuestionRoutes,
@@ -983,6 +988,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
   ...studioExchangeRoutes,
+  ...studioAssessmentRoutes,
   ...workDefenceRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
@@ -1142,6 +1148,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...researchAttachmentRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
+  ...teacherSubmissionVersionRoutes,
 ];
 
 /**

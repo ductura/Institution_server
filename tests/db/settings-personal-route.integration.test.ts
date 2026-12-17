@@ -191,6 +191,11 @@ const REGION = [
 const PRIVACY = [
   "privacy.show_presence=true default",
   "privacy.photo_visibility=institution default",
+  "editor.spellcheck=true default",
+  "editor.line_width=uobicajeno default",
+  "editor.focus_default=false default",
+  "editor.word_count=true default",
+  "editor.reading_rate=1 default",
 ];
 // The display and accessibility keys (POST-SRV-PRIKAZ-KLJUCEVI) are never written here either.
 const DISPLAY = [

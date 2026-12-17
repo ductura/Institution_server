@@ -810,6 +810,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7287000652",
   },
+  // IDE-F3-SRV-ZASTAVICE-PRAGOVI (Daniel 17. 12. 2026.): review flags against the institution's thresholds.
+  "app/api/works/[documentId]/review-flags/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7817683731",
+  },
   // SRV-ASIST-PREKIDAC (Ductus#2055 c.7162920212): the assistant switch per course and
   // the availability of the assistant for a student of an assignment.
   "app/api/teacher/courses/[courseId]/assistant/route.ts": {
@@ -1070,6 +1075,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/studio-exchange/[lane]/route.ts": {
     methods: ["GET", "POST"],
     source: "server/contracts/routes/studio-exchange.ts",
+  },
+  // STUDIO-09-SRV (Ductura Studio 60, functions 23, 37 and 38; Ductus#2074 c.7817859423).
+  "app/api/works/[documentId]/studio-assessments/route.ts": {
+    methods: ["GET", "POST"],
+    source: "server/contracts/routes/studio-assessment.ts",
   },
   "app/api/teacher/works/[documentId]/studio/route.ts": {
     methods: ["GET", "PUT"],
@@ -2492,6 +2502,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/reading-progress/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  // SRV-PREDANO-7 (LAB-EDITOR proposal, orchestrator 13 Dec 2026): an earlier submitted version
+  // and the teacher's reading progress per version; no Ductus route.
+  "app/api/teacher/works/[documentId]/submission-versions/[revision]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
   },
   "app/api/notifications/institution-announcements/route.ts": {
     methods: ["GET"],

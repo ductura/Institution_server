@@ -23,8 +23,8 @@ SELECT is(
 SELECT is(
   (SELECT string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod), ', ' ORDER BY a.attnum)
    FROM pg_attribute a WHERE a.attrelid = 'identity.user_account'::regclass AND a.attnum > 0 AND NOT a.attisdropped),
-  'id uuid, institution_id uuid, oidc_issuer text, oidc_subject text, hr_edu_person_unique_id text, created_at timestamp with time zone',
-  'user_account and what AAI@EduHr sent are unchanged (D-09)'
+  'id uuid, institution_id uuid, oidc_issuer text, oidc_subject text, hr_edu_person_unique_id text, created_at timestamp with time zone, home_scope text',
+  'user_account and what AAI@EduHr sent are unchanged (D-09; home_scope is the scope AAI@EduHr sent, 384)'
 );
 SELECT is(
   (SELECT string_agg(p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ') ' || pg_get_function_result(p.oid)

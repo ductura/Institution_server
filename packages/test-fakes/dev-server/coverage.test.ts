@@ -3503,6 +3503,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.autotyper-flag.get": {
     request: { path: `/api/v1/works/${IDS.document}/autotyper-flag`, as: "student" },
   },
+  "work.review-flags.get": {
+    request: { path: `/api/v1/works/${IDS.document}/review-flags`, as: "nastavnik" },
+  },
   "teacher.input-rhythm.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/input-rhythm`,
@@ -4723,8 +4726,44 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
     },
   },
+  "teacher.work.submission-version.get": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/submission-versions/1`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.version-reading-progress.get": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/submission-versions/1/reading-progress`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.version-reading-progress.put": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/submission-versions/1/reading-progress`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
+  },
+  "work.studio-assessments.get": {
+    request: { path: `/api/v1/works/${IDS.document}/studio-assessments`, as: "nastavnik" },
+  },
+  "work.studio-assessments.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/studio-assessments`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { op: "open", kind: "rubric", nodeId: "odlomak-1", topic: "Jasnoća argumenta" },
+    },
   },
   "work.studio-exchange.get": {
     request: { path: `/api/v1/works/${IDS.document}/studio-exchange/portfolio`, as: "nastavnik" },
