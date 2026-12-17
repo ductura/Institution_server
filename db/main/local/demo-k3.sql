@@ -36,7 +36,7 @@ DECLARE
   -- infra/fake-oidc/accounts.mjs: the provider's issuer, accounts and home organisation.
   c_issuer constant text := 'http://localhost:8090';
   c_home_org constant text := 'demo.ductus.test';
-  c_subjects constant text[] := ARRAY['demo-teacher', 'demo-student', 'demo-student-2'];
+  c_subjects constant text[] := ARRAY['demo-teacher', 'demo-student', 'demo-student-12'];
   -- Their given and family names, in the same order, as the provider releases them.
   c_given constant text[] := ARRAY['Petar', 'Lucija', 'Marko'];
   c_family constant text[] := ARRAY['Kranjčec', 'Đaković', 'Ljubić'];

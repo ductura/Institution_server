@@ -80,7 +80,7 @@ SELECT i.id, 'local' FROM identity.institution i
 --   demo-teacher-2  confirmed teacher, teaches group B (course team, collaborator)
 --   demo-student    enrolled in the seminar, group A, notice confirmed, work open (v4, revision 0);
 --                   mentee of demo-teacher (bachelor thesis) with an open practice
---   demo-student-2  not enrolled (empty "Moji zadaci")
+--   demo-student-12 not enrolled (empty "Moji zadaci")
 --   demo-operater   second administrator (djelatnik): the local operator
 --   demo-mrezni-inzenjer  network engineer (djelatnik), appointed by the administrator; not an administrator
 --   demo-bez-uloge  file account (djelatnik) with no confirmed role; not made here
@@ -99,10 +99,10 @@ DECLARE
   -- the simulator's account id; the others are accounts of accounts.ts, whose
   -- subject is the account id.
   c_subjects constant text[] := ARRAY['sim:nastavnik:demo-admin@demo.ductus.test', 'demo-teacher',
-                                      'demo-teacher-2', 'demo-student', 'demo-student-2',
+                                      'demo-teacher-2', 'demo-student', 'demo-student-12',
                                       'demo-operater', 'demo-mrezni-inzenjer'];
   c_users constant text[] := ARRAY['demo-admin', 'demo-teacher', 'demo-teacher-2', 'demo-student',
-                                   'demo-student-2', 'demo-operater', 'demo-mrezni-inzenjer'];
+                                   'demo-student-12', 'demo-operater', 'demo-mrezni-inzenjer'];
   c_given constant text[] := ARRAY['Vesna', 'Petar', 'Maja', 'Lucija', 'Marko', 'Oto', 'Iva'];
   c_family constant text[] := ARRAY['Upravić', 'Kranjčec', 'Džombić', 'Đaković', 'Ljubić', 'Operić',
                                     'Kabelić'];

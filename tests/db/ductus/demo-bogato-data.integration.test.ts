@@ -24,7 +24,7 @@ bc AS (SELECT DISTINCT a.course_id AS id FROM institution.assignment a
         WHERE a.request_id::text LIKE 'b09a0000-%'),
 logins AS (SELECT u.id FROM identity.user_account u, f
             WHERE u.institution_id = f.id AND u.oidc_issuer = 'http://localhost:8090'
-              AND u.oidc_subject IN ('demo-student', 'demo-student-2', 'demo-student-8', 'demo-student-9',
+              AND u.oidc_subject IN ('demo-student', 'demo-student-12', 'demo-student-8', 'demo-student-9',
                                      'demo-student-10', 'demo-student-11')),
 list AS (SELECT u.id FROM identity.user_account u, f
           WHERE u.institution_id = f.id AND u.oidc_subject LIKE 'demo-popis-%')

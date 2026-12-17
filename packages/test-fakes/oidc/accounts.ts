@@ -50,6 +50,10 @@ export function demoStudyClaims(affiliation: string): Partial<DemoAccountClaims>
 export const DEMO_HOME_ORG = "demo.ductus.test";
 // The second invented institution of db/local/seed.sql ("Demo fakultet B").
 export const DEMO_HOME_ORG_B = "b.demo.ductus.test";
+// The third invented institution: Fakultet strojarstva i brodogradnje, Sveučilište u
+// Zagrebu (db/main/local/demo-fsb.sql). The institution comes from the account's
+// home organisation, never from code.
+export const DEMO_HOME_ORG_FSB = "fsb.demo.ductus.test";
 
 // hrEdu004 values (NEPROVJERENO, see TEACHER_AFFILIATIONS in
 // src/server/auth/claims.ts). A teacher affiliation is the right to have a
@@ -65,12 +69,14 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
     affiliation: STUDENT,
     homeOrg: DEMO_HOME_ORG,
   }),
+  // Studentica 2 studies at FSB (home organisation fsb.demo.ductus.test); the former
+  // demo-fakultet student of this slot is demo-student-12.
   "demo-student-2": Object.freeze({
     name: "Demo student 2",
-    givenName: "Marko",
-    familyName: "Ljubić",
+    givenName: "Marta",
+    familyName: "Kotlić",
     affiliation: STUDENT,
-    homeOrg: DEMO_HOME_ORG,
+    homeOrg: DEMO_HOME_ORG_FSB,
   }),
   "demo-teacher": Object.freeze({
     name: "Demo nastavnik",
@@ -163,6 +169,15 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
     affiliation: STUDENT,
     homeOrg: DEMO_HOME_ORG,
   }),
+  // The account that held the demo-student-2 slot in demo-fakultet before
+  // studentica 2 moved to FSB: same person, same seeds, new subject.
+  "demo-student-12": Object.freeze({
+    name: "Demo student 12",
+    givenName: "Marko",
+    familyName: "Ljubić",
+    affiliation: STUDENT,
+    homeOrg: DEMO_HOME_ORG,
+  }),
   // DAN-483: the accounts of the second institution. Their names contain no
   // other account's name, so a button found by name is always one button.
   "demo-b-teacher": Object.freeze({
@@ -187,6 +202,35 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
     familyName: "Šimunac",
     affiliation: STUDENT,
     homeOrg: DEMO_HOME_ORG_B,
+  }),
+  // The staff of the third institution, FSB (db/main/local/demo-fsb.sql).
+  "demo-fsb-admin": Object.freeze({
+    name: "FSB: administratorica",
+    givenName: "Dubravka",
+    familyName: "Upravić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG_FSB,
+  }),
+  "demo-fsb-nastavnik": Object.freeze({
+    name: "FSB: nastavnik mehanike",
+    givenName: "Tomislav",
+    familyName: "Strojić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG_FSB,
+  }),
+  "demo-fsb-nastavnica": Object.freeze({
+    name: "FSB: nastavnica termodinamike",
+    givenName: "Jelena",
+    familyName: "Brodić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG_FSB,
+  }),
+  "demo-fsb-docent": Object.freeze({
+    name: "FSB: docent brodogradnje",
+    givenName: "Ivan",
+    familyName: "Zavarić",
+    affiliation: STAFF,
+    homeOrg: DEMO_HOME_ORG_FSB,
   }),
 });
 

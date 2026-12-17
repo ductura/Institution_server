@@ -13,6 +13,7 @@ import {
   findDemoAccount,
   DEMO_HOME_ORG,
   DEMO_HOME_ORG_B,
+  DEMO_HOME_ORG_FSB,
   demoAccountClaims,
 } from "@ductura/test-fakes/oidc";
 
@@ -126,12 +127,12 @@ beforeAll(async () => {
   // Independent of the order of database suites; reuse the local fixtures if present.
   await admin.query(
     `INSERT INTO identity.institution (slug, aai_home_org) VALUES
-       ('demo-fakultet', $1), ('demo-fakultet-b', $2) ON CONFLICT (slug) DO NOTHING`,
-    [DEMO_HOME_ORG, DEMO_HOME_ORG_B],
+       ('demo-fakultet', $1), ('demo-fakultet-b', $2), ('fsb', $3) ON CONFLICT (slug) DO NOTHING`,
+    [DEMO_HOME_ORG, DEMO_HOME_ORG_B, DEMO_HOME_ORG_FSB],
   );
   await admin.query(
     `INSERT INTO identity.institution_issuer (institution_id, oidc_issuer)
-      SELECT id, $1 FROM identity.institution WHERE slug IN ('demo-fakultet', 'demo-fakultet-b')
+      SELECT id, $1 FROM identity.institution WHERE slug IN ('demo-fakultet', 'demo-fakultet-b', 'fsb')
       ON CONFLICT DO NOTHING`,
     [ISSUER],
   );
@@ -139,10 +140,14 @@ beforeAll(async () => {
     `SELECT i.id, i.aai_home_org FROM identity.institution i
        JOIN identity.institution_issuer ii ON ii.institution_id = i.id AND ii.oidc_issuer = $1
       WHERE i.slug = ANY($2)`,
-    [ISSUER, ["demo-fakultet", "demo-fakultet-b"]],
+    [ISSUER, ["demo-fakultet", "demo-fakultet-b", "fsb"]],
   );
   for (const row of seeded.rows) institutionOf.set(row.aai_home_org, row.id);
-  if (!institutionOf.has(DEMO_HOME_ORG) || !institutionOf.has(DEMO_HOME_ORG_B)) {
+  if (
+    !institutionOf.has(DEMO_HOME_ORG) ||
+    !institutionOf.has(DEMO_HOME_ORG_B) ||
+    !institutionOf.has(DEMO_HOME_ORG_FSB)
+  ) {
     throw new Error(
       "Run pnpm db:seed (or pnpm local:prepare) first: both demo institutions must exist",
     );
