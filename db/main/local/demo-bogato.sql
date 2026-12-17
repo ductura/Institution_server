@@ -17,7 +17,7 @@
 -- * five teachers with a login: demo-teacher, demo-teacher-2, demo-profesor,
 --   demo-docentica (holders of four courses each) and demo-asistentica
 --   (assistant in three courses, committee member);
--- * six students with a login (demo-student, demo-student-2, demo-student-8 to
+-- * six students with a login (demo-student, demo-student-12, demo-student-8 to
 --   demo-student-11), each enrolled in all 16 courses;
 -- * 80 students without a login (demo-popis-01 to demo-popis-80, no account of
 --   the fake provider), only in the large course and as mentees;
@@ -43,7 +43,7 @@ DECLARE
   c_year constant text := '2026/2027';
   -- 1 operator, 2-6 teachers, 7-12 students with a login; 13.. the list.
   c_subjects constant text[] := ARRAY['demo-operater', 'demo-teacher', 'demo-teacher-2', 'demo-profesor',
-    'demo-docentica', 'demo-asistentica', 'demo-student', 'demo-student-2', 'demo-student-8',
+    'demo-docentica', 'demo-asistentica', 'demo-student', 'demo-student-12', 'demo-student-8',
     'demo-student-9', 'demo-student-10', 'demo-student-11'];
   c_given constant text[] := ARRAY['Oto', 'Petar', 'Maja', 'Zoran', 'Tea', 'Nina', 'Lucija', 'Marko',
     'Ena', 'Filip', 'Klara', 'Toma'];

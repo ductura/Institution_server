@@ -104,6 +104,8 @@ import {
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
   teacherPrivateNotesRoutes,
+  teacherStudioRoutes,
+  studioExchangeRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   assignmentRubricRoutes,
@@ -263,6 +265,9 @@ export {
   teacherPrivateNotesGet,
   teacherPrivateNotesPut,
 } from "./routes/index.ts";
+export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
+export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { isClip } from "./studio-audio.ts";
 // SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
 export {
   studentTextNotesGet,
@@ -755,6 +760,12 @@ export {
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
+  InstitutionAnnouncementNotificationsPage,
+  InstitutionAnnouncementInput,
+  InstitutionAnnouncementSent,
+  institutionAnnouncementPost,
+  notificationsInstitutionAnnouncementsGet,
+  INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -962,6 +973,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
+  ...teacherStudioRoutes,
+  ...studioExchangeRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,

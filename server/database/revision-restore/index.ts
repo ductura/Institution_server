@@ -1,9 +1,9 @@
 // INT-21 C: the database port of the record of a restore
 // (app.record_revision_restore, 20261214100000). The student who owns a work
-// names only the revision whose text it restored; the database records it
-// against the lowest later revision of the same student with the same
-// committed text that has no record yet, and never trusts a revision the
-// client names for itself. Every refusal of access, an unknown and a
+// names the source and optionally the exact revision its receipt confirmed.
+// The database independently checks ownership and complete committed hashes.
+// Without a target the legacy lowest-later match remains unchanged; with one,
+// retries can never consume another equal revision. Every refusal of access, an unknown and a
 // malformed work are one not_found row (C-23). The answer names the revision
 // the record is against, so a caller confirms only the restore it saved.
 import type { WithActor } from "../index.ts";
@@ -25,6 +25,7 @@ export type RevisionRestore = (
   token: string,
   documentId: string,
   fromRevision: number,
+  revision?: number,
 ) => Promise<RestoreRecord>;
 
 /** The last revision a restore can come from, as the function checks (ZD422 past it). */
@@ -32,6 +33,8 @@ export const RESTORE_MAX_FROM = Number.MAX_SAFE_INTEGER - 1;
 
 const SQL =
   "SELECT outcome, revision::text AS revision FROM app.record_revision_restore($1, $2::bigint)";
+const EXACT_SQL =
+  "SELECT outcome, revision::text AS revision FROM app.record_revision_restore($1, $2::bigint, $3::bigint)";
 const REVISION = /^[1-9][0-9]{0,15}$/;
 
 function codeOf(thrown: unknown): unknown {
@@ -43,11 +46,13 @@ function codeOf(thrown: unknown): unknown {
 }
 
 export function createRevisionRestore(withActor: WithActor): RevisionRestore {
-  return async (token, documentId, fromRevision) => {
+  return async (token, documentId, fromRevision, targetRevision) => {
     if (
       !Number.isSafeInteger(fromRevision) ||
       fromRevision < 1 ||
-      fromRevision > RESTORE_MAX_FROM
+      fromRevision > RESTORE_MAX_FROM ||
+      (targetRevision !== undefined &&
+        (!Number.isSafeInteger(targetRevision) || targetRevision <= fromRevision))
     ) {
       return { status: "invalid" };
     }
@@ -55,7 +60,12 @@ export function createRevisionRestore(withActor: WithActor): RevisionRestore {
     try {
       rows = (
         await withActor(token, (tx) =>
-          tx.query<Record<string, unknown>>(SQL, [documentId, fromRevision]),
+          tx.query<Record<string, unknown>>(
+            targetRevision === undefined ? SQL : EXACT_SQL,
+            targetRevision === undefined
+              ? [documentId, fromRevision]
+              : [documentId, fromRevision, targetRevision],
+          ),
         )
       ).rows;
     } catch (error) {
@@ -71,7 +81,12 @@ export function createRevisionRestore(withActor: WithActor): RevisionRestore {
     if (outcome === "no_matching_revision" && revision === null) return { status: "ok", outcome };
     if (outcome !== "recorded" && outcome !== "already_recorded") return { status: "unavailable" };
     const number = typeof revision === "string" && REVISION.test(revision) ? Number(revision) : NaN;
-    if (!Number.isSafeInteger(number) || number <= fromRevision) return { status: "unavailable" };
+    if (
+      !Number.isSafeInteger(number) ||
+      number <= fromRevision ||
+      (targetRevision !== undefined && number !== targetRevision)
+    )
+      return { status: "unavailable" };
     return { status: "ok", outcome, revision: number };
   };
 }

@@ -57,6 +57,84 @@
       }
     },
     {
+      "name": "returned",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001"
+        },
+        "params": {
+          "taskId": "00000000-0000-4000-8000-00000000b101"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "rubrics": [
+            {
+              "key": "argument",
+              "label": "Jasnoća argumenta"
+            },
+            {
+              "key": "izvori",
+              "label": "Korištenje izvora"
+            },
+            {
+              "key": "struktura",
+              "label": "Struktura rada"
+            }
+          ],
+          "document": {
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "Naslov rada"
+              },
+              {
+                "kind": "paragraph",
+                "text": "Prvi odlomak o gradskim vrtovima."
+              },
+              {
+                "kind": "quote",
+                "text": "Navod."
+              },
+              {
+                "kind": "list_item",
+                "text": "Stavka popisa."
+              }
+            ]
+          },
+          "moderated": true,
+          "moderation": "returned",
+          "reviewId": "00000000-0000-4000-8000-00000000b204",
+          "byRubric": [
+            {
+              "key": "argument",
+              "label": "Jasnoća argumenta",
+              "text": "Ocjena kriterija argument."
+            },
+            {
+              "key": "izvori",
+              "label": "Korištenje izvora",
+              "text": "Ocjena kriterija izvori."
+            },
+            {
+              "key": "struktura",
+              "label": "Struktura rada",
+              "text": "Ocjena kriterija struktura."
+            }
+          ],
+          "general": "Opći komentar.",
+          "reason": "Obrazloži prijedlog na primjeru iz rada.",
+          "response": null
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

@@ -10,6 +10,7 @@ import {
   type InstitutionProvisioning,
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
+import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
@@ -515,6 +516,12 @@ export {
   createReplaySource,
   createReplaySuggestionReader,
 } from "./replay-source.ts";
+export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
+export type {
+  ReplayRestoreMark,
+  ReplayRestoreReader,
+  ReplayRestoresResult,
+} from "./replay-restores/index.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
@@ -873,6 +880,8 @@ export {
   type ReturnsForRevision,
 } from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
+export { createConfirmWebAuthnSession, createOperatorSessionReader } from "./operator-session.ts";
+export type { ConfirmWebAuthnSession, OperatorSessionState } from "./operator-session.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
@@ -1211,6 +1220,12 @@ export {
   type PrivateNote,
   type TeacherPrivateNotes,
 } from "./teacher-private-notes/index.ts";
+export { createStudioExchange, type ExchangeLane } from "./studio-exchange/index.ts";
+export {
+  createTeacherStudio,
+  isTeacherStudioState,
+  type TeacherStudio,
+} from "./teacher-studio/index.ts";
 export {
   createTeacherReadingProgress,
   type ReadChapter,
@@ -1243,6 +1258,7 @@ export { createRegistry, POOLS, type Registry } from "./registry.ts";
 
 let appWithActor: WithActor | undefined;
 let authOpenSession: OpenSession | undefined;
+let authConfirmWebAuthnSession: ConfirmWebAuthnSession | undefined;
 let authBackchannelLogout: BackchannelLogout | undefined;
 let authRecordStudyStatus: RecordLoginStudyStatus | undefined;
 let authInstitutionProvisioning: InstitutionProvisioning | undefined;
@@ -1364,6 +1380,13 @@ export const openSession: OpenSession = async (input) => {
   const pool = registry.pool("auth");
   authOpenSession ??= createOpenSession(pool);
   return authOpenSession(input);
+};
+
+/** Completes a verified assertion; the ordinary app role cannot confirm MFA. */
+export const confirmWebAuthnSession: ConfirmWebAuthnSession = async (...input) => {
+  const pool = registry.pool("auth");
+  authConfirmWebAuthnSession ??= createConfirmWebAuthnSession(pool);
+  return authConfirmWebAuthnSession(...input);
 };
 
 /**
@@ -1545,6 +1568,8 @@ export {
 } from "./self-note-sealed/index.ts";
 export {
   createNotifications,
+  type InstitutionAnnouncementDraft,
+  type InstitutionAnnouncementPosted,
   type MutedKindsAnswer,
   type NotificationState,
   type NotificationStateChange,
@@ -1602,6 +1627,7 @@ export {
 } from "./direct-edit/index.ts";
 export {
   applySuggestionToLive,
+  isSuggestionAnchorAt,
   createSuggestions,
   type SuggestionAnchorInput,
   type SuggestionOriginRange,

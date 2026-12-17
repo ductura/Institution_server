@@ -32,6 +32,68 @@
       }
     },
     {
+      "name": "created-on-paragraph",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "body": {
+          "text": "Bilješka uz cijeli odlomak.",
+          "anchor": null,
+          "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c23",
+          "createdAt": "2026-12-04T09:10:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "created-on-thread",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "body": {
+          "text": "Bilješka uz komentar: pitati na konzultacijama.",
+          "anchor": null,
+          "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c24",
+          "createdAt": "2026-12-04T09:15:00.000Z"
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",
@@ -388,6 +450,39 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-00000000c137"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-two-places",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "body": {
+          "text": "Bilješka.",
+          "anchor": null,
+          "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+          "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000c1a7"
         }
       }
     },

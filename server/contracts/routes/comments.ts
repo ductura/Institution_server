@@ -44,7 +44,7 @@ const anchorText = (max: number) =>
 const Hint = Type.Integer({ minimum: 0, maximum: 1_000_000 });
 /** isTextAnchorInput as collaboration.comments.post: exactly six fields; startHint < endHint is the server's (422). */
 /** A node id of the document (isNodeId), as a text anchor names its paragraph. */
-const NodeId = Type.String({
+export const NodeId = Type.String({
   pattern:
     "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
 });

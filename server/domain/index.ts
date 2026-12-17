@@ -6,6 +6,7 @@ export * from "./collaboration/index.ts";
 export {
   appliedRange,
   applySuggestion,
+  isSuggestionAnchorAt,
   type AppliedRange,
   type Suggestion,
   type SuggestionChange,
@@ -94,6 +95,7 @@ export {
   buildReplayPlayer,
   buildReplayTimeline,
   pasteAndDeletionCounts,
+  projectProcessSummary,
 } from "./projection/index.ts";
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
 export * from "./mentor-workload/index.ts";

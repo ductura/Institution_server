@@ -164,7 +164,9 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
     }
     const text = cleanText(run.text);
     if (text === "") continue;
-    const marks: MarkV4[] = [...run.marks, "imported"];
+    const marks: MarkV4[] = [...run.marks];
+    if (run.underline) marks.push("underline");
+    marks.push("imported");
     if (group === undefined || group.marks.join() !== marks.join()) {
       flush();
       group = { marks, parts: [] };

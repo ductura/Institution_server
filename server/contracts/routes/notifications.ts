@@ -228,6 +228,69 @@ export const DeadlineRequestNotificationsPage = closed({
   notifications: Type.Array(DeadlineRequestNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
+// NF-A-OBAVIJEST-SRV (Ductus#2071): an administrator's announcement to the whole institution or to
+// part of it. Text only (no attachment), at most INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT an institution
+// in 24 hours; the audience is computed from membership, never from a list of addresses. The kind
+// institution_announcement is not in notifications.list.get nor in NOTIFICATION_KINDS(_ALL): its own
+// list, as retention_warning, with the title and the text (the recipient's own).
+export const INSTITUTION_ANNOUNCEMENT_TITLE_MAX = 120;
+export const INSTITUTION_ANNOUNCEMENT_BODY_MAX = 4000;
+export const INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT = 5;
+const InstitutionAnnouncementNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("institution_announcement"),
+  /** The announcement. */
+  targetId: NotificationId,
+  title: Type.String({ minLength: 1, maxLength: INSTITUTION_ANNOUNCEMENT_TITLE_MAX }),
+  body: Type.String({ minLength: 1, maxLength: INSTITUTION_ANNOUNCEMENT_BODY_MAX }),
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const InstitutionAnnouncementNotificationsPage = closed({
+  notifications: Type.Array(InstitutionAnnouncementNotification, {
+    maxItems: NOTIFICATIONS_PAGE_SIZE,
+  }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+// A text without NUL and without a lone surrogate (PostgreSQL refuses both); every other refused
+// character (control, invisible, a line break in the title) is the database's 422.
+const AnnouncementText = (maxLength: number) =>
+  Type.String({
+    minLength: 1,
+    maxLength,
+    pattern: `^(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF])+${END}`,
+  });
+const announcementText = {
+  title: AnnouncementText(INSTITUTION_ANNOUNCEMENT_TITLE_MAX),
+  body: AnnouncementText(INSTITUTION_ANNOUNCEMENT_BODY_MAX),
+};
+/** Who is told: every teacher, every student, the students of one year or of one course. */
+export const InstitutionAnnouncementInput = Type.Union([
+  closed({ audience: Type.Literal("teachers"), ...announcementText }),
+  closed({ audience: Type.Literal("students"), ...announcementText }),
+  closed({
+    audience: Type.Literal("study_year"),
+    studyYear: Type.Integer({ minimum: 1, maximum: 8 }),
+    ...announcementText,
+  }),
+  closed({
+    audience: Type.Literal("course"),
+    courseId: Type.String({
+      pattern: `^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}${END}`,
+    }),
+    ...announcementText,
+  }),
+]);
+const RecipientCount = Type.Integer({ minimum: 1, maximum: 2_147_483_647 });
+export const InstitutionAnnouncementSent = closed({
+  announcementId: NotificationId,
+  /** The accounts told in the application; the administrators' log records the same number. */
+  recipientCount: RecipientCount,
+  /** The accounts an e-mail was handed to the mail service for; 0 while e-mail is off. */
+  emailSentCount: Type.Integer({ minimum: 0, maximum: 2_147_483_647 }),
+  createdAt: Instant,
+});
 
 const unauthorized = error(401, "unauthorized");
 const notFound = error(404, "not_found");
@@ -404,6 +467,58 @@ export const notificationsRetentionWarningsGet = defineRoute({
     },
   ],
   errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsInstitutionAnnouncementsGet = defineRoute({
+  id: "notifications.institution-announcements.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/institution-announcements",
+  inventory: "app/api/notifications/institution-announcements/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in account's notifications of an announcement an administrator sent to its institution (to every teacher, every student, the students of a year of study or of a course), newest first, each with the announcement, its title and its text. Only the account told sees one; it stays after the account leaves the course. The administrator who sent it is not told. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post; archive, snooze and restore it with the notification routes. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: InstitutionAnnouncementNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const institutionAnnouncementPost = defineRoute({
+  id: "notifications.institution-announcements.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/announcements",
+  inventory: "app/api/institution/admin/announcements/route.ts",
+  access: "institution_admin",
+  summary: `A confirmed administrator of the institution sends an announcement, text only (title 1 to ${INSTITUTION_ANNOUNCEMENT_TITLE_MAX} characters without a line break, text 1 to ${INSTITUTION_ANNOUNCEMENT_BODY_MAX}, line breaks allowed), to an audience computed from membership in the institution: every confirmed teacher (teachers), every student with an open course membership (students), those students in one year of study 1 to 8 (study_year with studyYear) or the open students of one course (course with courseId). Every account of the audience but the sender is told in the application (notifications.institution-announcements.list.get), and by e-mail only where the server has an address and e-mail is on (emailSentCount). The administrators' action log records the sending and recipientCount. At most ${INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT} announcements an institution in 24 hours. An announcement cannot be changed or removed. Answers 200 with the announcement and the counts. 422 for a body outside this shape, a text with control or invisible characters, an audience that holds nobody and the limit reached; 403 for anyone but an administrator; 404 for a course of another institution or an unknown one.`,
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 32_768,
+    body: InstitutionAnnouncementInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the announcement as sent and how many were told",
+      body: InstitutionAnnouncementSent,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    unauthorized,
+    error(403, "forbidden"),
+    notFound,
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    unavailable,
+  ],
 });
 
 // SRV-OBAV-ARHIVA (Ductus#2063, Daniel 3. 12.): archive, snooze and muted kinds per account,
@@ -635,4 +750,6 @@ export const notificationsRoutes = [
   notificationsMutedKindsAllPut,
   notificationsRetentionWarningsGet,
   notificationsDeadlineRequestsGet,
+  notificationsInstitutionAnnouncementsGet,
+  institutionAnnouncementPost,
 ] as const;

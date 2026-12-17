@@ -227,6 +227,29 @@ describe("image (contract v4 §5.2)", () => {
   });
 });
 
+it("writes a single underline on marked text, including an underlined link", () => {
+  const link = { href: "https://primjer.invalid/izvor", type: "link" as const };
+  const doc: CanonicalDocumentV4 = {
+    schemaVersion: 4,
+    sources: [],
+    nodes: [
+      {
+        type: "paragraph",
+        id: id(1),
+        children: [
+          { type: "text", text: "Tekst", marks: ["bold", "italic", "underline"] },
+          { type: "text", text: "Izvor", marks: ["underline", link] },
+          { type: "text", text: ".", marks: [] },
+        ],
+      },
+    ],
+  };
+  const body = entries(renderDocx(buildExportModel(doc, LABELS), COVER)).get("word/document.xml")!;
+  expect(body.match(/<w:u\b/g)).toHaveLength(2);
+  expect(body).toContain('<w:b/><w:i/><w:u w:val="single"/></w:rPr>');
+  expect(body).toContain('<w:hyperlink r:id="rIdL1"><w:r><w:rPr><w:u w:val="single"/></w:rPr>');
+});
+
 // UGOVOR-FUSNOTA-CONTENT (document v4 §3.3): footnotes print as Word notes,
 // numbered in order, from `content` when the footnote has it.
 describe("footnotes in the export", () => {

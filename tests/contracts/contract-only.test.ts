@@ -118,6 +118,7 @@ import {
   createEventDisputeRoutesFor,
   createEventExplanationRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
@@ -366,17 +367,20 @@ const SRV_V19_GRUPA = [
   "student.work-team-document.get",
   "teacher.work-team-document.get",
 ];
-// SRV-V19-RECENZIJA-RUTE: the nine routes of the anonymous peer review.
+// SRV-V19-RECENZIJA-RUTE: the routes of the anonymous peer review.
 const SRV_V19_RECENZIJA = [
   "peer-review.round.put",
   "peer-review.round.get",
   "peer-review.allocate.post",
   "peer-review.teacher-overview.get",
+  "peer-review.review.get",
+  "peer-review.moderation.post",
   "peer-review.review-withdrawal.post",
   "student.peer-review-tasks.get",
   "student.peer-review-work.get",
   "student.peer-review.post",
   "student.peer-reviews-received.get",
+  "student.peer-review-response.post",
 ];
 // SRV-V18-KODIRANJE-SIFRARNIK: the four routes of the codebook of qualitative coding.
 const SRV_V18_SIFRARNIK = [
@@ -407,6 +411,8 @@ const SRV_F4_PLAN = [
   "work.plan.state.put",
 ];
 const SRV_MENTOR_2 = [
+  "work.submission-acceptance.get",
+  "work.submission-acceptance.put",
   "institution.thesis-forms.get",
   "institution.thesis-forms.post",
   "institution.thesis-settings.get",
@@ -1229,9 +1235,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.assessment-objections.list.get",
       "notifications.retention-warnings.list.get",
       "notifications.deadline-requests.list.get",
+      "notifications.institution-announcements.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution.
+    call: "...createInstitutionAnnouncementRoutesFor(databases.main, process.env)",
+    ids: ["notifications.institution-announcements.post"],
+    routes: () =>
+      createInstitutionAnnouncementRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createNotificationsArchiveRoutesFor(databases.main)",
@@ -1966,7 +1980,9 @@ describe("routes the entry point mounts itself", () => {
       "notifications.assessment-objections.list.get",
       "notifications.retention-warnings.list.get",
       "notifications.deadline-requests.list.get",
+      "notifications.institution-announcements.list.get",
       "notifications.read.post",
+      "notifications.institution-announcements.post",
       "notifications.archive.post",
       "notifications.restore.post",
       "notifications.snooze.post",

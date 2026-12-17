@@ -1,6 +1,6 @@
 # Anonimna recenzija među studentima v1
 
-Zadatak: SRV-V19-RECENZIJA-UGOVOR `v19-recenzija-ugovor` (Ductus#2055, nalog c.7149250861; val 19, `docs/nalazi/val19-razlika.md` u WEB repou, §5 zadatak 10, nalazi V19-9 do V19-11). Status: **aditivno, unatrag kompatibilno** (API 1.129.0). Ovo je samo ugovor: baza (`SRV-V19-RECENZIJA-BAZA`, `20261219280000_peer_review.sql`) i rute (`SRV-V19-RECENZIJA-RUTE`) dolaze kasnije, pa rute još nisu montirane. Lažni dev server ih već odgovara izmišljenim podacima.
+Zadatak: SRV-V19-RECENZIJA-UGOVOR `v19-recenzija-ugovor` (Ductus#2055, nalog c.7149250861; val 19, `docs/nalazi/val19-razlika.md` u WEB repou, §5 zadatak 10, nalazi V19-9 do V19-11). Prva inačica ugovora objavljena je u API-ju 1.129.0. API 1.353.0 dodaje izbor nastavničkog pregleda pri otvaranju novog kruga.
 
 ## Zašto
 
@@ -14,7 +14,7 @@ Komentari i dorada postoje samo između nastavnika i studenta; student čita sam
 - **Što recenzent čita nije samo „bez imena”** (pregled #642). Dokument je skup blokova `{kind, text}` i ništa drugo: `kind` je `paragraph`, `heading`, `quote` ili `list_item`; **nema** naslovne stranice, potpisa, atributa, oznaka, identifikatora, autora ni vremena bloka, pa nijedno od toga ne može otkriti autora. Uklanjanje naslovne stranice i potpisa iz predane revizije radi poslužitelj (zahtjev ispod). Tekst koji je autor sam napisao o sebi u tijelu rada pripada autoru i ne traži se.
 - **Najmanji broj predanih radova** (pregled #642): bez njega bi uzajamne recenzije otkrile autora (u krugu od dva rada svatko zna čiji je rad čitao). Krug se dodjeljuje tek kad je predanih radova barem `max(5, 2 · reviewsPerStudent + 1)`; inače je **409 `too_few_submissions`** i ništa se ne dodjeljuje. `peer-review.round.get` nastavniku kaže `submittedWorks` i `minSubmissions`, da vidi zašto dodjela ne ide, ne da uspoređuje studente. Funkcija je `peerReviewMinSubmissions` u `server/contracts/routes/peer-review.ts`.
 - **Bez ocjene i bez ranga** (V19-11): ništa ne ulazi u ocjenu ni u izvoz ocjene (ocjena ostaje u Merlinu), nema zbroja, prosjeka, poretka po kvaliteti ni sankcije za neodrađenu recenziju. Nema modela ni detektora.
-- Recenzija se piše **jednom** i samo se dodaje: student je ne mijenja ni ne briše. Nastavnik je smije **povući** s razlogom; povučena ostaje nastavniku i nestaje iz studentova prikaza.
+- Svaki predani pokušaj ostaje nepromjenjiv. Novi pokušaj dopušten je samo kad nastavnik vrati recenziju na doradu u moderiranom krugu. Nastavnik je smije **povući** s razlogom; povučena ostaje nastavniku i nestaje iz studentova prikaza.
 - **Tuđe, nepoznato i neispravno je isti 404** (C-23): zadatak, krug, recenzija i zadatak recenzije. Autor rada ne dobiva ni zadatak za vlastiti rad.
 - Obavijesti nema (OP-V19-7): vrste obavijesti su zatvorene. Samo izmišljeni podaci.
 
@@ -34,7 +34,7 @@ Svaka ima 401 `unauthorized`, 404 `not_found`, 503 `unavailable`; mutacije još 
 | `student.peer-review.post`           | `POST /api/v1/student/peer-review/tasks/{taskId}/review`              | `student`          | samo dodijeljeni recenzent         |
 | `student.peer-reviews-received.get`  | `GET /api/v1/student/assignments/{assignmentId}/peer-review/received` | `student_enrolled` | student, samo za vlastiti rad      |
 
-Pristup u ugovoru je deklaracija; odlučuje baza (RLS i RPC, kasniji zadatak).
+Baza provjerava pristup kroz RLS i RPC.
 
 ### Krug (nastavnik)
 
@@ -50,6 +50,23 @@ Pristup u ugovoru je deklaracija; odlučuje baza (RLS i RPC, kasniji zadatak).
 - `student.peer-review-work.get`: `{rubrics, document:{blocks:[{kind, text}]}}`; samo dok krug traje i samo dodijeljenom recenzentu; prije otvaranja, poslije roka i svima ostalima (autoru također) 404.
 - `student.peer-review.post`: `{byRubric:[{key, text}], general?}`; po jedan tekst (1 do 4000 točaka koda) za svaku rubriku kruga, točno tim ključevima, svaki jednom (inače 422); `general` do 4000 točaka koda. `201 {reviewId}`. Poslije roka **409 `closed`**; druga recenzija istog zadatka **409 `already_reviewed`**.
 - `student.peer-reviews-received.get`: `{reviews:[{reviewId, byRubric:[{key, label, text}], general|null, submittedAt}]}`; najstarija prva; bez povučenih; bez kruga ili bez recenzija je prazan popis. Naziv rubrike (`label`) nosi odgovor da student ne treba drugi poziv.
+
+### Moderirani krug (API 1.353.0)
+
+Nastavnik može uključiti pregled recenzija slanjem `moderated: true` pri prvom pozivu `peer-review.round.put`. Zadano je izravno dijeljenje. Izostavljanje polja pri izmjeni čuva prvotni način rada. Pokušaj promjene načina prije dodjele vraća 422 `invalid_input`. Postojeći krugovi i njihov oblik odgovora ostaju nepromijenjeni.
+
+| ID rute                             | Metoda i put                                                                                | Tko                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- |
+| `peer-review.review.get`            | `GET /api/v1/teacher/assignments/{assignmentId}/peer-review/reviews/{reviewId}`             | Nastavnik zadatka       |
+| `peer-review.moderation.post`       | `POST /api/v1/teacher/assignments/{assignmentId}/peer-review/reviews/{reviewId}/moderation` | Nastavnik zadatka       |
+| `student.peer-review-response.post` | `POST /api/v1/student/assignments/{assignmentId}/peer-review/reviews/{reviewId}/response`   | Autor recenziranog rada |
+
+1. Krug ima `moderated: true`. Nastavnički pregled dodjela uz to vraća `moderation` s vrijednošću `null` prije prvog pokušaja, `awaiting` za recenziju na pregledu, `returned` za vraćenu i `approved` za prihvaćenu recenziju. `reviewId` upućuje na posljednji pokušaj. Nastavnik pojedini pokušaj čita putem `peer-review.review.get`. Dobiva tekst po rubrikama, opći komentar, vrijeme predaje, odluku i eventualno obrazloženje ili autorov odgovor.
+2. Nastavnik putem `peer-review.moderation.post` šalje `{"action":"approve"}` ili `{"action":"return","reason":"Obrazloži prijedlog."}`. Razlog ima 1 do 600 znakova i vide ga samo nastavnik i recenzent. Nakon isteka roka dopušteno je odobrenje, a povrat vraća 409 `closed`. Ponovna odluka o istom pokušaju vraća 409 `conflict`.
+3. Recenzent na popisu zadataka i uz tekst rada vidi `moderated`, `moderation`, `reviewId`, `byRubric` s nazivima rubrika, `general`, `reason` i `response`. Pri povratu je zadatak opet `pending`. Do roka recenzent može poslati novi pokušaj kroz `student.peer-review.post` uz `previousReviewId` vraćenog pokušaja. Zastarjeli pokušaj vraća 409 `already_reviewed`. Novi pokušaj dobiva vlastiti `reviewId` i ponovno čeka odluku.
+4. Autor vidi samo odobrene i nepovučene recenzije. Uz svaku dobiva `moderated: true` i `response`, početno `null`. Putem `student.peer-review-response.post` može jednom poslati `{"response":"Hvala na prijedlogu."}` s 1 do 4000 znakova. Ponovno slanje vraća 409 `conflict`. Odgovor vide nastavnik i recenzent. Recenzent ne dobiva identitet autora. Tekst koji sami sudionici napišu može ih identificirati.
+
+Obje nove operacije slanja vraćaju `201 {reviewId}`. Obrazloženja i odgovori mjere se u Unicodeovim točkama koda.
 
 ## Novi kodovi grešaka
 
@@ -82,6 +99,6 @@ Ugovor ne može sam spriječiti da poslužitelj u dopuštenom polju napiše iden
 
 ## Otvoreno
 
-- **Nastavnik ne može pročitati tekst recenzije**: prema opisu zadatka 14 nastavnik čita recenziju prije povlačenja, a nijedna od ovih ruta ne vraća tekst (pregled bi bio prevelik: do 3000 recenzija). Potrebna je deseta ruta `GET …/peer-review/reviews/{reviewId}`; izvan je ovog zadatka i ide kao zaseban zadatak orkestratora.
+- U izravnim krugovima nastavnik nema pristup tekstu recenzije. Pojedinačni dohvat teksta od verzije 1.353.0 dostupan je samo za krugove koji su pri nastanku uključili prethodno odobravanje.
 - Pravno mišljenje i DPIA prije čitanja tuđeg rada sa stvarnim studentima (OP-V19-5); do tada samo demo s izmišljenim podacima. Tko vidi recenzenta (OP-V19-6): pretpostavka je nastavnik, ne studenti.
 - Obavijest o recenziji nije u valu (OP-V19-7).

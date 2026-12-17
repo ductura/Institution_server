@@ -53,13 +53,33 @@
                 "startHint": 0,
                 "endHint": 18
               },
+              "paragraphId": null,
+              "threadId": null,
               "createdAt": "2026-12-04T09:00:00.000Z"
             },
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
               "text": "Bilješka za cijeli rad.",
               "anchor": null,
+              "paragraphId": null,
+              "threadId": null,
               "createdAt": "2026-12-04T09:05:00.000Z"
+            },
+            {
+              "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c23",
+              "text": "Bilješka uz cijeli odlomak.",
+              "anchor": null,
+              "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+              "threadId": null,
+              "createdAt": "2026-12-04T09:10:00.000Z"
+            },
+            {
+              "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c24",
+              "text": "Bilješka uz komentar: pitati na konzultacijama.",
+              "anchor": null,
+              "paragraphId": null,
+              "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31",
+              "createdAt": "2026-12-04T09:15:00.000Z"
             }
           ]
         }

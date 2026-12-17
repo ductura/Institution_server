@@ -82,6 +82,23 @@ SELECT is(pg_temp.back('vesna', 'doc-a', 'Doradi uvod.', $$'10000-01-01T00:00:00
   'a revision due date outside the range is invalid');
 SELECT is((SELECT count(*)::int FROM evidence.submission_return), 0, 'nothing of the refusals was written');
 
+CREATE FUNCTION pg_temp.decide(who text, expected uuid) RETURNS text LANGUAGE sql AS $$
+ SELECT pg_temp.ask(who, format('SELECT (accepted_at IS NOT NULL)::text FROM app.submission_acceptance(''doc-a'', %L)', expected))
+$$;
+CREATE FUNCTION pg_temp.first_id() RETURNS uuid LANGUAGE sql AS $$
+ SELECT s.id FROM evidence.submission s JOIN evidence.submission_request q ON q.id=s.submission_request_id WHERE q.attempt=1
+$$;
+SELECT is(pg_temp.decide('ana', NULL), 'false', 'initially pending');
+SELECT matches(pg_temp.decide('ana', pg_temp.first_id()), '^ZD403', 'student cannot accept');
+SELECT matches(pg_temp.decide('marko', pg_temp.first_id()), '^ZD404', 'unrelated teacher');
+SELECT matches(pg_temp.decide('vesna', gen_random_uuid()), '^ZD409', 'wrong submission');
+SELECT is(pg_temp.decide('vesna', pg_temp.first_id()), 'true', 'teacher accepts');
+SELECT is(pg_temp.decide('vesna', pg_temp.first_id()), 'true', 'retry succeeds');
+SELECT is(pg_temp.decide('ana', NULL), 'true', 'student reads decision');
+SELECT is((SELECT count(*)::int FROM evidence.submission_acceptance), 1, 'one decision');
+SELECT ok(NOT has_table_privilege('ductus_app','evidence.submission_acceptance','INSERT'), 'no direct writes');
+SELECT matches(pg_temp.ask_as('ductus_evidence', 'vesna', $$ UPDATE evidence.submission_acceptance SET accepted_at = now() $$),
+  '^ZD403', 'a recorded acceptance cannot be changed');
 -- 4. The return.
 SELECT is(pg_temp.ask('vesna', $$ SELECT concat_ws(' ', outcome, attempt, comment, revision_due_at IS NOT NULL)
   FROM app.return_work_for_revision('doc-a', 'Doradi uvod.', '2027-01-15T12:00:00Z') $$),
@@ -122,5 +139,11 @@ SELECT is((SELECT count(*)::int FROM evidence.submission_request WHERE principal
   'two rounds of requests; the first and its submission stay');
 SELECT is((SELECT count(*)::int FROM evidence.submission), 1, 'the returned submission is kept');
 
+SELECT matches(pg_temp.decide('vesna', pg_temp.first_id()), '^ZD409', 'returned submission');
+SELECT is(pg_temp.ask('ana', format(
+  'SELECT outcome FROM app.record_submission((SELECT id FROM evidence.submission_request WHERE attempt=2), %L)', pg_temp.h('d'))),
+  'recorded', 'same revision submitted again');
+SELECT is(pg_temp.decide('ana', NULL), 'false', 'new attempt needs a new decision');
+SELECT matches(pg_temp.decide('vesna', pg_temp.first_id()), '^ZD409', 'stale confirmation');
 SELECT * FROM finish();
 ROLLBACK;

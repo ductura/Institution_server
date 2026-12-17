@@ -2,4 +2,4 @@
 export { buildReplayPlayer } from "./replay-player.ts";
 export { buildReplayTimeline } from "./replay-timeline.ts";
 // PRIKAZ-RADA-SRV-POLJA: the paste and deletion figures of the work view.
-export { pasteAndDeletionCounts } from "./process-summary.ts";
+export { pasteAndDeletionCounts, projectProcessSummary } from "./process-summary.ts";

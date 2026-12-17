@@ -8,6 +8,15 @@ import { createSettingsReadRoutes } from "./index.ts";
 const TOKEN = "A".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const CATALOGUE = "/api/v1/settings/catalogue";
+const NOTIFICATION_GROUPS = [
+  "rokovi",
+  "komentari",
+  "predaje",
+  "poruke",
+  "mentorstvo",
+  "ustanova",
+  "sustav",
+];
 const VALUES = "/api/v1/settings/values";
 const COURSE = "00000000-0000-4000-8000-000000000001";
 const DATE = "2026-11-20T10:00:00.000Z";
@@ -81,6 +90,19 @@ it("returns stored rows and the default that applies without them", async () => 
     values: [{ key: "notifications.email", value: false, bound: null, updatedAt: DATE }],
     inherited: [
       { key: "notifications.email", value: true, source: "default", bound: null },
+      ...NOTIFICATION_GROUPS.map((group) => ({
+        key: `notifications.email.${group}`,
+        value: true,
+        source: "default",
+        bound: null,
+      })),
+      ...NOTIFICATION_GROUPS.map((group) => ({
+        key: `notifications.push.${group}`,
+        value: false,
+        source: "default",
+        bound: null,
+      })),
+      { key: "notifications.reminder_offsets", value: "1_3", source: "default", bound: null },
       { key: "display.reduced_motion", value: false, source: "default", bound: null },
       { key: "view.start_page", value: "pocetna", source: "default", bound: null },
       { key: "view.page_size", value: 25, source: "default", bound: null },

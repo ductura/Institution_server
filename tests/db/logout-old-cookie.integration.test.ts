@@ -7,6 +7,7 @@ import { createSoftwareAuthenticator } from "@ductura/test-fakes/fido2";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { COMPOSE_DATABASE_URL } from "../../scripts/lokalno/index.ts";
 import { createOpenSession } from "../../server/database/index.ts";
 import {
   AREA_NAMES,
@@ -83,6 +84,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createImportRoutesFor,
@@ -257,6 +259,8 @@ import {
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
+  createTeacherStudioRoutesFor,
+  createStudioExchangeRoutesFor,
   createTeacherReadingProgressRoutesFor,
   createWorkConclusionRoutesFor,
   createWorkRevisionDueRoutesFor,
@@ -277,17 +281,16 @@ import { newSessionToken } from "../../server/session/index.ts";
 // routes are built as server/server.ts builds them). The two sign-outs have no
 // 401 (they are idempotent): there the old cookie closes nothing. Every person,
 // token and password is random and synthetic; the auth login lives only here.
-const ADMIN_URL =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
-const AUTH_LOGIN = "it_logout_old_cookie_auth";
+const ADMIN_URL = process.env.DATABASE_URL ?? COMPOSE_DATABASE_URL;
+const AUTH_LOGIN = `it_logout_${randomBytes(8).toString("hex")}`;
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");
 const ENV = {
   NODE_ENV: "test",
   DUCTUS_AUTH_PROVIDER: "fake-oidc",
   OIDC_ISSUER: "http://127.0.0.1:9",
-  OIDC_CLIENT_ID: "ductus-local",
-  OIDC_CLIENT_SECRET: "ductus-local-only",
+  OIDC_CLIENT_ID: randomUUID(),
+  OIDC_CLIENT_SECRET: randomBytes(24).toString("hex"),
   OIDC_REDIRECT_URI: `${ORIGIN}/api/v1/auth/callback`,
 };
 const password = randomBytes(24).toString("hex");
@@ -307,15 +310,17 @@ let server: Running;
 // 404s are reached only with a live actor (the functions check it first).
 // `method` is POST unless given; `old` is the 401 body each contract gives.
 const EVIDENCE_401 = { status: "unauthenticated" };
+function requestVector(route: string, name: string): unknown {
+  const file = join(ROOT, "server/contracts/vectors", route + ".json");
+  const { vectors } = JSON.parse(readFileSync(file, "utf8")) as {
+    vectors: { name: string; request: { body: unknown } }[];
+  };
+  const vector = vectors.find((item) => item.name === name);
+  if (!vector) throw new Error("Missing request vector " + route + " " + name);
+  return vector.request.body;
+}
 /** A valid document whose JSON.stringify is its JCS form (the vector of a first write). */
-const LIVE_DOCUMENT: unknown = (
-  JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, "../../server/contracts/vectors/live.document.put.json"),
-      "utf8",
-    ),
-  ) as { vectors: { name: string; request: { body: unknown } }[] }
-).vectors.find((v) => v.name === "first-write")!.request.body;
+const LIVE_DOCUMENT = requestVector("live.document.put", "first-write");
 /** A course that does not exist: a non-teacher is refused as for any course (C-23). */
 const COURSE = randomUUID();
 /** A student and an assignment that do not exist either (C-23). */
@@ -1058,21 +1063,13 @@ const SESSION_ROUTES = {
   "push.subscription.put": {
     method: "PUT",
     path: "/api/v1/push/subscription",
-    body: () => ({
-      endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1",
-      keys: {
-        p256dh:
-          "BCKJTZejc05MNHYvf8VVrdvek1JPDgwACEjnWiHRvDnV2pF1PRPxlFCBCKSi5DNFSvtJoNAnZTR2hkWtOxabYIg",
-        auth: "Jg5HRNWQ475bysx4SjIoaQ",
-      },
-      expirationTime: null,
-    }),
+    body: () => requestVector("push.subscription.put", "subscribed"),
     live: 503,
   },
   "push.subscription.delete": {
     method: "DELETE",
     path: "/api/v1/push/subscription",
-    body: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/demo-push-1" }),
+    body: () => requestVector("push.subscription.delete", "dropped"),
     live: 204,
   },
   "push.preferences.get": {
@@ -1593,6 +1590,24 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "peer-review.review.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "peer-review.moderation.post": {
+    method: "POST",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/moderation`,
+    body: () => ({ action: "approve" }),
+    live: 404,
+  },
+  "student.peer-review-response.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/response`,
+    body: () => ({ response: "Invented response." }),
+    live: 404,
+  },
   "peer-review.review-withdrawal.post": {
     method: "POST",
     path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/withdrawal`,
@@ -1687,6 +1702,18 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: "/api/v1/works/izmisljeni-rad-0001/thesis-forms/prijava-teme",
     body: () => ({ state: "submitted" }),
+    live: 404,
+  },
+  "work.submission-acceptance.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/submission-acceptance",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.submission-acceptance.put": {
+    method: "PUT",
+    path: "/api/v1/works/izmisljeni-rad-0001/submission-acceptance",
+    body: () => ({ submissionId: "00000000-0000-4000-8000-000000000a06" }),
     live: 404,
   },
   "work.mentor-consent.get": {
@@ -3118,6 +3145,36 @@ const SESSION_ROUTES = {
     body: () => ({ assessment: 1, note: null }),
     live: 404,
   },
+  "work.studio-exchange.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio-exchange/portfolio",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.studio-exchange.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio-exchange/portfolio",
+    body: () => ({
+      lane: "portfolio",
+      op: "create",
+      period: "Pokus",
+      skill: "method",
+      text: "Osvrt.",
+    }),
+    live: 404,
+  },
+  "teacher.studio.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/studio",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.studio.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/studio",
+    body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
+    live: 404,
+  },
   "teacher.private-notes.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
@@ -4306,6 +4363,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
+  // an announcement are an empty page.
+  "notifications.institution-announcements.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/institution-announcements",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.institution-announcements.post": {
+    path: "/api/v1/institution/admin/announcements",
+    body: () => ({ audience: "students", title: "Obavijest", body: "Tekst obavijesti." }),
+    live: 403,
+  },
   "institution.assessment-objection-trail.get": {
     method: "GET",
     path: "/api/v1/institution/assessment-objection-trail",
@@ -5024,6 +5094,8 @@ const FACTORIES = [
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
+  "createTeacherStudioRoutesFor",
+  "createStudioExchangeRoutesFor",
   "createTeacherReadingProgressRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createWorkConclusionRoutesFor",
@@ -5062,6 +5134,7 @@ const FACTORIES = [
   "createWorkPlanRoutesFor",
   "createSelfNoteSealedRoutesFor",
   "createNotificationsRoutesFor",
+  "createInstitutionAnnouncementRoutesFor",
   "createNotificationsArchiveRoutesFor",
   "createCommentRoutesFor",
   "createTeacherNotesRoutesFor",
@@ -5283,6 +5356,8 @@ const MOUNTED = [
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
+  ...createTeacherStudioRoutesFor(databases.main),
+  ...createStudioExchangeRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   ...createWorkConclusionRoutesFor(databases.main),
@@ -5321,6 +5396,7 @@ const MOUNTED = [
   ...createWorkPlanRoutesFor(databases.main),
   ...createSelfNoteSealedRoutesFor(databases.main),
   ...createNotificationsRoutesFor(databases.main),
+  ...createInstitutionAnnouncementRoutesFor(databases.main),
   ...createNotificationsArchiveRoutesFor(databases.main),
   ...createCommentRoutesFor(databases.main, evidenceDeps),
   ...createTeacherNotesRoutesFor(databases.main),

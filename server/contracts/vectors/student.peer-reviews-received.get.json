@@ -47,6 +47,53 @@
       }
     },
     {
+      "name": "approved",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001"
+        },
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "reviews": [
+            {
+              "reviewId": "00000000-0000-4000-8000-00000000b201",
+              "byRubric": [
+                {
+                  "key": "argument",
+                  "label": "Jasnoća argumenta",
+                  "text": "Ocjena kriterija argument."
+                },
+                {
+                  "key": "izvori",
+                  "label": "Korištenje izvora",
+                  "text": "Ocjena kriterija izvori."
+                },
+                {
+                  "key": "struktura",
+                  "label": "Struktura rada",
+                  "text": "Ocjena kriterija struktura."
+                }
+              ],
+              "general": "Opći komentar.",
+              "submittedAt": "2026-04-10T11:30:00.000Z",
+              "moderated": true,
+              "response": "Uvrstit ću usporedbu s drugim primjerom."
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "empty",
       "kind": "success",
       "request": {

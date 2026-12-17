@@ -172,6 +172,10 @@ function providerConfiguration(options: FakeOidcOptions): Configuration {
         logoutSource(ctx, form) {
           ctx.body = logoutPage(form, staging !== undefined);
         },
+        // The provider's own pages are white; these keep the dark ground of the app.
+        postLogoutSuccessSource(ctx) {
+          ctx.body = messagePage("Odjava", "Odjavljeni ste.");
+        },
       },
     },
     // oidc-provider refuses outgoing requests to loopback and private addresses
@@ -187,6 +191,10 @@ function providerConfiguration(options: FakeOidcOptions): Configuration {
         return globalThis.fetch(url, rest);
       }
       return globalThis.fetch(url, init);
+    },
+    renderError(ctx, out) {
+      ctx.type = "html";
+      ctx.body = messagePage("Greška", String(out.error_description ?? out.error ?? "Greška"));
     },
     interactions: { url: (ctx, interaction) => `/interaction/${interaction.uid}` },
     claims: {
@@ -326,6 +334,21 @@ function loginPage(uid: string, accounts: readonly SimulatedAccount[], staging: 
 ${buttons}
 </form>
 ${staging ? "" : simulatedForm(action)}</main>
+</body>
+</html>`;
+}
+
+// A plain message on the dark page (the provider's error and sign-out pages).
+function messagePage(title: string, text: string): string {
+  return `<!doctype html>
+<html lang="hr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title><link rel="icon" href="/favicon.ico" type="image/svg+xml"><style>${PAGE_STYLE}</style></head>
+<body>
+<main>
+<h1>${escapeHtml(title)}</h1>
+<p>${escapeHtml(text)}</p>
+</main>
 </body>
 </html>`;
 }

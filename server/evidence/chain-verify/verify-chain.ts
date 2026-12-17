@@ -11,7 +11,8 @@
 // signed receipt v2 per segment under the trusted keys, bound to it field by
 // field; findEvidenceStartBreakV2 and replayEvidenceSegmentsV2 from the
 // starting document. A caller that knows which package it asked for and the
-// domain it serves (the nightly job) passes them as `expected`: then every
+// domain it serves (the nightly job) puts them in the source as `expected`:
+// then every
 // receipt must name that package and domain, the first one included
 // (`receipt_segment_mismatch`, detail `evidencePackageId` or
 // `evidenceDomainId`). Without it (the CLI), the first receipt sets both for
@@ -106,6 +107,13 @@ export type ChainSource = {
   readonly initialDocument: () => Promise<ChainRead<{ document: JcsJsonValue } | null>>;
   /** The trusted keys (EvidenceDomainKey), from outside the record. */
   readonly keys: readonly EvidenceDomainKey[];
+  /**
+   * The package the caller asked for and the domain it serves, from outside the
+   * record (the nightly job: the ID of its list and the worker's domain). Every
+   * receipt, the first one included, must name them. Absent (the CLI), the
+   * first receipt sets both for the rest.
+   */
+  readonly expected?: ChainExpected | null;
 };
 
 export type ChainVerifySummary = {
@@ -279,14 +287,14 @@ function replayerFor(
 
 /**
  * Checks one work's chain: segments, receipts, replay. Never throws for input
- * it is given. With `expected`, every receipt must name that package and
- * domain; without it, the first receipt sets them for the rest.
+ * it is given. With `source.expected`, every receipt must name that package
+ * and domain; without it, the first receipt sets them for the rest.
  */
 export async function verifyEvidenceChainSource(
   source: ChainSource,
   replayers: ChainStepReplayers,
-  expected: ChainExpected | null = null,
 ): Promise<ChainVerifyResult> {
+  const expected = source.expected ?? null;
   const refuse = (
     problem: ChainVerifyProblem | ChainReadProblem,
     at: Partial<ChainBreak> | null = null,

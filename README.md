@@ -49,7 +49,8 @@ Pregled okoline za produkciju je u [docs/OPERATIONS.md](docs/OPERATIONS.md), pos
 | `demo-teacher`         | nastavnik, nositelj triju kolegija; jednom otvorio rad `demo-student` (dnevnik pristupa)                                                       |
 | `demo-teacher-2`       | nastavnica, suradnica (vodi grupu B)                                                                                                           |
 | `demo-student`         | upisan u seminar, grupa A, obavijest potvrđena, rad otvoren                                                                                    |
-| `demo-student-2`       | nije upisan (prazni „Moji zadaci”)                                                                                                             |
+| `demo-student-12`      | nije upisan (prazni „Moji zadaci”)                                                                                                             |
+| `demo-student-2`       | studentica FSB-a (ustanova `fsb`, matična organizacija `fsb.demo.ductus.test`; kolegiji, zadaci i mentorstvo iz `demo-fsb.sql`)                |
 | `demo-student-3`       | predaje rad o kućnom kompostiranju kroz `pnpm lokalno:predaje`                                                                                 |
 | `demo-student-4`       | predaje osvrt o gradskim vrtovima nakon roka kroz istu naredbu                                                                                 |
 | `demo-student-7`       | predaje esej u zadatku s dopuštenim uvozom (`UVOZ2026DEMO`); nastavnik ga vidi u pregledu predaja                                              |

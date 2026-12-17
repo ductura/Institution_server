@@ -28,7 +28,7 @@ const COURSES = [
     academicYear: "2026/2027",
     roster: [
       person("demo-student", "Lucija", "Đaković"),
-      person("demo-student-2", "Marko", "Ljubić"),
+      person("demo-student-12", "Marko", "Ljubić"),
       person("demo-izvor-1", "Ela", "Probić"),
     ],
   },

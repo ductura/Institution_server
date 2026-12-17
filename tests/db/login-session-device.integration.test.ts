@@ -52,7 +52,9 @@ const ADMIN_URL = requireLoopbackDatabaseUrl(
 const suffix = randomBytes(4).toString("hex");
 const AUTH_LOGIN = `it_login_device_${suffix}`;
 const password = randomBytes(24).toString("hex");
-const INSTITUTION = { id: randomUUID(), homeOrg: `uredaj-${suffix}.ductus.test` };
+// Metadata may contain the same digits as a browser version. Keep that case
+// deterministic: privacy assertions must check the device fields, not UUIDs.
+const INSTITUTION = { id: `140${randomUUID().slice(3)}`, homeOrg: `uredaj-${suffix}.ductus.test` };
 const APP = "https://ductus.test";
 const CALLBACK = `${APP}/api/v1/auth/callback`;
 const FIREFOX_LINUX = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0";
@@ -280,7 +282,20 @@ describe("the device of every session is noted at login", () => {
     );
     expect(rows).toHaveLength(2);
     for (const { row } of rows) {
-      expect(row).not.toMatch(/Mozilla|Firefox\/|iPhone OS|140|127\.0\.0\.1/u);
+      const stored = JSON.parse(row) as Record<string, unknown>;
+      expect([phoneId, laptopId]).toContain(stored.session_id);
+      expect(Object.keys(stored).sort()).toEqual([
+        "browser",
+        "institution_id",
+        "noted_at",
+        "platform",
+        "session_id",
+      ]);
+      expect(stored.institution_id).toBe(INSTITUTION.id);
+      expect(stored.noted_at).toEqual(expect.any(String));
+      expect([stored.browser, stored.platform]).toEqual(
+        stored.session_id === phoneId ? ["safari", "ios"] : ["firefox", "linux"],
+      );
     }
   });
 
@@ -337,7 +352,20 @@ describe("the device of every session is noted at login", () => {
     );
     expect(rows).toHaveLength(2);
     for (const { row } of rows) {
-      expect(row).not.toMatch(/Mozilla|Firefox\/|iPhone OS|140|127\.0\.0\.1/u);
+      const stored = JSON.parse(row) as Record<string, unknown>;
+      expect([phoneId, laptopId]).toContain(stored.session_id);
+      expect(Object.keys(stored).sort()).toEqual([
+        "browser",
+        "institution_id",
+        "noted_at",
+        "platform",
+        "session_id",
+      ]);
+      expect(stored.institution_id).toBe(INSTITUTION.id);
+      expect(stored.noted_at).toEqual(expect.any(String));
+      expect([stored.browser, stored.platform]).toEqual(
+        stored.session_id === phoneId ? ["safari", "ios"] : ["firefox", "linux"],
+      );
     }
   });
 });

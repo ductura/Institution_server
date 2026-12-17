@@ -26,12 +26,15 @@
 import {
   appliedRange,
   applySuggestion,
-  verifyDocumentSnapshot,
-  type CanonicalDocument,
+  isSuggestionAnchorAt,
+  verifyVersionedDocumentSnapshot,
+  type VersionedDocument,
   type SuggestionChange,
   type TextAnchor,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
+
+export { isSuggestionAnchorAt } from "../../domain/index.ts";
 
 export type SuggestionState = "pending" | "accepted" | "rejected";
 
@@ -63,7 +66,7 @@ export type SuggestionToApply = {
   readonly anchor: TextAnchor;
   readonly text: string;
   readonly baseHash: string;
-  readonly document: CanonicalDocument;
+  readonly document: VersionedDocument;
 };
 
 /** What accept records of an application: the bytes answered and the change they carry. */
@@ -254,25 +257,11 @@ function toRow(row: Record<string, unknown>): SuggestionRow {
   };
 }
 
-/** The live document behind `body`, only when it is the exact v1 snapshot whose hash is `hash`. */
-async function liveDocument(hash: unknown, body: unknown): Promise<CanonicalDocument | undefined> {
+/** The live document behind `body`, only as the exact versioned snapshot whose hash is `hash`. */
+async function liveDocument(hash: unknown, body: unknown): Promise<VersionedDocument | undefined> {
   if (typeof hash !== "string" || !HASH.test(hash) || typeof body !== "string") return undefined;
-  const snapshot = await verifyDocumentSnapshot(Buffer.from(body, "utf8"));
+  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(body, "utf8"));
   return snapshot.ok && snapshot.sha256 === hash ? snapshot.document : undefined;
-}
-
-/** As the comment anchor check: the anchor must still select exactly its quote, with its context. */
-function anchorStands(document: CanonicalDocument, anchor: SuggestionAnchorInput): boolean {
-  const node = document.nodes.find(({ id }) => id === anchor.nodeId);
-  if (node === undefined) return false;
-  const text = node.children.map((child) => child.text).join("");
-  const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
-  return (
-    end - start === quote.length &&
-    text.slice(start, end) === quote &&
-    text.slice(0, start).endsWith(prefix) &&
-    text.startsWith(suffix, end)
-  );
 }
 
 export function createSuggestions(withActor: WithActor): Suggestions {
@@ -325,9 +314,9 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         ]);
         const id = created.length === 1 ? created[0]!.id : undefined;
         if (typeof id !== "string" || !UUID.test(id)) throw new Refused("unavailable");
-        // Only a v1 document whose anchor still stands takes the suggestion.
+        // Only the verified document whose replaceable anchor still stands takes the suggestion.
         const document = await liveDocument(live?.content_hash, live?.body);
-        if (document === undefined || !anchorStands(document, anchor)) {
+        if (document === undefined || !isSuggestionAnchorAt(document, anchor)) {
           throw new Refused("conflict");
         }
         return { status: "ok" as const, suggestionId: id, baseHash: hash };
@@ -342,7 +331,7 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         }
         if (typeof row.text !== "string") throw new Refused("unavailable");
         const document = await liveDocument(row.liveHash, row.liveBody);
-        // A live state that is not a v1 snapshot takes no suggestion.
+        // Unverified live bytes never take a suggestion.
         if (document === undefined) throw new Refused("conflict");
         const applied = apply({
           suggestionId,
@@ -354,9 +343,10 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         });
         if (applied === undefined) throw new Refused("conflict");
         // The application as recorded: the answered bytes must be the
-        // canonical v1 snapshot whose hash is the result.
-        const result = await verifyDocumentSnapshot(Buffer.from(applied.text, "utf8"));
-        if (!result.ok) throw new Refused("unavailable");
+        // canonical snapshot of this version whose hash is the result.
+        const result = await verifyVersionedDocumentSnapshot(Buffer.from(applied.text, "utf8"));
+        if (!result.ok || result.document.schemaVersion !== document.schemaVersion)
+          throw new Refused("unavailable");
         const range = appliedRange(applied.change);
         await rowsOf(tx, SQL.record, [
           suggestionId,

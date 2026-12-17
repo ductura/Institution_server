@@ -5,6 +5,8 @@
 // fewer than five students, blurs the counts and records the export in the
 // same transaction as the read; the handler adds the same-origin read, the
 // closed query and the file. Nothing is sent unless every row is whole.
+// SRV-IZVJESCA-CSV-SAMO-ADMIN (owner 13. 12. 2026.): only the administrator
+// of the own institution; every other account reads 403, a bad query too.
 import type { ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -27,6 +29,18 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { reportServerError, requestIdOf, sendProblem, type Route } from "../index.ts";
 
 const KEYS = new Set(["report", "week", "programme", "format"]);
+
+/**
+ * The query a bad request is answered with (SRV-IZVJESCA-CSV-SAMO-ADMIN): the
+ * database checks the role first (ZD401, ZD403) and then refuses this week
+ * (ZD422) before it reads or records anything, so an account that is not a
+ * confirmed administrator reads 403 whatever it asked, as in the thesis report.
+ */
+export const REFUSED_REPORT_QUERY: InstitutionReportQuery = {
+  report: "totals",
+  week: "refused",
+  programme: null,
+};
 
 /** The export's query, or null for anything outside the contract. */
 export function reportQueryOf(url: string | undefined): InstitutionReportQuery | null {
@@ -121,8 +135,15 @@ export function createInstitutionReportsRoute(
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
       const query = reportQueryOf(request.url);
-      if (query === null) return sendProblem(response, 422, "invalid_input");
       try {
+        if (query === null) {
+          const refused = await read(token, REFUSED_REPORT_QUERY);
+          if (refused.status === "unauthenticated")
+            return sendProblem(response, 401, "unauthorized");
+          if (refused.status === "forbidden") return sendProblem(response, 403, "forbidden");
+          // Never a file for a bad query, whatever the database answered.
+          return sendProblem(response, 422, "invalid_input");
+        }
         const result = await read(token, query);
         if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (result.status === "forbidden") return sendProblem(response, 403, "forbidden");

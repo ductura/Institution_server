@@ -3,6 +3,10 @@
 // the refusals are create/list/delete_teacher_note in PostgreSQL. This fake
 // keeps the same separation: a note is its author's alone, only a teacher of
 // the work writes and lists, and every other caller gets 404.
+//
+// SRV-BILJESKE-RAD: a note may also stand on a paragraph (paragraphId) or a
+// comment thread (threadId), at most one place. The fake keeps no comments,
+// so it does not check that the thread is one of the work (the RPC does).
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
@@ -12,6 +16,8 @@ type Note = {
   readonly id: string;
   readonly text: string;
   readonly anchor: Operations["work.teacher-notes.post"]["body"]["anchor"];
+  readonly paragraphId: string | null;
+  readonly threadId: string | null;
   readonly createdAt: string;
   readonly authorId: string;
   readonly documentId: string;
@@ -40,7 +46,14 @@ export const TEACHER_NOTES_HANDLERS: Handlers = {
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
     const notes = notesOf(state)
       .filter((n) => n.authorId === account.id && n.documentId === params.documentId)
-      .map(({ id, text, anchor, createdAt }) => ({ id, text, anchor, createdAt }));
+      .map(({ id, text, anchor, paragraphId, threadId, createdAt }) => ({
+        id,
+        text,
+        anchor,
+        paragraphId,
+        threadId,
+        createdAt,
+      }));
     return { status: 200, body: { notes } };
   },
   "work.teacher-notes.post": ({ state, account, params, body, now }) => {
@@ -49,11 +62,18 @@ export const TEACHER_NOTES_HANDLERS: Handlers = {
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
     const notes = notesOf(state);
     const own = notes.filter((n) => n.authorId === account.id && n.documentId === work!.documentId);
-    if (body.text.trim() === "" || own.length >= 500) return { error: "invalid_input" };
+    const paragraphId = body.paragraphId?.toLowerCase() ?? null;
+    const threadId = body.threadId?.toLowerCase() ?? null;
+    const places = [body.anchor, paragraphId, threadId].filter((p) => p !== null).length;
+    if (body.text.trim() === "" || places > 1 || own.length >= 500) {
+      return { error: "invalid_input" };
+    }
     const note: Note = {
       id: nextId(state),
       text: body.text,
       anchor: body.anchor === null ? null : { ...body.anchor },
+      paragraphId,
+      threadId,
       createdAt: now.toISOString(),
       authorId: account.id,
       documentId: work!.documentId,

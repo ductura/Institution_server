@@ -8,6 +8,7 @@ NF-A-IZVJESCE-DEKANAT-SRV (Ductus#2064). Zbrojevi po skupinama za administratora
 - `GET /api/v1/institution/thesis-overview/report/csv` (`institution.thesis-report-csv.get`): isti zbrojevi kao CSV (UTF-8 s BOM-om, `;`, CRLF; tekst koji počinje s `= + - @` dobiva apostrof).
 - Upit: `academicYear` (npr. `2026/2027`), najviše jednom; nijedan drugi parametar.
 - Odgovori: 200, 401 bez sesije, 403 za svakoga tko nije administrator fakulteta, 404 za akademsku godinu bez kolegija i bez rada, 422 za neispravan upit, 503.
+- Pristup (SRV-IZVJESCA-CSV-SAMO-ADMIN, vlasnik 13. 12. 2026.): samo potvrđeni, neopozvani administrator vlastite ustanove. Svaki drugi račun (nastavnik, mentor, student, nepotvrđena ili opozvana uloga administratora) dobiva 403 prije 404 i 422, pa ne saznaje ni postoji li akademska godina. Matrica pristupa: `db/main/tests/366-institution-reports-admin-only.sql` i `server/http/institution-reports/admin-only.pg.integration.test.ts`.
 
 ## Skupine i zbrojevi
 
