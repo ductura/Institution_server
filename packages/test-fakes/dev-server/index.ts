@@ -116,6 +116,7 @@ import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
 import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
+import { INSTITUTION_EXIT_HANDLERS } from "./institution-exit-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
 import { OPS_ALARM_BOARD_HANDLERS } from "./ops-alarm-board-routes.ts";
 import { OPERATOR_ACTIONS_HANDLERS } from "./operator-actions-routes.ts";
@@ -312,6 +313,7 @@ export const DEV_HANDLERS: Handlers = {
   ...PROBLEM_REPORT_OPERATOR_HANDLERS,
   ...NETWORK_TOOLS_HANDLERS,
   ...INFRASTRUCTURE_PERMISSION_HANDLERS,
+  ...INSTITUTION_EXIT_HANDLERS,
   ...APP_ADMIN_HANDLERS,
   ...FEEDBACK_SNIPPET_HANDLERS,
   ...TEACHER_EDITOR_HANDLERS,

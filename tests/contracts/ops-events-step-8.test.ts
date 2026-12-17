@@ -157,6 +157,7 @@ import {
   createOperatorProblemReportRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionExitRoutesFor,
   createInstitutionOnboardingRoutesFor,
   createOpsAlarmBoardRoutesFor,
   createOperatorActionRoutesFor,
@@ -942,6 +943,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherEditorRoutesFor", () => createTeacherEditorRoutesFor(STAND_IN)],
   ["createRevisionPlanMarksRoutesFor", () => createRevisionPlanMarksRoutesFor(STAND_IN)],
   ["createLektaFacultyRequestRoutesFor", () => createLektaFacultyRequestRoutesFor(STAND_IN)],
+  [
+    "createInstitutionExitRoutesFor",
+    () => createInstitutionExitRoutesFor(STAND_IN, process.env, process.cwd()),
+  ],
   [
     "createOpsAlarmBoardRoutesFor",
     () => createOpsAlarmBoardRoutesFor(STAND_IN, { trail: STAND_IN }),

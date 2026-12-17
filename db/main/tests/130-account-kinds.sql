@@ -143,7 +143,12 @@ SELECT is_empty(
 -- to know a network engineer, and identity.app_admin_actor with the three
 -- functions that call it (APP-ADMIN-PRIJAVA, 350), which read app_admin to
 -- know an application administrator (the call names it), as does
--- institution.lekta_faculty_requests (SRV-LEKTA-ZAHTJEV-USTANOVE, 352); no SECURITY
+-- institution.lekta_faculty_requests (SRV-LEKTA-ZAHTJEV-USTANOVE, 352), and
+-- app.institution_exit_sources (PRAVO-IZVOZ-USTANOVA, 345), which names it as
+-- one source of an institution's exit: the operator's reader reads it, like
+-- every source, only through app.institution_exit_query, an invoker function
+-- with the one dynamic statement, called only by the two reader functions
+-- (345 pins them); no SECURITY
 -- DEFINER function runs dynamic SQL, which could name a table without
 -- spelling it; and no view, rule or materialised view reads one. Each
 -- function and table it names is one row, marked "writes" when the source
@@ -180,12 +185,13 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.infrastructure_eligible(uuid,uuid) network_engineer_appointment reads',
         'app.institution_usage(text,date) network_engineer_appointment reads',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
+        'app.institution_exit_sources() network_engineer_appointment reads',
         'identity.app_admin_actor() app_admin reads',
         'app.my_app_admin() app_admin reads',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
         'settings.read_values(text,uuid) app_admin reads',
         'institution.lekta_faculty_requests() app_admin reads'],
-  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor');
+  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor, and since PRAVO-IZVOZ-USTANOVA institution_exit_sources (345), which only names it as a source');
 SELECT is_empty('SELECT found FROM pg_temp.dynamic_definer',
   'no SECURITY DEFINER function runs dynamic SQL');
 CREATE FUNCTION identity.test_atomic_write(p_institution uuid, p_user uuid, p_by uuid) RETURNS void
@@ -214,6 +220,7 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.infrastructure_eligible(uuid,uuid) network_engineer_appointment reads',
         'app.institution_usage(text,date) network_engineer_appointment reads',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
+        'app.institution_exit_sources() network_engineer_appointment reads',
         'identity.app_admin_actor() app_admin reads',
         'app.my_app_admin() app_admin reads',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',

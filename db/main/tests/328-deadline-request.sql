@@ -252,12 +252,17 @@ RESET ROLE;
 SELECT is((SELECT count(*)::int FROM institution.deadline_request), 0, 'with no student every request of the assignment goes');
 
 -- 9. PRODUCT §5 rule 3: nothing of a request reaches the process summary, the evidence or the submission.
+-- PRAVO-IZVOZ-USTANOVA (345): the source list of an institution's exit names
+-- the table as one of the institution's own data (class 9); the package goes
+-- to the institution on its written request, never into a summary, the
+-- evidence or a submission.
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure FROM pg_proc p
       WHERE p.pronamespace IN ('evidence'::regnamespace, 'app'::regnamespace)
         AND p.prosrc LIKE '%deadline_request%'
-        AND p.oid <> 'app.delete_deadline_requests(uuid,uuid)'::regprocedure $$,
-  'no function of the evidence or the app schema reads the requests; the retention delete only removes them');
+        AND p.oid <> 'app.delete_deadline_requests(uuid,uuid)'::regprocedure
+        AND p.oid <> 'app.institution_exit_sources()'::regprocedure $$,
+  'no function of the evidence or the app schema reads the requests; the retention delete only removes them, the exit only lists the table');
 
 SELECT * FROM finish();
 ROLLBACK;
