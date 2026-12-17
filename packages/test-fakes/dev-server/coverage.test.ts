@@ -4690,6 +4690,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
   },
+  "work.studio-assessments.get": {
+    request: { path: `/api/v1/works/${IDS.document}/studio-assessments`, as: "nastavnik" },
+  },
+  "work.studio-assessments.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/studio-assessments`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { op: "open", kind: "rubric", nodeId: "odlomak-1", topic: "Jasnoća argumenta" },
+    },
+  },
   "work.studio-exchange.get": {
     request: { path: `/api/v1/works/${IDS.document}/studio-exchange/portfolio`, as: "nastavnik" },
   },
