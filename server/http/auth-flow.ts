@@ -237,7 +237,8 @@ export function failureHtml(status: 400 | 403 | 503): string {
   const body = status === 503 ? t.auth.unavailableBody : t.auth.failedBody;
   return `<!doctype html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(t.auth.failedTitle)} · ${escapeHtml(t.app.name)}</title></head>
+<title>${escapeHtml(t.auth.failedTitle)} · ${escapeHtml(t.app.name)}</title>
+<style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#242422;color:#faf9f5;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:430px}a{color:#c8aa6e}</style></head>
 <body><main><h1>${escapeHtml(t.auth.failedTitle)}</h1><p>${escapeHtml(body)}</p>
 <p><a href="${LOGIN_PATH}">${escapeHtml(t.auth.retry)}</a> · <a href="/">${escapeHtml(t.auth.home)}</a></p></main></body></html>`;
 }
