@@ -19,7 +19,7 @@
           "courses": [
             {
               "courseId": "00000000-0000-4000-8000-000000281001",
-              "name": "Izmišljeni kolegij",
+              "name": "Kolegij",
               "academicYear": "2026/2027",
               "aiPolicy": "partially_allowed",
               "openedBy": "00000000-0000-4000-8000-000000281011",
@@ -31,7 +31,7 @@
             },
             {
               "courseId": "00000000-0000-4000-8000-000000281003",
-              "name": "Izmišljeni kolegij",
+              "name": "Kolegij",
               "academicYear": "2025/2026",
               "aiPolicy": "partially_allowed",
               "openedBy": "00000000-0000-4000-8000-000000281011",
@@ -64,7 +64,7 @@
           "courses": [
             {
               "courseId": "00000000-0000-4000-8000-000000281001",
-              "name": "Izmišljeni kolegij",
+              "name": "Kolegij",
               "academicYear": "2026/2027",
               "aiPolicy": "partially_allowed",
               "openedBy": "00000000-0000-4000-8000-000000281011",

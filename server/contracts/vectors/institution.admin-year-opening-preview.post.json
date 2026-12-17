@@ -27,7 +27,7 @@
           "courses": [
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510101",
-              "name": "Izmišljeni kolegij A",
+              "name": "Kolegij A",
               "aiPolicy": "partially_allowed",
               "holderId": "00000000-0000-4000-8000-000000510201",
               "groups": ["Grupa 1", "Grupa 2"],
@@ -36,7 +36,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510102",
-              "name": "izmišljeni kolegij a",
+              "name": "kolegij a",
               "aiPolicy": "encouraged",
               "holderId": "00000000-0000-4000-8000-000000510202",
               "groups": [],
@@ -45,7 +45,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510103",
-              "name": "Izmišljeni kolegij B",
+              "name": "Kolegij B",
               "aiPolicy": "prohibited",
               "holderId": "00000000-0000-4000-8000-000000510202",
               "groups": [],
@@ -54,7 +54,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510104",
-              "name": "Izmišljeni kolegij C",
+              "name": "Kolegij C",
               "aiPolicy": "encouraged",
               "holderId": null,
               "groups": ["Grupa 1"],
@@ -106,7 +106,7 @@
           "courses": [
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510101",
-              "name": "Izmišljeni kolegij A",
+              "name": "Kolegij A",
               "aiPolicy": "partially_allowed",
               "holderId": "00000000-0000-4000-8000-000000510201",
               "groups": ["Grupa 1", "Grupa 2"],
@@ -115,7 +115,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510102",
-              "name": "izmišljeni kolegij a",
+              "name": "kolegij a",
               "aiPolicy": "encouraged",
               "holderId": "00000000-0000-4000-8000-000000510202",
               "groups": [],
@@ -124,7 +124,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510103",
-              "name": "Izmišljeni kolegij B",
+              "name": "Kolegij B",
               "aiPolicy": "prohibited",
               "holderId": "00000000-0000-4000-8000-000000510202",
               "groups": [],
@@ -133,7 +133,7 @@
             },
             {
               "sourceCourseId": "00000000-0000-4000-8000-000000510104",
-              "name": "Izmišljeni kolegij C",
+              "name": "Kolegij C",
               "aiPolicy": "encouraged",
               "holderId": null,
               "groups": ["Grupa 1"],

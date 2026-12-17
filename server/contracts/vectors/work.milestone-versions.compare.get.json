@@ -30,17 +30,17 @@
               "kind": "heading",
               "level": 1,
               "change": "unchanged",
-              "text": "Izmišljeni naslov"
+              "text": "Naslov"
             },
             {
               "kind": "paragraph",
               "change": "removed",
-              "text": "Izmišljeni odlomak prve verzije."
+              "text": "Odlomak prve verzije."
             },
             {
               "kind": "paragraph",
               "change": "added",
-              "text": "Izmišljeni odlomak druge verzije."
+              "text": "Odlomak druge verzije."
             }
           ]
         }

@@ -14,7 +14,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -24,7 +24,7 @@
           "id": "00000000-0000-4000-8000-00000018a001",
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak.",
+          "text": "Intervju.\nDrugi odlomak.",
           "createdOn": "2026-11-25",
           "segmentCount": 0,
           "locked": false
@@ -44,7 +44,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -73,7 +73,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -102,7 +102,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -129,7 +129,7 @@
           "content-type": "application/json",
           "content-length": "524289"
         },
-        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Izmišljeni intervju.\\nDrugi odlomak.\"}"
+        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Intervju.\\nDrugi odlomak.\"}"
       },
       "response": {
         "status": 413,
@@ -181,7 +181,7 @@
           "content-type": "application/json",
           "content-length": "-1"
         },
-        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Izmišljeni intervju.\\nDrugi odlomak.\"}"
+        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Intervju.\\nDrugi odlomak.\"}"
       },
       "response": {
         "status": 400,
@@ -207,7 +207,7 @@
           "content-type": "application/json",
           "content-length": "3"
         },
-        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Izmišljeni intervju.\\nDrugi odlomak.\"}"
+        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Intervju.\\nDrugi odlomak.\"}"
       },
       "response": {
         "status": 400,
@@ -261,7 +261,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -287,7 +287,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Izmišljeni intervju.\\nDrugi odlomak.\"}"
+        "rawBody": "{\"title\":\"Intervju A\",\"kind\":\"interview\",\"text\":\"Intervju.\\nDrugi odlomak.\"}"
       },
       "response": {
         "status": 415,
@@ -340,7 +340,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -398,7 +398,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "zvuk",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {
@@ -427,7 +427,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak.",
+          "text": "Intervju.\nDrugi odlomak.",
           "audio": "x"
         }
       },
@@ -457,7 +457,7 @@
         "body": {
           "title": "Intervju A",
           "kind": "interview",
-          "text": "Izmišljeni intervju.\nDrugi odlomak."
+          "text": "Intervju.\nDrugi odlomak."
         }
       },
       "response": {

@@ -66,20 +66,20 @@
                 {
                   "key": "argument",
                   "label": "Jasnoća argumenta",
-                  "text": "Izmišljena ocjena kriterija argument."
+                  "text": "Ocjena kriterija argument."
                 },
                 {
                   "key": "izvori",
                   "label": "Korištenje izvora",
-                  "text": "Izmišljena ocjena kriterija izvori."
+                  "text": "Ocjena kriterija izvori."
                 },
                 {
                   "key": "struktura",
                   "label": "Struktura rada",
-                  "text": "Izmišljena ocjena kriterija struktura."
+                  "text": "Ocjena kriterija struktura."
                 }
               ],
-              "general": "Izmišljen opći komentar.",
+              "general": "Opći komentar.",
               "reason": "Obrazloži prijedlog na primjeru iz rada.",
               "response": null
             },
@@ -94,20 +94,20 @@
                 {
                   "key": "argument",
                   "label": "Jasnoća argumenta",
-                  "text": "Izmišljena ocjena kriterija argument."
+                  "text": "Ocjena kriterija argument."
                 },
                 {
                   "key": "izvori",
                   "label": "Korištenje izvora",
-                  "text": "Izmišljena ocjena kriterija izvori."
+                  "text": "Ocjena kriterija izvori."
                 },
                 {
                   "key": "struktura",
                   "label": "Struktura rada",
-                  "text": "Izmišljena ocjena kriterija struktura."
+                  "text": "Ocjena kriterija struktura."
                 }
               ],
-              "general": "Izmišljen opći komentar.",
+              "general": "Opći komentar.",
               "reason": null,
               "response": "Uvrstit ću usporedbu s drugim primjerom."
             }

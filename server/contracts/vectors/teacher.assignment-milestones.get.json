@@ -22,13 +22,13 @@
           "milestones": [
             {
               "id": "00000000-0000-4000-8000-0000000f1b01",
-              "title": "Izmišljeni nacrt",
-              "description": "Izmišljeni opis prve etape.",
+              "title": "Nacrt",
+              "description": "Opis prve etape.",
               "dueAt": "2026-12-05T21:59:00.000Z"
             },
             {
               "id": "00000000-0000-4000-8000-0000000f1b02",
-              "title": "Izmišljeno poglavlje",
+              "title": "Poglavlje",
               "description": "",
               "dueAt": "2026-12-19T22:59:00.000Z"
             }

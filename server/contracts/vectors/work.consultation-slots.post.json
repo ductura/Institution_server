@@ -48,7 +48,7 @@
         },
         "body": {
           "startsAt": "2026-12-04T12:00:00.000Z",
-          "topic": "Izmišljena tema: struktura uvoda"
+          "topic": "Tema: struktura uvoda"
         }
       },
       "response": {
@@ -62,7 +62,7 @@
           "startsAt": "2026-12-04T12:00:00.000Z",
           "proposedAt": "2026-11-20T11:11:00.000Z",
           "state": "requested",
-          "topic": "Izmišljena tema: struktura uvoda"
+          "topic": "Tema: struktura uvoda"
         }
       }
     },

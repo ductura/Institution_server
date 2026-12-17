@@ -15,7 +15,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {
@@ -26,7 +26,7 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
             "updatedAt": "2026-12-13T09:30:00.000Z"
           },
           "published": null
@@ -59,7 +59,7 @@
         "body": {
           "draft": null,
           "published": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T08:00:00.000Z"
           }
         }
@@ -329,7 +329,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {
@@ -358,7 +358,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "Izmišljeni osvrt."
+        "rawBody": "Kratki osvrt."
       },
       "response": {
         "status": 415,
@@ -415,7 +415,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "grade": 5
         }
       },
@@ -476,7 +476,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {

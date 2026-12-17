@@ -17,12 +17,12 @@ describe("Lekta's waiting list on the dev fake server", () => {
     const write = { ...student, ...ORIGIN };
     const ask = (body: object) => send(state, ASK, { method: "POST", headers: write, body });
 
-    const first = await ask({ facultyName: "Izmišljeni fakultet", studyName: "Izmišljeni studij" });
+    const first = await ask({ facultyName: "Fakultet urbanih studija", studyName: "Studij" });
     expect(first.status).toBe(204);
     expect(contractProblems("lekta.faculty-requests.post", first)).toEqual([]);
-    expect((await ask({ facultyName: "  izmišljeni   FAKULTET " })).status).toBe(204);
-    expect((await ask({ facultyName: "Izmišljeni fakultet" })).status).toBe(204);
-    const fourth = await ask({ facultyName: "Izmišljeni fakultet" });
+    expect((await ask({ facultyName: "  fakultet   URBANIH studija " })).status).toBe(204);
+    expect((await ask({ facultyName: "Fakultet urbanih studija" })).status).toBe(204);
+    const fourth = await ask({ facultyName: "Fakultet urbanih studija" });
     expect(fourth.status).toBe(429);
     expect((fourth.json as { code: string }).code).toBe("too_many_attempts");
 
@@ -42,8 +42,8 @@ describe("Lekta's waiting list on the dev fake server", () => {
         requestCount,
       ]),
     ).toEqual([
-      ["Izmišljeni fakultet", null, 2],
-      ["Izmišljeni fakultet", "Izmišljeni studij", 1],
+      ["Fakultet urbanih studija", null, 2],
+      ["Fakultet urbanih studija", "Studij", 1],
     ]);
   });
 

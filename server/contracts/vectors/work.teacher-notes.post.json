@@ -15,7 +15,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -45,7 +45,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljeno, uz cijeli odlomak.",
+          "text": "Bilješka uz cijeli odlomak.",
           "anchor": null,
           "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03"
         }
@@ -76,7 +76,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljeno, uz komentar: pitati na konzultacijama.",
+          "text": "Bilješka uz komentar: pitati na konzultacijama.",
           "anchor": null,
           "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31"
         }
@@ -107,7 +107,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -138,7 +138,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -169,7 +169,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -200,7 +200,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"text\":\"Izmišljena bilješka: provjeriti izvor.\",\"anchor\":null}"
+        "rawBody": "{\"text\":\"Bilješka: provjeriti izvor.\",\"anchor\":null}"
       },
       "response": {
         "status": 413,
@@ -259,7 +259,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -291,7 +291,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -350,7 +350,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"text\":\"Izmišljena bilješka: provjeriti izvor.\",\"anchor\":null"
+        "rawBody": "{\"text\":\"Bilješka: provjeriti izvor.\",\"anchor\":null"
       },
       "response": {
         "status": 400,
@@ -378,7 +378,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"text\":\"Izmišljena bilješka: provjeriti izvor.\",\"anchor\":null}"
+        "rawBody": "{\"text\":\"Bilješka: provjeriti izvor.\",\"anchor\":null}"
       },
       "response": {
         "status": 415,
@@ -406,7 +406,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -468,7 +468,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljeno.",
+          "text": "Bilješka.",
           "anchor": null,
           "paragraphId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
           "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31"
@@ -501,7 +501,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -532,7 +532,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },
@@ -563,7 +563,7 @@
           "documentId": "izmisljeni-rad-0001"
         },
         "body": {
-          "text": "Izmišljena bilješka: provjeriti izvor.",
+          "text": "Bilješka: provjeriti izvor.",
           "anchor": null
         }
       },

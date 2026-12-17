@@ -15,7 +15,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "summary": "Izmišljeni kolegij upoznaje studente s osnovama akademskog pisanja.",
+          "summary": "Kolegij upoznaje studente s osnovama akademskog pisanja.",
           "outcomes": ["Razlikovati vrste akademskih tekstova.", "Pravilno navoditi izvore."],
           "units": [
             {
@@ -40,7 +40,7 @@
         "body": {
           "courseId": "00000000-0000-4000-8000-0000000000c1",
           "syllabus": {
-            "summary": "Izmišljeni kolegij upoznaje studente s osnovama akademskog pisanja.",
+            "summary": "Kolegij upoznaje studente s osnovama akademskog pisanja.",
             "outcomes": ["Razlikovati vrste akademskih tekstova.", "Pravilno navoditi izvore."],
             "units": [
               {

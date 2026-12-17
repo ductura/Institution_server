@@ -19,10 +19,10 @@
               "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02",
               "documentId": "izmisljeni-rad-0003",
               "student": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Studentica"
               },
-              "title": "Izmišljeni diplomski rad",
+              "title": "Diplomski rad",
               "workType": "master_thesis",
               "workState": "in_progress"
             },
@@ -31,7 +31,7 @@
               "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c03",
               "documentId": null,
               "student": null,
-              "title": "Izmišljeni završni rad",
+              "title": "Završni rad",
               "workType": "bachelor_thesis",
               "workState": "not_started"
             }
