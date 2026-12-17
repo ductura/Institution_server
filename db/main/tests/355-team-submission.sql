@@ -67,6 +67,12 @@ CREATE FUNCTION pg_temp.confirmations(p_actor text) RETURNS text LANGUAGE sql AS
     SELECT count(*) || '|' || coalesce(string_agg(c.submission_id || '@' || c.confirmed_at, ','), '-')
       FROM app.my_team_submission_confirmations({z1}) c $q$)
 $$;
+-- The teacher's acceptance of the live submission; with an expected id, the decision.
+CREATE FUNCTION pg_temp.acceptance(p_actor text, p_expected text DEFAULT NULL) RETURNS text LANGUAGE sql AS $$
+  SELECT CASE WHEN r ~ '^ZD[0-9]{3}: ' THEN substr(r, 1, 5) ELSE r END
+    FROM (SELECT pg_temp.ask(p_actor, format(
+      $q$ SELECT (accepted_at IS NOT NULL)::text FROM app.submission_acceptance('doc-a', %L) $q$, p_expected)) AS r) x
+$$;
 -- What a member's confirmation reads: the submission and its server time.
 CREATE FUNCTION pg_temp.confirmed() RETURNS text LANGUAGE sql AS $$
   SELECT '1|' || id || '@' || requested_at FROM evidence.submission WHERE assignment_id = pg_temp.id('z1')
@@ -203,6 +209,20 @@ FROM (VALUES ('nina'), ('boris')) AS a (who);
 SELECT is(pg_temp.confirmations(a.who), '0|-', a.who || ' has no confirmation')
 FROM (VALUES ('nina'), ('boris'), ('vesna')) AS a (who);
 
+-- The acceptance: the teacher decides, every current member reads it, no member decides.
+SELECT is(pg_temp.acceptance(a.who), 'false', a.who || ' reads that the team''s submission is not accepted yet')
+FROM (VALUES ('ana'), ('dora'), ('vesna')) AS a (who);
+SELECT is(pg_temp.acceptance(a.who, pg_temp.id('submission')::text), 'ZD403', a.who || ', a member, does not accept it')
+FROM (VALUES ('ana'), ('dora')) AS a (who);
+SELECT is(pg_temp.acceptance(a.who, pg_temp.id('submission')::text), 'ZD404', a.who || ', not a member, does not either')
+FROM (VALUES ('nina'), ('boris')) AS a (who);
+SELECT is((SELECT count(*)::integer FROM evidence.submission_acceptance), 0, 'so nothing is accepted');
+SELECT is(pg_temp.acceptance('vesna', pg_temp.id('submission')::text), 'true', 'Vesna, the teacher, accepts it');
+SELECT is(pg_temp.acceptance(a.who), 'true', a.who || ' reads the acceptance')
+FROM (VALUES ('ana'), ('dora')) AS a (who);
+SELECT is(pg_temp.acceptance(a.who), 'ZD404', a.who || ' reads no acceptance of it')
+FROM (VALUES ('nina'), ('boris')) AS a (who);
+
 -- A member who joins later is a current member without a confirmation.
 SELECT is(pg_temp.code('boris', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, pg_temp.id('team'))),
   'ok', 'Boris joins the team after the submission');
@@ -255,6 +275,15 @@ SELECT is(pg_temp.confirmations('ana'), '0|-', 'nor her confirmation');
 SELECT is(pg_temp.ask('ana', 'SELECT outcome FROM app.read_submission_record({request}::uuid)'), 'not_found', 'nor the record');
 SELECT is(pg_temp.history('dora'), 'submission:1:1:true withdrawal:1:1:true', 'Dora, still a member, reads the history');
 SELECT is(pg_temp.confirmations('dora'), pg_temp.confirmed(), 'and her confirmation');
+
+-- The team submits again without its former holder; only its members read the acceptance.
+INSERT INTO ref SELECT 'request2', split_part(r, ' ', 2) FROM (SELECT pg_temp.request('dora') AS r) x
+ WHERE split_part(r, ' ', 1) = 'requested';
+SELECT is(pg_temp.ask('dora', format('SELECT outcome FROM app.record_submission({request2}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
+  'recorded', 'Dora submits the team''s document again after Ana left');
+SELECT is(pg_temp.acceptance(a.who), 'false', a.who || ' reads the new attempt as undecided')
+FROM (VALUES ('dora'), ('boris')) AS a (who);
+SELECT is(pg_temp.acceptance('ana'), 'ZD404', 'Ana, the holder who left, reads no acceptance of it');
 
 -- The rows are only added. The owner cannot change or remove them either.
 SELECT is(pg_temp.ask_as('ductus_evidence', 'anon', $$ UPDATE evidence.team_submission SET submitted_at = now() RETURNING 1 $$),

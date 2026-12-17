@@ -152,7 +152,9 @@ SELECT bag_eq(
             -- F4-NAS-R16-SRV: the revision due date of the open return of a work.
             ('app.read_work_revision_due(text)'),
             -- NF-S-TIM-DOK-SRV-2: the keys the evidence read policies compare with (a team's shared document).
-            ('app.evidence_visible_keys(text,text)') $$,
+            ('app.evidence_visible_keys(text,text)'),
+            -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
+            ('app.my_team_submission_confirmations(uuid)') $$,
   'the web role executes exactly the expected evidence RPCs');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p

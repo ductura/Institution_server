@@ -338,7 +338,22 @@ $p$),
      $p$     AND w.principal_id = v_actor.user_id;
 $p$,
      $p$     AND app.team_submission_acts_for(w.assignment_id, w.principal_id, v_actor.user_id);
-$p$)
+$p$),
+    -- The teacher's acceptance (20261223930000): read by any current member, the
+    -- holder after leaving not; decided by the teacher only, as before.
+    (17, 'app.submission_acceptance(text,uuid)',
+     $p$  IF ctx.relation IS NULL OR ctx.student_is_student IS NOT TRUE THEN RAISE SQLSTATE 'ZD404'; END IF;
+$p$,
+     $p$  -- NF-S-TIM-DOK-SRV-3: of a team's document for any current member.
+  IF ctx.student_is_student IS NOT TRUE
+     OR (ctx.relation IS DISTINCT FROM 'teacher'
+         AND app.team_submission_acts_for(req.assignment_id, req.principal_id, actor.user_id) IS NOT TRUE) THEN
+    RAISE SQLSTATE 'ZD404';
+  END IF;
+$p$),
+    (18, 'app.submission_acceptance(text,uuid)',
+     $p$    IF ctx.relation <> 'teacher' OR$p$,
+     $p$    IF ctx.relation IS DISTINCT FROM 'teacher' OR$p$)
     ) AS t (n, fn, old, new);
 
   FOR i IN 1 .. pg_catalog.cardinality(v_fn) LOOP
@@ -368,6 +383,7 @@ REVOKE ALL ON FUNCTION app.read_submission_receipt(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.my_submission_reconstruction(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.withdraw_submission(uuid, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.attach_withdrawal_receipt(uuid, text, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.submission_acceptance(text, uuid) FROM PUBLIC;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;

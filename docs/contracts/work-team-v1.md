@@ -91,8 +91,9 @@ Predaja dokumenta tima ide postojećim rutama predaje; nova ruta ne postoji.
 - **Potvrda svakom članu.** Uz predaju baza upisuje po jedan redak za svakog sadašnjeg člana, s vremenom poslužitelja. Svaki član čita istu potpisanu potvrdu i prenosivi zapis kroz postojeće rute. U `student.submission-history.get` predaja dobiva aditivno polje `teamConfirmedAt`: vrijeme potvrde pozivatelja, `null` za člana koji je ušao nakon predaje, a izostaje za pojedinca. Povlačenje ga nikad nema.
 - **Zamrzavanje.** Predan dokument je zamrznut kao i vlastiti rad: commit je odbijen dok predaja nije povučena (pravilo 14).
 - **Povlačenje.** Povlači bilo koji sadašnji član. Povlačenje bilježi i člana koji ga je pokrenuo, a potvrda povlačenja nosi nositelja.
+- **Prihvaćanje.** Odluku nastavnika (`work.submission-acceptance.get`) čita svaki sadašnji član. Donosi je samo nastavnik.
 - **Izjava o GenUI-ju.** Za sada vrijedi nositeljeva izjava, a obavezna izjava i dalje blokira predaju (`ZD428`). Izjave ostalih članova i kasnu dopunu daje IZJAVA-SRV.
-- **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne predaje, ne povlači i ne čita stanje, povijest ni potvrdu tima. Njegov redak potvrde ostaje u bazi kao zapis, a čitaju ga samo sadašnji članovi. Prenosivi zapis zato treba preuzeti dok je član.
+- **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne predaje, ne povlači i ne čita stanje, povijest, potvrdu ni prihvaćanje tima. Njegov redak potvrde ostaje u bazi kao zapis, a čitaju ga samo sadašnji članovi. Prenosivi zapis zato treba preuzeti dok je član.
 - **Granice.** Rok i iznimka računaju se za člana koji je kliknuo. Nastavnička povijest predaje vodi se po nositelju.
 
 ## Zajednička pravila ruta
