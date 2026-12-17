@@ -3844,6 +3844,20 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "revision": number; "kind": "personal" | "must" | "sugg" | "praise"; "state": "draft" | "confirmed"; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "text": string; "rev": number; "createdAt": string; "updatedAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
+  "teacher.version-reading-progress.get": {
+    params: { "documentId": string; "revision": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "chapters": ({ "nodeId": string; "readAt": string })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "teacher.version-reading-progress.put": {
+    params: { "documentId": string; "revision": string };
+    query: undefined;
+    body: { "chapters": (string)[] };
+    success: { status: 200; body: { "chapters": ({ "nodeId": string; "readAt": string })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "teacher.work-conclusion-draft.get": {
     params: { "documentId": string };
     query: undefined;
@@ -3962,6 +3976,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "documentId": string; "studentId": string; "studentName": string | null; "assignmentId": string; "state": "predano" | "nije_predano" | "nakon_roka" | "ceka"; "prevDocumentId": string | null; "nextDocumentId": string | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.work.submission-version.get": {
+    params: { "documentId": string; "revision": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number; "round": number; "current": boolean; "document": string }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
   "teacher.work.submitted-version.get": {
     params: { "documentId": string; "revision": string };

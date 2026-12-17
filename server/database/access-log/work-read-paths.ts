@@ -153,6 +153,8 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
       "server/database/portable-record/portable-record.ts",
       // NF-S-REPOZITORIJ-SRV: the student owner's own submitted text for the repository package; no log row.
       "server/database/repository-package/index.ts",
+      // SRV-PREDANO-7: the teacher's read of a submitted version; the RPC writes the replay row.
+      "server/database/teacher-submission-version/index.ts",
       "server/database/work-export/work-export.ts",
     ],
   },

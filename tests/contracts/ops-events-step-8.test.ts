@@ -243,6 +243,7 @@ import {
   createTeacherStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createTeacherSubmissionVersionRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createTeacherWorkRoutesFor,
@@ -698,6 +699,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherStudioRoutesFor", () => createTeacherStudioRoutesFor(STAND_IN)],
   ["createStudioExchangeRoutesFor", () => createStudioExchangeRoutesFor(STAND_IN)],
   ["createTeacherReadingProgressRoutesFor", () => createTeacherReadingProgressRoutesFor(STAND_IN)],
+  [
+    "createTeacherSubmissionVersionRoutesFor",
+    () => createTeacherSubmissionVersionRoutesFor(STAND_IN),
+  ],
   ["createWorkRevisionDueRoutesFor", () => createWorkRevisionDueRoutesFor(STAND_IN)],
   ["createWorkConclusionRoutesFor", () => createWorkConclusionRoutesFor(STAND_IN)],
   ["createSourceLookupRouteFor", () => [createSourceLookupRouteFor(STAND_IN, {})]],

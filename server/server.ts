@@ -82,6 +82,7 @@ import {
   createTeacherStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createTeacherSubmissionVersionRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
@@ -621,6 +622,8 @@ async function main(): Promise<void> {
       ...createStudioExchangeRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
       ...createTeacherReadingProgressRoutesFor(databases.main),
+      // An earlier submitted version and the reading progress per version (SRV-PREDANO-7).
+      ...createTeacherSubmissionVersionRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
