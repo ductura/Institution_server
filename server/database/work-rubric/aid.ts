@@ -1,6 +1,6 @@
 // STUDIO-07-SRV (Ductura Studio 60, functions 11, 12 and 19): the database port of the teacher's
 // own aids on a criterion of a work, the passages linked to it and the reasoned examples kept
-// beside it (20261223990000). Each call is one withActor transaction over one RPC of schema
+// beside it (20261224020000). Each call is one withActor transaction over one RPC of schema
 // collaboration; the RPCs decide who may (a teacher of the work, and only the author reads the
 // rows). The answer is a closed status, never a database message or SQLSTATE: ZD401 is
 // unauthenticated, ZD403 not_found (one answer for "not yours", "not there", "no relation" and

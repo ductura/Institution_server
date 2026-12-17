@@ -85,6 +85,7 @@ import {
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
   createTeacherSubmissionVersionRoutesFor,
+  createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
@@ -233,6 +234,7 @@ import {
   createCommentRoutesFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
+  createWorkDefenceRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -629,6 +631,8 @@ async function main(): Promise<void> {
       ...createTeacherReadingProgressRoutesFor(databases.main),
       // An earlier submitted version and the reading progress per version (SRV-PREDANO-7).
       ...createTeacherSubmissionVersionRoutesFor(databases.main),
+      // The teacher confirms a consultation record and downloads the confirmed minutes (SRV-PREDANO-8).
+      ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
@@ -705,6 +709,8 @@ async function main(): Promise<void> {
       ...createTeacherNotesRoutesFor(databases.main),
       // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
       ...createTeacherDefenceQuestionsRoutesFor(databases.main),
+      // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+      ...createWorkDefenceRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.

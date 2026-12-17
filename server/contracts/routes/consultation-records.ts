@@ -19,23 +19,25 @@ const END = "(?![\\s\\S])";
 const WorkId = Type.String({
   pattern: `^(?!\\s)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)${END}`,
 });
-const RecordId = Type.String({
+export const RecordId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 });
 /** A calendar date; that it exists is the server's (422). */
-const HeldOn = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" });
-const Revision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+export const HeldOn = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" });
+export const Revision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
 /** 1 to 200 code points with a non-space; NFC, control and bidi characters stay the server's (422). */
-const Topic = Type.String({
+export const Topic = Type.String({
   pattern: `^(?=[\\s\\S]*\\S)(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,200}${END}`,
 });
 /** 0 to 2000 code points. */
-const Agreement = Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,2000}${END}` });
+export const Agreement = Type.String({
+  pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){0,2000}${END}`,
+});
 /** 1 to 2000 code points with a non-space. */
-const AdditionText = Type.String({
+export const AdditionText = Type.String({
   pattern: `^(?=[\\s\\S]*\\S)(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,2000}${END}`,
 });
-const Minute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$" });
+export const Minute = Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$" });
 /**
  * F4 wave 2 #2 (1.3): the time the meeting was held, an optional field of the
  * body besides the four the summary names (the summary text stays as it is,

@@ -271,6 +271,12 @@ const CREATE_CONSULTATION: Step = {
     agreement: "Dodati zaključak.",
   },
 };
+const CONFIRM_CONSULTATION: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/confirmation`,
+  as: "nastavnik",
+  method: "POST",
+  headers: ORIGIN,
+};
 const ASSISTANT_MATCH_POST: Step = {
   path: `/api/v1/works/${IDS.document}/assistant-match`,
   as: "student",
@@ -813,6 +819,38 @@ const DEFENCE_QUESTION_STEP: Step = {
   as: "nastavnik",
   headers: ORIGIN,
   body: { text: "Koga uzorak ne obuhvaća?", anchor: null },
+};
+
+const DEFENCE_CLAIM = {
+  nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+  quote: "izmišljeni uzorak od 120 studenata",
+  prefix: "",
+  suffix: "",
+  startHint: 0,
+  endHint: 34,
+};
+const DEFENCE_OPEN_STEP: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/defence`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    action: "open",
+    round: 1,
+    after: 0,
+    question: "Izmišljeno pitanje?",
+    claim: DEFENCE_CLAIM,
+  },
+};
+const DEFENCE_REPLY_STEP: Step = {
+  path: `/api/v1/student/works/${IDS.document}/defence`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    round: 1,
+    after: 1,
+    argument: "Izmišljeno obrazloženje.",
+    evidence: { ...DEFENCE_CLAIM, quote: "izmišljena anketa", startHint: 40, endHint: 57 },
+  },
 };
 
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
@@ -4322,6 +4360,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/teacher/works/${IDS.document}/defence-questions`, as: "nastavnik" },
   },
   "teacher.defence-questions.post": { request: DEFENCE_QUESTION_STEP },
+  "work.defence.get": {
+    before: [DEFENCE_OPEN_STEP, DEFENCE_REPLY_STEP],
+    request: { path: `/api/v1/works/${IDS.document}/defence`, as: "student" },
+  },
+  "teacher.defence.post": { request: DEFENCE_OPEN_STEP },
+  "student.defence.post": { before: [DEFENCE_OPEN_STEP], request: DEFENCE_REPLY_STEP },
   "teacher.note.delete": {
     before: [NOTE_STEP],
     request: {
@@ -4710,6 +4754,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
+  // SRV-PREDANO-8: the teacher confirms a consultation record and downloads the minutes.
+  "teacher.consultation-record-confirmation.post": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION],
+    request: CONFIRM_CONSULTATION,
+  },
+  "teacher.consultation-record-confirmations.get": {
+    before: [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION, CONFIRM_CONSULTATION],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/consultation-record-confirmations`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.consultation-minutes-export.get": {
+    before: [
+      commit("izmisljena-transakcija-1", 0),
+      CREATE_CONSULTATION,
+      ADD_TASK,
+      CONFIRM_CONSULTATION,
+    ],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/consultation-records/000000c0-0000-4000-8000-000000000001/minutes`,
+      as: "nastavnik",
     },
   },
   "student.working-criteria.get": {
@@ -6097,4 +6165,31 @@ it("returns a submitted work for revision and lets the student submit anew (SRV-
   expect(JSON.parse((await run(state, read)).body)).toEqual({ state: "none" });
   expect((await run(state, scenario.request)).status).toBe(409);
   expect((await run(state, SUBMIT)).status).toBe(200);
+});
+
+// SRV-PREDANO-8: only the teacher confirms, once; the copy keeps what was there and
+// the student answer is read live.
+it("confirms a consultation record once and downloads the copy kept then", async () => {
+  const state = createState();
+  for (const step of [commit("izmisljena-transakcija-1", 0), CREATE_CONSULTATION, ADD_TASK]) {
+    expect((await run(state, step)).status).toBeLessThan(300);
+  }
+  const minutes = SCENARIOS["teacher.consultation-minutes-export.get"].request;
+  // Not confirmed yet: the same 404 as for anyone else.
+  expect((await run(state, minutes)).status).toBe(404);
+  expect((await run(state, { ...CONFIRM_CONSULTATION, as: "student" })).status).toBe(404);
+  expect((await run(state, { ...CONFIRM_CONSULTATION, as: "student-2" })).status).toBe(404);
+  const confirmed = await run(state, CONFIRM_CONSULTATION);
+  expect(confirmed.status).toBe(201);
+  expect(JSON.parse(confirmed.body)).toMatchObject({ additionCount: 0, taskCount: 1 });
+  expect((await run(state, CONFIRM_CONSULTATION)).status).toBe(409);
+  // A task added after the confirmation stays out of the copy.
+  expect((await run(state, ADD_TASK)).status).toBe(201);
+  const file = await run(state, minutes);
+  expect(file.status).toBe(200);
+  expect(contractProblems("teacher.consultation-minutes-export.get", file)).toEqual([]);
+  const body = JSON.parse(file.body);
+  expect(body.tasks).toHaveLength(1);
+  expect(body.studentAnswer).toBeNull();
+  expect((await run(state, { ...minutes, as: "student" })).status).toBe(404);
 });

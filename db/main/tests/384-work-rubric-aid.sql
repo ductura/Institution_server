@@ -1,5 +1,5 @@
 -- STUDIO-07-SRV (Ductura Studio 60, functions 11, 12, 19): the teacher's own aids on a criterion
--- of a work, linked passages and reasoned examples (20261223990000). Personas and documents of the
+-- of a work, linked passages and reasoned examples (20261224020000). Personas and documents of the
 -- shared fixture, all invented: Vesna teaches K1 and Ana's work doc-a belongs to its assignment z1;
 -- Marko teaches K1 too in this test; Petra teaches K3 of fak-b where Tomo studies (doc-b).
 -- Only the author reads a row, and only while a teacher of the work; the student of the work,

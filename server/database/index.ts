@@ -1213,6 +1213,13 @@ export {
   type TeacherDefenceQuestions,
 } from "./teacher-defence-questions/index.ts";
 export {
+  createWorkDefence,
+  DEFENCE_KINDS,
+  type DefenceAct,
+  type DefenceEvent,
+  type WorkDefence,
+} from "./work-defence/index.ts";
+export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
   type Assessment as WorkingCriterionAssessment,
@@ -1241,6 +1248,16 @@ export {
   createTeacherVersionReadingProgress,
   type TeacherVersionReadingProgress,
 } from "./teacher-version-reading-progress/index.ts";
+export {
+  createConsultationMinutes,
+  type ConfirmAnswer,
+  type ConfirmedMinutes,
+  type ConsultationMinutes,
+  type ListConfirmationsAnswer,
+  type ListedConfirmation,
+  type MinutesAnswer,
+  type MinutesCopy,
+} from "./consultation-minutes/index.ts";
 export {
   createTeacherSubmissionVersion,
   roundOf,
