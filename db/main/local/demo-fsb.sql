@@ -6,17 +6,17 @@
 -- psql guard below and replaces the issuer, as for demo-bogato.sql.
 --
 -- Nothing about FSB is in application code: the institution comes from the
--- home organisation fsb.hr that the fake provider releases for these accounts
+-- home organisation fsb.demo.ductus.test that the fake provider releases for these accounts
 -- (packages/test-fakes/oidc/accounts.ts), and everything below is rows tied
 -- to that institution. All people, courses and works are invented.
 --
 -- Contents (academic year 2026/2027):
--- * the institution fsb (aai_home_org fsb.hr), its display name, issuer,
+-- * the institution fsb (aai_home_org fsb.demo.ductus.test), its display name, issuer,
 --   evidence domain, work rules and exam terms;
 -- * an administratorica (demo-fsb-admin) and three teachers with a login;
 -- * six courses (Nauka o čvrstoći, Termodinamika, Mehanika fluida, Elementi
 --   konstrukcija, Tehnologija materijala, Brodske konstrukcije), each with an
---   assignment and a deadline; studentica 2 (Marta Antolić, preddiplomski
+--   assignment and a deadline; studentica 2 (Marta Kotlić, preddiplomski
 --   studij Strojarstvo) is enrolled in all of them;
 -- * a bachelor-thesis mentorship for her with a proposed thesis topic.
 --
@@ -28,7 +28,7 @@ SELECT pg_catalog.inet_server_addr() IS NULL AS local_socket \gset
   DO $$ BEGIN RAISE EXCEPTION 'db/main/local/demo-fsb.sql is for the local stack only'; END $$;
 \endif
 
-INSERT INTO identity.institution (slug, aai_home_org) VALUES ('fsb', 'fsb.hr')
+INSERT INTO identity.institution (slug, aai_home_org) VALUES ('fsb', 'fsb.demo.ductus.test')
 ON CONFLICT (slug) DO UPDATE SET aai_home_org = EXCLUDED.aai_home_org;
 
 INSERT INTO identity.institution_issuer (institution_id, oidc_issuer)
@@ -65,13 +65,13 @@ SELECT i.id, 'local' FROM identity.institution i
 DO $fsb$
 DECLARE
   c_issuer constant text := 'http://localhost:8090';
-  c_home_org constant text := 'fsb.hr';
+  c_home_org constant text := 'fsb.demo.ductus.test';
   c_year constant text := '2026/2027';
   -- 1 administratorica, 2-4 teachers, 5 studentica 2.
   c_subjects constant text[] := ARRAY['demo-fsb-admin', 'demo-fsb-nastavnik', 'demo-fsb-nastavnica',
     'demo-fsb-docent', 'demo-student-2'];
   c_given constant text[] := ARRAY['Dubravka', 'Tomislav', 'Jelena', 'Ivan', 'Marta'];
-  c_family constant text[] := ARRAY['Šarić', 'Vukelić', 'Kovačić', 'Marinić', 'Antolić'];
+  c_family constant text[] := ARRAY['Upravić', 'Strojić', 'Brodić', 'Zavarić', 'Kotlić'];
   c_staff constant integer := 4;
   c_courses constant text[] := ARRAY[
     'Nauka o čvrstoći', 'Termodinamika', 'Mehanika fluida',
@@ -97,7 +97,7 @@ DECLARE
     'Ljetni ispitni rok', 'Jesenski ispitni rok'];
   c_term_days constant date[] := ARRAY[DATE '2027-01-26', DATE '2027-02-09', DATE '2027-06-22',
     DATE '2027-09-07'];
-  c_term_source constant text := 'https://fsb.hr/ispitni-rokovi';
+  c_term_source constant text := 'https://fsb.demo.ductus.test/ispitni-rokovi';
   c_thesis_topic constant text := 'Proračun čvrstoće tlačne posude s ulaznim priključkom';
   c_open_topic constant text := 'Proračun i konstrukcija tlačne posude';
   v_institution uuid;

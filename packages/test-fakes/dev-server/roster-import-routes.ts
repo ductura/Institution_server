@@ -17,7 +17,7 @@ import type { Account, AccountKey, State } from "./state.ts";
 /** The invented identifier of each account of the fake. */
 export const FAKE_AAI_IDENTIFIERS: Readonly<Record<AccountKey, string>> = {
   student: "demo-student@demo.ductus.test",
-  "student-2": "demo-student-2@demo.ductus.test",
+  "student-2": "demo-student-12@demo.ductus.test",
   nastavnik: "demo-teacher@demo.ductus.test",
   "nastavnik-2": "demo-teacher-2@demo.ductus.test",
   administrator: "demo-admin@demo.ductus.test",

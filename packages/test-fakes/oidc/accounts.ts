@@ -53,7 +53,7 @@ export const DEMO_HOME_ORG_B = "b.demo.ductus.test";
 // The third invented institution: Fakultet strojarstva i brodogradnje, Sveučilište u
 // Zagrebu (db/main/local/demo-fsb.sql). The institution comes from the account's
 // home organisation, never from code.
-export const DEMO_HOME_ORG_FSB = "fsb.hr";
+export const DEMO_HOME_ORG_FSB = "fsb.demo.ductus.test";
 
 // hrEdu004 values (NEPROVJERENO, see TEACHER_AFFILIATIONS in
 // src/server/auth/claims.ts). A teacher affiliation is the right to have a
@@ -69,12 +69,12 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
     affiliation: STUDENT,
     homeOrg: DEMO_HOME_ORG,
   }),
-  // Studentica 2 studies at FSB (home organisation fsb.hr); the former
+  // Studentica 2 studies at FSB (home organisation fsb.demo.ductus.test); the former
   // demo-fakultet student of this slot is demo-student-12.
   "demo-student-2": Object.freeze({
     name: "Demo student 2",
     givenName: "Marta",
-    familyName: "Antolić",
+    familyName: "Kotlić",
     affiliation: STUDENT,
     homeOrg: DEMO_HOME_ORG_FSB,
   }),
@@ -207,28 +207,28 @@ export const ACCOUNTS: Readonly<Record<string, DemoAccount>> = Object.freeze({
   "demo-fsb-admin": Object.freeze({
     name: "FSB: administratorica",
     givenName: "Dubravka",
-    familyName: "Šarić",
+    familyName: "Upravić",
     affiliation: STAFF,
     homeOrg: DEMO_HOME_ORG_FSB,
   }),
   "demo-fsb-nastavnik": Object.freeze({
     name: "FSB: nastavnik mehanike",
     givenName: "Tomislav",
-    familyName: "Vukelić",
+    familyName: "Strojić",
     affiliation: STAFF,
     homeOrg: DEMO_HOME_ORG_FSB,
   }),
   "demo-fsb-nastavnica": Object.freeze({
     name: "FSB: nastavnica termodinamike",
     givenName: "Jelena",
-    familyName: "Kovačić",
+    familyName: "Brodić",
     affiliation: STAFF,
     homeOrg: DEMO_HOME_ORG_FSB,
   }),
   "demo-fsb-docent": Object.freeze({
     name: "FSB: docent brodogradnje",
     givenName: "Ivan",
-    familyName: "Marinić",
+    familyName: "Zavarić",
     affiliation: STAFF,
     homeOrg: DEMO_HOME_ORG_FSB,
   }),
