@@ -119,6 +119,7 @@ import {
   questionnaireRoutes,
   workRevisionDueRoutes,
   workRubricRoutes,
+  workRubricAidRoutes,
   teacherSourcesRoutes,
   teacherWorkRoutes,
   teacherWorkSubmittedVersionRoutes,
@@ -767,6 +768,7 @@ export {
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
+export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
 export {
   NotificationId,
@@ -1004,6 +1006,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
   ...workRubricRoutes,
+  ...workRubricAidRoutes,
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,

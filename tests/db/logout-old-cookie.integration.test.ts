@@ -3430,6 +3430,24 @@ const SESSION_ROUTES = {
     body: () => ({ level: 1, note: null }),
     live: 404,
   },
+  "teacher.work-rubric-aids.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-aids",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-rubric-passages.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages",
+    body: () => ({ passages: ["blok-1"] }),
+    live: 404,
+  },
+  "teacher.work-rubric-examples.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/examples",
+    body: () => ({ examples: [] }),
+    live: 404,
+  },
   "teacher.exercise-rubric-publication.put": {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-publication",

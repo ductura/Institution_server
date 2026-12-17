@@ -5508,7 +5508,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_revision_requests_due(text)'),
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
-  ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  ('collaboration.list_work_rubric(text)'), ('collaboration.list_work_rubric_aid(text)'), ('collaboration.list_working_criteria(text)'),
   -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
   -- 383-studio-exchange.sql covers role, relation and both participants on every operation.
   ('collaboration.get_studio_exchange(text,text)'), ('collaboration.write_studio_exchange(text,text,text)'),
@@ -5561,7 +5561,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
   ('collaboration.rereview_revision_request(uuid,bigint)'),
   ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
-  ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
+  ('collaboration.save_work_rubric_mark(text,text,smallint,text)'), ('collaboration.save_work_rubric_aid(text,text,text,jsonb)'),
   ('collaboration.save_working_criterion(text,text,smallint,text)'), ('collaboration.send_revision(text,text)'),
   ('collaboration.set_direct_edit(text,text)'), ('collaboration.set_work_reading_place(text,jsonb)'),
   ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),

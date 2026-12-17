@@ -27,7 +27,7 @@ Oduzimanjem se „<5” ne smije moći izračunati. Odgovor nosi zbrojeve istih 
 
 ## Dodatak: tjedan, studijski program i ukupni zbrojevi (SRV-IZVJESCA-USTANOVE-DODATAK)
 
-Studio II (vlasnik 13. 12. 2026.), nalog Ductus#2074 c.7822961715. API 1.364.0, aditivno. Postojeće dvije rute ostaju kakve jesu (upit samo `academicYear`): `contracts:breaking` odbija nove parametre upita na postojećoj ruti, pa filtri dolaze kao nove rute.
+Studio II (vlasnik 13. 12. 2026.), nalog Ductus#2074 c.7822961715. API 1.365.0, aditivno. Postojeće dvije rute ostaju kakve jesu (upit samo `academicYear`): `contracts:breaking` odbija nove parametre upita na postojećoj ruti, pa filtri dolaze kao nove rute.
 
 ### Rute
 
@@ -43,7 +43,7 @@ Studio II (vlasnik 13. 12. 2026.), nalog Ductus#2074 c.7822961715. API 1.364.0, 
 
 ### Skrivanje
 
-Funkcija `app.read_thesis_report_filtered` (migracija `20261224020000_thesis_report_filters.sql`) vraća serveru sirove zbrojeve svake godine i svakog programa; argumente samo provjerava (ZD404, ZD422), ne filtrira. Server odlučuje skrivanje jednom nad svim odsječcima koje čitatelj može tražiti u istom trenutku: svaka godina i sve godine, svaki program i svi programi, i ukupni zbrojevi (zbroj svih godina). Odgovor bez programa zbroj je odgovora po programima, a ukupni zbroj zbroj je godina; te jednakosti ulaze u provjeru oduzimanjem kao i dosadašnje.
+Funkcija `app.read_thesis_report_filtered` (migracija `20261224030000_thesis_report_filters.sql`) vraća serveru sirove zbrojeve svake godine i svakog programa; argumente samo provjerava (ZD404, ZD422), ne filtrira. Server odlučuje skrivanje jednom nad svim odsječcima koje čitatelj može tražiti u istom trenutku: svaka godina i sve godine, svaki program i svi programi, i ukupni zbrojevi (zbroj svih godina). Odgovor bez programa zbroj je odgovora po programima, a ukupni zbroj zbroj je godina; te jednakosti ulaze u provjeru oduzimanjem kao i dosadašnje.
 
 Skrivanje ide u dva koraka. Prvo se, kao do sada, odlučuje samo nad izvješćem bez programa (rute od prije daju iste brojeve kao prije ovog dodatka). Zatim se, uz to skrivanje, štite programi i zbrojevi: dok mala skupina ima prikazanog susjeda kojeg pokazuje samo suženi odgovor ili zbroj, skriva se on, a broj samog izvješća tek kad takvog nema. Prag „<5” i pravila skrivanja su ista; ako pokrivač ne nađe skrivanje ili premaši proračun, odgovor je 503.
 

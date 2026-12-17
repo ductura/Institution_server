@@ -545,6 +545,7 @@ export {
 } from "./teacher-consultation-minutes.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
+export { workRubricAidRoutes } from "./work-rubric-aid.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,

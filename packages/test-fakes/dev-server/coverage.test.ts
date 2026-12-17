@@ -5023,6 +5023,36 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { level: 1, note: "Napomena." },
     },
   },
+  "teacher.work-rubric-aids.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/rubric-aids`, as: "nastavnik" },
+  },
+  "teacher.work-rubric-passages.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/passages`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { passages: ["blok-1", "blok-2"] },
+    },
+  },
+  "teacher.work-rubric-examples.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/examples`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        examples: [
+          {
+            kind: "good",
+            title: "Izmišljeni navod",
+            text: "Izmišljeni odlomak.",
+            why: "Izmišljeno obrazloženje.",
+          },
+        ],
+      },
+    },
+  },
   "teacher.exercise-rubric-publication.put": {
     prepare(state) {
       state.assignments.find((assignment) => assignment.id === IDS.assignment)!.content.isPractice =

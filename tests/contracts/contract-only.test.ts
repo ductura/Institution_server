@@ -1393,6 +1393,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     call: "...createWorkRubricRoutesFor(databases.main, recordTeaching)",
     ids: [
+      "teacher.work-rubric-aids.get",
+      "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-examples.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.exercise-rubric-publication.put",
@@ -2054,6 +2057,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.questionnaire.get",
       "teacher.questionnaire.patch",
       "teacher.questionnaire-state.post",
+      "teacher.work-rubric-aids.get",
+      "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-examples.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.exercise-rubric-publication.put",
