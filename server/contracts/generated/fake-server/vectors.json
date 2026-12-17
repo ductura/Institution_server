@@ -95963,6 +95963,62 @@
             "group": "privacy"
           },
           {
+            "key": "editor.spellcheck",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "editor"
+          },
+          {
+            "key": "editor.line_width",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "uobicajeno",
+            "values": [
+              "usko",
+              "uobicajeno",
+              "siroko"
+            ],
+            "group": "editor"
+          },
+          {
+            "key": "editor.focus_default",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "editor"
+          },
+          {
+            "key": "editor.word_count",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "editor"
+          },
+          {
+            "key": "editor.reading_rate",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "1",
+            "values": [
+              "0.75",
+              "1",
+              "1.25",
+              "1.5"
+            ],
+            "group": "editor"
+          },
+          {
             "key": "network.session_idle_minutes",
             "levels": [
               "network_security"
