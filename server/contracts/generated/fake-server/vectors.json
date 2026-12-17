@@ -115420,14 +115420,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115459,14 +115459,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115498,14 +115498,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115537,14 +115537,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115574,7 +115574,7 @@
       "params": {
         "documentId": "izmisljeni-rad-0001"
       },
-      "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Izmišljeno obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"izmišljena anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":40}}"
+      "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":29}}"
     },
     "response": {
       "status": 413,
@@ -115633,14 +115633,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115673,14 +115673,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115737,7 +115737,7 @@
       "params": {
         "documentId": "izmisljeni-rad-0001"
       },
-      "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Izmišljeno obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"izmišljena anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":40}"
+      "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":29}"
     },
     "response": {
       "status": 400,
@@ -115764,7 +115764,7 @@
       "params": {
         "documentId": "izmisljeni-rad-0001"
       },
-      "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Izmišljeno obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"izmišljena anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":40}}"
+      "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":29}}"
     },
     "response": {
       "status": 415,
@@ -115793,14 +115793,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115832,10 +115832,10 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje.",
+        "argument": "Obrazloženje.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 40,
@@ -115871,14 +115871,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115910,14 +115910,14 @@
       "body": {
         "round": 1,
         "after": 1,
-        "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+        "argument": "Obrazloženje: uzorak je prigodan.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -115949,14 +115949,14 @@
       "body": {
         "round": 1,
         "after": 0,
-        "argument": "Izmišljeno obrazloženje iz stare kartice.",
+        "argument": "Obrazloženje iz stare kartice.",
         "evidence": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-          "quote": "izmišljena anketa provedena je u svibnju",
+          "quote": "anketa provedena je u svibnju",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 40
+          "endHint": 29
         }
       }
     },
@@ -167053,14 +167053,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167095,7 +167095,7 @@
         "round": 1,
         "after": 2,
         "question": "Kako ste to provjerili?",
-        "feedback": "Izmišljena povratna informacija."
+        "feedback": "Povratna informacija uz odgovor."
       }
     },
     "response": {
@@ -167162,7 +167162,7 @@
         "action": "conclude",
         "round": 1,
         "after": 6,
-        "feedback": "Izmišljeni zaključak obrane."
+        "feedback": "Zaključak obrane."
       }
     },
     "response": {
@@ -167227,14 +167227,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167267,14 +167267,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167307,14 +167307,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167344,7 +167344,7 @@
       "params": {
         "documentId": "izmisljeni-rad-0001"
       },
-      "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"izmišljeni uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":34}}"
+      "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":23}}"
     },
     "response": {
       "status": 413,
@@ -167404,14 +167404,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167445,14 +167445,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167509,7 +167509,7 @@
       "params": {
         "documentId": "izmisljeni-rad-0001"
       },
-      "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"izmišljeni uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":34}"
+      "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":23}"
     },
     "response": {
       "status": 400,
@@ -167536,7 +167536,7 @@
       "params": {
         "documentId": "izmisljeni-rad-0001"
       },
-      "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"izmišljeni uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":34}}"
+      "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":23}}"
     },
     "response": {
       "status": 415,
@@ -167566,14 +167566,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167609,11 +167609,11 @@
         "question": "   ",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167646,14 +167646,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -167686,14 +167686,14 @@
         "action": "open",
         "round": 1,
         "after": 0,
-        "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+        "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
         "claim": {
           "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-          "quote": "izmišljeni uzorak od 120 studenata",
+          "quote": "uzorak od 120 studenata",
           "prefix": "",
           "suffix": "",
           "startHint": 0,
-          "endHint": 34
+          "endHint": 23
         }
       }
     },
@@ -210768,14 +210768,14 @@
               {
                 "step": 1,
                 "kind": "open",
-                "text": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+                "text": "Pitanje: koga ovakav uzorak ne obuhvaća?",
                 "anchor": {
                   "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                  "quote": "izmišljeni uzorak od 120 studenata",
+                  "quote": "uzorak od 120 studenata",
                   "prefix": "",
                   "suffix": "",
                   "startHint": 0,
-                  "endHint": 34
+                  "endHint": 23
                 },
                 "feedback": null,
                 "own": false
@@ -210783,14 +210783,14 @@
               {
                 "step": 2,
                 "kind": "reply",
-                "text": "Izmišljeno obrazloženje: uzorak je prigodan.",
+                "text": "Obrazloženje: uzorak je prigodan.",
                 "anchor": {
                   "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-                  "quote": "izmišljena anketa provedena je u svibnju",
+                  "quote": "anketa provedena je u svibnju",
                   "prefix": "",
                   "suffix": "",
                   "startHint": 0,
-                  "endHint": 40
+                  "endHint": 29
                 },
                 "feedback": null,
                 "own": true
@@ -210800,20 +210800,20 @@
                 "kind": "follow_up",
                 "text": "Kako ste to provjerili?",
                 "anchor": null,
-                "feedback": "Izmišljena povratna informacija.",
+                "feedback": "Povratna informacija uz odgovor.",
                 "own": false
               },
               {
                 "step": 4,
                 "kind": "reply",
-                "text": "Usporedbom s izmišljenom tablicom.",
+                "text": "Usporedbom s tablicom.",
                 "anchor": {
                   "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-                  "quote": "izmišljena anketa provedena je u svibnju",
+                  "quote": "anketa provedena je u svibnju",
                   "prefix": "",
                   "suffix": "",
                   "startHint": 0,
-                  "endHint": 40
+                  "endHint": 29
                 },
                 "feedback": null,
                 "own": true
@@ -210829,14 +210829,14 @@
               {
                 "step": 6,
                 "kind": "reply",
-                "text": "Drukčije tumačenje otvara izmišljena tablica.",
+                "text": "Drukčije tumačenje otvara tablica.",
                 "anchor": {
                   "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-                  "quote": "izmišljena anketa provedena je u svibnju",
+                  "quote": "anketa provedena je u svibnju",
                   "prefix": "",
                   "suffix": "",
                   "startHint": 0,
-                  "endHint": 40
+                  "endHint": 29
                 },
                 "feedback": null,
                 "own": true
@@ -210846,7 +210846,7 @@
                 "kind": "conclude",
                 "text": null,
                 "anchor": null,
-                "feedback": "Izmišljeni zaključak obrane.",
+                "feedback": "Zaključak obrane.",
                 "own": false
               }
             ]
@@ -210858,14 +210858,14 @@
               {
                 "step": 1,
                 "kind": "open",
-                "text": "Izmišljeno drugo pitanje?",
+                "text": "Drugo pitanje?",
                 "anchor": {
                   "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                  "quote": "izmišljeni uzorak od 120 studenata",
+                  "quote": "uzorak od 120 studenata",
                   "prefix": "",
                   "suffix": "",
                   "startHint": 0,
-                  "endHint": 34
+                  "endHint": 23
                 },
                 "feedback": null,
                 "own": false

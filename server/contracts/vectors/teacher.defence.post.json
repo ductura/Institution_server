@@ -18,14 +18,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -60,7 +60,7 @@
           "round": 1,
           "after": 2,
           "question": "Kako ste to provjerili?",
-          "feedback": "Izmišljena povratna informacija."
+          "feedback": "Povratna informacija uz odgovor."
         }
       },
       "response": {
@@ -127,7 +127,7 @@
           "action": "conclude",
           "round": 1,
           "after": 6,
-          "feedback": "Izmišljeni zaključak obrane."
+          "feedback": "Zaključak obrane."
         }
       },
       "response": {
@@ -193,14 +193,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -234,14 +234,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -275,14 +275,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -313,7 +313,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"izmišljeni uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":34}}"
+        "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":23}}"
       },
       "response": {
         "status": 413,
@@ -375,14 +375,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -417,14 +417,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -483,7 +483,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"izmišljeni uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":34}"
+        "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":23}"
       },
       "response": {
         "status": 400,
@@ -511,7 +511,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"izmišljeni uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":34}}"
+        "rawBody": "{\"action\":\"open\",\"round\":1,\"after\":0,\"question\":\"Pitanje: koga ovakav uzorak ne obuhvaća?\",\"claim\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02\",\"quote\":\"uzorak od 120 studenata\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":23}}"
       },
       "response": {
         "status": 415,
@@ -542,14 +542,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -586,11 +586,11 @@
           "question": "   ",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -624,14 +624,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },
@@ -665,14 +665,14 @@
           "action": "open",
           "round": 1,
           "after": 0,
-          "question": "Izmišljeno pitanje: koga ovakav uzorak ne obuhvaća?",
+          "question": "Pitanje: koga ovakav uzorak ne obuhvaća?",
           "claim": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-            "quote": "izmišljeni uzorak od 120 studenata",
+            "quote": "uzorak od 120 studenata",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 34
+            "endHint": 23
           }
         }
       },

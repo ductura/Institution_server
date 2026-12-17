@@ -17,14 +17,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -57,14 +57,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -97,14 +97,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -137,14 +137,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -175,7 +175,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Izmišljeno obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"izmišljena anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":40}}"
+        "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":29}}"
       },
       "response": {
         "status": 413,
@@ -236,14 +236,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -277,14 +277,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -343,7 +343,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Izmišljeno obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"izmišljena anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":40}"
+        "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":29}"
       },
       "response": {
         "status": 400,
@@ -371,7 +371,7 @@
         "params": {
           "documentId": "izmisljeni-rad-0001"
         },
-        "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Izmišljeno obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"izmišljena anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":40}}"
+        "rawBody": "{\"round\":1,\"after\":1,\"argument\":\"Obrazloženje: uzorak je prigodan.\",\"evidence\":{\"nodeId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03\",\"quote\":\"anketa provedena je u svibnju\",\"prefix\":\"\",\"suffix\":\"\",\"startHint\":0,\"endHint\":29}}"
       },
       "response": {
         "status": 415,
@@ -401,14 +401,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -441,10 +441,10 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje.",
+          "argument": "Obrazloženje.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 40,
@@ -481,14 +481,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -521,14 +521,14 @@
         "body": {
           "round": 1,
           "after": 1,
-          "argument": "Izmišljeno obrazloženje: uzorak je prigodan.",
+          "argument": "Obrazloženje: uzorak je prigodan.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
@@ -561,14 +561,14 @@
         "body": {
           "round": 1,
           "after": 0,
-          "argument": "Izmišljeno obrazloženje iz stare kartice.",
+          "argument": "Obrazloženje iz stare kartice.",
           "evidence": {
             "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
-            "quote": "izmišljena anketa provedena je u svibnju",
+            "quote": "anketa provedena je u svibnju",
             "prefix": "",
             "suffix": "",
             "startHint": 0,
-            "endHint": 40
+            "endHint": 29
           }
         }
       },
