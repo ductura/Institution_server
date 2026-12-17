@@ -156,15 +156,63 @@ const patch = (person: Person, values: unknown) =>
     body: JSON.stringify({ values }),
   });
 type State = { values: { key: string; value: unknown; source: string }[]; changed?: string[] };
-// The two keys these cases write; POST-SRV-PRIKAZ-KLJUCEVI keys are checked apart.
+// The two keys these cases write; every other key must stay at its default.
 const WRITTEN = new Set(["notifications.email", "display.reduced_motion"]);
-const shown = (state: State) =>
-  state.values
-    .filter(({ key }) => WRITTEN.has(key))
-    .map(({ key, value, source }) => `${key}=${String(value)} ${source}`);
 const untouched = (state: State) =>
   state.values.filter(({ key }) => !WRITTEN.has(key)).every(({ source }) => source === "default");
-const DEFAULTS = ["notifications.email=true default", "display.reduced_motion=false default"];
+const shown = (state: State) =>
+  state.values.map(({ key, value, source }) => `${key}=${String(value)} ${source}`);
+// POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the view keys stay at their defaults here.
+const VIEW = [
+  "view.start_page=pocetna default",
+  "view.page_size=25 default",
+  "view.works_sort=rok default",
+  "view.calendar=tjedan default",
+  "view.show_completed=true default",
+  "shortcuts.enabled=true default",
+  "shortcuts.single_key=true default",
+  "shortcuts.preset=standardni default",
+];
+// POST-SRV-OBAVIJESTI-KANALI: channels per group and the reminder days, at their defaults.
+const GROUPS = ["rokovi", "komentari", "predaje", "poruke", "mentorstvo", "ustanova", "sustav"];
+const CHANNELS = [
+  ...GROUPS.map((group) => `notifications.email.${group}=true default`),
+  ...GROUPS.map((group) => `notifications.push.${group}=false default`),
+  "notifications.reminder_offsets=1_3 default",
+];
+// The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
+const REGION = [
+  "locale.time_zone=Europe/Zagreb default",
+  "locale.date_format=dd.mm.yyyy default",
+  "locale.time_format=24h default",
+  "locale.week_start=monday default",
+];
+// The privacy keys (POST-SRV-PRIVATNOST-KLJUCEVI) come after the region keys.
+const PRIVACY = [
+  "privacy.show_presence=true default",
+  "privacy.photo_visibility=institution default",
+];
+// The display and accessibility keys (POST-SRV-PRIKAZ-KLJUCEVI) are never written here either.
+const DISPLAY = [
+  "display.theme=system default",
+  "display.text_size=100 default",
+  "display.contrast=standard default",
+  "display.spacing=standard default",
+  "display.density=standard default",
+  "a11y.underline_links=false default",
+  "a11y.focus_strong=false default",
+  "a11y.announce=important default",
+  "a11y.font=standard default",
+];
+const DEFAULTS = [
+  "notifications.email=true default",
+  ...CHANNELS,
+  "display.reduced_motion=false default",
+  ...DISPLAY,
+  ...VIEW,
+  ...REGION,
+  ...PRIVACY,
+];
 const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
   student: [false, true],
   teacher: [false, false],
@@ -173,7 +221,11 @@ const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
 };
 const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
+  ...CHANNELS,
   `display.reduced_motion=${motion} personal`,
+  ...VIEW,
+  ...REGION,
+  ...PRIVACY,
 ];
 
 it("lets a student, teacher, administrator and network engineer write only their own rows", async () => {
@@ -213,7 +265,12 @@ it("removes a row so the default holds again, and repeating it changes nothing",
   expect(removed.changed).toEqual(["display.reduced_motion"]);
   expect(shown(removed)).toEqual([
     "notifications.email=false personal",
+    ...CHANNELS,
     "display.reduced_motion=false default",
+    ...DISPLAY,
+    ...VIEW,
+    ...REGION,
+    ...PRIVACY,
   ]);
   const again = (await (
     await patch("student", [{ key: "display.reduced_motion", value: null }])

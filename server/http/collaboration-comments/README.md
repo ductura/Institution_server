@@ -41,3 +41,7 @@ Ruta prvo provjerava sidro prema trenutačnom tekstu (`checkAnchor`) i pamti sa�
 `list` na prvom komentaru niti vraća `suggestion`: `{suggestionId, text, state}`, i nakon što student odluči. Na ostalim komentarima i na niti bez prijedloga vraća `null`. Studentova odluka ide kroz postojeće rute `/api/v1/suggestions/accept` i `/reject`. Prijedlog vrijedi samo za sidro s kojim je nit stvorena, ne za dodatna mjesta.
 
 Brisanje: nijedna funkcija ne briše nit s prijedlogom. `delete_comment` samo označava komentar obrisanim, a nacrt se ne može povezati s prijedlogom. Ključ zato nema `CASCADE` ni `SET NULL` (033).
+
+## Vrsta odmah objavljenog komentara
+
+Nastavnik rada pri otvaranju niti s poljem `revision` može dodati `kind` (`must`, `sugg`, `q` ili `praise`). To vrijedi za opći komentar, komentar sa sidrom i komentar s prijedlogom zamjene citata. Funkcija `collaboration.create_typed_comment` zapisuje vrstu samo uz početni komentar u istoj transakciji. Odgovori je ne nasljeđuju. Na popisu obje strane vide `kind` i `mandatory` (istinito za `must`). Vlasniku rada kao studentu nije dopušteno zadati vrstu (403), a nepoznata vrsta ili izostavljena revizija uz vrstu daju 422. Pozivi bez vrste ostaju nepromijenjeni.

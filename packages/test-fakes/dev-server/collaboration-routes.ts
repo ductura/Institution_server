@@ -210,7 +210,9 @@ export const COLLABORATION_HANDLERS: Handlers = {
     // create also takes an optional revision (INT-15-SRV) and, with an
     // anchor, an optional suggestion (ED-D-PRIJEDLOG-SRV).
     const keys: readonly string[] = COMMENT_KEYS[params.action];
-    const given = Object.keys(body).filter((key) => key !== "revision" && key !== "suggestion");
+    const given = Object.keys(body).filter(
+      (key) => key !== "revision" && key !== "suggestion" && key !== "kind",
+    );
     if (
       !hasKeys(body, keys) &&
       !(params.action === "create" && given.sort().join() === [...keys].sort().join())
@@ -230,6 +232,8 @@ export const COLLABORATION_HANDLERS: Handlers = {
     const at = now.toISOString();
     switch (params.action) {
       case "create": {
+        const kind = "kind" in body ? (body.kind ?? null) : null;
+        if (kind && reader !== "teacher") return { error: "forbidden" };
         // As create_revision_comment: a teacher must name a revision, which must
         // exist and be readable (here: 1 to the work's current revision).
         const revision = typeof input.revision === "number" ? input.revision : null;
@@ -261,6 +265,7 @@ export const COLLABORATION_HANDLERS: Handlers = {
           authorId: account.id,
           body: String(input.body),
           anchor,
+          kind,
           revision,
           at,
           deletedAt: null,
@@ -315,6 +320,8 @@ export const COLLABORATION_HANDLERS: Handlers = {
             state: state.threads.get(c.threadId) ?? "open",
             createdWindow: windowOf(c.at),
             revision: c.revision,
+            kind: c.kind ?? null,
+            mandatory: c.kind === "must",
             confirmed: state.confirmedThreads.has(c.threadId),
             // SRV-ED-KOM-VISE-MJESTA (D56): the further places, on the opening comment.
             also:

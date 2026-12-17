@@ -510,6 +510,8 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
       segments: record.map((segment) => segment.payload),
       resumeDocuments: { [resumeHash]: RESUME_TEXT },
       resolutions: {},
+      // SRV-VRACANJE-VERZIJE-DNEVNIK: no segment of this record is a recorded restore.
+      restores: {},
       // REPRO-SESIJE-SRV: the three segments of session-ana, accepted an hour ago.
       sessions: [
         {
@@ -520,6 +522,8 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
           endedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/),
         },
       ],
+      // SRV-PRIJEDLOG-DNEVNIK: no accepted teacher's suggestion in this record.
+      suggestions: {},
     });
 
     const dora = await ask("dora");
@@ -541,6 +545,8 @@ describe("replay over the API and the read RPCs (DAN-344 R3, PRODUCT 5 rule 5)",
       segments: [record[2]!.payload],
       resumeDocuments: { [resumeHash]: RESUME_TEXT },
       resolutions: {},
+      // SRV-VRACANJE-VERZIJE-DNEVNIK: no segment of this record is a recorded restore.
+      restores: {},
       sessions: [],
     });
     expect((await ask("vesna", { documentId, from: 3, head })).status).toBe(404);

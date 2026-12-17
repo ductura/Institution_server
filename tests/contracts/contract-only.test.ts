@@ -29,10 +29,12 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
   createAdminCourseRouteFor,
   createRosterImportRoutesFor,
+  createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherSubmissionDetailRouteFor,
@@ -40,8 +42,11 @@ import {
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
+  createTeacherEditorRoutesFor,
+  createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createMentorWorkloadRouteFor,
+  createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
   createInstitutionUsageRouteFor,
   createSessionsLiveRoutesFor,
@@ -113,9 +118,11 @@ import {
   createEventDisputeRoutesFor,
   createEventExplanationRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createPushRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
   createMessagesRoutesFor,
@@ -328,6 +335,14 @@ const NF_A_MENTOR_PRIJENOS = [
   "mentorship.transfer.post",
   "mentorship.mentor-changes.list.get",
 ];
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+const NF_A_MENTOR_ZAMJENA = [
+  "mentorship.substitution.post",
+  "mentorship.substitutions.get",
+  "mentorship.substitution-decision.post",
+  "mentorship.substitution-end.post",
+  "mentorship.substitute-notices.list.get",
+];
 const SRV_F4_MEN_R09 = ["mentorship.working-style.get", "mentorship.working-style.put"];
 // SRV-V19-DNEVNIK-RUTE: the six routes of the practice journal.
 const SRV_V19_DNEVNIK = [
@@ -352,17 +367,20 @@ const SRV_V19_GRUPA = [
   "student.work-team-document.get",
   "teacher.work-team-document.get",
 ];
-// SRV-V19-RECENZIJA-RUTE: the nine routes of the anonymous peer review.
+// SRV-V19-RECENZIJA-RUTE: the routes of the anonymous peer review.
 const SRV_V19_RECENZIJA = [
   "peer-review.round.put",
   "peer-review.round.get",
   "peer-review.allocate.post",
   "peer-review.teacher-overview.get",
+  "peer-review.review.get",
+  "peer-review.moderation.post",
   "peer-review.review-withdrawal.post",
   "student.peer-review-tasks.get",
   "student.peer-review-work.get",
   "student.peer-review.post",
   "student.peer-reviews-received.get",
+  "student.peer-review-response.post",
 ];
 // SRV-V18-KODIRANJE-SIFRARNIK: the four routes of the codebook of qualitative coding.
 const SRV_V18_SIFRARNIK = [
@@ -393,6 +411,8 @@ const SRV_F4_PLAN = [
   "work.plan.state.put",
 ];
 const SRV_MENTOR_2 = [
+  "work.submission-acceptance.get",
+  "work.submission-acceptance.put",
   "institution.thesis-forms.get",
   "institution.thesis-forms.post",
   "institution.thesis-settings.get",
@@ -561,6 +581,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    call: "...createMentorSubstitutionRoutesFor(databases.main)",
+    ids: NF_A_MENTOR_ZAMJENA,
+    routes: () => createMentorSubstitutionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // SRV-14: a course's new assignment and an assignment's next version.
     call: "createInstitutionAssignmentRoutesFor(databases.main, recordTeaching)",
     ids: ["institution.course-assignments.post", "institution.assignment-versions.post"],
@@ -587,6 +612,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createRosterImportRoutesFor(databases.main)",
     ids: ["institution.roster-imports.post", "institution.roster-import-confirm.post"],
     routes: () => createRosterImportRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-UVOZ-NASTAVNIKA-SRV: the administrator's teacher import, preview, confirmation and read.
+    call: "...createTeacherImportRoutesFor(databases.main)",
+    ids: [
+      "institution.teacher-imports.post",
+      "institution.teacher-import-confirm.post",
+      "institution.teacher-import.get",
+    ],
+    routes: () => createTeacherImportRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-V22-ISVU-POPIS: the trial ISVU source's courses and the preview of a course's students.
@@ -724,6 +759,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createMentorWorkloadRouteFor(NO_ACTOR).contract.id],
   },
   {
+    call: "createInstitutionReportsRouteFor(databases.main)",
+    ids: ["institution.reports-export.get"],
+    routes: () => [createInstitutionReportsRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     call: "createAppAdminRouteFor(databases.main)",
     ids: ["app-admin.me.get"],
     routes: () => [createAppAdminRouteFor(NO_ACTOR).contract.id],
@@ -737,6 +777,26 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.feedback-snippets.delete",
     ],
     routes: () => createFeedbackSnippetRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createTeacherEditorRoutesFor(databases.main)",
+    ids: [
+      "teacher.comment-bank-usage.get",
+      "teacher.comment-bank-use.post",
+      "work.revision-plans.get",
+      "work.revision-plans.post",
+      "work.revision-plan-steps.post",
+    ],
+    routes: () => createTeacherEditorRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    call: "...createRevisionPlanMarksRoutesFor(databases.main)",
+    ids: [
+      "work.marked-revision-plans.post",
+      "work.revision-plan-marks.get",
+      "work.revision-plan-review.post",
+    ],
+    routes: () => createRevisionPlanMarksRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createLektaFacultyRequestRoutesFor(databases.main)",
@@ -886,6 +946,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.student-data-exports.post",
       "institution.student-data-exports-approve.post",
       "student.data-export.get",
+      "student.data-exports.post",
     ],
     routes: () =>
       createStudentDataExportRoutesFor(NO_ACTOR as never, {}, ".").map(
@@ -1173,9 +1234,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "notifications.course-announcements.list.get",
       "notifications.assessment-objections.list.get",
       "notifications.retention-warnings.list.get",
+      "notifications.deadline-requests.list.get",
+      "notifications.institution-announcements.list.get",
       "notifications.read.post",
     ],
     routes: () => createNotificationsRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution.
+    call: "...createInstitutionAnnouncementRoutesFor(databases.main, process.env)",
+    ids: ["notifications.institution-announcements.post"],
+    routes: () =>
+      createInstitutionAnnouncementRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createNotificationsArchiveRoutesFor(databases.main)",
@@ -1209,6 +1279,17 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       createResearchAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map(
         (route) => route.contract.id,
       ),
+  },
+  {
+    call: "...createPushRoutesFor(databases.main, process.env)",
+    ids: [
+      "push.status.get",
+      "push.subscription.put",
+      "push.subscription.delete",
+      "push.preferences.get",
+      "push.preferences.put",
+    ],
+    routes: () => createPushRoutesFor(NO_ACTOR as never, {}).map((route) => route.contract.id),
   },
   {
     call: "...createCourseWeeklyPlanRoutesFor(databases.main, process.env, process.cwd())",
@@ -1690,6 +1771,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
+      ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",
@@ -1697,6 +1779,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-courses.post",
       "institution.roster-imports.post",
       "institution.roster-import-confirm.post",
+      "institution.teacher-imports.post",
+      "institution.teacher-import-confirm.post",
+      "institution.teacher-import.get",
       "institution.isvu-courses.get",
       "institution.isvu-roster-imports.post",
       "teacher.isvu-grades-preview.post",
@@ -1741,11 +1826,20 @@ describe("routes the entry point mounts itself", () => {
       "ops.pilot-metrics.get",
       "institution.usage-metrics.get",
       "institution.mentor-workload.get",
+      "institution.reports-export.get",
       "app-admin.me.get",
       "teacher.feedback-snippets.get",
       "teacher.feedback-snippets.post",
       "teacher.feedback-snippets.put",
       "teacher.feedback-snippets.delete",
+      "teacher.comment-bank-usage.get",
+      "teacher.comment-bank-use.post",
+      "work.revision-plans.get",
+      "work.revision-plans.post",
+      "work.revision-plan-steps.post",
+      "work.marked-revision-plans.post",
+      "work.revision-plan-marks.get",
+      "work.revision-plan-review.post",
       "lekta.faculty-requests.post",
       "app-admin.lekta-faculty-requests.get",
       "ops.institution-usage.get",
@@ -1799,6 +1893,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.student-data-exports.post",
       "institution.student-data-exports-approve.post",
       "student.data-export.get",
+      "student.data-exports.post",
       "student.deadline-history.get",
       "student.submission-withdrawal.post",
       "student.submission-withdrawal.get",
@@ -1884,7 +1979,10 @@ describe("routes the entry point mounts itself", () => {
       "notifications.course-announcements.list.get",
       "notifications.assessment-objections.list.get",
       "notifications.retention-warnings.list.get",
+      "notifications.deadline-requests.list.get",
+      "notifications.institution-announcements.list.get",
       "notifications.read.post",
+      "notifications.institution-announcements.post",
       "notifications.archive.post",
       "notifications.restore.post",
       "notifications.snooze.post",
@@ -1899,6 +1997,11 @@ describe("routes the entry point mounts itself", () => {
       "student.research-attachment.put",
       "work.research-attachment.get",
       "teacher.research-attachments.get",
+      "push.status.get",
+      "push.subscription.put",
+      "push.subscription.delete",
+      "push.preferences.get",
+      "push.preferences.put",
       "teacher.course-weekly-plan.get",
       "teacher.course-week.put",
       "teacher.course-week-materials.post",

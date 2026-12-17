@@ -167,6 +167,50 @@ it("writes a teacher's thread and its suggestion together and lists the decision
         null,
       ]);
 
+      // A teacher can attach the same kind to a published comment as to a
+      // draft, with or without a quote. A refusal leaves no partial writes.
+      const typed = {
+        documentId: DOCUMENT,
+        body: "Navedi izvor.",
+        revision: 1,
+        anchor: null,
+        kind: "must",
+      };
+      expect((await post(ana!, "create", typed)).status).toBe(403);
+      expect((await post(vesna!, "create", { ...typed, revision: 9 })).status).toBe(422);
+      expect(
+        (await post(vesna!, "create", { ...typed, anchor: ANCHOR, suggestion: ANCHOR.quote }))
+          .status,
+      ).toBe(422);
+      expect(await stored()).toBe("1|1");
+      for (const fields of [
+        { kind: "must" },
+        { kind: "q", anchor: ANCHOR },
+        { kind: "praise", anchor: ANCHOR },
+        { kind: "sugg", anchor: ANCHOR, suggestion: "odlomak" },
+      ]) {
+        const createdTyped = await post(vesna!, "create", { ...typed, ...fields });
+        expect(createdTyped.status).toBe(200);
+        const threadId = (createdTyped.json as { id: string }).id;
+        expect((await post(ana!, "reply", { threadId, body: "Hvala." })).status).toBe(200);
+        for (const who of [vesna!, ana!]) {
+          const result = await post(who, "list", { documentId: DOCUMENT });
+          expect(result.status).toBe(200);
+          const comments = (result.json as { comments: Record<string, unknown>[] }).comments;
+          expect(comments.filter((c) => c.threadId === threadId)).toMatchObject([
+            {
+              kind: fields.kind,
+              revision: 1,
+              mandatory: fields.kind === "must",
+              anchor: fields.anchor ?? null,
+              suggestion: fields.suggestion ? { text: fields.suggestion, state: "pending" } : null,
+            },
+            { kind: null, revision: 1, mandatory: false, suggestion: null },
+          ]);
+        }
+      }
+      expect(await stored()).toBe("5|2");
+
       // A submitted work takes no suggestion and keeps no thread of the attempt.
       await db.query(
         "SELECT pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$)",
@@ -192,7 +236,7 @@ it("writes a teacher's thread and its suggestion together and lists the decision
           ),
         ),
       ).rejects.toMatchObject({ code: "ZD409" });
-      expect(await stored()).toBe("1|1");
+      expect(await stored()).toBe("5|2");
     } finally {
       await server.close();
     }

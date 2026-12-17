@@ -136,6 +136,13 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
+  InstitutionAnnouncementNotificationsPage,
+  InstitutionAnnouncementInput,
+  InstitutionAnnouncementSent,
+  institutionAnnouncementPost,
+  notificationsInstitutionAnnouncementsGet,
+  INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
@@ -148,6 +155,11 @@ export {
 export { commentsRoutes } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
+// SRV-PREDANO-2: the mentor's own questions for the defence of a work.
+export {
+  DEFENCE_QUESTIONS_MAX,
+  teacherDefenceQuestionsRoutes,
+} from "./teacher-defence-questions.ts";
 // KOL-SRV-MODEL: the course page of a student.
 export { studentCoursePageRoutes } from "./student-course-page.ts";
 // KOL-SRV-PRAVILA: the teacher reads and enters the rules of the course page.
@@ -293,8 +305,17 @@ export {
 export { settingsRoutes } from "./settings.ts";
 export { supportRoutes } from "./support.ts";
 export {
+  MY_PROBLEM_REPORTS_PAGE,
+  myProblemReportsGet,
+  OPERATOR_PROBLEM_REPORT_STATES,
+  OPERATOR_PROBLEM_REPORTS_PAGE,
+  OperatorProblemReport,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  OwnProblemReport,
   PROBLEM_REPORTS_PAGE,
   ProblemReportInput,
+  problemReportEscalationsPost,
   problemReportStatusPost,
   problemReportsGet,
   problemReportsPost,
@@ -472,8 +493,45 @@ export {
   assistantSettingGet,
   assistantSettingRoutes,
 } from "./assistant-setting.ts";
-export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./student-data-export.ts";
+export {
+  EXPORT_ALREADY_OPEN,
+  EXPORT_ALREADY_OPEN_KEY,
+  OWN_EXPORT_ALREADY_OPEN,
+  OWN_EXPORT_ALREADY_OPEN_KEY,
+  OWN_EXPORT_DAILY_LIMIT,
+  OWN_EXPORT_DAILY_LIMIT_KEY,
+} from "./student-data-export.ts";
 export { teacherWorkingCriteriaRoutes, WORKING_CRITERION_IDS } from "./teacher-working-criteria.ts";
+export {
+  PRIVATE_NOTES_PER_WORK,
+  ParagraphId,
+  PrivateNote,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+  teacherPrivateNotesRoutes,
+  StudentTextNote,
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  TextNote,
+  TextNoteKind,
+  TextNoteState,
+  TextNoteText,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
+} from "./teacher-private-notes.ts";
+export {
+  STUDIO_STATE_BYTES,
+  teacherStudioGet,
+  teacherStudioPut,
+  teacherStudioRoutes,
+} from "./teacher-studio.ts";
+export {
+  READING_PROGRESS_MAX_CHAPTERS,
+  teacherReadingProgressRoutes,
+} from "./teacher-reading-progress.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
 export {
@@ -550,6 +608,20 @@ export {
   MENTOR_WORKLOAD_MAX_MENTORS,
   MentorWorkloadRow,
 } from "./mentor-workload.ts";
+// SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports of an institution as CSV.
+export {
+  INSTITUTION_REPORT_COLUMNS,
+  INSTITUTION_REPORT_FILES,
+  INSTITUTION_REPORT_MIN_GROUP,
+  INSTITUTION_REPORT_PROGRAMMES,
+  INSTITUTION_REPORT_WEEKS,
+  INSTITUTION_REPORTS,
+  type InstitutionReport,
+  type InstitutionReportProgramme,
+  institutionReportsExportGet,
+  institutionReportsRoutes,
+  IsoWeek,
+} from "./institution-reports.ts";
 export {
   institutionSessionsLiveGet,
   LiveSession,
@@ -660,6 +732,12 @@ export {
   MentorshipTransferPreview,
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
+  // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+  mentorSubstitutionRoutes,
+  MentorSubstitutionList,
+  MENTOR_SUBSTITUTIONS_MAX,
+  MentorSubstituteNotificationsPage,
+  MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 export {
@@ -810,10 +888,12 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   InfrastructureConnections,
   InfrastructureHost,
   InfrastructureMetrics,
   InfrastructurePoint,
+  InfrastructureServer,
   infrastructureMetricsGet,
   infrastructureMetricsRoutes,
   type InfrastructureConnectionState,
@@ -881,3 +961,61 @@ export {
 } from "./stanje-app.ts";
 // SRV-GDOCS: import from and export to Google Docs, off behind a switch.
 export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";
+// SRV-PUSH: Web Push subscriptions and switches, off behind a switch.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushRoutes,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
+} from "./push.ts";
+// SRV-ED-1: the teacher editor's template counts and revision plans.
+export {
+  COMMENT_BANK_MAX,
+  REVISION_PLAN_ITEM_TEXT_MAX,
+  REVISION_PLAN_ITEMS_MAX,
+  REVISION_PLAN_REASON_MAX,
+  REVISION_PLAN_STEPS_MAX,
+  REVISION_PLANS_MAX,
+  RevisionPlan,
+  RevisionPlanItem,
+  RevisionPlanStep,
+  revisionPlanStepsPost,
+  revisionPlansGet,
+  revisionPlansPost,
+  teacherCommentBankUsageGet,
+  teacherCommentBankUsePost,
+  teacherEditorRoutes,
+  TemplateUsage,
+} from "./teacher-editor.ts";
+// SRV-PREDANO-4: the mentor's closing review of a submitted work, published to the student.
+export {
+  studentWorkConclusionExportGet,
+  studentWorkConclusionGet,
+  teacherWorkConclusionDraftGet,
+  teacherWorkConclusionDraftPut,
+  teacherWorkConclusionExportGet,
+  teacherWorkConclusionGet,
+  teacherWorkConclusionPackagesPost,
+  teacherWorkConclusionPublishPost,
+  teacherWorkConclusionPut,
+  WORK_CONCLUSION_EXPORT_FORMAT,
+  WORK_CONCLUSION_MAX_LENGTH,
+  workConclusionRoutes,
+} from "./work-conclusion.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments and the student's review request.
+export {
+  MarkedRevisionPlan,
+  MarkedRevisionPlanItem,
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  REVISION_PLAN_REVIEW_MESSAGE_MAX,
+  RevisionPlanMark,
+  revisionPlanMarksGet,
+  revisionPlanMarksRoutes,
+  RevisionPlanReview,
+  revisionPlanReviewPost,
+} from "./revision-plan-marks.ts";
+export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";

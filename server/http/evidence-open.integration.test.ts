@@ -383,12 +383,25 @@ describe("Ductus open-route: the route over the real opener", () => {
     const answer = await post(`{"assignmentId":"${A1}","start":true}`);
     expect(answer.status).toBe(200);
     const body = JSON.parse(answer.body) as Record<string, unknown>;
+    expect(answer.head["ductura-underline"]).toBe("v4");
     expect(body).not.toHaveProperty("schemaVersion");
     expect(body).toMatchObject({
       workSchemaVersion: 4,
       revisionZeroHash: V4_ZERO,
       workKind: "text",
     });
+  });
+
+  it("does not advertise underline for a submitted v4 work or an older work", async () => {
+    const hash = "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5";
+    realOpener([{ submitted: true }], [{ content_hash: hash }]);
+    const submitted = await post(`{"assignmentId":"${A1}"}`);
+    expect(submitted.status).toBe(200);
+    expect(submitted.head["ductura-underline"]).toBeUndefined();
+    realOpener([{ submitted: false }]);
+    const older = await post(`{"assignmentId":"${A1}"}`);
+    expect(older.status).toBe(200);
+    expect(older.head["ductura-underline"]).toBeUndefined();
   });
 
   it.each([

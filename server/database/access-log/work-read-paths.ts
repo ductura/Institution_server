@@ -110,11 +110,27 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-source.ts"],
   },
   {
+    // SRV-VRACANJE-VERZIJE-DNEVNIK: each segment of the record recorded as a restore.
+    fn: "app.read_replay_restores",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/365-replay-restores.sql",
+    callers: ["server/database/replay-restores/index.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     fn: "app.read_replay_sessions",
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/327-replay-sessions.sql",
+    callers: ["server/database/replay-source.ts"],
+  },
+  {
+    // SRV-PRIJEDLOG-DNEVNIK: the accepted teacher's suggestions the record holds, with their anchor.
+    fn: "app.read_replay_suggestions",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/365-replay-suggestions.sql",
     callers: ["server/database/replay-source.ts"],
   },
   {
@@ -296,6 +312,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "collaboration.create_suggestion_comment",
     why: "no_content",
     note: "a comment and its suggestion bound to the hash of the live state; the answer is the new id, never the text",
+    callers: ["server/http/collaboration-comments/store.ts"],
+  },
+  {
+    fn: "collaboration.create_typed_comment",
+    why: "no_content",
+    note: "publishes the teacher's comment with its kind and optional suggestion; returns only the new thread id",
     callers: ["server/http/collaboration-comments/store.ts"],
   },
   {

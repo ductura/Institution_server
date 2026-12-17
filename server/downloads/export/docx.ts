@@ -51,7 +51,7 @@ function textParts(text: string): string {
     .join("");
 }
 
-function run(r: ExportRun, extra = ""): string {
+function run(r: ExportRun): string {
   const props =
     (r.bold ? "<w:b/>" : "") +
     (r.italic ? "<w:i/>" : "") +
@@ -59,7 +59,7 @@ function run(r: ExportRun, extra = ""): string {
     (r.subscript ? '<w:vertAlign w:val="subscript"/>' : "") +
     (r.highlight ? `<w:shd w:val="clear" w:color="auto" w:fill="${r.highlight.slice(1)}"/>` : "") +
     (r.language ? `<w:lang w:val="${xmlEscape(r.language)}"/>` : "") +
-    extra;
+    (r.underline || r.href !== undefined ? '<w:u w:val="single"/>' : "");
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}${textParts(r.text)}</w:r>`;
 }
 
@@ -69,7 +69,7 @@ function runs(items: readonly ExportRun[], links: Links, notes?: Notes, prefix =
       if (r.footnote !== undefined && notes !== undefined) return noteReference(r.footnote, notes);
       if (r.href === undefined) return run(r);
       links.push(r.href);
-      return `<w:hyperlink r:id="${prefix}${links.length}">${run(r, '<w:u w:val="single"/>')}</w:hyperlink>`;
+      return `<w:hyperlink r:id="${prefix}${links.length}">${run(r)}</w:hyperlink>`;
     })
     .join("");
 }

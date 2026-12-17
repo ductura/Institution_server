@@ -6,6 +6,7 @@ export * from "./collaboration/index.ts";
 export {
   appliedRange,
   applySuggestion,
+  isSuggestionAnchorAt,
   type AppliedRange,
   type Suggestion,
   type SuggestionChange,
@@ -94,8 +95,11 @@ export {
   buildReplayPlayer,
   buildReplayTimeline,
   pasteAndDeletionCounts,
+  projectProcessSummary,
 } from "./projection/index.ts";
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
 export * from "./mentor-workload/index.ts";
 // SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.
 export * from "./writing-pace/index.ts";
+// SRV-PUSH: Web Push (switch, subscription check, RFC 8291 encryption, RFC 8292 VAPID, outcomes).
+export * from "./push/index.ts";

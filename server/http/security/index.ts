@@ -9,6 +9,7 @@ export {
   ENFORCED_HEADER_NAMES,
   enforcedHeaders,
   enforceSecurityHeaders,
+  FAILURE_STYLE,
   HSTS_HEADER,
   PERMISSIONS_POLICY,
   PERMISSIONS_POLICY_HEADER,

@@ -12,6 +12,7 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
   mentorshipConsultationRoutes,
@@ -29,9 +30,14 @@ import {
   pilotMetricsGet,
   institutionUsageMetricsGet,
   institutionMentorWorkloadGet,
+  institutionReportsRoutes,
   sessionsLiveRoutes,
   appStateRoutes,
   gdocsRoutes,
+  pushRoutes,
+  teacherEditorRoutes,
+  workConclusionRoutes,
+  revisionPlanMarksRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -89,10 +95,19 @@ import {
   problemReportsPost,
   problemReportsGet,
   problemReportStatusPost,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  problemReportEscalationsPost,
+  myProblemReportsGet,
   adminActionLogRoutes,
   teacherRoutes,
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
+  teacherPrivateNotesRoutes,
+  teacherStudioRoutes,
+  studioExchangeRoutes,
+  READING_PROGRESS_MAX_CHAPTERS,
+  teacherReadingProgressRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
   assignmentMilestonesRoutes,
@@ -145,6 +160,7 @@ import {
   notificationsRoutes,
   commentsRoutes,
   teacherNotesRoutes,
+  teacherDefenceQuestionsRoutes,
   studentCoursePageRoutes,
   teacherCoursePassingRulesRoutes,
   courseSyllabusRoutes,
@@ -221,6 +237,7 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   infrastructureMetricsGet,
   type InfrastructureConnections,
   type InfrastructureConnectionState,
@@ -228,9 +245,39 @@ export {
   type InfrastructureMetrics,
   type InfrastructurePoint,
   type InfrastructureRange,
+  type InfrastructureServer,
+} from "./routes/index.ts";
+// SRV-PUSH: the five push routes, for server/http/push.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
+// SRV-PREDANO-6: the format of the export of a published closing review.
+export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
+// SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
+export {
+  PRIVATE_NOTES_PER_WORK,
+  teacherPrivateNotesGet,
+  teacherPrivateNotesPut,
+} from "./routes/index.ts";
+export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
+export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { isClip } from "./studio-audio.ts";
+// SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
+export {
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
+} from "./routes/index.ts";
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
 export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
@@ -420,6 +467,18 @@ export {
   MentorWorkloadRow,
 } from "./routes/index.ts";
 export {
+  INSTITUTION_REPORT_COLUMNS,
+  INSTITUTION_REPORT_FILES,
+  INSTITUTION_REPORT_MIN_GROUP,
+  INSTITUTION_REPORT_PROGRAMMES,
+  INSTITUTION_REPORT_WEEKS,
+  INSTITUTION_REPORTS,
+  type InstitutionReport,
+  type InstitutionReportProgramme,
+  institutionReportsExportGet,
+  institutionReportsRoutes,
+} from "./routes/index.ts";
+export {
   INSTITUTION_BRANDING_MAX_BODY_BYTES,
   INSTITUTION_LOGO_MAX_BYTES,
   INSTITUTION_LOGO_MAX_PIXELS,
@@ -453,6 +512,14 @@ export {
   MentorshipTransferPreview,
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
+} from "./routes/index.ts";
+// NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
+export {
+  mentorSubstitutionRoutes,
+  MentorSubstitutionList,
+  MENTOR_SUBSTITUTIONS_MAX,
+  MentorSubstituteNotificationsPage,
+  MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
@@ -496,7 +563,14 @@ export {
   isvuGradesPreviewPost,
   isvuRosterImportsPost,
 } from "./routes/index.ts";
-export { EXPORT_ALREADY_OPEN, EXPORT_ALREADY_OPEN_KEY } from "./routes/index.ts";
+export {
+  EXPORT_ALREADY_OPEN,
+  EXPORT_ALREADY_OPEN_KEY,
+  OWN_EXPORT_ALREADY_OPEN,
+  OWN_EXPORT_ALREADY_OPEN_KEY,
+  OWN_EXPORT_DAILY_LIMIT,
+  OWN_EXPORT_DAILY_LIMIT_KEY,
+} from "./routes/index.ts";
 export {
   institutionWorkAccessGet,
   WORK_ACCESS_ROLES,
@@ -685,6 +759,13 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
+  InstitutionAnnouncementNotificationsPage,
+  InstitutionAnnouncementInput,
+  InstitutionAnnouncementSent,
+  institutionAnnouncementPost,
+  notificationsInstitutionAnnouncementsGet,
+  INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -750,6 +831,15 @@ export {
   problemReportStatusPost,
   problemReportsGet,
   RoutedProblemReport,
+  MY_PROBLEM_REPORTS_PAGE,
+  myProblemReportsGet,
+  OPERATOR_PROBLEM_REPORT_STATES,
+  OPERATOR_PROBLEM_REPORTS_PAGE,
+  OperatorProblemReport,
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  OwnProblemReport,
+  problemReportEscalationsPost,
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
@@ -792,6 +882,32 @@ export {
   CSP_REPORT_DIRECTIVES,
   CSP_REPORT_MAX_BODY_BYTES,
   MAX_COMMIT_BODY_BYTES,
+} from "./routes/index.ts";
+// SRV-ED-1: the teacher editor's template counts and revision plans.
+export {
+  COMMENT_BANK_MAX,
+  REVISION_PLAN_ITEM_TEXT_MAX,
+  REVISION_PLAN_ITEMS_MAX,
+  REVISION_PLAN_REASON_MAX,
+  REVISION_PLAN_STEPS_MAX,
+  REVISION_PLANS_MAX,
+  RevisionPlan,
+  RevisionPlanItem,
+  RevisionPlanStep,
+  revisionPlanStepsPost,
+  revisionPlansGet,
+  revisionPlansPost,
+  teacherCommentBankUsageGet,
+  teacherCommentBankUsePost,
+  TemplateUsage,
+} from "./routes/index.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments, for server/http/revision-plan-marks.
+export {
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  revisionPlanMarksGet,
+  revisionPlanReviewPost,
 } from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
 export {
@@ -856,6 +972,9 @@ export const ROUTES: readonly RouteContract[] = [
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
+  ...teacherPrivateNotesRoutes,
+  ...teacherStudioRoutes,
+  ...studioExchangeRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
@@ -867,10 +986,15 @@ export const ROUTES: readonly RouteContract[] = [
   pilotMetricsGet,
   institutionUsageMetricsGet,
   institutionMentorWorkloadGet,
+  ...institutionReportsRoutes,
   institutionUsageGet,
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...gdocsRoutes,
+  ...pushRoutes,
+  ...teacherEditorRoutes,
+  ...workConclusionRoutes,
+  ...revisionPlanMarksRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,
@@ -894,6 +1018,11 @@ export const ROUTES: readonly RouteContract[] = [
   // SRV-ADMIN-1 (NF-7 OA-7, OA-3): reports routed by kind, their state, the action log.
   problemReportsGet,
   problemReportStatusPost,
+  // NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+  opsProblemReportsGet,
+  opsProblemReportUpdatesPost,
+  problemReportEscalationsPost,
+  myProblemReportsGet,
   ...adminActionLogRoutes,
   ...projectionRoutes,
   ...collaborationRoutes,
@@ -903,6 +1032,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
   ...mentorshipConsultationRoutes,
@@ -943,6 +1073,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...notificationsRoutes,
   ...commentsRoutes,
   ...teacherNotesRoutes,
+  ...teacherDefenceQuestionsRoutes,
   ...studentCoursePageRoutes,
   ...teacherCoursePassingRulesRoutes,
   ...courseSyllabusRoutes,
@@ -1001,6 +1132,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
   ...assessmentObjectionRoutes,
+  ...teacherReadingProgressRoutes,
 ];
 
 /**

@@ -196,6 +196,28 @@ describe("dev fake server: live view and collaboration", () => {
     expect(state.accessLog.filter((e) => e.surface === "live_view")).toHaveLength(1);
   });
 
+  it("reserves typed comments for the teacher and lists the kind for the owner", async () => {
+    const state = createState();
+    state.works.find((w) => w.documentId === IDS.document)!.revision = 2;
+    const teacher = await signIn(state, "nastavnik");
+    const student = await signIn(state, "student");
+    const body = {
+      anchor: null,
+      body: "Provjeri navod.",
+      documentId: IDS.document,
+      revision: 1,
+      kind: "must",
+    };
+    const create = "/api/v1/comments/create";
+    expect((await send(state, create, { body, headers: student })).status).toBe(403);
+    expect((await send(state, create, { body, headers: teacher })).status).toBe(200);
+    const list = await send(state, "/api/v1/comments/list", {
+      body: { documentId: IDS.document },
+      headers: student,
+    });
+    expect(list.json).toMatchObject({ comments: [{ kind: "must", mandatory: true, revision: 1 }] });
+  });
+
   it("keeps comment threads and hides a deleted comment's text", async () => {
     const state = createState();
     const teacher = await signIn(state, "nastavnik");

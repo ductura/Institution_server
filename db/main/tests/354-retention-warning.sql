@@ -132,8 +132,12 @@ SELECT is(pg_temp.ask('ana', $$ SELECT app.work_retention_days()::text $$),
           'nor app.work_retention_days');
 
 -- 12. The kind is allowed and ordered; the functions as declared, one grant each.
-SELECT is((SELECT k[array_upper(k, 1)] FROM (SELECT institution.notification_kind_order() AS k) o),
-          'retention_warning', 'the kind is last in the order');
+-- NF-A-MENTOR-ZAMJENA-SRV (20261223600000) appends mentor_substitute after it, NF-S-PRODULJ-OBAV
+-- (20261223640000) the two deadline request kinds and NF-A-OBAVIJEST-SRV (20261223760000)
+-- institution_announcement after those, so the kind keeps its
+-- place right after conversation_message instead of ending the order.
+SELECT is((institution.notification_kind_order())[18:19], ARRAY['conversation_message', 'retention_warning'],
+          'the kind follows conversation_message in the order');
 SELECT is_empty($$
   SELECT p.oid::regprocedure::text FROM pg_proc p
    WHERE p.oid IN ('institution.list_retention_warning_notifications(uuid)'::regprocedure,

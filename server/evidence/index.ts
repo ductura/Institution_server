@@ -153,6 +153,33 @@ export {
   type EvidenceDomainInstitution,
   type WorkerEvidenceLogSource,
 } from "./daily-root/index.ts";
+// SRV-DNEVNIK-NOCNA-PROVJERA: the nightly chain check of the works changed in a day
+// (worker composition) and the chain check it shares with the CLI.
+export {
+  NIGHTLY_CHAIN_ALARM_EVENT,
+  NIGHTLY_CHAIN_CHECK_JOB,
+  NIGHTLY_CHAIN_PASS_EVENT,
+  NightlyChainCheckError,
+  nightlyChainCheckJob,
+  nightlyChainCheckLogSinks,
+  registerNightlyChainCheck,
+  type NightlyChain,
+  type NightlyChainAlarm,
+  type NightlyChainCheckDeps,
+  type NightlyChainCheckSummary,
+  type NightlyChainRead,
+  type NightlyChainReader,
+  type NightlyReceiptMismatch,
+  type NightlyWorksReader,
+} from "./nightly-check/index.ts";
+export {
+  chainStepReplayers,
+  receiptBindingMismatch,
+  verifyEvidenceChainSource,
+  type ChainExpected,
+  type ChainSource,
+  type ChainStepReplayers,
+} from "./chain-verify/index.ts";
 // EVID-JAVNO-SIDRO: witnesses and the publication of the daily checkpoint (worker composition).
 export {
   parseWitnessVerifierKey,

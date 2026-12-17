@@ -178,6 +178,47 @@ it.each([{ quote: "odsjeci" }, { nodeId: ID }, { prefix: "drukčiji " }])(
   },
 );
 
+it.each(["must", "sugg", "q", "praise"])(
+  "passes the teacher kind %s and a checked revision",
+  async (kind) => {
+    query.mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+    expect((await post("create", { ...INPUT, anchor: null, revision: 3, kind })).status).toBe(200);
+    expect(query.mock.calls).toEqual([
+      [
+        expect.stringContaining("collaboration.create_typed_comment("),
+        [INPUT.documentId, INPUT.body, null, 3, kind, null, null],
+      ],
+    ]);
+  },
+);
+
+it.each([{ kind: "q" }, { kind: null, revision: 1 }, { kind: "other", revision: 1 }])(
+  "rejects malformed typed comments before reading (%j)",
+  async (changes) => {
+    expect((await post("create", { ...INPUT, ...changes })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  },
+);
+
+it("keeps an empty replacement when a teacher supplies a kind and suggestion", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  expect(
+    (await post("create", { ...INPUT, revision: 3, kind: "sugg", suggestion: "" })).status,
+  ).toBe(200);
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [
+      expect.stringContaining("collaboration.create_typed_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3, "sugg", "", HASH],
+    ],
+  ]);
+});
+
 // ED-D-PRIJEDLOG-SRV: the thread and its suggestion in one call, bound to the
 // live state the anchor was checked on; an empty text is a suggestion too.
 it.each(["drugi odlomak", ""])(
@@ -212,18 +253,43 @@ it("writes no suggestion when the anchor no longer matches", async () => {
   expect(query).toHaveBeenCalledTimes(1);
 });
 
-// Accepting reads a v1 live state only, so a work at another version takes no
-// suggestion (409, as the standalone create), though the anchor stands and a
-// plain comment on it is written.
-it("writes no suggestion on a work that is not v1", async () => {
+it("creates a v4 suggestion in a box, preserving the inline atom before its quote", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "state", hash: V4_HASH, body: V4_SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  const result = await post("create", { ...INPUT, revision: 3, suggestion: "drugi" });
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [
+      expect.stringContaining("collaboration.create_suggestion_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3, "drugi", V4_HASH],
+    ],
+  ]);
+});
+
+it("writes no v4 suggestion whose quote crosses an inline atom", async () => {
   query.mockResolvedValueOnce({
     rows: [{ outcome: "state", hash: V4_HASH, body: V4_SNAPSHOT }],
     rowCount: 1,
   });
-  expect((await post("create", { ...INPUT, revision: 3, suggestion: "drugi" })).status).toBe(409);
-  expect(query.mock.calls).toEqual([
-    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
-  ]);
+  const quote = "Izmišljeni odlomak";
+  const anchor = {
+    ...INPUT.anchor,
+    startHint: 3,
+    endHint: 3 + quote.length,
+    quote,
+    prefix: "📚 ",
+    suffix: " rada",
+  };
+  expect(
+    (await post("create", { ...INPUT, anchor, revision: 3, suggestion: "drugi" })).status,
+  ).toBe(409);
+  expect(query).toHaveBeenCalledTimes(1);
 });
 
 it.each([

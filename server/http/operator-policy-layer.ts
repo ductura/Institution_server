@@ -22,13 +22,14 @@ import { refuse } from "./security-headers.ts";
 
 /**
  * Has the session of this token confirmed its second factor? An unknown or
- * ended session must answer "unauthenticated"; any other answer is a fault.
+ * ended session answers "unauthenticated". Revocation of operator membership
+ * between the two reads answers "not_listed". An unknown answer is a fault.
  */
 export type SecondFactor = (
   token: string,
-) => Promise<"confirmed" | "unconfirmed" | "unauthenticated" | "unavailable">;
+) => Promise<"confirmed" | "unconfirmed" | "not_listed" | "unauthenticated" | "unavailable">;
 
-/** Until a source of confirmations exists, no session has one: operator paths stay closed. */
+/** The refusing default: without an explicit source operator paths stay closed. */
 export const NO_SECOND_FACTOR: SecondFactor = async () => "unconfirmed";
 
 /**
@@ -94,6 +95,7 @@ export function operatorPolicyLayer(
       }
       // Compared with ===, never looked up: "toString" or "__proto__" is no answer.
       if (outcome === pass) return "next";
+      if (outcome === "not_listed") return deny(403, "forbidden", "not_operator");
       if (outcome === fail) return deny(403, "forbidden", reason);
       if (outcome === "unauthenticated") return deny(401, "unauthenticated", "session_unknown");
       report("layer", new Error(`${name} port: no known outcome`), requestIdOf(response));

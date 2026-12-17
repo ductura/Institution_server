@@ -141,4 +141,8 @@ export function createPortableRecordRouteFor(
 }
 
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
-export { createEvidenceExportRoute, createEvidenceExportRouteFor } from "./evidence-export.ts";
+export {
+  createEvidenceExportRoute,
+  createEvidenceExportRouteFor,
+  ownWorksExportNotice,
+} from "./evidence-export.ts";
