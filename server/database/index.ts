@@ -3,12 +3,15 @@ import type pg from "pg";
 import { createLogsChainCheck } from "./evidence-chain-check.ts";
 import { createBackchannelLogout, type BackchannelLogout } from "./backchannel-logout.ts";
 import { createActorReader, type ActorReader } from "./current-actor.ts";
+import { createDeviceLabelReader, type DeviceLabelReader } from "./device-label.ts";
 import { assertNoParameterLogging, withLogCheck } from "./log-settings.ts";
 import {
   createInstitutionProvisioning,
   type InstitutionProvisioning,
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
+import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
@@ -46,7 +49,13 @@ export { createWorkInterviewStore } from "./work-interview/index.ts";
 export { createMentorshipRequestStore } from "./mentorship/index.ts";
 export { createStudentMentorshipReader } from "./mentorship/index.ts";
 export {
+  createMentorshipEligibilityReader,
+  MENTORSHIP_NOT_ELIGIBLE,
+  type MentorshipEligibilityReader,
+} from "./mentorship/index.ts";
+export {
   createMentorshipConsultationStore,
+  type ConsultationTaskKind,
   type SlotPreparation,
 } from "./mentorship-consultations/index.ts";
 export {
@@ -60,9 +69,22 @@ export { createMentorWorkingStyleStore } from "./mentor-working-style/index.ts";
 export { createPracticeJournalStore } from "./practice-journal/index.ts";
 export { createQuestionnaireStore, type QuestionnaireForm } from "./questionnaire/index.ts";
 export { createQualitativeCodingStore, type QualCode } from "./qualitative-coding.ts";
-export { createWorkTeamStore, type ContributionSource } from "./work-team/index.ts";
+export {
+  createWorkTeamStore,
+  type ContributionSource,
+  type TeamDocumentRows,
+} from "./work-team/index.ts";
 export { createPeerReviewStore } from "./peer-review/index.ts";
-export { createThesisStore, type ThesisStore } from "./thesis/index.ts";
+export {
+  createThesisStore,
+  type ThesisStore,
+  createMentorshipTransferStore,
+  readTransferPreview,
+  type MentorshipTransferStore,
+  type TransferPreview,
+  createMentorSubstitutionStore,
+  type MentorSubstitutionStore,
+} from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
@@ -118,6 +140,7 @@ export type {
   BackchannelLogoutResult,
 } from "./backchannel-logout.ts";
 export type { ActorReader, CurrentActor, CurrentActorWithInstitution } from "./current-actor.ts";
+export type { DeviceLabelReader } from "./device-label.ts";
 export type { OpenSession, OpenSessionInput, OpenSessionResult } from "./open-session.ts";
 export type {
   InstitutionProvisioning,
@@ -134,7 +157,13 @@ export type {
   OperatorOnboardingEvent,
   OwnOnboardingEvent,
 } from "./institution-provisioning.ts";
-export type { MyAccount, MyAccountReader, MyAccountResult, MyAccountRole } from "./my-account.ts";
+export type {
+  MyAccount,
+  MyAccountReader,
+  MyAccountResult,
+  MyAccountRole,
+  MyUnit,
+} from "./my-account.ts";
 export type {
   CommitContextReader,
   EvidenceCommitContext,
@@ -230,6 +259,9 @@ export type {
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplaySuggestionEvent,
+  ReplaySuggestionReader,
+  ReplaySuggestionsResult,
 } from "./replay-source.ts";
 export type {
   SettingsWriteOutcome,
@@ -256,12 +288,15 @@ export { DATABASE_HEALTH_WORDS, handleConnectionErrors } from "./registry.ts";
 // this file (docs/CODE_STYLE.md 6).
 export { createBackchannelLogout } from "./backchannel-logout.ts";
 export { createActorReader } from "./current-actor.ts";
+export { createDeviceLabelReader } from "./device-label.ts";
 export { createOpenSession } from "./open-session.ts";
+export { createRecordLoginStudyStatus, withStudyStatus } from "./study-status.ts";
+export type { LoginStudyStatus, RecordLoginStudyStatus } from "./study-status.ts";
 export {
   createInstitutionOnboarding,
   createInstitutionProvisioning,
 } from "./institution-provisioning.ts";
-export { createMyAccountReader, MY_ACCOUNT_ROLES } from "./my-account.ts";
+export { createMyAccountReader, MY_ACCOUNT_ROLES, unitOf } from "./my-account.ts";
 // SRV-1403: the caller's own staff affiliation (identity.my_staff_affiliation).
 export {
   createMyStaffAffiliationReader,
@@ -308,6 +343,15 @@ export type {
   YearOpeningRow,
 } from "./admin-courses.ts";
 export { createRosterImports } from "./roster-imports.ts";
+export { createTeacherImports, TEACHER_IMPORT_DATABASE_STATUSES } from "./institution-groups.ts";
+export type {
+  TeacherCandidate,
+  TeacherImportConfirmOutcome,
+  TeacherImportPreviewOutcome,
+  TeacherImportReadOutcome,
+  TeacherImportRow,
+  TeacherImports,
+} from "./institution-groups.ts";
 export type {
   RosterConfirmOutcome,
   RosterDatabaseStatus,
@@ -392,6 +436,14 @@ export {
   type StudentAssignmentsProgressReader,
 } from "./student-assignments-progress.ts";
 export {
+  archiveDeletesOn,
+  createStudentArchiveReader,
+  type StudentArchiveRead,
+  type StudentArchiveReader,
+  type StudentArchiveSubmission,
+  type StudentArchiveWork,
+} from "./student-archive.ts";
+export {
   readStudentEnrollments,
   type StudentEnrollment,
   type StudentEnrollmentsRead,
@@ -462,14 +514,24 @@ export {
   createReplayResolutionReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
 } from "./replay-source.ts";
+export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
+export type {
+  ReplayRestoreMark,
+  ReplayRestoreReader,
+  ReplayRestoresResult,
+} from "./replay-restores/index.ts";
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
   readFacultyFormat,
+  readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
   settingsCatalogue,
+  writePersonalSettings,
+  type PersonalSettingWrite,
   type FacultyFormat,
   type LektaPackage,
   type LektaPackageOf,
@@ -478,7 +540,9 @@ export {
 export {
   BIBLIOGRAPHY_FILE_NAMES,
   BIBLIOGRAPHY_TEXT_LIMIT,
+  bibliographyRecordWithId,
   isBibliographyFormat,
+  parseBibliographyFile,
   planBibliographyImport,
   serializeBibliography,
   type BibliographyFormat,
@@ -490,6 +554,7 @@ export {
   type SourceExistence,
   type StoredSource,
   type WorkSource,
+  type WorkSourceImport,
   type WorkSourceInput,
   type WorkSourceList,
   type WorkSourceRemove,
@@ -497,6 +562,14 @@ export {
   type WorkSourceSave,
   type WorkSources,
 } from "./work-sources/index.ts";
+export {
+  createWorkRules,
+  type WorkRules,
+  type WorkRulesChoice,
+  type WorkRulesChoiceInput,
+  type WorkRulesRead,
+  type WorkRulesSave,
+} from "./work-rules/index.ts";
 export {
   createTeacherSources,
   type ProofImage,
@@ -550,6 +623,31 @@ export {
   type ResearchAttachmentDescription,
   type ResearchAttachmentKind,
 } from "./research-attachments/index.ts";
+// SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
+export {
+  createPushQueue,
+  createPushStore,
+  encryptPushPayload,
+  parsePushSubscription,
+  parseVapidKeys,
+  PUSH_ENABLED,
+  pushOutcomeOf,
+  pushPayload,
+  pushRequestHeaders,
+  vapidAuthorization,
+  type PushCategory,
+  type PushChange,
+  type PushDelivery,
+  type PushOutcome,
+  type PushPreferences,
+  type PushPreferencesAnswer,
+  type PushQueue,
+  type PushQueuePool,
+  type PushRefusal,
+  type PushStore,
+  type PushSubscriptionKeys,
+  type VapidKeys,
+} from "./push/index.ts";
 export {
   createDeadlineExtensions,
   type DeadlineExtension,
@@ -679,6 +777,8 @@ export {
   type EvidenceExportSource,
   type EvidenceExportSourceRead,
 } from "./evidence-export/index.ts";
+// SRV-DNEVNIK-WORKER-PRAVA: the worker's reads for the nightly chain check of the writing record.
+export * from "./worker-nightly-chain/index.ts";
 export {
   createConsultationRecords,
   isCalendarDate,
@@ -692,6 +792,13 @@ export {
   type ListAnswer,
   type RecordInput,
 } from "./consultation-records/index.ts";
+export {
+  createTeacherEditorStore,
+  type StepInput,
+  type StepKind,
+  type StepState,
+  type TeacherEditorStore,
+} from "./teacher-editor/index.ts";
 export { createWorkMilestones } from "./work-milestones/index.ts";
 export {
   createMilestoneTemplate,
@@ -773,6 +880,8 @@ export {
   type ReturnsForRevision,
 } from "./return-for-revision/index.ts";
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
+export { createConfirmWebAuthnSession, createOperatorSessionReader } from "./operator-session.ts";
+export type { ConfirmWebAuthnSession, OperatorSessionState } from "./operator-session.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
@@ -801,12 +910,14 @@ export {
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
 export {
+  createOwnStudentDataExportWorker,
   createStudentDataExports,
   createStudentDataExportWorker,
   type StudentDataExportContents,
   type StudentDataExportRow,
   type StudentDataExports,
   type StudentDataExportState,
+  type OwnStudentDataExportWorkerPort,
   type StudentDataExportWorkerPort,
 } from "./student-data-export/index.ts";
 export {
@@ -901,11 +1012,14 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
+  type OriginCompositionSecondOutcome,
   type OriginExplainOutcome,
   type OriginKind,
   type OriginKindName,
   type OriginPart,
+  type OriginRecordKind,
   type OriginRecordOutcome,
   type OriginSegment,
   type OriginSegmentInput,
@@ -953,6 +1067,33 @@ export {
   type CourseAnnouncementsResult,
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
+export {
+  type ConversationDraft,
+  type ConversationMessagePostResult,
+  type ConversationMessageRow,
+  type ConversationMessagesPageRead,
+  type ConversationMessagesResult,
+  type ConversationReadResult,
+  type ConversationRow,
+  type ConversationsPageRead,
+  type ConversationsResult,
+  type ConversationStartResult,
+  type MessagesPort,
+  type MessagesRefusal,
+  createMessagesPort,
+} from "./messages/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  type AssessmentObjectionAnswer,
+  type AssessmentObjectionAnswerInput,
+  type AssessmentObjectionFile,
+  type AssessmentObjectionInput,
+  type AssessmentObjections,
+  type AssessmentObjectionTrailRead,
+  createAssessmentObjections,
+  type OwnAssessmentObjectionsRead,
+  type TeacherAssessmentObjectionsRead,
+} from "./assessment-objections/index.ts";
 export {
   type CourseSyllabusPort,
   type CourseSyllabusResult,
@@ -1052,13 +1193,20 @@ export {
 export {
   createFacultyThresholds,
   THRESHOLD_ORIGINS,
+  THRESHOLD_ORIGINS_WITH_UNKNOWN,
   type FacultyThresholds,
   type Threshold,
   type ThresholdComparison,
   type ThresholdOrigin,
+  type ThresholdOriginWithUnknown,
   type ThresholdState,
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
+export {
+  createTeacherDefenceQuestions,
+  type DefenceQuestion,
+  type TeacherDefenceQuestions,
+} from "./teacher-defence-questions/index.ts";
 export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
@@ -1067,8 +1215,41 @@ export {
   type WorkingCriterion,
   type WorkingCriterionId,
 } from "./teacher-working-criteria/index.ts";
+export {
+  createTeacherPrivateNotes,
+  type PrivateNote,
+  type TeacherPrivateNotes,
+} from "./teacher-private-notes/index.ts";
+export { createStudioExchange, type ExchangeLane } from "./studio-exchange/index.ts";
+export {
+  createTeacherStudio,
+  isTeacherStudioState,
+  type TeacherStudio,
+} from "./teacher-studio/index.ts";
+export {
+  createTeacherReadingProgress,
+  type ReadChapter,
+  type TeacherReadingProgress,
+} from "./teacher-reading-progress/index.ts";
+export {
+  createTeacherTextNotes,
+  type StudentTextNote,
+  type TeacherTextNotes,
+  type TextNote,
+} from "./teacher-private-notes/index.ts";
 export type { CommentTemplate, TeacherNote, TeacherNotes, TemplateKind } from "./teacher-notes.ts";
 export { createWorkRevisionDue, type WorkRevisionDue } from "./work-revision-due/index.ts";
+// SRV-PREDANO-4: the mentor's closing review of a submitted work.
+export {
+  createWorkConclusions,
+  type TeacherWorkConclusion,
+  type TeacherWorkConclusionState,
+  type WorkConclusionLockedDraft,
+  type WorkConclusionPackage,
+  type WorkConclusionPublication,
+  type WorkConclusionPublished,
+  type WorkConclusions,
+} from "./work-conclusion/index.ts";
 export { createWithActor, ENTER_TIMEOUT_MS, leadingKeyword } from "./with-actor.ts";
 export { findRefusedLabels, MIGRATION, readRule, report } from "./plain-label-check.ts";
 // A registry over an environment of the caller's own, for tests/db; in the
@@ -1077,7 +1258,9 @@ export { createRegistry, POOLS, type Registry } from "./registry.ts";
 
 let appWithActor: WithActor | undefined;
 let authOpenSession: OpenSession | undefined;
+let authConfirmWebAuthnSession: ConfirmWebAuthnSession | undefined;
 let authBackchannelLogout: BackchannelLogout | undefined;
+let authRecordStudyStatus: RecordLoginStudyStatus | undefined;
 let authInstitutionProvisioning: InstitutionProvisioning | undefined;
 
 // Limits of the web process pool. Every wait has an end, so a stuck request
@@ -1177,6 +1360,9 @@ export const withActor: WithActor = async (token, fn) => {
  */
 export const actorReader: ActorReader = createActorReader(withActor);
 
+/** The device label stored on a session (KONZ-UREDJAJ-TRAJNI-SRV), over the application withActor. */
+export const deviceLabelReader: DeviceLabelReader = createDeviceLabelReader(withActor);
+
 /** Opens the student's work over the application withActor (evidence/open, DAN-811). */
 export const workOpener: WorkOpener = createWorkOpener(withActor);
 
@@ -1194,6 +1380,23 @@ export const openSession: OpenSession = async (input) => {
   const pool = registry.pool("auth");
   authOpenSession ??= createOpenSession(pool);
   return authOpenSession(input);
+};
+
+/** Completes a verified assertion; the ordinary app role cannot confirm MFA. */
+export const confirmWebAuthnSession: ConfirmWebAuthnSession = async (...input) => {
+  const pool = registry.pool("auth");
+  authConfirmWebAuthnSession ??= createConfirmWebAuthnSession(pool);
+  return authConfirmWebAuthnSession(...input);
+};
+
+/**
+ * Records the study status of the login whose session was just opened
+ * (SRV-MENTOR-PRAVO); only the login callback calls it, after openSession.
+ */
+export const recordLoginStudyStatus: RecordLoginStudyStatus = async (input) => {
+  const pool = registry.pool("auth");
+  authRecordStudyStatus ??= createRecordLoginStudyStatus(pool);
+  return authRecordStudyStatus(input);
 };
 
 /**
@@ -1365,6 +1568,8 @@ export {
 } from "./self-note-sealed/index.ts";
 export {
   createNotifications,
+  type InstitutionAnnouncementDraft,
+  type InstitutionAnnouncementPosted,
   type MutedKindsAnswer,
   type NotificationState,
   type NotificationStateChange,
@@ -1422,8 +1627,10 @@ export {
 } from "./direct-edit/index.ts";
 export {
   applySuggestionToLive,
+  isSuggestionAnchorAt,
   createSuggestions,
   type SuggestionAnchorInput,
+  type SuggestionOriginRange,
   type SuggestionRefusal,
   type SuggestionRow,
   type Suggestions,
@@ -1467,11 +1674,20 @@ export {
 } from "./pilot-metrics/index.ts";
 export { createMentorWorkloadReader, type MentorWorkloadResult } from "./mentor-workload/index.ts";
 export {
+  createInstitutionReportReader,
+  type InstitutionReportQuery,
+  type InstitutionReportReader,
+  type InstitutionReportResult,
+  type InstitutionReportRows,
+} from "./institution-reports/index.ts";
+export {
   createInstitutionUsageReader,
   type InstitutionUsageReadResult,
 } from "./institution-usage/index.ts";
 export {
+  createOperatorProblemReportInbox,
   createProblemReportInbox,
+  type OperatorProblemReportInbox,
   type ProblemReportInbox,
   type ProblemReportStatus,
   type RoutedProblemReportRow,
@@ -1490,6 +1706,23 @@ export {
   type NetworkToolRunRow,
   type NetworkToolTrail,
 } from "./network-tools/index.ts";
+export {
+  createAppAdminReader,
+  type AppAdminAnswer,
+  type AppAdminReader,
+} from "./app-admin/index.ts";
+export {
+  createFeedbackSnippets,
+  type FeedbackSnippet,
+  type FeedbackSnippetInput,
+  type FeedbackSnippets,
+} from "./feedback-snippets/index.ts";
+export {
+  createLektaFacultyRequests,
+  type LektaFacultyRequestGroup,
+  type LektaFacultyRequestInput,
+  type LektaFacultyRequests,
+} from "./lekta-faculty-requests/index.ts";
 export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
@@ -1515,6 +1748,16 @@ export {
   type OpsAlarmBoard,
   type OpsBoardRefusal,
 } from "./ops-alarm-board/index.ts";
+// NF-O-DNEVNIK-SRV: the log of the operator's actions across every institution.
+export {
+  createOperatorActionLog,
+  OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_RESULTS,
+  OPERATOR_ACTION_LOG_LIMIT,
+  type OperatorActionRow,
+  type OperatorActionLog,
+  type OperatorActionLogRefusal,
+} from "./operator-log/index.ts";
 export {
   createLiveSessionsReader,
   LIVE_SESSION_ROLES,
@@ -1527,6 +1770,22 @@ export {
   type LiveSessionsRead,
   type LiveSessionsReader,
 } from "./sessions-live/index.ts";
+export {
+  createOwnSessionsPort,
+  createSessionDeviceNote,
+  OWN_SESSION_BROWSERS,
+  OWN_SESSION_PLATFORMS,
+  OWN_SESSIONS_LIMIT,
+  type OwnSessionActor,
+  type OwnSessionActorRole,
+  type OwnSessionClose,
+  type OwnSessionDevice,
+  type OwnSessionRow,
+  type OwnSessionsCloseOthers,
+  type OwnSessionsPort,
+  type OwnSessionsRead,
+  type SessionDeviceNote,
+} from "./profile-sessions/index.ts";
 export {
   APP_STATE_LOG_LIMIT,
   APP_STATE_VALUES,

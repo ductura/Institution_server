@@ -56,8 +56,10 @@ const NOUN_FINDING =
  * sends beside a code for the administrator's screens (SRV-ADMIN-3, NF-7).
  * `statusExport`: the words of the teacher's export of submission states
  * (NF-N-IZVOZ-SRV). `evidenceExport`: the notice of the student's evidence
- * export (NF-S-EVID-IZVOZ-SRV). `calendarFeed`: the words of the student's
- * calendar feed (STU-KALENDAR-VEZA).
+ * export (NF-S-EVID-IZVOZ-SRV). `ownWorksExport`: the reasons and the notice
+ * of a person's own export of all works (NF-S-IZVOZ-SVE-SRV). `calendarFeed`: the words of the student's
+ * calendar feed (STU-KALENDAR-VEZA). `alarmNotice`: the mail to the
+ * operators about an alarm (NF-O-ALARMI-DOJAVA-SRV).
  */
 export const SOURCE_ADDITIONS: readonly string[] = [
   "errors",
@@ -66,7 +68,9 @@ export const SOURCE_ADDITIONS: readonly string[] = [
   "slidesExport",
   "statusExport",
   "evidenceExport",
+  "ownWorksExport",
   "calendarFeed",
+  "alarmNotice",
 ];
 
 /**

@@ -13,10 +13,14 @@ const STUDENT = "s".repeat(43);
 const TEACHER_ID = "00000000-0000-4000-8000-0000000014c1";
 const REQUEST_ID = "00000000-0000-4000-8000-0000000014a1";
 const query = vi.fn<(token: string, sql: string) => unknown[]>();
+// SRV-MENTOR-PRAVO: app.actor_mentorship_eligible answers true unless a test says otherwise.
+const eligible = vi.fn<() => unknown[]>();
 const withActor: WithActor = (token, run) =>
   run({
     query: async (sql: string) => {
-      const rows = query(token!, sql);
+      const rows = sql.includes("app.actor_mentorship_eligible()")
+        ? eligible()
+        : query(token!, sql);
       return { rows, rowCount: rows.length };
     },
   } as ActorTransaction);
@@ -48,7 +52,11 @@ beforeAll(async () => {
   });
 });
 afterAll(async () => server.close());
-beforeEach(() => query.mockReset());
+beforeEach(() => {
+  query.mockReset();
+  eligible.mockReset();
+  eligible.mockReturnValue([{ eligible: true }]);
+});
 
 function get(path: string, token?: string, site = "same-origin") {
   const headers = new Headers({ "sec-fetch-site": site });
@@ -175,4 +183,34 @@ describe("the student's mentorship reads", () => {
       expect((await get(path, STUDENT)).status).toBe(503);
     },
   );
+
+  it("SRV-MENTOR-PRAVO: a student who may not ask reads 403 with the reason", async () => {
+    query.mockReturnValueOnce([row({ teacher: TEACHER_ID, given: null, family: null })]);
+    eligible.mockReturnValue([{ eligible: false }]);
+    const response = await get("mentor-candidates", STUDENT);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: "forbidden",
+      code: "forbidden",
+      status: 403,
+      reason: "mentorship_not_eligible",
+    });
+  });
+
+  it("SRV-MENTOR-PRAVO: a teacher reads 403 without a reason, before eligibility is asked", async () => {
+    query.mockImplementationOnce(() => {
+      throw refusal("ZD403");
+    });
+    const response = await get("mentor-candidates", STUDENT);
+    expect(response.status).toBe(403);
+    expect(await response.json()).not.toHaveProperty("reason");
+    expect(eligible).not.toHaveBeenCalled();
+  });
+
+  it("SRV-MENTOR-PRAVO: the student's own requests stay readable without eligibility", async () => {
+    eligible.mockReturnValue([{ eligible: false }]);
+    query.mockReturnValueOnce([]);
+    expect((await get("mentorship-requests", STUDENT)).status).toBe(200);
+    expect(eligible).not.toHaveBeenCalled();
+  });
 });

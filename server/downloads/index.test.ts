@@ -53,6 +53,7 @@ describe("server/downloads public interface", () => {
       "renderSlidesExport",
       "renderSlidesPptx",
       "renderWorkDocx",
+      "runOwnStudentDataExportPass",
       "runStudentDataExportPass",
       "slidesBodyKind",
       "studentDataExportTokenHash",

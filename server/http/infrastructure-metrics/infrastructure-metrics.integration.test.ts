@@ -57,6 +57,10 @@ const reading = (): HostReading => {
     memoryCurrentBytes: 700 * 1024 ** 2,
     uptimeSeconds: 86_400,
     residentBytes: 150 * 1024 ** 2,
+    diskTotalBytes: 64 * 1024 ** 3,
+    diskUsedBytes: 20 * 1024 ** 3 + tick * 4096,
+    // One reading a minute: 60 000 and 120 000 bytes more are 1000 and 2000 bytes a second.
+    networkBytes: { received: tick * 60_000, sent: tick * 120_000 },
   };
 };
 const sampler = createHostSampler({
@@ -115,7 +119,8 @@ type Body = {
   host: Record<string, unknown>;
   process: { uptimeSeconds: number; residentBytes: number | null };
   connections: Record<string, string>;
-  series: { at: string; cpuBusyPercent: number | null }[];
+  series: { at: string; cpuBusyPercent: number | null; [key: string]: unknown }[];
+  servers: Record<string, unknown>[];
   [key: string]: unknown;
 };
 
@@ -141,6 +146,10 @@ it("gives the holder the numbers, the connections and the default 15 minutes of 
     memoryLimitBytes: 2 * 1024 ** 3,
     memoryUsedBytes: 700 * 1024 ** 2,
     uptimeSeconds: 86_400,
+    diskTotalBytes: 64 * 1024 ** 3,
+    diskUsedBytes: 20 * 1024 ** 3 + 71 * 4096,
+    networkReceivedBytesPerSecond: 1000,
+    networkSentBytesPerSecond: 2000,
   });
   expect(body.process.residentBytes).toBe(150 * 1024 ** 2);
   expect(body.connections).toEqual({
@@ -158,6 +167,97 @@ it("gives the holder the numbers, the connections and the default 15 minutes of 
   expect(statements).toHaveLength(1);
 });
 
+it("lists the one server that answers under its ordinal, with disk and network (SRV-INFRA-METRIKE-PROSIRENJE)", async () => {
+  const body = (await (await get()).json()) as Body;
+  expect(body.servers).toEqual([
+    {
+      ordinal: 1,
+      uptimeSeconds: body.process.uptimeSeconds,
+      residentBytes: 150 * 1024 ** 2,
+      cpuBusyPercent: 25,
+      load1: 0.5,
+      memoryUsedBytes: 700 * 1024 ** 2,
+      diskTotalBytes: 64 * 1024 ** 3,
+      diskUsedBytes: 20 * 1024 ** 3 + 71 * 4096,
+      networkReceivedBytesPerSecond: 1000,
+      networkSentBytesPerSecond: 2000,
+    },
+  ]);
+  expect(body.servers).toHaveLength(
+    (body.cluster as { serversReporting: number }).serversReporting,
+  );
+  // Each point carries the disk and the network rates of its minute.
+  for (const point of body.series) {
+    expect(point.diskUsedBytes).toEqual(expect.any(Number));
+    expect(point.networkReceivedBytesPerSecond).toBe(1000);
+    expect(point.networkSentBytesPerSecond).toBe(2000);
+  }
+});
+
+it("an answer whose server carries a name is outside the contract", () => {
+  const schema = infrastructureMetricsGet.responses[0]!.body!;
+  const answer = {
+    permission: "infrastructure",
+    at: "2026-12-10T10:00:00.000Z",
+    range: "15m",
+    sampleIntervalSeconds: 15,
+    cluster: { serversReporting: 1 },
+    servers: [
+      {
+        ordinal: 1,
+        uptimeSeconds: 1,
+        residentBytes: null,
+        cpuBusyPercent: null,
+        load1: null,
+        memoryUsedBytes: null,
+        diskTotalBytes: null,
+        diskUsedBytes: null,
+        networkReceivedBytesPerSecond: null,
+        networkSentBytesPerSecond: null,
+      },
+    ],
+    host: Object.fromEntries(
+      [
+        "cores",
+        "coreLimit",
+        "cpuBusyPercent",
+        "load1",
+        "load5",
+        "load15",
+        "memoryTotalBytes",
+        "memoryAvailableBytes",
+        "memoryLimitBytes",
+        "memoryUsedBytes",
+        "uptimeSeconds",
+      ].map((key) => [key, null]),
+    ),
+    process: { uptimeSeconds: 1, residentBytes: null },
+    connections: {
+      mainDatabase: "ok",
+      logsDatabase: "ok",
+      legalDatabase: "ok",
+      storage: "ok",
+      signing: "ok",
+      queue: "nije_provjereno",
+    },
+    series: [],
+  };
+  expect(Value.Check(schema, answer)).toBe(true);
+  const named = structuredClone(answer);
+  (named.servers[0] as Record<string, unknown>).host = "srv-1.example.invalid";
+  expect(Value.Check(schema, named)).toBe(false);
+  const zero = structuredClone(answer);
+  zero.servers[0]!.ordinal = 0;
+  expect(Value.Check(schema, zero)).toBe(false);
+  const none = structuredClone(answer);
+  none.servers = [];
+  expect(Value.Check(schema, none)).toBe(false);
+  // A 1.340 answer without the new fields stays valid.
+  const older: Record<string, unknown> = { ...answer };
+  delete older.servers;
+  expect(Value.Check(schema, older)).toBe(true);
+});
+
 it.each([
   ["5m", 6],
   ["15m", 16],
@@ -172,7 +272,7 @@ it.each([
 
 it("carries no host name, address or text of the system", async () => {
   const text = await (await get("?range=1h")).text();
-  expect(text).not.toMatch(/localhost|127\.0\.0\.1|postgres|https?:|\/proc|\/sys/u);
+  expect(text).not.toMatch(/localhost|127\.0\.0\.1|postgres|https?:|\/proc|\/sys|eth\d|"lo"/u);
 });
 
 it("refuses an account without a grant in force as 403 and reads nothing of the host", async () => {

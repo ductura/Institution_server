@@ -24,6 +24,12 @@ Posao izvoza podataka studenta (SRV-1308; plan M10.5; D-271 MQ02), nad bazom iz 
 
 Svaki prolaz piše jedan zapis (`worker.student_data_export.pass`) samo s brojevima i zatvorenim razlozima, nikad id izvoza, token ni sadržaj.
 
+## Vlastiti izvoz svih radova (NF-S-IZVOZ-SVE-SRV)
+
+Student sam traži paket svih svojih radova (`POST /api/v1/student/data-exports`). Web proces napravi token poveznice i vrati ga samo u odgovoru; baza čuva samo njegov SHA-256, a izvoz je odmah odobren (identitet je sesija AAI@EduHr). `runOwnStudentDataExportPass` (`own-job.ts`) za svaki odobreni vlastiti izvoz pročita radove, složi paket (`buildOwnWorksPackage`, `own-package.ts`), spremi ga u istu pohranu i označi izvoz spremnim; kanal dostave ne treba jer student poveznicu već ima. Radnik ga izvodi uz ishodište i pohranu i kad kanal dostave nije postavljen.
+
+Paket: za svaku predaju predani tekst, DOCX, PDF kad je pretvarač postavljen (`DUCTURA_PDF_RENDERER_ORIGIN`), prenosivi zapis (isti bajtovi kao `student.portable-record.get`, s potpisom koji se provjerava ključevima iz `kljucevi-potvrda.json`), izjava i napomene; za rad koji nije predan zadnja verzija spremljena na poslužitelju i potvrde odsječaka. Povijest rada, ranije verzije i vrijeme pojedine promjene nisu u paketu, i ništa u njemu ne tvrdi tko je tekst napisao (PRODUCT §5 pravila 7 i 9, §9). Što nedostaje (npr. PDF bez pretvarača, potvrda koja čeka potpis) piše u `manifest.json` kao praznina. Vlastiti izvoz koji worker ne složi u roku od sata (nema ishodišta ili pohrane, paket se stalno odbija, worker ne radi) istječe: u koraku isteka workera i na početku svakog novog zahtjeva za tu osobu (vlastitog i referadinog), pa nikad trajno ne drži otvoren izvoz.
+
 ## Tko ga zove
 
 Proces radnika: sastavljač `server/http/worker-composition.ts` (`createWorkerProcess`, šesti radnik `studentDataExport`) gradi radnika nad portom baze radnika (`createStudentDataExportWorker`), pohranom iz `DUCTURA_STUDENT_DATA_EXPORT_DIRECTORY` (lokalno `.local/student-data-exports`; ista mapa iz koje web proces poslužuje preuzimanje), ishodištem `APP_ORIGIN` (ulaz `server/worker-main.ts` ga čita kroz `server/config`; neispravna vrijednost odbija pokretanje) i oznakama PDF-a potvrde iz `server/http/receipt-pdf.ts`. Preuzimanje poslužuje `server/http/student-data-export`.

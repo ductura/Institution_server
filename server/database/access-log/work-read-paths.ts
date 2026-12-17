@@ -116,11 +116,27 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-source.ts"],
   },
   {
+    // SRV-VRACANJE-VERZIJE-DNEVNIK: each segment of the record recorded as a restore.
+    fn: "app.read_replay_restores",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/365-replay-restores.sql",
+    callers: ["server/database/replay-restores/index.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     fn: "app.read_replay_sessions",
     returns: "content",
     surfaces: ["replay"],
     proof: "db/main/tests/327-replay-sessions.sql",
+    callers: ["server/database/replay-source.ts"],
+  },
+  {
+    // SRV-PRIJEDLOG-DNEVNIK: the accepted teacher's suggestions the record holds, with their anchor.
+    fn: "app.read_replay_suggestions",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/365-replay-suggestions.sql",
     callers: ["server/database/replay-source.ts"],
   },
   {
@@ -189,7 +205,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "app.open_student_work",
     why: "owner_only",
-    note: "the owner opens their own work to write (principal_id = actor)",
+    note: "the owner opens their own work to write (principal_id = actor); with a shared document (NF-S-TIM-DOK-SRV-2) a current member opens the team's one work, which belongs to the team and which each member writes as its student (actor_role 'student', as audit.reader_role never logs the owner), so it is no read of another person's work; a former member opens nothing of it",
     callers: ["server/database/open-work.ts", "server/database/student-work/start.ts"],
   },
   {
@@ -270,6 +286,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "the student saves their own declaration, answer and explanation of a mismatch with the record",
     callers: ["server/database/statement/index.ts"],
   },
+  // NF-S-TIM-DOK-SRV-2: the record of a team's shared document (20261223380000).
+  {
+    fn: "app.team_document_record",
+    why: "no_content",
+    note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
+    callers: ["server/database/work-team/index.ts"],
+  },
   {
     fn: "collaboration.publish_teacher_direct_edit",
     why: "no_content",
@@ -277,6 +300,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/database/direct-edit/direct-edit.ts"],
   },
   // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions (20261220190000).
+  {
+    // NAS-PROTO-PODRIJETLO-SRV: the evidence commit binds an accepted suggestion's application.
+    fn: "collaboration.bind_suggestion_application",
+    why: "owner_only",
+    note: "only the student owner's evidence commit binds; it compares the hashes of the owner's own revisions and answers 0 or 1, never text",
+    callers: ["server/database/commit-evidence.ts"],
+  },
   {
     fn: "collaboration.create_suggestion",
     why: "no_content",
@@ -288,6 +318,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "collaboration.create_suggestion_comment",
     why: "no_content",
     note: "a comment and its suggestion bound to the hash of the live state; the answer is the new id, never the text",
+    callers: ["server/http/collaboration-comments/store.ts"],
+  },
+  {
+    fn: "collaboration.create_typed_comment",
+    why: "no_content",
+    note: "publishes the teacher's comment with its kind and optional suggestion; returns only the new thread id",
     callers: ["server/http/collaboration-comments/store.ts"],
   },
   {
@@ -303,6 +339,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/database/direct-edit/direct-edit.ts"],
   },
   {
+    // NAS-PROTO-PODRIJETLO-SRV: the accept records how the suggestion applies.
+    fn: "collaboration.record_suggestion_application",
+    why: "owner_only",
+    note: "only the student owner, in the transaction of the acceptance; it compares the hash of the owner's own live state and answers nothing",
+    callers: ["server/database/suggestions/suggestions.ts"],
+  },
+  {
     fn: "collaboration.rereview_revision_request",
     why: "no_content",
     note: "the state of a revision request (outcome, sequence, version, state)",
@@ -310,6 +353,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
       "server/collaboration/revision-requests.ts",
       "server/http/revision-requests/store.ts",
     ],
+  },
+  {
+    // NAS-PROTO-PODRIJETLO-SRV: collaboration.suggestion-origins.post.
+    fn: "collaboration.suggestion_origin_ranges",
+    why: "no_content",
+    note: "suggestion ids, node ids and UTF-16 offsets bound to one revision, never text",
+    callers: ["server/database/suggestions/suggestions.ts"],
   },
   {
     fn: "app.retention_candidates",

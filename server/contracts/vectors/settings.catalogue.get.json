@@ -18,13 +18,260 @@
               "key": "notifications.email",
               "levels": ["personal"],
               "kind": "boolean",
-              "default": true
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.rokovi",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.komentari",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.predaje",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.poruke",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.mentorstvo",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.ustanova",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.email.sustav",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.rokovi",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.komentari",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.predaje",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.poruke",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.mentorstvo",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.ustanova",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.push.sustav",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.reminder_offsets",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "1_3",
+              "values": ["off", "1", "3", "7", "1_3", "1_3_7"],
+              "group": "notifications"
             },
             {
               "key": "display.reduced_motion",
               "levels": ["personal"],
               "kind": "boolean",
-              "default": false
+              "default": false,
+              "group": "display"
+            },
+            {
+              "key": "view.start_page",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "pocetna",
+              "values": ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"],
+              "group": "view"
+            },
+            {
+              "key": "view.page_size",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 25,
+              "min": 10,
+              "max": 100,
+              "group": "view"
+            },
+            {
+              "key": "view.works_sort",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "rok",
+              "values": ["rok", "izmjena", "naziv"],
+              "group": "view"
+            },
+            {
+              "key": "view.calendar",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "tjedan",
+              "values": ["tjedan", "mjesec", "popis"],
+              "group": "view"
+            },
+            {
+              "key": "view.show_completed",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "view"
+            },
+            {
+              "key": "shortcuts.enabled",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "shortcuts"
+            },
+            {
+              "key": "shortcuts.single_key",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "shortcuts"
+            },
+            {
+              "key": "shortcuts.preset",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "standardni",
+              "values": ["standardni", "zamjenski"],
+              "group": "shortcuts"
+            },
+            {
+              "key": "locale.time_zone",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "Europe/Zagreb",
+              "values": [
+                "Europe/Zagreb",
+                "UTC",
+                "Europe/Amsterdam",
+                "Europe/Athens",
+                "Europe/Belgrade",
+                "Europe/Berlin",
+                "Europe/Brussels",
+                "Europe/Bucharest",
+                "Europe/Budapest",
+                "Europe/Copenhagen",
+                "Europe/Dublin",
+                "Europe/Helsinki",
+                "Europe/Istanbul",
+                "Europe/Kyiv",
+                "Europe/Lisbon",
+                "Europe/Ljubljana",
+                "Europe/London",
+                "Europe/Madrid",
+                "Europe/Oslo",
+                "Europe/Paris",
+                "Europe/Prague",
+                "Europe/Rome",
+                "Europe/Sarajevo",
+                "Europe/Skopje",
+                "Europe/Sofia",
+                "Europe/Stockholm",
+                "Europe/Vienna",
+                "Europe/Warsaw",
+                "Europe/Zurich"
+              ],
+              "group": "region"
+            },
+            {
+              "key": "locale.date_format",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "dd.mm.yyyy",
+              "values": ["dd.mm.yyyy", "yyyy-mm-dd", "d.month.yyyy"],
+              "group": "region"
+            },
+            {
+              "key": "locale.time_format",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "24h",
+              "values": ["24h", "12h"],
+              "group": "region"
+            },
+            {
+              "key": "locale.week_start",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "monday",
+              "values": ["monday", "sunday"],
+              "group": "region"
+            },
+            {
+              "key": "privacy.show_presence",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "privacy"
+            },
+            {
+              "key": "privacy.photo_visibility",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "institution",
+              "values": ["institution", "shared"],
+              "group": "privacy"
             },
             {
               "key": "network.session_idle_minutes",

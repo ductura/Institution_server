@@ -68,6 +68,7 @@ it("names the submitted revisions to the teacher and not the text written after 
     expect(await delay.reviewState("vesna", "doc-a")).toEqual({
       status: "ok",
       reviewedRevision: null,
+      reviewedAt: null,
       currentRevision: 1,
       submittedRevisions: [],
     });
@@ -82,10 +83,9 @@ it("names the submitted revisions to the teacher and not the text written after 
       [document],
     );
     expect(submitted.rows[0]?.outcome).toBe("recorded");
-    expect(await delay.markReviewed("vesna", "doc-a")).toMatchObject({
-      status: "ok",
-      reviewedRevision: 1,
-    });
+    const marked = await delay.markReviewed("vesna", "doc-a");
+    expect(marked).toMatchObject({ status: "ok", reviewedRevision: 1 });
+    const reviewedAt = marked.status === "ok" ? marked.reviewedAt : "none";
 
     // The live text moves on past the submission (revisions 2 and 3), none submitted.
     await db.exec(`
@@ -98,6 +98,8 @@ it("names the submitted revisions to the teacher and not the text written after 
     expect(await delay.reviewState("vesna", "doc-a")).toEqual({
       status: "ok",
       reviewedRevision: 1,
+      // SRV-V21-REVIEWEDAT: the instant read back is the one the mark stored.
+      reviewedAt,
       currentRevision: 3,
       submittedRevisions: [1],
     });

@@ -1,6 +1,6 @@
 // SRV-V19-RECENZIJA-RUTE (Ductus#2055; val 19): the adapter of the peer review.
-// Every call is one withActor transaction with the app.* RPCs of migration
-// 20261219340000 (peer_review): the client never writes a table. Who may do what
+// Every call is one withActor transaction with the app.* RPCs of peer review
+// and its optional moderation. The client never writes a table. Who may do what
 // is decided by the RPCs from the relation (student enrolled, teacher of the
 // course), never from a role alone; another's, an unknown and a malformed
 // assignment, task or review all come back as ZD404. The allocation is the
@@ -18,6 +18,7 @@ import {
 import type { WithActor } from "../index.ts";
 
 type RoundRow = {
+  moderated: boolean;
   roundId: string | null;
   opensAt: Date | null;
   dueAt: Date | null;
@@ -26,14 +27,30 @@ type RoundRow = {
   allocatedAt: Date | null;
 };
 type RoundStateRow = RoundRow & { state: string; submittedWorks: number; minSubmissions: number };
+type Moderation = "awaiting" | "returned" | "approved";
 type TaskRow = {
   roundState: string;
   taskId: string | null;
   taskState: string | null;
   dueAt: Date | null;
+  moderated: boolean;
+  moderation: Moderation | null;
+  reason: string | null;
+  response: string | null;
+  reviewId: string | null;
+  byRubric: { key: string; label: string; text: string }[] | null;
+  general: string | null;
 };
 type WorkRow = PeerReviewBlockRow & { rubrics: unknown };
+type ReceivedRow = PeerReviewReceivedRow & { moderated: boolean; response: string | null };
+type DetailRow = PeerReviewReceivedRow & {
+  moderation: Moderation;
+  reason: string | null;
+  response: string | null;
+};
 type OverviewRow = {
+  moderated: boolean;
+  moderation: Moderation | null;
   reviewId: string | null;
   reviewerId: string;
   reviewerGivenName: string | null;
@@ -45,25 +62,33 @@ type OverviewRow = {
 };
 
 const ROUND_COLUMNS = `round_id AS "roundId", opens_at AS "opensAt", due_at AS "dueAt",
-  reviews_per_student AS "reviewsPerStudent", rubrics`;
+  reviews_per_student AS "reviewsPerStudent", rubrics, moderated`;
 const SET_ROUND = `SELECT ${ROUND_COLUMNS}, NULL::timestamptz AS "allocatedAt"
-  FROM app.set_peer_review_round($1::uuid, $2::timestamptz, $3::timestamptz, $4::integer, $5::jsonb)`;
+  FROM app.set_peer_review_round_v2($1::uuid, $2::timestamptz, $3::timestamptz, $4::integer, $5::jsonb, $6::boolean)`;
 const GET_ROUND = `SELECT ${ROUND_COLUMNS}, allocated_at AS "allocatedAt", state,
   submitted_works AS "submittedWorks", min_submissions AS "minSubmissions"
-  FROM app.peer_review_round($1::uuid)`;
+  FROM app.peer_review_round_v2($1::uuid)`;
 const ALLOCATE = `SELECT app.allocate_peer_review($1::uuid) AS allocated`;
 const OVERVIEW = `SELECT review_id AS "reviewId", reviewer_id AS "reviewerId",
   reviewer_given_name AS "reviewerGivenName", reviewer_family_name AS "reviewerFamilyName",
   author_id AS "authorId", author_given_name AS "authorGivenName",
-  author_family_name AS "authorFamilyName", state
-  FROM app.peer_review_overview($1::uuid)`;
+  author_family_name AS "authorFamilyName", state, moderated, moderation
+  FROM app.peer_review_overview_v2($1::uuid)`;
+const REVIEW_COLUMNS = `review_id AS "reviewId", by_rubric AS "byRubric", general,
+  submitted_at AS "submittedAt"`;
+const DETAIL = `SELECT ${REVIEW_COLUMNS}, moderation, reason, response
+  FROM app.peer_review_detail($1::uuid, $2::uuid)`;
+const MODERATE = `SELECT app.moderate_peer_review($1::uuid, $2::uuid, $3::text, $4::text) AS "reviewId"`;
+const RESPOND = `SELECT app.respond_peer_review($1::uuid, $2::uuid, $3::text) AS "reviewId"`;
 const WITHDRAW = `SELECT app.withdraw_peer_review($1::uuid, $2::uuid, $3::text) AS "reviewId"`;
-const TASKS = `SELECT round_state AS "roundState", task_id AS "taskId", task_state AS "taskState",
-  due_at AS "dueAt" FROM app.peer_review_tasks($1::uuid)`;
+const TASK_COLUMNS = `round_state AS "roundState", task_id AS "taskId", task_state AS "taskState",
+  due_at AS "dueAt", moderated, moderation, reason, response,
+  review_id AS "reviewId", by_rubric AS "byRubric", general`;
+const TASKS = `SELECT ${TASK_COLUMNS} FROM app.peer_review_tasks_v2($1::uuid)`;
+const TASK_INFO = `SELECT ${TASK_COLUMNS} FROM app.peer_review_task_info($1::uuid)`;
 const WORK = `SELECT rubrics, ord, kind, body FROM app.peer_review_work($1::uuid)`;
-const ADD_REVIEW = `SELECT app.add_peer_review($1::uuid, $2::jsonb, $3::text) AS "reviewId"`;
-const RECEIVED = `SELECT review_id AS "reviewId", by_rubric AS "byRubric", general,
-  submitted_at AS "submittedAt" FROM app.peer_reviews_received($1::uuid)`;
+const ADD_REVIEW = `SELECT app.add_peer_review_v2($1::uuid, $2::jsonb, $3::text, $4::uuid) AS "reviewId"`;
+const RECEIVED = `SELECT ${REVIEW_COLUMNS}, moderated, response FROM app.peer_reviews_received_v2($1::uuid)`;
 
 const instant = (value: Date | null, what: string): string => {
   if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
@@ -75,12 +100,28 @@ const instant = (value: Date | null, what: string): string => {
 function roundOf(row: RoundRow) {
   if (row.roundId === null) return null;
   return {
+    ...(row.moderated ? { moderated: true } : {}),
     roundId: row.roundId,
     opensAt: instant(row.opensAt, "round"),
     dueAt: instant(row.dueAt, "round"),
     reviewsPerStudent: row.reviewsPerStudent,
     rubrics: anonymousRubrics(row.rubrics),
     allocatedAt: row.allocatedAt === null ? null : instant(row.allocatedAt, "allocation"),
+  };
+}
+
+// Only the assigned reviewer sees a returned attempt and its private reason.
+// Project every field, including nested rubric items, to keep both students anonymous.
+function taskDetails(row: TaskRow) {
+  if (!row.moderated) return {};
+  return {
+    moderated: true,
+    moderation: row.moderation,
+    reason: row.reason,
+    response: row.response,
+    reviewId: row.reviewId,
+    byRubric: row.byRubric?.map(({ key, label, text }) => ({ key, label, text })) ?? null,
+    general: row.general,
   };
 }
 
@@ -105,6 +146,7 @@ export function createPeerReviewStore(withActor: WithActor) {
         opensAt: string;
         dueAt: string;
         reviewsPerStudent: number;
+        moderated?: boolean;
         rubrics: readonly { key: string; label: string }[];
       },
     ) =>
@@ -115,6 +157,8 @@ export function createPeerReviewStore(withActor: WithActor) {
           input.dueAt,
           input.reviewsPerStudent,
           JSON.stringify(input.rubrics.map(({ key, label }) => ({ key, label }))),
+          // NULL keeps an existing mode on edits from older clients.
+          input.moderated ?? null,
         ]);
         return { round: roundOf(one(rows, "round")) };
       }),
@@ -140,6 +184,7 @@ export function createPeerReviewStore(withActor: WithActor) {
       withActor(token, async (tx) => {
         const { rows } = await tx.query<OverviewRow>(OVERVIEW, [assignmentId]);
         const allocations = rows.map((row) => ({
+          ...(row.moderated ? { moderated: true, moderation: row.moderation } : {}),
           reviewId: row.reviewId,
           reviewer: personOf(row.reviewerId, row.reviewerGivenName, row.reviewerFamilyName),
           author: personOf(row.authorId, row.authorGivenName, row.authorFamilyName),
@@ -150,6 +195,41 @@ export function createPeerReviewStore(withActor: WithActor) {
           (a, b) => compareByName(a.reviewer, b.reviewer) || compareByName(a.author, b.author),
         );
         return { allocations };
+      }),
+    detail: (token: string, assignmentId: string, reviewId: string) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<DetailRow>(DETAIL, [assignmentId, reviewId]);
+        const row = one(rows, "attempt");
+        return {
+          ...anonymousReview(row),
+          moderation: row.moderation,
+          reason: row.reason,
+          response: row.response,
+        };
+      }),
+    moderate: (
+      token: string,
+      assignmentId: string,
+      reviewId: string,
+      input: { action: "approve" } | { action: "return"; reason: string },
+    ) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ reviewId: string }>(MODERATE, [
+          assignmentId,
+          reviewId,
+          input.action,
+          input.action === "return" ? input.reason : null,
+        ]);
+        return { reviewId: one(rows, "moderation").reviewId };
+      }),
+    respond: (token: string, assignmentId: string, reviewId: string, response: string) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ reviewId: string }>(RESPOND, [
+          assignmentId,
+          reviewId,
+          response,
+        ]);
+        return { reviewId: one(rows, "response").reviewId };
       }),
     withdraw: (token: string, assignmentId: string, reviewId: string, reason: string) =>
       withActor(token, async (tx) => {
@@ -170,6 +250,7 @@ export function createPeerReviewStore(withActor: WithActor) {
             taskId: row.taskId!,
             state: row.taskState,
             dueAt: instant(row.dueAt, "task"),
+            ...taskDetails(row),
           }));
         return { state, tasks };
       }),
@@ -179,7 +260,9 @@ export function createPeerReviewStore(withActor: WithActor) {
         // Every row carries the same rubrics; a work with no block is one row with a null ord.
         const first = rows[0];
         if (first === undefined) throw new Error("missing peer review work");
+        const info = one((await tx.query<TaskRow>(TASK_INFO, [taskId])).rows, "task");
         return {
+          ...taskDetails(info),
           rubrics: anonymousRubrics(first.rubrics),
           document: { blocks: anonymousBlocks(rows) },
         };
@@ -187,20 +270,29 @@ export function createPeerReviewStore(withActor: WithActor) {
     addReview: (
       token: string,
       taskId: string,
-      input: { byRubric: readonly { key: string; text: string }[]; general?: string },
+      input: {
+        byRubric: readonly { key: string; text: string }[];
+        general?: string;
+        previousReviewId?: string;
+      },
     ) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<{ reviewId: string }>(ADD_REVIEW, [
           taskId,
           JSON.stringify(input.byRubric.map(({ key, text }) => ({ key, text }))),
           input.general ?? null,
+          input.previousReviewId ?? null,
         ]);
         return { reviewId: one(rows, "review").reviewId };
       }),
     received: (token: string, assignmentId: string) =>
       withActor(token, async (tx) => {
-        const { rows } = await tx.query<PeerReviewReceivedRow>(RECEIVED, [assignmentId]);
-        return { reviews: rows.map(anonymousReview) };
+        const { rows } = await tx.query<ReceivedRow>(RECEIVED, [assignmentId]);
+        const reviews = rows.map((row) => ({
+          ...anonymousReview(row),
+          ...(row.moderated ? { moderated: true, response: row.response } : {}),
+        }));
+        return { reviews };
       }),
   };
 }

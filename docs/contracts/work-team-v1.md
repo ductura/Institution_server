@@ -24,10 +24,14 @@ Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pr
 | `teacher.work-team-member.post`           | `POST /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/members`     | `course_teacher`   |
 | `student.work-team-contribution.get`      | `GET /api/v1/student/assignments/{assignmentId}/team/contribution`           | `student_enrolled` |
 | `teacher.work-team-contribution.get`      | `GET /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/contribution` | `course_teacher`   |
+| `student.work-team-document.get`          | `GET /api/v1/student/assignments/{assignmentId}/team/document`               | `student_enrolled` |
+| `teacher.work-team-document.get`          | `GET /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/document`     | `course_teacher`   |
 
 ### Postavka
 
-`{enabled, minSize (2–6), maxSize (2–6), formation: "student_choice" | "teacher_assigned"}`. Svaki poziv dodaje verziju, vrijedi zadnja. `minSize` ne smije biti veći od `maxSize` (422 `invalid_input`). Postavka koja bi ostavila postojeći tim iznad `maxSize` je 409 `conflict`. Zadatak bez postavke čita se kao `{enabled: false, minSize: 2, maxSize: 6, formation: "student_choice"}`.
+`{enabled, minSize (2–6), maxSize (2–6), formation: "student_choice" | "teacher_assigned"}`. Svaki poziv dodaje verziju, vrijedi zadnja. `minSize` ne smije biti veći od `maxSize` (422 `invalid_input`). Postavka koja bi ostavila postojeći tim iznad `maxSize` je 409 `conflict`. Zadatak bez postavke čita se kao `{enabled: false, minSize: 2, maxSize: 6, formation: "student_choice", documentMode: "separate_parts"}`.
+
+`documentMode` (NF-S-TIM-DOK-SRV-1) je `"separate_parts"` (svaki član piše svoj dio, kao dosad) ili `"shared_document"` (tim piše jedan zajednički dokument). U odgovoru je uvijek; u tijelu `put` nije obavezan, a izostavljen zadržava način koji vrijedi. Zadano je `separate_parts`, pa postojeći zadaci ostaju isti. Promjena načina nakon što je ijedan student prvi put potvrdio obavijest zadatka je 409 `conflict` (pravilo 14); ista vrijednost prolazi. Rad zajedničkog dokumenta pripada timu: pišu samo sadašnji članovi, a izlazak iz tima oduzima pravo pisanja, dok ranije promjene ostaju pripisane autoru. Zapisi promjena čitaju se i pišu samo kroz RPC baze; evidenciju i zapis dokumenta daje NF-S-TIM-DOK-SRV-2 (odjeljak „Zajednički dokument”).
 
 ### Student
 
@@ -36,6 +40,8 @@ Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pr
 - `disabled`: zadatak nema timove;
 - `none`: student nije u timu; nosi `formation` i `openTeams` (`[{teamId, memberCount}]`, samo timovi sa slobodnim mjestom kad studenti sami biraju, inače prazno). **Bez imena**: student vidi imena samo članova vlastitog tima;
 - `member`: `team: {teamId, members:[{givenName, familyName}]}`, članovi abecedno po prezimenu pa imenu.
+
+Stanja `none` i `member` nose i `documentMode`. Kad je `shared_document`, nose i `documentNotice: "shared_document_members_see_changes"`: prije rada student mora znati da se rad piše u zajedničkom dokumentu i da članovi vide promjene jedni drugih (PRODUCT §5, pravilo 6).
 
 `student.work-team.post` tijelo je `{action: "create"}`, `{action: "join", teamId}` ili `{action: "leave"}`; odgovor je stanje nakon radnje, kao `get`. 409 `conflict`: tim iznad `maxSize`, drugi tim na istom zadatku, `create` ili `join` dok timove oblikuje nastavnik ili su timovi isključeni, `leave` bez tima i `leave` nakon što je student predao svoj dio. `leave` je dopušten uz oba načina oblikovanja (tim koji je složio nastavnik student smije napustiti, a ponovno ga dodaje samo nastavnik). Tuđi, nepoznat i još prazan tim je 404 (student otvoren tim vidi tek kad u njemu netko jest). Tim se nikad ne briše.
 
@@ -53,6 +59,29 @@ Isto tijelo za studenta i nastavnika (bajt-jednako, student vidi isto što nasta
 - `ready`: `{members:[{givenName, familyName, categories:[{category, codePoints}], totalCodePoints}], notice: "not_authorship_evidence"}`.
 
 `categories` ima točno pet zapisa u stalnom redu iz `provenance-share-v1.md` §1.2: `written`, `ai_transferred`, `pasted`, `imported`, `unattributed`. Članovi su uvijek abecedno, **nikad po iznosu**. Nema polja `share`, ranga, usporedbe, prosjeka, praga ni boje. Napomena je obvezno polje (P-B). Polje ne nosi nijedna druga ruta (popisi, izvoz, paket, obavijesti); to provjerava `server/contracts/work-team.test.ts` nad ugovorom, a nad rukovateljima SRV-V19-GRUPA-RUTE.
+
+## Zajednički dokument (NF-S-TIM-DOK-SRV-2)
+
+Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je vlastiti rad člana koji ga je prvi otvorio (nositelj). Nova ruta za pisanje ne postoji:
+
+- **Otvaranje i pisanje.** Član otvara dokument rutom `evidence.open.post`, a piše rutom `evidence.commit.post`, kao svaki rad. Svaki sadašnji član dobiva isti `documentId`. Rad prvog člana koji otvori dokument postaje dokument tima. Ostali članovi ne dobivaju zaseban rad.
+- **Autor.** Lanac zadržava jednog principala, nositelja, u svakom retku i svakoj potpisanoj potvrdi (`principalId`). Zato rekonstrukcija rada, izvoz i provjera bez mreže ostaju nepromijenjeni. Autor svakog odsječka je konkretni član čija ga je sesija poslala (pravilo 8). Baza ga upisuje pri prihvaćanju i nikad ga ne uzima od klijenta.
+- **Sukobi.** Dva člana koja istodobno pišu dobivaju odgovore lanca kao i dva uređaja istog studenta: `409 stale_base` ili `chain_conflict` sa stanjem, odnosno `keep_local` uz razrješenje. Uživo dobivaju odgovor kanala: token pisanja i `conflict`, isti mehanizam kao izravne izmjene nastavnika. Ništa se ne spaja automatski.
+- **Stari vlastiti rad.** Sadašnji član ne piše ni u jedan drugi rad zadatka, uključujući vlastiti rad započet prije ulaska u tim (commit je `404 not_found`). Jedan lanac je dokument tima.
+- **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne otvara, ne čita i ne šalje ništa od dokumenta. Commit mu je `404 not_found`. Njegove ranije promjene ostaju pripisane njemu.
+- **AI prijenos.** Zapis prijenosa iz asistenta u dokument tima pripada članu koji ga šalje: tekst se uzima iz njegova razgovora na zadatku, a zapis nosi njega, ne nositelja. Odsječak smije povezati samo zapis svog autora. Bivši član ne bilježi prijenos.
+- **Stanje dijela.** Dio sadašnjeg člana je dokument tima. U `teacher.work-teams.get` `workState` zato svakog sadašnjeg člana čita iz dokumenta tima: `in_progress` čim je dokument otvoren, `submitted` dok predaja dokumenta nije povučena. To je stanje zajedničkog rada, isto za sve članove, a ne mjera tko je koliko napisao (pravilo 2). Kad je dokument predan, član više ne izlazi iz tima i nastavnik ga ne uklanja (`409 conflict`, kao za predan vlastiti dio).
+- **Nastavnik.** Nastavnik kolegija čita dokument uživo i u reprodukciji kao rad nositelja (po `documentId`). Isti je to rad, nema posebne rute.
+
+`student.work-team-document.get` i `teacher.work-team-document.get` vraćaju isto tijelo, uniju po `state`:
+
+- `disabled`: timovi su isključeni ili tim radi u odvojenim dijelovima;
+- `none`: student nije u timu ili dokument još nitko nije otvorio;
+- `ready`: `{documentId, changes:[{revision, author:{givenName, familyName}, acceptedAt}], notice: "not_authorship_evidence"}`. Svaka prihvaćena promjena navedena je redom lanca, uz minutu prihvaćanja (nikad sekundu). Dokument otvoren bez ijedne promjene je `ready` s praznim `changes`, pa nastavnik ima njegov `documentId` i prije prve promjene. Najviše `WORK_TEAM_DOCUMENT_CHANGES_MAX` (20 000) promjena; više od toga je 503.
+
+Tko je poslao promjenu znači mjesto i izvor promjene, a ne tvrdnju o autorstvu (pravilo 1), pa je napomena obvezna. Zapis ne broji, ne uspoređuje i ne rangira članove. Studentu ga daje samo dok je sadašnji član.
+
+Kartica doprinosa za `shared_document` broji iz istih odsječaka: svaki član dobiva točke koda koje su umetnuli njegovi događaji i koje su još u dokumentu, po kategoriji (`teamDocumentParts`, `server/evidence/team-document`). I dalje nema postotka, ranga ni oznake „najmanje doprinio” (pravilo 2). Izvor zapisa po predaji (SRV-1222) u ovoj bazi ne postoji, pa ruta doprinosa i dalje daje `disabled`. Rad dokumenta v4 udio ne računa (F4-V18-22-R05).
 
 ## Zajednička pravila ruta
 

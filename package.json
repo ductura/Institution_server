@@ -79,7 +79,7 @@
     "@smithy/signature-v4": "5.7.4",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@types/oidc-provider": "9.12.1",
     "@types/pg": "8.23.1",
     "dbmate": "2.36.0",
@@ -119,7 +119,7 @@
     "pg": "8.23.1",
     "pg-boss": "12.40.0",
     "pkijs": "4.0.1",
-    "unpdf": "2.2.1",
+    "unpdf": "3.0.0",
     "uqr": "0.1.2",
     "zod": "4.6.7"
   },

@@ -122,7 +122,54 @@ function submitReport({
   return { status: 201, body: { reference } } as const;
 }
 
+type PersonalValues = Operations["settings.personal.get"]["success"]["body"]["values"];
+
+/**
+ * POST-SRV-OSOBNO-TEMELJ: every personal key of the catalogue with the
+ * caller's own row or the default, as server/domain personalSettingsOf.
+ */
+function personalValues(state: State, account: Account): PersonalValues {
+  return catalogue()
+    .keys.filter((k) => k.levels.includes("personal"))
+    .map((k) => {
+      const row = state.settings.get(`personal:-:${account.id}:${k.key}`);
+      return row === undefined || row.value === null
+        ? { key: k.key, value: k.default, source: "default" as const, bound: null, updatedAt: null }
+        : {
+            key: k.key,
+            value: row.value,
+            source: "personal" as const,
+            bound: null,
+            updatedAt: row.updatedAt,
+          };
+    });
+}
+
 export const SETTINGS_HANDLERS: Handlers = {
+  "settings.personal.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    return { status: 200, body: { values: personalValues(state, account) } };
+  },
+  // All or none: every item is checked before any is stored.
+  "settings.personal.patch": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const keys = body.values.map((item) => item.key);
+    if (
+      new Set(keys).size !== keys.length ||
+      !body.values.every((item) => validValue(item.key, "personal", item.value))
+    )
+      return { error: "invalid_input" };
+    const changed: string[] = [];
+    for (const { key, value } of body.values) {
+      const name = `personal:-:${account.id}:${key}`;
+      const old = state.settings.get(name);
+      if ((old?.value ?? null) === value) continue;
+      changed.push(key);
+      if (value === null) state.settings.delete(name);
+      else state.settings.set(name, { value, bound: null, updatedAt: now.toISOString() });
+    }
+    return { status: 200, body: { values: personalValues(state, account), changed } };
+  },
   "settings.catalogue.get": () => ({ status: 200, body: catalogue() }),
   "settings.values.get": ({ state, account, query }) => {
     const course = query.course ?? null;

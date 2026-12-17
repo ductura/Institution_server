@@ -21,17 +21,24 @@ import {
 } from "../external/srce-auth/index.ts";
 
 import { SIGN_IN_FAILURE, type SignInFailureCode } from "../contracts/index.ts";
-import type { OpenSession } from "../database/index.ts";
+import type { OpenSession, SessionDeviceNote } from "../database/index.ts";
 import { logEvent } from "../log/index.ts";
 import {
   clearedSessionSetCookie,
   DEFAULT_RETURN_TO,
   SIGNED_OUT_PATH,
+  deviceSetCookie,
+  deviceValueFromCookie,
+  hashSessionToken,
+  newDeviceValue,
   newSessionToken,
   previousSessionToken,
   safeReturnTo,
   sessionSetCookie,
 } from "../session/index.ts";
+
+import { deviceOf } from "./profile-sessions/index.ts";
+import { FAILURE_STYLE } from "./security/index.ts";
 
 export type AuthDeps = {
   config: AuthConfig;
@@ -49,6 +56,12 @@ export type AuthDeps = {
    * (SIG-ODJAVA-SRV, server/http/session-close-retry.ts); absent: none.
    */
   retryClose?: (token: string) => void;
+  /**
+   * SRV-SESIJE-UREDAJ-PRIJAVA: notes the rough device of the new session
+   * (server/http/profile-sessions/device.ts) right after it opens; absent:
+   * none. A failure never fails the login.
+   */
+  noteDevice?: SessionDeviceNote;
 };
 
 /** The pending login attempt: state, nonce, PKCE verifier and where to go after. */
@@ -225,7 +238,8 @@ export function failureHtml(status: 400 | 403 | 503): string {
   const body = status === 503 ? t.auth.unavailableBody : t.auth.failedBody;
   return `<!doctype html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(t.auth.failedTitle)} · ${escapeHtml(t.app.name)}</title></head>
+<title>${escapeHtml(t.auth.failedTitle)} · ${escapeHtml(t.app.name)}</title>
+<style>${FAILURE_STYLE}</style></head>
 <body><main><h1>${escapeHtml(t.auth.failedTitle)}</h1><p>${escapeHtml(body)}</p>
 <p><a href="${LOGIN_PATH}">${escapeHtml(t.auth.retry)}</a> · <a href="/">${escapeHtml(t.auth.home)}</a></p></main></body></html>`;
 }
@@ -410,9 +424,19 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
   }
 
   const { token, tokenHash } = newSessionToken();
+  // KONZ-UREDJAJ-TRAJNI-SRV: the device cookie the browser has, if any, and a
+  // fresh one; the database keeps the presented one only if it issued it.
+  const presentedDevice = deviceValueFromCookie(request.headers.get("cookie") ?? undefined);
+  const freshDevice = newDeviceValue();
   let opened;
   try {
-    opened = await deps.openSession({ issuer: verified.issuer, ...claims.identity, tokenHash });
+    opened = await deps.openSession({
+      issuer: verified.issuer,
+      ...claims.identity,
+      tokenHash,
+      presentedDeviceHash: presentedDevice === undefined ? null : hashSessionToken(presentedDevice),
+      newDeviceHash: freshDevice.hash,
+    });
   } catch (error) {
     logFailure("open_session", errorCode(error));
     return loginFailure(503, deps, cleared);
@@ -421,6 +445,8 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
     logFailure("open_session", opened.reason);
     return loginFailure(opened.reason === "refused" ? 403 : 400, deps, cleared);
   }
+
+  await noteDevice(request, deps, token);
 
   // A session cookie the browser already had (another user's, or one planted
   // before login) is closed, never reused: the new session has a new token.
@@ -434,12 +460,35 @@ export async function finishLogin(request: Request, deps: AuthDeps): Promise<Res
   return redirect(new URL(attempt.returnTo, deps.config.redirectUri.origin).href, [
     clearedLoginCookie(),
     sessionSetCookie(token, opened.expires),
+    // Issued or confirmed, so it lives 400 days from this login.
+    deviceSetCookie(
+      opened.deviceKept && presentedDevice !== undefined ? presentedDevice : freshDevice.value,
+    ),
     // The sign-out mark has done its work once an attempt started with it
     // succeeded (INT-20e); a failed callback keeps it for the next attempt.
     ...(attempt.freshSince !== undefined && readCookies(request, SIGNED_OUT_COOKIE_NAME).length > 0
       ? [clearedSignedOutSetCookie()]
       : []),
   ]);
+}
+
+/**
+ * SRV-SESIJE-UREDAJ-PRIJAVA: the rough device of the new session, from the
+ * User-Agent of the callback, as the own sessions list notes it: only the
+ * browser and system family of a closed list, never the User-Agent itself or
+ * an address. Nothing without a usable User-Agent; a failure (a throw or a
+ * rejection) is logged by its code alone and the login goes on, so the list
+ * shows "unknown" for that session as before.
+ */
+async function noteDevice(request: Request, deps: AuthDeps, token: string): Promise<void> {
+  if (deps.noteDevice === undefined) return;
+  const device = deviceOf(request.headers.get("user-agent") ?? undefined);
+  if (device === null) return;
+  try {
+    await deps.noteDevice(token, device);
+  } catch (error) {
+    logEvent("error", "login_device_note_failed", { code: errorCode(error) });
+  }
 }
 
 /**

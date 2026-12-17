@@ -24,8 +24,8 @@ type Common =
 export type WebAuthnListOutcome =
   { readonly status: "listed"; readonly credentials: readonly WebAuthnCredential[] } | Common;
 /**
- * `forbidden` (ZD403) joins two causes: the account already has a key that is
- * not revoked, or there is no account; a route must not promise the first.
+ * `forbidden` (ZD403) covers a missing account, an active key or an unrevoked
+ * operator appointment. The route must not distinguish these cases.
  * `conflict` (ZD409): the id is registered, to any account. In both outcomes
  * `invalid` is ZD422 or a counter outside 0..2^32-1, refused before any call.
  */

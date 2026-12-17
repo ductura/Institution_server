@@ -9,7 +9,12 @@ import { connect } from "node:net";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SettingsWriteOutcome, SettingsWriter, SettingWriteInput } from "../database/index.ts";
+import type {
+  AppAdminReader,
+  SettingsWriteOutcome,
+  SettingsWriter,
+  SettingWriteInput,
+} from "../database/index.ts";
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
@@ -46,6 +51,8 @@ function outcomeOf(v: Vector): SettingsWriteOutcome {
 // The vectors' own trail only runs the write; the real trail is "the operator
 // trail" below, and its own test operator-trail.test.ts.
 const PASS: OperatorTrail = async (_token, _response, _who, run) => ({ ran: await run() });
+/** By default the caller is no application administrator (app.my_app_admin() ZD403). */
+const NOT_APP_ADMIN: AppAdminReader = async () => ({ ok: false, reason: "forbidden" });
 
 let server: Running | undefined;
 const calls: { token: string; write: SettingWriteInput }[] = [];
@@ -54,6 +61,7 @@ let answer: (write: SettingWriteInput) => Promise<SettingsWriteOutcome>;
 async function start(
   outcome: () => Promise<SettingsWriteOutcome> | SettingsWriteOutcome,
   trail: OperatorTrail = PASS,
+  appAdmin: AppAdminReader = NOT_APP_ADMIN,
 ) {
   answer = async () => outcome();
   const writer: SettingsWriter = {
@@ -67,7 +75,7 @@ async function start(
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createSettingsValuesPutRoute({ writer, trail, timeoutMs: 300 })],
+    routes: [createSettingsValuesPutRoute({ writer, trail, appAdmin, timeoutMs: 300 })],
   });
 }
 afterEach(async () => {
@@ -307,6 +315,71 @@ describe("the operator trail", () => {
     expect(got.status).toBe(200);
     expect(records()).toEqual([expect.objectContaining(record(kind, action, "succeeded"))]);
     expect(records()[0]?.requestId).toEqual(expect.any(String));
+  });
+
+  // Codex P2 on #1572: network_security has two writers since APP-ADMIN-PRIJAVA,
+  // so the record names the kind the caller's account holds, never a fixed one.
+  describe("network_security names the caller's own administrator kind", () => {
+    const APP_ADMIN: AppAdminReader = async () => ({
+      ok: true,
+      since: new Date("2026-12-10T09:00:00.000Z"),
+    });
+
+    it.each([
+      ["an application administrator", "app_admin", APP_ADMIN],
+      ["an institution administrator", "institution_admin", NOT_APP_ADMIN],
+    ])("a saved write by %s is one record of %s", async (_name, kind, appAdmin) => {
+      const asked = vi.fn(appAdmin);
+      const { trail, records } = trailed();
+      await start(saved, trail, asked);
+      expect((await put(at("network_security"))).status).toBe(200);
+      expect(asked.mock.calls).toEqual([[TOKEN]]);
+      expect(records()).toEqual([
+        expect.objectContaining(record(kind, "change_network_security_settings", "succeeded")),
+      ]);
+    });
+
+    it("a crossed bound by an application administrator is a failed record of app_admin", async () => {
+      const { trail, records } = trailed();
+      await start(() => ({ status: "bound_crossed" }), trail, APP_ADMIN);
+      expect((await put(at("network_security"))).status).toBe(409);
+      expect(records()).toEqual([
+        expect.objectContaining(record("app_admin", "change_network_security_settings", "failed")),
+      ]);
+    });
+
+    it("a write refused by the database leaves no record, whatever the kind", async () => {
+      const { trail, records } = trailed();
+      await start(() => ({ status: "not_found" }), trail, APP_ADMIN);
+      expect((await put(at("network_security"))).status).toBe(404);
+      expect(records()).toEqual([]);
+    });
+
+    it("no session in the check is 401: no write, no record", async () => {
+      const { trail, reads, records } = trailed();
+      await start(saved, trail, async () => ({ ok: false, reason: "unauthenticated" }));
+      const got = await put(at("network_security"));
+      expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
+      expect([reads.mock.calls.length, records()]).toEqual([0, []]);
+    });
+
+    it("a fault of the check is 503: no write, no record", async () => {
+      const { trail, records } = trailed();
+      await start(saved, trail, () => Promise.reject(new Error("izmišljeni kvar")));
+      const got = await put(at("network_security"));
+      expect([got.status, calls.length, records()]).toEqual([503, 0, []]);
+    });
+
+    it.each(["institution", "system", "personal"])(
+      "the %s level does not ask the check",
+      async (level) => {
+        const asked = vi.fn(APP_ADMIN);
+        const { trail } = trailed();
+        await start(saved, trail, asked);
+        expect((await put(at(level))).status).toBe(200);
+        expect(asked).not.toHaveBeenCalled();
+      },
+    );
   });
 
   it("a crossed bound proves the administrator: one failed record", async () => {

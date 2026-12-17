@@ -10,6 +10,7 @@ import {
   documentWordCount,
   enabledCheckIdsFor,
   EXPORT_FILE_NAMES,
+  lektaProfileOf,
   MAX_IMPORT_TEXT_LENGTH,
   planImport,
   serializeBibliography,
@@ -211,6 +212,51 @@ export const STUDENT_HANDLERS: Handlers = {
       .sort((a, b) => a.assignmentId.localeCompare(b.assignmentId));
     return { status: 200, body: { assignments } };
   },
+  // NF-S-ARHIVA-SRV: every own work of a course assignment, also of a course
+  // left. The fake keeps one submission per work and no slides or sheets, so a
+  // work is text with at most one submission, never withdrawn; nothing deletes
+  // a work (deletesOn null, as the server while D-30 waits).
+  "student.archive.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    const works = state.works
+      .filter((w) => w.studentId === account.id)
+      .flatMap((w) => {
+        const assignment = state.assignments.find((a) => a.id === w.assignmentId);
+        const course = state.courses.find((c) => c.id === assignment?.courseId);
+        if (assignment === undefined || course === undefined) return [];
+        const receipt = w.submissionReceipt;
+        return [
+          {
+            workId: w.documentId,
+            workKind: "text" as const,
+            assignmentId: assignment.id,
+            assignmentTitle: assignment.content.title,
+            courseId: course.id,
+            courseName: course.name,
+            academicYear: course.academicYear,
+            submissions:
+              receipt == null
+                ? []
+                : [
+                    {
+                      submittedAt: receipt.payload.requestedAt,
+                      afterDeadline: receipt.payload.afterDeadline,
+                      withdrawn: false,
+                    },
+                  ],
+            deletesOn: null,
+          },
+        ];
+      })
+      .sort(
+        (a, b) =>
+          b.academicYear.localeCompare(a.academicYear) ||
+          a.courseName.localeCompare(b.courseName, "hr") ||
+          a.assignmentTitle.localeCompare(b.assignmentTitle, "hr") ||
+          a.workId.localeCompare(b.workId),
+      );
+    return { status: 200, body: { works } };
+  },
   // SRV-NF1-PREDANO: the confirmed receipt of each own assignment, as student.submission.get
   // reads it one by one; none and ceka are null.
   "student.assignment-submissions.get": ({ state, account }) => {
@@ -403,6 +449,30 @@ export const STUDENT_HANDLERS: Handlers = {
         citationStyle: "fpzg",
       },
     };
+  },
+  // SRV-PRAVILA-FAKULTETA: the student's choice of rules for the own work; unit until stored.
+  "student.work-rules.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const choice = state.workRules.get(`${assignment.id}:${account.id}`);
+    return { status: 200, body: choice ?? { mode: "unit", profileId: null } };
+  },
+  "student.work-rules.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = ownAssignment(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const profileId = body.profileId ?? null;
+    if (
+      body.mode === "other"
+        ? profileId === null || lektaProfileOf(profileId) === null
+        : profileId !== null
+    ) {
+      return { error: "invalid_input" };
+    }
+    const choice = { mode: body.mode, profileId };
+    state.workRules.set(`${assignment.id}:${account.id}`, choice);
+    return { status: 200, body: choice };
   },
   "student.work-sources.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

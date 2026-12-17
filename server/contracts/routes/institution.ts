@@ -4,7 +4,9 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { assignmentGradeGet } from "./assignments.ts";
+import { MentorshipTransferPreview } from "./mentorship.ts";
 import { Name } from "./teacher.ts";
+import { ROSTER_IMPORT_MAX_CSV_LENGTH, ROSTER_IMPORT_MAX_ROWS } from "./roster-import.ts";
 
 // Literal port of Ductus 078c780: src/server/institution/create-course.ts,
 // assignment-version-route.ts with create-assignment.ts (the content of a
@@ -296,9 +298,21 @@ export const roleRevocationPost = defineRoute({
   access: "institution_admin",
   summary:
     "An administrator of the institution ends one person's confirmed teacher role. The body is exactly {}; revoked is false when that person holds no active confirmed teacher role in the caller's institution, so another institution's person looks the same as a missing one.",
+  // NF-A-MENTOR-PRIJENOS-SRV: pendingTransfer (optional, so additive) is what the person still holds
+  // that needs a transfer, as mentorship.transfer-preview.get gives it, instead of leaving it
+  // silently; absent for a person who is not an account of the caller's institution.
+  description:
+    "Since 1.311.0 the answer carries pendingTransfer for a person of the caller's institution: the open mentorships, the thesis committee places in force and the courses the person still holds, as mentorship.transfer-preview.get gives them; move them with mentorship.transfer.post and the course handover. It is absent for a person of another institution or a missing one.",
   request: { params: closed({ teacherId: Uuid }), ...EMPTY_BODY },
   responses: [
-    { status: 200, description: "revoked or not", body: closed({ revoked: Type.Boolean() }) },
+    {
+      status: 200,
+      description: "revoked or not",
+      body: closed({
+        revoked: Type.Boolean(),
+        pendingTransfer: Type.Optional(MentorshipTransferPreview),
+      }),
+    },
   ],
   errors: [...MUTATION_ERRORS],
 });
@@ -663,6 +677,138 @@ export const teacherRolesGet = defineRoute({
   errors: ADMIN_READ_ERRORS,
 });
 
+// NF-A-UVOZ-NASTAVNIKA-SRV (orchestrator 6. 12. 2026., Ductus#2071): the administrator imports the
+// institution's teachers from a CSV file, preview then confirmation, in the format of the roster
+// import (institution.roster-imports.post: identifikator, ime, prezime). An imported person is a
+// candidate: the AAI@EduHr identifier (hrEduPersonUniqueID; never an OIB or an e-mail address as
+// identity) and a name, bound to the account that signs in with that identifier in the same
+// institution. A candidate is no role: the administrator still confirms the teacher role
+// (institution.role-confirmation.post). Who may: the SECURITY DEFINER RPCs
+// institution.preview_teacher_import, confirm_teacher_import and teacher_import (migration
+// 20261223540000), a confirmed administrator of the institution only. A confirmation is recorded
+// in the admin log (teacher_import_confirmed, not yet published by institution.admin-actions.get).
+
+/** Why a row is not imported: three from reading the file, one from the database. */
+export const TEACHER_IMPORT_REASONS = [
+  "invalid_identifier",
+  "missing_name",
+  "duplicate",
+  "name_mismatch",
+] as const;
+
+const importLiterals = <T extends string>(values: readonly T[]) =>
+  Type.Union(values.map((value) => Type.Literal(value)));
+const ImportCount = Type.Integer({ minimum: 0, maximum: ROSTER_IMPORT_MAX_ROWS });
+const IMPORT_CELLS = {
+  line: Type.Integer({ minimum: 2 }),
+  identifier: Type.String({ maxLength: 255 }),
+  givenName: Type.String({ maxLength: 200 }),
+  familyName: Type.String({ maxLength: 200 }),
+};
+const TeacherImportRow = Type.Union([
+  closed({ ...IMPORT_CELLS, status: Type.Literal("new"), reason: Type.Null() }),
+  closed({ ...IMPORT_CELLS, status: Type.Literal("already_imported"), reason: Type.Null() }),
+  closed({
+    ...IMPORT_CELLS,
+    status: Type.Literal("unsuitable"),
+    reason: importLiterals(TEACHER_IMPORT_REASONS),
+  }),
+]);
+
+export const teacherImportsPost = defineRoute({
+  id: "institution.teacher-imports.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/teacher-imports",
+  inventory: "app/api/institution/admin/teacher-imports/route.ts",
+  access: "institution_admin",
+  summary:
+    "Step one of the import of the institution's teachers: the preview. Exactly {csv} as application/json, at most 256 KiB; csv the file's text, at most 200 000 UTF-16 units and 1000 rows after the header, in the format of institution.roster-imports.post (a header with identifikator (AAI@EduHr identifier, hrEduPersonUniqueID), ime and prezime in any case and order, other columns ignored, semicolon or comma, RFC 4180 quotes). Every row answers its line, its cells as the file has them (trimmed, identifier in lower case) and a status: new (to become a candidate), already_imported (a candidate of the institution already), or unsuitable with a reason (invalid_identifier, missing_name, duplicate of an earlier row, name_mismatch: an account of the institution with this identifier has another name). Nobody is imported. importId confirms it with institution.teacher-import-confirm.post until expiresAt (30 minutes). A file without the three columns is 422 roster_columns_missing, more rows than allowed 422 roster_too_many_rows, a quote left open 422 roster_malformed. Only an administrator of the institution (403 otherwise).",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 256 * 1024,
+    body: closed({ csv: Type.String({ maxLength: ROSTER_IMPORT_MAX_CSV_LENGTH }) }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the preview; nobody imported",
+      body: closed({
+        importId: LowerUuid,
+        expiresAt: IsoInstant,
+        counts: closed({ new: ImportCount, alreadyImported: ImportCount, unsuitable: ImportCount }),
+        rows: Type.Array(TeacherImportRow, { maxItems: ROSTER_IMPORT_MAX_ROWS }),
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_ERRORS,
+    error(422, "roster_columns_missing"),
+    error(422, "roster_too_many_rows"),
+    error(422, "roster_malformed"),
+  ],
+});
+
+export const teacherImportConfirmPost = defineRoute({
+  id: "institution.teacher-import-confirm.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/teacher-imports/{importId}/confirm",
+  inventory: "app/api/institution/admin/teacher-imports/[importId]/confirm/route.ts",
+  access: "institution_admin",
+  summary:
+    "Step two of the import of the institution's teachers: exactly {} as application/json. The administrator confirms a preview of institution.teacher-imports.post; its new rows become candidates, each bound to the account that signs in with its identifier in the institution (at its first sign-in, or already). A row that became a candidate meanwhile counts as alreadyImported. Confirmed again, by any administrator of the institution, it answers its first result with alreadyConfirmed true and imports nobody twice. A preview past its expiry is 410 import_expired; an import that is not the institution's is 404. Only an administrator of the institution (403 otherwise). The confirmation is an entry of the admin log.",
+  request: { params: closed({ importId: Uuid }), ...EMPTY_BODY },
+  responses: [
+    {
+      status: 200,
+      description: "the result of the confirmation",
+      body: closed({
+        imported: ImportCount,
+        alreadyImported: ImportCount,
+        alreadyConfirmed: Type.Boolean(),
+      }),
+    },
+  ],
+  errors: [...MUTATION_ERRORS, error(404, "not_found"), error(410, "import_expired")],
+});
+
+export const teacherImportGet = defineRoute({
+  id: "institution.teacher-import.get",
+  method: "GET",
+  path: "/api/v1/institution/admin/teacher-imports/{importId}",
+  inventory: "app/api/institution/admin/teacher-imports/[importId]/route.ts",
+  access: "institution_admin",
+  summary:
+    "One teacher import of the session's institution, for its administrator: when it was previewed, its number of rows, its confirmation (null before it) with the numbers imported and already imported (null before it), and the candidates it imported (none before the confirmation), by family and given name (hr collation), then identifier, each with personId, the account of the institution that signs in with its identifier, or null until its first sign-in. A candidate is no role. No query; any query is 422. An import of another institution and a missing one are the same 404; anyone who is not a confirmed administrator is 403.",
+  request: {
+    params: closed({ importId: Uuid }),
+    query: Type.Object({}, { maxProperties: 0 }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the import and its candidates",
+      body: closed({
+        importId: LowerUuid,
+        createdAt: IsoInstant,
+        rowCount: ImportCount,
+        confirmedAt: Type.Union([IsoInstant, Type.Null()]),
+        imported: Type.Union([ImportCount, Type.Null()]),
+        alreadyImported: Type.Union([ImportCount, Type.Null()]),
+        candidates: Type.Array(
+          closed({
+            identifier: Type.String({ minLength: 3, maxLength: 255 }),
+            givenName: Type.String({ minLength: 1, maxLength: 200 }),
+            familyName: Type.String({ minLength: 1, maxLength: 200 }),
+            personId: Type.Union([LowerUuid, Type.Null()]),
+          }),
+          { maxItems: ROSTER_IMPORT_MAX_ROWS },
+        ),
+      }),
+    },
+  ],
+  errors: [...ADMIN_READ_ERRORS, error(404, "not_found")],
+});
+
 export const institutionRoutes = [
   coursesPost,
   assignmentVersionsPost,
@@ -683,4 +829,7 @@ export const institutionRoutes = [
   adminCoursesGet,
   academicYearsGet,
   teacherRolesGet,
+  teacherImportsPost,
+  teacherImportConfirmPost,
+  teacherImportGet,
 ] as const;

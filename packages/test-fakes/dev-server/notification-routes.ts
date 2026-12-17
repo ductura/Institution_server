@@ -5,11 +5,16 @@ import {
   setKnownTeacherNotificationIds,
   stateOf,
 } from "./notification-archive-routes.ts";
+import { readConversationNotice } from "./conversations-routes.ts";
 import { IDS, type State } from "./state.ts";
 import {
   announcementReadAt,
   DEMO_ANNOUNCEMENT_NOTIFICATION_ID,
 } from "./course-announcements-routes.ts";
+import { readAssessmentObjectionNotice } from "./assessment-objection-routes.ts";
+import { readRetentionWarningNotice } from "./retention-warning-routes.ts";
+import { readDeadlineRequestNotice } from "./deadline-request-notification-routes.ts";
+import { readInstitutionAnnouncementNotice } from "./institution-announcement-routes.ts";
 
 export const DEMO_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001701";
 export const DEMO_REVISION_NOTIFICATION_ID = "00000000-0000-4000-8000-000000001711";
@@ -165,6 +170,16 @@ export const NOTIFICATION_HANDLERS: Handlers = {
   "notifications.read.post": ({ account, params, state, now }) => {
     if (account === null) return { error: "unauthorized" };
     const id = params.id.toLowerCase();
+    // NF-N-PRIGOVOR-SRV: a notice of an assessment objection, only by its recipient.
+    if (readAssessmentObjectionNotice(state, account.id, id, now)) return { status: 204 };
+    // PORUKE-SRV: a notice of a new message in the caller's conversation.
+    if (readConversationNotice(state, account.id, id, now)) return { status: 204 };
+    // NF-S-ROK-BRISANJA-SRV: a retention warning, only by the owner of the work.
+    if (readRetentionWarningNotice(state, account.id, id, now)) return { status: 204 };
+    // NF-S-PRODULJ-OBAV: a notice of a request for a longer deadline, only by its recipient.
+    if (readDeadlineRequestNotice(state, account.id, id, now)) return { status: 204 };
+    // NF-A-OBAVIJEST-SRV: an administrator's announcement, only by its recipient.
+    if (readInstitutionAnnouncementNotice(state, account.id, id, now)) return { status: 204 };
     // Each demo notification keeps its own read time; reading one never marks another.
     const store =
       id === DEMO_NOTIFICATION_ID

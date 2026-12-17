@@ -16,6 +16,7 @@ import {
   STUDENT_DATA_EXPORT_NOT_CONFIGURED_EVENT,
   STUDENT_DATA_EXPORT_PACKAGE_TTL_MS,
   STUDENT_DATA_EXPORT_PASS_EVENT,
+  type OwnStudentDataExportJobPort,
   type StudentDataExportJobPort,
   type StudentDataExportLink,
   type StudentDataExportWorkerDeps,
@@ -206,5 +207,124 @@ describe("createStudentDataExportJobWorker", () => {
       expect(() => build({ intervalMs })).toThrow(RangeError);
     expect(() => build({ log: undefined as never })).toThrow(TypeError);
     expect(() => build({ exports: {} as never })).toThrow(TypeError);
+  });
+});
+
+// NF-S-IZVOZ-SVE-SRV: the exports a person asked for themselves need no delivery
+// channel: the person already holds the link, so they are prepared without one.
+describe("createStudentDataExportJobWorker with own exports", () => {
+  const EXPORT_OWN = "00000000-0000-4000-8000-00000000e0b1";
+  function ownPort(overrides: Partial<OwnStudentDataExportJobPort> = {}) {
+    return {
+      contents: vi.fn(async () => ({
+        status: "ok" as const,
+        contents: { submissions: [], notes: [], accessLog: [] },
+      })),
+      ownToPrepare: vi.fn(async () => ({ status: "ok" as const, exportIds: [EXPORT_OWN] })),
+      ownReads: vi.fn(async () => ({
+        status: "ok" as const,
+        reads: { works: [], submissionDocuments: [], declarations: [], keys: [] },
+      })),
+      markOwnReady: vi.fn(async () => ({ status: "ok" as const, expiresAt: EXPIRES })),
+      ...overrides,
+    };
+  }
+  const options = {
+    docxLabels: {} as never,
+    convertPdf: null,
+    readme: "Izmišljena obavijest.",
+  };
+
+  it("prepares, stores and marks ready an own export without a delivery channel", async () => {
+    const own = ownPort();
+    const { worker, packages, exports, lines } = build({
+      deliver: null,
+      own: { exports: own, options },
+    });
+    const pass = await worker.runPass();
+    expect(pass).toMatchObject({ status: "not_configured", ready: 1, failures: [] });
+    expect(pass?.missing).toEqual(["delivery"]);
+    // The clerk's exports still wait for their channel.
+    expect(exports.markReady).not.toHaveBeenCalled();
+    expect(own.markOwnReady).toHaveBeenCalledWith(EXPORT_OWN);
+    expect(packages.has(EXPORT_OWN)).toBe(true);
+    expect(JSON.stringify(lines)).not.toContain(EXPORT_OWN);
+  });
+
+  it("does not mark ready when the package cannot be stored, and names the reason", async () => {
+    const own = ownPort();
+    const { worker } = build({
+      deliver: null,
+      own: { exports: own, options },
+      storage: {
+        put: vi.fn(async () => {
+          throw new Error("izmišljeni kvar");
+        }),
+        removeWrittenBefore: vi.fn(async () => 0),
+      },
+    });
+    const pass = await worker.runPass();
+    expect(pass?.failures).toEqual(["own_storage_failed"]);
+    expect(own.markOwnReady).not.toHaveBeenCalled();
+  });
+
+  it("prepares no own export without an origin or a storage", async () => {
+    const own = ownPort();
+    const { worker } = build({ origin: null, own: { exports: own, options } });
+    await worker.runPass();
+    expect(own.ownToPrepare).not.toHaveBeenCalled();
+  });
+
+  it("leaves out a submission the self reads do not count as the person's", async () => {
+    const own = ownPort({
+      contents: vi.fn(async () => ({
+        status: "ok" as const,
+        contents: {
+          submissions: [
+            {
+              submissionId: "00000000-0000-4000-8000-00000000e0c1",
+              assignmentId: "00000000-0000-4000-8000-00000000e0c2",
+              revision: 1,
+              requestedAt: "2026-12-10T10:00:00.000Z",
+              body: "Izmišljeni tekst.",
+              receipt: null,
+              confirmationCode: null,
+            },
+          ],
+          notes: [],
+          accessLog: [],
+        },
+      })),
+    });
+    const { worker, packages } = build({ deliver: null, own: { exports: own, options } });
+    const pass = await worker.runPass();
+    expect(pass).toMatchObject({ ready: 1, failures: [] });
+    expect(Buffer.from(packages.get(EXPORT_OWN)!).toString("utf8")).not.toContain(
+      "Izmišljeni tekst.",
+    );
+  });
+
+  it("refuses a submission of the self reads the clerk's read does not give", async () => {
+    const own = ownPort({
+      ownReads: vi.fn(async () => ({
+        status: "ok" as const,
+        reads: {
+          works: [],
+          submissionDocuments: [
+            {
+              submissionId: "00000000-0000-4000-8000-00000000e0c1",
+              documentId: "izmisljeni-rad",
+              artifactSha256: "a".repeat(64),
+            },
+          ],
+          declarations: [],
+          keys: [],
+        },
+      })),
+    });
+    const { worker } = build({ deliver: null, own: { exports: own, options } });
+    const pass = await worker.runPass();
+    expect(pass?.failures).toEqual(["own_submission_unmatched"]);
+    expect(own.markOwnReady).not.toHaveBeenCalled();
   });
 });

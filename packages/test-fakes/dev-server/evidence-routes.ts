@@ -287,7 +287,12 @@ export const EVIDENCE_HANDLERS: Handlers = {
           head === null ? null : Buffer.from(work.revisionZero, "base64").toString("utf8"),
         segments: work.segments.slice(body.from, body.from + REPLAY_PAGE),
         resumeDocuments: {},
+        // SRV-VRACANJE-VERZIJE-DNEVNIK: the fake's record names no revision per
+        // segment, so no segment of it is a recorded restore.
+        restores: {},
         ...replaySessions(work, body.from),
+        // SRV-PRIJEDLOG-DNEVNIK: this fake binds no accepted suggestion to a revision.
+        suggestions: {},
       },
     };
   },

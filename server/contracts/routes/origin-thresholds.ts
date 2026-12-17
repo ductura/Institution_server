@@ -3,7 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
-import { ORIGIN_KINDS } from "./origin-composition.ts";
+import { ORIGIN_KINDS, ORIGIN_KINDS_WITH_UNKNOWN } from "./origin-composition.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1111 (Ductus#2052; P-1, rule 12): the thresholds of a faculty per kind of
@@ -156,9 +156,147 @@ export const workOriginThresholdsGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// NF-ORIG-SEDMA-VRSTA (Ductus#2071, after F4): the second version of the
+// thresholds knows the seventh kind unknown_input (docs/contracts/
+// origin-composition-v2.md). The faculty writes its threshold only through the
+// second version; the first version never shows it (its list and its
+// comparison keep the six kinds) and compares pasted_unknown with the share of
+// work.origin-composition.get, where unknown_input is counted as
+// pasted_unknown. The second version compares each of the seven kinds with the
+// share of work.origin-composition-second.get. The path of the institution's
+// list is -v2 (/origin-thresholds/v2 would collide with /{origin}).
+
+const KindWithUnknown = Type.Union(ORIGIN_KINDS_WITH_UNKNOWN.map((kind) => Type.Literal(kind)));
+const State = Type.Union([
+  Type.Literal("in_line"),
+  Type.Literal("for_review"),
+  Type.Literal("exceeded"),
+]);
+const ThresholdWithUnknown = closed({
+  origin: KindWithUnknown,
+  thresholdPercent: Type.Number({ minimum: 0, maximum: 100 }),
+  strictness: Strictness,
+});
+const OriginParamWithUnknown = closed({ origin: KindWithUnknown });
+
+export const originThresholdsSecondGet = defineRoute({
+  id: "institution.origin-thresholds-second.get",
+  method: "GET",
+  path: "/api/v1/institution/origin-thresholds-v2",
+  inventory: "app/api/institution/origin-thresholds-v2/route.ts",
+  access: "institution_admin",
+  summary:
+    "The thresholds of the caller's institution per kind of origin, second version, for an administrator of it: at most one per kind of the seven (typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown, unknown_input), in this order, an empty list while the faculty has written none (there are no defaults). institution.origin-thresholds.get never lists unknown_input. No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
+  request: { query: Type.Object({}, { maxProperties: 0 }) },
+  responses: [
+    {
+      status: 200,
+      description: "the thresholds written so far",
+      body: closed({ thresholds: Type.Array(ThresholdWithUnknown, { maxItems: 7 }) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const originThresholdSecondPut = defineRoute({
+  id: "institution.origin-threshold-second.put",
+  method: "PUT",
+  path: "/api/v1/institution/origin-thresholds-v2/{origin}",
+  inventory: "app/api/institution/origin-thresholds-v2/[origin]/route.ts",
+  access: "institution_admin",
+  summary:
+    "An administrator of the institution sets the threshold of one kind of origin of the seven, unknown_input included: exactly {thresholdPercent, strictness}, at most 1 KiB, sent as application/json, as institution.origin-threshold.put does for the six. The threshold is a whole percent, 0 to 100, and strictness is hard or soft. changed is false when the kind already held exactly this and nothing is recorded. A kind outside the seven, a value outside these or a malformed body is 422. A teacher, a student and an account without a confirmed administrator role are 403. The change is recorded in the audit trail in the same transaction. Success follows the database commit.",
+  request: {
+    params: OriginParamWithUnknown,
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({
+      thresholdPercent: Type.Integer({ minimum: 0, maximum: 100 }),
+      strictness: Strictness,
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the threshold is set",
+      body: closed({ changed: Type.Boolean() }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const originThresholdSecondDelete = defineRoute({
+  id: "institution.origin-threshold-second.delete",
+  method: "DELETE",
+  path: "/api/v1/institution/origin-thresholds-v2/{origin}",
+  inventory: "app/api/institution/origin-thresholds-v2/[origin]/route.ts",
+  access: "institution_admin",
+  summary:
+    "An administrator of the institution removes the threshold of one kind of origin of the seven, unknown_input included; the kind has none from then on and nothing is compared for it. 204 also when the kind had none (nothing is recorded then). No body. A kind outside the seven is 422. A teacher, a student and an account without a confirmed administrator role are 403. The removal is recorded in the audit trail in the same transaction.",
+  request: { params: OriginParamWithUnknown },
+  responses: [{ status: 204, description: "the kind has no threshold" }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const workOriginThresholdsSecondGet = defineRoute({
+  id: "work.origin-thresholds-second.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/origin-thresholds/v2",
+  inventory: "app/api/works/[documentId]/origin-thresholds/v2/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The comparison of a work with the thresholds of its faculty, second version: one entry per kind of the seven that HAS a threshold, in the order of the list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold), with measuredPercent (X), the share of the kind as work.origin-composition-second.get answers it, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. An empty list while the faculty has no thresholds. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. Nothing is summed across kinds. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the state per kind that has a threshold",
+      body: closed({
+        comparison: Type.Array(
+          closed({
+            origin: KindWithUnknown,
+            state: State,
+            /** X: the share of the kind in the work, 0 to 100, one decimal. */
+            measuredPercent: Type.Number({ minimum: 0, maximum: 100 }),
+            /** Y: the threshold of the faculty for the kind, 0 to 100. */
+            thresholdPercent: Type.Number({ minimum: 0, maximum: 100 }),
+          }),
+          { maxItems: 7 },
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const originThresholdsRoutes = [
   originThresholdsGet,
   originThresholdPut,
   originThresholdDelete,
   workOriginThresholdsGet,
+  originThresholdsSecondGet,
+  originThresholdSecondPut,
+  originThresholdSecondDelete,
+  workOriginThresholdsSecondGet,
 ] as const;

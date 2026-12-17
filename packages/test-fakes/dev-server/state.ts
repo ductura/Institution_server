@@ -287,6 +287,7 @@ export type Comment = {
   readonly threadId: string;
   readonly documentId: string;
   readonly authorId: string;
+  readonly kind?: "must" | "sugg" | "q" | "praise" | null;
   readonly body: string;
   /** The anchor of the thread's first comment, else null. */
   readonly anchor: Record<string, unknown> | null;
@@ -397,6 +398,32 @@ export type SettingValue = {
   updatedAt: string;
 };
 
+/** A feedback snippet as the fake keeps it; `mine` is derived per caller. */
+export type FakeFeedbackSnippet = {
+  id: string;
+  ownerId: string;
+  text: string;
+  sharedCourseId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** A revision plan of a work as the fake keeps it (SRV-ED-1); the steps are the contract's. */
+export type FakeRevisionPlan = {
+  id: string;
+  documentId: string;
+  revision: number;
+  createdAt: string;
+  items: {
+    id: string;
+    position: number;
+    text: string;
+    nodeId: string | null;
+    threadId?: string;
+    steps: Operations["work.revision-plan-steps.post"]["success"]["body"][];
+  }[];
+};
+
 export type State = {
   readonly receiptSigner: ReceiptSigner;
   accounts: Account[];
@@ -438,6 +465,16 @@ export type State = {
     Operations["teacher.submission-withdrawal.get"]["success"]["body"]
   >;
   workSources: WorkSource[];
+  /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
+  workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
+  /** POST-SRV-PREDLOSCI-KOMENTARA: the teachers' feedback snippets, with their owner's account id. */
+  feedbackSnippets: FakeFeedbackSnippet[];
+  /** How many snippets were ever added: the next id, never reused after a removal. */
+  feedbackSnippetsAdded: number;
+  /** SRV-LEKTA-ZAHTJEV-USTANOVE: the waiting list, names and UTC day only, as the database keeps it. */
+  lektaFacultyRequests: { facultyName: string; studyName: string | null; day: string }[];
+  /** How many requests an account sent on a UTC day, by "accountId:day". */
+  lektaFacultyRequestQuota: Map<string, number>;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -473,8 +510,15 @@ export type State = {
     position: number;
     text: string;
     createdAt: string;
+    /** SRV-ED-1 (NAST-5): the kind and the deadline chosen when it was written; null for none. */
+    kind: "agreement" | "student_task" | "teacher_task" | "open_question" | null;
+    dueOn: string | null;
     marks: { done: boolean; at: string }[];
   }[];
+  /** SRV-ED-1: how often each own comment-bank entry was used, by entry id; none is unused. */
+  commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;
+  /** SRV-ED-1 (NAST-4): the revision plans, oldest first; plans, items and steps are only added. */
+  revisionPlans: FakeRevisionPlan[];
   /** The interview preparation of a work (SRV-1530), with the author of each question. */
   workInterviews: Map<
     string,
@@ -799,12 +843,19 @@ export function createState(
     submissionWithdrawals: [],
     withdrawalSettings: new Map(),
     workSources: [],
+    workRules: new Map(),
+    feedbackSnippets: [],
+    feedbackSnippetsAdded: 0,
+    lektaFacultyRequests: [],
+    lektaFacultyRequestQuota: new Map(),
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
     consultationSlots: [],
     mentorshipOpenings: [],
     consultationTasks: [],
+    commentBankUses: new Map(),
+    revisionPlans: [],
     workInterviews: new Map(),
     attachments: [],
     sourceProofCount: 0,
@@ -903,6 +954,12 @@ export type FakeProblemReport = Omit<
 > & {
   readonly reporterId: string;
   statusChangedById: string | null;
+  /** NF-O-PRIJAVE-SRV: when the administrator passed it on; absent or null while not. */
+  escalatedAt?: string | null;
+  /** The operator's state, "open" while absent, and the operator it is assigned to. */
+  operatorState?: "open" | "in_progress" | "resolved";
+  operatorAssigneeId?: string | null;
+  operatorStateChangedAt?: string | null;
 };
 
 /** Three invented reports, one of each kind, so the screens have rows to show. */

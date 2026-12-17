@@ -7,9 +7,16 @@
 // journalScope is principalScope of the internal ids (SRV-JS, Ductus#2028
 // c.7020997158): the ids themselves never leave the server. sessionTag is
 // accountSessionTag of the live token (SRV-ST, c.7023897577), sent only after
-// the database has confirmed the session.
+// the database has confirmed the session. mentorshipEligible (SRV-MENTOR-PRAVO)
+// is app.actor_mentorship_eligible() of the same session, read only here, so
+// the other routes that read the account for a role pay nothing for it.
 import { ROUTES } from "../contracts/index.ts";
-import { createMyAccountReader, type MyAccountReader } from "../database/index.ts";
+import {
+  createMentorshipEligibilityReader,
+  createMyAccountReader,
+  type MentorshipEligibilityReader,
+  type MyAccountReader,
+} from "../database/index.ts";
 import { accountSessionTag, liveSessionTokenFromCookie, principalScope } from "../session/index.ts";
 
 import type { Databases } from "./databases.ts";
@@ -24,7 +31,10 @@ const CONTRACT = (() => {
   return found;
 })();
 
-export function createMeRoute(read: MyAccountReader): Route {
+export function createMeRoute(
+  read: MyAccountReader,
+  readEligible: MentorshipEligibilityReader,
+): Route {
   return {
     contract: CONTRACT,
     async handle(request, response) {
@@ -37,12 +47,17 @@ export function createMeRoute(read: MyAccountReader): Route {
       try {
         const account = await read(token);
         if (!account.ok) return sendProblem(response, 401, "unauthorized");
+        const mentorshipEligible = await readEligible(token);
         sendJson(response, 200, {
           ...account.value,
           journalScope: principalScope(account.userId, account.institutionId),
           sessionTag: accountSessionTag(token),
+          mentorshipEligible,
         });
       } catch (error) {
+        // The session can end between the account and eligibility transactions.
+        const code = error instanceof Error && "code" in error ? error.code : undefined;
+        if (code === "ZD401") return sendProblem(response, 401, "unauthorized");
         reportServerError("route", error, requestIdOf(response), CONTRACT.id);
         sendProblem(response, 503, "unavailable");
       }
@@ -52,5 +67,8 @@ export function createMeRoute(read: MyAccountReader): Route {
 
 /** The route over main's application withActor. */
 export function createMeRouteFor(main: Pick<Databases["main"], "withActor">): Route {
-  return createMeRoute(createMyAccountReader(main.withActor));
+  return createMeRoute(
+    createMyAccountReader(main.withActor),
+    createMentorshipEligibilityReader(main.withActor),
+  );
 }

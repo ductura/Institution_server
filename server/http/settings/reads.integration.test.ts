@@ -8,6 +8,15 @@ import { createSettingsReadRoutes } from "./index.ts";
 const TOKEN = "A".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const CATALOGUE = "/api/v1/settings/catalogue";
+const NOTIFICATION_GROUPS = [
+  "rokovi",
+  "komentari",
+  "predaje",
+  "poruke",
+  "mentorstvo",
+  "ustanova",
+  "sustav",
+];
 const VALUES = "/api/v1/settings/values";
 const COURSE = "00000000-0000-4000-8000-000000000001";
 const DATE = "2026-11-20T10:00:00.000Z";
@@ -58,7 +67,13 @@ it("returns the catalogue only with a live session", async () => {
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toMatchObject({
     keys: expect.arrayContaining([
-      { key: "notifications.email", levels: ["personal"], kind: "boolean", default: true },
+      {
+        key: "notifications.email",
+        levels: ["personal"],
+        kind: "boolean",
+        default: true,
+        group: "notifications",
+      },
     ]),
   });
 });
@@ -75,7 +90,34 @@ it("returns stored rows and the default that applies without them", async () => 
     values: [{ key: "notifications.email", value: false, bound: null, updatedAt: DATE }],
     inherited: [
       { key: "notifications.email", value: true, source: "default", bound: null },
+      ...NOTIFICATION_GROUPS.map((group) => ({
+        key: `notifications.email.${group}`,
+        value: true,
+        source: "default",
+        bound: null,
+      })),
+      ...NOTIFICATION_GROUPS.map((group) => ({
+        key: `notifications.push.${group}`,
+        value: false,
+        source: "default",
+        bound: null,
+      })),
+      { key: "notifications.reminder_offsets", value: "1_3", source: "default", bound: null },
       { key: "display.reduced_motion", value: false, source: "default", bound: null },
+      { key: "view.start_page", value: "pocetna", source: "default", bound: null },
+      { key: "view.page_size", value: 25, source: "default", bound: null },
+      { key: "view.works_sort", value: "rok", source: "default", bound: null },
+      { key: "view.calendar", value: "tjedan", source: "default", bound: null },
+      { key: "view.show_completed", value: true, source: "default", bound: null },
+      { key: "shortcuts.enabled", value: true, source: "default", bound: null },
+      { key: "shortcuts.single_key", value: true, source: "default", bound: null },
+      { key: "shortcuts.preset", value: "standardni", source: "default", bound: null },
+      { key: "locale.time_zone", value: "Europe/Zagreb", source: "default", bound: null },
+      { key: "locale.date_format", value: "dd.mm.yyyy", source: "default", bound: null },
+      { key: "locale.time_format", value: "24h", source: "default", bound: null },
+      { key: "locale.week_start", value: "monday", source: "default", bound: null },
+      { key: "privacy.show_presence", value: true, source: "default", bound: null },
+      { key: "privacy.photo_visibility", value: "institution", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [

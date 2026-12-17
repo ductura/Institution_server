@@ -192,3 +192,17 @@ export function createProblemReportInbox(withActor: WithActor): ProblemReportInb
     },
   };
 }
+
+// NF-O-PRIJAVE-SRV: the operator's inbox across institutions, the escalation, the own reports.
+export {
+  createOperatorProblemReportInbox,
+  OPERATOR_INBOX_LIMIT,
+  OPERATOR_REPORT_STATES,
+  type OperatorInboxRefusal,
+  type OperatorProblemReportInbox,
+  type OperatorProblemReportRow,
+  type OperatorReportState,
+  type OperatorReportUpdate,
+  type OwnProblemReportRow,
+  type ProblemReportEscalation,
+} from "./operator-inbox.ts";

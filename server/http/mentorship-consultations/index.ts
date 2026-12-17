@@ -11,6 +11,7 @@ import {
 } from "../../contracts/index.ts";
 import {
   createMentorshipConsultationStore,
+  type ConsultationTaskKind,
   type SlotPreparation,
   type WithActor,
 } from "../../database/index.ts";
@@ -82,6 +83,8 @@ type Body = {
   reason?: string;
   text?: string;
   done?: boolean;
+  kind?: ConsultationTaskKind | null;
+  dueOn?: string | null;
 };
 type Call = {
   readonly token: string;
@@ -171,7 +174,10 @@ const SPECS: readonly Spec[] = [
     refusals: NOT_FOUND,
     work: true,
     answer: (store, { token, documentId, params, body }) =>
-      store.addTask(token, documentId, params.recordId!, body.text!),
+      store.addTask(token, documentId, params.recordId!, body.text!, {
+        kind: body.kind ?? null,
+        dueOn: body.dueOn ?? null,
+      }),
   },
   {
     contract: MARK_TASK,

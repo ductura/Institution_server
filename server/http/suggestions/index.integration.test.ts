@@ -218,8 +218,10 @@ describe("collaboration.suggestion-accept.post", () => {
     },
   ];
 
+  const recorded = [{ done: "" }];
+
   it("answers the exact JCS bytes of the applied suggestion for live.document.put", async () => {
-    answers = { decideSuggestion: decided };
+    answers = { decideSuggestion: decided, recordSuggestionApplication: recorded };
     const response = await post("/accept", { suggestionId: ID });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
@@ -238,6 +240,31 @@ describe("collaboration.suggestion-accept.post", () => {
       },
     });
     expect(query.mock.calls[0]?.[1]).toEqual([ID, "accept"]);
+    // NAS-PROTO-PODRIJETLO-SRV: in the same transaction, the application as
+    // recorded: the base, the hash of the answered bytes, the inserted range.
+    expect(calls).toEqual(["decideSuggestion", "recordSuggestionApplication"]);
+    expect(query.mock.calls[1]?.[1]).toEqual([
+      ID,
+      HASH,
+      createHash("sha256").update(snapshot("Izmišljeni grad ima četiri trga.")).digest("hex"),
+      NODE,
+      20,
+      31,
+    ]);
+    expect(rolledBack).toHaveLength(0);
+  });
+
+  it("a refused record rolls the decision back: accepted is never kept without its application", async () => {
+    for (const [code, expected] of [
+      ["ZD409", [409, "conflict"]],
+      ["ZD422", [422, "invalid_input"]],
+      ["XX000", [503, "unavailable"]],
+    ] as const) {
+      rolledBack.length = 0;
+      answers = { decideSuggestion: decided, recordSuggestionApplication: refusal(code) };
+      expect(await codeOf(await post("/accept", { suggestionId: ID }))).toEqual(expected);
+      expect(rolledBack).toHaveLength(1);
+    }
   });
 
   it("a quote that no longer stands is 409 and the decision is rolled back", async () => {
@@ -268,11 +295,13 @@ describe("collaboration.suggestion-accept.post", () => {
           liveHash: createHash("sha256").update(snapshot(moved)).digest("hex"),
         },
       ],
+      recordSuggestionApplication: recorded,
     };
     const response = await post("/accept", { suggestionId: ID });
     expect(response.status).toBe(200);
     const body = (await response.json()) as { change: { start: number; end: number } };
     expect(body.change).toMatchObject({ start: 1_000_015, end: 1_000_023 });
+    expect(query.mock.calls[1]?.[1]?.slice(3)).toEqual([NODE, 1_000_015, 1_000_026]);
     expect(rolledBack).toHaveLength(0);
   });
 
@@ -295,6 +324,121 @@ describe("collaboration.suggestion-accept.post", () => {
   });
 });
 
+describe("versioned suggestions through their HTTP routes", () => {
+  // Property order is JCS, including mark attributes and atom fields.
+  const document = (version: number, replacement: string) =>
+    JSON.stringify({
+      ...(version === 4 ? { cover: { place: "Izmišljeni grad" } } : {}),
+      nodes: [
+        {
+          children: [
+            { marks: [], text: "Izmišljeni grad ima ", type: "text" },
+            ...(version >= 3 ? [{ text: "Izmišljena bilješka.", type: "footnote" }] : []),
+            {
+              marks:
+                version === 4
+                  ? ["underline", { href: "https://izmisljeno.invalid/izvor", type: "link" }]
+                  : ["bold"],
+              text: replacement,
+              type: "text",
+            },
+            { marks: [], text: ".", type: "text" },
+          ],
+          id: NODE,
+          type: "paragraph",
+        },
+      ],
+      schemaVersion: version,
+      sources: [],
+    });
+  const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+
+  it.each([2, 3, 4])(
+    "creates and accepts v%i, recording the exact canonical before/after hashes",
+    async (version) => {
+      const before = document(version, "tri trga");
+      const after = document(version, "četiri trga");
+      answers = {
+        readLiveState: [{ outcome: "state", content_hash: hash(before), body: before }],
+        createSuggestion: [{ id: ID }],
+        decideSuggestion: [
+          {
+            documentId: WORK,
+            anchor: ANCHOR,
+            text: "četiri trga",
+            liveHash: hash(before),
+            liveBody: before,
+          },
+        ],
+        recordSuggestionApplication: [{ done: "" }],
+      };
+      const created = await post("", { documentId: WORK, anchor: ANCHOR, text: "četiri trga" });
+      expect(created.status).toBe(200);
+      expect(await created.json()).toEqual({ suggestionId: ID, baseHash: hash(before) });
+      const accepted = await post("/accept", { suggestionId: ID });
+      expect(accepted.status).toBe(200);
+      expect(await accepted.json()).toEqual({
+        suggestionId: ID,
+        state: "accepted",
+        baseHash: hash(before),
+        text: after,
+        change: {
+          source: "teacher-suggestion",
+          suggestionId: ID,
+          nodeId: NODE,
+          start: 20,
+          end: 28,
+          removed: "tri trga",
+          inserted: "četiri trga",
+        },
+      });
+      expect(query.mock.calls.at(-1)?.[1]).toEqual([ID, hash(before), hash(after), NODE, 20, 31]);
+      expect(rolledBack).toHaveLength(0);
+    },
+  );
+
+  it.each(["wrong hash", "noncanonical", "unknown version", "crossed atom"])(
+    "rolls back a v4 create and accept with %s",
+    async (failure) => {
+      let before = document(4, "tri trga");
+      if (failure === "noncanonical") before = ` ${before}`;
+      if (failure === "unknown version")
+        before = before.replace('"schemaVersion":4', '"schemaVersion":5');
+      if (failure === "crossed atom") {
+        const doc = JSON.parse(before) as { nodes: { children: unknown[] }[] };
+        doc.nodes[0]!.children.splice(
+          2,
+          1,
+          { marks: [], text: "tri", type: "text" },
+          { text: "Uvijek ostaje", type: "footnote" },
+          { marks: [], text: " trga", type: "text" },
+        );
+        before = JSON.stringify(doc);
+      }
+      const baseHash = failure === "wrong hash" ? "f".repeat(64) : hash(before);
+      answers = {
+        readLiveState: [{ outcome: "state", content_hash: baseHash, body: before }],
+        createSuggestion: [{ id: ID }],
+        decideSuggestion: [
+          {
+            documentId: WORK,
+            anchor: ANCHOR,
+            text: "četiri trga",
+            liveHash: baseHash,
+            liveBody: before,
+          },
+        ],
+      };
+      expect(
+        await codeOf(await post("", { documentId: WORK, anchor: ANCHOR, text: "četiri trga" })),
+      ).toEqual([409, "conflict"]);
+      expect(await codeOf(await post("/accept", { suggestionId: ID }))).toEqual([409, "conflict"]);
+      expect(calls).not.toContain("recordSuggestionApplication");
+      expect(rolledBack).toHaveLength(2);
+    },
+  );
+});
+
 describe("collaboration.suggestion-reject.post", () => {
   it("answers 204 and passes the decision", async () => {
     answers = {
@@ -315,6 +459,63 @@ describe("collaboration.suggestion-reject.post", () => {
     ] as const) {
       answers = { decideSuggestion: refusal(code) };
       expect(await codeOf(await post("/reject", { suggestionId: ID }))).toEqual(expected);
+    }
+  });
+});
+
+describe("collaboration.suggestion-origins.post", () => {
+  const range = { suggestionId: ID, nodeId: NODE, start: 20, end: 31 };
+
+  it("answers the ranges bound to exactly the asked revision", async () => {
+    answers = { suggestionOriginRanges: [range] };
+    const response = await post("/origins", { documentId: WORK, revision: 6 });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      revision: 6,
+      ranges: [{ ...range, source: "teacher-suggestion" }],
+    });
+    expect(query.mock.calls[0]?.[1]).toEqual([WORK, 6]);
+  });
+
+  it("an empty list for a revision without a binding", async () => {
+    answers = { suggestionOriginRanges: [] };
+    const response = await post("/origins", { documentId: WORK, revision: 5 });
+    expect(await response.json()).toEqual({ revision: 5, ranges: [] });
+  });
+
+  it("refuses a bad body before the database, reads a malformed work as missing", async () => {
+    for (const body of [
+      { documentId: WORK },
+      { documentId: WORK, revision: -1 },
+      { documentId: WORK, revision: 1.5 },
+      { documentId: WORK, revision: "6" },
+      { documentId: WORK, revision: 6, source: "teacher-suggestion" },
+    ]) {
+      expect(await codeOf(await post("/origins", body))).toEqual([422, "invalid_input"]);
+    }
+    expect(await codeOf(await post("/origins", { documentId: " rad", revision: 1 }))).toEqual([
+      404,
+      "not_found",
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it("another's work is 404; a malformed row is 503, never passed on", async () => {
+    answers = { suggestionOriginRanges: refusal("ZD404") };
+    expect(await codeOf(await post("/origins", { documentId: WORK, revision: 6 }))).toEqual([
+      404,
+      "not_found",
+    ]);
+    for (const row of [
+      { ...range, start: 9, end: 3 },
+      { ...range, suggestionId: "nije-uuid" },
+      { ...range, start: -1 },
+    ]) {
+      answers = { suggestionOriginRanges: [row] };
+      expect(await codeOf(await post("/origins", { documentId: WORK, revision: 6 }))).toEqual([
+        503,
+        "unavailable",
+      ]);
     }
   });
 });

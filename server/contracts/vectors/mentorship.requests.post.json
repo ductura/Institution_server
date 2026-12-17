@@ -303,6 +303,35 @@
       }
     },
     {
+      "name": "student-not-eligible",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-mentorstvo-0001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "teacherId": "00000000-0000-4000-8000-0000000014c1",
+          "workType": "bachelor_thesis"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000000014e1",
+          "reason": "mentorship_not_eligible"
+        }
+      }
+    },
+    {
       "name": "conflict",
       "kind": "error",
       "code": "conflict",

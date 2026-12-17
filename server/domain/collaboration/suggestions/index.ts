@@ -1,4 +1,11 @@
-export { applySuggestion, type ApplyOutcome, type SuggestionChange } from "./apply.ts";
+export {
+  appliedRange,
+  applySuggestion,
+  isSuggestionAnchorAt,
+  type AppliedRange,
+  type ApplyOutcome,
+  type SuggestionChange,
+} from "./apply.ts";
 export { attributeChange, type Attribution } from "./attribute.ts";
 export {
   isSuggestionInput,

@@ -148,8 +148,11 @@ SELECT bag_eq(
             -- SRV-1903: the student's two steps of a withdrawal.
             ('app.withdraw_submission(uuid,text,text)'), ('app.attach_withdrawal_receipt(uuid,text,jsonb)'),
             ('app.return_work_for_revision(text,text,timestamp with time zone)'),
+            ('app.submission_acceptance(text,uuid)'),
             -- F4-NAS-R16-SRV: the revision due date of the open return of a work.
-            ('app.read_work_revision_due(text)') $$,
+            ('app.read_work_revision_due(text)'),
+            -- NF-S-TIM-DOK-SRV-2: the keys the evidence read policies compare with (a team's shared document).
+            ('app.evidence_visible_keys(text,text)') $$,
   'the web role executes exactly the expected evidence RPCs');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p

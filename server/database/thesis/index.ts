@@ -101,6 +101,23 @@ export type ThesisFormInputValue = {
 
 export function createThesisStore(withActor: WithActor) {
   return {
+    acceptance: (token: string, documentId: string, expected: string | null) =>
+      withActor(token, async (tx) => {
+        const row = await one<{
+          submissionId: string;
+          revision: string;
+          acceptedAt: Date | null;
+        }>(
+          tx,
+          `SELECT submission_id AS "submissionId", revision, accepted_at AS "acceptedAt" FROM app.submission_acceptance($1,$2)`,
+          [documentId, expected],
+        );
+        return {
+          submissionId: row.submissionId,
+          revision: Number(row.revision),
+          acceptedAt: row.acceptedAt?.toISOString() ?? null,
+        };
+      }),
     forms: (token: string) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<FormRow>(`SELECT ${FORM} FROM app.read_thesis_forms()`);
@@ -181,3 +198,14 @@ export function createThesisStore(withActor: WithActor) {
 }
 
 export type ThesisStore = ReturnType<typeof createThesisStore>;
+
+// NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work (./transfer.ts).
+export {
+  createMentorshipTransferStore,
+  readTransferPreview,
+  type MentorshipTransferStore,
+  type TransferPreview,
+} from "./transfer.ts";
+
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute (./substitution.ts).
+export { createMentorSubstitutionStore, type MentorSubstitutionStore } from "./substitution.ts";

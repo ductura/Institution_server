@@ -1,5 +1,6 @@
 // Work teams on the dev fake server (SRV-V19-GRUPA-UGOVOR): the setting of an
-// assignment, the teams, and the contribution, with invented data. The real
+// assignment, the teams, the contribution and the record of a shared document,
+// with invented data. The real
 // rules are the database's (a later task); the fake keeps its records in a
 // WeakMap by state, so it adds nothing to State. The contribution has invented
 // counts: it only shows the shape (members in alphabetical order, a count per
@@ -21,6 +22,7 @@ const DEFAULT_SETTING: Setting = {
   minSize: 2,
   maxSize: 6,
   formation: "student_choice",
+  documentMode: "separate_parts",
 };
 const RECORDS = new WeakMap<object, TeamRecords>();
 const CATEGORIES = ["written", "ai_transferred", "pasted", "imported", "unattributed"] as const;
@@ -73,6 +75,13 @@ const workState = (
 function studentState(state: State, assignmentId: string, studentId: string) {
   const setting = settingOf(state, assignmentId);
   if (!setting.enabled) return { state: "disabled" as const };
+  const document =
+    setting.documentMode === "shared_document"
+      ? {
+          documentMode: "shared_document" as const,
+          documentNotice: "shared_document_members_see_changes" as const,
+        }
+      : { documentMode: "separate_parts" as const };
   const teams = recordsOf(state).teams.filter((t) => t.assignmentId === assignmentId);
   const own = teams.find((t) => t.memberIds.includes(studentId));
   if (own !== undefined) {
@@ -82,6 +91,7 @@ function studentState(state: State, assignmentId: string, studentId: string) {
         teamId: own.teamId,
         members: [...own.memberIds].sort(byName(state)).map((id) => nameOf(state, id)),
       },
+      ...document,
     };
   }
   return {
@@ -94,6 +104,7 @@ function studentState(state: State, assignmentId: string, studentId: string) {
             .map((t) => ({ teamId: t.teamId, memberCount: t.memberIds.length }))
             .sort((a, b) => a.teamId.localeCompare(b.teamId))
         : [],
+    ...document,
   };
 }
 
@@ -112,6 +123,29 @@ function contribution(state: State, assignmentId: string, team: Team | undefined
       }));
       return { ...nameOf(state, id), categories: counts, totalCodePoints: 100 * (index + 1) };
     }),
+    notice: "not_authorship_evidence" as const,
+  };
+}
+
+/**
+ * NF-S-TIM-DOK-SRV-2: the record of a team's shared document. The fake keeps
+ * no evidence chain: a team with members has an invented document whose
+ * changes are one per member, in the order of their names (the real record is
+ * the chain's order). Teams off or separate parts is disabled.
+ */
+function teamDocument(state: State, assignmentId: string, team: Team | undefined) {
+  const setting = settingOf(state, assignmentId);
+  if (!setting.enabled || setting.documentMode !== "shared_document")
+    return { state: "disabled" as const };
+  if (team === undefined || team.memberIds.length === 0) return { state: "none" as const };
+  return {
+    state: "ready" as const,
+    documentId: `${team.teamId.slice(0, -4)}d000`,
+    changes: [...team.memberIds].sort(byName(state)).map((id, index) => ({
+      revision: index + 1,
+      author: nameOf(state, id),
+      acceptedAt: "2026-12-10T09:00:00.000Z",
+    })),
     notice: "not_authorship_evidence" as const,
   };
 }
@@ -135,8 +169,16 @@ export const WORK_TEAM_HANDLERS: Handlers = {
       (t) => t.assignmentId === id && t.memberIds.length > body.maxSize,
     );
     if (tooBig) return { error: "conflict" };
-    recordsOf(state).settings.set(id, { ...body });
-    return { status: 200, body: { ...body } };
+    const inForce = settingOf(state, id).documentMode ?? "separate_parts";
+    // Once a student has acknowledged the notice, the mode stays (409), as the
+    // database setter does; an omitted or unchanged mode is still accepted.
+    const acknowledged = state.assignments.find((a) => a.id === id)?.acknowledged.size ?? 0;
+    if (body.documentMode !== undefined && body.documentMode !== inForce && acknowledged > 0) {
+      return { error: "conflict" };
+    }
+    const setting: Setting = { ...body, documentMode: body.documentMode ?? inForce };
+    recordsOf(state).settings.set(id, setting);
+    return { status: 200, body: { ...setting } };
   },
   "institution.assignment-team-setting.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -272,5 +314,22 @@ export const WORK_TEAM_HANDLERS: Handlers = {
     const team = teacherTeam(state, account, params.assignmentId, params.teamId);
     if (team === undefined) return { error: "not_found" };
     return { status: 200, body: contribution(state, team.assignmentId, team) };
+  },
+  "student.work-team-document.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = courseOf(state, params.assignmentId);
+    if (course === undefined || !course.studentIds.includes(account.id))
+      return { error: "not_found" };
+    const id = params.assignmentId.toLowerCase();
+    const team = recordsOf(state).teams.find(
+      (t) => t.assignmentId === id && t.memberIds.includes(account.id),
+    );
+    return { status: 200, body: teamDocument(state, id, team) };
+  },
+  "teacher.work-team-document.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const team = teacherTeam(state, account, params.assignmentId, params.teamId);
+    if (team === undefined) return { error: "not_found" };
+    return { status: 200, body: teamDocument(state, team.assignmentId, team) };
   },
 };

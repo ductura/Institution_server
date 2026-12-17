@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(8598);
+SELECT plan(10308);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -228,7 +228,7 @@ SELECT bag_eq(
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal',
-        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof',
+        'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
@@ -243,8 +243,10 @@ SELECT bag_eq(
         'practice_placement', 'practice_entry', 'practice_signoff',
         -- SRV-V19-GRUPA-BAZA: teams on an assignment; cells in 248-work-team.sql.
         'assignment_team_setting', 'work_team', 'work_team_member_event',
+        -- NF-S-TIM-DOK-SRV-1: the shared document of a team; cells in 347-work-team-document.sql.
+        'work_team_document', 'work_team_document_change',
         -- SRV-V19-RECENZIJA-BAZA: anonymous peer review; cells in 249-peer-review.sql.
-        'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal',
+        'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response',
         -- SRV-V18-UPITNIK-BAZA: questionnaires without a person on the sheet; cells in 247-questionnaire.sql.
         'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer',
         'questionnaire_participation',
@@ -262,12 +264,24 @@ SELECT bag_eq(
         'course_week', 'course_week_material', 'course_week_assignment',
         -- NF-N-OBJAVA-SRV: announcements of a course; cells in this file and 336-course-announcement.sql.
         'course_announcement',
+        -- PORUKE-SRV: conversations between the users of one institution; cells in this file and 353-conversation-messages.sql.
+        'conversation', 'conversation_member', 'conversation_message', 'conversation_read',
+        -- NF-A-MENTOR-PRIJENOS-SRV: the transfer of a mentor's work; cells in this file and 345-mentorship-transfer.sql.
+        'mentorship_transfer', 'mentorship_transfer_item',
+        -- NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute; cells in this file and 357-mentor-substitution.sql.
+        'mentor_substitution',
+        -- NF-A-OBAVIJEST-SRV: an announcement to the institution; cells in this file and 358-institution-announcement.sql.
+        'institution_announcement',
         -- NF-N-ISVU-OCJ-SRV: the export of grades to the ISVU source (no grade stored); cells in this file and 345-isvu-grade-export.sql.
         'isvu_grade_export',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
+        -- SRV-PUSH: the push subscriptions, switches and queue; cells in this file, the rest in 358-web-push.sql.
+        'push_subscription', 'push_preference', 'push_delivery',
         -- SRV-ADMIN-2 (OA-10): the roster import; cells per actor in 235-roster-import.sql.
         'roster_import', 'roster_import_entry',
+        -- NF-A-UVOZ-NASTAVNIKA-SRV: the teacher import; cells per actor in 357-teacher-import.sql.
+        'teacher_import', 'teacher_import_entry', 'teacher_candidate',
         -- F4 val 2 #5 (1.8): the groups of an assignment; cells per actor in 279-assignment-group.sql.
         'assignment_group',
         -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
@@ -364,6 +378,9 @@ SELECT bag_eq(
     'mentor_note: mentor_note_read SELECT to ductus_app',
     'notification: notification_owner ALL to ductus_identity',
     'notification_muted_kinds: notification_muted_kinds_owner ALL to ductus_identity',
+    'push_subscription: push_subscription_owner ALL to ductus_identity',
+    'push_preference: push_preference_owner ALL to ductus_identity',
+    'push_delivery: push_delivery_owner ALL to ductus_identity',
     'course_holder: course_holder_owner ALL to ductus_identity',
     'course_holder: course_holder_read SELECT to ductus_app',
     'course_assistant: course_assistant_owner ALL to ductus_identity',
@@ -402,6 +419,13 @@ SELECT bag_eq(
     'source_annotation: source_annotation_owner ALL to ductus_identity',
     -- SRV-KALENDAR-VEZA: the token hash of a student's calendar feed, only through the RPCs (343-student-calendar-feed.sql).
     'student_calendar_feed: student_calendar_feed_owner ALL to ductus_identity',
+    -- SRV-PRAVILA-FAKULTETA: the student's choice of rules for a work, only through the RPCs (346-work-rules-choice.sql).
+    'work_rules_choice: work_rules_choice_owner ALL to ductus_identity',
+    -- POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, only through the RPCs (351-feedback-snippet.sql).
+    'feedback_snippet: feedback_snippet_owner ALL to ductus_identity',
+    -- SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list and its daily quota, only through the RPCs (352-lekta-faculty-request.sql).
+    'lekta_faculty_request: lekta_faculty_request_owner ALL to ductus_identity',
+    'lekta_faculty_request_quota: lekta_faculty_request_quota_owner ALL to ductus_identity',
     'work_attachment: work_attachment_owner ALL to ductus_identity',
     'research_attachment: research_attachment_owner ALL to ductus_identity',
     'research_attachment_version: research_attachment_version_owner ALL to ductus_identity',
@@ -440,9 +464,14 @@ SELECT bag_eq(
     'assignment_team_setting: assignment_team_setting_owner ALL to ductus_identity',
     'work_team: work_team_owner ALL to ductus_identity',
     'work_team_member_event: work_team_member_event_owner ALL to ductus_identity',
+    'work_team_document: work_team_document_owner ALL to ductus_identity',
+    'work_team_document_change: work_team_document_change_owner ALL to ductus_identity',
     'peer_review_round: peer_review_round_owner ALL to ductus_identity',
     'peer_review_allocation: peer_review_allocation_owner ALL to ductus_identity',
     'peer_review: peer_review_owner ALL to ductus_identity',
+    'peer_review_attempt: peer_review_attempt_owner ALL to ductus_identity',
+    'peer_review_decision: peer_review_decision_owner ALL to ductus_identity',
+    'peer_review_response: peer_review_response_owner ALL to ductus_identity',
     'peer_review_withdrawal: peer_review_withdrawal_owner ALL to ductus_identity',
     'questionnaire: questionnaire_owner ALL to ductus_identity',
     'questionnaire_question: questionnaire_question_owner ALL to ductus_identity',
@@ -464,9 +493,20 @@ SELECT bag_eq(
     'course_week_material: course_week_material_owner ALL to ductus_identity',
     'course_week_assignment: course_week_assignment_owner ALL to ductus_identity',
     'course_announcement: course_announcement_owner ALL to ductus_identity',
+    'conversation: conversation_owner ALL to ductus_identity',
+    'conversation_member: conversation_member_owner ALL to ductus_identity',
+    'conversation_message: conversation_message_owner ALL to ductus_identity',
+    'conversation_read: conversation_read_owner ALL to ductus_identity',
+    'mentorship_transfer: mentorship_transfer_owner ALL to ductus_identity',
+    'mentorship_transfer_item: mentorship_transfer_item_owner ALL to ductus_identity',
+    'mentor_substitution: mentor_substitution_owner ALL to ductus_identity',
+    'institution_announcement: institution_announcement_owner ALL to ductus_identity',
     'isvu_grade_export: isvu_grade_export_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
+    'teacher_import: teacher_import_owner ALL to ductus_identity',
+    'teacher_import_entry: teacher_import_entry_owner ALL to ductus_identity',
+    'teacher_candidate: teacher_candidate_owner ALL to ductus_identity',
     'assignment_group: assignment_group_owner ALL to ductus_identity',
     'branding: branding_owner ALL to ductus_identity',
     'branding: branding_read SELECT to ductus_app',
@@ -517,6 +557,8 @@ SELECT bag_eq(
         'deadline_request: deadline_request_guard 27 O', 'deadline_request: deadline_request_no_truncate 34 O',
         -- STU-PRODUZENJE-ZAHTJEV: the trail of every request is written by a trigger, after the insert or the update (344-deadline-extension-request.sql).
         'deadline_request: deadline_request_trail 21 O',
+        -- NF-S-PRODULJ-OBAV: the teachers are told of a new request, the student of a decision (365-notification-deadline-requests.sql).
+        'deadline_request: deadline_request_notify 21 O',
         'course_member: course_member_not_on_merged_course 7 O',
         'faculty_rule_version: faculty_rule_version_immutable 27 O', 'faculty_rule_version: faculty_rule_version_no_truncate 34 O',
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
@@ -556,9 +598,14 @@ SELECT bag_eq(
         'assignment_team_setting: assignment_team_setting_append_only 27 O', 'assignment_team_setting: assignment_team_setting_no_truncate 34 O',
         'work_team: work_team_append_only 27 O', 'work_team: work_team_no_truncate 34 O',
         'work_team_member_event: work_team_member_event_append_only 27 O', 'work_team_member_event: work_team_member_event_no_truncate 34 O',
+        'work_team_document: work_team_document_append_only 27 O', 'work_team_document: work_team_document_no_truncate 34 O',
+        'work_team_document_change: work_team_document_change_append_only 27 O', 'work_team_document_change: work_team_document_change_no_truncate 34 O',
         'peer_review_round: peer_review_round_append_only 27 O', 'peer_review_round: peer_review_round_no_truncate 34 O',
         'peer_review_allocation: peer_review_allocation_append_only 27 O', 'peer_review_allocation: peer_review_allocation_no_truncate 34 O',
         'peer_review: peer_review_append_only 27 O', 'peer_review: peer_review_no_truncate 34 O',
+        'peer_review_attempt: peer_review_attempt_append_only 27 O', 'peer_review_attempt: peer_review_attempt_no_truncate 34 O',
+        'peer_review_decision: peer_review_decision_append_only 27 O', 'peer_review_decision: peer_review_decision_no_truncate 34 O',
+        'peer_review_response: peer_review_response_append_only 27 O', 'peer_review_response: peer_review_response_no_truncate 34 O',
         'peer_review_withdrawal: peer_review_withdrawal_append_only 27 O', 'peer_review_withdrawal: peer_review_withdrawal_no_truncate 34 O',
         'questionnaire: questionnaire_guard 27 O', 'questionnaire: questionnaire_no_truncate 34 O',
         'questionnaire: questionnaire_notify_insert 5 O', 'questionnaire: questionnaire_notify_update 17 O',
@@ -573,10 +620,29 @@ SELECT bag_eq(
         'assignment_code_tests: assignment_code_tests_immutable 27 O', 'assignment_code_tests: assignment_code_tests_no_truncate 34 O',
         'roster_import: roster_import_fixed 27 O', 'roster_import: roster_import_no_truncate 34 O',
         'roster_import_entry: roster_import_entry_fixed 27 O', 'roster_import_entry: roster_import_entry_no_truncate 34 O',
+        -- NF-A-UVOZ-NASTAVNIKA-SRV: an import changes only by its confirmation; entries and candidates never.
+        'teacher_import: teacher_import_fixed 27 O', 'teacher_import: teacher_import_no_truncate 34 O',
+        'teacher_import_entry: teacher_import_entry_fixed 27 O', 'teacher_import_entry: teacher_import_entry_no_truncate 34 O',
+        'teacher_candidate: teacher_candidate_fixed 27 O', 'teacher_candidate: teacher_candidate_no_truncate 34 O',
         -- NF-N-OBJAVA-SRV: an announcement of a course is append-only.
         'course_announcement: course_announcement_append_only 27 O', 'course_announcement: course_announcement_no_truncate 34 O',
+        -- PORUKE-SRV: a conversation, its members and its messages are append-only (the read mark changes).
+        'conversation: conversation_append_only 27 O', 'conversation: conversation_no_truncate 34 O',
+        'conversation_member: conversation_member_append_only 27 O', 'conversation_member: conversation_member_no_truncate 34 O',
+        'conversation_message: conversation_message_append_only 27 O', 'conversation_message: conversation_message_no_truncate 34 O',
+        -- NF-A-MENTOR-PRIJENOS-SRV: a transfer and its items are append-only.
+        'mentorship_transfer: mentorship_transfer_append_only 27 O', 'mentorship_transfer: mentorship_transfer_no_truncate 34 O',
+        'mentorship_transfer_item: mentorship_transfer_item_append_only 27 O', 'mentorship_transfer_item: mentorship_transfer_item_no_truncate 34 O',
+        -- NF-A-MENTOR-ZAMJENA-SRV: a substitution changes only by its decision and its early end.
+        'mentor_substitution: mentor_substitution_fixed 27 O', 'mentor_substitution: mentor_substitution_no_truncate 34 O',
+        -- NF-A-MENTOR-ZAMJENA-SRV: a new mentor or the end of a mentorship closes its substitutions for good.
+        'mentorship: mentorship_closes_substitutions 17 O',
+        -- NF-A-OBAVIJEST-SRV: an announcement to the institution is append-only.
+        'institution_announcement: institution_announcement_append_only 27 O', 'institution_announcement: institution_announcement_no_truncate 34 O',
         -- NF-N-ISVU-OCJ-SRV: the export changes only by its one confirmation.
         'isvu_grade_export: isvu_grade_export_fixed 27 O', 'isvu_grade_export: isvu_grade_export_no_truncate 34 O',
+        -- SRV-PUSH: a delivery is queued by an AFTER INSERT row trigger on the notification (358-web-push.sql).
+        'notification: notification_push_enqueue 5 O',
         'assignment_group: assignment_group_same_course 23 O',
         'work_milestone: work_milestone_keeps_versions 11 O'],
   'triggers: immutable versions, fingerprints and bindings, the bindings derived on insert, mentorship validation, the inherited purpose catalogue, transactional notification, the institution of the parent and the operator''s administrators, all enabled'
@@ -722,6 +788,8 @@ SELECT bag_eq(
     'student_assignments() definer app',
     -- SRV-MOJI-ZADACI-NAPREDAK (Ductus#2063): the progress of the caller's own works.
     'student_assignment_progress() definer app',
+    -- NF-S-ARHIVA-SRV (Ductus#2071): the caller's own works, also of a course left (348).
+    'student_archive() definer app',
     -- INT-31 (Ductus#2055): the assignments of the open mentorships of the caller.
     'student_mentored_assignments() definer app',
     -- SRV-STUDENT-KOLEGIJI (Ductus#2063): the caller's open student memberships, with or without an assignment.
@@ -781,6 +849,20 @@ SELECT bag_eq(
     'calendar_feed_rotate(p_token_sha256 bytea) definer app',
     'calendar_feed_revoke() definer app',
     'calendar_feed_events(p_token_sha256 bytea) definer app',
+    -- SRV-PRAVILA-FAKULTETA: the student's choice of rules for a work (346-work-rules-choice.sql).
+    'work_rules_choice_of(p_assignment_id uuid) definer app',
+    'save_work_rules_choice(p_assignment_id uuid, p_mode text, p_profile_id text) definer app',
+    -- POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets (351-feedback-snippet.sql).
+    'is_feedback_snippet_text(p_body text)',
+    'check_feedback_snippet_course(p_course_id uuid)',
+    'feedback_snippets() definer app',
+    'create_feedback_snippet(p_body text, p_shared_course_id uuid) definer app',
+    'update_feedback_snippet(p_id uuid, p_body text, p_shared_course_id uuid) definer app',
+    'delete_feedback_snippet(p_id uuid) definer app',
+    -- SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list (352-lekta-faculty-request.sql).
+    'lekta_request_name(p_name text)',
+    'submit_lekta_faculty_request(p_faculty_name text, p_study_name text) definer app',
+    'lekta_faculty_requests() definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
     'guidance_work_role(p_assignment_id uuid, p_student_id uuid)',
     'guidance_course_role(p_course_id uuid)',
@@ -827,6 +909,8 @@ SELECT bag_eq(
     'copy_assignment(p_assignment_id uuid, p_course_id uuid, p_request_id uuid, p_opens_at timestamp with time zone, p_due_at timestamp with time zone) definer app',
     'copy_course_assignments(p_source_course uuid, p_target_course uuid, p_request_id uuid, p_shift_days integer) definer app',
       'list_notifications(p_before uuid, p_reminder_seconds integer) definer app',
+      -- POST-SRV-OBAVIJESTI-KANALI: the chosen reminder days (366-notification-reminder-days.sql).
+      'list_notifications(p_before uuid, p_reminder_seconds integer, p_reminder_days integer[]) definer app',
       'list_revision_notifications(p_before uuid) definer app',
       'read_notification(p_id uuid) definer app',
       -- SRV-OBAV-ARHIVA: the archive, the snooze and the muted kinds of notifications (315).
@@ -900,6 +984,18 @@ SELECT bag_eq(
     'teacher_course_announcements(p_course_id uuid, p_before uuid) definer app',
     'student_course_announcements(p_course_id uuid, p_before uuid) definer app',
     'list_course_announcement_notifications(p_before uuid) definer app',
+    -- NF-A-MENTOR-PRIJENOS-SRV: the transfer of a mentor's work (345).
+    'require_transfer_admin(OUT user_id uuid, OUT institution_id uuid)',
+    'committee_places_of(p_user_id uuid)',
+    'transfer_instant(p_at timestamp with time zone)',
+    'list_mentor_change_notifications(p_before uuid) definer app',
+    -- NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute (357).
+    'refuse_mentor_substitution_change()',
+    'close_mentor_substitutions() definer',
+    'live_substitute(p_mentorship_id uuid, p_user_id uuid)',
+    'actor_substitute_mentorship_ids() definer app',
+    'mentor_substitution_status(p_decision text, p_ended_at timestamp with time zone, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone, p_still_mentor boolean)',
+    'list_mentor_substitute_notifications(p_before uuid) definer app',
     -- NF-N-ISVU-OCJ-SRV: the export of grades to the ISVU source (345); the entry points are in schema app.
     'refuse_isvu_grade_export_change()',
     'isvu_grade_export_max_rows()',
@@ -921,8 +1017,10 @@ SELECT bag_eq(
     'work_team_members_now(p_assignment_id uuid)',
     'work_team_context(p_assignment_id uuid, p_part text, OUT o_user_id uuid, OUT o_institution_id uuid, OUT o_enabled boolean, OUT o_min_size integer, OUT o_max_size integer, OUT o_formation text)',
     'work_team_lock(p_assignment_id uuid)',
+    'work_team_document_mode_of(p_assignment_id uuid)',
     'work_team_part_submitted(p_assignment_id uuid, p_student_id uuid)',
     'peer_review_rubrics_valid(p_rubrics jsonb)',
+    'peer_review_labeled(p_rubrics jsonb, p_body jsonb)',
     'reject_peer_review_record_change()',
     'peer_review_min_submissions(p_reviews_per_student integer)',
     'peer_review_pairs(p_round_id uuid, p_students uuid[], p_reviews_per_student integer)',
@@ -1014,6 +1112,10 @@ SELECT bag_eq(
     'roster_import_ineligible(p_user uuid, p_actor uuid)',
     'preview_roster_import(p_course_id uuid, p_source text, p_rows jsonb) definer app',
     'confirm_roster_import(p_import_id uuid) definer app',
+    'refuse_teacher_import_change()',
+    'preview_teacher_import(p_rows jsonb) definer app',
+    'confirm_teacher_import(p_import_id uuid) definer app',
+    'teacher_import(p_import_id uuid) definer app',
     'check_assignment_group_course()',
     'add_assignment_groups(p_assignment_id uuid, p_group_ids uuid[]) definer app',
     'assignment_groups(p_assignment_id uuid) definer app',
@@ -1044,7 +1146,40 @@ SELECT bag_eq(
     'request_deadline_extension(p_assignment_id uuid, p_reason_id text, p_note text, p_proposed_at timestamp with time zone) definer app',
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
-    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app'
+    'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- NF-S-PRODULJ-OBAV: the notifications of a request and of its decision (365-notification-deadline-requests.sql).
+    'notify_deadline_request() definer',
+    'list_deadline_request_notifications(p_before uuid) definer app',
+    -- NF-N-PRIGOVOR-SRV: the notifications of an objection and the administrator's trail (345-assessment-objection.sql).
+    'list_assessment_objection_notifications(p_before uuid) definer app',
+    'assessment_objection_trail(p_before uuid) definer app',
+    -- PORUKE-SRV: conversations between the users of one institution (353-conversation-messages.sql).
+    'is_conversation_member(p_user_id uuid, p_conversation_id uuid)',
+    'write_conversation_message(p_user_id uuid, p_conversation_id uuid, p_body text)',
+    'start_conversation(p_participants uuid[], p_title text, p_body text) definer app',
+    'post_conversation_message(p_conversation_id uuid, p_body text) definer app',
+    'my_conversations(p_before uuid) definer app',
+    'conversation_messages(p_conversation_id uuid, p_before uuid) definer app',
+    'read_conversation(p_conversation_id uuid) definer app',
+    'list_conversation_notifications(p_before uuid) definer app',
+    -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
+    'list_retention_warning_notifications(p_before uuid) definer app',
+    -- SRV-PUSH: the Web Push subscriptions, switches and queue (358-web-push.sql).
+    'push_endpoint_ok(p_endpoint text)',
+    'push_category(p_kind text)',
+    'push_category_on(p_user uuid, p_category text)',
+    'push_kind_muted(p_user uuid, p_kind text)',
+    'drop_push_subscriptions(p_ids uuid[])',
+    'enqueue_push_delivery() definer',
+    'subscribe_push(p_endpoint text, p_p256dh text, p_auth text) definer app',
+    'unsubscribe_push(p_endpoint text) definer app',
+    'push_preferences() definer app',
+    'set_push_preferences(p_revision boolean, p_deadline boolean, p_mentor_comment boolean) definer app',
+    -- NF-A-OBAVIJEST-SRV: an announcement to the institution (358-institution-announcement.sql).
+    'institution_announcement_daily_limit()',
+    'institution_announcement_audience(p_audience text, p_study_year integer, p_course_id uuid)',
+    'post_institution_announcement(p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    'list_institution_announcement_notifications(p_before uuid) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -1094,6 +1229,15 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.submission_work_of(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'NF-N-OBAV-SRV: only its owner and the identity role read the work of a submission, never ductus_app'
+);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.student_assignment_has_work(uuid,uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-S-PRODULJ-OBAV: only its owner and the identity role (the retention sweep) ask whether a student has a work'
 );
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute ' || f
@@ -1479,7 +1623,8 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.origin_thresholds_read()', 'app.origin_threshold_put(text,numeric,text)',
-       'app.origin_threshold_clear(text)', 'app.work_origin_threshold_status(text)']) f
+       'app.origin_threshold_clear(text)', 'app.work_origin_threshold_status(text)',
+       'app.origin_thresholds_read_v2()', 'app.work_origin_threshold_status_v2(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-1111: only the web role (and the owner) execute the threshold RPCs');
 
@@ -1678,6 +1823,60 @@ FROM (VALUES
   ('petra', '10'), ('iva', 'ZD403: forbidden'), ('vesna', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- POST-SRV-MOJE-SESIJE: the own sessions. Any account reads and closes only
+-- its own; another's session is ZD404, the calling one ZD409, no session
+-- ZD401. Nothing here closes a session the cells below rely on: the closes
+-- are refusals, and Tomo's "close the others" has none to close. Every case,
+-- the closes that succeed included, is in 351-profile-sessions.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.my_sessions()', 'app.note_my_session_device(text,text)', 'app.my_session_actor()',
+       'app.close_my_session(uuid)', 'app.close_my_other_sessions()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'POST-SRV-MOJE-SESIJE: only ductus_app and the owner execute the own sessions'
+);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.my_sessions() WHERE is_current'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s reads the own sessions: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '1'), ('dora', '1'), ('boris', '1'), ('vesna', '1'), ('marko', '1'), ('iva', '1'), ('nina', '1'),
+  ('petra', '1'), ('tomo', '1'), ('lea', '1'), ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, $$ SELECT count(*)::text FROM app.my_sessions() s
+                                   JOIN identity.session x ON x.id = s.session_id $$), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s does not reach the session table through the read: %s', c.actor, c.result))
+FROM (VALUES ('ana', '42501: permission denied for table session')) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT coalesce(role, ''-'') FROM app.my_session_actor()'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s acts as %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'student'), ('vesna', 'teacher'), ('iva', 'institution_admin'), ('lea', 'institution_admin'),
+  ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask(c.actor, format('SELECT app.note_my_session_device(%L, %L)::text', c.browser, c.platform)), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s notes %s %s: %s', c.actor, c.browser, c.platform, c.result))
+FROM (VALUES
+  ('tomo', 'safari', 'ios', 'true'), ('tomo', 'chrome', 'android', 'false'), ('lea', 'agent', 'linux', 'ZD422: invalid input'),
+  ('anon', 'chrome', 'windows', 'ZD401: not authenticated')
+) AS c (actor, browser, platform, result);
+CREATE TEMP TABLE own_session ON COMMIT DROP AS
+  SELECT p.name, s.id FROM person p JOIN identity.session s ON s.user_id = p.id AND s.closed_at IS NULL
+   WHERE s.expires_at > now();
+GRANT SELECT ON own_session TO PUBLIC;
+SELECT is(pg_temp.ask(c.actor, format('SELECT app.close_my_session(%L)::text', (SELECT id FROM own_session WHERE name = c.owner))),
+  c.result, format('POST-SRV-MOJE-SESIJE: %s closes the session of %s: %s', c.actor, c.owner, c.result))
+FROM (VALUES
+  ('ana', 'dora', 'ZD404: not found'), ('ana', 'vesna', 'ZD404: not found'), ('iva', 'ana', 'ZD404: not found'),
+  ('lea', 'tomo', 'ZD404: not found'), ('petra', 'marko', 'ZD404: not found'), ('tomo', 'ana', 'ZD404: not found'),
+  ('ana', 'ana', 'ZD409: the calling session closes by logout'), ('anon', 'ana', 'ZD401: not authenticated'),
+  ('closed', 'ana', 'ZD401: not authenticated')
+) AS c (actor, owner, result);
+SELECT is(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM app.close_my_other_sessions()'), c.result,
+  format('POST-SRV-MOJE-SESIJE: %s closes the other own sessions: %s', c.actor, c.result))
+FROM (VALUES ('tomo', '0'), ('anon', 'ZD401: not authenticated'), ('closed', 'ZD401: not authenticated')) AS c (actor, result);
+SELECT is((SELECT count(*)::text FROM identity.session s WHERE s.closed_at IS NULL AND s.expires_at > now()),
+  (SELECT count(*)::text FROM own_session), 'POST-SRV-MOJE-SESIJE: the cells above closed no session');
 -- PIL-KORISTENJE-SRV: the usage numbers of the pilot. Only the web role
 -- executes the two reads, the helpers and the evidence part are private. A
 -- confirmed administrator reads the own institution (28 days x 6 roles, 2
@@ -1728,6 +1927,43 @@ FROM (VALUES
   ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);
+-- SRV-IZVJESCA-USTANOVE-CSV: the aggregate reports of an institution
+-- (20261223580000). Only the web role executes the three exports, the
+-- counting helpers and the evidence part are private, and the export record
+-- (audit.institution_report_export) has no privilege for anyone but its owner.
+-- A confirmed administrator exports the own institution, any other account
+-- ZD403, no session ZD401. Groups of fewer than five students, the record of
+-- every export and the cross-tenant check are in 362-institution-reports-csv.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.institution_report_activity(text,text)', 'app.institution_report_totals(text,text)',
+                             'app.institution_report_mentor_workload(text)',
+                             'identity.report_activity_at(timestamp with time zone,date,text)',
+                             'identity.report_totals_at(timestamp with time zone,date,text)',
+                             'identity.report_mentor_workload_rows(text)',
+                             'identity.report_record_export(text,text,text,integer)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may ' || p || ' the export record'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) p
+     WHERE has_table_privilege(r.rolname, 'audit.institution_report_export', p) $$,
+  'SRV-IZVJESCA-USTANOVE-CSV: only ductus_app and the owner execute the reports, nobody else touches the record'
+);
+SELECT is(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM %s', f.call)), c.result,
+  format('SRV-IZVJESCA-USTANOVE-CSV: %s exports %s: %s', c.actor, f.call, c.result))
+FROM (VALUES
+  ('iva', '0'), ('lea', '0'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result)
+CROSS JOIN (VALUES ('app.institution_report_activity(NULL, NULL)'), ('app.institution_report_totals(NULL, NULL)'),
+                   ('app.institution_report_mentor_workload(NULL)')) AS f (call);
 -- KONZ-CITANJE-SRV: the scope of the reads of the action record
 -- (20261222030000). Only the web role executes the two RPCs; each view is
 -- decided by the caller's own relation (administrator, operator, teacher of
@@ -1783,6 +2019,24 @@ FROM (VALUES
   ('app.my_infrastructure_permission', $$ SELECT count(*)::text FROM app.my_infrastructure_permission() $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- APP-ADMIN-PRIJAVA: the application administrator's own check. Only the web
+-- role executes it, the helper is its owner's alone. No account of this file
+-- has a row in identity.app_admin, so every account with a session gets
+-- ZD403, without a session ZD401. The administrator, the rows and the
+-- settings it opens are in 350-app-admin-login.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.my_app_admin()', 'identity.app_admin_actor()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'APP-ADMIN-PRIJAVA: only ductus_app executes app.my_app_admin, the helper is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_app_admin()'),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('APP-ADMIN-PRIJAVA: app.my_app_admin, %s', a.actor))
+FROM (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- PRAVO-IZVOZ-USTANOVA (M10.6-P02): the exit of an institution. Only the web
 -- role executes the five operator RPCs and the constant source list; the
 -- query and the evidence side of the reader stay with the two owners. No
@@ -1885,6 +2139,66 @@ SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_institution_on
   CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: not allowed' END,
   format('NF-O-USTANOVE-SRV: app.my_institution_onboarding, %s', a.actor))
 FROM (VALUES ('vesna'), ('ana'), ('tomo'), ('boris'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-DNEVNIK-SRV: the log of the operator's actions. Only the web role
+-- executes the three RPCs, the trigger function is the owner's alone. No
+-- account of this file is an operator, so every account with a session gets
+-- ZD403 from the operator's two; a confirmed administrator (Iva) reads the
+-- rows of its own institution (none here), every other account ZD403, without
+-- a session ZD401. The operator and the rows of either institution are in
+-- 345-operator-action-log.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_action_record(text,uuid,text)', 'app.operator_action_log(uuid,integer)',
+       'app.institution_operator_action_log(integer)', 'identity.operator_action_from_journal()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-DNEVNIK-SRV: only ductus_app executes the three RPCs, the trigger function is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.institution_operator_action_log' AND a.actor = 'iva' THEN '0' ELSE 'ZD403: forbidden' END,
+  format('NF-O-DNEVNIK-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_action_record', $$ SELECT count(*)::text FROM app.operator_action_record('sign_in', NULL, 'succeeded') $$),
+  ('app.operator_action_log', $$ SELECT count(*)::text FROM app.operator_action_log(NULL, 10) $$),
+  ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- NF-O-PRIJAVE-SRV: the operator's inbox of problem reports. Only the web role
+-- executes the four RPCs, the guard is the owner's alone. No account of this
+-- file is an operator, so every account with a session gets ZD403 from the
+-- operator's two; a confirmed administrator (Iva) escalates only a report of
+-- her own institution that reaches her, so a well-formed reference of no
+-- report is ZD404, every other account ZD403; the own reports are read by any
+-- account with a session (none exist here); without a session ZD401. The
+-- operator, the escalation and the reports of either institution are in
+-- 360-operator-problem-report-inbox.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_problem_reports(integer)', 'app.operator_problem_report_update(text,text,uuid)',
+       'app.escalate_problem_report(text)', 'app.my_problem_reports(integer)',
+       'identity.operator_problem_report_guard()']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-O-PRIJAVE-SRV: only ductus_app executes the four RPCs, the guard is private to its owner'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql),
+  CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
+       WHEN q.fn = 'app.my_problem_reports' THEN '0'
+       WHEN q.fn = 'app.escalate_problem_report' AND a.actor = 'iva' THEN 'ZD404: not found'
+       ELSE 'ZD403: forbidden' END,
+  format('NF-O-PRIJAVE-SRV: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_problem_reports', $$ SELECT count(*)::text FROM app.operator_problem_reports(10) $$),
+  ('app.operator_problem_report_update', $$ SELECT count(*)::text FROM app.operator_problem_report_update('PR-0000000000', 'in_progress', NULL) $$),
+  ('app.escalate_problem_report', $$ SELECT count(*)::text FROM app.escalate_problem_report('PR-0000000000') $$),
+  ('app.my_problem_reports', $$ SELECT count(*)::text FROM app.my_problem_reports(10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- MI-ALATI-SRV: the network engineer's tools. Only the web role executes the
 -- three RPCs, the helpers are the owner's alone. No account of this file holds
 -- a network engineer appointment, so only the confirmed administrators (Iva,
@@ -2180,6 +2494,23 @@ FROM (VALUES
   ('ductus_auth', 'worker_student_data_export_confirmation_codes', '42501: permission denied for schema app'),
   ('ductus_worker', 'worker_student_data_export_confirmation_codes', '0')
 ) AS c (role, fn, result);
+-- SRV-DNEVNIK-WORKER-PRAVA: the two reads of the nightly chain check of the
+-- writing record. Only the worker runs them; the fixture has no segment in the
+-- window and no package of this id, so they read nothing. The rest is in
+-- 356-worker-nightly-chain-reads.sql.
+SELECT is(pg_temp.ask_as(c.role, 'anon', c.sql), c.result,
+  format('SRV-DNEVNIK-WORKER-PRAVA: %s reads %s: %s', c.role, c.fn, c.result))
+FROM (VALUES
+  ('worker_packages_with_segments_between', 'SELECT count(*)::text FROM app.worker_packages_with_segments_between(''00000000-0000-4000-8000-0000000001ff''::uuid, ''2026-12-12T00:00:00Z''::timestamptz, ''2026-12-13T00:00:00Z''::timestamptz, NULL, 10)'),
+  ('worker_package_signed_chain', 'SELECT count(*)::text FROM app.worker_package_signed_chain(''00000000-0000-4000-8000-0000000001ff''::uuid, ''pkg-matrix'')')
+) AS f (fn, sql)
+CROSS JOIN LATERAL (VALUES
+  ('ductus_app', '42501: permission denied for function ' || f.fn),
+  ('ductus_retention', '42501: permission denied for function ' || f.fn),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '0')
+) AS r (role, result)
+CROSS JOIN LATERAL (SELECT r.role, f.fn, f.sql, r.result) AS c (role, fn, sql, result);
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute app.student_data_export_subject(uuid)'
      FROM (SELECT rolname::text FROM pg_roles
@@ -2187,6 +2518,64 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      WHERE has_function_privilege(r.rolname, 'app.student_data_export_subject(uuid)', 'EXECUTE') $$,
   'SRV-1308: only the identity owner and the evidence reads execute the private subject step'
+);
+-- NF-S-IZVOZ-SVE-SRV: the person's own export of all their works. Only the
+-- web role asks, with a session (the actor comes from it); only the worker
+-- runs the self job and its reads (the fixture has no export, so they read
+-- nothing); the two private steps stay with their owners. The rest is in
+-- 355-student-data-export-self.sql.
+SELECT is(pg_temp.ask(c.actor, $$ SELECT app.request_own_student_data_export('\x00'::bytea)::text $$), c.result,
+  format('NF-S-IZVOZ-SVE-SRV: %s asks for an own export with a malformed link hash: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'ZD422: invalid input'), ('tomo', 'ZD422: invalid input'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', 'SELECT app.request_own_student_data_export(NULL)::text'), c.result,
+  format('NF-S-IZVOZ-SVE-SRV: %s asks for an own export: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', 'ZD401: not authenticated'),
+  ('ductus_retention', '42501: permission denied for function request_own_student_data_export'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '42501: permission denied for function request_own_student_data_export')
+) AS c (role, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.%s(%L)', c.fn,
+    '00000000-0000-4000-8000-0000000001ff')), c.result,
+  format('NF-S-IZVOZ-SVE-SRV: %s reads %s: %s', c.role, c.fn, c.result))
+FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
+             ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
+             ('worker_own_student_data_export_keys')) AS f (fn)
+CROSS JOIN LATERAL (VALUES
+  ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
+  ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
+  ('ductus_auth', f.fn, '42501: permission denied for schema app'),
+  ('ductus_worker', f.fn, '0')
+) AS c (role, fn, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon', 'SELECT count(*)::text FROM app.worker_own_student_data_exports_to_prepare()'),
+  c.result, format('NF-S-IZVOZ-SVE-SRV: %s lists the own exports to prepare: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', '42501: permission denied for function worker_own_student_data_exports_to_prepare'),
+  ('ductus_retention', '42501: permission denied for function worker_own_student_data_exports_to_prepare'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', '0')
+) AS c (role, result);
+SELECT is(pg_temp.ask_as(c.role, 'anon',
+    $$ SELECT app.worker_mark_own_student_data_export_ready('00000000-0000-4000-8000-0000000001ff')::text $$),
+  c.result, format('NF-S-IZVOZ-SVE-SRV: %s marks an own export ready: %s', c.role, c.result))
+FROM (VALUES
+  ('ductus_app', '42501: permission denied for function worker_mark_own_student_data_export_ready'),
+  ('ductus_retention', '42501: permission denied for function worker_mark_own_student_data_export_ready'),
+  ('ductus_auth', '42501: permission denied for schema app'),
+  ('ductus_worker', 'ZD404: not found')
+) AS c (role, result);
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.own_student_data_export_subject(uuid)',
+                             'app.own_student_data_export_documents(uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the two private steps'
 );
 INSERT INTO ref VALUES ('rq',pg_temp.ask('ana', $$ SELECT institution.request_mentorship({vesna}, 'bachelor_thesis') $$));
 SELECT matches((SELECT val FROM ref WHERE name = 'rq'), '^[0-9a-f-]{36}$', 'SRV-28: Ana asks Vesna to mentor a thesis');
@@ -2409,14 +2798,16 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.record_revision_restore(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.record_revision_restore(text,bigint)',
+                            'app.record_revision_restore(text,bigint,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.revision_restore_record(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.revision_restore_record(text,bigint)',
+                            'app.revision_restore_record(text,bigint,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'INT-21 C: only ductus_app and the owner execute the record; only the identity role and the owner the helper'
 );
@@ -2436,6 +2827,27 @@ FROM (VALUES ('', 'empty'), (' doc-nema', 'a blank at its edge'), ('doc' || chr(
   AS d (id, label);
 SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 0) $$),
   'ZD422: invalid input', 'INT-21 C: a revision below 1 is refused before the access');
+
+-- The exact-revision entry has the same closed authority as the legacy entry.
+-- Successful exact bindings and repeated hashes are exercised in 227.
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 1, 2) $$), 1, 9),
+  c.outcome, format('INT-21 C exact: %s records a restore of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+SELECT is(
+  pg_temp.ask('ana', format($$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore(%L, 1, 2) $$, d.id)),
+  'not_found', 'INT-21 C exact: a malformed id gets the answer for a missing work: ' || d.label)
+FROM (VALUES ('', 'empty'), (' doc-nema', 'a blank at its edge'), ('doc' || chr(1), 'a control character'))
+  AS d (id, label);
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 0, 2) $$),
+  'ZD422: invalid input', 'INT-21 C exact: a source below 1 is refused before the access');
+SELECT is(pg_temp.ask('ana', $$ SELECT string_agg(outcome, ',') FROM app.record_revision_restore('doc-nema', 1, 1) $$),
+  'ZD422: invalid input', 'INT-21 C exact: the target must follow the source');
 
 -- 1f-quater. SRV-ED-VERZIJA-TOCKA: the names of saved points
 -- (evidence.revision_point) only through app.record_revision_point and
@@ -2565,6 +2977,68 @@ SELECT is_empty(
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_sessions('doc-nema') $$), 1, 9),
   c.outcome, format('REPRO-SESIJE-SRV: %s reads the sessions of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+-- 1f-quinquies. SRV-PRIJEDLOG-DNEVNIK: the accepted teacher's suggestions of
+-- a record are read only through app.read_replay_suggestions; no table and no
+-- right on one changes. This fixture has no work, so every signed-in actor
+-- reads no row; the owner, the teacher, a stranger, the hashes and the cut
+-- are in 365-replay-suggestions.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.read_replay_suggestions(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.replay_segment_revisions(text,text[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-PRIJEDLOG-DNEVNIK: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_suggestions('doc-nema') $$), 1, 9),
+  c.outcome, format('SRV-PRIJEDLOG-DNEVNIK: %s reads the accepted suggestions of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
+  ('iva', '-'), ('boris', '-'), ('nina', '-'), ('tomo', '-'),
+  ('lea', '-'), ('petra', '-'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+
+-- 1f-sexies. SRV-VRACANJE-VERZIJE-DNEVNIK: the restores of a record
+-- (evidence.revision_restore joined to its segments) are read only through
+-- app.read_replay_restores; no table and no right on one changes. This
+-- fixture has no work, so every signed-in actor reads no row; the owner, the
+-- teacher, a stranger and the cut are in 365-replay-restores.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.read_replay_restores(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+     UNION ALL
+     SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.replay_restore_marks(text,text[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'SRV-VRACANJE-VERZIJE-DNEVNIK: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
+);
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT coalesce(string_agg(segment_hash, ','), '-') FROM app.read_replay_restores('doc-nema') $$), 1, 9),
+  c.outcome, format('SRV-VRACANJE-VERZIJE-DNEVNIK: %s reads the restores of a missing work: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', '-'), ('dora', '-'), ('vesna', '-'), ('marko', '-'),
@@ -2813,6 +3287,35 @@ SELECT is(
   format('SRV-V19-GRUPA-BAZA: only a student of Z1 acts on a team (%s): %s', c.actor, c.result))
 FROM (VALUES ('ana', 'ZD409'), ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('boris', 'ZD404'),
              ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'), ('anon', 'ZD401')) AS c (actor, result);
+-- NF-S-TIM-DOK-SRV-1: the document mode and the shared document of a team
+-- (institution.work_team_document, work_team_document_change). The rest is in
+-- 347-work-team-document.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT app.assignment_team_document_mode({z1})'), 1, 5), c.result,
+  format('NF-S-TIM-DOK-SRV-1: %s reads the document mode of Z1: %s', c.actor, c.result))
+FROM (VALUES ('vesna', 'separ'), ('ana', 'separ'), ('dora', 'separ'), ('marko', 'ZD404'), ('iva', 'ZD404'),
+             ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
+             ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT 1 FROM app.set_assignment_team_setting({z1}, false, 2, 6, ''student_choice'', NULL)'), 1, 5), c.result,
+  format('NF-S-TIM-DOK-SRV-1: %s sets the team setting of Z1 with a mode: %s', c.actor, c.result))
+FROM (VALUES ('vesna', '1'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('ana', 'ZD404'), ('dora', 'ZD404'),
+             ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
+             ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, format('SELECT count(*)::text FROM app.team_document_changes({z1}, %L)',
+    (SELECT t.id FROM institution.work_team t WHERE t.assignment_id = pg_temp.id('z1') ORDER BY t.id LIMIT 1))), 1, 5), c.result,
+  format('NF-S-TIM-DOK-SRV-1: %s reads the document of a team of Z1: %s', c.actor, c.result))
+-- The matrix has no team of Z1, so every caller with a session reads 404 here;
+-- the reads of a teacher, a member and a stranger of a real team are in 347.
+FROM (VALUES ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'), ('boris', 'ZD404'), ('nina', 'ZD404'),
+             ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'), ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT app.team_document_record_change({z1}, sha256(''a''::bytea))::text'), 1, 5), c.result,
+  format('NF-S-TIM-DOK-SRV-1: only a member of a team of Z1 in a shared document writes (%s): %s', c.actor, c.result))
+FROM (VALUES ('ana', 'ZD409'), ('dora', 'ZD409'), ('vesna', 'ZD404'), ('marko', 'ZD404'), ('iva', 'ZD404'),
+             ('boris', 'ZD404'), ('nina', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('petra', 'ZD404'),
+             ('anon', 'ZD401')) AS c (actor, result);
 
 -- 1i3b. SRV-V19-RECENZIJA-BAZA: anonymous peer review (institution.peer_review_round,
 -- peer_review_allocation, peer_review, peer_review_withdrawal) only through the app.* RPCs.
@@ -3346,6 +3849,138 @@ FROM (VALUES
   ('anon', 'k1', 'ZD401'), ('ana', 'k2', 'ZD404'), ('tomo', 'k3', '1'), ('petra', 'k3', 'ZD404')
 ) AS c (actor, course, result);
 
+-- 1i2f. PORUKE-SRV: conversations between the users of one institution (institution.conversation,
+-- conversation_member, conversation_message, conversation_read) only through their definers. Any
+-- account starts one with any account of its own institution, whatever the role; an account of
+-- another institution is the same as none (ZD404). Only a member reads, writes and marks a
+-- conversation; anyone else, the administrator included, is ZD404. The rest is in
+-- 353-conversation-messages.sql.
+INSERT INTO ref SELECT 'conv1', pg_temp.ask('ana', format(
+  $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[%L]::uuid[], NULL, 'Izmišljena poruka.') $q$,
+  pg_temp.id('vesna')));
+SELECT is(
+  (SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END FROM pg_temp.ask(c.actor, format(
+    $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[{%s}]::uuid[], NULL, 'Izmišljeno.') $q$,
+    c.other)) a),
+  c.result, format('PORUKE-SRV: %s starts a conversation with %s: %s', c.actor, c.other, c.result))
+FROM (VALUES
+  ('dora', 'vesna', 'ok'), ('iva', 'boris', 'ok'), ('nina', 'marko', 'ok'), ('petra', 'tomo', 'ok'),
+  ('lea', 'petra', 'ok'), ('ana', 'petra', 'ZD404'), ('tomo', 'iva', 'ZD404'), ('lea', 'iva', 'ZD404'),
+  ('anon', 'ana', 'ZD401'), ('ana', 'ana', 'ZD422')
+) AS c (actor, other, result);
+SELECT is(
+  (SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END FROM pg_temp.ask(c.actor,
+    $q$ SELECT institution.post_conversation_message({conv1}, 'Izmišljen odgovor.')::text $q$) a),
+  c.result, format('PORUKE-SRV: %s writes to the conversation of Ana and Vesna: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', 'ok'), ('vesna', 'ok'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
+  ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor,
+    'SELECT count(*)::text FROM institution.conversation_messages({conv1}, NULL)'), ':', 1),
+  c.result, format('PORUKE-SRV: %s reads the conversation of Ana and Vesna: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '3'), ('vesna', '3'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
+  ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor, 'SELECT count(*)::text FROM institution.my_conversations(NULL)'), ':', 1),
+  c.result, format('PORUKE-SRV: %s lists their own conversations: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', '1'), ('vesna', '2'), ('dora', '1'), ('iva', '1'), ('boris', '1'), ('nina', '1'), ('marko', '1'),
+  ('petra', '2'), ('tomo', '1'), ('lea', '1'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(coalesce(pg_temp.ask(c.actor, 'SELECT institution.read_conversation({conv1})::text'), 'null'), ':', 1),
+  c.result, format('PORUKE-SRV: %s marks the conversation of Ana and Vesna read: %s', c.actor, c.result))
+FROM (VALUES
+  ('ana', ''), ('vesna', ''), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('petra', 'ZD404'),
+  ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+
+-- 1i2g. SRV-PUSH: the Web Push subscriptions, switches and queue (institution.push_subscription,
+-- push_preference, push_delivery) only through four RPCs of the web role and three of the worker; the
+-- web role has no privilege on the tables. An account subscribes, reads and sets only its own; the
+-- endpoint of another account is false and stays. Every endpoint and key is invented. The rest
+-- (endpoint list, keys, replacement, the ten newest, the queue by trigger, the worker) is in
+-- 358-web-push.sql.
+CREATE FUNCTION pg_temp.push_sub(p_actor text, p_endpoint text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT substr(pg_temp.ask(p_actor, format(
+    'SELECT ''ok'' FROM institution.subscribe_push(%L, %L, %L)',
+    p_endpoint, 'B' || repeat('A', 86), repeat('A', 22))), 1, 5)
+$$;
+SELECT is(pg_temp.push_sub(c.actor, c.endpoint), c.result,
+  format('SRV-PUSH: %s subscribes %s: %s', c.actor, c.endpoint, c.result))
+FROM (VALUES
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'ok'),
+  ('dora', 'https://fcm.googleapis.com/fcm/send/demo-dora-1', 'ok'),
+  ('vesna', 'https://updates.push.services.mozilla.com/wpush/v2/demo-vesna-1', 'ok'),
+  ('tomo', 'https://web.push.apple.com/demo-tomo-1', 'ok'),
+  ('anon', 'https://fcm.googleapis.com/fcm/send/demo-anon-1', 'ZD401'),
+  ('ana', 'https://evil.invalid/demo', 'ZD422')
+) AS c (actor, endpoint, result);
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon', format(
+    'SELECT count(*)::text FROM institution.push_subscription WHERE user_id = %L AND endpoint = %L',
+    pg_temp.id(c.actor), c.endpoint)), c.result,
+  format('SRV-PUSH: the row of %s for %s is %s', c.endpoint, c.actor, c.result))
+FROM (VALUES
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', '1'),
+  ('dora', 'https://fcm.googleapis.com/fcm/send/demo-dora-1', '1'),
+  ('vesna', 'https://updates.push.services.mozilla.com/wpush/v2/demo-vesna-1', '1'),
+  ('tomo', 'https://web.push.apple.com/demo-tomo-1', '1'),
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-dora-1', '0')
+) AS c (actor, endpoint, result);
+SELECT is(substr(pg_temp.ask(c.actor, format('SELECT institution.unsubscribe_push(%L)::text', c.endpoint)), 1, 5),
+  c.result, format('SRV-PUSH: %s drops %s: %s', c.actor, c.endpoint, c.result))
+FROM (VALUES
+  ('dora', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'false'),
+  ('vesna', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'false'),
+  ('tomo', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'false'),
+  ('ana', 'https://fcm.googleapis.com/fcm/send/demo-unknown-1', 'false'),
+  ('anon', 'https://fcm.googleapis.com/fcm/send/demo-ana-1', 'ZD401')
+) AS c (actor, endpoint, result);
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon',
+    'SELECT count(*)::text FROM institution.push_subscription WHERE endpoint = ''https://fcm.googleapis.com/fcm/send/demo-ana-1'''),
+  '1', 'SRV-PUSH: the subscription of Ana is still there after the others tried to drop it');
+SELECT is(substr(pg_temp.ask('ana', $q$ SELECT institution.unsubscribe_push('https://fcm.googleapis.com/fcm/send/demo-ana-1')::text $q$), 1, 5),
+  'true', 'SRV-PUSH: Ana drops her own subscription');
+SELECT is(substr(pg_temp.ask('ana', $q$ SELECT institution.unsubscribe_push('https://fcm.googleapis.com/fcm/send/demo-ana-1')::text $q$), 1, 5),
+  'false', 'SRV-PUSH: dropping it again is false');
+SELECT is(split_part(pg_temp.ask(c.actor,
+    'SELECT revision::text || deadline::text || mentor_comment::text FROM institution.push_preferences()'), ':', 1),
+  c.result, format('SRV-PUSH: %s reads the switches before any is set: %s', c.actor, c.result))
+FROM (VALUES ('ana', 'truetruetrue'), ('dora', 'truetruetrue'), ('vesna', 'truetruetrue'), ('anon', 'ZD401')) AS c (actor, result);
+SELECT is(split_part(pg_temp.ask(c.actor, format(
+    'SELECT revision::text || deadline::text || mentor_comment::text FROM institution.set_push_preferences(%s)', c.args)), ':', 1),
+  c.result, format('SRV-PUSH: %s sets the switches %s: %s', c.actor, c.args, c.result))
+FROM (VALUES
+  ('ana', 'true, false, true', 'truefalsetrue'),
+  ('vesna', 'true, true, false', 'truetruefalse'),
+  ('ana', 'NULL, false, true', 'ZD422'),
+  ('anon', 'true, true, true', 'ZD401')
+) AS c (actor, args, result);
+SELECT is(split_part(pg_temp.ask(c.actor,
+    'SELECT revision::text || deadline::text || mentor_comment::text FROM institution.push_preferences()'), ':', 1),
+  c.result, format('SRV-PUSH: %s reads only their own switches: %s', c.actor, c.result))
+FROM (VALUES ('ana', 'truefalsetrue'), ('vesna', 'truetruefalse'), ('dora', 'truetruetrue')) AS c (actor, result);
+SELECT is_empty($$ SELECT t || ' ' || p FROM unnest(ARRAY['institution.push_subscription', 'institution.push_preference', 'institution.push_delivery']) AS t
+    CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p
+    WHERE has_table_privilege('ductus_app', t, p) OR has_table_privilege('ductus_worker', t, p) $$,
+  'SRV-PUSH: neither the web role nor the worker has a privilege on the three tables');
+SELECT bag_eq($$ SELECT r || ' ' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'public']) AS r
+    CROSS JOIN unnest(ARRAY['app.worker_push_deadline_reminders()', 'app.worker_claim_push_deliveries(integer)',
+                            'app.worker_record_push_delivery(uuid,text)', 'institution.subscribe_push(text,text,text)',
+                            'institution.unsubscribe_push(text)', 'institution.push_preferences()',
+                            'institution.set_push_preferences(boolean,boolean,boolean)']) AS f
+    WHERE has_function_privilege(r, f, 'EXECUTE') $$,
+  $$ VALUES ('ductus_worker app.worker_push_deadline_reminders()'), ('ductus_worker app.worker_claim_push_deliveries(integer)'),
+            ('ductus_worker app.worker_record_push_delivery(uuid,text)'), ('ductus_app institution.subscribe_push(text,text,text)'),
+            ('ductus_app institution.unsubscribe_push(text)'), ('ductus_app institution.push_preferences()'),
+            ('ductus_app institution.set_push_preferences(boolean,boolean,boolean)') $$,
+  'SRV-PUSH: the web role runs the four web functions, only the worker the three of the worker, public none');
+
 -- 1i3. SRV-V13-MIG-VRSTA: the kind of document of an assignment
 -- (institution.assignment.document_kind, evidence.document.document_kind).
 -- Read like the rest of the assignment, written by nobody at runtime; a
@@ -3660,14 +4295,18 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.set_assignment_team_setting(uuid,boolean,integer,integer,text)',
        'app.assignment_team_setting(uuid)', 'app.team_action(uuid,text,uuid)', 'app.student_team(uuid)',
-       'app.teacher_teams(uuid)', 'app.teacher_create_team(uuid)', 'app.teacher_team_member(uuid,uuid,uuid,text)']) f
+       'app.teacher_teams(uuid)', 'app.teacher_create_team(uuid)', 'app.teacher_team_member(uuid,uuid,uuid,text)',
+       'app.set_assignment_team_setting(uuid,boolean,integer,integer,text,text)', 'app.assignment_team_document_mode(uuid)',
+       'app.team_document_changes(uuid,uuid)', 'app.team_document_record_change(uuid,bytea)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-V19-GRUPA-BAZA: only ductus_app and the owner execute the team RPCs'
 );
 SELECT ok((SELECT bool_and(has_function_privilege('ductus_app', f, 'EXECUTE') AND p.prosecdef)
              FROM unnest(ARRAY['app.set_assignment_team_setting(uuid,boolean,integer,integer,text)',
                'app.assignment_team_setting(uuid)', 'app.team_action(uuid,text,uuid)', 'app.student_team(uuid)',
-               'app.teacher_teams(uuid)', 'app.teacher_create_team(uuid)', 'app.teacher_team_member(uuid,uuid,uuid,text)']) f
+               'app.teacher_teams(uuid)', 'app.teacher_create_team(uuid)', 'app.teacher_team_member(uuid,uuid,uuid,text)',
+       'app.set_assignment_team_setting(uuid,boolean,integer,integer,text,text)', 'app.assignment_team_document_mode(uuid)',
+       'app.team_document_changes(uuid,uuid)', 'app.team_document_record_change(uuid,bytea)']) f
              JOIN pg_proc p ON p.oid = f::regprocedure),
   'SRV-V19-GRUPA-BAZA: the web role calls the team RPCs, all SECURITY DEFINER');
 -- The helper that reads the state of a part from the evidence is the identity role's alone.
@@ -3688,7 +4327,17 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)',
        'app.peer_review_round(uuid)', 'app.allocate_peer_review(uuid)', 'app.peer_review_tasks(uuid)',
        'app.peer_review_work(uuid)', 'app.add_peer_review(uuid,jsonb,text)', 'app.peer_reviews_received(uuid)',
-       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)']) f
+       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)',
+       'app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)',
+       'app.peer_review_round_v2(uuid)',
+       'app.add_peer_review_v2(uuid,jsonb,text,uuid)',
+       'app.moderate_peer_review(uuid,uuid,text,text)',
+       'app.respond_peer_review(uuid,uuid,text)',
+       'app.peer_review_overview_v2(uuid)',
+       'app.peer_review_detail(uuid,uuid)',
+       'app.peer_review_tasks_v2(uuid)',
+       'app.peer_review_task_info(uuid)',
+       'app.peer_reviews_received_v2(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-V19-RECENZIJA-BAZA: only ductus_app and the owner execute the review RPCs'
 );
@@ -3696,7 +4345,17 @@ SELECT ok((SELECT bool_and(has_function_privilege('ductus_app', f, 'EXECUTE') AN
              FROM unnest(ARRAY['app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)',
        'app.peer_review_round(uuid)', 'app.allocate_peer_review(uuid)', 'app.peer_review_tasks(uuid)',
        'app.peer_review_work(uuid)', 'app.add_peer_review(uuid,jsonb,text)', 'app.peer_reviews_received(uuid)',
-       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)']) f
+       'app.peer_review_overview(uuid)', 'app.withdraw_peer_review(uuid,uuid,text)',
+       'app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)',
+       'app.peer_review_round_v2(uuid)',
+       'app.add_peer_review_v2(uuid,jsonb,text,uuid)',
+       'app.moderate_peer_review(uuid,uuid,text,text)',
+       'app.respond_peer_review(uuid,uuid,text)',
+       'app.peer_review_overview_v2(uuid)',
+       'app.peer_review_detail(uuid,uuid)',
+       'app.peer_review_tasks_v2(uuid)',
+       'app.peer_review_task_info(uuid)',
+       'app.peer_reviews_received_v2(uuid)']) f
              JOIN pg_proc p ON p.oid = f::regprocedure),
   'SRV-V19-RECENZIJA-BAZA: the web role calls the review RPCs, all SECURITY DEFINER');
 SELECT is_empty(
@@ -3788,22 +4447,24 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
                         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request',
                         'faculty_rule_version', 'work_language_override', 'work_accommodation',
-                        'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
+                        'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
                         'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
                         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
                         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note',
                         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
-                        'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
-                        'course_assistant_setting', 'notification_muted_kinds',
+                        'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests',
+                        'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'work_team_document', 'work_team_document_change',
                         'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band',
-                        'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'isvu_grade_export'])
+                        'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus',
+                        'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'isvu_grade_export',
+                        'conversation', 'conversation_member', 'conversation_message', 'conversation_read'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'isvu_grade_export') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -4162,6 +4823,39 @@ SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc 
             ('collaboration.decide_suggestion(uuid,text)', 'ductus_app') $$,
   'create_suggestion, list_suggestions and decide_suggestion: definer, executable only by the web role');
 
+-- NAS-PROTO-PODRIJETLO-SRV (20261223230000; behaviour in 346): the application
+-- of an accepted suggestion bound to its revision. Forced RLS with the owner's
+-- policy alone, no runtime grant on the table; the three definer RPCs only for
+-- the web role, the evidence helper only for the identity role.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
+    AND ARRAY(SELECT p.policyname::text FROM pg_policies p
+      WHERE p.schemaname = 'collaboration' AND p.tablename = 'suggestion_application') = ARRAY['suggestion_application_owner']
+    AND NOT EXISTS (SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND r.rolname <> 'ductus_identity'
+      AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'collaboration.suggestion_application: forced RLS, suggestion_application_owner ALL to ductus_identity, no runtime grant')
+  FROM pg_class c WHERE c.oid = 'collaboration.suggestion_application'::regclass;
+SELECT bag_eq($$ SELECT p.oid::regprocedure::text, r.rolname::text FROM pg_proc p CROSS JOIN pg_roles r
+    WHERE p.oid IN ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'::regprocedure,
+                    'collaboration.bind_suggestion_application(text,bigint)'::regprocedure,
+                    'collaboration.suggestion_origin_ranges(text,bigint)'::regprocedure,
+                    'app.suggestion_revision_hashes(text,bigint)'::regprocedure,
+                    'app.suggestion_revision_signed(text,bigint)'::regprocedure)
+      AND p.prosecdef AND r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.oid <> p.proowner
+      AND has_function_privilege(r.oid, p.oid, 'EXECUTE') $$,
+  $$ VALUES ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)', 'ductus_app'),
+            ('collaboration.bind_suggestion_application(text,bigint)', 'ductus_app'),
+            ('collaboration.suggestion_origin_ranges(text,bigint)', 'ductus_app'),
+            ('app.suggestion_revision_hashes(text,bigint)', 'ductus_identity'),
+            ('app.suggestion_revision_signed(text,bigint)', 'ductus_identity') $$,
+  'record/bind_suggestion_application and suggestion_origin_ranges: definer, web role only; the evidence helpers: identity role only');
+SELECT is_empty($$ SELECT r.rolname FROM pg_roles r
+    WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+      AND r.rolname NOT IN ('ductus_identity', 'ductus_evidence')
+      AND has_function_privilege(r.oid, 'app.suggestion_revision_signed(text,bigint)', 'EXECUTE')
+    UNION ALL SELECT 'public' WHERE has_function_privilege('public', 'app.suggestion_revision_signed(text,bigint)', 'EXECUTE') $$,
+  'signed suggestion eligibility adds no app, worker or PUBLIC execution right');
+
 -- 7. F4S-PRISTUP: the state of the fixture again, for sections 7 to 9.
 -- Section 5 ended Ana's membership and revoked the roles of Marko and Iva,
 -- and section 6 gave every role every privilege on the tables; the definer
@@ -4248,7 +4942,7 @@ INSERT INTO institution.assignment_version (
 -- relation decides; the rest of each RPC is in its own file (named on the
 -- row). '-' is a call that returned no value.
 SELECT is(coalesce(substr(pg_temp.ask(a.actor, q.sql), 1, 40), '-'),
-  CASE WHEN a.actor = 'anon' AND q.n <> 11 THEN 'ZD401: not authenticated'
+  CASE WHEN a.actor = 'anon' AND q.n NOT IN (6, 11) THEN 'ZD401: not authenticated'
        WHEN a.actor = ANY (q.allowed) THEN q.ok
        ELSE q.refused END,
   format('F4S-PRISTUP: %s, %s', q.fn, a.actor))
@@ -4268,9 +4962,12 @@ FROM (VALUES
   -- 261-work-plan.sql: the plan is the student owner's; the teacher does not read it.
   (5, 'collaboration.get_work_plan', $$ SELECT count(*)::text FROM collaboration.get_work_plan('doc-ana-z1') $$,
       ARRAY['ana'], '0', 'ZD403: forbidden'),
+  -- 20261223260000: the old unconditional write is closed; EXECUTE is revoked from the web role and PUBLIC, so
+  -- no actor (anon included, the privilege is checked before the function runs) reaches it. The cell is cut
+  -- at 40 characters, so the name of the function ends at "pu".
   (6, 'collaboration.put_work_plan', $$ SELECT count(*)::text FROM collaboration.put_work_plan('doc-ana-z1',
         'Kako se izmišljeni primjer mijenja?', '[]'::jsonb, '[]'::jsonb) $$,
-      ARRAY['ana'], '1', 'ZD403: forbidden'),
+      ARRAY[]::text[], '', '42501: permission denied for function pu'),
   -- 262-list-imports.sql: the student owner and the teacher of the work.
   (7, 'collaboration.list_imports', $$ SELECT count(*)::text FROM collaboration.list_imports('doc-ana-z1') $$,
       ARRAY['ana', 'vesna'], '0', 'ZD403: forbidden'),
@@ -4518,6 +5215,102 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- A kind on a published thread is restricted to the work's teacher.
+-- This fixture has no revision 1. The teacher reaches the revision check.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.create_typed_comment('doc-ana-z1', 'Izmišljeni komentar.', NULL, 1, 'q', NULL, NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_typed_comment, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8f. 356-teacher-editor-server-state.sql (SRV-ED-1, 20261223420000): the
+-- comment template use count, the revision plans and the agreed task details.
+-- The cells here are the refusals and the reads; the writes that succeed
+-- (a plan, a step, a task with kind and deadline) are in 356. The template
+-- functions answer the author alone and read a template of nobody as missing;
+-- the plan and detail reads answer the two sides of the work and no one else;
+-- a plan only the teacher of the work confirms, so the invalid revision stops
+-- Vesna at ZD422 and every other actor at ZD403.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT uses::text FROM collaboration.record_comment_template_use('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee') $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.record_comment_template_use, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comment_template_usage()) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ok' END,
+  format('F4S-PRISTUP: collaboration.list_comment_template_usage, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_revision_plans('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_revision_plans, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_revision_plans_v2('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_revision_plans_v2, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT count(*)::text FROM collaboration.create_revision_plan('doc-ana-z1', 99, '[{"text": "Izmišljena stavka."}]'::jsonb) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_revision_plan, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT step_seq::text FROM collaboration.add_revision_plan_step('doc-ana-z1',
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeef', 'note', 'revised', NULL) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    WHEN 'ana' THEN 'ZD422: invalid input' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_revision_plan_step, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.add_consultation_task_v2('doc-ana-z1', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+         'Izmišljeni zadatak.', 'agreement', NULL)::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_consultation_task_v2, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_consultation_task_details('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_consultation_task_details, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- SRV-MENTOR-PRAVO: app.actor_mentorship_eligible answers only the caller's
+-- own boolean. Ana gets a study row of the last undergraduate year; nobody
+-- else of the fixture has one, so every other account reads false, and a
+-- request without a live session ZD401 (346-student-study-status.sql).
+INSERT INTO identity.student_study_status (user_id, institution_id, source, study_level, year_of_study, program_years)
+VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'isvu', 'undergraduate', 3, 3);
+SELECT is(pg_temp.ask(a.actor, 'SELECT app.actor_mentorship_eligible()::text'), a.result,
+  format('SRV-MENTOR-PRAVO: app.actor_mentorship_eligible, %s', a.actor))
+FROM (VALUES (1, 'ana', 'true'), (2, 'dora', 'false'), (3, 'vesna', 'false'), (4, 'iva', 'false'),
+             (5, 'tomo', 'false'), (6, 'closed', 'ZD401: unauthenticated'), (7, 'anon', 'ZD401: unauthenticated'))
+  AS a (k, actor, result)
+ORDER BY a.k;
+
 -- 9. F4S-PRISTUP: every function the application may execute is called by
 -- this file (track_functions, set at the top), or is on the list below of
 -- those whose rows are elsewhere. A function granted to ductus_app later
@@ -4526,18 +5319,41 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- The moderated round and its actor-level checks are in 382-peer-review-moderation.sql.
+  ('app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)'),
+  ('app.peer_review_round_v2(uuid)'),
+  ('app.add_peer_review_v2(uuid,jsonb,text,uuid)'),
+  ('app.moderate_peer_review(uuid,uuid,text,text)'),
+  ('app.respond_peer_review(uuid,uuid,text)'),
+  ('app.peer_review_overview_v2(uuid)'),
+  ('app.peer_review_detail(uuid,uuid)'),
+  ('app.peer_review_tasks_v2(uuid)'),
+  ('app.peer_review_task_info(uuid)'),
+  ('app.peer_reviews_received_v2(uuid)'),
+  -- POST-SRV-MOJE-SESIJE: every refusal of app.close_my_session is above (a call that raises
+  -- is not counted); the close that succeeds would end a session the cells below use, so it
+  -- is in 351-profile-sessions.sql.
+  ('app.close_my_session(uuid)'),
+  -- KONZ-UREDJAJ-TRAJNI-SRV: the own session's label for every account, the anonymous
+  -- caller and a session without a device are in 346-device-cookie.sql.
+  ('app.session_device_label()'),
   -- NF-O-USTANOVE-SRV: the operator, every case and the own log of an administrator are in
   -- 345-institution-onboarding.sql; the refusals of every other account are above.
   ('app.operator_create_institution(text,text,text,text,integer,integer,integer,integer,text)'),
   ('app.operator_appoint_first_admin(text,text,text)'),
   ('app.operator_put_institution_branding(text,text,text,text,text,bytea,text,integer,integer,text,text)'),
   ('app.operator_institutions(integer)'), ('app.operator_institution_onboarding(integer)'),
+  -- Operator session state and every role are covered by 381-operator-session-factor.sql.
+  ('app.operator_session_state()'),
   ('app.my_institution_onboarding(integer)'),
   -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
   -- 334-infrastructure-permission.sql; the refusals of every other account are above.
   ('app.operator_infrastructure_grant(uuid)'), ('app.operator_infrastructure_revoke(uuid)'),
   ('app.operator_infrastructure_holders(integer)'), ('app.operator_infrastructure_events(integer)'),
   ('app.my_infrastructure_permission()'),
+  -- APP-ADMIN-PRIJAVA: the application administrator and its answer are in
+  -- 350-app-admin-login.sql; the refusals of every other account are above.
+  ('app.my_app_admin()'),
   -- PRAVO-IZVOZ-USTANOVA: the operator, the reader and every state of an exit are in
   -- 345-institution-exit.sql; the refusals of every other account are above.
   ('app.operator_institution_exit_request(uuid,text,text)'), ('app.operator_institution_exits(integer)'),
@@ -4548,6 +5364,16 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
   ('app.operator_ops_incident_open(uuid,uuid,text,text,text)'), ('app.operator_ops_incident_update(uuid,text,text,text)'),
   ('app.operator_ops_incidents(integer)'), ('app.operator_ops_journal(integer)'),
+  -- NF-O-DNEVNIK-SRV: the operator and the rows of either institution are in
+  -- 345-operator-action-log.sql; the refusals of every other account are above
+  -- (the administrator's read is called above and needs no line here).
+  ('app.operator_action_record(text,uuid,text)'), ('app.operator_action_log(uuid,integer)'),
+  -- NF-O-PRIJAVE-SRV: the operator, the escalation and the reports of either institution are in
+  -- 360-operator-problem-report-inbox.sql; the refusals of every other account are above (a
+  -- call that raises is not counted, so the escalation needs its line too; the own reports
+  -- are called above and need none).
+  ('app.operator_problem_reports(integer)'), ('app.operator_problem_report_update(text,text,uuid)'),
+  ('app.escalate_problem_report(text)'),
   -- NF-S-PRODULJ-SRV: every actor and case is in 328-deadline-request.sql.
   ('institution.request_deadline_change(uuid,text,timestamp with time zone,text)'),
   ('institution.student_deadline_requests(uuid)'), ('institution.withdraw_deadline_request(uuid,uuid)'),
@@ -4556,6 +5382,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.request_deadline_extension(uuid,text,text,timestamp with time zone)'),
   ('institution.student_deadline_extension_requests(uuid)'), ('institution.deadline_extension_requests(uuid)'),
   ('institution.decide_deadline_extension_request(uuid,uuid,text,text,text)'),
+  -- NF-ORIG-SEDMA-VRSTA: every actor and case is in 354-origin-unknown-input.sql.
+  ('app.work_origin_composition_v2(text)'), ('app.origin_thresholds_read_v2()'),
+  ('app.work_origin_threshold_status_v2(text)'),
   -- PROC-DODATAK-SRV: every actor and case is in 326-addin-link.sql.
   ('app.addin_link_create(uuid,text)'), ('app.addin_link_current(uuid)'), ('app.addin_link_revoke(uuid)'),
   ('app.addin_records(uuid,integer)'), ('app.addin_record_read(uuid,uuid)'), ('app.addin_pair(text,text,text)'),
@@ -4615,6 +5444,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_work_mentor_consent(text)'), ('app.read_work_mentor_consent_events(text)'),
   ('app.read_work_milestone_plan(text)'), ('app.read_work_milestone_states(text)'),
   ('app.read_work_milestones(text)'), ('app.read_work_revision_due(text)'), ('app.read_work_template(text)'),
+  ('app.mentorship_transfer_preview(uuid)'), ('app.transfer_mentorships(uuid,uuid)'),
+  -- NF-A-MENTOR-ZAMJENA-SRV: every actor and case is in 357-mentor-substitution.sql.
+  ('app.propose_mentor_substitute(uuid,uuid,timestamp with time zone,timestamp with time zone)'),
+  ('app.decide_mentor_substitution(uuid,boolean)'), ('app.end_mentor_substitution(uuid)'),
+  ('app.mentor_substitutions()'),
   ('app.read_work_thesis_committee(text)'), ('app.read_work_thesis_forms(text)'),
   ('app.read_work_thesis_stage(text)'), ('app.read_work_thesis_topic(text)'),
   ('app.read_work_thesis_topic_history(text)'), ('app.record_submission(uuid,text)'),
@@ -4622,6 +5456,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.request_submission(text,bigint)'),
   ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
+  ('app.submission_acceptance(text,uuid)'),
   ('app.set_assignment_code_tests(uuid,text,jsonb)'), ('app.set_assignment_template(uuid,boolean)'),
   -- NF-N-ISVU-OCJ-SRV: every actor and case is in 345-isvu-grade-export.sql.
   ('app.isvu_grade_export_preview(uuid,uuid,uuid[])'), ('app.isvu_grade_export_confirm(uuid,uuid,uuid,integer)'),
@@ -4680,14 +5515,21 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_general_comment(text,text)'),
   -- ED-D-PRIJEDLOG-SRV: section 8e refuses every actor here; the written suggestion is in 321.
   ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
+  ('collaboration.create_typed_comment(text,text,jsonb,bigint,text,text,text)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
   ('collaboration.create_work_message(text,text)'), ('collaboration.decide_suggestion(uuid,text)'),
+  ('collaboration.record_suggestion_application(uuid,text,text,text,integer,integer)'),
+  ('collaboration.bind_suggestion_application(text,bigint)'), ('collaboration.suggestion_origin_ranges(text,bigint)'),
   ('collaboration.delete_comment(uuid)'), ('collaboration.delete_comment_template(uuid)'),
   ('collaboration.delete_self_note_key()'), ('collaboration.delete_self_note_key_checked(uuid,integer)'),
   ('collaboration.delete_teacher_note(uuid)'), ('collaboration.discard_comment_draft(uuid)'),
+  -- SRV-BILJESKE-RAD: every role, relation, place and bound cell is in 367-teacher-note-anchor.sql.
+  ('collaboration.create_teacher_note_v2(text,text,jsonb,uuid,uuid)'), ('collaboration.list_teacher_notes_v2(text)'),
   ('collaboration.get_self_note_key()'), ('collaboration.get_work_review(text)'),
+  -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
+  ('collaboration.get_work_review_v2(text)'),
   ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
   ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
   ('collaboration.list_consultation_tasks(text)'),
@@ -4696,6 +5538,18 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
   ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
+  -- 383-studio-exchange.sql covers role, relation and both participants on every operation.
+  ('collaboration.get_studio_exchange(text,text)'), ('collaboration.write_studio_exchange(text,text,text)'),
+  ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
+  -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
+  ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
+  -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.
+  ('collaboration.list_reading_progress(text)'), ('collaboration.save_reading_progress(text,uuid[])'),
+  -- SRV-PREDANO-5: every role, relation, input, rev and bound cell is in 361-teacher-text-note.sql.
+  ('collaboration.list_text_notes(text,bigint)'), ('collaboration.create_text_note(text,bigint,text,text,jsonb,text)'),
+  ('collaboration.update_text_note(text,uuid,integer,text,text,text)'), ('collaboration.delete_text_note(text,uuid)'),
+  ('collaboration.list_student_text_notes(text,bigint)'),
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
@@ -4711,6 +5565,12 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
+  -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
+  ('collaboration.teacher_work_conclusion(text)'), ('collaboration.save_work_conclusion_draft(text,text)'),
+  ('collaboration.publish_work_conclusion(text)'), ('collaboration.student_work_conclusion(text)'),
+  -- SRV-PREDANO-6: actor-level cases are in 363-work-conclusion-package.sql.
+  ('collaboration.teacher_work_conclusion_package(text)'), ('collaboration.save_work_conclusion_draft_rev(text,text,bigint)'),
+  ('collaboration.publish_work_conclusion_package(text,bigint)'), ('collaboration.student_work_conclusion_package(text)'),
   ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
@@ -4758,6 +5618,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.assign_group_teacher(uuid,uuid)'), ('institution.assignment_grade_state(uuid)'),
   ('institution.assignment_groups(uuid)'), ('institution.close_consultation_slot(text,uuid,text,text)'),
   ('institution.complete_merlin_package(uuid,uuid,bytea,uuid[])'), ('institution.confirm_roster_import(uuid)'),
+  -- NF-A-UVOZ-NASTAVNIKA-SRV: every actor and case is in 357-teacher-import.sql.
+  ('institution.preview_teacher_import(jsonb)'), ('institution.confirm_teacher_import(uuid)'),
+  ('institution.teacher_import(uuid)'),
   ('institution.confirm_teacher_role(uuid)'), ('institution.consultation_slot_details(text)'),
   ('institution.consultation_slots(text)'),
   ('institution.copy_assignment(uuid,uuid,uuid,timestamp with time zone,timestamp with time zone)'),
@@ -4781,11 +5644,32 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.institution_courses(text)'), ('institution.institution_overview()'),
   ('institution.invite_work_interview(text)'), ('institution.list_mentorship_notifications(uuid)'),
   ('institution.list_message_slot_notifications(uuid)'), ('institution.list_notifications(uuid,integer)'),
+  -- POST-SRV-OBAVIJESTI-KANALI: every actor and case is in 366-notification-reminder-days.sql.
+  ('institution.list_notifications(uuid,integer,integer[])'),
   ('institution.list_questionnaire_notifications(uuid)'),
   -- NF-N-OBAV-SRV: every actor and case is in 331-notification-work-events.sql.
   ('institution.list_work_event_notifications(uuid)'),
   -- NF-N-OBJAVA-SRV: every actor and case is in 336-course-announcement.sql.
   ('institution.list_course_announcement_notifications(uuid)'),
+  -- NF-A-MENTOR-PRIJENOS-SRV: every actor and case is in 345-mentorship-transfer.sql.
+  ('institution.list_mentor_change_notifications(uuid)'),
+  -- NF-A-MENTOR-ZAMJENA-SRV: every actor and case is in 357-mentor-substitution.sql.
+  ('institution.list_mentor_substitute_notifications(uuid)'), ('institution.actor_substitute_mentorship_ids()'),
+  -- PORUKE-SRV: every actor and case is in 353-conversation-messages.sql.
+  ('institution.list_conversation_notifications(uuid)'),
+  -- NF-N-PRIGOVOR-SRV: every actor and case is in 345-assessment-objection.sql.
+  ('institution.list_assessment_objection_notifications(uuid)'), ('institution.assessment_objection_trail(uuid)'),
+  -- NF-S-ROK-BRISANJA-SRV: every actor and case is in 354-retention-warning.sql.
+  ('institution.list_retention_warning_notifications(uuid)'),
+  -- NF-S-PRODULJ-OBAV: every actor and case is in 365-notification-deadline-requests.sql.
+  ('institution.list_deadline_request_notifications(uuid)'),
+  -- NF-A-OBAVIJEST-SRV: every actor and case is in 358-institution-announcement.sql.
+  ('institution.post_institution_announcement(text,integer,uuid,text,text)'),
+  ('institution.list_institution_announcement_notifications(uuid)'),
+  ('collaboration.post_assessment_objection(text,uuid,text,text,uuid)'),
+  ('collaboration.student_assessment_objections(text)'), ('collaboration.assessment_objection_window(text)'),
+  ('collaboration.teacher_assessment_objections(uuid)'),
+  ('collaboration.answer_assessment_objection(uuid,uuid,text,text,uuid)'),
   ('institution.list_revision_notifications(uuid)'), ('institution.list_teacher_candidates()'),
   ('institution.list_teacher_courses()'), ('institution.mark_notice_read(uuid)'),
   ('institution.mark_work_interview_held(text,date)'), ('institution.merlin_package_status(uuid,uuid)'),
@@ -4812,9 +5696,23 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-KALENDAR-VEZA: every session, input and token cell is in 343-student-calendar-feed.sql.
   ('institution.calendar_feed_state()'), ('institution.calendar_feed_rotate(bytea)'),
   ('institution.calendar_feed_revoke()'), ('institution.calendar_feed_events(bytea)'),
+  -- SRV-PRAVILA-FAKULTETA: every relation, input and institution cell is in 346-work-rules-choice.sql.
+  ('institution.work_rules_choice_of(uuid)'), ('institution.save_work_rules_choice(uuid,text,text)'), ('app.my_lekta_profile()'),
+  -- POST-SRV-PREDLOSCI-KOMENTARA: every role, relation, input and institution cell is in 351-feedback-snippet.sql.
+  ('institution.feedback_snippets()'), ('institution.create_feedback_snippet(text,uuid)'),
+  ('institution.update_feedback_snippet(uuid,text,uuid)'), ('institution.delete_feedback_snippet(uuid)'),
+  -- SRV-LEKTA-ZAHTJEV-USTANOVE: every role, input and limit cell is in 352-lekta-faculty-request.sql.
+  ('institution.submit_lekta_faculty_request(text,text)'), ('institution.lekta_faculty_requests()'),
   ('institution.student_assignment_differs_from_faculty_rule(uuid)'), ('institution.student_assignments()'),
   -- SRV-MOJI-ZADACI-NAPREDAK: every role, relation and institution cell is in 318-student-assignment-progress.sql.
   ('institution.student_assignment_progress()'),
+  -- NF-S-TIM-DOK-SRV-1: every role, relation and institution cell of a team's shared document is in 347-work-team-document.sql.
+  ('app.team_document_changes(uuid,uuid)'), ('app.team_document_record_change(uuid,bytea)'),
+  -- NF-S-TIM-DOK-SRV-2: every role, relation and institution cell of the evidence of a team's shared
+  -- document is in 348-team-document-evidence.sql; app.evidence_visible_keys serves the evidence read policies.
+  ('app.team_document_record(uuid,uuid)'), ('app.evidence_visible_keys(text,text)'),
+  -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
+  ('institution.student_archive()'),
   -- SRV-TEMPO-PISANJA-RUTA: every role, relation and institution cell is in 343-writing-pace.sql.
   ('institution.student_writing_pace(uuid)'),
   -- SRV-ED-PRAVA-STUDENT: every relation and institution cell is in 311-student-reads-faculty-rules.sql.
@@ -4840,7 +5738,20 @@ INSERT INTO rpc_elsewhere VALUES
   -- ED-D-SVRHE-SRV: cells in 322-ai-purpose-reasons.sql.
   ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,jsonb)'),
   ('institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text,jsonb)'),
-  ('institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text,jsonb)');
+  ('institution.publish_assignment_version(uuid,integer,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,text,jsonb)'),
+  -- NF-S-IZVOZ-SVE-SRV: every refusal is above; the accepted request, the limits and the link are in 355-student-data-export-self.sql.
+  ('app.request_own_student_data_export(bytea)'),
+  -- SRV-ED-1: section 8f refuses every actor of these four (a call that raises is not counted);
+  -- the template use, the plan, the step and the task with kind and deadline that succeed are in 356-teacher-editor-server-state.sql.
+  ('collaboration.record_comment_template_use(uuid)'),
+  ('collaboration.create_revision_plan(text,bigint,jsonb)'),
+  ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
+  ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
+  -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
+  ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)'),
+  -- SRV-PLAN-DORADE: every role, relation, input and institution cell is in 364-collaboration-revision-plan-marks.sql.
+  ('collaboration.create_marked_revision_plan(text,bigint,jsonb)'), ('collaboration.list_revision_plan_marks(text)'),
+  ('collaboration.list_revision_plan_reviews(text)'), ('collaboration.request_revision_plan_review(text,uuid,text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

@@ -6,6 +6,7 @@ import {
   ACCOUNTS,
   DEMO_HOME_ORG,
   DEMO_HOME_ORG_B,
+  DEMO_HOME_ORG_FSB,
   demoAccountClaims,
 } from "@ductura/test-fakes/oidc";
 
@@ -31,7 +32,7 @@ describe("fake OIDC claims in the AAI@EduHr shape (DAN-483)", () => {
     });
   });
 
-  it("covers a staff member and a student in each of the two institutions", () => {
+  it("covers a staff member and a student in each of the three institutions", () => {
     const seen = new Set<string>();
     for (const id of Object.keys(ACCOUNTS)) {
       const result = identityFromClaims(demoAccountClaims(id)!);
@@ -44,6 +45,8 @@ describe("fake OIDC claims in the AAI@EduHr shape (DAN-483)", () => {
         `${DEMO_HOME_ORG} true`,
         `${DEMO_HOME_ORG_B} false`,
         `${DEMO_HOME_ORG_B} true`,
+        `${DEMO_HOME_ORG_FSB} false`,
+        `${DEMO_HOME_ORG_FSB} true`,
       ].sort(),
     );
   });

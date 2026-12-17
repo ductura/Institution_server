@@ -103,8 +103,13 @@ export const ACCOUNT_HANDLERS: Handlers = {
             institution: { ...INSTITUTION },
             roles: [...account.roles],
             displayName: `${account.givenName} ${account.familyName}`,
+            // SRV-PRAVILA-FAKULTETA: the invented institution is its own unit.
+            unit: { ...INSTITUTION },
             journalScope: fakeJournalScope(account.id),
             sessionTag: fakeSessionTag(token),
+            // SRV-MENTOR-PRAVO: every fake student is in a last undergraduate
+            // year, so the request for a mentor stays open in the dev server.
+            mentorshipEligible: account.roles.includes("student"),
           },
         },
   // SRV-1403: a fake teacher is affiliated by an unscoped hrEdu value; every

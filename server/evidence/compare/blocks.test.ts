@@ -7,6 +7,7 @@ import {
   blocksOf,
   type CompareBlock,
   diffBlocks,
+  diffStructuredBlocks,
   moveSummary,
   structuredBlocksOf,
 } from "./blocks.ts";
@@ -265,5 +266,81 @@ describe("structuredBlocksOf", () => {
   it("refuses a malformed cell and refuses an unsupported block without issuing a partial projection", () => {
     expect(structuredBlocksOf(asV4([{ ...table, rows: [[123]] }]))).toBeNull();
     expect(structuredBlocksOf(asV4([table, { id: otherId, type: "pageBreak" }]))).toBeNull();
+  });
+});
+
+describe("diffStructuredBlocks with node ids (SRV-V21-BLOKID)", () => {
+  const id = (n: number) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const before = [p("Uvod."), p("Stari odlomak."), p("Kraj.")];
+  const after = [p("Uvod."), p("Novi odlomak."), p("Kraj.")];
+  const ids = { before: [id(1), id(2), id(3)], after: [id(11), id(12), id(13)] };
+
+  it("names a removed block by its earlier id and an added or unchanged one by its later id", () => {
+    expect(diffStructuredBlocks(before, after, ids)).toStrictEqual([
+      { ...p("Uvod."), change: "unchanged", blockId: id(11) },
+      { ...p("Stari odlomak."), change: "removed", blockId: id(2) },
+      { ...p("Novi odlomak."), change: "added", blockId: id(12) },
+      { ...p("Kraj."), change: "unchanged", blockId: id(13) },
+    ]);
+  });
+
+  it("keeps the later id of an unchanged block in the middle and at an uneven end", () => {
+    const earlier = [p("A"), p("B"), p("C"), p("D")];
+    const later = [p("X"), p("B"), p("Y"), p("Z"), p("D")];
+    const blocks = diffStructuredBlocks(earlier, later, {
+      before: [id(1), id(2), id(3), id(4)],
+      after: [id(21), id(22), id(23), id(24), id(25)],
+    });
+    expect(
+      blocks.map((block) => ["text" in block ? block.text : null, block.change, block.blockId]),
+    ).toStrictEqual([
+      ["A", "removed", id(1)],
+      ["X", "added", id(21)],
+      ["B", "unchanged", id(22)],
+      ["C", "removed", id(3)],
+      ["Y", "added", id(23)],
+      ["Z", "added", id(24)],
+      ["D", "unchanged", id(25)],
+    ]);
+  });
+
+  it("names every block when the middle falls back for size", () => {
+    const blocks = diffStructuredBlocks(before, after, ids, 1);
+    expect(blocks.map((block) => block.blockId)).toStrictEqual([id(11), id(2), id(12), id(13)]);
+  });
+
+  it("leaves blockId out for a node with no id, for ids of another length and without ids", () => {
+    const missing = diffStructuredBlocks(before, after, {
+      before: [id(1), null, id(3)],
+      after: [id(11), id(12), null],
+    });
+    expect(missing.map((block) => "blockId" in block)).toStrictEqual([true, false, true, false]);
+    for (const blocks of [
+      diffStructuredBlocks(before, after, { before: [id(1)], after: ids.after }),
+      diffStructuredBlocks(before, after),
+      diffBlocks(before, after),
+    ]) {
+      expect(blocks.some((block) => "blockId" in block)).toBe(false);
+    }
+  });
+
+  it("takes the ids structuredBlocksOf reads, the ids a comment anchor names", () => {
+    const asV4 = (nodes: unknown[]) => JSON.stringify({ schemaVersion: 4, nodes, sources: [] });
+    const node = (n: number, value: string) => ({
+      id: id(n),
+      type: "paragraph",
+      children: [text(value)],
+    });
+    const earlier = structuredBlocksOf(asV4([node(1, "Prvi."), node(2, "Drugi.")]))!;
+    const later = structuredBlocksOf(asV4([node(1, "Prvi."), node(2, "Drugi, izmijenjen.")]))!;
+    const blocks = diffStructuredBlocks(earlier.blocks, later.blocks, {
+      before: earlier.ids,
+      after: later.ids,
+    });
+    expect(blocks.map((block) => [block.change, block.blockId])).toStrictEqual([
+      ["unchanged", id(1)],
+      ["removed", id(2)],
+      ["added", id(2)],
+    ]);
   });
 });

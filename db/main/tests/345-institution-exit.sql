@@ -1,6 +1,6 @@
 -- PRAVO-IZVOZ-USTANOVA, plan M10.6-P02 (Ductus#2071 c.7641121757): the state
 -- of an institution's exit and the one narrow reader of all data of one
--- institution (20261223160000_institution_exit.sql). Only the platform
+-- institution (20261223940000_institution_exit.sql). Only the platform
 -- operator (a row in identity.platform_operator in force; Lea below) records
 -- the written request, starts and finishes the exit and, while it runs, reads
 -- its institution's rows, source by source. All people are invented
@@ -74,19 +74,25 @@ SELECT is((SELECT provolatile::text FROM pg_proc WHERE oid = 'app.operator_insti
 -- table fails here until it is placed.
 CREATE TEMP TABLE exit_excluded (tbl text PRIMARY KEY, reason text NOT NULL);
 INSERT INTO exit_excluded VALUES
+    ('audit.operator_action_log', 'actions of Ductura operators: operation of the platform'),
+    ('audit.operator_problem_report_event', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('collaboration.self_note_key', 'salts of the private notes key: with the ciphertext they allow guessing the phrase'),
     ('collaboration.work_self_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('evidence.domain', 'storage domain of the institution: operation, not data of the institution'),
+    ('identity.app_admin', 'appointments of Ductura application administrators: operation of the platform'),
     ('identity.institution_exit', 'the state of the exit itself, kept by Ductura'),
     ('identity.institution_issuer', 'OIDC issuer address: configuration of the sign-in, not data'),
+    ('identity.operator_problem_report', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('identity.ops_incident', 'platform operation record'),
     ('identity.platform_operator', 'appointments of Ductura operators: operation of the platform'),
     ('identity.problem_report', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('identity.problem_report_status_event', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('identity.profile_photo', 'the owner reads only the session row (policy profile_photo_session_owner)'),
+    ('identity.session_webauthn_confirmation', 'second factor of an operator session: sign-in security, like webauthn_credential'),
     ('identity.user_pins', 'the owner reads only the session row (policy user_pins_session_owner)'),
     ('identity.user_presence', 'the owner reads only the session row (policy user_presence_session_owner)'),
-    ('identity.webauthn_credential', 'sign-in credentials of accounts');
+    ('identity.webauthn_credential', 'sign-in credentials of accounts'),
+    ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution');
 CREATE TEMP VIEW institution_table AS
   SELECT c.oid::regclass::text AS tbl
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -104,7 +110,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 13, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 19, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,
@@ -119,8 +125,9 @@ SELECT set_eq(
       WHERE cardinality(s.redact) > 0 $$,
   ARRAY['app.student_data_export token_hash', 'collaboration.live_state write_token',
         'identity.session oidc_sid_hash,token_hash', 'institution.addin_link code_hash,token_hash',
-        'institution.course_enrollment_code code_hash', 'institution.student_calendar_feed token_sha256'],
-  'the keys of sessions, links, codes, feeds and the live view never leave');
+        'institution.course_enrollment_code code_hash', 'institution.push_subscription auth,endpoint,p256dh',
+        'institution.student_calendar_feed token_sha256'],
+  'the keys of sessions, links, codes, feeds, push subscriptions and the live view never leave');
 SELECT is_empty(
   $$ SELECT s.source FROM app.institution_exit_sources() s JOIN pg_class c ON c.oid = s.source::regclass
       WHERE c.relowner NOT IN ('ductus_identity'::regrole, 'ductus_evidence'::regrole)
@@ -252,7 +259,16 @@ SELECT is(pg_temp.ask('lea', format('SELECT count(*)::text FROM app.operator_ins
   'ZD422: invalid input', format('%s is not a source', s))
 FROM unnest(ARRAY['identity.webauthn_credential', 'identity.platform_operator', 'identity.institution_exit',
                   'identity.problem_report', 'collaboration.work_self_note', 'pg_catalog.pg_authid',
-                  'institution.course; SELECT 1', 'INSTITUTION.COURSE', 'course', 'evidence.domain']) AS u (s);
+                  'institution.course; SELECT 1', 'INSTITUTION.COURSE', 'course', 'evidence.domain',
+                  'identity.app_admin', 'audit.operator_action_log', 'identity.session_webauthn_confirmation']) AS u (s);
+-- Every source of the list is read by the reader (first page), so a table
+-- placed on the list that the reader cannot page or reach fails here.
+SELECT is_empty(
+  $$ SELECT s.source || ': ' || r.answer FROM app.institution_exit_sources() s
+      CROSS JOIN LATERAL (SELECT pg_temp.ask('lea', format('SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, %L, NULL, 1)',
+                                                           s.source)) AS answer) r
+      WHERE r.answer IS NULL OR r.answer !~ '^[01]$' $$,
+  'the reader reads the first page of every source of the list');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, 'institution.course', '["a", "b"]', 10) $$),
   'ZD422: invalid input', 'a key of another length is invalid');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, 'institution.course', '{"a": 1}', 10) $$),

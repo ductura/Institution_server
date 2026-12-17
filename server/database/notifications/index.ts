@@ -1,6 +1,11 @@
+import { defaultOf, reminderDays } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { withStates } from "./states.ts";
+
+const REMINDER_OFFSETS = "notifications.reminder_offsets";
+const REMINDER_OFFSETS_SQL = `SELECT value FROM settings.read_values('personal', NULL)
+  WHERE key = '${REMINDER_OFFSETS}'`;
 
 // SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221580000): the archive, the snooze and the muted
 // kinds of the caller's own notifications, kept per account so they follow it on every device.
@@ -150,6 +155,49 @@ type CourseAnnouncementRow = {
   readAt: Date | null;
 };
 
+type AssessmentObjectionRow = {
+  id: string;
+  kind: string;
+  objectionId: string;
+  assignmentId: string;
+  documentId: string;
+  event: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
+type ConversationMessageNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  messageId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
+type RetentionWarningRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  documentId: string;
+  deletesAt: Date;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
+type DeadlineRequestNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  requestId: string;
+  requestKind: string;
+  state: string;
+  proposedAt: Date;
+  studentId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -159,14 +207,92 @@ type QuestionnaireRow = {
   readAt: Date | null;
 };
 
+type InstitutionAnnouncementRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  title: string;
+  body: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
+/** NF-A-OBAVIJEST-SRV: who an administrator's announcement goes to. */
+export type InstitutionAnnouncementAudience =
+  | { readonly audience: "teachers" | "students" }
+  | { readonly audience: "study_year"; readonly studyYear: number }
+  | { readonly audience: "course"; readonly courseId: string };
+export type InstitutionAnnouncementDraft = InstitutionAnnouncementAudience & {
+  readonly title: string;
+  readonly body: string;
+};
+export type InstitutionAnnouncementPosted =
+  | {
+      readonly status: "sent";
+      readonly announcementId: string;
+      readonly recipientCount: number;
+      /** The accounts told, for the server's e-mail only; never sent to the client. */
+      readonly recipientIds: readonly string[];
+      readonly createdAt: string;
+    }
+  | { readonly status: "unauthorized" | "forbidden" | "not_found" | "invalid_input" };
+
+const POST_REFUSALS = new Map<
+  unknown,
+  "unauthorized" | "forbidden" | "not_found" | "invalid_input"
+>([
+  ["ZD401", "unauthorized"],
+  ["ZD403", "forbidden"],
+  ["ZD404", "not_found"],
+  ["ZD422", "invalid_input"],
+]);
+
+type PostedRow = {
+  id: unknown;
+  recipientCount: unknown;
+  recipientIds: unknown;
+  createdAt: unknown;
+};
+
+/** The one row of post_institution_announcement, checked; anything else is thrown. */
+function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
+  const row = rows.length === 1 ? rows[0] : undefined;
+  if (
+    row === undefined ||
+    typeof row.id !== "string" ||
+    !Number.isSafeInteger(row.recipientCount) ||
+    (row.recipientCount as number) < 1 ||
+    !Array.isArray(row.recipientIds) ||
+    row.recipientIds.length !== row.recipientCount ||
+    !row.recipientIds.every((id) => typeof id === "string") ||
+    !(row.createdAt instanceof Date) ||
+    !Number.isFinite(row.createdAt.getTime())
+  )
+    throw new Error("unexpected institution announcement result");
+  return {
+    status: "sent",
+    announcementId: row.id,
+    recipientCount: row.recipientCount as number,
+    recipientIds: row.recipientIds as string[],
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
 export function createNotifications(withActor: WithActor) {
   return {
+    // POST-SRV-OBAVIJESTI-KANALI: the deadline reminder follows the caller's own
+    // notifications.reminder_offsets, read with the caller's rights in the same transaction and
+    // passed as the days (migration 20261223760000); no row is the catalogue's default.
     list: (token: string, before: string | null, reminderSeconds: number) =>
       withActor(token, async (tx) => {
+        const offsets = await tx.query<{ value: unknown }>(REMINDER_OFFSETS_SQL);
+        const days = reminderDays(
+          offsets.rows.length === 0 ? defaultOf(REMINDER_OFFSETS) : offsets.rows[0]?.value,
+        );
         const result = await tx.query<NotificationRow>(
           `SELECT id, kind, target_id AS "targetId", created_at AS "createdAt", read_at AS "readAt"
-           FROM institution.list_notifications($1, $2) ORDER BY created_at DESC, id DESC`,
-          [before, reminderSeconds],
+           FROM institution.list_notifications($1, $2, $3::integer[]) ORDER BY created_at DESC, id DESC`,
+          [before, reminderSeconds, [...days]],
         );
         return withStates(
           tx,
@@ -283,6 +409,147 @@ export function createNotifications(withActor: WithActor) {
           })),
         );
       }),
+    // NF-N-PRIGOVOR-SRV: the notifications of an objection to a published assessment, for the
+    // teacher of the work told of it (filed) and the student owner told of the answer (answered).
+    // Identifiers only (the text is read with the objection routes);
+    // institution.list_assessment_objection_notifications leaves a row out when the caller no
+    // longer has the relation to the work. Up to 51 rows: one more than a page.
+    listAssessmentObjections: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<AssessmentObjectionRow>(
+          `SELECT id, kind, target_id AS "objectionId", assignment_id AS "assignmentId",
+                  document_id AS "documentId", event, created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_assessment_objection_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // PORUKE-SRV: the notifications of a new message in one of the caller's conversations.
+    // Identifiers only (the text is read with the conversation's messages);
+    // institution.list_conversation_notifications leaves a row out when the caller is not a member.
+    // Up to 51 rows: one more than a page.
+    listConversationMessages: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<ConversationMessageNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", message_id AS "messageId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_conversation_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            conversationId: row.targetId,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-S-ROK-BRISANJA-SRV: the caller's notifications that an own work will be deleted under its
+    // retention period within 30 days. The first page (no cursor) makes the due ones, one per work;
+    // institution.list_retention_warning_notifications leaves a row out when its work no longer has
+    // a date. The work and its date only. Up to 51 rows: one more than a page.
+    listRetentionWarnings: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<RetentionWarningRow>(
+          `SELECT id, kind, target_id AS "targetId", document_id AS "documentId",
+                  deletes_at AS "deletesAt", created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_retention_warning_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ deletesAt, createdAt, readAt, ...row }) => ({
+            ...row,
+            deletesAt: deletesAt.toISOString(),
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-S-PRODULJ-OBAV: the caller's notifications of requests for a longer deadline or a late
+    // submission (a teacher: a student asked; a student: a teacher decided). The request, its kind,
+    // its state now and the proposed time; never the reason or the response.
+    // institution.list_deadline_request_notifications leaves a row out when its request is gone or
+    // the caller has lost the relation. Up to 51 rows: one more than a page.
+    listDeadlineRequests: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<DeadlineRequestNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", request_id AS "requestId",
+                  request_kind AS "requestKind", state, proposed_at AS "proposedAt",
+                  student_id AS "studentId", created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_deadline_request_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ proposedAt, createdAt, readAt, ...row }) => ({
+            ...row,
+            proposedAt: proposedAt.toISOString(),
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-A-OBAVIJEST-SRV: the caller's own notifications of an administrator's announcement to the
+    // institution, with the title and the text (the recipient's own). Up to 51 rows: one more than a
+    // page.
+    listInstitutionAnnouncements: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<InstitutionAnnouncementRow>(
+          `SELECT id, kind, target_id AS "targetId", title, body,
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_institution_announcement_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // NF-A-OBAVIJEST-SRV: an administrator's announcement (institution.post_institution_announcement:
+    // the role from the session, the audience from membership, the bound, the log). ZD401, ZD403,
+    // ZD404 and ZD422 are outcomes, never thrown; anything else is.
+    postInstitutionAnnouncement: async (
+      token: string,
+      draft: InstitutionAnnouncementDraft,
+    ): Promise<InstitutionAnnouncementPosted> => {
+      try {
+        const rows = await withActor(token, async (tx) => {
+          const result = await tx.query<PostedRow>(
+            `SELECT id, recipient_count AS "recipientCount", recipient_ids AS "recipientIds",
+                    created_at AS "createdAt"
+               FROM institution.post_institution_announcement($1, $2, $3::uuid, $4, $5)`,
+            [
+              draft.audience,
+              draft.audience === "study_year" ? draft.studyYear : null,
+              draft.audience === "course" ? draft.courseId : null,
+              draft.title,
+              draft.body,
+            ],
+          );
+          // Checked inside the transaction: an answer outside the shape rolls the post back.
+          return postedOf(result.rows);
+        });
+        return rows;
+      } catch (error) {
+        const refusal = POST_REFUSALS.get((error as { code?: unknown } | null)?.code);
+        if (refusal !== undefined) return { status: refusal };
+        throw error;
+      }
+    },
     markRead: (token: string, id: string) =>
       withActor(token, async (tx) => {
         const result = await tx.query<{ updated: boolean }>(

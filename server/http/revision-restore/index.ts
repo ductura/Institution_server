@@ -21,12 +21,12 @@ import {
 } from "../index.ts";
 
 // The record of a restore over HTTP (INT-21 C):
-//   POST /api/v1/works/{documentId}/restores  {fromRevision}
+//   POST /api/v1/works/{documentId}/restores  {fromRevision, revision?}
 // The session decides who asks; app.record_revision_restore decides whether
 // the caller owns the work and which later revision the restore lands on.
 // Another's, an unknown and a malformed work read the same 404 (C-23). The
-// body names only the revision restored from, and the answer is checked
-// against its contract before it leaves.
+// optional target is checked against the source's committed hash by the database,
+// and the answer must name precisely that target when supplied.
 const found = ROUTES.find((route) => route.id === "work.restore.post");
 const ANSWER = found?.responses.find((response) => response.status === 200)?.body;
 if (found === undefined || ANSWER === undefined) throw new Error("no contract work.restore.post");
@@ -39,7 +39,7 @@ const BODY_TIMEOUT_MS = 5_000;
 async function bodyOf(
   request: IncomingMessage,
   response: ServerResponse,
-): Promise<{ ok: true; value: { fromRevision: number } } | { ok: false }> {
+): Promise<{ ok: true; value: { fromRevision: number; revision?: number } } | { ok: false }> {
   const types = request.headersDistinct["content-type"];
   if (types?.length !== 1 || types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
     refuse(response, 415, "unsupported_media_type");
@@ -59,7 +59,12 @@ async function bodyOf(
     sendProblem(response, 422, "invalid_input");
     return { ok: false };
   }
-  return { ok: true, value: json.value as { fromRevision: number } };
+  const value = json.value as { fromRevision: number; revision?: number };
+  if (value.revision !== undefined && value.revision <= value.fromRevision) {
+    sendProblem(response, 422, "invalid_input");
+    return { ok: false };
+  }
+  return { ok: true, value };
 }
 
 export function createRevisionRestoreRoute(record: RevisionRestore): Route {
@@ -72,7 +77,10 @@ export function createRevisionRestoreRoute(record: RevisionRestore): Route {
       if (!parsed.ok) return;
       const id = workIdFromPath(params?.documentId ?? "");
       if (id === null || !isWorkId(id)) return sendProblem(response, 404, "not_found");
-      const result = await record(token, id, parsed.value.fromRevision);
+      const result =
+        parsed.value.revision === undefined
+          ? await record(token, id, parsed.value.fromRevision)
+          : await record(token, id, parsed.value.fromRevision, parsed.value.revision);
       if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
       if (result.status === "not_found") return sendProblem(response, 404, "not_found");
       if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
@@ -89,7 +97,8 @@ export function createRevisionRestoreRoute(record: RevisionRestore): Route {
       const later =
         result.status !== "ok" ||
         !("revision" in result) ||
-        result.revision > parsed.value.fromRevision;
+        (result.revision > parsed.value.fromRevision &&
+          (parsed.value.revision === undefined || result.revision === parsed.value.revision));
       if (body === undefined || !later || !Value.Check(SCHEMA, body)) {
         const reason = body === undefined ? result.status : "answer outside the contract";
         reportServerError("route", new Error(reason), requestIdOf(response), ROUTE.id);

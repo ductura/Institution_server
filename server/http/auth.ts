@@ -7,8 +7,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { type ErrorSpec, ROUTES, type RouteContract } from "../contracts/index.ts";
 import {
   backchannelLogout as closeNamedSessions,
+  createSessionDeviceNote,
   openSession,
+  recordLoginStudyStatus,
   withActor,
+  withStudyStatus,
 } from "../database/index.ts";
 import {
   createCachedKeySource,
@@ -16,6 +19,7 @@ import {
   createOidcClient,
   loadAuthConfig,
 } from "../external/srce-auth/index.ts";
+import { logEvent } from "../log/index.ts";
 import {
   backchannelLogout,
   type BackchannelDeps,
@@ -67,8 +71,19 @@ export function loadAuthDeps(env: Readonly<Record<string, string | undefined>>):
   return {
     config,
     oidc: createOidcClient(config),
-    openSession,
+    // SRV-MENTOR-PRAVO: the study status of the login follows the session.
+    openSession: withStudyStatus(openSession, recordLoginStudyStatus, (error) =>
+      // Only the SQLSTATE, never the message or an input.
+      logEvent("error", "login_study_status_failed", {
+        code:
+          typeof (error as { code?: unknown })?.code === "string"
+            ? (error as { code: string }).code
+            : null,
+      }),
+    ),
     closeSession,
+    // SRV-SESIJE-UREDAJ-PRIJAVA: the rough device of every new session at once.
+    noteDevice: createSessionDeviceNote(withActor),
     retryClose: (token) => void retry.schedule(token),
     closeAllSessions: (token) =>
       withActor(token, async (tx) => {
@@ -79,12 +94,14 @@ export function loadAuthDeps(env: Readonly<Record<string, string | undefined>>):
 
 /**
  * The request the flow reads: the contract's method, the path and query of
- * this request on the configured origin (never the Host header), its cookies
- * and its Origin and Sec-Fetch-Site, nothing else. The body is never read.
+ * this request on the configured origin (never the Host header), its cookies,
+ * its Origin and Sec-Fetch-Site and its User-Agent (only for the rough device
+ * of a new session, SRV-SESIJE-UREDAJ-PRIJAVA), nothing else. The body is
+ * never read.
  */
 function webRequest(request: IncomingMessage, origin: string, method: string): Request {
   const headers = new Headers();
-  for (const name of ["cookie", "origin", "sec-fetch-site"]) {
+  for (const name of ["cookie", "origin", "sec-fetch-site", "user-agent"]) {
     const value = request.headers[name];
     if (typeof value === "string") headers.set(name, value);
   }

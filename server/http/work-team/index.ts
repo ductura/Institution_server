@@ -1,4 +1,4 @@
-// SRV-V19-GRUPA-RUTE (Ductus#2055; val 19): the nine routes of the work teams
+// SRV-V19-GRUPA-RUTE (Ductus#2055; val 19): the routes of the work teams
 // (server/contracts/routes/work-team.ts, docs/contracts/work-team-v1.md). The
 // handler checks the shape; the database decides who may do what from the
 // relation (student enrolled, teacher of the course) and answers another's, an
@@ -14,6 +14,7 @@ import {
   type ContributionSource,
   type WithActor,
 } from "../../database/index.ts";
+import { teamDocumentRecord } from "../../evidence/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -37,6 +38,9 @@ const teacherTeamsPost = route("teacher.work-teams.post");
 const teacherMemberPost = route("teacher.work-team-member.post");
 const studentContributionGet = route("student.work-team-contribution.get");
 const teacherContributionGet = route("teacher.work-team-contribution.get");
+// NF-S-TIM-DOK-SRV-2: the record of a team's shared document, the same bytes for both.
+const studentDocumentGet = route("student.work-team-document.get");
+const teacherDocumentGet = route("teacher.work-team-document.get");
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
 
@@ -81,6 +85,8 @@ export function createWorkTeamRoutesFor(
     teacherMemberPost,
     studentContributionGet,
     teacherContributionGet,
+    studentDocumentGet,
+    teacherDocumentGet,
   ] as const;
   return contracts.map((contract) => ({
     contract,
@@ -146,6 +152,14 @@ export function createWorkTeamRoutesFor(
           });
         } else if (contract === studentContributionGet) {
           result = await store.studentContribution(token, assignmentId);
+        } else if (contract === studentDocumentGet || contract === teacherDocumentGet) {
+          const read =
+            contract === studentDocumentGet
+              ? await store.studentTeamDocument(token, assignmentId)
+              : await store.teacherTeamDocument(token, assignmentId, teamId);
+          // A record with a gap, a second document or an unnamed author throws: 503, never a partial record.
+          result =
+            read.state === "disabled" ? { state: "disabled" } : teamDocumentRecord(read.rows);
         } else {
           result = await store.teacherContribution(token, assignmentId, teamId);
         }

@@ -2044,6 +2044,8 @@ export const hr = {
     preconditionRequired: "Zahtjev ne navodi koju verziju rada mijenja. Učitajte rad ponovno.",
     recordChanged: "Zapis rada se u međuvremenu promijenio. Učitajte ga ponovno.",
     refused: "Kod ne postoji ili je istekao. Provjerite ga s nastavnikom.",
+    routeRetired:
+      "Ova verzija aplikacije više ne može spremiti promjenu. Osvježite stranicu ili ažurirajte aplikaciju.",
     sessionIdleExpired: "Prijava je istekla zbog neaktivnosti. Prijavite se ponovno.",
     staleBase: "Rad je u međuvremenu promijenjen. Učitajte zadnju verziju.",
     staleRevision: "Na poslužitelju je novija verzija teksta. Učitajte je ponovno prije predaje.",
@@ -2071,6 +2073,7 @@ export const hr = {
     cloudImportDisabled: "Uvoz iz oblaka trenutačno nije uključen.",
     cloudNotConnected: "Veza s oblakom nije otvorena ili je istekla. Povežite se ponovno.",
     gdocsDisabled: "Uvoz iz Google Docsa i izvoz u Google Docs trenutačno nisu uključeni.",
+    pushDisabled: "Obavijesti preglednika trenutačno nisu uključene.",
     unknownAnalysisVersion: "Ta verzija analize više nije dostupna. Odaberite analizu iz popisa.",
     tooFewSubmissions:
       "Predanih radova je premalo da bi recenzija ostala anonimna. Pričekajte više predaja.",
@@ -2160,12 +2163,50 @@ export const hr = {
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
   },
+  // NF-S-IZVOZ-SVE-SRV: the reasons of a refused own export of all works
+  // (student.data-exports.post) and the notice file of its package
+  // (procitaj-me.txt, server/downloads/student-data-export/own-package.ts).
+  ownWorksExport: {
+    alreadyOpen:
+      "Već imate izvoz u tijeku. Kad bude spreman, preuzmite ga poveznicom koju ste dobili.",
+    dailyLimit:
+      "U posljednja 24 sata zatražili ste tri izvoza. Novi izvoz možete zatražiti kasnije.",
+    notice: {
+      contents:
+        "U paketu su svi Vaši radovi. Za svaku predaju: predani tekst, DOCX, PDF kad je pretvorba dostupna, prenosivi zapis predaje s potvrdom i potpisom, izjava i Vaše napomene. Za rad koji niste predali: zadnja verzija spremljena na poslužitelju i potvrde poslužitelja o primljenim odsječcima.",
+      notIncluded:
+        "Povijest rada, ranije verzije spremljene na poslužitelju i vrijeme pojedine promjene nisu u paketu.",
+      signatures:
+        "Potpisi i otisci (SHA-256) pokazuju samo da zapis nije mijenjan otkad ga je poslužitelj primio. Ne pokazuju tko je tekst napisao.",
+      check:
+        "Potpise možete provjeriti bez mreže javnim ključevima iz datoteke kljucevi-potvrda.json; prenosivi zapis svake predaje ima i vlastite upute za provjeru.",
+    },
+  },
   // STU-KALENDAR-VEZA: the words of the student's calendar feed
   // (server/domain/calendar, iCalendar); {title} is the assignment's title.
   calendarFeed: {
     calendarName: "Ductura: rokovi",
     summary: "Rok: {title}",
     mentorship: "Mentorski rad",
+  },
+  // NF-O-ALARMI-DOJAVA-SRV: the mail to the operators when a readiness alarm
+  // opens or closes (server/alarms/alarm-notifier.ts); `{label}` is the kind
+  // below, `{time}` the time in UTC.
+  alarmNotice: {
+    opened: {
+      subject: "Ductura: alarm otvoren ({label})",
+      body: "Alarm „{label}” otvoren je {time}. Stanje i potvrdu alarma vidiš na ploči alarma u operatorskom sučelju.",
+    },
+    closed: {
+      subject: "Ductura: alarm zatvoren ({label})",
+      body: "Alarm „{label}” zatvoren je {time}. Povijest alarma vidiš na ploči alarma u operatorskom sučelju.",
+    },
+    kind: {
+      readyDatabase: "baza podataka",
+      readyStorage: "spremište zapisa",
+      readyQueue: "pozadinski poslovi",
+      readySigning: "potpisivanje zapisa",
+    },
   },
 } as const;
 

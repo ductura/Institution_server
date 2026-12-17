@@ -153,6 +153,33 @@ export {
   type EvidenceDomainInstitution,
   type WorkerEvidenceLogSource,
 } from "./daily-root/index.ts";
+// SRV-DNEVNIK-NOCNA-PROVJERA: the nightly chain check of the works changed in a day
+// (worker composition) and the chain check it shares with the CLI.
+export {
+  NIGHTLY_CHAIN_ALARM_EVENT,
+  NIGHTLY_CHAIN_CHECK_JOB,
+  NIGHTLY_CHAIN_PASS_EVENT,
+  NightlyChainCheckError,
+  nightlyChainCheckJob,
+  nightlyChainCheckLogSinks,
+  registerNightlyChainCheck,
+  type NightlyChain,
+  type NightlyChainAlarm,
+  type NightlyChainCheckDeps,
+  type NightlyChainCheckSummary,
+  type NightlyChainRead,
+  type NightlyChainReader,
+  type NightlyReceiptMismatch,
+  type NightlyWorksReader,
+} from "./nightly-check/index.ts";
+export {
+  chainStepReplayers,
+  receiptBindingMismatch,
+  verifyEvidenceChainSource,
+  type ChainExpected,
+  type ChainSource,
+  type ChainStepReplayers,
+} from "./chain-verify/index.ts";
 // EVID-JAVNO-SIDRO: witnesses and the publication of the daily checkpoint (worker composition).
 export {
   parseWitnessVerifierKey,
@@ -188,3 +215,15 @@ export {
   type EvidenceExportResult,
   type EvidenceExportVerification,
 } from "./evidence-export/index.ts";
+// NF-S-TIM-DOK-SRV-2: a team's shared document, one chain with the author of each segment.
+export {
+  attributeChain,
+  TEAM_DOCUMENT_NOTICE,
+  teamDocumentParts,
+  teamDocumentRecord,
+  type TeamContributionInput,
+  type TeamDocumentRecord,
+  type TeamDocumentRow,
+} from "./team-document/index.ts";
+// The reconstruction of a work's chain, which a team's shared document shares with every work.
+export { reconstructSubmission, type SubmissionRecord } from "./submission-reconstruction.ts";

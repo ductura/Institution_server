@@ -7,7 +7,7 @@ export {
   exitAfterReports,
   installUncaughtCapture,
 } from "../log/index.ts";
-export { createAuthRoutes } from "./auth.ts";
+export { createAuthRoutes, loadAuthDeps } from "./auth.ts";
 export { createStudentNotesRoutesFor } from "./student-notes.ts";
 export {
   createWorkSourceBibliographyRoutesFor,
@@ -57,6 +57,12 @@ export {
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
+  createPushRoutes,
+  createPushRoutesFor,
+  pushConfigOf,
+  type PushConfig,
+} from "./push/index.ts";
+export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
   studentDataExportStorage,
@@ -75,6 +81,7 @@ export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
 export { createFormatRulesRoutesFor } from "./format-rules/index.ts";
+export { createWorkRulesRoutesFor } from "./work-rules/index.ts";
 export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts";
 export { createTextCheckConfigRoute } from "./text-check-config/index.ts";
 export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
@@ -89,17 +96,41 @@ export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
+export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
+export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
+export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
+export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
+export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
+export {
+  createMentorshipTransferRoutes,
+  createMentorshipTransferRoutesFor,
+} from "./mentorship-transfer/index.ts";
+// NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
+export {
+  createMentorSubstitutionRoutes,
+  createMentorSubstitutionRoutesFor,
+} from "./mentor-substitution/index.ts";
 export { createCourseAggregateRouteFor } from "./course-aggregate/index.ts";
 export {
   createInstitutionUsageMetricsRouteFor,
   createPilotMetricsRouteFor,
 } from "./pilot-metrics/index.ts";
 export { createMentorWorkloadRouteFor } from "./mentor-workload/index.ts";
+export { createInstitutionReportsRouteFor } from "./institution-reports/index.ts";
 export { createInstitutionUsageRouteFor } from "./institution-usage/index.ts";
 export { createSessionsLiveRoutes, createSessionsLiveRoutesFor } from "./sessions-live/index.ts";
+export {
+  createProfileSessionsRoutes,
+  createProfileSessionsRoutesFor,
+} from "./profile-sessions/index.ts";
 export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network-tools/index.ts";
+export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
+export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
+export { createTeacherEditorRoutesFor } from "./teacher-editor/index.ts";
+export { createRevisionPlanMarksRoutesFor } from "./revision-plan-marks/index.ts";
+export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
@@ -112,6 +143,10 @@ export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";
+export {
+  createOperatorActionRoutes,
+  createOperatorActionRoutesFor,
+} from "./operator-actions/index.ts";
 export {
   createInfrastructureHostSampler,
   createInfrastructureMetricsRoute,
@@ -129,6 +164,8 @@ export {
   createAnalysisRoutesFor,
 } from "./analysis/index.ts";
 export {
+  createOperatorProblemReportRoutes,
+  createOperatorProblemReportRoutesFor,
   createProblemReportInboxRoutes,
   createProblemReportInboxRoutesFor,
 } from "./problem-report-inbox/index.ts";
@@ -466,6 +503,7 @@ export {
 } from "./operator-trail.ts";
 export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
+export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";
@@ -514,15 +552,25 @@ export {
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
+export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
-export { createIdleMinutesFor, facultyRulesProblems } from "../database/index.ts";
+export {
+  createDeviceLabelReader,
+  createIdleMinutesFor,
+  facultyRulesProblems,
+} from "../database/index.ts";
 export {
   createSettingsValuesPutRoute,
+  createSettingsValuesPutRouteFor,
   SETTINGS_PUT_MAX_BYTES,
   SETTINGS_PUT_TIMEOUT_MS,
   type SettingsValuesPutOptions,
 } from "./settings-values.ts";
-export { createSettingsReadRoutes } from "./settings/index.ts";
+export {
+  createPersonalSettingsRoutes,
+  createPersonalSettingsRoutesFor,
+  createSettingsReadRoutes,
+} from "./settings/index.ts";
 export {
   createInterfaceLocaleRoutes,
   createInterfaceLocaleRoutesFor,
@@ -543,6 +591,12 @@ export {
   createCourseAnnouncementsRoutes,
   createCourseAnnouncementsRoutesFor,
 } from "./course-announcements/index.ts";
+export { createMessagesRoutes, createMessagesRoutesFor } from "./messages/index.ts";
+// NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
+export {
+  createAssessmentObjectionRoutes,
+  createAssessmentObjectionRoutesFor,
+} from "./assessment-objections/index.ts";
 export {
   createCourseWeeklyPlanRoutes,
   createCourseWeeklyPlanRoutesFor,
@@ -556,6 +610,7 @@ export {
   createCourseSyllabusRoutesFor,
 } from "./course-syllabus/index.ts";
 export { createStudentAssignmentsProgressRouteFor } from "./student-assignments-progress.ts";
+export { createStudentArchiveRouteFor } from "./student-archive.ts";
 export { createStudentEnrollmentsRouteFor } from "./student-enrollments/index.ts";
 export { createStudentMaterialsRouteFor } from "./student-materials/index.ts";
 export { createAdminCourseRoute, createAdminCourseRouteFor } from "./admin-courses.ts";
@@ -564,6 +619,11 @@ export {
   createRosterImportRoutesFor,
   previewAnswer as rosterPreviewAnswer,
 } from "./roster-imports.ts";
+export {
+  createTeacherImportRoutes,
+  createTeacherImportRoutesFor,
+  teacherPreviewAnswer,
+} from "./teacher-imports.ts";
 export {
   createGradePreviews,
   createIsvuGradeRoutes,
@@ -657,6 +717,10 @@ export {
 } from "./comments/index.ts";
 export { createTeacherNotesRoutes, createTeacherNotesRoutesFor } from "./teacher-notes/index.ts";
 export {
+  createTeacherDefenceQuestionsRoutes,
+  createTeacherDefenceQuestionsRoutesFor,
+} from "./teacher-defence-questions/index.ts";
+export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,
   createWorkMessagesRoutesFor,
@@ -671,6 +735,10 @@ export {
   createSelfNoteSealedRoutesFor,
 } from "./self-note-sealed/index.ts";
 export { createNotificationsRoutesFor } from "./notifications/index.ts";
+export {
+  createInstitutionAnnouncementRoutes,
+  createInstitutionAnnouncementRoutesFor,
+} from "./institution-announcements/index.ts";
 export {
   createNotificationsArchiveRoutes,
   createNotificationsArchiveRoutesFor,

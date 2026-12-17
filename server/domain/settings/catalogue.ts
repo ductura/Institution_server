@@ -6,6 +6,13 @@
 import type { AppError, Result } from "../index.ts";
 
 import { LEKTA_PROFILE_IDS } from "./lekta-profiles.ts";
+import {
+  DATE_FORMATS,
+  DEFAULT_TIME_ZONE,
+  TIME_FORMATS,
+  TIME_ZONES,
+  WEEK_STARTS,
+} from "./region.ts";
 
 /** Levels, lowest first, as in settings.value.level. */
 export const SETTING_LEVELS = [
@@ -20,28 +27,37 @@ export type SettingLevel = (typeof SETTING_LEVELS)[number];
 /** The levels that may set a bound for the levels below (as the database). */
 export const BOUND_LEVELS: readonly SettingLevel[] = ["institution", "system", "network_security"];
 
-export type SettingDefinition =
-  | {
-      readonly key: string;
-      readonly levels: readonly SettingLevel[];
-      readonly kind: "boolean";
-      readonly default: boolean;
-    }
-  | {
-      readonly key: string;
-      readonly levels: readonly SettingLevel[];
-      readonly kind: "integer";
-      readonly default: number;
-      readonly min: number;
-      readonly max: number;
-    }
-  | {
-      readonly key: string;
-      readonly levels: readonly SettingLevel[];
-      readonly kind: "enum";
-      readonly default: string;
-      readonly values: readonly string[];
-    };
+/**
+ * The section of a personal key (POST-SRV-OSOBNO-TEMELJ): the interface builds
+ * its sections of personal settings from it, without a list of its own. Every
+ * key the personal level may hold has one, and no other key has one.
+ */
+type Grouped = { readonly group?: string };
+
+export type SettingDefinition = Grouped &
+  (
+    | {
+        readonly key: string;
+        readonly levels: readonly SettingLevel[];
+        readonly kind: "boolean";
+        readonly default: boolean;
+      }
+    | {
+        readonly key: string;
+        readonly levels: readonly SettingLevel[];
+        readonly kind: "integer";
+        readonly default: number;
+        readonly min: number;
+        readonly max: number;
+      }
+    | {
+        readonly key: string;
+        readonly levels: readonly SettingLevel[];
+        readonly kind: "enum";
+        readonly default: string;
+        readonly values: readonly string[];
+      }
+  );
 
 const define = (definition: SettingDefinition): SettingDefinition =>
   Object.freeze({
@@ -71,6 +87,73 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
   });
 
 /**
+ * POST-SRV-OBAVIJESTI-KANALI (Daniel 12. 12. 2026., settings and sounds): the
+ * groups of notification kinds a person sets a channel for. Closed list; the
+ * keys notifications.email.<group> and notifications.push.<group> are made
+ * from it. The e-mail channel is stored only: nothing is sent until there is a
+ * provider and a DPA (D-241), and push waits for SRV-PUSH.
+ */
+export const NOTIFICATION_GROUPS = [
+  "rokovi",
+  "komentari",
+  "predaje",
+  "poruke",
+  "mentorstvo",
+  "ustanova",
+  "sustav",
+] as const;
+export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
+
+/** The group of each kind of the notification lists (server/database/notifications). */
+export const NOTIFICATION_KIND_GROUPS: ReadonlyMap<string, NotificationGroup> = new Map([
+  ["deadline_reminder", "rokovi"],
+  ["comment_posted", "komentari"],
+  ["assignment_version", "predaje"],
+  ["submission_recorded", "predaje"],
+  ["submission_received", "predaje"],
+  ["returned_for_revision", "predaje"],
+  ["revision_sent", "predaje"],
+  ["message_posted", "poruke"],
+  ["slot_requested", "poruke"],
+  ["slot_proposed", "poruke"],
+  ["mentorship_opened", "mentorstvo"],
+  ["mentorship_requested", "mentorstvo"],
+  ["course_handover", "ustanova"],
+  ["questionnaire_opened", "ustanova"],
+]);
+
+/**
+ * Kinds that cannot be turned off in the app: account security, decisions
+ * about a deadline and the notice of the institution. They belong to the
+ * groups sustav, rokovi and ustanova, and are never part of the muted kinds.
+ */
+export const MANDATORY_NOTIFICATION_KINDS: ReadonlyMap<string, NotificationGroup> = new Map([
+  ["account_security", "sustav"],
+  ["deadline_decision", "rokovi"],
+  ["institution_notice", "ustanova"],
+]);
+
+/** May the person turn this kind off in the app? Unknown kinds: no. */
+export function isMutableNotificationKind(kind: unknown): boolean {
+  return (
+    typeof kind === "string" &&
+    NOTIFICATION_KIND_GROUPS.has(kind) &&
+    !MANDATORY_NOTIFICATION_KINDS.has(kind)
+  );
+}
+
+const channelKeys = (channel: "email" | "push"): SettingDefinition[] =>
+  NOTIFICATION_GROUPS.map((group) =>
+    define({
+      key: `notifications.${channel}.${group}`,
+      levels: ["personal"],
+      kind: "boolean",
+      default: channel === "email",
+      group: "notifications",
+    }),
+  );
+
+/**
  * The catalogue. Adding a key changes the vector of settings.catalogue.get,
  * which must equal this list; the release sees it as a patch of the fake
  * server (@ductura/test-fakes, scripts/release/level.ts). The interface
@@ -78,9 +161,162 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
  */
 export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // D-298, personal: notifications.
-  define({ key: "notifications.email", levels: ["personal"], kind: "boolean", default: true }),
+  define({
+    key: "notifications.email",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "notifications",
+  }),
+  ...channelKeys("email"),
+  ...channelKeys("push"),
+  // The days before a deadline on which a reminder is made (STU-PODSJETNICI);
+  // see reminderDays in ./reminders.ts for the meaning of each value.
+  define({
+    key: "notifications.reminder_offsets",
+    levels: ["personal"],
+    kind: "enum",
+    default: "1_3",
+    values: ["off", "1", "3", "7", "1_3", "1_3_7"],
+    group: "notifications",
+  }),
   // D-298, personal: display.
-  define({ key: "display.reduced_motion", levels: ["personal"], kind: "boolean", default: false }),
+  define({
+    key: "display.reduced_motion",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "display",
+  }),
+  // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI (Daniel 12. 12. 2026., settings and
+  // sounds): the personal defaults of the views. The server does not check
+  // that a start page makes sense for the caller's role (the interface does)
+  // and an unknown value never gets here: the catalogue is a closed list, and
+  // the interface falls back to the default for a value it does not know.
+  define({
+    key: "view.start_page",
+    levels: ["personal"],
+    kind: "enum",
+    default: "pocetna",
+    values: ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"],
+    group: "view",
+  }),
+  define({
+    key: "view.page_size",
+    levels: ["personal"],
+    kind: "integer",
+    default: 25,
+    min: 10,
+    max: 100,
+    group: "view",
+  }),
+  define({
+    key: "view.works_sort",
+    levels: ["personal"],
+    kind: "enum",
+    default: "rok",
+    values: ["rok", "izmjena", "naziv"],
+    group: "view",
+  }),
+  define({
+    key: "view.calendar",
+    levels: ["personal"],
+    kind: "enum",
+    default: "tjedan",
+    values: ["tjedan", "mjesec", "popis"],
+    group: "view",
+  }),
+  define({
+    key: "view.show_completed",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "view",
+  }),
+  // POST-SRV-PRECACI-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds):
+  // the personal keys of the keyboard shortcuts. single_key can be turned off
+  // on its own (WCAG 2.1.4: a shortcut of one character must be switchable
+  // off); preset is the layout: "standardni", or "zamjenski" for keyboards on
+  // which the standard keys collide with Croatian characters. Free remapping
+  // of each key is not here: the catalogue has no kind for a map.
+  define({
+    key: "shortcuts.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "shortcuts",
+  }),
+  define({
+    key: "shortcuts.single_key",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "shortcuts",
+  }),
+  define({
+    key: "shortcuts.preset",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standardni",
+    values: ["standardni", "zamjenski"],
+    group: "shortcuts",
+  }),
+  // POST-SRV-REGIJA-KLJUCEVI (Daniel 12. 12. 2026.): the region of a person.
+  // The time zone is read by reminders and quiet hours (timeZoneOf).
+  define({
+    key: "locale.time_zone",
+    levels: ["personal"],
+    kind: "enum",
+    default: DEFAULT_TIME_ZONE,
+    values: TIME_ZONES,
+    group: "region",
+  }),
+  define({
+    key: "locale.date_format",
+    levels: ["personal"],
+    kind: "enum",
+    default: "dd.mm.yyyy",
+    values: DATE_FORMATS,
+    group: "region",
+  }),
+  define({
+    key: "locale.time_format",
+    levels: ["personal"],
+    kind: "enum",
+    default: "24h",
+    values: TIME_FORMATS,
+    group: "region",
+  }),
+  define({
+    key: "locale.week_start",
+    levels: ["personal"],
+    kind: "enum",
+    default: "monday",
+    values: WEEK_STARTS,
+    group: "region",
+  }),
+  // POST-SRV-PRIVATNOST-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds):
+  // the personal keys of privacy. This only puts the keys in the catalogue;
+  // applying them when state and picture are read is POST-SRV-PRIVATNOST-PRIMJENA.
+  // show_presence: others see my state (online, busy or away). photo_visibility:
+  // the picture is seen by the whole institution ("institution") or only by
+  // people who share a course or a work with me ("shared"). The defaults keep
+  // what is seen today.
+  define({
+    key: "privacy.show_presence",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "privacy",
+  }),
+  define({
+    key: "privacy.photo_visibility",
+    levels: ["personal"],
+    kind: "enum",
+    default: "institution",
+    values: ["institution", "shared"],
+    group: "privacy",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
@@ -279,4 +515,85 @@ export function boundOfFields(fields: {
 /** The default of a key, or undefined for a key outside the catalogue. */
 export function defaultOf(key: unknown): boolean | number | string | undefined {
   return settingOf(key)?.default;
+}
+
+// POST-SRV-OSOBNO-TEMELJ (Daniel 12. 12. 2026.): the caller's personal
+// settings, read and written together over settings.value at the personal
+// level (settings.personal.get and settings.personal.patch).
+
+/** The keys the personal level may hold, in catalogue order. */
+export const PERSONAL_SETTINGS: readonly SettingDefinition[] = Object.freeze(
+  SETTINGS_CATALOGUE.filter((definition) => definition.levels.includes("personal")),
+);
+
+/** One of the caller's own personal rows, as settings.read_values gives it. */
+export type PersonalRow = {
+  readonly key: string;
+  readonly value: unknown;
+  readonly updatedAt: string;
+};
+
+export type PersonalSetting = {
+  readonly key: string;
+  readonly value: boolean | number | string;
+  readonly source: "personal" | "institution" | "default";
+  readonly bound: null;
+  readonly updatedAt: string | null;
+};
+
+/**
+ * Every personal key with the value that holds for the caller: the caller's
+ * own row when it fits the key (source personal), else the default. A row of
+ * a key outside the personal catalogue is not shown; a row whose value no
+ * longer fits its key holds nothing and the default shows. Every personal key
+ * now has the personal level alone, so no institution value or bound can hold
+ * for it; a key shared with a higher level needs a scoped read of that
+ * level's value and bound first, and until then this refuses, so nothing
+ * shows a value the caller does not get.
+ */
+export function personalSettingsOf(rows: readonly PersonalRow[]): readonly PersonalSetting[] {
+  if (PERSONAL_SETTINGS.some((definition) => definition.levels.length > 1))
+    throw new Error("a shared personal key requires a read of the higher levels");
+  const own = new Map(rows.map((row) => [row.key, row]));
+  return PERSONAL_SETTINGS.map((definition) => {
+    const row = own.get(definition.key);
+    return row !== undefined && fitsDefinition(definition, row.value)
+      ? {
+          key: definition.key,
+          value: row.value as boolean | number | string,
+          source: "personal" as const,
+          bound: null,
+          updatedAt: row.updatedAt,
+        }
+      : {
+          key: definition.key,
+          value: definition.default,
+          source: "default" as const,
+          bound: null,
+          updatedAt: null,
+        };
+  });
+}
+
+/** One item of settings.personal.patch: a value, or null to remove the caller's row. */
+export type PersonalWrite = {
+  readonly key: string;
+  readonly value: boolean | number | string | null;
+};
+
+/**
+ * May these writes reach the database together? Every key is a personal key
+ * of the catalogue, at most once, with a value of its kind inside its limits
+ * or null. The first refusal is the answer, and then nothing is written:
+ * SETTING_DUPLICATE_KEY and those of checkSettingWrite.
+ */
+export function checkPersonalWrites(writes: readonly PersonalWrite[]): Result<null> {
+  const seen = new Set<string>();
+  for (const write of writes) {
+    if (seen.has(write.key)) return refuse("SETTING_DUPLICATE_KEY");
+    seen.add(write.key);
+    const checked = checkSettingWrite({ level: "personal", ...write, bound: null });
+    if (!checked.ok) return checked;
+  }
+  return { ok: true, value: null };
 }

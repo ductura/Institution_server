@@ -8,8 +8,17 @@
 // the ranges of a revision, once (a second time is 409, an empty range 422);
 // the read then answers the latest recorded revision at or below the one asked,
 // the invented ranges while nothing is recorded.
+// NF-ORIG-SEDMA-VRSTA: work.origin-changes.post lets only the owner record a
+// change (unknown_input too, never pasted_known) and
+// work.origin-change-explanation.post explain a recorded paste; the shares are
+// then computed from the invented changes and the recorded ones, per fake
+// state. work.origin-composition-second.get answers the seven kinds; the six
+// of work.origin-composition.get count unknown_input as pasted_unknown, as
+// app.origin_composition_of does.
+import { randomUUID } from "node:crypto";
+
 import type { Handlers } from "./server.ts";
-import { readerOf } from "./state.ts";
+import { readerOf, type State } from "./state.ts";
 
 /**
  * The invented shares the fake answers, in the order of the closed list, with
@@ -24,6 +33,53 @@ export const FAKE_ORIGIN_SHARES = [
   { kind: "pasted_known", percent: 5, characters: 50, changes: 2 },
   { kind: "pasted_unknown", percent: 5, characters: 50, changes: 1 },
 ] as const;
+
+/** The seven kinds of the second composition, unknown_input last. */
+export const FAKE_ORIGIN_KINDS_WITH_UNKNOWN = [
+  ...FAKE_ORIGIN_SHARES.map((share) => share.kind),
+  "unknown_input",
+] as const;
+export type FakeOriginKind = (typeof FAKE_ORIGIN_KINDS_WITH_UNKNOWN)[number];
+type FakeShare = { kind: FakeOriginKind; percent: number; characters: number; changes: number };
+
+type Change = { id: string; documentId: string; kind: FakeOriginKind; characters: number };
+const CHANGES = new WeakMap<object, Change[]>();
+
+/**
+ * The shares of a work over the seven kinds: the invented changes (none of
+ * unknown_input) and those recorded on this fake state; with `six`,
+ * unknown_input is counted as pasted_unknown.
+ */
+export function fakeOriginShares(state: State, documentId: string, six: boolean): FakeShare[] {
+  const kinds: readonly FakeOriginKind[] = six
+    ? FAKE_ORIGIN_SHARES.map((share) => share.kind)
+    : FAKE_ORIGIN_KINDS_WITH_UNKNOWN;
+  const totals = new Map<FakeOriginKind, { characters: number; changes: number }>(
+    kinds.map((kind) => [kind, { characters: 0, changes: 0 }]),
+  );
+  const add = (kind: FakeOriginKind, characters: number, changes: number) => {
+    const into = totals.get(six && kind === "unknown_input" ? "pasted_unknown" : kind)!;
+    into.characters += characters;
+    into.changes += changes;
+  };
+  for (const share of FAKE_ORIGIN_SHARES) add(share.kind, share.characters, share.changes);
+  for (const change of CHANGES.get(state) ?? []) {
+    if (change.documentId === documentId) add(change.kind, change.characters, 1);
+  }
+  const basis = [...totals.values()].reduce((sum, total) => sum + total.characters, 0);
+  return kinds.map((kind) => {
+    const total = totals.get(kind)!;
+    const percent = basis === 0 ? 0 : Math.round((1000 * total.characters) / basis) / 10;
+    return { kind, percent, ...total };
+  });
+}
+
+function basisOf(shares: readonly FakeShare[]) {
+  return {
+    characters: shares.reduce((sum, share) => sum + share.characters, 0),
+    changes: shares.reduce((sum, share) => sum + share.changes, 0),
+  };
+}
 
 /** The basis of the invented shares: all their changes. */
 export const FAKE_ORIGIN_BASIS = {
@@ -73,13 +129,42 @@ export const ORIGIN_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) === null) {
       return { error: "not_found" };
     }
-    return {
-      status: 200,
-      body: {
-        parts: FAKE_ORIGIN_SHARES.map((share) => ({ ...share })),
-        basis: { ...FAKE_ORIGIN_BASIS },
-      },
-    };
+    const parts = fakeOriginShares(state, work.documentId, true);
+    return { status: 200, body: { parts, basis: basisOf(parts) } };
+  },
+  "work.origin-composition-second.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null) {
+      return { error: "not_found" };
+    }
+    const parts = fakeOriginShares(state, work.documentId, false);
+    return { status: 200, body: { parts, basis: basisOf(parts) } };
+  },
+  "work.origin-changes.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner") {
+      return { error: "not_found" };
+    }
+    const input = body as { kind: FakeOriginKind; characters: number };
+    if (input.kind === "pasted_known") return { error: "invalid_input" };
+    const change = { id: randomUUID(), documentId: work.documentId, ...input };
+    CHANGES.set(state, [...(CHANGES.get(state) ?? []), change]);
+    return { status: 201, body: { changeId: change.id } };
+  },
+  "work.origin-change-explanation.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "owner") {
+      return { error: "not_found" };
+    }
+    const { changeId } = body as { changeId: string };
+    const change = (CHANGES.get(state) ?? []).find(
+      (c) => c.id === changeId && c.documentId === work.documentId && c.kind === "pasted_unknown",
+    );
+    if (change !== undefined) change.kind = "pasted_known";
+    return { status: 200, body: { explained: change !== undefined } };
   },
   "work.origin-segments.get": ({ state, account, params, query }) => {
     if (account === null) return { error: "unauthorized" };

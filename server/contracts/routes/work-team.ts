@@ -51,6 +51,15 @@ export const WORK_TEAM_CATEGORIES = [
 ] as const;
 /** The only notice a contribution carries; it is never absent (P-B). */
 export const WORK_TEAM_NOTICE = "not_authorship_evidence";
+/**
+ * NF-S-TIM-DOK-SRV-1: how a team works. separate_parts (the default, as every
+ * assignment before it): each member their own part. shared_document: the team
+ * works in one document that belongs to the team, and its members see each
+ * other's changes.
+ */
+export const WORK_TEAM_DOCUMENT_MODES = ["separate_parts", "shared_document"] as const;
+/** The notice a student gets before the work when the team shares one document (§5 rule 6). */
+export const WORK_TEAM_SHARED_DOCUMENT_NOTICE = "shared_document_members_see_changes";
 
 const Size = Type.Integer({ minimum: WORK_TEAM_SIZE_MIN, maximum: WORK_TEAM_SIZE_MAX });
 const Formation = Type.Union(WORK_TEAM_FORMATIONS.map((value) => Type.Literal(value)));
@@ -61,12 +70,28 @@ const Count = Type.Integer({ minimum: 0, maximum: 9_007_199_254_740_991 });
 const AssignmentParams = closed({ assignmentId: IdParam });
 const TeamParams = closed({ assignmentId: IdParam, teamId: IdParam });
 
-const Setting = closed({
+const DocumentMode = Type.Union(WORK_TEAM_DOCUMENT_MODES.map((value) => Type.Literal(value)));
+/**
+ * The mode of the team's work and, with a shared document, the notice that the
+ * members see each other's changes. The server always sends the mode; it is
+ * optional only so that a client of the earlier document still reads it.
+ */
+const DocumentFields = {
+  documentMode: Type.Optional(DocumentMode),
+  documentNotice: Type.Optional(Type.Literal(WORK_TEAM_SHARED_DOCUMENT_NOTICE)),
+};
+
+const SettingFields = {
   enabled: Type.Boolean(),
   minSize: Size,
   maxSize: Size,
   formation: Formation,
-});
+};
+/**
+ * The setting: in an answer always with its document mode (optional only for a
+ * client of the earlier document); in a body without it the mode in force stays.
+ */
+const Setting = closed({ ...SettingFields, documentMode: Type.Optional(DocumentMode) });
 const Member = closed({ givenName: PersonName, familyName: PersonName });
 
 /** What a student sees of their own team: the names of its members and nothing else. */
@@ -89,8 +114,9 @@ const StudentTeamState = Type.Union([
         maxItems: WORK_TEAMS_MAX,
       },
     ),
+    ...DocumentFields,
   }),
-  closed({ state: Type.Literal("member"), team: OwnTeam }),
+  closed({ state: Type.Literal("member"), team: OwnTeam, ...DocumentFields }),
 ]);
 
 const ContributionMember = closed({
@@ -112,6 +138,35 @@ const Contribution = Type.Union([
   closed({
     state: Type.Literal("ready"),
     members: Type.Array(ContributionMember, { minItems: 1, maxItems: WORK_TEAM_SIZE_MAX }),
+    notice: Type.Literal(WORK_TEAM_NOTICE),
+  }),
+]);
+
+/**
+ * NF-S-TIM-DOK-SRV-2: the most changes one record of a team's shared document
+ * lists (one per accepted segment; an answer that would list more is 503).
+ */
+export const WORK_TEAM_DOCUMENT_CHANGES_MAX = 20_000;
+const Minute = Type.String({ pattern: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z${END}` });
+const Revision = Type.Integer({ minimum: 1, maximum: 9_007_199_254_740_991 });
+/**
+ * The one body of both record routes of a team's shared document: every
+ * accepted change of the team's one evidence chain, in chain order, with the
+ * member who sent it and the minute it was accepted (rule 8). Who sent a change
+ * is its place and its source, never a claim of authorship (rule 1), so the
+ * notice is always there. No count, share, rank or comparison of members.
+ */
+const TeamDocument = Type.Union([
+  /** Teams are off, or the team works in separate parts. */
+  closed({ state: Type.Literal("disabled") }),
+  /** The student is in no team, or no member has opened the team's document yet. */
+  closed({ state: Type.Literal("none") }),
+  closed({
+    state: Type.Literal("ready"),
+    documentId: Type.String({ minLength: 1, maxLength: 256 }),
+    changes: Type.Array(closed({ revision: Revision, author: Member, acceptedAt: Minute }), {
+      maxItems: WORK_TEAM_DOCUMENT_CHANGES_MAX,
+    }),
     notice: Type.Literal(WORK_TEAM_NOTICE),
   }),
 ]);
@@ -144,7 +199,8 @@ export const institutionAssignmentTeamSettingPut = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the setting now in force",
+      description:
+        "the setting now in force, with its document mode (separate_parts or shared_document). Without documentMode in the body the mode in force stays. The mode can change only until a student first acknowledges the notice of the assignment; a change after that is 409 conflict.",
       body: Setting,
       headers: noStore,
     },
@@ -164,7 +220,8 @@ export const institutionAssignmentTeamSettingGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the setting in force",
+      description:
+        "the setting in force, with its document mode; an assignment that never had one reads separate_parts",
       body: Setting,
       headers: noStore,
     },
@@ -184,7 +241,8 @@ export const studentWorkTeamGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the student's team state",
+      description:
+        "the student's team state; none and member carry the document mode of the assignment and, with shared_document, the notice shared_document_members_see_changes (the team works in one shared document and its members see each other's changes)",
       body: StudentTeamState,
       headers: noStore,
     },
@@ -349,6 +407,46 @@ export const teacherWorkTeamContributionGet = defineRoute({
   errors: refusals,
 });
 
+export const studentWorkTeamDocumentGet = defineRoute({
+  id: "student.work-team-document.get",
+  method: "GET",
+  path: `/api/v1/student/assignments${ASSIGNMENT}/team/document`,
+  inventory: "app/api/student/assignments/[assignmentId]/team/document/route.ts",
+  access: "student_enrolled",
+  summary:
+    "NF-S-TIM-DOK-SRV-2: the record of the shared document of the student's own team, by state: disabled (teams off or separate parts), none (no team, or the document is not opened yet) or ready. ready names the document (opened with evidence.open.post, written with evidence.commit.post as any work) and lists every accepted change in chain order with its revision, the member who sent it and the minute it was accepted, and the permanent notice not_authorship_evidence: who sent a change is its place and source, not a claim of authorship. Only current members read it. The same bytes as teacher.work-team-document.get for the same team. Another's, an unknown or a malformed assignment reads 404.",
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the record of the shared document of the student's team",
+      body: TeamDocument,
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
+export const teacherWorkTeamDocumentGet = defineRoute({
+  id: "teacher.work-team-document.get",
+  method: "GET",
+  path: `/api/v1/teacher/assignments${ASSIGNMENT}/teams/{teamId}/document`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/document/route.ts",
+  access: "course_teacher",
+  summary:
+    "NF-S-TIM-DOK-SRV-2: the record of one team's shared document, the same answer and the same bytes as student.work-team-document.get for a member of that team. The teacher reads the document itself live and in replay as the work it is (documentId). Read by the teachers of the course; another's, an unknown or a malformed assignment or team reads 404.",
+  request: { params: TeamParams },
+  responses: [
+    {
+      status: 200,
+      description: "the record of the team's shared document",
+      body: TeamDocument,
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
 export const workTeamRoutes = [
   institutionAssignmentTeamSettingPut,
   institutionAssignmentTeamSettingGet,
@@ -359,4 +457,6 @@ export const workTeamRoutes = [
   teacherWorkTeamMemberPost,
   studentWorkTeamContributionGet,
   teacherWorkTeamContributionGet,
+  studentWorkTeamDocumentGet,
+  teacherWorkTeamDocumentGet,
 ] as const;

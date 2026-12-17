@@ -111,6 +111,8 @@ describe("work.teacher-notes.get", () => {
       id: string;
       text: string;
       anchor: unknown;
+      paragraphId?: string | null;
+      threadId?: string | null;
       createdAt: string;
     }[];
     port.listNotes = async () => ({
@@ -119,6 +121,8 @@ describe("work.teacher-notes.get", () => {
         noteId: n.id,
         body: n.text,
         anchor: n.anchor as Record<string, unknown> | null,
+        paragraphId: n.paragraphId ?? null,
+        threadId: n.threadId ?? null,
         createdAt: n.createdAt,
       })),
     });
@@ -178,9 +182,44 @@ describe("work.teacher-notes.post", () => {
     expect(calls).toEqual([
       {
         method: "create",
-        args: [TOKEN, WORK, "Izmišljena bilješka: provjeriti izvor.", null],
+        args: [
+          TOKEN,
+          WORK,
+          "Izmišljena bilješka: provjeriti izvor.",
+          null,
+          { paragraphId: null, threadId: null },
+        ],
       },
     ]);
+  });
+
+  it.each([
+    [
+      "created-on-paragraph",
+      { paragraphId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03", threadId: null },
+    ],
+    ["created-on-thread", { paragraphId: null, threadId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31" }],
+  ])("answers vector %s and hands the port the place of the note", async (name, place) => {
+    const v = vector(POST, name);
+    const answer = v.response.body as { id: string; createdAt: string };
+    port.createNote = async (...args) => (
+      calls.push({ method: "create", args }),
+      { status: "created", ...answer }
+    );
+    const got = await post(await start(), v);
+    expect(got.status).toBe(201);
+    expect(await got.json()).toEqual(v.response.body);
+    expect(calls).toEqual([
+      { method: "create", args: [TOKEN, WORK, v.request.body!.text, null, place] },
+    ]);
+  });
+
+  it("vector invalid-input-two-places is 422 before the port", async () => {
+    const v = vector(POST, "invalid-input-two-places");
+    const got = await post(await start(), v);
+    expect(got.status).toBe(422);
+    expect(await problem(got)).toBe("invalid_input");
+    expect(calls).toEqual([]);
   });
 
   it("passes a text anchor as it came", async () => {
@@ -217,6 +256,43 @@ describe("work.teacher-notes.post", () => {
     ["a text not in NFC", { text: "Izmišljeno", anchor: null }],
     ["a control character", { text: "Izmišljeno\u0007", anchor: null }],
     ["an anchor with an extra key", { text: "x", anchor: { quote: "y", extra: 1 } }],
+    [
+      "a text anchor and a paragraph",
+      {
+        text: "x",
+        anchor: {
+          nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+          quote: "izmišljeni odlomak",
+          prefix: "",
+          suffix: "",
+          startHint: 0,
+          endHint: 18,
+        },
+        paragraphId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+      },
+    ],
+    [
+      "a text anchor and a thread",
+      {
+        text: "x",
+        anchor: {
+          nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+          quote: "izmišljeni odlomak",
+          prefix: "",
+          suffix: "",
+          startHint: 0,
+          endHint: 18,
+        },
+        threadId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c31",
+      },
+    ],
+    ["a paragraph id that is not a node id", { text: "x", anchor: null, paragraphId: "odlomak-1" }],
+    [
+      "a paragraph id of version 0",
+      { text: "x", anchor: null, paragraphId: "6a5b4c3d-2e1f-0a0b-9c8d-7e6f5a4b3c03" },
+    ],
+    ["a thread id that is not an id", { text: "x", anchor: null, threadId: "komentar-1" }],
+    ["a thread id that is a number", { text: "x", anchor: null, threadId: 7 }],
   ])("422 for %s, before the port", async (_name, body) => {
     const v = vector(POST, "created");
     const got = await post(await start(), v, JSON.stringify(body));

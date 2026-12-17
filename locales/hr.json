@@ -23,6 +23,14 @@
     "key_malformed": "Datoteka razvojnog ključa za potpisivanje nije ispravna.",
     "key_unreadable": "Datoteku razvojnog ključa za potpisivanje nije moguće pročitati."
   },
+  "email": {
+    "disabled": "Slanje e-pošte trenutačno nije uključeno.",
+    "recipient_invalid": "Adresa primatelja nije ispravna.",
+    "subject_invalid": "Naslov poruke nije ispravan.",
+    "body_invalid": "Tekst poruke nije ispravan.",
+    "rejected": "Poruka nije prihvaćena za slanje.",
+    "unavailable": "Usluga slanja e-pošte trenutačno nije dostupna. Pokušaj ponovno kasnije."
+  },
   "ready": {
     "queue_worker": "Pozadinski poslovi trenutačno ne rade. Pokušaj ponovno kasnije.",
     "storage_domain": "Spremište zapisa trenutačno nije spremno. Pokušaj ponovno kasnije.",

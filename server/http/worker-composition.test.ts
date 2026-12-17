@@ -30,6 +30,7 @@ import {
   WORKER_EVIDENCE_DOMAIN_VARIABLE,
   workerEnvironmentProblems,
 } from "./worker-composition.ts";
+import { createPushSend, PUSH_SEND_TIMEOUT_MS } from "./push/index.ts";
 
 const DOMAIN = "00000000-0000-4000-8000-0000000000d1";
 const INSTITUTION = "00000000-0000-4000-8000-0000000000a1";
@@ -768,6 +769,8 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
   it("without the retention login registers nothing, purges nothing and says so on start", async () => {
     const { process, lines, workerStatements } = buildRetention(undefined, ENV);
     expect(process.retention.jobs).toEqual([]);
+    // SRV-PUSH: built and off while its switch is off.
+    expect(process.push.enabled).toBe(false);
     process.start();
     await process.stop();
     expect(lines.find((l) => l.event === "worker.retention.not_configured")).toEqual({
@@ -785,5 +788,118 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
     });
     expect(RETENTION_DATABASE_VARIABLE).toBe("RETENTION_DATABASE_URL");
     expect(process.retention.jobs).toEqual(["purge_problem_reports"]);
+  });
+});
+
+// SRV-DNEVNIK-WORKER-PRAVA: the nightly check of the writing record is
+// mounted in the real worker process, over the worker's own login and its two
+// read-only functions, and runs once a day for the slot from midnight UTC.
+describe("the nightly chain check of the process (SRV-DNEVNIK-WORKER-PRAVA)", () => {
+  function buildNightly() {
+    const { database, statements } = fakeDatabase();
+    const lines: { level: LogLevel; event: string; fields: Record<string, unknown> | undefined }[] =
+      [];
+    const process = createWorkerProcess(ENV, "/nonexistent", {
+      database: database as never,
+      evidence: {
+        signer: { sign: vi.fn() } as never,
+        payloads: new InMemoryEvidencePayloadStore() as never,
+      },
+      log: (level, event, fields) => lines.push({ level, event, fields }),
+      closeDatabase: async () => undefined,
+      retentionDatabase: null,
+    });
+    return { process, lines, statements };
+  }
+
+  it("registers evidence_nightly_chain_check and asks the worker's domain for the works of the day before", async () => {
+    const { process, lines, statements } = buildNightly();
+    expect(process.nightlyChainCheck.jobs).toEqual(["evidence_nightly_chain_check"]);
+    const runs = await process.nightlyChainCheck.runPass();
+    expect(runs).toHaveLength(1);
+    expect(runs![0]).toMatchObject({
+      job: "evidence_nightly_chain_check",
+      mode: "dry-run",
+      count: 0,
+      code: null,
+    });
+    const slot = new Date(runs![0]!.slot);
+    expect(slot.getTime() % 86_400_000).toBe(0);
+    const listed = statements.filter((s) =>
+      s.text.includes("app.worker_packages_with_segments_between"),
+    );
+    expect(listed).toEqual([
+      {
+        text: expect.any(String),
+        values: [
+          ENV.WORKER_EVIDENCE_DOMAIN_ID,
+          // The day checked and the one before it (no time of signing is recorded).
+          new Date(slot.getTime() - 2 * 86_400_000).toISOString(),
+          slot.toISOString(),
+          null,
+          500,
+        ],
+      },
+    ]);
+    expect(lines.find((l) => l.event === "evidence.nightly_chain_check.pass")).toMatchObject({
+      level: "info",
+      fields: { checked: 0, broken: 0 },
+    });
+    expect(lines.find((l) => l.event === "worker.nightly_chain_check.run")).toMatchObject({
+      fields: { job: "evidence_nightly_chain_check", count: 0 },
+    });
+    await process.stop();
+  });
+
+  it("start runs the check with the other workers and stop ends it", async () => {
+    const { process, statements } = buildNightly();
+    process.start();
+    await vi.waitFor(() =>
+      expect(
+        statements.some((s) => s.text.includes("app.worker_packages_with_segments_between")),
+      ).toBe(true),
+    );
+    await process.stop();
+    expect(await process.nightlyChainCheck.runPass()).toBeNull();
+  });
+});
+
+describe("SRV-PUSH in the worker process", () => {
+  it("posts once, never follows a redirect, bounds the time and answers the status", async () => {
+    const calls: [string, RequestInit][] = [];
+    const send = createPushSend((async (url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      return new Response("ignored", { status: 201 });
+    }) as typeof fetch);
+    const body = new Uint8Array([1, 2, 3]);
+    expect(await send("https://fcm.googleapis.com/fcm/send/demo", { ttl: "60" }, body)).toBe(201);
+    expect(calls).toHaveLength(1);
+    const [url, init] = calls[0]!;
+    expect(url).toBe("https://fcm.googleapis.com/fcm/send/demo");
+    expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("error");
+    expect(init.headers).toEqual({ ttl: "60" });
+    expect(init.body).toBe(body);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(PUSH_SEND_TIMEOUT_MS).toBe(10_000);
+  });
+
+  it("a network error or a redirect refused is no answer, never a throw", async () => {
+    const send = createPushSend((async () => {
+      throw new TypeError("fetch failed");
+    }) as typeof fetch);
+    expect(await send("https://fcm.googleapis.com/fcm/send/demo", {}, new Uint8Array())).toBe(
+      "no_answer",
+    );
+  });
+
+  it("the switch is off, so the environment's VAPID variables are not even checked", () => {
+    expect(
+      workerEnvironmentProblems({
+        WORKER_DATABASE_URL: "postgres://127.0.0.1/demo",
+        [WORKER_EVIDENCE_DOMAIN_VARIABLE]: "00000000-0000-4000-8000-000000000001",
+        ["PUSH_VAPID_PRIVATE_KEY"]: "not-a-key",
+      }),
+    ).toEqual([]);
   });
 });

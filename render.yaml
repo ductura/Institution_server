@@ -77,6 +77,70 @@ services:
       - key: SENTRY_DSN
         sync: false
 
+  # POGON-RENDER-WORKER: the worker process (server/worker-main.ts, dist/worker.js)
+  # as its own background worker, from the same image as the web service, so
+  # the API never shares its CPU with the background jobs (receipt signing,
+  # reconstruction checkpoints, submission verdicts, chain check, daily
+  # checkpoint, student data export, retention). dockerCommand replaces only
+  # the image's CMD; the PDF import threads of each process follow that
+  # service's own CPU (server/import/pdf/thread-limit.ts). No plan here, as for
+  # the web service: Daniel picks it in Render. Values are entered by hand
+  # (sync: false); the web service never gets the worker's logins.
+  - type: worker
+    name: ductura-institution-worker
+    runtime: docker
+    region: frankfurt
+    dockerfilePath: ./infra/web/Dockerfile
+    dockerContext: .
+    dockerCommand: node --disallow-code-generation-from-strings dist/worker.js
+    envVars:
+      # The login of ductus_worker (db/main/local/worker-login.sql), created by
+      # hand with its own password; never the owner URL Render generates.
+      - key: WORKER_DATABASE_URL
+        sync: false
+      # The evidence domain whose receipts this process signs (a uuid).
+      - key: WORKER_EVIDENCE_DOMAIN_ID
+        sync: false
+      # The same public origin as the web service: the receipt PDFs of a
+      # student data export link to it.
+      - key: APP_ORIGIN
+        sync: false
+      # Optional: the login of ductus_retention; without it the retention jobs
+      # do not run and the worker says so on start.
+      - key: RETENTION_DATABASE_URL
+        sync: false
+      # Optional: the reader login of the logs database, for the nightly chain
+      # check of the logs; without it only the evidence chain is checked.
+      - key: LOGS_READER_DATABASE_URL
+        sync: false
+      # The signer and the storage, the same as the web service's.
+      - key: EVIDENCE_STORAGE_DOMAINS
+        sync: false
+      - key: EVIDENCE_S3_PROD_KEY_ID
+        sync: false
+      - key: EVIDENCE_S3_PROD_SECRET
+        sync: false
+      - key: DUCTUS_KMS_PROVIDER
+        sync: false
+      - key: DUCTUS_KMS_KEY_ID
+        sync: false
+      - key: DUCTUS_KMS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      # Optional (EVID-DNEVNI-ZIG, EVID-JAVNO-SIDRO): until the owner sets them
+      # the daily checkpoint writes not_configured and nothing is published.
+      - key: WORKER_DAILY_ROOT_ORIGIN
+        sync: false
+      - key: WORKER_ANCHOR_PUBLISH_URL
+        sync: false
+      - key: WORKER_ANCHOR_PUBLISH_TOKEN
+        sync: false
+      - key: WORKER_ANCHOR_WITNESSES
+        sync: false
+
   # POGON-BACKUP-RASPORED: the nightly encrypted backup of every database
   # (docs/pogon/backup.md), its own image (infra/backup/Dockerfile), which
   # always sends the set offsite (--require-offsite): a cron job has no disk
