@@ -43,16 +43,16 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
             "rev": 42,
             "updatedAt": "2026-12-13T09:30:00.000Z"
           },
           "published": {
             "id": "00000000-0000-4000-8000-000000362a01",
             "version": 1,
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T08:00:00.000Z",
-            "contentSha256": "7406e8b175804e6e385b8744970309851a5cea55164a905ece2a824c62b858eb"
+            "contentSha256": "cb21809f62ed396fa4499618a2b774e429173c09d29c7ed133ae43f2f5569dbf"
           }
         }
       }

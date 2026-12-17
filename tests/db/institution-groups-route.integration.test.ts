@@ -34,7 +34,7 @@ const APP_LOGIN = "it_institution_groups_app";
 const ORIGIN = "https://ductura.example.invalid";
 const ROOT = join(import.meta.dirname, "../..");
 const SCHEMA = ROUTES.find((r) => r.id === "institution.course-groups.get")!.responses[0]!.body;
-const SEMINAR = "Izmišljeni seminar iz ekologije grada";
+const SEMINAR = "Seminar iz ekologije grada";
 const ACCOUNTS = ["demo-teacher", "demo-teacher-2", "demo-admin", "demo-student"] as const;
 type Account = (typeof ACCOUNTS)[number];
 const tokens = Object.fromEntries(
