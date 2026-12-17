@@ -336810,6 +336810,506 @@
         ]
       }
     },
+    "/api/v1/works/{documentId}/review-flags": {
+      "get": {
+        "operationId": "work.review-flags.get",
+        "summary": "The review flags of a work for its teacher, always three in this order: pasted (the share of text pasted from an unknown source, percent; the threshold is the faculty's threshold of pasted_unknown), fast_writing (inputs per minute from the median gap of the recorded rhythm) and few_revisions (how many changes the text was recorded in). state is off while nothing is measured (no text recorded, the rhythm switched off or empty), threshold_not_set while the institution has no threshold (there are no defaults), otherwise in_line or for_review: above the threshold for pasted and fast_writing, below it for few_revisions; a measure equal to the threshold is in_line. Each flag has classComparison, the average of the same measure over the students of the assignment the caller may read, available only with at least five students who have the measure, otherwise suppressed. A signal for review, never a verdict on authorship: no model, it blocks nothing and enters no grade. The student who owns the work, another's, an unknown or a malformed work returns 404.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/works/[documentId]/review-flags/route.ts",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the three flags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "rule",
+                    "flags"
+                  ],
+                  "properties": {
+                    "rule": {
+                      "const": "review-flags-v1",
+                      "type": "string"
+                    },
+                    "flags": {
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "kind",
+                              "measured",
+                              "unit",
+                              "threshold",
+                              "state",
+                              "classComparison"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "pasted",
+                                "type": "string"
+                              },
+                              "measured": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "maximum": 100,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unit": {
+                                "const": "percent",
+                                "type": "string"
+                              },
+                              "threshold": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "maximum": 100,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "const": "in_line",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "for_review",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "threshold_not_set",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "off",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "classComparison": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "status"
+                                    ],
+                                    "properties": {
+                                      "status": {
+                                        "const": "suppressed",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "status",
+                                      "average",
+                                      "students"
+                                    ],
+                                    "properties": {
+                                      "status": {
+                                        "const": "available",
+                                        "type": "string"
+                                      },
+                                      "average": {
+                                        "minimum": 0,
+                                        "maximum": 100,
+                                        "type": "number"
+                                      },
+                                      "students": {
+                                        "minimum": 5,
+                                        "maximum": 100000,
+                                        "type": "integer"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "kind",
+                              "measured",
+                              "unit",
+                              "threshold",
+                              "state",
+                              "classComparison"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "fast_writing",
+                                "type": "string"
+                              },
+                              "measured": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "maximum": 60000,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unit": {
+                                "const": "inputs_per_minute",
+                                "type": "string"
+                              },
+                              "threshold": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "maximum": 60000,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "const": "in_line",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "for_review",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "threshold_not_set",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "off",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "classComparison": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "status"
+                                    ],
+                                    "properties": {
+                                      "status": {
+                                        "const": "suppressed",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "status",
+                                      "average",
+                                      "students"
+                                    ],
+                                    "properties": {
+                                      "status": {
+                                        "const": "available",
+                                        "type": "string"
+                                      },
+                                      "average": {
+                                        "minimum": 0,
+                                        "maximum": 60000,
+                                        "type": "number"
+                                      },
+                                      "students": {
+                                        "minimum": 5,
+                                        "maximum": 100000,
+                                        "type": "integer"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "kind",
+                              "measured",
+                              "unit",
+                              "threshold",
+                              "state",
+                              "classComparison"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "few_revisions",
+                                "type": "string"
+                              },
+                              "measured": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "unit": {
+                                "const": "changes",
+                                "type": "string"
+                              },
+                              "threshold": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "const": "in_line",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "for_review",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "threshold_not_set",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "off",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "classComparison": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "status"
+                                    ],
+                                    "properties": {
+                                      "status": {
+                                        "const": "suppressed",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "status",
+                                      "average",
+                                      "students"
+                                    ],
+                                    "properties": {
+                                      "status": {
+                                        "const": "available",
+                                        "type": "string"
+                                      },
+                                      "average": {
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991,
+                                        "type": "number"
+                                      },
+                                      "students": {
+                                        "minimum": 5,
+                                        "maximum": 100000,
+                                        "type": "integer"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
     "/api/v1/works/{documentId}/review": {
       "post": {
         "operationId": "work.review.post",
