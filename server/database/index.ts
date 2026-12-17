@@ -1233,6 +1233,17 @@ export {
   type TeacherReadingProgress,
 } from "./teacher-reading-progress/index.ts";
 export {
+  createTeacherVersionReadingProgress,
+  type TeacherVersionReadingProgress,
+} from "./teacher-version-reading-progress/index.ts";
+export {
+  createTeacherSubmissionVersion,
+  roundOf,
+  type SubmissionEvent,
+  type SubmissionVersionOutcome,
+  type TeacherSubmissionVersion,
+} from "./teacher-submission-version/index.ts";
+export {
   createTeacherTextNotes,
   type StudentTextNote,
   type TeacherTextNotes,

@@ -2489,6 +2489,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
+  // SRV-PREDANO-7 (LAB-EDITOR proposal, orchestrator 13 Dec 2026): an earlier submitted version
+  // and the teacher's reading progress per version; no Ductus route.
+  "app/api/teacher/works/[documentId]/submission-versions/[revision]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
   "app/api/notifications/institution-announcements/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (NF-A-OBAVIJEST-SRV, orchestrator 6 Dec 2026)",

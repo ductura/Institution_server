@@ -138,6 +138,8 @@ SELECT bag_eq(
             ('collaboration.student_working_criteria(text)'),
             ('collaboration.list_reading_progress(text)'),
             ('collaboration.save_reading_progress(text,uuid[])'),
+            ('collaboration.list_version_reading_progress(text,bigint)'),
+            ('collaboration.save_version_reading_progress(text,bigint,uuid[])'),
             ('collaboration.list_imports(text)'),
             ('collaboration.prepare_milestone_version(text,uuid,uuid,text,integer,text,text)'),
             ('collaboration.confirm_milestone_version(text,uuid,uuid,text)'),
@@ -249,7 +251,7 @@ SELECT bag_eq(
             ('collaboration.list_revision_plan_marks(text)'),
             ('collaboration.list_revision_plan_reviews(text)'),
             ('collaboration.request_revision_plan_review(text,uuid,text)') $$,
-  'the web role executes exactly the comment RPCs, the three consultation RPCs of 163 and its two answer RPCs, the two live RPCs, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the eight RPCs of 201 (draft comments, publishing and review marks, the mark with its instant of 20261223360000) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321 and the seven teacher editor RPCs of 356 and the two reading-progress RPCs of 356 and the two private-note RPCs of 357 and the two defence question RPCs of 357 and the four closing-review RPCs of 356 and the four closing-review package RPCs of 363 and the five text-note RPCs of 361 and the two anchored note RPCs of 367 and the four marked-plan RPCs of 364');
+  'the web role executes exactly the comment RPCs, the three consultation RPCs of 163 and its two answer RPCs, the two live RPCs, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the eight RPCs of 201 (draft comments, publishing and review marks, the mark with its instant of 20261223360000) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321 and the seven teacher editor RPCs of 356 and the two reading-progress RPCs of 356 and the two version reading-progress RPCs of 384 and the two private-note RPCs of 357 and the two defence question RPCs of 357 and the four closing-review RPCs of 356 and the four closing-review package RPCs of 363 and the five text-note RPCs of 361 and the two anchored note RPCs of 367 and the four marked-plan RPCs of 364');
 SELECT bag_eq(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.pronamespace = 'collaboration'::regnamespace AND has_function_privilege('ductus_retention', p.oid, 'EXECUTE') $$,
@@ -261,11 +263,12 @@ SELECT bag_eq(
             ('collaboration.delete_working_criteria(text,uuid)'), ('collaboration.delete_work_rubric_levels(text,uuid)'), ('collaboration.delete_work_reviews(text,uuid)'), ('collaboration.delete_direct_edit(text,uuid)'),
             ('collaboration.delete_work_self_notes(text,uuid)'), ('collaboration.delete_work_items_seen(text,uuid)'),
             ('collaboration.delete_work_plans(text,uuid)'), ('collaboration.delete_reading_progress(text,uuid)'),
+            ('collaboration.delete_version_reading_progress(text,uuid)'),
             ('collaboration.delete_private_notes(text,uuid)'),
             ('collaboration.delete_defence_questions(text,uuid)'),
             ('collaboration.delete_text_notes(text,uuid)'),
             ('collaboration.purge_orphan_work_data()') $$,
-  'the retention role executes only delete_live_state, the revision-request delete of 110 the note delete of 158, the message delete of 164 the criteria delete of 165, the direct-edit delete of 200 the review-mark delete of 201, the note-to-self and seen-mark deletes of 237, the orphan work data purge of 239 the reading-progress delete of 356, the private-note delete of 357 the defence question delete of 357 and the text-note delete of 361');
+  'the retention role executes only delete_live_state, the revision-request delete of 110 the note delete of 158, the message delete of 164 the criteria delete of 165, the direct-edit delete of 200 the review-mark delete of 201, the note-to-self and seen-mark deletes of 237, the orphan work data purge of 239 the reading-progress delete of 356, the version reading-progress delete of 384, the private-note delete of 357 the defence question delete of 357 and the text-note delete of 361');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p
       CROSS JOIN unnest(ARRAY['ductus_worker', 'ductus_auth', 'ductus_evidence']) AS r

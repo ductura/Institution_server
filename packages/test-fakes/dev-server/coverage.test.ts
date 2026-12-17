@@ -4688,6 +4688,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
     },
   },
+  "teacher.work.submission-version.get": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/submission-versions/1`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.version-reading-progress.get": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/submission-versions/1/reading-progress`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.version-reading-progress.put": {
+    before: [commit("izmisljena-transakcija-1", 0), SUBMIT],
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/submission-versions/1/reading-progress`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { chapters: ["00000000-0000-4000-8000-000000207101"] },
+    },
+  },
   "student.working-criteria.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/working-criteria`, as: "student" },
   },

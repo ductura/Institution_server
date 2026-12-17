@@ -766,6 +766,9 @@ describe("route inventory", () => {
       "institution.assessment-objection-trail.get: app/api/institution/assessment-objection-trail/route.ts is not in the inventory",
       "teacher.reading-progress.get: app/api/teacher/works/[documentId]/reading-progress/route.ts is not in the inventory",
       "teacher.reading-progress.put: app/api/teacher/works/[documentId]/reading-progress/route.ts is not in the inventory",
+      "teacher.work.submission-version.get: app/api/teacher/works/[documentId]/submission-versions/[revision]/route.ts is not in the inventory",
+      "teacher.version-reading-progress.get: app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts is not in the inventory",
+      "teacher.version-reading-progress.put: app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(
