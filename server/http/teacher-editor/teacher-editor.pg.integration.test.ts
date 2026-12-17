@@ -49,6 +49,7 @@ it("keeps comment usage, revision plans with their steps and task details along 
          FROM evidence.document_revision WHERE revision = 1 AND document_id = 'doc-b'`,
     );
 
+    await db.query("UPDATE evidence.document SET current_revision = 1 WHERE id = 'doc-a'");
     // One connection: calls, the routes' fire-and-forget activity write included, run one at a time.
     let queue: Promise<unknown> = Promise.resolve();
     const withOneActor: WithActor = async (token, run) => {
@@ -83,10 +84,17 @@ it("keeps comment usage, revision plans with their steps and task details along 
       ],
     });
     try {
-      const call = async (actor: string, method: string, path: string, body?: unknown) => {
+      const call = async (
+        actor: string,
+        method: string,
+        path: string,
+        body?: unknown,
+        sources = false,
+      ) => {
         const response = await fetch(`http://127.0.0.1:${server.port}/api/v1/${path}`, {
           method,
           headers: {
+            ...(sources ? { prefer: "include-plan-sources" } : {}),
             cookie: `__Host-ductus_session=${actor.repeat(43)}`,
             ...(method === "GET"
               ? {}
@@ -307,6 +315,47 @@ it("keeps comment usage, revision plans with their steps and task details along 
       ]);
       expect(firstPlan.items[1]!.steps).toEqual([]);
       expect(secondPlan.items[0]!.steps).toEqual([]);
+
+      // Same paragraph and identical instructions. Only the thread ID distinguishes the sources.
+      const anchor = {
+        nodeId: NODE,
+        quote: "uvod",
+        startHint: 0,
+        endHint: 4,
+        prefix: "",
+        suffix: "",
+      };
+      const comment = (actor: string) =>
+        withActor(actor.repeat(43), async (tx) => {
+          const { rows } = await tx.query<{ id: string }>(
+            "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, 1) AS id",
+            [DOCUMENT, "Provjeri uvod.", JSON.stringify(anchor)],
+          );
+          return rows[0]!.id;
+        });
+      const firstSource = await comment("A");
+      const secondSource = await comment("A");
+      const entry = { text: "Promijeni uvod.", nodeId: NODE, threadId: secondSource };
+      for (const bad of [
+        { ...entry, nodeId: null },
+        { ...entry, threadId: await comment("D") },
+        { ...entry, threadId: NODE },
+      ]) {
+        expect((await call("A", "POST", plans, { revision: 1, items: [entry, bad] })).status).toBe(
+          422,
+        );
+      }
+      const linkedItems = [entry, { ...entry, threadId: firstSource }];
+      const published = await call("A", "POST", plans, { revision: 1, items: linkedItems });
+      expect(published.status).toBe(201);
+      expect(published.body.items).toMatchObject(linkedItems);
+      for (const actor of ["A", "D"]) {
+        const fetched = await call(actor, "GET", plans, undefined, true);
+        expect(fetched.body.linked).toBe(true);
+        expect(fetched.body.plans).toHaveLength(3);
+        expect((fetched.body.plans as Json[])[2]).toEqual(published.body);
+        expect(JSON.stringify((await call(actor, "GET", plans)).body)).not.toContain("threadId");
+      }
 
       // (c) NAST-5: the kind and the deadline of an agreed task, written with it.
       const record = await call("A", "POST", `works/${DOCUMENT}/consultation-records`, {

@@ -34,8 +34,10 @@ import {
   sessionsLiveRoutes,
   appStateRoutes,
   gdocsRoutes,
+  pushRoutes,
   teacherEditorRoutes,
   workConclusionRoutes,
+  revisionPlanMarksRoutes,
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
@@ -102,6 +104,8 @@ import {
   teacherSubmissionNotesGet,
   teacherWorkingCriteriaRoutes,
   teacherPrivateNotesRoutes,
+  teacherStudioRoutes,
+  studioExchangeRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   assignmentRubricRoutes,
@@ -233,6 +237,7 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   infrastructureMetricsGet,
   type InfrastructureConnections,
   type InfrastructureConnectionState,
@@ -240,6 +245,15 @@ export {
   type InfrastructureMetrics,
   type InfrastructurePoint,
   type InfrastructureRange,
+  type InfrastructureServer,
+} from "./routes/index.ts";
+// SRV-PUSH: the five push routes, for server/http/push.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
 } from "./routes/index.ts";
 // APP-ADMIN-PRIJAVA: the application administrator's own check, for server/http/app-admin.
 export { appAdminGet } from "./routes/index.ts";
@@ -250,6 +264,19 @@ export {
   PRIVATE_NOTES_PER_WORK,
   teacherPrivateNotesGet,
   teacherPrivateNotesPut,
+} from "./routes/index.ts";
+export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
+export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { isClip } from "./studio-audio.ts";
+// SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
+export {
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
 } from "./routes/index.ts";
 // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets, for server/http/feedback-snippets.
 export {
@@ -732,6 +759,13 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
+  InstitutionAnnouncementNotificationsPage,
+  InstitutionAnnouncementInput,
+  InstitutionAnnouncementSent,
+  institutionAnnouncementPost,
+  notificationsInstitutionAnnouncementsGet,
+  INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -867,6 +901,14 @@ export {
   teacherCommentBankUsePost,
   TemplateUsage,
 } from "./routes/index.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments, for server/http/revision-plan-marks.
+export {
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  revisionPlanMarksGet,
+  revisionPlanReviewPost,
+} from "./routes/index.ts";
 export { checkInventory } from "./check.ts";
 export {
   CONTRACT_ONLY,
@@ -931,6 +973,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...originThresholdsRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
+  ...teacherStudioRoutes,
+  ...studioExchangeRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
@@ -947,8 +991,10 @@ export const ROUTES: readonly RouteContract[] = [
   ...sessionsLiveRoutes,
   ...appStateRoutes,
   ...gdocsRoutes,
+  ...pushRoutes,
   ...teacherEditorRoutes,
   ...workConclusionRoutes,
+  ...revisionPlanMarksRoutes,
   ...actionLogRoutes,
   retentionGet,
   ...institutionConfigRoutes,

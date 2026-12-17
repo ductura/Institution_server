@@ -55,6 +55,9 @@ export function createMeRoute(
           mentorshipEligible,
         });
       } catch (error) {
+        // The session can end between the account and eligibility transactions.
+        const code = error instanceof Error && "code" in error ? error.code : undefined;
+        if (code === "ZD401") return sendProblem(response, 401, "unauthorized");
         reportServerError("route", error, requestIdOf(response), CONTRACT.id);
         sendProblem(response, 503, "unavailable");
       }

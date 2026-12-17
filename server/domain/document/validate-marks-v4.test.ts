@@ -52,6 +52,7 @@ describe("marks (§3, classes 48 and 49)", () => {
   const all = [
     "bold",
     "italic",
+    "underline",
     "sup",
     { color: "#f2d24b", type: "highlight" },
     { lang: "en", type: "lang" },
@@ -64,6 +65,7 @@ describe("marks (§3, classes 48 and 49)", () => {
     expect(MARK_V4_ORDER).toEqual([
       "bold",
       "italic",
+      "underline",
       "sup",
       "sub",
       "highlight",
@@ -75,6 +77,10 @@ describe("marks (§3, classes 48 and 49)", () => {
     accepts(all);
     accepts([]);
     accepts(["sub"]);
+    accepts(["underline"]);
+    expect(errorsOf(["underline", "italic"])).toEqual([["$.m", "MARKS_UNSORTED"]]);
+    expect(errorsOf(["underline", "underline"])).toEqual([["$.m[1]", "MARKS_DUPLICATE"]]);
+    expect(errorsOf([{ type: "underline" }])).toEqual([["$.m[0]", "MARK_INVALID"]]);
     accepts([{ lang: "und", type: "lang" }]);
     accepts([{ href: "mailto:netko@primjer.invalid", type: "link" }]);
     accepts([{ pasteId: A, type: "paste" }]);

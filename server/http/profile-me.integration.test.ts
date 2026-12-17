@@ -134,6 +134,28 @@ describe("GET /api/v1/me", () => {
     expect((await get(v.request.headers)).status).toBe(503);
   });
 
+  it.each([
+    ["ZD401", "unauthorized", 401],
+    ["08006", "unavailable", 503],
+    ["XX000", "unavailable", 503],
+  ] as const)("maps eligibility failure %s to %s", async (code, problem, status) => {
+    const v = vector("student");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    eligible = async () => {
+      throw Object.assign(new Error("synthetic database failure"), { code });
+    };
+    await start(async () => signedIn(v, PERSON.student!));
+
+    const got = await get(v.request.headers);
+    expect([got.status, withoutRequestId(got.body)]).toEqual([
+      status,
+      vector(problem).response.body,
+    ]);
+    expect(reads).toEqual([tokenOf(v)]);
+    expect(eligibleReads).toEqual([tokenOf(v)]);
+    expect(logged).toHaveBeenCalledTimes(status === 401 ? 0 : 1);
+  });
+
   it("journalScope is 64 lowercase hex and names no internal id", async () => {
     const v = vector("student");
     await start(async () => signedIn(v, PERSON.student!));

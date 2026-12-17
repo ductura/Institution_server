@@ -9,6 +9,7 @@ import {
   DEMO_ACCOUNTS,
   DEMO_HOME_ORG,
   DEMO_HOME_ORG_B,
+  DEMO_HOME_ORG_FSB,
   demoAccountClaims,
   type DemoAccountClaims,
 } from "./accounts.ts";
@@ -30,6 +31,7 @@ test("fake OIDC provides two distinct synthetic student accounts", () => {
     "demo-student-9",
     "demo-student-10",
     "demo-student-11",
+    "demo-student-12",
     "demo-b-student",
   ]);
   expect(new Set(students.map(([, account]) => account.name)).size).toBe(students.length);
@@ -138,7 +140,7 @@ test("the accounts of the rich demo match db/main/local/demo-bogato.sql", () => 
 
 // DAN-483: the AAI@EduHr shape, one institution per account, and a second
 // invented institution with its own staff member and student.
-test("every demo account belongs to exactly one of the two invented institutions", () => {
+test("every demo account belongs to exactly one of the three invented institutions", () => {
   const orgs = new Set<string>();
   for (const [id, account] of Object.entries(DEMO_ACCOUNTS)) {
     const claims = claimsOf(id);
@@ -150,14 +152,18 @@ test("every demo account belongs to exactly one of the two invented institutions
       expect(Array.isArray(claims[key]) && claims[key].length === 1, `${id} ${key}`).toBe(true);
     }
     const [homeOrg] = claims.hrEduPersonHomeOrg;
-    expect([DEMO_HOME_ORG, DEMO_HOME_ORG_B], id).toContain(homeOrg);
+    expect([DEMO_HOME_ORG, DEMO_HOME_ORG_B, DEMO_HOME_ORG_FSB], id).toContain(homeOrg);
     expect(homeOrg, id).toBe(account.homeOrg);
     expect(claims.hrEduPersonUniqueID[0], id).toBe(`${id}@${homeOrg}`);
     expect(["student", "djelatnik"], id).toContain(claims.hrEduPersonAffiliation[0]);
     if (homeOrg !== undefined) orgs.add(homeOrg);
   }
   expect(DEMO_HOME_ORG).not.toBe(DEMO_HOME_ORG_B);
-  expect(orgs.size).toBe(2);
+  expect(orgs.size).toBe(3);
+  // Studentica 2 studies at FSB; the institution comes from her account alone.
+  expect(claimsOf("demo-student-2").hrEduPersonHomeOrg).toStrictEqual([DEMO_HOME_ORG_FSB]);
+  expect(claimsOf("demo-student-2").given_name).toBe("Marta");
+  expect(claimsOf("demo-fsb-admin").hrEduPersonHomeOrg).toStrictEqual([DEMO_HOME_ORG_FSB]);
   expect(claimsOf("demo-b-teacher").hrEduPersonAffiliation).toStrictEqual(["djelatnik"]);
   expect(claimsOf("demo-b-teacher").hrEduPersonHomeOrg).toStrictEqual([DEMO_HOME_ORG_B]);
   expect(claimsOf("demo-b-teacher-2").hrEduPersonAffiliation).toStrictEqual(["djelatnik"]);

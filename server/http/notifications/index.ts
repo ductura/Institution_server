@@ -12,6 +12,8 @@ import {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  InstitutionAnnouncementNotificationsPage,
+  DeadlineRequestNotificationsPage,
   AssessmentObjectionNotificationsPage,
   notificationsAssessmentObjectionsGet,
   notificationsRoutes,
@@ -40,6 +42,14 @@ const COURSE_ANNOUNCEMENTS = notificationsRoutes.find(
 const ASSESSMENT_OBJECTIONS = notificationsAssessmentObjectionsGet;
 const RETENTION_WARNINGS = notificationsRoutes.find(
   (route) => route.id === "notifications.retention-warnings.list.get",
+)!;
+const DEADLINE_REQUESTS = notificationsRoutes.find(
+  (route) => route.id === "notifications.deadline-requests.list.get",
+)!;
+// NF-A-OBAVIJEST-SRV: the administrator's announcements have their own list; the post is served by
+// ../institution-announcements.
+const INSTITUTION_ANNOUNCEMENTS = notificationsRoutes.find(
+  (route) => route.id === "notifications.institution-announcements.list.get",
 )!;
 // SRV-1607: its own list (REVISIONS); a new kind in LIST would break clients.
 // SRV-MENTOR-1: mentorship_opened has its own list too (notifications.mentorship-opened.list.get).
@@ -70,6 +80,11 @@ const OWN_LIST_KINDS = new Set([
   "retention_warning",
   // NF-A-MENTOR-ZAMJENA-SRV: mentor_substitute has one too (mentorship.substitute-notices.list.get).
   "mentor_substitute",
+  // NF-A-OBAVIJEST-SRV: institution_announcement has one too (INSTITUTION_ANNOUNCEMENTS).
+  "institution_announcement",
+  // NF-S-PRODULJ-OBAV: deadline_request_new and deadline_request_decided (DEADLINE_REQUESTS).
+  "deadline_request_new",
+  "deadline_request_decided",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;
@@ -298,6 +313,56 @@ export function createNotificationsRoutesFor(
           return sendJson(response, 200, body);
         } catch (error) {
           return databaseFailure(response, error, RETENTION_WARNINGS.id);
+        }
+      },
+    },
+    {
+      contract: DEADLINE_REQUESTS,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
+        const before = query.get("before");
+        if (
+          query.size > Number(before !== null) ||
+          (before !== null && !Value.Check(NotificationId, before))
+        )
+          return sendProblem(response, 422, "invalid_input");
+        try {
+          const rows = await notifications.listDeadlineRequests(token, before);
+          const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
+          const nextBefore = rows.length > page.length ? page.at(-1)?.id : null;
+          const body = { notifications: page, nextBefore };
+          if (!Value.Check(DeadlineRequestNotificationsPage, body))
+            throw new Error("deadline request inbox response outside its contract");
+          return sendJson(response, 200, body);
+        } catch (error) {
+          return databaseFailure(response, error, DEADLINE_REQUESTS.id);
+        }
+      },
+    },
+    {
+      contract: INSTITUTION_ANNOUNCEMENTS,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
+        const before = query.get("before");
+        if (
+          query.size > Number(before !== null) ||
+          (before !== null && !Value.Check(NotificationId, before))
+        )
+          return sendProblem(response, 422, "invalid_input");
+        try {
+          const rows = await notifications.listInstitutionAnnouncements(token, before);
+          const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
+          const nextBefore = rows.length > page.length ? page.at(-1)?.id : null;
+          const body = { notifications: page, nextBefore };
+          if (!Value.Check(InstitutionAnnouncementNotificationsPage, body))
+            throw new Error("institution announcement inbox response outside its contract");
+          return sendJson(response, 200, body);
+        } catch (error) {
+          return databaseFailure(response, error, INSTITUTION_ANNOUNCEMENTS.id);
         }
       },
     },

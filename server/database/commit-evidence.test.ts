@@ -230,7 +230,7 @@ describe("commit", () => {
     });
     expect(s.calls).toHaveLength(1);
     expect(s.calls[0]?.byteLength).toBe(59);
-    expect(db.ran).toEqual(["commit", "keys", "attach"]);
+    expect(db.ran).toEqual(["commit", "keys", "attach", "bind"]);
     expect(db.ended).toEqual(["commit"]);
   });
 
@@ -314,7 +314,7 @@ describe("commit", () => {
         revision: 1,
       });
       expect(s.calls).toHaveLength(0);
-      expect(db.ran).toEqual(["commit"]);
+      expect(db.ran).toEqual(outcome === "reserved" ? ["commit", "bind"] : ["commit"]);
       // The acceptance is kept, its receipt still pending.
       expect(db.ended).toEqual(["commit"]);
     });
@@ -738,7 +738,7 @@ describe("statement parameters", () => {
     await committer.readContext(token, "doc-1", "tx-1");
     expect(seen[0]?.values).toEqual(["doc-1", "tx-1"]);
     expect(await committer.commit(token, INPUT)).toMatchObject({ status: "committed" });
-    expect(seen.length).toBe(4);
+    expect(seen.length).toBe(5);
     for (const call of seen) {
       expect(call.token).toBe(token);
       expect(JSON.stringify(call.values)).not.toContain(token);
@@ -805,7 +805,7 @@ describe("statement parameters", () => {
   });
 });
 
-// NAS-PROTO-PODRIJETLO-SRV: a new revision from a v4 segment asks the
+// NAS-PROTO-PODRIJETLO-SRV: a new revision from a supported segment asks the
 // database to bind an accepted suggestion's application; the RPC contains its
 // own faults, so no transaction control is sent (withActor refuses it).
 describe("binding an accepted suggestion", () => {
@@ -815,23 +815,34 @@ describe("binding an accepted suggestion", () => {
     aiTransferLinks: [],
   };
 
-  it("asks for the binding of the new revision of a v4 segment, after the receipt is signed", async () => {
+  it.each([
+    "ductus-evidence-segment-v2",
+    "ductus-evidence-segment-v3",
+    "ductus-evidence-segment-v4",
+  ] as const)("asks for the exact binding after a %s receipt is signed", async (evidenceSchema) => {
     const db = database({
       commit: [reserved()],
       keys: [KEY_ROW],
       attach: [{ outcome: "signed" }],
       bind: [{ bound: 1 }],
     });
-    const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", V4);
+    const outcome = await createEvidenceCommitter(db.withActor, signer().provider).commit("t", {
+      ...V4,
+      descriptor: { ...V4.descriptor, evidenceSchema },
+    });
     expect(outcome).toMatchObject({ status: "committed", revision: 1 });
     expect(db.ran).toEqual(["commit", "keys", "attach", "bind"]);
     expect(db.bound).toEqual([["doc-1", 1]]);
     expect(db.ended).toEqual(["commit"]);
   });
 
-  it("never asks for a v2 segment", async () => {
+  it("never asks for a segment schema outside the supported allowlist", async () => {
     const db = database({ commit: [reserved()], keys: [KEY_ROW], attach: [{ outcome: "signed" }] });
-    await createEvidenceCommitter(db.withActor, signer().provider).commit("t", INPUT);
+    const unsupported = {
+      ...INPUT,
+      descriptor: { ...INPUT.descriptor, evidenceSchema: "ductus-evidence-segment-v99" },
+    } as unknown as EvidenceCommitInput;
+    await createEvidenceCommitter(db.withActor, signer().provider).commit("t", unsupported);
     expect(db.bound).toEqual([]);
   });
 

@@ -9,9 +9,18 @@ import {
   checkWriteOf,
   defaultOf,
   fitsDefinition,
+  isMutableNotificationKind,
+  isReminderDue,
+  MANDATORY_NOTIFICATION_KINDS,
+  NOTIFICATION_GROUPS,
+  NOTIFICATION_KIND_GROUPS,
   PERSONAL_SETTINGS,
   personalSettingsOf,
+  reminderDays,
   SETTING_LEVELS,
+  timeZoneOf,
+  wallInstant,
+  TIME_ZONES,
   settingOf,
   SETTINGS_CATALOGUE,
   type SettingWrite,
@@ -59,9 +68,20 @@ describe("SETTINGS_CATALOGUE", () => {
   });
 
   it("does not hold the interface language, which keeps its own route", () => {
-    expect(SETTINGS_CATALOGUE.some((definition) => /locale|language/.test(definition.key))).toBe(
+    // The region keys are locale.*, but none of them is the language.
+    expect(SETTINGS_CATALOGUE.some((definition) => /language|interface/.test(definition.key))).toBe(
       false,
     );
+    expect(
+      SETTINGS_CATALOGUE.filter((definition) => definition.key.startsWith("locale.")).map(
+        (definition) => definition.key,
+      ),
+    ).toEqual([
+      "locale.time_zone",
+      "locale.date_format",
+      "locale.time_format",
+      "locale.week_start",
+    ]);
   });
 
   it("is frozen", () => {
@@ -509,6 +529,14 @@ const VIEW_DEFAULTS = [
   ["view.works_sort", "rok"],
   ["view.calendar", "tjedan"],
   ["view.show_completed", true],
+  ["shortcuts.enabled", true],
+  ["shortcuts.single_key", true],
+  ["shortcuts.preset", "standardni"],
+].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
+
+const PRIVACY_DEFAULTS = [
+  ["privacy.show_presence", true],
+  ["privacy.photo_visibility", "institution"],
   ["editor.spellcheck", true],
   ["editor.line_width", "uobicajeno"],
   ["editor.focus_default", false],
@@ -517,6 +545,19 @@ const VIEW_DEFAULTS = [
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
+const CHANNEL_KEYS = [
+  ...NOTIFICATION_GROUPS.map((group) => `notifications.email.${group}`),
+  ...NOTIFICATION_GROUPS.map((group) => `notifications.push.${group}`),
+  "notifications.reminder_offsets",
+];
+const CHANNEL_DEFAULTS = CHANNEL_KEYS.map((key) => ({
+  key,
+  value: key === "notifications.reminder_offsets" ? "1_3" : key.startsWith("notifications.email."),
+  source: "default" as const,
+  bound: null,
+  updatedAt: null,
+}));
+
 describe("personal settings", () => {
   it("gives every personal key a section and no other key one", () => {
     for (const definition of SETTINGS_CATALOGUE) {
@@ -526,12 +567,22 @@ describe("personal settings", () => {
     }
     expect(PERSONAL_SETTINGS.map((definition) => definition.key)).toEqual([
       "notifications.email",
+      ...CHANNEL_KEYS,
       "display.reduced_motion",
       "view.start_page",
       "view.page_size",
       "view.works_sort",
       "view.calendar",
       "view.show_completed",
+      "shortcuts.enabled",
+      "shortcuts.single_key",
+      "shortcuts.preset",
+      "locale.time_zone",
+      "locale.date_format",
+      "locale.time_format",
+      "locale.week_start",
+      "privacy.show_presence",
+      "privacy.photo_visibility",
       "editor.spellcheck",
       "editor.line_width",
       "editor.focus_default",
@@ -551,6 +602,7 @@ describe("personal settings", () => {
       ]),
     ).toEqual([
       { key: "notifications.email", value: true, source: "default", bound: null, updatedAt: null },
+      ...CHANNEL_DEFAULTS,
       {
         key: "display.reduced_motion",
         value: true,
@@ -559,6 +611,10 @@ describe("personal settings", () => {
         updatedAt: at,
       },
       ...VIEW_DEFAULTS,
+      ...["locale.time_zone", "locale.date_format", "locale.time_format", "locale.week_start"].map(
+        (key) => expect.objectContaining({ key, source: "default", updatedAt: null }),
+      ),
+      ...PRIVACY_DEFAULTS,
     ]);
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
   });
@@ -592,6 +648,76 @@ describe("personal settings", () => {
       codeOf({ level: "institution", key: "view.show_completed", value: true, bound: null }),
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(defaultOf("view.show_completed")).toBe(true);
+  });
+
+  // POST-SRV-PRECACI-KLJUCEVI: the personal keys of the keyboard shortcuts.
+  it("takes both booleans for the shortcuts switches, at the personal level alone", () => {
+    for (const key of ["shortcuts.enabled", "shortcuts.single_key"]) {
+      expect(personal(key, true)).toBeNull();
+      expect(personal(key, false)).toBeNull();
+      expect(personal(key, null)).toBeNull();
+      for (const value of ["true", 1, 0, [], {}, undefined])
+        expect(personal(key, value), `${key} ${String(value)}`).toBe("SETTING_INVALID_VALUE");
+      expect(codeOf({ level: "institution", key, value: true, bound: null })).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+      expect(defaultOf(key)).toBe(true);
+      expect(settingOf(key)?.levels).toEqual(["personal"]);
+      expect(settingOf(key)?.group).toBe("shortcuts");
+    }
+  });
+
+  it("takes only the two layouts for shortcuts.preset", () => {
+    for (const value of ["standardni", "zamjenski"])
+      expect(personal("shortcuts.preset", value)).toBeNull();
+    expect(personal("shortcuts.preset", null)).toBeNull();
+    for (const value of ["", "Standardni", "zamjenski ", "custom", 1, true, [], {}, undefined])
+      expect(personal("shortcuts.preset", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(defaultOf("shortcuts.preset")).toBe("standardni");
+    expect(settingOf("shortcuts.preset")?.group).toBe("shortcuts");
+  });
+
+  // POST-SRV-PRIVATNOST-KLJUCEVI: the personal keys of privacy.
+  it("takes both booleans for privacy.show_presence and no other level", () => {
+    expect(personal("privacy.show_presence", true)).toBeNull();
+    expect(personal("privacy.show_presence", false)).toBeNull();
+    expect(personal("privacy.show_presence", null)).toBeNull();
+    for (const value of ["true", 1, 0, "", [], {}, undefined])
+      expect(personal("privacy.show_presence", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    for (const level of ["course", "institution", "system", "network_security"])
+      expect(codeOf({ level, key: "privacy.show_presence", value: true, bound: null }), level).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+    expect(settingOf("privacy.show_presence")?.group).toBe("privacy");
+    expect(defaultOf("privacy.show_presence")).toBe(true);
+  });
+
+  it("takes only institution or shared for privacy.photo_visibility, at no bound", () => {
+    for (const value of ["institution", "shared"])
+      expect(personal("privacy.photo_visibility", value)).toBeNull();
+    expect(personal("privacy.photo_visibility", null)).toBeNull();
+    for (const value of ["", "Institution", "shared ", "everyone", "nobody", 1, true, [], {}])
+      expect(personal("privacy.photo_visibility", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+    expect(
+      codeOf({
+        level: "personal",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: { locked: true },
+      }),
+    ).toBe("SETTING_INVALID_BOUND");
+    expect(
+      codeOf({
+        level: "institution",
+        key: "privacy.photo_visibility",
+        value: "shared",
+        bound: null,
+      }),
+    ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    expect(settingOf("privacy.photo_visibility")?.group).toBe("privacy");
+    expect(defaultOf("privacy.photo_visibility")).toBe("institution");
   });
 
   // POST-SRV-EDITOR-KLJUCEVI: the personal keys of the editor.
@@ -648,5 +774,143 @@ describe("personal settings", () => {
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(code([{ key: "sounds.volume", value: 1 }])).toBe("SETTING_UNKNOWN_KEY");
     expect(code([{ key: "display.reduced_motion", value: 1 }])).toBe("SETTING_INVALID_VALUE");
+  });
+});
+
+// POST-SRV-OBAVIJESTI-KANALI: channels per group of kinds and reminder days.
+describe("notification channels", () => {
+  it("has an e-mail and a push key for every group, personal and boolean", () => {
+    for (const channel of ["email", "push"])
+      for (const group of NOTIFICATION_GROUPS) {
+        const definition = settingOf(`notifications.${channel}.${group}`);
+        expect(definition?.kind, `${channel}.${group}`).toBe("boolean");
+        expect(definition?.levels).toEqual(["personal"]);
+        expect(definition?.group).toBe("notifications");
+        expect(definition?.default).toBe(channel === "email");
+      }
+  });
+
+  it("refuses a channel of a group outside the list and a higher level", () => {
+    expect(settingOf("notifications.email.nepoznato")).toBeUndefined();
+    expect(
+      checkSettingWrite({
+        level: "institution",
+        key: "notifications.push.rokovi",
+        value: true,
+        bound: null,
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("takes only the closed list of reminder offsets", () => {
+    const personal = (value: unknown) =>
+      checkSettingWrite({
+        level: "personal",
+        key: "notifications.reminder_offsets",
+        value,
+        bound: null,
+      });
+    for (const value of ["off", "1", "3", "7", "1_3", "1_3_7"])
+      expect(personal(value).ok).toBe(true);
+    for (const value of ["2", "7_3", "", 1, "OFF"]) expect(personal(value).ok).toBe(false);
+    expect(defaultOf("notifications.reminder_offsets")).toBe("1_3");
+  });
+
+  it("puts every kind in a group and keeps mandatory kinds out of muting", () => {
+    for (const group of NOTIFICATION_KIND_GROUPS.values())
+      expect(NOTIFICATION_GROUPS).toContain(group);
+    expect(isMutableNotificationKind("comment_posted")).toBe(true);
+    for (const kind of MANDATORY_NOTIFICATION_KINDS.keys())
+      expect(isMutableNotificationKind(kind), kind).toBe(false);
+    expect(isMutableNotificationKind("unknown")).toBe(false);
+    expect(isMutableNotificationKind("toString")).toBe(false);
+  });
+
+  it("makes a reminder only on the chosen days", () => {
+    expect(reminderDays("1_3_7")).toEqual([1, 3, 7]);
+    expect(reminderDays("off")).toEqual([]);
+    expect(reminderDays("constructor")).toEqual([]);
+    expect(isReminderDue("3", 3)).toBe(true);
+    expect(isReminderDue("3", 1)).toBe(false);
+    expect(isReminderDue("1_3", 7)).toBe(false);
+    expect(isReminderDue("1_3", 1)).toBe(true);
+    expect(isReminderDue("off", 1)).toBe(false);
+    expect(isReminderDue("7", 1.5)).toBe(false);
+    expect(isReminderDue("bad", 1)).toBe(false);
+  });
+});
+
+// POST-SRV-REGIJA-KLJUCEVI: the personal keys of the region and the zone rule.
+describe("region keys", () => {
+  it("holds the four keys with their defaults, and the zone list is closed", () => {
+    expect(defaultOf("locale.time_zone")).toBe("Europe/Zagreb");
+    expect(defaultOf("locale.date_format")).toBe("dd.mm.yyyy");
+    expect(defaultOf("locale.time_format")).toBe("24h");
+    expect(defaultOf("locale.week_start")).toBe("monday");
+    expect(TIME_ZONES).toContain("UTC");
+    expect(TIME_ZONES.every((zone) => zone === "UTC" || zone.startsWith("Europe/"))).toBe(true);
+    for (const zone of TIME_ZONES) expect(personal("locale.time_zone", zone), zone).toBe(null);
+    for (const bad of ["America/New_York", "Europe/Atlantis", "", "europe/zagreb", 1, null])
+      expect(personal("locale.time_zone", bad), String(bad)).toBe(
+        bad === null ? null : "SETTING_INVALID_VALUE",
+      );
+    expect(personal("locale.date_format", "dd.mm.yyyy")).toBe(null);
+    expect(personal("locale.date_format", "mm/dd/yyyy")).toBe("SETTING_INVALID_VALUE");
+    expect(personal("locale.time_format", "12h")).toBe(null);
+    expect(personal("locale.week_start", "sunday")).toBe(null);
+    expect(personal("locale.week_start", "saturday")).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("takes the region keys at the personal level alone", () => {
+    for (const key of [
+      "locale.time_zone",
+      "locale.date_format",
+      "locale.time_format",
+      "locale.week_start",
+    ])
+      expect(codeOf({ level: "institution", key, value: null, bound: null })).toBe(
+        "SETTING_LEVEL_NOT_ALLOWED",
+      );
+  });
+
+  it("gives the time zone of a user, Zagreb when nothing fits", () => {
+    expect(timeZoneOf([])).toBe("Europe/Zagreb");
+    expect(timeZoneOf([{ key: "locale.time_zone", value: "Europe/London" }])).toBe("Europe/London");
+    expect(timeZoneOf([{ key: "locale.time_zone", value: "Asia/Tokyo" }])).toBe("Europe/Zagreb");
+    expect(timeZoneOf([{ key: "locale.time_zone", value: 3 }])).toBe("Europe/Zagreb");
+    expect(timeZoneOf([{ key: "display.reduced_motion", value: "UTC" }])).toBe("Europe/Zagreb");
+  });
+});
+
+describe("wallInstant (a reminder across the change of summer time)", () => {
+  it("keeps the wall clock before and after the change in Zagreb", () => {
+    // 2027: summer time starts Sunday 28 March, ends Sunday 31 October.
+    expect(wallInstant("2027-03-27T08:00", "Europe/Zagreb")).toBe("2027-03-27T07:00:00.000Z");
+    expect(wallInstant("2027-03-28T08:00", "Europe/Zagreb")).toBe("2027-03-28T06:00:00.000Z");
+    expect(wallInstant("2027-10-30T08:00", "Europe/Zagreb")).toBe("2027-10-30T06:00:00.000Z");
+    expect(wallInstant("2027-10-31T08:00", "Europe/Zagreb")).toBe("2027-10-31T07:00:00.000Z");
+  });
+
+  it("puts a time in the skipped hour after the gap, and the repeated hour once, first", () => {
+    expect(wallInstant("2027-03-28T02:30", "Europe/Zagreb")).toBe("2027-03-28T01:30:00.000Z");
+    expect(wallInstant("2027-10-31T02:30", "Europe/Zagreb")).toBe("2027-10-31T00:30:00.000Z");
+  });
+
+  it("follows the zone of the user", () => {
+    expect(wallInstant("2027-07-01T09:00", "UTC")).toBe("2027-07-01T09:00:00.000Z");
+    expect(wallInstant("2027-07-01T09:00", "Europe/London")).toBe("2027-07-01T08:00:00.000Z");
+    expect(wallInstant("2027-01-01T09:00", "Europe/London")).toBe("2027-01-01T09:00:00.000Z");
+  });
+
+  it("refuses text that is not a wall time and a zone off the list", () => {
+    for (const bad of [
+      "",
+      "2027-02-30T08:00",
+      "2027-03-28T24:00",
+      "2027-03-28 08:00",
+      "2027-3-28T08:00",
+    ])
+      expect(wallInstant(bad, "UTC"), bad).toBe(null);
+    expect(wallInstant("2027-03-28T08:00", "Asia/Tokyo")).toBe(null);
   });
 });

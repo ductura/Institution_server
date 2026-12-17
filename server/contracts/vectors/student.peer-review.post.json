@@ -44,6 +44,49 @@
       }
     },
     {
+      "name": "resubmitted",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "taskId": "00000000-0000-4000-8000-00000000b101"
+        },
+        "body": {
+          "byRubric": [
+            {
+              "key": "argument",
+              "text": "Argument je jasan."
+            },
+            {
+              "key": "izvori",
+              "text": "Izvori su navedeni."
+            },
+            {
+              "key": "struktura",
+              "text": "Struktura je logična."
+            }
+          ],
+          "general": "Zanimljiv rad.",
+          "previousReviewId": "00000000-0000-4000-8000-00000000b204"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "reviewId": "00000000-0000-4000-8000-00000000b201"
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",
@@ -871,6 +914,51 @@
             }
           ],
           "general": "Zanimljiv rad."
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json",
+        "body": {
+          "error": "already_reviewed",
+          "code": "already_reviewed",
+          "messageKey": "errors.alreadyReviewed",
+          "status": 409,
+          "requestId": "00000000-0000-4000-8000-000000007058"
+        }
+      }
+    },
+    {
+      "name": "stale-attempt",
+      "kind": "error",
+      "code": "already_reviewed",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-recenzija-00000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "taskId": "00000000-0000-4000-8000-00000000b101"
+        },
+        "body": {
+          "byRubric": [
+            {
+              "key": "argument",
+              "text": "Argument je jasan."
+            },
+            {
+              "key": "izvori",
+              "text": "Izvori su navedeni."
+            },
+            {
+              "key": "struktura",
+              "text": "Struktura je logična."
+            }
+          ],
+          "general": "Zanimljiv rad.",
+          "previousReviewId": "00000000-0000-4000-8000-00000000b204"
         }
       },
       "response": {

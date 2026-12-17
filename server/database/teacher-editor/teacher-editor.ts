@@ -26,6 +26,7 @@ export type RevisionPlanItem = {
   readonly position: number;
   readonly text: string;
   readonly nodeId: string | null;
+  readonly threadId?: string;
   readonly steps: readonly RevisionPlanStep[];
 };
 export type RevisionPlan = {
@@ -34,7 +35,11 @@ export type RevisionPlan = {
   readonly createdAt: string;
   readonly items: readonly RevisionPlanItem[];
 };
-export type PlanItemInput = { readonly text: string; readonly nodeId?: string | null };
+export type PlanItemInput = {
+  readonly text: string;
+  readonly nodeId?: string | null;
+  readonly threadId?: string;
+};
 export type StepInput = {
   readonly kind: StepKind;
   readonly state: StepState;
@@ -80,10 +85,10 @@ const USAGE = `SELECT template_id AS id, uses, last_used_minute AS "lastUsedAt"
 const USE = `SELECT uses, last_used_minute AS "lastUsedAt"
   FROM collaboration.record_comment_template_use($1::uuid)`;
 const PLANS = `SELECT plan_id AS "planId", plan_revision::text AS revision, plan_minute AS "planAt",
-    item_id AS "itemId", item_position AS position, item_body AS "itemText", item_node AS "nodeId",
+    item_id AS "itemId", item_position AS position, item_body AS "itemText", item_node AS "nodeId", source_thread AS "threadId",
     step_seq AS seq, step_kind AS "stepKind", step_state AS "stepState", step_body AS "stepText",
     step_minute AS "stepAt"
-  FROM collaboration.list_revision_plans($1)`;
+  FROM collaboration.list_revision_plans_v2($1)`;
 const CREATE = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
     item_position AS position
   FROM collaboration.create_revision_plan($1, $2::bigint, $3::jsonb)`;
@@ -166,7 +171,7 @@ export function plansOf(rows: readonly Row[]): RevisionPlan[] | null {
     [];
   const items = new Map<string, { steps: RevisionPlanStep[] }>();
   for (const row of rows) {
-    const { planId, revision, itemId, position, itemText, nodeId } = row;
+    const { planId, revision, itemId, position, itemText, nodeId, threadId } = row;
     const planAt = minuteOf(row.planAt);
     if (
       typeof planId !== "string" ||
@@ -179,6 +184,7 @@ export function plansOf(rows: readonly Row[]): RevisionPlan[] | null {
       !UUID.test(itemId) ||
       typeof position !== "number" ||
       typeof itemText !== "string" ||
+      (threadId != null && (typeof threadId !== "string" || !UUID.test(threadId))) ||
       (nodeId !== null && typeof nodeId !== "string")
     ) {
       return null;
@@ -199,6 +205,7 @@ export function plansOf(rows: readonly Row[]): RevisionPlan[] | null {
         position,
         text: itemText,
         nodeId: nodeId as string | null,
+        ...(threadId == null ? {} : { threadId }),
         steps,
       });
     } else if (plan.items.at(-1)?.id !== itemId) {
@@ -258,7 +265,11 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
           return { status: "invalid_input" as const };
         }
         const payload = JSON.stringify(
-          input.map((item) => ({ text: item.text, nodeId: item.nodeId ?? null })),
+          input.map((item) => ({
+            text: item.text,
+            nodeId: item.nodeId ?? null,
+            threadId: item.threadId,
+          })),
         );
         const { rows } = await withActor(token, (tx) =>
           tx.query<Row>(CREATE, [documentId, revision, payload]),
@@ -289,6 +300,7 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
             position: index + 1,
             text: given.text,
             nodeId: given.nodeId ?? null,
+            ...(given.threadId ? { threadId: given.threadId } : {}),
             steps: [],
           });
         }

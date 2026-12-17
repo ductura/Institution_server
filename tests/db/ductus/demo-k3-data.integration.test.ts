@@ -23,7 +23,7 @@ const SNAPSHOT = `
 WITH u AS (
   SELECT u.id, u.oidc_subject FROM identity.user_account u
    WHERE u.oidc_issuer = 'http://localhost:8090'
-     AND u.oidc_subject IN ('demo-teacher', 'demo-student', 'demo-student-2')),
+     AND u.oidc_subject IN ('demo-teacher', 'demo-student', 'demo-student-12')),
 t AS (SELECT id FROM u WHERE oidc_subject = 'demo-teacher'),
 c AS (SELECT c.id FROM institution.course c, t
        WHERE c.created_by = t.id AND c.academic_year = '2026/2027'

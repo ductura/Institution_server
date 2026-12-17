@@ -350,6 +350,7 @@ ALTER TABLE evidence.submission_withdrawal DISABLE TRIGGER evidence_submission_w
 ALTER TABLE evidence.submission_withdrawal_receipt DISABLE TRIGGER evidence_submission_withdrawal_receipt_no_truncate;
 -- SRV-1606: a return of a work references the submission; append-only.
 ALTER TABLE evidence.submission_return DISABLE TRIGGER evidence_submission_return_no_truncate;
+ALTER TABLE evidence.submission_acceptance DISABLE TRIGGER evidence_submission_acceptance_no_truncate;
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
@@ -406,6 +407,9 @@ ALTER TABLE institution.work_team_document_change DISABLE TRIGGER work_team_docu
 ALTER TABLE institution.peer_review_round DISABLE TRIGGER peer_review_round_no_truncate;
 ALTER TABLE institution.peer_review_allocation DISABLE TRIGGER peer_review_allocation_no_truncate;
 ALTER TABLE institution.peer_review DISABLE TRIGGER peer_review_no_truncate;
+ALTER TABLE institution.peer_review_attempt DISABLE TRIGGER peer_review_attempt_no_truncate;
+ALTER TABLE institution.peer_review_decision DISABLE TRIGGER peer_review_decision_no_truncate;
+ALTER TABLE institution.peer_review_response DISABLE TRIGGER peer_review_response_no_truncate;
 ALTER TABLE institution.peer_review_withdrawal DISABLE TRIGGER peer_review_withdrawal_no_truncate;
 -- The code tests of an assignment (SRV-V21-KOD-TESTOVI-DB) reference the assignment; they are append only.
 ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_tests_no_truncate;
@@ -426,6 +430,9 @@ ALTER TABLE collaboration.consultation_task_detail DISABLE TRIGGER consultation_
 ALTER TABLE collaboration.revision_plan DISABLE TRIGGER revision_plan_no_truncate;
 ALTER TABLE collaboration.revision_plan_item DISABLE TRIGGER revision_plan_item_no_truncate;
 ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_no_truncate;
+-- The marks and reviews of a plan (SRV-PLAN-DORADE) are reached by the same cascade; they are append only.
+ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_no_truncate;
+ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',

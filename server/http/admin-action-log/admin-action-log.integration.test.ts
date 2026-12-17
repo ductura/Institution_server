@@ -98,9 +98,9 @@ it("answers the first page with who acted, and asks the database for exactly tha
   expect(token).toBe(TOKEN);
   expect(sql).toMatch(/FROM app\.admin_action_log\(\)/u);
   // No kind the published contract lacks reaches the page (SRV-ADMIN-2B, OP-PRAVA-ALATI,
-  // NF-A-MENTOR-PRIJENOS-SRV, NF-A-UVOZ-NASTAVNIKA-SRV).
+  // NF-A-MENTOR-PRIJENOS-SRV, NF-A-UVOZ-NASTAVNIKA-SRV, NF-A-OBAVIJEST-SRV).
   expect(sql).toMatch(
-    /action NOT IN \('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed'\)/u,
+    /action NOT IN \('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed', 'institution_announcement_sent'\)/u,
   );
   expect(params).toEqual([null, null, null, 50, 0]);
 });
@@ -160,6 +160,10 @@ it.each([
   ["a completed tool repair, which the route does not publish", "action=tool_repair_completed"],
   ["a mentorship transfer, which the route does not publish", "action=mentorship_transferred"],
   ["a teacher import, which the route does not publish", "action=teacher_import_confirmed"],
+  [
+    "an announcement to the institution, which the route does not publish",
+    "action=institution_announcement_sent",
+  ],
   ["an unknown parameter", "od=2026-11-01"],
   ["a repeated parameter", "page=1&page=2"],
   ["page 0", "page=0"],

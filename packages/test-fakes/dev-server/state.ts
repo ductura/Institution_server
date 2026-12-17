@@ -287,6 +287,7 @@ export type Comment = {
   readonly threadId: string;
   readonly documentId: string;
   readonly authorId: string;
+  readonly kind?: "must" | "sugg" | "q" | "praise" | null;
   readonly body: string;
   /** The anchor of the thread's first comment, else null. */
   readonly anchor: Record<string, unknown> | null;
@@ -418,6 +419,7 @@ export type FakeRevisionPlan = {
     position: number;
     text: string;
     nodeId: string | null;
+    threadId?: string;
     steps: Operations["work.revision-plan-steps.post"]["success"]["body"][];
   }[];
 };

@@ -123,3 +123,19 @@ export function createTeacherPrivateNotes(withActor: WithActor): TeacherPrivateN
       }),
   };
 }
+
+// SRV-PREDANO-5: the notes beside a passage of a submitted revision, beside these.
+export {
+  createTeacherTextNotes,
+  TEXT_NOTE_KINDS,
+  TEXT_NOTE_STATES,
+  type NewTextNote,
+  type StoredTextAnchor,
+  type StudentTextNote,
+  type TeacherTextNotes,
+  type TextNote,
+  type TextNoteChange,
+  type TextNoteKind,
+  type TextNoteRefusal,
+  type TextNoteState,
+} from "./text-notes.ts";

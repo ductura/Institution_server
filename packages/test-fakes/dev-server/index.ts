@@ -42,6 +42,7 @@ import { NOTIFICATION_HANDLERS } from "./notification-routes.ts";
 import { DIRECT_EDIT_HANDLERS } from "./direct-edit-routes.ts";
 import { CLOUD_IMPORT_HANDLERS } from "./cloud-import-routes.ts";
 import { GDOCS_HANDLERS } from "./gdocs-routes.ts";
+import { PUSH_HANDLERS } from "./push-routes.ts";
 import { IMPORT_HANDLERS } from "./import-routes.ts";
 import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
@@ -86,6 +87,8 @@ import { COURSE_ANNOUNCEMENT_HANDLERS } from "./course-announcements-routes.ts";
 import { CONVERSATION_HANDLERS } from "./conversations-routes.ts";
 import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
+import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
+import { INSTITUTION_ANNOUNCEMENT_HANDLERS } from "./institution-announcement-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -107,6 +110,10 @@ import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
 import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
+import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
+import { TEACHER_STUDIO_HANDLERS } from "./teacher-studio-routes.ts";
+import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
+import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
 import { INFRASTRUCTURE_PERMISSION_HANDLERS } from "./infrastructure-permission-routes.ts";
 import { INSTITUTION_ONBOARDING_HANDLERS } from "./institution-onboarding-routes.ts";
@@ -241,6 +248,7 @@ export const DEV_HANDLERS: Handlers = {
   ...CLOUD_IMPORT_HANDLERS,
   ...GDOCS_HANDLERS,
   ...WORK_CONCLUSION_HANDLERS,
+  ...PUSH_HANDLERS,
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
@@ -279,6 +287,8 @@ export const DEV_HANDLERS: Handlers = {
   ...CONVERSATION_HANDLERS,
   ...ASSESSMENT_OBJECTION_HANDLERS,
   ...RETENTION_WARNING_HANDLERS,
+  ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
+  ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
@@ -307,6 +317,10 @@ export const DEV_HANDLERS: Handlers = {
   ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
+  ...STUDIO_EXCHANGE_HANDLERS,
+  ...TEACHER_STUDIO_HANDLERS,
+  ...REVISION_PLAN_MARK_HANDLERS,
+  ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
   ...OPS_ALARM_BOARD_HANDLERS,
   ...OPERATOR_ACTIONS_HANDLERS,

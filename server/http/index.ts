@@ -57,6 +57,12 @@ export {
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
+  createPushRoutes,
+  createPushRoutesFor,
+  pushConfigOf,
+  type PushConfig,
+} from "./push/index.ts";
+export {
   createStudentDataExportRoutes,
   createStudentDataExportRoutesFor,
   studentDataExportStorage,
@@ -91,6 +97,8 @@ export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
+export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
+export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
@@ -121,6 +129,7 @@ export { createNetworkToolsRoutes, createNetworkToolsRoutesFor } from "./network
 export { createAppAdminRoute, createAppAdminRouteFor } from "./app-admin/index.ts";
 export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
 export { createTeacherEditorRoutesFor } from "./teacher-editor/index.ts";
+export { createRevisionPlanMarksRoutesFor } from "./revision-plan-marks/index.ts";
 export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
 export {
   createInfrastructurePermissionRoutes,
@@ -539,6 +548,7 @@ export {
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
+export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
 export {
   createDeviceLabelReader,
@@ -721,6 +731,10 @@ export {
   createSelfNoteSealedRoutesFor,
 } from "./self-note-sealed/index.ts";
 export { createNotificationsRoutesFor } from "./notifications/index.ts";
+export {
+  createInstitutionAnnouncementRoutes,
+  createInstitutionAnnouncementRoutesFor,
+} from "./institution-announcements/index.ts";
 export {
   createNotificationsArchiveRoutes,
   createNotificationsArchiveRoutesFor,

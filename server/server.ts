@@ -79,6 +79,8 @@ import {
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
+  createTeacherStudioRoutesFor,
+  createStudioExchangeRoutesFor,
   createTeacherReadingProgressRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
@@ -91,6 +93,7 @@ import {
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createPushRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
@@ -146,6 +149,7 @@ import {
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
   createTeacherEditorRoutesFor,
+  createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
@@ -231,6 +235,7 @@ import {
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
   createNotificationsRoutesFor,
+  createInstitutionAnnouncementRoutesFor,
   createNotificationsArchiveRoutesFor,
   createDirectEditRoutesFor,
   createSuggestionRoutesFor,
@@ -281,6 +286,8 @@ import {
   withAdminTrail,
   evidenceIngestDependencies,
   createLayers,
+  createOperatorPolicyFor,
+  operatorNetworkProblems,
   createMetricsSampling,
   createShutdownCoordinator,
   createHealthRoute,
@@ -364,6 +371,7 @@ const problems = [
   ...listenProblems(process.env),
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
+  ...operatorNetworkProblems(process.env),
   ...cloudImportProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
@@ -393,9 +401,9 @@ const problems = [
 // 3. Layers, in the order of docs/server-map.md §3, steps 2 to 8: client IP,
 //    IP rules, rate limit, traffic record, security headers, origin check,
 //    operator policy. The order is fixed in http (PIPELINE_STEPS); step 5 records
-//    traffic (DAN-1536), step 4 limits requests (DAN-814), and without an
-//    operator list and a second-factor port step 8 keeps operator paths closed
-//    (DAN-842-1, DAN-1092-1). Without APP_ORIGIN every state-changing request gets 403.
+//    traffic (DAN-1536), step 4 limits requests (DAN-814). Explicit operator
+//    client networks enable the database membership and session-factor source;
+//    without them step 8 stays closed. Without APP_ORIGIN every write gets 403.
 // One origin for the pipeline's check and for WebAuthn's client data and rpId
 // (DAN-840-3f1), so the two can never differ.
 const APP_ORIGIN = appOrigin(process.env);
@@ -409,6 +417,7 @@ const logsConfigured = (env: NodeJS.ProcessEnv): boolean =>
 const layersFor = (databases: ReturnType<typeof createDatabases>) =>
   createLayers({
     expectedOrigin: APP_ORIGIN,
+    ...createOperatorPolicyFor(databases.main, process.env),
     trustedProxies: TRUSTED_PROXIES ?? [],
     edgeIpKeys: EDGE_IP_KEYS ?? [],
     rateLimiter: egressLimiter.limiter,
@@ -608,6 +617,8 @@ async function main(): Promise<void> {
       ...createTeacherWorkingCriteriaRoutesFor(databases.main, recordTeaching),
       // The mentor's private notes beside a paragraph of a work (SRV-PREDANO-1).
       ...createTeacherPrivateNotesRoutesFor(databases.main),
+      ...createTeacherStudioRoutesFor(databases.main),
+      ...createStudioExchangeRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
       ...createTeacherReadingProgressRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
@@ -676,6 +687,9 @@ async function main(): Promise<void> {
       // SRV-NF6-SIFRA: the note to self sealed on the device and the wrapped note key (B2).
       ...createSelfNoteSealedRoutesFor(databases.main),
       ...createNotificationsRoutesFor(databases.main, reminderCooldown),
+      // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution (in the application;
+      // by e-mail only with a key, a provider and an address book, none of which is given here).
+      ...createInstitutionAnnouncementRoutesFor(databases.main, process.env),
       // SRV-OBAV-ARHIVA: archive, snooze and muted kinds per account.
       ...createNotificationsArchiveRoutesFor(databases.main),
       // SRV-1703: delayed comments (D-51), the comment bank (N-03) and the changes since the last review (N-05).
@@ -800,6 +814,8 @@ async function main(): Promise<void> {
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      // SRV-PUSH: Web Push subscriptions and switches, off until PUSH_ENABLED and the VAPID keys.
+      ...createPushRoutesFor(databases.main, process.env),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and
       // storage as commit; the time is the database's, never the client's.
       // EVID-ZIG-PREDAJE: each receipt is then time stamped (RFC 3161) in the background.
@@ -947,6 +963,9 @@ async function main(): Promise<void> {
       // SRV-ED-1: the teacher editor's template counts and revision plans; the
       // database decides access from the relation to the template or the work.
       ...createTeacherEditorRoutesFor(databases.main),
+      // SRV-PLAN-DORADE: the marks of a revision plan and the student's review
+      // request; the database decides access from the relation to the work.
+      ...createRevisionPlanMarksRoutesFor(databases.main),
       // SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list; any signed-in account
       // sends a request, the database decides who reads the list.
       ...createLektaFacultyRequestRoutesFor(databases.main),

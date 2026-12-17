@@ -588,6 +588,30 @@ export const replay = defineRoute({
             },
           ),
         ),
+        // SRV-VRACANJE-VERZIJE-DNEVNIK: per segment on this page whose revision was recorded
+        // as a restore of an earlier version. Optional for clients of older versions; this
+        // server always sends it.
+        restores: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({
+              kind: Type.Literal("restore"),
+              revision: Positive,
+              restoredFromRevision: Positive,
+            }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose revision the server recorded as a restore " +
+                "of an earlier version (work.restore.post): the revision the segment committed " +
+                "and restoredFromRevision, the earlier revision whose text it put back, always " +
+                "lower. Named only for a segment whose last change has the shape of a restore " +
+                "(source unattributed), so the segment's last change is the restore, to be shown " +
+                "as one, never as typing or a paste. A segment without an entry is not shown as a " +
+                "restore; the same for owner and teacher. Sent on every page since 1.350.0.",
+            },
+          ),
+        ),
         // REPRO-SESIJE-SRV (D-239): the writing sessions of the whole record, first page only.
         // Optional for clients of older versions; this server always sends it.
         sessions: Type.Optional(
@@ -608,6 +632,40 @@ export const replay = defineRoute({
                 "the first and the last segment of the session. Filled on the first page only " +
                 "(empty on every later page and for a record without segments); the same for " +
                 "owner and teacher. Since 1.256.0.",
+            },
+          ),
+        ),
+        // SRV-PRIJEDLOG-DNEVNIK: per segment on this page whose revision holds an accepted
+        // teacher's suggestion. Optional for clients of older versions; this server always sends it.
+        suggestions: Type.Optional(
+          Type.Record(
+            Type.String({ pattern: "^[0-9a-f]{64}$" }),
+            closed({
+              kind: Type.Literal("accepted_suggestion"),
+              suggestionId: Type.String({
+                pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              }),
+              authorRole: Type.Literal("teacher"),
+              anchor: closed({
+                nodeId: Type.String(),
+                quote: Type.String(),
+                prefix: Type.String(),
+                suffix: Type.String(),
+                startHint: Type.Integer(),
+                endHint: Type.Integer(),
+              }),
+              beforeRevision: Count,
+            }),
+            {
+              additionalProperties: false,
+              description:
+                "Per segment hash on this page whose revision is exactly a teacher's suggestion " +
+                "the student owner accepted and applied (an event of the writing log): the id of " +
+                "the suggestion, the role of its author in the relation to the work (never the " +
+                "author), the anchor it was made on and `beforeRevision`, the version before the " +
+                "suggestion. The student's own commit binds it; the teacher writes neither the " +
+                "document nor the chain. A segment without an entry holds no accepted suggestion; " +
+                "the same for owner and teacher. Since 1.345.0.",
             },
           ),
         ),

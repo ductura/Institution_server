@@ -15,6 +15,7 @@ import { teachesCourse, type Account, type Assignment, type State } from "./stat
 
 type Rubrics = Operations["peer-review.round.put"]["body"]["rubrics"];
 type Round = {
+  moderated?: boolean;
   roundId: string;
   opensAt: string;
   dueAt: string;
@@ -23,6 +24,9 @@ type Round = {
   allocatedAt: string | null;
 };
 type Review = {
+  moderation?: "awaiting" | "returned" | "approved";
+  reason?: string | null;
+  response?: string | null;
   reviewId: string;
   byRubric: { key: string; text: string }[];
   general: string | null;
@@ -30,6 +34,7 @@ type Review = {
   withdrawn: { reason: string; at: string } | null;
 };
 type Allocation = {
+  previous?: Set<string>;
   taskId: string;
   reviewerId: string;
   authorId: string;
@@ -147,6 +152,54 @@ const byPerson = (a: { familyName: string; givenName: string; id: string }, b: t
   a.givenName.localeCompare(b.givenName) ||
   a.id.localeCompare(b.id);
 
+const labelled = (round: Round, review: Review) =>
+  review.byRubric.map(({ key, text }) => ({
+    key,
+    text,
+    label: round.rubrics.find((x) => x.key === key)?.label ?? key,
+  }));
+
+function reviewFields(round: Round, review: Review | null) {
+  if (!round.moderated) return {};
+  return {
+    moderated: true,
+    moderation: review?.moderation ?? null,
+    reviewId: review?.reviewId ?? null,
+    byRubric: review ? labelled(round, review) : null,
+    general: review?.general ?? null,
+    reason: review?.reason ?? null,
+    response: review?.withdrawn ? null : (review?.response ?? null),
+  };
+}
+
+function candidate(entry: Entry, id: string) {
+  if (!entry.round?.moderated) return;
+  return entry.allocations.find((a) => a.review?.reviewId === id.toLowerCase())?.review;
+}
+
+/** Give a demo author one approved review from the invented classmates. */
+export function seedReceivedReview(
+  state: State,
+  assignmentId: string,
+  authorId: string,
+  reviewId: string,
+) {
+  const { round, allocations } = entryOf(state, assignmentId);
+  const a = allocations.find(
+    (item) =>
+      item.authorId === authorId && INVENTED.some((student) => student.id === item.reviewerId),
+  );
+  if (!round?.moderated || !a || a.review) throw new Error("Missing unreviewed demo task");
+  a.review = {
+    reviewId,
+    moderation: "approved",
+    byRubric: round.rubrics.map((r) => ({ key: r.key, text: "Izmišljeni osvrt." })),
+    general: null,
+    submittedAt: new Date().toISOString(),
+    withdrawn: null,
+  };
+}
+
 export const PEER_REVIEW_HANDLERS: Handlers = {
   "peer-review.round.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
@@ -158,7 +211,12 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
     if (new Set(body.rubrics.map((c) => c.key)).size !== body.rubrics.length) {
       return { error: "invalid_input" };
     }
+    const moderated = entry.round?.moderated ?? false;
+    if (entry.round && body.moderated !== undefined && body.moderated !== moderated) {
+      return { error: "invalid_input" };
+    }
     entry.round = {
+      ...((body.moderated ?? moderated) ? { moderated: true } : {}),
       roundId: randomUUID(),
       opensAt: body.opensAt,
       dueAt: body.dueAt,
@@ -211,12 +269,14 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = taught(state, account, params.assignmentId);
     if (assignment === null) return { error: "not_found" };
-    const rows = entryOf(state, assignment.id).allocations.map((a) => ({
+    const { round, allocations } = entryOf(state, assignment.id);
+    const rows = allocations.map((a) => ({
+      ...(round?.moderated ? { moderated: true, moderation: a.review?.moderation ?? null } : {}),
       reviewId: a.review?.reviewId ?? null,
       reviewer: person(state, a.reviewerId),
       author: person(state, a.authorId),
       state:
-        a.review === null
+        a.review === null || a.review.moderation === "returned"
           ? ("pending" as const)
           : a.review.withdrawn === null
             ? ("submitted" as const)
@@ -233,6 +293,8 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
       (a) => a.review?.reviewId === params.reviewId.toLowerCase(),
     );
     if (found?.review == null) return { error: "not_found" };
+    if (found.review.moderation && found.review.moderation !== "approved")
+      return { error: "not_found" };
     if (found.review.withdrawn !== null) return { error: "conflict" };
     found.review.withdrawn = { reason: body.reason, at: now.toISOString() };
     return { status: 201, body: { reviewId: found.review.reviewId } };
@@ -250,7 +312,11 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
       .filter((a) => a.reviewerId === account.id)
       .map((a) => ({
         taskId: a.taskId,
-        state: a.review === null ? ("pending" as const) : ("submitted" as const),
+        ...reviewFields(round, a.review),
+        state:
+          a.review === null || a.review.moderation === "returned"
+            ? ("pending" as const)
+            : ("submitted" as const),
         dueAt: round.dueAt,
       }));
     if (tasks.length === 0) return { status: 200, body: { state: "none", tasks: [] } };
@@ -269,6 +335,7 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
       return {
         status: 200,
         body: {
+          ...reviewFields(round, task.review),
           rubrics: round.rubrics,
           document: { blocks: blocksOf(task.authorId) },
         },
@@ -288,14 +355,20 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
       const at = now.toISOString();
       if (at < round.opensAt) return { error: "not_found" };
       if (at >= round.dueAt) return { error: "closed" };
-      if (task.review !== null) return { error: "already_reviewed" };
+      if (task.review?.moderation === "returned") {
+        if (body.previousReviewId?.toLowerCase() !== task.review.reviewId)
+          return { error: "already_reviewed" };
+      } else if (task.review !== null) return { error: "already_reviewed" };
+      else if (body.previousReviewId !== undefined) return { error: "already_reviewed" };
       const sent = body.byRubric.map((c) => c.key).sort();
       const wanted = round.rubrics.map((c) => c.key).sort();
       if (sent.length !== wanted.length || sent.some((key, i) => key !== wanted[i])) {
         return { error: "invalid_input" };
       }
+      if (task.review) (task.previous ??= new Set()).add(task.review.reviewId);
       task.review = {
-        reviewId: fakePeerReviewId(task.taskId),
+        reviewId: task.review ? randomUUID() : fakePeerReviewId(task.taskId),
+        ...(round.moderated ? { moderation: "awaiting" as const } : {}),
         byRubric: body.byRubric.map((c) => ({ key: c.key, text: c.text })),
         general: body.general ?? null,
         submittedAt: at,
@@ -311,13 +384,20 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
     if (assignment === null) return { error: "not_found" };
     const { round, allocations } = entryOf(state, assignment.id);
     const reviews = allocations
-      .filter((a) => a.authorId === account.id && a.review !== null && a.review.withdrawn === null)
+      .filter(
+        (a) =>
+          a.authorId === account.id &&
+          a.review !== null &&
+          a.review.withdrawn === null &&
+          (!round?.moderated || a.review.moderation === "approved"),
+      )
       .map((a) => a.review!)
       .sort(
         (x, y) =>
           x.submittedAt.localeCompare(y.submittedAt) || x.reviewId.localeCompare(y.reviewId),
       )
       .map((r) => ({
+        ...(round?.moderated ? { moderated: true, response: r.response ?? null } : {}),
         reviewId: r.reviewId,
         byRubric: r.byRubric.map((c) => ({
           key: c.key,
@@ -328,5 +408,61 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
         submittedAt: r.submittedAt,
       }));
     return { status: 200, body: { reviews } };
+  },
+  "peer-review.review.get": ({ state, account, params }) => {
+    if (!account) return { error: "unauthorized" };
+    const assignment = taught(state, account, params.assignmentId);
+    if (!assignment) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const r = candidate(entry, params.reviewId);
+    if (!entry.round || !r?.moderation) return { error: "not_found" };
+    return {
+      status: 200,
+      body: {
+        reviewId: r.reviewId,
+        byRubric: labelled(entry.round, r),
+        general: r.general,
+        submittedAt: r.submittedAt,
+        moderation: r.moderation,
+        reason: r.reason ?? null,
+        response: r.response ?? null,
+      },
+    };
+  },
+  "peer-review.moderation.post": ({ state, account, params, body, now }) => {
+    if (!account) return { error: "unauthorized" };
+    const assignment = taught(state, account, params.assignmentId);
+    if (!assignment) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const r = candidate(entry, params.reviewId);
+    if (entry.allocations.some((a) => a.previous?.has(params.reviewId.toLowerCase())))
+      return { error: "conflict" };
+    if (!entry.round || !r) return { error: "not_found" };
+    if (r.moderation !== "awaiting" || r.withdrawn) return { error: "conflict" };
+    if (body.action === "return") {
+      if (now.toISOString() >= entry.round.dueAt) return { error: "closed" };
+      r.moderation = "returned";
+      r.reason = body.reason;
+    } else {
+      r.moderation = "approved";
+    }
+    return { status: 201, body: { reviewId: r.reviewId } };
+  },
+  "student.peer-review-response.post": ({ state, account, params, body }) => {
+    if (!account) return { error: "unauthorized" };
+    const assignment = enrolled(state, account, params.assignmentId);
+    if (!assignment) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const r = candidate(entry, params.reviewId);
+    if (
+      !r ||
+      r.moderation !== "approved" ||
+      r.withdrawn ||
+      !entry.allocations.some((a) => a.authorId === account.id && a.review === r)
+    )
+      return { error: "not_found" };
+    if (r.response != null) return { error: "conflict" };
+    r.response = body.response;
+    return { status: 201, body: { reviewId: r.reviewId } };
   },
 };

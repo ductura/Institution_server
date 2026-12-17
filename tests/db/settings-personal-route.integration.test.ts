@@ -165,6 +165,28 @@ const VIEW = [
   "view.works_sort=rok default",
   "view.calendar=tjedan default",
   "view.show_completed=true default",
+  "shortcuts.enabled=true default",
+  "shortcuts.single_key=true default",
+  "shortcuts.preset=standardni default",
+];
+// POST-SRV-OBAVIJESTI-KANALI: channels per group and the reminder days, at their defaults.
+const GROUPS = ["rokovi", "komentari", "predaje", "poruke", "mentorstvo", "ustanova", "sustav"];
+const CHANNELS = [
+  ...GROUPS.map((group) => `notifications.email.${group}=true default`),
+  ...GROUPS.map((group) => `notifications.push.${group}=false default`),
+  "notifications.reminder_offsets=1_3 default",
+];
+// The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
+const REGION = [
+  "locale.time_zone=Europe/Zagreb default",
+  "locale.date_format=dd.mm.yyyy default",
+  "locale.time_format=24h default",
+  "locale.week_start=monday default",
+];
+// The privacy keys (POST-SRV-PRIVATNOST-KLJUCEVI) come after the region keys.
+const PRIVACY = [
+  "privacy.show_presence=true default",
+  "privacy.photo_visibility=institution default",
   "editor.spellcheck=true default",
   "editor.line_width=uobicajeno default",
   "editor.focus_default=false default",
@@ -173,8 +195,11 @@ const VIEW = [
 ];
 const DEFAULTS = [
   "notifications.email=true default",
+  ...CHANNELS,
   "display.reduced_motion=false default",
   ...VIEW,
+  ...REGION,
+  ...PRIVACY,
 ];
 const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
   student: [false, true],
@@ -184,8 +209,11 @@ const OWN: Record<Exclude<Person, "otherStudent">, [boolean, boolean]> = {
 };
 const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
+  ...CHANNELS,
   `display.reduced_motion=${motion} personal`,
   ...VIEW,
+  ...REGION,
+  ...PRIVACY,
 ];
 
 it("lets a student, teacher, administrator and network engineer write only their own rows", async () => {
@@ -222,8 +250,11 @@ it("removes a row so the default holds again, and repeating it changes nothing",
   expect(removed.changed).toEqual(["display.reduced_motion"]);
   expect(shown(removed)).toEqual([
     "notifications.email=false personal",
+    ...CHANNELS,
     "display.reduced_motion=false default",
     ...VIEW,
+    ...REGION,
+    ...PRIVACY,
   ]);
   const again = (await (
     await patch("student", [{ key: "display.reduced_motion", value: null }])

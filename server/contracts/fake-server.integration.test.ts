@@ -35,8 +35,14 @@ function send(
   headers: Record<string, string> = {},
   body: string | Buffer = "",
 ): Promise<Reply> {
+  // Node frames a DELETE body with neither a length nor chunks, as a browser does not:
+  // a DELETE that carries a body (push.subscription.delete, SRV-PUSH) names its length.
+  const framed =
+    method === "DELETE" && body.length > 0 && headers["content-length"] === undefined
+      ? { ...headers, "content-length": String(Buffer.byteLength(body)) }
+      : headers;
   return new Promise((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, method, path, headers }, (res) => {
+    const req = request({ host: "127.0.0.1", port, method, path, headers: framed }, (res) => {
       const chunks: Buffer[] = [];
       res.on("data", (chunk: Buffer) => chunks.push(chunk));
       res.on("end", () =>
@@ -196,6 +202,7 @@ describe("fake server over HTTP", () => {
     // SRV-V17-BANK-EDIT: teacher.comment-bank-entry.put five.
     // SRV-V19-DNEVNIK-UGOVOR: practice.placements.post, practice.entries.post and practice.signoffs.post five each.
     // SRV-V19-RECENZIJA-UGOVOR: peer-review.round.put, peer-review.allocate.post, peer-review.review-withdrawal.post and student.peer-review.post five each.
+    // Moderation and the author response add two writes, five each.
     // SRV-V19-GRUPA-UGOVOR: four mutating team routes five each.
     // SRV-NF4-KASNA-POLJE: institution.assignment-late-submission.put five.
     // SRV-ASIST-PREKIDAC: teacher.course-assistant.put five.
@@ -287,12 +294,34 @@ describe("fake server over HTTP", () => {
     // SRV-PREDANO-3: teacher.reading-progress.put five.
     // NF-O-PRIJAVE-SRV: ops.problem-report-updates.post and
     // support.problem-report-escalations.post five each.
+    // SRV-PUSH: push.subscription.put, push.subscription.delete and push.preferences.put five each.
     // NF-A-UVOZ-NASTAVNIKA-SRV: institution.teacher-imports.post and institution.teacher-import-confirm.post five each.
+    // SRV-PREDANO-5: teacher.text-notes.post, teacher.text-note.patch and
+    // teacher.text-note.delete five each.
     // NF-A-MENTOR-ZAMJENA-SRV: mentorship.substitution.post, mentorship.substitution-decision.post and
     // mentorship.substitution-end.post five each.
     // SRV-PREDANO-4: teacher.work-conclusion.put and teacher.work-conclusion-publish.post five each.
+    // SRV-PLAN-DORADE: work.marked-revision-plans.post and work.revision-plan-review.post five each.
     // SRV-PREDANO-6: teacher.work-conclusion-draft.put and teacher.work-conclusion-packages.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1606);
+    // NF-A-OBAVIJEST-SRV: notifications.institution-announcements.post five.
+    // teacher.studio.put and work.studio-exchange.post add five framing vectors each.
+    // work.submission-acceptance.put adds five framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(1676);
+    expect(
+      VECTORS.filter(
+        (v) =>
+          v.route === "work.submission-acceptance.put" &&
+          v.request.headers?.["content-length"] !== undefined,
+      )
+        .map((v) => v.name)
+        .sort(),
+    ).toEqual([
+      "body-stream-error",
+      "body-timeout",
+      "body-too-large",
+      "content-length-invalid",
+      "content-length-mismatch",
+    ]);
     expect(
       VECTORS.filter(
         (v) =>

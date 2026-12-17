@@ -202,6 +202,7 @@ export function createAddinLinkStore(withActor: WithActor) {
     async revoke(
       token: string,
       assignmentId: string,
+      expectedLinkId?: string,
     ): Promise<{ readonly status: "ok"; readonly link: AddinLinkRow } | AddinRefusal> {
       if (!isId(assignmentId)) return { status: "not_found" };
       return refusing(() =>
@@ -211,6 +212,11 @@ export function createAddinLinkStore(withActor: WithActor) {
             [assignmentId],
           );
           const link = oneLink(rows);
+          // Check the row actually changed, inside the transaction. Throwing
+          // makes withActor roll back before refusing maps the error to 404.
+          if (expectedLinkId !== undefined && link.linkId !== expectedLinkId) {
+            throw Object.assign(new Error("add-in link changed"), { code: "ZD404" });
+          }
           if (link.state !== "revoked") throw new Error("unconfirmed add-in revocation");
           return { status: "ok" as const, link };
         }),

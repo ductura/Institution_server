@@ -136,6 +136,13 @@ export {
   WorkEventNotificationsPage,
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
+  DeadlineRequestNotificationsPage,
+  InstitutionAnnouncementNotificationsPage,
+  InstitutionAnnouncementInput,
+  InstitutionAnnouncementSent,
+  institutionAnnouncementPost,
+  notificationsInstitutionAnnouncementsGet,
+  INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
@@ -502,7 +509,25 @@ export {
   teacherPrivateNotesGet,
   teacherPrivateNotesPut,
   teacherPrivateNotesRoutes,
+  StudentTextNote,
+  studentTextNotesGet,
+  TEXT_NOTE_MAX_CHARACTERS,
+  TEXT_NOTES_PER_REVISION,
+  TextNote,
+  TextNoteKind,
+  TextNoteState,
+  TextNoteText,
+  teacherTextNoteDelete,
+  teacherTextNotePatch,
+  teacherTextNotesGet,
+  teacherTextNotesPost,
 } from "./teacher-private-notes.ts";
+export {
+  STUDIO_STATE_BYTES,
+  teacherStudioGet,
+  teacherStudioPut,
+  teacherStudioRoutes,
+} from "./teacher-studio.ts";
 export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
@@ -863,10 +888,12 @@ export {
   INFRASTRUCTURE_RANGES,
   INFRASTRUCTURE_SAMPLE_INTERVAL_MS,
   INFRASTRUCTURE_SERIES_MAX,
+  INFRASTRUCTURE_SERVERS_MAX,
   InfrastructureConnections,
   InfrastructureHost,
   InfrastructureMetrics,
   InfrastructurePoint,
+  InfrastructureServer,
   infrastructureMetricsGet,
   infrastructureMetricsRoutes,
   type InfrastructureConnectionState,
@@ -934,6 +961,15 @@ export {
 } from "./stanje-app.ts";
 // SRV-GDOCS: import from and export to Google Docs, off behind a switch.
 export { gdocsConnectPost, gdocsRoutes, gdocsStatusGet, workGdocsExportPost } from "./gdocs.ts";
+// SRV-PUSH: Web Push subscriptions and switches, off behind a switch.
+export {
+  pushPreferencesGet,
+  pushPreferencesPut,
+  pushRoutes,
+  pushStatusGet,
+  pushSubscriptionDelete,
+  pushSubscriptionPut,
+} from "./push.ts";
 // SRV-ED-1: the teacher editor's template counts and revision plans.
 export {
   COMMENT_BANK_MAX,
@@ -968,3 +1004,18 @@ export {
   WORK_CONCLUSION_MAX_LENGTH,
   workConclusionRoutes,
 } from "./work-conclusion.ts";
+// SRV-PLAN-DORADE: the revision plan with marked comments and the student's review request.
+export {
+  MarkedRevisionPlan,
+  MarkedRevisionPlanItem,
+  markedRevisionPlansPost,
+  REVISION_PLAN_LABELS,
+  REVISION_PLAN_PRIORITIES,
+  REVISION_PLAN_REVIEW_MESSAGE_MAX,
+  RevisionPlanMark,
+  revisionPlanMarksGet,
+  revisionPlanMarksRoutes,
+  RevisionPlanReview,
+  revisionPlanReviewPost,
+} from "./revision-plan-marks.ts";
+export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";
