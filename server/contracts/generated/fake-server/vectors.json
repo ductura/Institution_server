@@ -86462,7 +86462,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.362.0",
+        "apiVersion": "1.363.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -86478,7 +86478,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.362.0",
+        "apiVersion": "1.363.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -152610,6 +152610,661 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-0000005c0010"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-minutes-export.get",
+    "name": "exported",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store",
+        "content-disposition": "attachment; filename=\"zapisnik-konzultacija-2026-12-10.json\""
+      },
+      "body": {
+        "format": "ductura.consultation-minutes.v1",
+        "work": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c",
+        "heldOn": "2026-12-10",
+        "heldAt": "2026-12-10T09:00:00.000Z",
+        "revision": 3,
+        "topic": "Tema konzultacije o uvodu",
+        "agreement": "Dogovoreno: dopuniti uvod.",
+        "additions": [
+          {
+            "text": "Dopuna: dodati izvor.",
+            "createdAt": "2026-12-10T09:20:00.000Z"
+          }
+        ],
+        "tasks": [
+          {
+            "text": "Dopuniti uvod",
+            "kind": "student_task",
+            "dueOn": "2026-12-20"
+          },
+          {
+            "text": "Pregledati literaturu",
+            "kind": null,
+            "dueOn": null
+          }
+        ],
+        "teacherConfirmedAt": "2026-12-10T09:30:00.000Z",
+        "studentAnswer": {
+          "state": "objected",
+          "objection": "Rok je prekratak.",
+          "answeredAt": "2026-12-11T08:00:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-minutes-export.get",
+    "name": "exported-unanswered-empty",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store",
+        "content-disposition": "attachment; filename=\"zapisnik-konzultacija-2026-12-10.json\""
+      },
+      "body": {
+        "format": "ductura.consultation-minutes.v1",
+        "work": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c",
+        "heldOn": "2026-12-10",
+        "heldAt": null,
+        "revision": 3,
+        "topic": "Tema konzultacije o uvodu",
+        "agreement": "Dogovoreno: dopuniti uvod.",
+        "additions": [],
+        "tasks": [],
+        "teacherConfirmedAt": "2026-12-10T09:30:00.000Z",
+        "studentAnswer": null
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-minutes-export.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000003735570"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-minutes-export.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000003735571"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-minutes-export.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000003735572"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "confirmed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "confirmedAt": "2026-12-17T10:30:00.000Z",
+        "additionCount": 2,
+        "taskCount": 3
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000003735554"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000003735555"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000003735556"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "16385"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000003735557"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "22"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000003735558"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000003735559"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "9999"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000003735560"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "22"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000003735561"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000003735562"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000003735563"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000003735564"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000003735565"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmation.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000003735566"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmations.get",
+    "name": "two-confirmed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "confirmations": [
+          {
+            "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c",
+            "confirmedAt": "2026-12-10T09:15:00.000Z",
+            "additionCount": 0,
+            "taskCount": 1
+          },
+          {
+            "recordId": "7c9d0e1f-2a3b-4c5d-8e6f-1a2b3c4d5e6f",
+            "confirmedAt": "2026-12-17T10:30:00.000Z",
+            "additionCount": 2,
+            "taskCount": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmations.get",
+    "name": "none-confirmed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "confirmations": []
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmations.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000003735567"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmations.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000003735568"
+      }
+    }
+  },
+  {
+    "route": "teacher.consultation-record-confirmations.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000003735569"
       }
     }
   },
