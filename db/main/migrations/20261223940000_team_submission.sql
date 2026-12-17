@@ -435,6 +435,6 @@ REVOKE CREATE ON SCHEMA app, collaboration, institution, assistant FROM ductus_i
 -- again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-3 (20261223400000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'NF-S-TIM-DOK-SRV-3 (20261223940000) does not go down; recreate the local database';
 END
 $$;

@@ -34,6 +34,12 @@ Baza je `20261221790000_addin_link.sql` (tablice `institution.addin_link` i `ins
 
 Oblik veze: `{linkId, state: "pending"|"expired"|"paired"|"revoked", source, codeExpiresAt, createdAt, pairedAt, revokedAt}`. Oblik zapisa: `{recordId, linkId, kind, trigger, characters, source, receivedAt}`; `characters` je za snimku broj kodnih točaka teksta (broji baza), za lijepljenje prijavljena duljina.
 
+## Prekid potvrđene veze
+
+Prvo objaviti poslužitelj na svim instancama, zatim web. Uspješan odgovor na `student.addin-link.get` nosi zaglavlje `Ductura-Link-Guard: 1`. Studentska stranica `AddinWordPage` prije prekida provjerava podršku i u zahtjevu `DELETE` šalje jedno zaglavlje `Ductura-Expected-Link-Id` s UUID-om veze koju je student potvrdio. Posrednik mora proslijediti oba zaglavlja.
+
+Neispravno ili ponovljeno zaglavlje daje `404 not_found`. Ako je netko u međuvremenu zamijenio vezu, poslužitelj provjerava identifikator promijenjenog retka unutar transakcije, poništava promjenu i vraća isti odgovor. Stari klijenti bez zaglavlja i dalje prekidaju trenutačnu vezu. To ograničenje vrijedi i ako posrednik ukloni zaglavlje zahtjeva.
+
 ## Provjera izvora (origin)
 
 Dvije rute dodatka nisu na popisu provjere `Origin` (`ADDIN_ROUTES` u `server/http/mutation-request.ts`, zatvoren popis vezan testom uz ugovor): proširenje za LibreOffice nije preglednik i ne šalje `Origin`, a nijedna od njih ne čita kolačić, pa zahtjev s tuđe stranice ne dobiva ništa što izravan zahtjev nema. Studentove rute ostaju pod punom provjerom. Okno dodatka za Word poslužuje se s izvora Ducture, pa ne treba CORS.

@@ -1,4 +1,4 @@
-import type { ActorTransaction } from "../../database/index.ts";
+import { isSuggestionAnchorAt, type ActorTransaction } from "../../database/index.ts";
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
@@ -13,8 +13,10 @@ const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, 
 // quote in one call, bound to the live state the anchor was checked on.
 const CREATE_WITH_SUGGESTION =
   "SELECT collaboration.create_suggestion_comment($1, $2, $3::jsonb, $4, $5, $6) AS id";
+const CREATE_WITH_KIND =
+  "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
 export const ACTS = {
-  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion"] },
+  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion", "kind"] },
   reply: { keys: ["threadId", "body"], sql: "SELECT collaboration.reply_comment($1, $2) AS id" },
   resolve: { keys: ["threadId"], sql: "SELECT collaboration.resolve_thread($1)" },
   reopen: { keys: ["threadId"], sql: "SELECT collaboration.reopen_thread($1)" },
@@ -68,7 +70,7 @@ async function checkAnchorAt(
   tx: ActorTransaction,
   documentId: unknown,
   anchor: Anchor,
-): Promise<{ status: 200; hash: string; v1: boolean } | { status: 409 | 422 | 503 }> {
+): Promise<{ status: 200; hash: string; canSuggest: boolean } | { status: 409 | 422 | 503 }> {
   const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
   if (end - start !== quote.length) return { status: 422 };
   // This RPC checks the same relationship as create_comment and selects the
@@ -94,7 +96,7 @@ async function checkAnchorAt(
     ? {
         status: 200,
         hash: snapshot.sha256,
-        v1: snapshot.document.schemaVersion === 1,
+        canSuggest: isSuggestionAnchorAt(snapshot.document, anchor),
       }
     : { status: 409 };
 }
@@ -176,21 +178,32 @@ export async function execute(
   if (action === "create") {
     const { documentId, body, anchor } = input;
     const revision = input.revision ?? null;
+    if (input.kind !== undefined && revision === null) return { status: 422 };
     let hash: string | undefined;
-    let v1 = false;
+    let canSuggest = false;
     if (anchor !== null) {
       const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
       if (checked.status !== 200) return { status: checked.status };
       hash = checked.hash;
-      v1 = checked.v1;
+      canSuggest = checked.canSuggest;
     }
     const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
     // The contract allows a suggestion only with an anchor; an empty text is one.
     if (input.suggestion !== undefined) {
       if (hash === undefined) return { status: 422 };
-      // Only a v1 document takes a suggestion (accept reads v1 only), so a work at
-      // another version answers 409 and nothing is written, as the standalone create.
-      if (!v1) return { status: 409 };
+      // The exact selection must be replaceable without consuming inline atoms.
+      if (!canSuggest) return { status: 409 };
+    }
+    if (input.kind !== undefined) {
+      const { rows } = await tx.query(CREATE_WITH_KIND, [
+        ...params,
+        input.kind,
+        input.suggestion ?? null,
+        input.suggestion === undefined ? null : hash,
+      ]);
+      return { status: 200, body: rows[0] };
+    }
+    if (input.suggestion !== undefined) {
       const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
       return { status: 200, body: rows[0] };
     }

@@ -356,10 +356,10 @@ export function createWebAuthnRoutes(options: WebAuthnRouteOptions): Route[] {
 
 /**
  * The WebAuthn routes as the entry point mounts them (840-3f1): one challenge
- * store per process (one web process, docs/server-map.md), the port and the
- * session activity over the application database, and the origin the
- * pipeline checks. Date.now is not monotonic: a clock set back spoils live
- * challenges, and the client asks again.
+ * store per process (one web process, docs/server-map.md), application reads,
+ * registration and activity, and verified assertion completion over auth.
+ * The origin is the one the pipeline checks. Date.now is not monotonic:
+ * a clock set back spoils live challenges, and the client asks again.
  */
 export function createWebAuthnRoutesFor(
   main: Pick<Databases["main"], "withActor" | "webauthnCredentials">,

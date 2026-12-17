@@ -72,7 +72,7 @@ const GRADING = ["score", "grade", "points", "rank", "rating", "percent", "total
 const anonymous = ["student.peer-review-work.get", "student.peer-reviews-received.get"];
 
 describe("peer review contract", () => {
-  it("has nine routes, none of which changes an existing contract", () => {
+  it("registers peer review and the optional moderation routes", () => {
     expect(IDS).toEqual([
       "peer-review.round.put",
       "peer-review.round.get",
@@ -83,6 +83,9 @@ describe("peer review contract", () => {
       "student.peer-review-work.get",
       "student.peer-review.post",
       "student.peer-reviews-received.get",
+      "peer-review.review.get",
+      "peer-review.moderation.post",
+      "student.peer-review-response.post",
     ]);
     expect(IDS.every((id) => ROUTES.some((r) => r.id === id))).toBe(true);
   });
@@ -98,10 +101,20 @@ describe("peer review contract", () => {
     }
     // The only id a student's answer holds is the one of what they act on.
     expect([...names(route("student.peer-review-tasks.get").responses[0]!.body)].sort()).toEqual([
+      "byRubric",
       "dueAt",
+      "general",
+      "key",
+      "label",
+      "moderated",
+      "moderation",
+      "reason",
+      "response",
+      "reviewId",
       "state",
       "taskId",
       "tasks",
+      "text",
     ]);
     expect([...names(route("student.peer-review.post").responses[0]!.body)]).toEqual(["reviewId"]);
   });
@@ -245,5 +258,59 @@ describe("peer review contract", () => {
     ["an author", { ...review, authorId: "00000000-0000-4000-8000-00000000b301" }],
   ])("refuses a review with %s", (_name, body) => {
     expect(okReview(body)).toBe(false);
+  });
+});
+
+describe("optional peer-review moderation", () => {
+  const valid = (id: string, body: unknown) => Value.Check(route(id).request.body!, body);
+  const reviewId = "00000000-0000-4000-8000-00000000b201";
+  it("only accepts explicit boolean opt-in and a well formed previous attempt id", () => {
+    const round = {
+      opensAt: "2026-04-06T08:00:00.000Z",
+      dueAt: "2026-04-13T20:00:00.000Z",
+      reviewsPerStudent: 1,
+      rubrics: [{ key: "argument", label: "Argument" }],
+    };
+    for (const moderated of [true, false])
+      expect(valid("peer-review.round.put", { ...round, moderated })).toBe(true);
+    expect(valid("peer-review.round.put", { ...round, moderated: "yes" })).toBe(false);
+    const review = { byRubric: [{ key: "argument", text: "Dobar primjer." }] };
+    expect(valid("student.peer-review.post", { ...review, previousReviewId: reviewId })).toBe(true);
+    expect(valid("student.peer-review.post", { ...review, previousReviewId: "stale" })).toBe(false);
+    expect(valid("student.peer-review.post", { ...review, moderation: "approved" })).toBe(false);
+  });
+
+  it("only accepts a private reason for returns and never with an approval", () => {
+    const id = "peer-review.moderation.post";
+    expect(valid(id, { action: "approve" })).toBe(true);
+    expect(valid(id, { action: "return", reason: "a".repeat(600) })).toBe(true);
+    for (const body of [
+      { action: "return" },
+      { action: "return", reason: "  " },
+      { action: "return", reason: "x".repeat(601) },
+      { action: "approve", reason: "x" },
+      { action: "approve", reviewId },
+      { action: "publish" },
+    ])
+      expect(valid(id, body)).toBe(false);
+  });
+
+  it("accepts a bounded anonymous answer without any other fields", () => {
+    const id = "student.peer-review-response.post";
+    expect(valid(id, { response: "a".repeat(4000) })).toBe(true);
+    for (const response of ["", " \n ", "x".repeat(4001), "\u0001", "x\u202ey"]) {
+      expect(valid(id, { response })).toBe(false);
+    }
+    expect(valid(id, { response: "Hvala.", authorId: reviewId })).toBe(false);
+    const fields = names(route("student.peer-reviews-received.get").responses[0]!.body);
+    expect(fields.has("response")).toBe(true);
+    expect(fields.has("reason")).toBe(false);
+    expect(fields.has("moderation")).toBe(false);
+    const overview = names(route("peer-review.teacher-overview.get").responses[0]!.body);
+    for (const key of ["response", "reason", "byRubric", "general"])
+      expect(overview.has(key)).toBe(false);
+    expect(route("peer-review.review.get").access).toBe("course_teacher");
+    expect(route("peer-review.moderation.post").access).toBe("course_teacher");
+    expect(route(id).access).toBe("student_enrolled");
   });
 });

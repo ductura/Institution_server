@@ -119,8 +119,8 @@ describe("security headers (DAN-498, server-map §3 step 6)", () => {
     expect(byKey["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(byKey["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
     expect(byKey["Permissions-Policy"]).toMatch(/^camera=\(\), microphone=\(\)/u);
-    expect(byKey["Content-Security-Policy"]).toBe(
-      "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    expect(byKey["Content-Security-Policy"]).toMatch(
+      /^default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; style-src 'sha256-[A-Za-z0-9+/]+=*'$/u,
     );
     expect(byKey["Cache-Control"]).toBe("no-store");
     expect(Object.isFrozen(SECURITY_HEADERS)).toBe(true);

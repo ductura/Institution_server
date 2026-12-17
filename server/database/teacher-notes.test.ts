@@ -47,29 +47,80 @@ describe("createTeacherNotes: notes", () => {
     });
     expect(run.tokens).toEqual(["t"]);
     expect(run.calls).toHaveLength(1);
-    expect(run.calls[0]!.text).toContain("collaboration.create_teacher_note($1, $2, $3::jsonb)");
-    expect(run.calls[0]!.values).toEqual(["doc-a", "Provjeriti izvor.", JSON.stringify(ANCHOR)]);
+    expect(run.calls[0]!.text).toContain(
+      "collaboration.create_teacher_note_v2($1, $2, $3::jsonb, $4::uuid, $5::uuid)",
+    );
+    expect(run.calls[0]!.values).toEqual([
+      "doc-a",
+      "Provjeriti izvor.",
+      JSON.stringify(ANCHOR),
+      null,
+      null,
+    ]);
   });
 
-  it("sends a null anchor for a note on the whole work", async () => {
+  it("sends a null anchor and no place for a note on the whole work", async () => {
     const run = scripted([{ id: NOTE, createdAt: AT }]);
     await run.port.createNote("t", "doc-a", "Općenito.", null);
-    expect(run.calls[0]!.values).toEqual(["doc-a", "Općenito.", null]);
+    expect(run.calls[0]!.values).toEqual(["doc-a", "Općenito.", null, null, null]);
   });
 
-  it("lists the caller's notes with ISO times and anchors as stored", async () => {
+  it("sends the paragraph or the thread of a note as its own parameter", async () => {
+    const paragraph = scripted([{ id: NOTE, createdAt: AT }]);
+    await paragraph.port.createNote("t", "doc-a", "Odlomak.", null, { paragraphId: ANCHOR.nodeId });
+    expect(paragraph.calls[0]!.values).toEqual(["doc-a", "Odlomak.", null, ANCHOR.nodeId, null]);
+    const thread = scripted([{ id: NOTE, createdAt: AT }]);
+    await thread.port.createNote("t", "doc-a", "Komentar.", null, { threadId: TEMPLATE });
+    expect(thread.calls[0]!.values).toEqual(["doc-a", "Komentar.", null, null, TEMPLATE]);
+  });
+
+  it("lists the caller's notes with ISO times, anchors and places as stored", async () => {
+    const none = { paragraphId: null, threadId: null };
     const run = scripted([
-      { noteId: NOTE, body: "Prva.", anchor: ANCHOR, createdAt: AT },
-      { noteId: TEMPLATE, body: "Druga.", anchor: null, createdAt: AT },
+      { noteId: NOTE, body: "Prva.", anchor: ANCHOR, ...none, createdAt: AT },
+      { noteId: TEMPLATE, body: "Druga.", anchor: null, ...none, createdAt: AT },
+      {
+        noteId: NOTE,
+        body: "Treća.",
+        anchor: null,
+        paragraphId: ANCHOR.nodeId,
+        threadId: null,
+        createdAt: AT,
+      },
+      {
+        noteId: NOTE,
+        body: "Četvrta.",
+        anchor: null,
+        paragraphId: null,
+        threadId: TEMPLATE,
+        createdAt: AT,
+      },
     ]);
+    const at = "2026-11-21T09:00:00.000Z";
     expect(await run.port.listNotes("t", "doc-a")).toEqual({
       status: "ok",
       items: [
-        { noteId: NOTE, body: "Prva.", anchor: ANCHOR, createdAt: "2026-11-21T09:00:00.000Z" },
-        { noteId: TEMPLATE, body: "Druga.", anchor: null, createdAt: "2026-11-21T09:00:00.000Z" },
+        { noteId: NOTE, body: "Prva.", anchor: ANCHOR, ...none, createdAt: at },
+        { noteId: TEMPLATE, body: "Druga.", anchor: null, ...none, createdAt: at },
+        {
+          noteId: NOTE,
+          body: "Treća.",
+          anchor: null,
+          paragraphId: ANCHOR.nodeId,
+          threadId: null,
+          createdAt: at,
+        },
+        {
+          noteId: NOTE,
+          body: "Četvrta.",
+          anchor: null,
+          paragraphId: null,
+          threadId: TEMPLATE,
+          createdAt: at,
+        },
       ],
     });
-    expect(run.calls[0]!.text).toContain("collaboration.list_teacher_notes($1)");
+    expect(run.calls[0]!.text).toContain("collaboration.list_teacher_notes_v2($1)");
     expect(run.calls[0]!.values).toEqual(["doc-a"]);
   });
 
@@ -196,8 +247,16 @@ describe("createTeacherNotes: refusals", () => {
   });
 
   it("is unavailable for a listed row of an unexpected shape", async () => {
-    const note = scripted([{ noteId: NOTE, body: "x", anchor: [1], createdAt: AT }]);
+    const none = { paragraphId: null, threadId: null };
+    const note = scripted([{ noteId: NOTE, body: "x", anchor: [1], ...none, createdAt: AT }]);
     expect(await note.port.listNotes("t", "doc-a")).toEqual({ status: "unavailable" });
+    // A row of the old RPC, without the places, is not taken for a note on the work.
+    const old = scripted([{ noteId: NOTE, body: "x", anchor: null, createdAt: AT }]);
+    expect(await old.port.listNotes("t", "doc-a")).toEqual({ status: "unavailable" });
+    const place = scripted([
+      { noteId: NOTE, body: "x", anchor: null, paragraphId: 7, threadId: null, createdAt: AT },
+    ]);
+    expect(await place.port.listNotes("t", "doc-a")).toEqual({ status: "unavailable" });
     const template = scripted([
       { templateId: TEMPLATE, kind: "ocjena", body: "x", label: null, createdAt: AT },
     ]);

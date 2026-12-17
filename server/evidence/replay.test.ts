@@ -8,11 +8,16 @@ import type {
   ReplayHead as EvidenceChainHeadV2,
   ReplayResolutionReader,
   ReplayResolutionsResult,
+  ReplayRestoreReader,
+  ReplayRestoresResult,
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySessionsResult,
   ReplaySource,
   ReplaySourceResult,
+  ReplaySuggestionEvent,
+  ReplaySuggestionReader,
+  ReplaySuggestionsResult,
 } from "../database/index.ts";
 import {
   canonicalEvidenceSegmentV2,
@@ -41,6 +46,7 @@ import {
   isReplayDocumentId,
   readReplayPage,
   type ReplayPage,
+  restoreShaped,
   sessionsOf,
 } from "./replay.ts";
 
@@ -64,7 +70,7 @@ const STORED_SESSIONS = new Map<string, ReplaySegmentSession>();
  * first starts from revision 0 unless `initial` says otherwise.
  */
 async function buildRecord(
-  segments: { initial?: string; text?: string }[],
+  segments: { initial?: string; text?: string; source?: "editor" | "unattributed" }[],
   documentId = DOCUMENT,
 ): Promise<Stored> {
   const payloads: string[] = [];
@@ -91,7 +97,7 @@ async function buildRecord(
       events: [
         {
           sequence,
-          source: "editor",
+          source: segment.source ?? "editor",
           steps: [
             {
               stepType: "replace",
@@ -191,6 +197,30 @@ function sessionReaderOf(answer?: ReplaySessionsResult) {
   } satisfies ReplaySessionReader;
 }
 const SESSIONS = sessionReaderOf();
+
+/** SRV-PRIJEDLOG-DNEVNIK: a reader that answers `answer` for DOCUMENT only. */
+function suggestionReaderOf(answer: ReplaySuggestionsResult) {
+  return {
+    readSuggestions: vi.fn(async (documentId: string) =>
+      documentId === DOCUMENT
+        ? structuredClone(answer)
+        : ({ status: "found", events: [] } as ReplaySuggestionsResult),
+    ),
+  } satisfies ReplaySuggestionReader;
+}
+const NO_SUGGESTIONS = suggestionReaderOf({ status: "found", events: [] });
+
+/** SRV-VRACANJE-VERZIJE-DNEVNIK: a restore reader that answers `answer`, for DOCUMENT only. */
+function restoresOf(answer: ReplayRestoresResult) {
+  return {
+    readRestores: vi.fn(async (documentId: string) =>
+      documentId === DOCUMENT
+        ? structuredClone(answer)
+        : ({ status: "found", marks: [] } as ReplayRestoresResult),
+    ),
+  } satisfies ReplayRestoreReader;
+}
+const NO_RESTORES = restoresOf({ status: "found", marks: [] });
 /** The one session of a first page of `count` built segments. */
 const oneSession = (count: number) => [
   { number: 1, firstIndex: 0, lastIndex: count - 1, startedAt: MINUTE, endedAt: MINUTE },
@@ -203,9 +233,11 @@ async function page(
   pin: EvidenceChainHeadV2 | null = null,
   resolutions: ReplayResolutionReader = NONE,
   sessions: ReplaySessionReader = SESSIONS,
+  suggestions: ReplaySuggestionReader = NO_SUGGESTIONS,
+  restores: ReplayRestoreReader = NO_RESTORES,
 ) {
   const result = await readReplayPage(
-    { source, payloads, resolutions, sessions },
+    { source, payloads, resolutions, sessions, suggestions, restores },
     DOCUMENT,
     from,
     pin,
@@ -232,7 +264,9 @@ describe("readReplayPage (DAN-344 R3)", () => {
       segments: record.payloads,
       resumeDocuments: {},
       resolutions: {},
+      restores: {},
       sessions: oneSession(3),
+      suggestions: {},
     });
     expect(source.readCheckpoints).not.toHaveBeenCalled();
     // No institution, package, receipt or reader in the page.
@@ -250,6 +284,8 @@ describe("readReplayPage (DAN-344 R3)", () => {
         payloads: store,
         resolutions: NONE,
         sessions: SESSIONS,
+        suggestions: NO_SUGGESTIONS,
+        restores: NO_RESTORES,
       },
       DOCUMENT,
       0,
@@ -261,6 +297,8 @@ describe("readReplayPage (DAN-344 R3)", () => {
         payloads: store,
         resolutions: NONE,
         sessions: SESSIONS,
+        suggestions: NO_SUGGESTIONS,
+        restores: NO_RESTORES,
       },
       DOCUMENT,
       0,
@@ -351,6 +389,8 @@ describe("readReplayPage (DAN-344 R3)", () => {
           payloads: store,
           resolutions: NONE,
           sessions: SESSIONS,
+          suggestions: NO_SUGGESTIONS,
+          restores: NO_RESTORES,
         },
         " doc",
         0,
@@ -746,7 +786,14 @@ describe("isReplayDocumentId (DAN-818)", () => {
       const payloads = { readImmutable: vi.fn() };
       expect(
         await readReplayPage(
-          { source, payloads, resolutions: NONE, sessions: SESSIONS },
+          {
+            source,
+            payloads,
+            resolutions: NONE,
+            sessions: SESSIONS,
+            suggestions: NO_SUGGESTIONS,
+            restores: NO_RESTORES,
+          },
           documentId,
           0,
           null,
@@ -1182,5 +1229,363 @@ describe("readReplayPage with the writing sessions of the record (REPRO-SESIJE-S
     };
     expect((await page(listed, await storeOf(record), 0, null, marks, sessions)).status).toBe("ok");
     expect(order).toStrictEqual(["source", "resolutions", "sessions"]);
+  });
+});
+
+describe("readReplayPage with the accepted teacher's suggestions (SRV-PRIJEDLOG-DNEVNIK)", () => {
+  const SUGGESTION = "0e4a5b6c-7d8e-4f90-8a1b-2c3d4e5f6a7b";
+  const ANCHOR = {
+    nodeId: "0f1e2d3c-4b5a-4968-8776-655443322110",
+    quote: "tri trga",
+    prefix: "ima ",
+    suffix: ".",
+    startHint: 20,
+    endHint: 28,
+  };
+  const event = (segmentHash: string, revision: number): ReplaySuggestionEvent => ({
+    segmentHash,
+    suggestionId: SUGGESTION,
+    authorRole: "teacher",
+    anchor: ANCHOR,
+    revision,
+    beforeRevision: revision - 1,
+  });
+
+  it("names the event at its segment, with the version before it, the same for every reader", async () => {
+    const record = await buildRecord([{}, {}, {}]);
+    const store = await storeOf(record);
+    const reader = suggestionReaderOf({
+      status: "found",
+      events: [event(record.hashes[1] as string, 2)],
+    });
+    const first = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(first.status === "ok" && first.page.suggestions).toStrictEqual({
+      [record.hashes[1] as string]: {
+        kind: "accepted_suggestion",
+        suggestionId: SUGGESTION,
+        authorRole: "teacher",
+        anchor: ANCHOR,
+        beforeRevision: 1,
+      },
+    });
+    // The segment bytes are as stored: the event is beside the chain, never in it.
+    expect(first.status === "ok" && first.page.segments).toStrictEqual(record.payloads);
+    const again = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(again).toStrictEqual(first);
+  });
+
+  it("names only the events of segments on this page", async () => {
+    const record = await buildRecord([{}, {}, {}]);
+    const store = await storeOf(record);
+    const reader = suggestionReaderOf({
+      status: "found",
+      events: [event(record.hashes[0] as string, 1), event(record.hashes[2] as string, 3)],
+    });
+    const pinned = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      1,
+      headOf(record.hashes.slice(0, 2)),
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(pinned.status === "ok" && pinned.page.suggestions).toStrictEqual({});
+    const tail = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      2,
+      headOf(record.hashes),
+      NONE,
+      SESSIONS,
+      reader,
+    );
+    expect(tail.status === "ok" && Object.keys(tail.page.suggestions)).toStrictEqual([
+      record.hashes[2],
+    ]);
+  });
+
+  it("does not read the events when access is refused", async () => {
+    const record = await buildRecord([{}]);
+    const store = await storeOf(record);
+    for (const refused of [{ status: "not_found" }, { status: "unauthenticated" }] as const) {
+      const reader = suggestionReaderOf({ status: "found", events: [] });
+      expect(await page(sourceOf(refused), store, 0, null, NONE, SESSIONS, reader)).toStrictEqual(
+        refused,
+      );
+      expect(reader.readSuggestions).not.toHaveBeenCalled();
+    }
+  });
+
+  it("fails the whole page, never a page without its events, when they cannot be read", async () => {
+    const record = await buildRecord([{}, {}]);
+    const store = await storeOf(record);
+    const read = (reader: ReplaySuggestionReader) =>
+      page(sourceOf(found(record.hashes)), store, 0, null, NONE, SESSIONS, reader);
+    expect(await read(suggestionReaderOf({ status: "unauthenticated" }))).toStrictEqual({
+      status: "unauthenticated",
+    });
+    expect(
+      await read(suggestionReaderOf({ status: "unavailable", reason: "suggestions_malformed" })),
+    ).toStrictEqual({ status: "unavailable", reason: "suggestions_unavailable" });
+    expect(
+      await read({
+        readSuggestions: vi.fn(async () => {
+          throw new Error("connection lost");
+        }),
+      }),
+    ).toStrictEqual({ status: "unavailable", reason: "suggestions_unavailable" });
+  });
+});
+
+describe("readReplayPage with the restores of the record (SRV-VRACANJE-VERZIJE-DNEVNIK)", () => {
+  it("names the revision and the revision restored from for each restore on this page, and only those", async () => {
+    const record = await buildRecord([{}, {}, { source: "unattributed" }]);
+    const store = await storeOf(record);
+    const restores = restoresOf({
+      status: "found",
+      marks: [
+        { segmentHash: record.hashes[2] as string, revision: 3, restoredFromRevision: 1 },
+        // A mark of no listed segment is never shown.
+        { segmentHash: docHash(43), revision: 9, restoredFromRevision: 2 },
+      ],
+    });
+    const first = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
+    expect(first.status === "ok" && first.page.restores).toStrictEqual({
+      [record.hashes[2] as string]: { kind: "restore", revision: 3, restoredFromRevision: 1 },
+    });
+    expect(restores.readRestores).toHaveBeenCalledWith(DOCUMENT);
+    // A restore is not a conflict resolution: the other marks stay as they are.
+    expect(first.status === "ok" && first.page.resolutions).toStrictEqual({});
+
+    // A later page names only its own segments, and a pinned head nothing past it.
+    const later = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      2,
+      headOf(record.hashes),
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
+    expect(later.status === "ok" && later.page.restores).toStrictEqual({
+      [record.hashes[2] as string]: { kind: "restore", revision: 3, restoredFromRevision: 1 },
+    });
+    const pinned = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      1,
+      headOf(record.hashes.slice(0, 2)),
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
+    expect(pinned.status === "ok" && pinned.page).toMatchObject({
+      segments: record.payloads.slice(1, 2),
+      restores: {},
+    });
+  });
+
+  it("keeps the segment bytes unchanged and gives every reader the same page", async () => {
+    const record = await buildRecord([{}, { source: "unattributed" }]);
+    const store = await storeOf(record);
+    const answer: ReplayRestoresResult = {
+      status: "found",
+      marks: [{ segmentHash: record.hashes[1] as string, revision: 2, restoredFromRevision: 1 }],
+    };
+    const owner = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restoresOf(answer),
+    );
+    const teacher = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restoresOf(answer),
+    );
+    expect(owner).toStrictEqual(teacher);
+    expect(owner.status === "ok" && owner.page.segments).toStrictEqual(record.payloads);
+    expect(owner.status === "ok" && owner.body).toContain(
+      `"restores":{"${record.hashes[1]}":{"kind":"restore","restoredFromRevision":1,"revision":2}}`,
+    );
+  });
+
+  it("never marks a segment whose last change is not a restore's, even when the record names it", async () => {
+    // Review of #1655: app.revision_restore_record records the lowest later
+    // revision with the restored text, which can be one typing brought back to
+    // it (type a word, delete it). That typed segment is never shown as a restore.
+    const record = await buildRecord([{}, {}, {}, { source: "unattributed" }]);
+    const store = await storeOf(record);
+    const restores = restoresOf({
+      status: "found",
+      marks: [
+        { segmentHash: record.hashes[2] as string, revision: 3, restoredFromRevision: 1 },
+        { segmentHash: record.hashes[3] as string, revision: 4, restoredFromRevision: 2 },
+      ],
+    });
+    const result = await page(
+      sourceOf(found(record.hashes)),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
+    expect(result.status === "ok" && result.page.restores).toStrictEqual({
+      [record.hashes[3] as string]: { kind: "restore", revision: 4, restoredFromRevision: 2 },
+    });
+  });
+
+  it("takes the shape of a restore from the last change of a segment only", () => {
+    const of = (...sources: string[]) =>
+      restoreShaped({ events: sources.map((source) => ({ source })) });
+    expect(of("unattributed")).toBe(true);
+    expect(of("editor", "unattributed")).toBe(true);
+    for (const other of [
+      "editor",
+      "paste",
+      "drop",
+      "cut",
+      "composition",
+      "keyless-input",
+      "system-replacement",
+    ]) {
+      expect(of(other)).toBe(false);
+      expect(of("unattributed", other)).toBe(false);
+    }
+    expect(of()).toBe(false);
+  });
+
+  it("does not read the restores when access is refused or the record is empty", async () => {
+    const record = await buildRecord([{}]);
+    const store = await storeOf(record);
+    for (const refused of [{ status: "not_found" }, { status: "unauthenticated" }] as const) {
+      const restores = restoresOf({ status: "found", marks: [] });
+      expect(
+        await page(sourceOf(refused), store, 0, null, NONE, SESSIONS, NO_SUGGESTIONS, restores),
+      ).toStrictEqual(refused);
+      expect(restores.readRestores).not.toHaveBeenCalled();
+    }
+    const restores = restoresOf({ status: "found", marks: [] });
+    const empty = await page(
+      sourceOf(found([])),
+      store,
+      0,
+      null,
+      NONE,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
+    expect(empty.status === "ok" && empty.page.restores).toStrictEqual({});
+    expect(restores.readRestores).not.toHaveBeenCalled();
+  });
+
+  it("fails the whole page, never a page without its restores, when they cannot be read", async () => {
+    const record = await buildRecord([{}, {}]);
+    const store = await storeOf(record);
+    const at = (restores: ReplayRestoreReader) =>
+      page(
+        sourceOf(found(record.hashes)),
+        store,
+        0,
+        null,
+        NONE,
+        SESSIONS,
+        NO_SUGGESTIONS,
+        restores,
+      );
+    expect(await at(restoresOf({ status: "unauthenticated" }))).toStrictEqual({
+      status: "unauthenticated",
+    });
+    expect(
+      await at(restoresOf({ status: "unavailable", reason: "restores_malformed" })),
+    ).toStrictEqual({ status: "unavailable", reason: "restores_unavailable" });
+    const throwing: ReplayRestoreReader = {
+      readRestores: vi.fn(async () => {
+        throw new Error("connection lost");
+      }),
+    };
+    expect(await at(throwing)).toStrictEqual({
+      status: "unavailable",
+      reason: "restores_unavailable",
+    });
+  });
+
+  it("reads the restores after the listing and the resolutions", async () => {
+    const record = await buildRecord([{}]);
+    const order: string[] = [];
+    const source = sourceOf(found(record.hashes));
+    const readSource = source.readSource;
+    const listed = {
+      ...source,
+      readSource: vi.fn(async (documentId: string) => {
+        order.push("source");
+        return readSource(documentId);
+      }),
+    } satisfies ReplaySource;
+    const marks: ReplayResolutionReader = {
+      readResolutions: vi.fn(async () => {
+        order.push("resolutions");
+        return { status: "found", marks: [] } as ReplayResolutionsResult;
+      }),
+    };
+    const restores: ReplayRestoreReader = {
+      readRestores: vi.fn(async () => {
+        order.push("restores");
+        return { status: "found", marks: [] } as ReplayRestoresResult;
+      }),
+    };
+    const result = await page(
+      listed,
+      await storeOf(record),
+      0,
+      null,
+      marks,
+      SESSIONS,
+      NO_SUGGESTIONS,
+      restores,
+    );
+    expect(result.status).toBe("ok");
+    expect(order).toStrictEqual(["source", "resolutions", "restores"]);
   });
 });

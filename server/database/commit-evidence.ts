@@ -10,19 +10,22 @@
 // message. Deferred signing (protocol 2, DAN-518) is ported as it is and off
 // unless the caller asks for it.
 //
-// NAS-PROTO-PODRIJETLO-SRV (20261223230000): a new revision from a v4 segment
+// NAS-PROTO-PODRIJETLO-SRV (20261223230000, 20261223890000): a new revision
 // asks collaboration.bind_suggestion_application, in the same transaction, to
-// bind the recorded application of an accepted teacher's suggestion whose
-// base and result are exactly the canonical hashes of the revision before and
-// of this one. The database reads those hashes itself; nothing here is the
-// client's claim. The RPC never raises: an error inside it is rolled back by
-// its own exception block (withActor allows no SAVEPOINT here), so the
-// revision stays committed and simply binds nothing, and a suggestion never
-// costs the student a revision.
+// privately bind the recorded application of an accepted teacher's suggestion
+// whose base and result are exactly the canonical hashes of the revision
+// before and of this one. revision and bound_at freeze that candidate, even
+// while its receipt is pending; neither field publishes a marker. The origin
+// and replay readers require this exact revision's own signed receipt, also
+// after a later commit advances the head. The database reads the hashes itself;
+// nothing here is the client's claim. The RPC never raises: an error inside
+// it is rolled back by its own exception block (withActor allows no SAVEPOINT
+// here), so the revision stays committed and simply binds nothing. A suggestion
+// never costs the student a revision.
 import {
   canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
-  EVIDENCE_SEGMENT_SCHEMA_V4,
+  isEvidenceSegmentSchema,
   type EvidenceReceiptPayloadV2,
   type EvidenceSegmentDescriptorV2,
   isEvidenceReceiptPayloadV2,
@@ -292,15 +295,15 @@ async function pendingReceipt(
 
 /**
  * Binds the application of an accepted suggestion the new revision holds; a
- * v2 or v3 segment never asks. The RPC answers 0 or 1 and contains its own
- * faults; a failure of the call itself is a failure of the transaction, as
+ * validated segment of every supported schema asks. The RPC answers 0 or 1
+ * and contains its own faults; a failure of the call itself is a failure of the transaction, as
  * any other statement of the commit.
  */
 async function bindSuggestionApplication(
   tx: ActorTransaction,
   input: EvidenceCommitInput,
 ): Promise<void> {
-  if (input.descriptor.evidenceSchema !== EVIDENCE_SEGMENT_SCHEMA_V4) return;
+  if (!isEvidenceSegmentSchema(input.descriptor.evidenceSchema)) return;
   await tx.query(BIND_SQL, [input.documentId, input.baseRevision + 1]);
 }
 

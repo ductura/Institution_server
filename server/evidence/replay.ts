@@ -27,12 +27,37 @@
 // (evidence.segment), read through the same viewers and the same cut; nothing
 // of the record is written or changed, and the segment bytes are as stored.
 // No pace, pause or speed is derived from the times (D-239).
+//
+// SRV-VRACANJE-VERZIJE-DNEVNIK (Daniel 13. 12. 2026): the page also names, for
+// each of its segments whose revision the server recorded as a restore of an
+// earlier version (evidence.revision_restore, work.restore.post), that
+// revision and the revision whose text it restored (`restores`). The editor
+// writes a restore as one change of the whole sheet with the source
+// `unattributed`, never `paste`, so neither the steps nor the process summary
+// show it as typing or a paste; this mark says what it was. Read after the
+// listing, through the same viewers and the same cut, like the resolutions.
+// A mark is shown only on a segment whose last change has the shape of a
+// restore (`restoreShaped`): the record names the lowest later revision with
+// the restored text (app.revision_restore_record), which can be a revision
+// typing brought back to that text; such a segment gets no mark, never a
+// wrong one.
+// SRV-PRIJEDLOG-DNEVNIK (owner 13. 12. 2026): the page also names, for each
+// of its segments whose revision holds exactly an accepted teacher's
+// suggestion (the application the student's own commit bound to it), that
+// event of the writing log (`suggestions`): the suggestion, the role of its
+// author in the relation to the work (never the author), its anchor and the
+// revision before it, the version "before the suggestion". Read after the
+// listing through the same viewers and the same cut, as the resolutions;
+// the segment bytes and the chain are as stored, and nothing is inferred of
+// who wrote the rest of the text.
 import type {
   ReplayHead,
   ReplayResolutionReader,
+  ReplayRestoreReader,
   ReplaySegmentSession,
   ReplaySessionReader,
   ReplaySource,
+  ReplaySuggestionReader,
 } from "../database/index.ts";
 import {
   canonicalizeJcs,
@@ -84,10 +109,20 @@ export type ReplayReaderDeps = {
   readonly resolutions: ReplayResolutionReader;
   /** Bound to the same session as `source`; the writing session of each segment. */
   readonly sessions: ReplaySessionReader;
+  /** Bound to the same session as `source`; the restores of the record. */
+  readonly restores: ReplayRestoreReader;
+  /** Bound to the same session as `source`; the accepted suggestions the record holds. */
+  readonly suggestions: ReplaySuggestionReader;
 };
 
 /** F4-EDI-R05-SRV: the text of this device kept over the revision `conflictBaseRevision`. */
 export type ReplayResolution = { kind: "keep_local"; conflictBaseRevision: number };
+
+/**
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: the segment committed `revision`, which the
+ * server recorded as a restore of the text of `restoredFromRevision`.
+ */
+export type ReplayRestore = { kind: "restore"; revision: number; restoredFromRevision: number };
 
 /**
  * REPRO-SESIJE-SRV: one writing session of the record. `number` counts from
@@ -103,6 +138,26 @@ export type ReplaySession = {
   endedAt: string;
 };
 
+/**
+ * SRV-PRIJEDLOG-DNEVNIK: the event "accepted teacher's suggestion" of one
+ * segment. The segment's revision is exactly the suggestion applied to
+ * `beforeRevision`, the version before it.
+ */
+export type ReplaySuggestion = {
+  kind: "accepted_suggestion";
+  suggestionId: string;
+  authorRole: "teacher";
+  anchor: {
+    nodeId: string;
+    quote: string;
+    prefix: string;
+    suffix: string;
+    startHint: number;
+    endHint: number;
+  };
+  beforeRevision: number;
+};
+
 export type ReplayPage = {
   replayFormat: typeof REPLAY_FORMAT;
   segmentCount: number;
@@ -116,8 +171,12 @@ export type ReplayPage = {
   resumeDocuments: Record<string, string>;
   /** Per segment on this page that was committed over a conflict: what it resolved. */
   resolutions: Record<string, ReplayResolution>;
+  /** Per segment on this page whose revision was recorded as a restore: what it restored. */
+  restores: Record<string, ReplayRestore>;
   /** Only on the first page: every writing session of the record up to `head`; else empty. */
   sessions: ReplaySession[];
+  /** Per segment on this page whose revision holds an accepted teacher's suggestion. */
+  suggestions: Record<string, ReplaySuggestion>;
 };
 
 export type ReplayUnavailableReason =
@@ -128,7 +187,9 @@ export type ReplayUnavailableReason =
   | "segment_mismatch"
   | "checkpoints_unavailable"
   | "resolutions_unavailable"
+  | "restores_unavailable"
   | "sessions_unavailable"
+  | "suggestions_unavailable"
   | "start_missing";
 
 export type ReplayReadResult =
@@ -213,6 +274,19 @@ export function sessionsOf(
 }
 
 /**
+ * SRV-VRACANJE-VERZIJE-DNEVNIK: whether the last change of a segment has the
+ * shape the editor gives a restore (WEB restore-editor.ts: one change of the
+ * whole sheet, source `unattributed`, ORIG-VRSTA-WEB). Typing, a paste or any
+ * other source that happens to bring the text back to an earlier revision is
+ * never shown as a restore. The last event, because the restore is what the
+ * segment's revision ends with; text typed before it in the same segment is
+ * replaced by it.
+ */
+export function restoreShaped(segment: { events: readonly { source: string }[] }): boolean {
+  return segment.events.at(-1)?.source === "unattributed";
+}
+
+/**
  * `pin` is null for the first page and the head that page reported for every
  * later one; any other pairing is answered like an index that does not exist.
  */
@@ -249,7 +323,9 @@ export async function readReplayPage(
     segments: [],
     resumeDocuments: {},
     resolutions: {},
+    restores: {},
     sessions: [],
+    suggestions: {},
   };
   if (hashes.length === 0) {
     return from === 0 ? { status: "ok", body: canonicalizeJcs(page) } : { status: "not_found" };
@@ -294,6 +370,8 @@ export async function readReplayPage(
     previous = before.verified;
   }
   const resumeHashes = new Set<string>();
+  // The segments on this page whose last change is a restore's (restoreShaped).
+  const restoreShapedHashes = new Set<string>();
   let pageBytes = 0;
   let index = from;
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -313,6 +391,7 @@ export async function readReplayPage(
     if (page.segments.length > 0 && pageBytes + cost > MAX_REPLAY_PAGE_BYTES) break;
     // Verified canonical, so the bytes are valid UTF-8 and this text encodes back to them.
     page.segments.push(decoder.decode(current.bytes));
+    if (restoreShaped(verified.segment)) restoreShapedHashes.add(hashes[index] as string);
     pageBytes += cost;
     if (resumes) resumeHashes.add(initial);
     if (index === 0) start = initial;
@@ -387,6 +466,27 @@ export async function readReplayPage(
     }
   }
 
+  // SRV-VRACANJE-VERZIJE-DNEVNIK: as the resolutions. A restore is recorded
+  // after the revision it names is committed, so a mark can appear on a later
+  // read of the same page; it never disappears, the table is append-only.
+  let restored;
+  try {
+    restored = await deps.restores.readRestores(documentId);
+  } catch {
+    return unavailable("restores_unavailable");
+  }
+  if (restored.status === "unauthenticated") return { status: "unauthenticated" };
+  if (restored.status !== "found") return unavailable("restores_unavailable");
+  for (const mark of restored.marks) {
+    if (restoreShapedHashes.has(mark.segmentHash)) {
+      page.restores[mark.segmentHash] = {
+        kind: "restore",
+        revision: mark.revision,
+        restoredFromRevision: mark.restoredFromRevision,
+      };
+    }
+  }
+
   // REPRO-SESIJE-SRV: the sessions of the whole record, on the first page only.
   // Read after the listing, as the marks: a segment listed is still there
   // unless a submission since cut it, and a record that no longer holds the
@@ -408,6 +508,33 @@ export async function readReplayPage(
       return unavailable("sessions_unavailable");
     }
     page.sessions = sessions;
+  }
+
+  // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
+  // The commit freezes a private candidate; the database reader publishes it
+  // only after that exact revision's own receipt is signed, even if the head
+  // has since advanced. A pending candidate adds no event and does not change
+  // the listed record or this page's success status.
+  // Events of segments not on this page are dropped; a reader that fails
+  // fails the whole page.
+  let accepted;
+  try {
+    accepted = await deps.suggestions.readSuggestions(documentId);
+  } catch {
+    return unavailable("suggestions_unavailable");
+  }
+  if (accepted.status === "unauthenticated") return { status: "unauthenticated" };
+  if (accepted.status !== "found") return unavailable("suggestions_unavailable");
+  for (const event of accepted.events) {
+    if (onPage.has(event.segmentHash)) {
+      page.suggestions[event.segmentHash] = {
+        kind: "accepted_suggestion",
+        suggestionId: event.suggestionId,
+        authorRole: event.authorRole,
+        anchor: event.anchor,
+        beforeRevision: event.beforeRevision,
+      };
+    }
   }
   return { status: "ok", body: canonicalizeJcs(page) };
 }

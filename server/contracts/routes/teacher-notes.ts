@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { CommentText, Id, Instant, TextAnchor, WorkId } from "./comments.ts";
+import { CommentText, Id, Instant, NodeId, TextAnchor, WorkId } from "./comments.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE (Ductus#2063 c.7424165640; D-130, PRODUCT.md
@@ -15,12 +15,29 @@ import { MUTATION_GUARD } from "./shared.ts";
 // part of the access log. Identity, institution and role are never in a body;
 // the RPCs take them from the session. Where the student reads them is a
 // separate decision and not here.
+//
+// SRV-BILJESKE-RAD (Ductus#2074, LAB-EDITOR c.7660784257): a note also stands
+// on a paragraph (paragraphId, a node id without a quoted passage) or on a
+// comment thread of the same work the author can see (threadId), over
+// create_teacher_note_v2 and list_teacher_notes_v2 (20261223760000). At most
+// one of anchor, paragraphId and threadId is set; none is the work as a whole.
+// Both fields are optional and additive, so an older client keeps working; the
+// summaries stay as they were, since contracts:breaking counts a changed
+// summary as breaking. A threadId of no thread, of another work or of another
+// teacher's draft is one answer, 422, as is more than one place.
 
-/** A stored note; the anchor is null for a note on the work as a whole. */
+/** The paragraph of a note, by its node id; null or absent for none. */
+const ParagraphPlace = Type.Optional(Type.Union([NodeId, Type.Null()]));
+/** The comment thread of a note; null or absent for none. */
+const ThreadPlace = Type.Optional(Type.Union([Id, Type.Null()]));
+
+/** A stored note; anchor, paragraphId and threadId all null for a note on the work as a whole. */
 const TeacherNote = closed({
   id: Id,
   text: CommentText,
   anchor: Type.Union([TextAnchor, Type.Null()]),
+  paragraphId: ParagraphPlace,
+  threadId: ThreadPlace,
   createdAt: Instant,
 });
 
@@ -56,7 +73,12 @@ export const workTeacherNotesPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 8 * 1024,
-    body: closed({ text: CommentText, anchor: Type.Union([TextAnchor, Type.Null()]) }),
+    body: closed({
+      text: CommentText,
+      anchor: Type.Union([TextAnchor, Type.Null()]),
+      paragraphId: ParagraphPlace,
+      threadId: ThreadPlace,
+    }),
   },
   responses: [
     {

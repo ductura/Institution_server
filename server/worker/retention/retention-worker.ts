@@ -53,7 +53,18 @@ export type RetentionWorkerDeps = {
   timers?: RetentionTimers;
   intervalMs?: number;
   stallAfter?: number;
+  /**
+   * The prefix of the four log events (`<prefix>.run`, `.failed`, `.stalled`,
+   * `.not_configured`); absent is `worker.retention`. Another runner of
+   * scheduled jobs (the nightly chain check, SRV-DNEVNIK-WORKER-PRAVA) names
+   * its own lines with it.
+   */
+  eventPrefix?: string;
 };
+
+/** The default prefix of the runner's log events. */
+export const RETENTION_EVENT_PREFIX = "worker.retention";
+const EVENT_PREFIX = /^worker\.[a-z][a-z0-9_]{0,39}$/u;
 
 /** What one job did in a pass: a count, or a closed code. */
 export type RetentionRun = {
@@ -133,6 +144,13 @@ export function createRetentionWorker(deps: RetentionWorkerDeps): RetentionWorke
     throw new RangeError("retentionWorker: invalid stallAfter");
   const now = deps.now ?? (() => new Date());
   const timers = deps.timers ?? DEFAULT_TIMERS;
+  const prefix = deps.eventPrefix ?? RETENTION_EVENT_PREFIX;
+  if (typeof prefix !== "string" || !EVENT_PREFIX.test(prefix))
+    throw new TypeError("retentionWorker: invalid eventPrefix");
+  const runEvent = `${prefix}.run`;
+  const failedEvent = `${prefix}.failed`;
+  const stalledEvent = `${prefix}.stalled`;
+  const notConfiguredEvent = `${prefix}.not_configured`;
 
   const done = new Map<string, number>();
   const failures = new Map<string, number>();
@@ -161,13 +179,12 @@ export function createRetentionWorker(deps: RetentionWorkerDeps): RetentionWorke
     if (count !== null) {
       done.set(job.name, slot.getTime());
       failures.set(job.name, 0);
-      log("info", RETENTION_RUN_EVENT, { ...base, count });
+      log("info", runEvent, { ...base, count });
     } else {
       const failed = (failures.get(job.name) ?? 0) + 1;
       failures.set(job.name, failed);
-      log("warn", RETENTION_FAILED_EVENT, { ...base, code });
-      if (failed % stallAfter === 0)
-        log("error", RETENTION_STALLED_EVENT, { ...base, code, failed });
+      log("warn", failedEvent, { ...base, code });
+      if (failed % stallAfter === 0) log("error", stalledEvent, { ...base, code, failed });
     }
     return { ...base, count, code };
   }
@@ -210,8 +227,7 @@ export function createRetentionWorker(deps: RetentionWorkerDeps): RetentionWorke
     start() {
       if (started || stopped) return;
       started = true;
-      if (notConfigured.length > 0)
-        log("warn", RETENTION_NOT_CONFIGURED_EVENT, { jobs: notConfigured });
+      if (notConfigured.length > 0) log("warn", notConfiguredEvent, { jobs: notConfigured });
       schedule(0);
     },
     async stop() {

@@ -287,6 +287,7 @@ export type Comment = {
   readonly threadId: string;
   readonly documentId: string;
   readonly authorId: string;
+  readonly kind?: "must" | "sugg" | "q" | "praise" | null;
   readonly body: string;
   /** The anchor of the thread's first comment, else null. */
   readonly anchor: Record<string, unknown> | null;
@@ -407,6 +408,22 @@ export type FakeFeedbackSnippet = {
   updatedAt: string;
 };
 
+/** A revision plan of a work as the fake keeps it (SRV-ED-1); the steps are the contract's. */
+export type FakeRevisionPlan = {
+  id: string;
+  documentId: string;
+  revision: number;
+  createdAt: string;
+  items: {
+    id: string;
+    position: number;
+    text: string;
+    nodeId: string | null;
+    threadId?: string;
+    steps: Operations["work.revision-plan-steps.post"]["success"]["body"][];
+  }[];
+};
+
 export type State = {
   readonly receiptSigner: ReceiptSigner;
   accounts: Account[];
@@ -493,8 +510,15 @@ export type State = {
     position: number;
     text: string;
     createdAt: string;
+    /** SRV-ED-1 (NAST-5): the kind and the deadline chosen when it was written; null for none. */
+    kind: "agreement" | "student_task" | "teacher_task" | "open_question" | null;
+    dueOn: string | null;
     marks: { done: boolean; at: string }[];
   }[];
+  /** SRV-ED-1: how often each own comment-bank entry was used, by entry id; none is unused. */
+  commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;
+  /** SRV-ED-1 (NAST-4): the revision plans, oldest first; plans, items and steps are only added. */
+  revisionPlans: FakeRevisionPlan[];
   /** The interview preparation of a work (SRV-1530), with the author of each question. */
   workInterviews: Map<
     string,
@@ -828,6 +852,8 @@ export function createState(
     consultationSlots: [],
     mentorshipOpenings: [],
     consultationTasks: [],
+    commentBankUses: new Map(),
+    revisionPlans: [],
     workInterviews: new Map(),
     attachments: [],
     sourceProofCount: 0,
@@ -925,6 +951,12 @@ export type FakeProblemReport = Omit<
 > & {
   readonly reporterId: string;
   statusChangedById: string | null;
+  /** NF-O-PRIJAVE-SRV: when the administrator passed it on; absent or null while not. */
+  escalatedAt?: string | null;
+  /** The operator's state, "open" while absent, and the operator it is assigned to. */
+  operatorState?: "open" | "in_progress" | "resolved";
+  operatorAssigneeId?: string | null;
+  operatorStateChangedAt?: string | null;
 };
 
 /** Three invented reports, one of each kind, so the screens have rows to show. */

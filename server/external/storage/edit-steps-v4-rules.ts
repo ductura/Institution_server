@@ -153,6 +153,7 @@ export function editStepsV4Schema(): Schema {
     marks: {
       bold: {},
       italic: {},
+      underline: {},
       sup: { excludes: "sup sub" },
       sub: { excludes: "sup sub" },
       highlight: { attrs: { color: {} } },

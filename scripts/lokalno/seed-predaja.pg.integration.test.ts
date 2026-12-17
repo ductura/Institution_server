@@ -61,12 +61,12 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         EXISTS (SELECT 1 FROM evidence.document d WHERE d.principal_id = u.id) AS "hasWork"
       FROM identity.user_account u
       WHERE u.oidc_issuer = 'http://localhost:8090'
-        AND u.oidc_subject IN ('demo-student', 'demo-student-2')
+        AND u.oidc_subject IN ('demo-student', 'demo-student-12')
       ORDER BY u.oidc_subject
     `);
     expect(states.rows).toEqual([
       { subject: "demo-student", enrolled: true, hasWork: true },
-      { subject: "demo-student-2", enrolled: false, hasWork: false },
+      { subject: "demo-student-12", enrolled: false, hasWork: false },
     ]);
   } finally {
     await db.close();

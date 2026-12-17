@@ -328,7 +328,55 @@ export const workThesisStagePut = defineRoute({
   errors: writeErrors.filter((spec) => spec.status !== 409),
 });
 
+const submissionId = Type.String({ pattern: "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$" });
+const acceptance = closed({
+  submissionId,
+  revision: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+  acceptedAt: Type.Union([Instant, Type.Null()]),
+});
+const decisionPath = "/api/v1/works/{documentId}/submission-acceptance";
+const decisionInventory = "app/api/works/[documentId]/submission-acceptance/route.ts";
+const decisionResponse = [
+  {
+    status: 200,
+    description: "Current submission and its decision",
+    body: acceptance,
+    headers: noStore,
+  },
+] as const;
+const acceptanceRead = defineRoute({
+  id: "work.submission-acceptance.get",
+  method: "GET",
+  path: decisionPath,
+  inventory: decisionInventory,
+  access: "owner_or_course_teacher",
+  summary:
+    "The student owner and teacher can read acceptance of the live submission. No live submission returns 404.",
+  request: { params: work },
+  responses: decisionResponse,
+  errors: readErrors,
+});
+const acceptanceWrite = defineRoute({
+  id: "work.submission-acceptance.put",
+  method: "PUT",
+  path: decisionPath,
+  inventory: decisionInventory,
+  access: "course_teacher",
+  summary:
+    "The teacher accepts this live submission once. A repeated confirmation returns the original date. A stale submission returns 409.",
+  request: {
+    params: work,
+    body: closed({ submissionId }),
+    contentType: "application/json",
+    maxBodyBytes: 8192,
+  },
+  responses: decisionResponse,
+  errors: writeErrors,
+});
+
 export const thesisRoutes = [
+  acceptanceRead,
+  acceptanceWrite,
   thesisFormsGet,
   thesisFormsPost,
   thesisSettingsGet,

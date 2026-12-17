@@ -12,8 +12,10 @@ import { ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
   createReplayResolutionReader,
+  createReplayRestoreReader,
   createReplaySessionReader,
   createReplaySource,
+  createReplaySuggestionReader,
   type ReplayHead,
   type WithActor,
 } from "../database/index.ts";
@@ -142,6 +144,9 @@ export function createEvidenceReplayRoute(options: EvidenceReplayOptions): Route
             // F4-EDI-R05-SRV (B2): the same session and the same viewers as the source.
             resolutions: createReplayResolutionReader(options.withActor, read.token),
             sessions: createReplaySessionReader(options.withActor, read.token),
+            restores: createReplayRestoreReader(options.withActor, read.token),
+            // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions, through the same viewers.
+            suggestions: createReplaySuggestionReader(options.withActor, read.token),
           },
           body.documentId,
           body.from,

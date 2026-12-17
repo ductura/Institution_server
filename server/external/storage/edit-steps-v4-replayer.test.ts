@@ -191,6 +191,26 @@ function buildRich(): EditStepsV4Document {
 }
 
 describe("ductus-edit-steps-v4 replay (KR-V4-SRV)", () => {
+  it("adds, reloads and removes underline without changing adjacent text", () => {
+    const start = play(zero(), (tr) => tr.insert(1, schema.text("čaj i kruh"))).state;
+    const mark = schema.marks.underline!.create();
+    const marked = play(start, (tr) => tr.addMark(1, 4, mark)).state;
+    const saved = replayer.toCanonical(marked);
+    expect(saved).toMatchObject({
+      nodes: [
+        {
+          children: [
+            { text: "čaj", marks: ["underline"] },
+            { text: " i kruh", marks: [] },
+          ],
+        },
+      ],
+    });
+    const restored = replayer.load(saved);
+    const plain = play(restored, (tr) => tr.removeMark(1, 4, mark)).state;
+    expect(replayer.toCanonical(plain)).toEqual(replayer.toCanonical(start));
+  });
+
   it("replays a browser paragraph split with explicit null variant groups", () => {
     const split = {
       stepType: "replace",

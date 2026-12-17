@@ -1,16 +1,19 @@
 // SRV-8F: the student's acceptance of a suggestion, as a pure function over
-// the live state (a v1 document, the same check as live.document.put). It
+// the live state (a versioned document, as in live.document.put). It
 // returns a new document and the change to record; the document it is given
 // is never touched, so a suggestion alone changes neither the work nor its
 // hash. The student's client publishes the result with its own PUT, so the
 // one writer of the work stays the student (§4.15 invariant 1).
-import { resolveTextAnchor } from "../index.ts";
+import { resolveTextAnchor, type TextAnchor } from "../index.ts";
 import {
   MAX_DOCUMENT_SNAPSHOT_BYTES,
-  validateDocument,
+  marksV4Key,
+  validateVersionedDocument,
   type CanonicalDocument,
-  type InlineNode,
+  type DocumentNodeV4,
+  type InlineNodeV4,
   type NodeId,
+  type VersionedDocument,
 } from "../../document/index.ts";
 import { canonicalizeJcs } from "../../forensics/index.ts";
 
@@ -31,10 +34,10 @@ export type SuggestionChange = {
   readonly inserted: string;
 };
 
-export type ApplyOutcome =
+export type ApplyOutcome<T extends VersionedDocument = VersionedDocument> =
   | {
       readonly ok: true;
-      readonly document: CanonicalDocument;
+      readonly document: T;
       /** The exact JCS text to publish with live.document.put. */
       readonly text: string;
       readonly change: SuggestionChange;
@@ -45,17 +48,70 @@ export type ApplyOutcome =
       readonly reason: "not_pending" | "missing" | "ambiguous" | "invalid" | "too_large";
     };
 
-/** The children with [start, end) replaced by `inserted`, which takes the marks of the first removed character. */
+type TextBlock = { id: NodeId; children: InlineNodeV4[] };
+
+/** Inline atoms have no text offsets; a box exposes its paragraph ids. */
+function blockOf(document: VersionedDocument, nodeId: string): TextBlock | undefined {
+  for (const node of document.nodes) {
+    if (node.type === "box") {
+      const paragraph = node.children.find((child) => child.id === nodeId);
+      if (paragraph) return paragraph;
+    } else if (node.id === nodeId && "children" in node) return node;
+  }
+  return undefined;
+}
+
+const textOf = (block: TextBlock) =>
+  block.children.map((child) => (child.type === "text" ? child.text : "")).join("");
+
+/** A text replacement cannot consume a citation, footnote, reference or formula. */
+function crossesAtom(children: readonly InlineNodeV4[], start: number, end: number): boolean {
+  let offset = 0;
+  for (const child of children) {
+    if (child.type === "text") offset += child.text.length;
+    else if (offset > start && offset < end) return true;
+  }
+  return false;
+}
+
+/** Creation requires the teacher's exact current selection; acceptance may relocate it. */
+export function isSuggestionAnchorAt(
+  document: VersionedDocument,
+  anchor: Omit<TextAnchor, "nodeId"> & { nodeId: string },
+): boolean {
+  const block = blockOf(document, anchor.nodeId);
+  if (!block) return false;
+  const text = textOf(block);
+  const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
+  return (
+    Number.isSafeInteger(start) &&
+    Number.isSafeInteger(end) &&
+    start >= 0 &&
+    end > start &&
+    end <= text.length &&
+    end - start === quote.length &&
+    text.slice(start, end) === quote &&
+    text.slice(0, start).endsWith(prefix) &&
+    text.startsWith(suffix, end) &&
+    !crossesAtom(block.children, start, end)
+  );
+}
+
+/** [start, end) takes the first removed character's styling, never its paste/import origin. */
 function replaceRange(
-  children: readonly InlineNode[],
+  children: readonly InlineNodeV4[],
   start: number,
   end: number,
   inserted: string,
-): InlineNode[] {
-  const pieces: InlineNode[] = [];
+): InlineNodeV4[] {
+  const pieces: InlineNodeV4[] = [];
   let offset = 0;
   let placed = false;
   for (const child of children) {
+    if (child.type !== "text") {
+      pieces.push(child);
+      continue;
+    }
     const from = offset;
     const to = offset + child.text.length;
     offset = to;
@@ -66,37 +122,56 @@ function replaceRange(
     }
     if (from < start) keep(child.text.slice(0, start - from));
     if (!placed) {
-      keep(inserted);
+      pieces.push({
+        type: "text",
+        text: inserted,
+        marks: child.marks.filter(
+          (mark) => mark !== "imported" && (typeof mark === "string" || mark.type !== "paste"),
+        ),
+      });
       placed = true;
     }
     if (to > end) keep(child.text.slice(end - from));
   }
   // Canonical inline form: no empty text, neighbours with the same marks merged.
-  const merged: InlineNode[] = [];
+  const merged: InlineNodeV4[] = [];
   for (const piece of pieces) {
-    if (piece.text.length === 0) continue;
+    if (piece.type === "text" && piece.text.length === 0) continue;
     const last = merged.at(-1);
-    if (last && last.marks.join() === piece.marks.join()) {
+    if (
+      last?.type === "text" &&
+      piece.type === "text" &&
+      marksV4Key(last.marks) === marksV4Key(piece.marks)
+    ) {
       merged[merged.length - 1] = { ...last, text: last.text + piece.text };
     } else merged.push(piece);
   }
   return merged;
 }
 
-export function applySuggestion(document: CanonicalDocument, suggestion: Suggestion): ApplyOutcome {
+export function applySuggestion(
+  document: CanonicalDocument,
+  suggestion: Suggestion,
+): ApplyOutcome<CanonicalDocument>;
+export function applySuggestion(document: VersionedDocument, suggestion: Suggestion): ApplyOutcome;
+export function applySuggestion(document: VersionedDocument, suggestion: Suggestion): ApplyOutcome {
   if (suggestion.state !== "pending") return { ok: false, reason: "not_pending" };
   const { anchor } = suggestion;
-  const index = document.nodes.findIndex((node) => node.id === anchor.nodeId);
-  const node = document.nodes[index];
+  const node = blockOf(document, anchor.nodeId);
   if (node === undefined) return { ok: false, reason: "missing" };
-  const nodeText = node.children.map((child) => child.text).join("");
+  const nodeText = textOf(node);
   const place = resolveTextAnchor(anchor, node.id, nodeText);
   if (place.status === "missing" || place.status === "ambiguous") {
     return { ok: false, reason: place.status };
   }
+  if (crossesAtom(node.children, place.start, place.end)) return { ok: false, reason: "invalid" };
   const children = replaceRange(node.children, place.start, place.end, suggestion.text);
-  const nodes = document.nodes.map((each, i) => (i === index ? { ...each, children } : each));
-  const valid = validateDocument({ schemaVersion: document.schemaVersion, nodes });
+  const replace = (block: DocumentNodeV4) =>
+    block.id === node.id ? { ...block, children } : block;
+  const nodes = document.nodes.map((each) =>
+    each.type === "box" ? { ...each, children: each.children.map(replace) } : replace(each),
+  );
+  const valid = validateVersionedDocument({ ...document, nodes });
   if (!valid.ok) return { ok: false, reason: "invalid" };
   const text = canonicalizeJcs(valid.doc);
   if (new TextEncoder().encode(text).byteLength > MAX_DOCUMENT_SNAPSHOT_BYTES) {
