@@ -215,6 +215,8 @@ describe("route inventory", () => {
       "teacher.studio.put: app/api/teacher/works/[documentId]/studio/route.ts is not in the inventory",
       "work.studio-exchange.get: app/api/works/[documentId]/studio-exchange/[lane]/route.ts is not in the inventory",
       "work.studio-exchange.post: app/api/works/[documentId]/studio-exchange/[lane]/route.ts is not in the inventory",
+      "work.studio-assessments.get: app/api/works/[documentId]/studio-assessments/route.ts is not in the inventory",
+      "work.studio-assessments.post: app/api/works/[documentId]/studio-assessments/route.ts is not in the inventory",
       "teacher.assignment-rubric.get: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "teacher.assignment-rubric.put: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "student.assignment-rubric.get: app/api/student/assignments/[assignmentId]/rubric/route.ts is not in the inventory",

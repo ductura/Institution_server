@@ -1019,3 +1019,8 @@ export {
   revisionPlanReviewPost,
 } from "./revision-plan-marks.ts";
 export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";
+export {
+  studioAssessmentsGet,
+  studioAssessmentsPost,
+  studioAssessmentRoutes,
+} from "./studio-assessment.ts";

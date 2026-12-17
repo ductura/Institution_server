@@ -98,6 +98,7 @@ export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revisio
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
+export { createStudioAssessmentRoutesFor } from "./studio-assessment/index.ts";
 export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";

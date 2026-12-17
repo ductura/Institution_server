@@ -1221,6 +1221,7 @@ export {
   type TeacherPrivateNotes,
 } from "./teacher-private-notes/index.ts";
 export { createStudioExchange, type ExchangeLane } from "./studio-exchange/index.ts";
+export { createStudioAssessments } from "./studio-assessment/index.ts";
 export {
   createTeacherStudio,
   isTeacherStudioState,
