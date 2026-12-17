@@ -34,6 +34,8 @@ import {
   type TeachingRecord,
 } from "../index.ts";
 
+import { createWorkRubricAidRoutesFor } from "./aid.ts";
+
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric.get")!;
 const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")!;
 const PUBLISH_EXERCISE = ROUTES.find(
@@ -143,6 +145,7 @@ export function createWorkRubricRoutesFor(
   const assessment = createAssessmentPublication(withActor);
   const grade = createWorkGrade(withActor);
   return [
+    ...createWorkRubricAidRoutesFor({ withActor }),
     {
       contract: LIST,
       async handle(request, response, params) {

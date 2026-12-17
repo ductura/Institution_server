@@ -9,6 +9,13 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export {
+  createWorkRubricAid,
+  type WorkRubricAidEntry,
+  type WorkRubricAidExample,
+  type WorkRubricAidRefusal,
+  type WorkRubricAidStore,
+} from "./aid.ts";
+export {
   createExerciseRubricPublication,
   type ExerciseRubricPublicationInput,
 } from "./publication.ts";
