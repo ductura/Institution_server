@@ -3473,6 +3473,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.autotyper-flag.get": {
     request: { path: `/api/v1/works/${IDS.document}/autotyper-flag`, as: "student" },
   },
+  "work.review-flags.get": {
+    request: { path: `/api/v1/works/${IDS.document}/review-flags`, as: "nastavnik" },
+  },
   "teacher.input-rhythm.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/input-rhythm`,

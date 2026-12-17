@@ -82,6 +82,7 @@ import {
   createCourseOpeningRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
   createWorkInterviewPdfRouteFor,
@@ -1611,6 +1612,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: ["work.autotyper-flag.get"],
     routes: () => [createAutotyperFlagRouteFor(NO_ACTOR).contract.id],
   },
+  {
+    // IDE-F3-SRV-ZASTAVICE-PRAGOVI: the review flags of a work over the main database.
+    call: "createReviewFlagsRouteFor(databases.main)",
+    ids: ["work.review-flags.get"],
+    routes: () => [createReviewFlagsRouteFor(NO_ACTOR).contract.id],
+  },
 ];
 const ENTRY_TEXT = readFileSync(new URL("../../server/server.ts", import.meta.url), "utf8");
 
@@ -2107,6 +2114,7 @@ describe("routes the entry point mounts itself", () => {
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
       "work.autotyper-flag.get",
+      "work.review-flags.get",
     ]);
     expect(mounted()).toContain("settings.values.put");
     expect(mounted()).toContain("profile.interface-locale.get");
