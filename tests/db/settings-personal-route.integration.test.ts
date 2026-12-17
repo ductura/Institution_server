@@ -223,6 +223,7 @@ const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
   ...CHANNELS,
   `display.reduced_motion=${motion} personal`,
+  ...DISPLAY,
   ...VIEW,
   ...REGION,
   ...PRIVACY,
