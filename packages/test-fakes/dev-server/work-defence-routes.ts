@@ -1,6 +1,6 @@
 // The live defence of a work on the dev fake server (STUDIO-15-SRV). The real
 // rules, bounds and refusals are read/act_in_work_defence in PostgreSQL
-// (20261223960000). This fake keeps the same channel: a teacher of the work
+// (20261223970000). This fake keeps the same channel: a teacher of the work
 // opens, asks and closes, its student answers with evidence, both read the
 // same steps; a step out of turn or from a stale tab is 409, and every other
 // caller gets 404.

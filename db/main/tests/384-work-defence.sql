@@ -1,5 +1,5 @@
 -- STUDIO-15-SRV (Ductus#2074, "Ductura Studio 60" functions 55, 56, 57): the
--- live defence of a work (20261223960000). The access matrix of the table and
+-- live defence of a work (20261223970000). The access matrix of the table and
 -- the turns of the channel: a teacher of the work opens a round on a claim, the
 -- student of the work answers with an explanation and another span of the work
 -- as evidence, a teacher asks again or for the opposite stance and closes the

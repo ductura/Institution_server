@@ -8,7 +8,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // STUDIO-15-SRV (Ductus#2074, package "Ductura Studio 60", LAB-EDITOR
 // c.7663626718, functions 55, 56 and 57 "Obrana uživo"): the live defence of a
 // work as one confirmed channel between its teachers and its student, over the
-// RPCs of 20261223960000 (server/database/work-defence). A teacher of the work
+// RPCs of 20261223970000 (server/database/work-defence). A teacher of the work
 // opens a round with a question on a claim (55); the student answers with an
 // explanation and hands in another exact span of the work as evidence (56); a
 // teacher asks a follow-up question or for the opposite stance, then concludes
