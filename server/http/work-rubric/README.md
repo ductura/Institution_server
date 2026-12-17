@@ -24,3 +24,5 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - `GET /api/v1/works/{documentId}/grade` (`student.work-grade.get`): student vlasnik čita samo objavljene unose, `{official, grade, history}`; prije prve objave `grade: null`. Nacrt i autor se ne vide.
 - Rad koji nije predan je 409; tuđi nastavnik, sumentor, administrator, student i nepoznat ili probni rad dobivaju isti 403 na pisanju i isti 404 na čitanju. Administrator ne vidi vrijednost.
 - Ocjena se nikad ne računa iz rubrike, razina ni evidencije; nema zbroja, prosjeka, rangiranja ni sankcije.
+
+Pomoćna sredstva nastavnika uz kriterij (STUDIO-07-SRV, `aid.ts`): `GET /api/v1/teacher/works/{documentId}/rubric-aids` te `PUT .../rubric/{criterionId}/passages` i `.../examples`. Povezani odlomci (funkcije 11 i 12 Studija) i obrazloženi primjeri (19) privatni su za autora; student, drugi nastavnik, nepoznat rad i nepoznat kriterij čitaju isti 404. Ulaz izvan ugovora je 422 prije baze (ponovljen odlomak, tekst s kontrolnim znakom ili bidi oznakom, naslov u više redaka).
