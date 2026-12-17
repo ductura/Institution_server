@@ -1208,6 +1208,13 @@ export {
   type TeacherDefenceQuestions,
 } from "./teacher-defence-questions/index.ts";
 export {
+  createWorkDefence,
+  DEFENCE_KINDS,
+  type DefenceAct,
+  type DefenceEvent,
+  type WorkDefence,
+} from "./work-defence/index.ts";
+export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
   type Assessment as WorkingCriterionAssessment,

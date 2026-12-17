@@ -815,6 +815,38 @@ const DEFENCE_QUESTION_STEP: Step = {
   body: { text: "Koga uzorak ne obuhvaća?", anchor: null },
 };
 
+const DEFENCE_CLAIM = {
+  nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+  quote: "izmišljeni uzorak od 120 studenata",
+  prefix: "",
+  suffix: "",
+  startHint: 0,
+  endHint: 34,
+};
+const DEFENCE_OPEN_STEP: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/defence`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    action: "open",
+    round: 1,
+    after: 0,
+    question: "Izmišljeno pitanje?",
+    claim: DEFENCE_CLAIM,
+  },
+};
+const DEFENCE_REPLY_STEP: Step = {
+  path: `/api/v1/student/works/${IDS.document}/defence`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    round: 1,
+    after: 1,
+    argument: "Izmišljeno obrazloženje.",
+    evidence: { ...DEFENCE_CLAIM, quote: "izmišljena anketa", startHint: 40, endHint: 57 },
+  },
+};
+
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
 const MENTOR_NOTES = `/api/v1/mentorships/${IDS.mentorship}/notes`;
 const PRACTICE_PLACEMENT = `/api/v1/practice/placements/${FAKE_PLACEMENT_ID}`;
@@ -4322,6 +4354,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/teacher/works/${IDS.document}/defence-questions`, as: "nastavnik" },
   },
   "teacher.defence-questions.post": { request: DEFENCE_QUESTION_STEP },
+  "work.defence.get": {
+    before: [DEFENCE_OPEN_STEP, DEFENCE_REPLY_STEP],
+    request: { path: `/api/v1/works/${IDS.document}/defence`, as: "student" },
+  },
+  "teacher.defence.post": { request: DEFENCE_OPEN_STEP },
+  "student.defence.post": { before: [DEFENCE_OPEN_STEP], request: DEFENCE_REPLY_STEP },
   "teacher.note.delete": {
     before: [NOTE_STEP],
     request: {

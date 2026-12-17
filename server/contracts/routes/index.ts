@@ -1026,3 +1026,12 @@ export {
   studioAssessmentsPost,
   studioAssessmentRoutes,
 } from "./studio-assessment.ts";
+// STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+  workDefenceRoutes,
+} from "./work-defence.ts";

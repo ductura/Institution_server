@@ -164,6 +164,7 @@ import {
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
+  createWorkDefenceRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
@@ -828,6 +829,34 @@ const SESSION_ROUTES = {
   "teacher.defence-questions.post": {
     path: `/api/v1/teacher/works/${randomUUID()}/defence-questions`,
     body: () => ({ text: "Izmišljeno pitanje za obranu.", anchor: null }),
+    live: 404,
+  },
+  "work.defence.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/defence`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.defence.post": {
+    path: `/api/v1/teacher/works/${randomUUID()}/defence`,
+    body: () => ({ action: "stop", round: 1, after: 1, feedback: null }),
+    live: 404,
+  },
+  "student.defence.post": {
+    path: `/api/v1/student/works/${randomUUID()}/defence`,
+    body: () => ({
+      round: 1,
+      after: 1,
+      argument: "Izmišljeno obrazloženje.",
+      evidence: {
+        nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+        quote: "izmišljena anketa",
+        prefix: "",
+        suffix: "",
+        startHint: 0,
+        endHint: 17,
+      },
+    }),
     live: 404,
   },
   "teacher.note.delete": {
@@ -5182,6 +5211,7 @@ const FACTORIES = [
   "createCommentRoutesFor",
   "createTeacherNotesRoutesFor",
   "createTeacherDefenceQuestionsRoutesFor",
+  "createWorkDefenceRoutesFor",
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
@@ -5447,6 +5477,7 @@ const MOUNTED = [
   ...createCommentRoutesFor(databases.main, evidenceDeps),
   ...createTeacherNotesRoutesFor(databases.main),
   ...createTeacherDefenceQuestionsRoutesFor(databases.main),
+  ...createWorkDefenceRoutesFor(databases.main),
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
