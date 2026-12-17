@@ -1237,6 +1237,16 @@ export {
   type TeacherVersionReadingProgress,
 } from "./teacher-version-reading-progress/index.ts";
 export {
+  createConsultationMinutes,
+  type ConfirmAnswer,
+  type ConfirmedMinutes,
+  type ConsultationMinutes,
+  type ListConfirmationsAnswer,
+  type ListedConfirmation,
+  type MinutesAnswer,
+  type MinutesCopy,
+} from "./consultation-minutes/index.ts";
+export {
   createTeacherSubmissionVersion,
   roundOf,
   type SubmissionEvent,

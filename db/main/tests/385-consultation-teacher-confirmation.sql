@@ -1,5 +1,5 @@
 -- SRV-PREDANO-8 srv-predano-uzivo-nast1 (LAB-EDITOR c.7667436658 item 4, NAST-1;
--- 20261223990000): the teacher's confirmation of a consultation record and
+-- 20261224010000): the teacher's confirmation of a consultation record and
 -- the confirmed copy of the minutes for the download. Only a teacher of the
 -- work confirms, lists the confirmations and reads the copy; the student who
 -- owns the work, another teacher, a student of another work and another

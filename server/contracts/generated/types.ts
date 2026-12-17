@@ -3102,6 +3102,27 @@ export type Operations = {
     success: { status: 200; body: { "items": ({ "documentId": string; "outcome": "published"; "published": number } | { "documentId": string; "outcome": "skipped"; "reason": "no_drafts" })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "teacher.consultation-minutes-export.get": {
+    params: { "documentId": string; "recordId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "format": "ductura.consultation-minutes.v1"; "work": string; "recordId": string; "heldOn": string; "heldAt": string | null; "revision": number; "topic": string; "agreement": string; "additions": ({ "text": string; "createdAt": string })[]; "tasks": ({ "text": string; "kind": "agreement" | "student_task" | "teacher_task" | "open_question" | null; "dueOn": string | null })[]; "teacherConfirmedAt": string; "studentAnswer": { "state": "confirmed" | "objected"; "objection": string | null; "answeredAt": string } | null }; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "teacher.consultation-record-confirmation.post": {
+    params: { "documentId": string; "recordId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 201; body: { "confirmedAt": string; "additionCount": number; "taskCount": number }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "invalid_input" | "unavailable";
+  };
+  "teacher.consultation-record-confirmations.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "confirmations": ({ "recordId": string; "confirmedAt": string; "additionCount": number; "taskCount": number })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "teacher.course-action-log.get": {
     params: { "courseId": string };
     query: { "from": string; "to": string; "after"?: string };
