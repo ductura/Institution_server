@@ -212,6 +212,8 @@ SELECT bag_eq(
             ('collaboration.write_studio_assessment(text,text)'),
             ('collaboration.get_teacher_studio(text)'),
             ('collaboration.save_teacher_studio(text,bigint,text)'),
+            ('collaboration.read_work_defence(text)'),
+            ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
             ('collaboration.list_text_notes(text,bigint)'),
             ('collaboration.create_text_note(text,bigint,text,text,jsonb,text)'),
             ('collaboration.update_text_note(text,uuid,integer,text,text,text)'),
