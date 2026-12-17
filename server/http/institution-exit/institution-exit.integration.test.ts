@@ -358,7 +358,7 @@ it("fails a run whose reader refuses: read_failed, and no package or partial is 
   expect(await readdir(join(directory, EXIT_ID))).toEqual([]);
 });
 
-it("finishes with the whole package a crashed run left, without reading again (codex 4896194314)", async () => {
+it("finishes with the whole package a crashed run left, without reading again (thread 4896194314)", async () => {
   // A first run writes the package, then its finish fails (as after a crash).
   database({ finish: coded("XX000") });
   expect((await post(RUNS, { exitId: EXIT_ID })).status).toBe(202);
@@ -397,7 +397,7 @@ it.each([
     (file: string) => writeFile(file, '{"source":"institution.course","row":{"id":"cX"}}\n'),
   ],
 ])(
-  "does not take a whole manifest whose data file is %s; it exports again (codex 4899108733)",
+  "does not take a whole manifest whose data file is %s; it exports again (thread 4899108733)",
   async (_kind, spoil) => {
     // A first run writes the package, then its finish fails (as after a crash).
     database({ finish: coded("XX000") });
@@ -439,7 +439,7 @@ it("does not take a whole manifest with a data file it does not list; it exports
   expect(called("app.operator_institution_exit_rows(").length).toBeGreaterThan(0);
 });
 
-it("keeps two runs of one exit apart: the one left behind cannot touch the new run's files (codex 4896194321)", async () => {
+it("keeps two runs of one exit apart: the one left behind cannot touch the new run's files (thread 4896194321)", async () => {
   const storage = institutionExitStorage(directory);
   const old = await storage.open(EXIT_ID);
   const fresh = await storage.open(EXIT_ID);
