@@ -38,6 +38,7 @@ import {
 } from "../session/index.ts";
 
 import { deviceOf } from "./profile-sessions/index.ts";
+import { FAILURE_STYLE } from "./security/index.ts";
 
 export type AuthDeps = {
   config: AuthConfig;
@@ -237,7 +238,8 @@ export function failureHtml(status: 400 | 403 | 503): string {
   const body = status === 503 ? t.auth.unavailableBody : t.auth.failedBody;
   return `<!doctype html>
 <html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(t.auth.failedTitle)} · ${escapeHtml(t.app.name)}</title></head>
+<title>${escapeHtml(t.auth.failedTitle)} · ${escapeHtml(t.app.name)}</title>
+<style>${FAILURE_STYLE}</style></head>
 <body><main><h1>${escapeHtml(t.auth.failedTitle)}</h1><p>${escapeHtml(body)}</p>
 <p><a href="${LOGIN_PATH}">${escapeHtml(t.auth.retry)}</a> · <a href="/">${escapeHtml(t.auth.home)}</a></p></main></body></html>`;
 }
