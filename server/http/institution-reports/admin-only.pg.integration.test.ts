@@ -2,7 +2,10 @@
 // institution are for the administrator alone) on a real database: every
 // report and export route of the institution, mounted as server/server.ts
 // mounts them (institution.reports-export.get with its three reports,
-// institution.thesis-report.get and institution.thesis-report-csv.get).
+// institution.thesis-report.get and institution.thesis-report-csv.get, and
+// SRV-IZVJESCA-USTANOVE-DODATAK's institution.thesis-report-filtered.get,
+// institution.thesis-report-filtered-csv.get and
+// institution.thesis-report-totals-csv.get).
 // Only a confirmed administrator of the own institution gets a file or a
 // report; a teacher, a student, an account with a role nobody confirmed, an
 // unconfirmed and a revoked administrator get 403 whatever they ask, without a
@@ -54,6 +57,10 @@ const ROUTES = [
   `${EXPORT}?report=mentor-workload&format=csv`,
   THESIS,
   `${THESIS}/csv`,
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and programme, and its totals.
+  `${THESIS}/filtered?studyProgramme=graduate`,
+  `${THESIS}/filtered/csv?week=2026-W40`,
+  `${THESIS}/totals/csv?studyProgramme=unknown`,
 ] as const;
 /** The same routes with a query outside the contract. */
 const BAD = [
@@ -62,6 +69,9 @@ const BAD = [
   `${EXPORT}?report=totals&format=csv&course=k1`,
   `${THESIS}?academicYear=2026/2028`,
   `${THESIS}/csv?academicYear=x`,
+  `${THESIS}/filtered?studyProgramme=doctoral`,
+  `${THESIS}/filtered/csv?week=2999-W01`,
+  `${THESIS}/totals/csv?week=2026-W60`,
 ] as const;
 
 it("every report of the institution is for its confirmed administrator alone", async () => {
@@ -138,7 +148,7 @@ it("every report of the institution is for its confirmed administrator alone", a
           const got = await get(TOKENS[name], path);
           expect(got.status, `${name} ${path}`).toBe(200);
           expect(got.type, `${name} ${path}`).toContain(
-            path === THESIS ? "application/json" : "text/csv",
+            path === THESIS || path.includes("/filtered?") ? "application/json" : "text/csv",
           );
         }
         for (const path of BAD) await refused(TOKENS[name], 422, path);
