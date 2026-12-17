@@ -1,0 +1,233 @@
+{
+  "route": "work.review-flags.get",
+  "vectors": [
+    {
+      "name": "for-review",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "rule": "review-flags-v1",
+          "flags": [
+            {
+              "kind": "pasted",
+              "measured": 34.5,
+              "unit": "percent",
+              "threshold": 20,
+              "state": "for_review",
+              "classComparison": {
+                "status": "available",
+                "average": 12.3,
+                "students": 8
+              }
+            },
+            {
+              "kind": "fast_writing",
+              "measured": 400,
+              "unit": "inputs_per_minute",
+              "threshold": 600,
+              "state": "in_line",
+              "classComparison": {
+                "status": "available",
+                "average": 341.4,
+                "students": 7
+              }
+            },
+            {
+              "kind": "few_revisions",
+              "measured": 6,
+              "unit": "changes",
+              "threshold": 10,
+              "state": "for_review",
+              "classComparison": {
+                "status": "available",
+                "average": 41.6,
+                "students": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "thresholds-not-set",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "rule": "review-flags-v1",
+          "flags": [
+            {
+              "kind": "pasted",
+              "measured": 4.2,
+              "unit": "percent",
+              "threshold": null,
+              "state": "threshold_not_set",
+              "classComparison": {
+                "status": "suppressed"
+              }
+            },
+            {
+              "kind": "fast_writing",
+              "measured": 250,
+              "unit": "inputs_per_minute",
+              "threshold": null,
+              "state": "threshold_not_set",
+              "classComparison": {
+                "status": "suppressed"
+              }
+            },
+            {
+              "kind": "few_revisions",
+              "measured": 57,
+              "unit": "changes",
+              "threshold": null,
+              "state": "threshold_not_set",
+              "classComparison": {
+                "status": "suppressed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "nothing-measured",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "rule": "review-flags-v1",
+          "flags": [
+            {
+              "kind": "pasted",
+              "measured": null,
+              "unit": "percent",
+              "threshold": 20,
+              "state": "off",
+              "classComparison": {
+                "status": "suppressed"
+              }
+            },
+            {
+              "kind": "fast_writing",
+              "measured": null,
+              "unit": "inputs_per_minute",
+              "threshold": null,
+              "state": "off",
+              "classComparison": {
+                "status": "suppressed"
+              }
+            },
+            {
+              "kind": "few_revisions",
+              "measured": null,
+              "unit": "changes",
+              "threshold": 10,
+              "state": "off",
+              "classComparison": {
+                "status": "suppressed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000f1a90001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "nepoznati-rad"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000f1a90002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000f1a90003"
+        }
+      }
+    }
+  ]
+}

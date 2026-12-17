@@ -180,5 +180,8 @@ it("separates the two private teacher routes from explicit sharing", () => {
     ["teacher.studio.put", "course_teacher"],
     ["work.studio-exchange.get", "owner_or_course_teacher"],
     ["work.studio-exchange.post", "owner_or_course_teacher"],
+    // STUDIO-09-SRV: sealed rounds between the author and the teacher who opened them.
+    ["work.studio-assessments.get", "owner_or_course_teacher"],
+    ["work.studio-assessments.post", "owner_or_course_teacher"],
   ]);
 });

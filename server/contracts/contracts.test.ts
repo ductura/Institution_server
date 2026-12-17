@@ -183,6 +183,7 @@ describe("route inventory", () => {
       "teacher.course-input-rhythm.get: app/api/teacher/courses/[courseId]/input-rhythm/route.ts is not in the inventory",
       "teacher.course-input-rhythm.put: app/api/teacher/courses/[courseId]/input-rhythm/route.ts is not in the inventory",
       "work.autotyper-flag.get: app/api/works/[documentId]/autotyper-flag/route.ts is not in the inventory",
+      "work.review-flags.get: app/api/works/[documentId]/review-flags/route.ts is not in the inventory",
       "teacher.declaration-required.get: app/api/teacher/assignments/[assignmentId]/declaration-required/route.ts is not in the inventory",
       "teacher.declaration-required.put: app/api/teacher/assignments/[assignmentId]/declaration-required/route.ts is not in the inventory",
       "teacher.assignment-profile-tools.get: app/api/teacher/assignments/[assignmentId]/profile-tools/route.ts is not in the inventory",
@@ -215,6 +216,8 @@ describe("route inventory", () => {
       "teacher.studio.put: app/api/teacher/works/[documentId]/studio/route.ts is not in the inventory",
       "work.studio-exchange.get: app/api/works/[documentId]/studio-exchange/[lane]/route.ts is not in the inventory",
       "work.studio-exchange.post: app/api/works/[documentId]/studio-exchange/[lane]/route.ts is not in the inventory",
+      "work.studio-assessments.get: app/api/works/[documentId]/studio-assessments/route.ts is not in the inventory",
+      "work.studio-assessments.post: app/api/works/[documentId]/studio-assessments/route.ts is not in the inventory",
       "teacher.assignment-rubric.get: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "teacher.assignment-rubric.put: app/api/teacher/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
       "student.assignment-rubric.get: app/api/student/assignments/[assignmentId]/rubric/route.ts is not in the inventory",
@@ -766,6 +769,9 @@ describe("route inventory", () => {
       "institution.assessment-objection-trail.get: app/api/institution/assessment-objection-trail/route.ts is not in the inventory",
       "teacher.reading-progress.get: app/api/teacher/works/[documentId]/reading-progress/route.ts is not in the inventory",
       "teacher.reading-progress.put: app/api/teacher/works/[documentId]/reading-progress/route.ts is not in the inventory",
+      "teacher.work.submission-version.get: app/api/teacher/works/[documentId]/submission-versions/[revision]/route.ts is not in the inventory",
+      "teacher.version-reading-progress.get: app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts is not in the inventory",
+      "teacher.version-reading-progress.put: app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(

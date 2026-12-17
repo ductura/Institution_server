@@ -12,8 +12,8 @@
 -- rubric version of the assignment (the six defaults while none is set). A student, another
 -- teacher's rows, an unknown work and an unknown criterion are one answer (ZD403, HTTP 404).
 -- Errors carry no input: ZD401 no session, ZD403 no relation, ZD422 invalid input.
--- Additive only: a new table and four functions, and the orphan sweep from 20261223870000 extended
--- with the new table (the rows go with the work, D-12).
+-- Additive only: a new table and four functions, and the orphan sweep as last defined by
+-- 20261223980000 extended with the new table (the rows go with the work, D-12).
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
@@ -202,7 +202,8 @@ GRANT EXECUTE ON FUNCTION
 TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.delete_work_rubric_aid(text, uuid) TO ductus_retention;
 
--- Extend the sweep from 20261223870000 with the new table.
+-- Extend the complete sweep as last defined by 20261223980000 (teacher_version_reading_progress)
+-- with the new table.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -238,7 +239,9 @@ BEGIN
             UNION SELECT tn.document_id, tn.institution_id FROM collaboration.teacher_text_note tn
             UNION SELECT ts.document_id, ts.institution_id FROM collaboration.studio_exchange ts
             UNION SELECT ra.document_id, ra.institution_id FROM collaboration.work_rubric_aid ra
-            UNION SELECT ts.document_id, ts.institution_id FROM collaboration.teacher_studio ts) k
+            UNION SELECT ts.document_id, ts.institution_id FROM collaboration.teacher_studio ts
+            UNION SELECT sa.document_id, sa.institution_id FROM collaboration.studio_assessment sa
+            UNION SELECT vr.document_id, vr.institution_id FROM collaboration.teacher_version_reading_progress vr) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
      ORDER BY k.institution_id, k.document_id
@@ -301,7 +304,11 @@ BEGIN
               UNION SELECT ra.owner_id FROM collaboration.work_rubric_aid ra
                WHERE ra.document_id = w.document_id AND ra.institution_id = w.institution_id
               UNION SELECT ts.owner_id FROM collaboration.teacher_studio ts
-               WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id) o (student_id)
+               WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
+              UNION SELECT sa.owner_id FROM collaboration.studio_assessment sa
+               WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id
+              UNION SELECT vr.owner_id FROM collaboration.teacher_version_reading_progress vr
+               WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
     ) OR EXISTS (
       SELECT 1
@@ -348,7 +355,11 @@ BEGIN
               UNION SELECT ra.assignment_id FROM collaboration.work_rubric_aid ra
                WHERE ra.document_id = w.document_id AND ra.institution_id = w.institution_id
               UNION SELECT ts.assignment_id FROM collaboration.teacher_studio ts
-               WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id) a (assignment_id)
+               WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
+              UNION SELECT sa.assignment_id FROM collaboration.studio_assessment sa
+               WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id
+              UNION SELECT vr.assignment_id FROM collaboration.teacher_version_reading_progress vr
+               WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
     );
     v_rows := v_rows
@@ -413,7 +424,11 @@ BEGIN
       + (SELECT count(*) FROM collaboration.work_rubric_aid ra
           WHERE ra.document_id = w.document_id AND ra.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.teacher_studio ts
-          WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id);
+          WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.studio_assessment sa
+          WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.teacher_version_reading_progress vr
+          WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id);
     -- NF-S-PRODULJ-OBAV: the deadline requests of the work go with it (app.delete_deadline_requests,
     -- D-12): those of each student and assignment its rows carry, in its institution, unless that
     -- student still has a work in that assignment (then the requests belong to the live work).
@@ -463,7 +478,11 @@ BEGIN
               UNION SELECT ra.assignment_id, ra.owner_id FROM collaboration.work_rubric_aid ra
                WHERE ra.document_id = w.document_id AND ra.institution_id = w.institution_id
               UNION SELECT ts.assignment_id, ts.owner_id FROM collaboration.teacher_studio ts
-               WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id) o (assignment_id, student_id)
+               WHERE ts.document_id = w.document_id AND ts.institution_id = w.institution_id
+              UNION SELECT sa.assignment_id, sa.owner_id FROM collaboration.studio_assessment sa
+               WHERE sa.document_id = w.document_id AND sa.institution_id = w.institution_id
+              UNION SELECT vr.assignment_id, vr.owner_id FROM collaboration.teacher_version_reading_progress vr
+               WHERE vr.document_id = w.document_id AND vr.institution_id = w.institution_id) o (assignment_id, student_id)
         JOIN institution.assignment s ON s.id = o.assignment_id AND s.institution_id = w.institution_id
        WHERE NOT app.student_assignment_has_work(o.assignment_id, o.student_id)
     LOOP
@@ -492,6 +511,8 @@ BEGIN
     PERFORM collaboration.delete_studio_exchange(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_rubric_aid(w.document_id, w.institution_id);
     PERFORM collaboration.delete_teacher_studio(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_version_reading_progress(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_studio_assessments(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
     DELETE FROM collaboration.work_grade g
@@ -519,9 +540,9 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only as in 20261223870000, whose sweep this migration extends.
+-- Forward only as in 20261223870000; this migration extends its sweep as last defined by 20261223980000.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'work_rubric_aid (20261223960000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'work_rubric_aid (20261223990000) does not go down; recreate the local database';
 END
 $$;

@@ -18,7 +18,7 @@ const marks = new WeakMap<object, Map<string, Mark>>();
 
 // STUDIO-07-SRV: the teacher's own linked passages and reasoned examples per criterion, bound to
 // the latest rubric version like the marks above. The real rules are
-// 20261223960000_work_rubric_aid.sql.
+// 20261223990000_work_rubric_aid.sql.
 type Aid = {
   passages: string[];
   examples: Operations["teacher.work-rubric-examples.put"]["success"]["body"]["examples"];

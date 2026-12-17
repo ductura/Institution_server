@@ -306,8 +306,10 @@ describe("fake server over HTTP", () => {
     // NF-A-OBAVIJEST-SRV: notifications.institution-announcements.post five.
     // teacher.studio.put and work.studio-exchange.post add five framing vectors each.
     // work.submission-acceptance.put adds five framing vectors.
+    // SRV-PREDANO-7: teacher.version-reading-progress.put five.
+    // STUDIO-09-SRV: work.studio-assessments.post adds five framing vectors.
     // STUDIO-07-SRV: teacher.work-rubric-passages.put and teacher.work-rubric-examples.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1686);
+    expect(VECTORS.length - overHttp.length).toBe(1696);
     expect(
       VECTORS.filter(
         (v) =>

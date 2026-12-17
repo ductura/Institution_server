@@ -394,6 +394,50 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["institution", "shared"],
     group: "privacy",
   }),
+  // POST-SRV-EDITOR-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of the editor. The reading settings of the editor lived only
+  // in the browser (reading-settings, rate-store.ts); these keys let them move
+  // between devices. The read-aloud speed is an enum of the four steps the
+  // dialog offers, as text ("0.75", "1", "1.25", "1.5"), because the catalogue
+  // has no fractional kind. The interface falls back to the default for a
+  // value it does not know.
+  define({
+    key: "editor.spellcheck",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "editor",
+  }),
+  define({
+    key: "editor.line_width",
+    levels: ["personal"],
+    kind: "enum",
+    default: "uobicajeno",
+    values: ["usko", "uobicajeno", "siroko"],
+    group: "editor",
+  }),
+  define({
+    key: "editor.focus_default",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "editor",
+  }),
+  define({
+    key: "editor.word_count",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "editor",
+  }),
+  define({
+    key: "editor.reading_rate",
+    levels: ["personal"],
+    kind: "enum",
+    default: "1",
+    values: ["0.75", "1", "1.25", "1.5"],
+    group: "editor",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show

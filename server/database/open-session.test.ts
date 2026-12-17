@@ -62,7 +62,7 @@ describe("openSession", () => {
     await createOpenSession(pool as never)(input);
     const [sql, values] = calls[0] as [string, unknown[]];
     expect(sql).toContain(
-      "identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+      "identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
     );
     return values;
   };
@@ -127,5 +127,42 @@ describe("openSession device", () => {
     await expect(run(null)).rejects.toThrow(/not a ductus_auth login/u);
     await expect(run({ expires: "2030-01-01T12:00:00+00:00" })).rejects.toThrow();
     await expect(run({ expires: "never", ["device_kept"]: false })).rejects.toThrow();
+  });
+});
+
+// IDE-F1-SRV-AAI-SCOPE: the home scope is the 14th argument, null without one.
+describe("openSession home scope", () => {
+  const BASE = {
+    issuer: "https://issuer.test",
+    subject: "sub-demo",
+    uniqueId: "demo@demo-fakultet.invalid",
+    homeOrg: "demo-fakultet.invalid",
+    teacherEligible: false,
+    tokenHash: Buffer.alloc(32),
+    newDeviceHash: Buffer.alloc(32, 4),
+  };
+  const valuesOf = async (input: Parameters<ReturnType<typeof createOpenSession>>[0]) => {
+    const calls: unknown[][] = [];
+    const pool = {
+      query: async (_sql: string, values: unknown[]) => {
+        calls.push(values);
+        return {
+          rows: [{ opened: { expires: "2030-01-01T12:00:00+00:00", ["device_kept"]: false } }],
+        };
+      },
+    };
+    await createOpenSession(pool as never)(input);
+    return calls[0]!;
+  };
+
+  it("sends the scope as the fourteenth and last argument", async () => {
+    const values = await valuesOf({ ...BASE, homeScope: "demo-fakultet.invalid" });
+    expect(values).toHaveLength(14);
+    expect(values[13]).toBe("demo-fakultet.invalid");
+  });
+
+  it("sends null without a scope", async () => {
+    expect((await valuesOf(BASE))[13]).toBeNull();
+    expect((await valuesOf({ ...BASE, homeScope: null }))[13]).toBeNull();
   });
 });
