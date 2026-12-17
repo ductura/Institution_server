@@ -43,7 +43,7 @@
               "entries": [
                 {
                   "kind": "language",
-                  "text": "Izmišljena kolegica pregledala je uvod."
+                  "text": "Kolegica pregledala je uvod."
                 }
               ]
             },
@@ -63,7 +63,7 @@
           "questionAnswer": {
             "questionId": "00000000-0000-4000-8000-0000000000e1",
             "questionText": "Koji ti je izvor najviše pomogao u radu?",
-            "text": "Izmišljeni udžbenik iz metodologije."
+            "text": "Udžbenik iz metodologije."
           }
         }
       }

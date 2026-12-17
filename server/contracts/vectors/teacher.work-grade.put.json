@@ -16,7 +16,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -32,7 +32,7 @@
             "id": "00000000-0000-4000-8000-000000337d02",
             "grade": "3",
             "previousGrade": "4",
-            "reason": "Izmišljeni razlog promjene.",
+            "reason": "Razlog promjene.",
             "published": true,
             "justificationId": "00000000-0000-4000-8000-000000337a01",
             "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -42,7 +42,7 @@
             "id": "00000000-0000-4000-8000-000000337d02",
             "grade": "3",
             "previousGrade": "4",
-            "reason": "Izmišljeni razlog promjene.",
+            "reason": "Razlog promjene.",
             "published": true,
             "justificationId": "00000000-0000-4000-8000-000000337a01",
             "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -63,7 +63,7 @@
               "id": "00000000-0000-4000-8000-000000337d02",
               "grade": "3",
               "previousGrade": "4",
-              "reason": "Izmišljeni razlog promjene.",
+              "reason": "Razlog promjene.",
               "published": true,
               "justificationId": "00000000-0000-4000-8000-000000337a01",
               "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -141,7 +141,7 @@
         },
         "body": {
           "grade": "5",
-          "reason": "Izmišljeni ponovni pregled.",
+          "reason": "Ponovni pregled.",
           "publish": false
         }
       },
@@ -157,7 +157,7 @@
             "id": "00000000-0000-4000-8000-000000337d03",
             "grade": "5",
             "previousGrade": "3",
-            "reason": "Izmišljeni ponovni pregled.",
+            "reason": "Ponovni pregled.",
             "published": false,
             "justificationId": null,
             "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -167,7 +167,7 @@
             "id": "00000000-0000-4000-8000-000000337d02",
             "grade": "3",
             "previousGrade": "4",
-            "reason": "Izmišljeni razlog promjene.",
+            "reason": "Razlog promjene.",
             "published": true,
             "justificationId": "00000000-0000-4000-8000-000000337a01",
             "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -188,7 +188,7 @@
               "id": "00000000-0000-4000-8000-000000337d02",
               "grade": "3",
               "previousGrade": "4",
-              "reason": "Izmišljeni razlog promjene.",
+              "reason": "Razlog promjene.",
               "published": true,
               "justificationId": "00000000-0000-4000-8000-000000337a01",
               "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -198,7 +198,7 @@
               "id": "00000000-0000-4000-8000-000000337d03",
               "grade": "5",
               "previousGrade": "3",
-              "reason": "Izmišljeni ponovni pregled.",
+              "reason": "Ponovni pregled.",
               "published": false,
               "justificationId": null,
               "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -290,7 +290,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -322,7 +322,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -354,7 +354,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -445,7 +445,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -478,7 +478,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -537,7 +537,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -569,7 +569,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -601,7 +601,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -633,7 +633,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -721,7 +721,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true,
           "points": 87
         }
@@ -754,7 +754,7 @@
         },
         "body": {
           "grade": "6",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },
@@ -818,7 +818,7 @@
         },
         "body": {
           "grade": "3",
-          "reason": "Izmišljeni razlog promjene.",
+          "reason": "Razlog promjene.",
           "publish": true
         }
       },

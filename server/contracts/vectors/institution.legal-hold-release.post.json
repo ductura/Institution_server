@@ -15,7 +15,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -44,7 +44,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -74,7 +74,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -104,7 +104,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -134,7 +134,7 @@
           "content-type": "application/json",
           "content-length": "2049"
         },
-        "rawBody": "{\"reason\":\"Izmišljeni razlog: slučaj je zaključen.\"}"
+        "rawBody": "{\"reason\":\"Razlog: slučaj je zaključen.\"}"
       },
       "response": {
         "status": 413,
@@ -193,7 +193,7 @@
           "content-length": "-1"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -224,7 +224,7 @@
           "content-length": "1"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -282,7 +282,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -312,7 +312,7 @@
           "content-type": "text/plain"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -400,7 +400,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen.",
+          "reason": "Razlog: slučaj je zaključen.",
           "extra": true
         }
       },
@@ -431,7 +431,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -461,7 +461,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -491,7 +491,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {
@@ -521,7 +521,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "reason": "Izmišljeni razlog: slučaj je zaključen."
+          "reason": "Razlog: slučaj je zaključen."
         }
       },
       "response": {

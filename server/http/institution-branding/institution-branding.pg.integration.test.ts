@@ -48,7 +48,7 @@ it("lets the administrator write the mark and only the own institution read it",
     const logo = readLogo("image/png", PNG_BASE64)!;
     const write = {
       shortLabel: "DEMO",
-      universityNameHr: "Izmišljeno sveučilište",
+      universityNameHr: "Sveučilište",
       universityNameEn: null,
       sourceUrl: "https://primjer.invalid/znak.png",
       permissionNote: null,

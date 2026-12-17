@@ -9,11 +9,11 @@ const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin
 const SOURCE = {
   id: "00000000-0000-4000-8000-00000000c0a1",
   type: "book",
-  authors: [{ kind: "person", family: "Izmišljeni", given: "Autor" }],
+  authors: [{ kind: "person", family: "Matić", given: "Autor" }],
   year: 2019,
-  title: "Izmišljena knjiga o kućnom kompostiranju",
-  place: "Izmišljeni grad",
-  publisher: "Izmišljena naklada",
+  title: "Knjiga o kućnom kompostiranju",
+  place: "Lipovac",
+  publisher: "Naklada Lipa",
 };
 const ANNOTATIONS = `/api/v1/works/${IDS.document}/sources/${SOURCE.id}/annotations`;
 
@@ -37,7 +37,7 @@ describe("source annotations in the dev fake", () => {
   it("refuses a change that names only one end of the range, as production does", async () => {
     const { state, headers } = await studentWithSource();
     const created = await send(state, ANNOTATIONS, {
-      body: { page: 2, quote: "Izmišljeni odlomak.", textStart: 0, textEnd: 10 },
+      body: { page: 2, quote: "Odlomak.", textStart: 0, textEnd: 10 },
       headers,
     });
     expect(created.status).toBe(201);

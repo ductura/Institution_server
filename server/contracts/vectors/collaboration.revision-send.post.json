@@ -13,7 +13,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -59,7 +59,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -87,7 +87,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -115,7 +115,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -142,7 +142,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -168,7 +168,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Izmišljena poruka uz poslanu doradu.\"}"
+        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Poruka uz poslanu doradu.\"}"
       },
       "response": {
         "status": 415,
@@ -194,7 +194,7 @@
           "content-type": "application/json",
           "content-length": "16385"
         },
-        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Izmišljena poruka uz poslanu doradu.\"}"
+        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Poruka uz poslanu doradu.\"}"
       },
       "response": {
         "status": 413,
@@ -220,7 +220,7 @@
           "content-type": "application/json",
           "content-length": "106"
         },
-        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Izmišljena poruka uz poslanu doradu.\"}"
+        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Poruka uz poslanu doradu.\"}"
       },
       "response": {
         "status": 408,
@@ -248,7 +248,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -277,7 +277,7 @@
         },
         "body": {
           "documentId": "izmisljeni-rad-0001",
-          "message": "Izmišljena poruka uz poslanu doradu."
+          "message": "Poruka uz poslanu doradu."
         }
       },
       "response": {
@@ -329,7 +329,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Izmišljena poruka uz poslanu doradu.\""
+        "rawBody": "{\"documentId\":\"izmisljeni-rad-0001\",\"message\":\"Poruka uz poslanu doradu.\""
       },
       "response": {
         "status": 400,

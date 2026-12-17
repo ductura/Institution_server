@@ -27,9 +27,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -51,9 +51,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157",
@@ -89,9 +89,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -136,9 +136,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -183,9 +183,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -291,9 +291,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -339,9 +339,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -415,9 +415,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -462,9 +462,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -509,9 +509,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"
@@ -544,7 +544,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Izmišljena knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izmišljeni izdavač\"},\"doi\":\"10.1000/izmisljeno-1\",\"isbn\":\"9780306406157\"}"
+        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izdavač\"},\"doi\":\"10.1000/izmisljeno-1\",\"isbn\":\"9780306406157\"}"
       },
       "response": {
         "status": 415,
@@ -573,7 +573,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Izmišljena knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izmišljeni izdavač\"},\"doi\":\"10.1000/izmisljeno-1\",\"isbn\":\"9780306406157\""
+        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izdavač\"},\"doi\":\"10.1000/izmisljeno-1\",\"isbn\":\"9780306406157\""
       },
       "response": {
         "status": 400,
@@ -614,9 +614,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157",
@@ -693,9 +693,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": "9780306406157"

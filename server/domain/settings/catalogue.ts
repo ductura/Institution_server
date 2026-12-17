@@ -188,6 +188,83 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: false,
     group: "display",
   }),
+  // POST-SRV-PRIKAZ-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal display and accessibility keys. Numbers are strings of an enum
+  // (the closed list is the whole contract). Personal level only for now: a
+  // value of the institution as the start value (levels personal and
+  // institution) needs a scoped read of that level for every user, which is a
+  // new SECURITY DEFINER function (rights, Daniel) and which
+  // personalSettingsOf refuses until it exists; see the PR, "Otvoreno".
+  define({
+    key: "display.theme",
+    levels: ["personal"],
+    kind: "enum",
+    default: "system",
+    values: ["system", "light", "dark"],
+    group: "display",
+  }),
+  define({
+    key: "display.text_size",
+    levels: ["personal"],
+    kind: "enum",
+    default: "100",
+    values: ["100", "115", "130", "150"],
+    group: "display",
+  }),
+  define({
+    key: "display.contrast",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "more"],
+    group: "display",
+  }),
+  define({
+    key: "display.spacing",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "wide"],
+    group: "display",
+  }),
+  define({
+    key: "display.density",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["compact", "standard", "comfortable"],
+    group: "display",
+  }),
+  define({
+    key: "a11y.underline_links",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.focus_strong",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.announce",
+    levels: ["personal"],
+    kind: "enum",
+    default: "important",
+    values: ["all", "important", "off"],
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.font",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "readable"],
+    group: "accessibility",
+  }),
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI (Daniel 12. 12. 2026., settings and
   // sounds): the personal defaults of the views. The server does not check
   // that a start page makes sense for the caller's role (the interface does)

@@ -25,20 +25,20 @@
             {
               "key": "argument",
               "label": "Jasnoća argumenta",
-              "text": "Izmišljena ocjena kriterija argument."
+              "text": "Ocjena kriterija argument."
             },
             {
               "key": "izvori",
               "label": "Korištenje izvora",
-              "text": "Izmišljena ocjena kriterija izvori."
+              "text": "Ocjena kriterija izvori."
             },
             {
               "key": "struktura",
               "label": "Struktura rada",
-              "text": "Izmišljena ocjena kriterija struktura."
+              "text": "Ocjena kriterija struktura."
             }
           ],
-          "general": "Izmišljen opći komentar.",
+          "general": "Opći komentar.",
           "submittedAt": "2026-04-10T11:30:00.000Z",
           "moderation": "awaiting",
           "reason": null,
@@ -70,20 +70,20 @@
             {
               "key": "argument",
               "label": "Jasnoća argumenta",
-              "text": "Izmišljena ocjena kriterija argument."
+              "text": "Ocjena kriterija argument."
             },
             {
               "key": "izvori",
               "label": "Korištenje izvora",
-              "text": "Izmišljena ocjena kriterija izvori."
+              "text": "Ocjena kriterija izvori."
             },
             {
               "key": "struktura",
               "label": "Struktura rada",
-              "text": "Izmišljena ocjena kriterija struktura."
+              "text": "Ocjena kriterija struktura."
             }
           ],
-          "general": "Izmišljen opći komentar.",
+          "general": "Opći komentar.",
           "submittedAt": "2026-04-10T11:30:00.000Z",
           "moderation": "approved",
           "reason": null,

@@ -12,10 +12,10 @@ const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin
 const URL = `/api/v1/teacher/assignments/${IDS.assignment}/milestones`;
 const LIST = {
   milestones: [
-    { title: "Izmišljeni nacrt", dueAt: "2026-12-05T12:00:00Z" },
+    { title: "Nacrt", dueAt: "2026-12-05T12:00:00Z" },
     {
-      title: "Izmišljeno poglavlje",
-      description: "Izmišljeni opis.",
+      title: "Poglavlje",
+      description: "Opis.",
       dueAt: "2027-01-10T12:00:00+01:00",
     },
   ],
@@ -49,7 +49,7 @@ describe("milestones of a course assignment", () => {
     const titles = (works.json as { milestones: { title: string }[] }).milestones.map(
       (m) => m.title,
     );
-    expect(titles).toEqual(expect.arrayContaining(["Izmišljeni nacrt", "Izmišljeno poglavlje"]));
+    expect(titles).toEqual(expect.arrayContaining(["Nacrt", "Poglavlje"]));
     const states = await send(state, `/api/v1/works/${IDS.document}/milestone-states`, {
       headers: student,
     });
@@ -86,7 +86,7 @@ describe("milestones of a course assignment", () => {
     });
     const now = (after.json as { milestones: { title: string }[] }).milestones.map((m) => m.title);
     expect(now).toContain("Nacrt v2");
-    expect(now).not.toContain("Izmišljeno poglavlje");
+    expect(now).not.toContain("Poglavlje");
   });
 
   it("is the same 404 for a student, an account without a role and an unknown assignment", async () => {
@@ -192,7 +192,7 @@ describe("milestones of a course assignment", () => {
     state.courses[0]!.groups[0]!.teacherIds.push(IDS.teacher2);
     for (const [path, body] of [
       ["approve", { message: "U redu." }],
-      ["request-revision", { comment: "Izmišljena primjedba." }],
+      ["request-revision", { comment: "Primjedba." }],
     ] as const) {
       const refused = await post(path, group, body);
       expect(refused.status).toBe(403);

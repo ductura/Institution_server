@@ -28,7 +28,7 @@
               "topic": "Metoda istraživanja",
               "closing": null,
               "preparation": {
-                "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+                "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
                 "changedParagraphs": 4,
                 "resolvedComments": 2
               }
@@ -41,7 +41,7 @@
               "topic": null,
               "closing": {
                 "by": "student",
-                "reason": "Izmišljeni razlog: bolest.",
+                "reason": "Razlog: bolest.",
                 "at": "2026-11-23T11:00:00.000Z"
               },
               "preparation": null
