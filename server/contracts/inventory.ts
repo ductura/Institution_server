@@ -762,6 +762,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7605997169",
   },
+  // SRV-IZVJESCA-USTANOVE-DODATAK (Studio II, owner 13. 12.): the report by week and study programme, JSON and CSV, and the export of its totals.
+  "app/api/institution/thesis-overview/report/filtered/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7822961715",
+  },
+  "app/api/institution/thesis-overview/report/filtered/csv/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7822961715",
+  },
+  "app/api/institution/thesis-overview/report/totals/csv/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7822961715",
+  },
   "app/api/works/[documentId]/assistant-match/explanation/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7092390512",

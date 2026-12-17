@@ -3,7 +3,10 @@
 -- report and export of the institution: app.institution_report_activity,
 -- app.institution_report_totals, app.institution_report_mentor_workload
 -- (institution.reports-export.get) and app.read_thesis_report
--- (institution.thesis-report.get and institution.thesis-report-csv.get).
+-- (institution.thesis-report.get and institution.thesis-report-csv.get), and
+-- app.read_thesis_report_filtered (institution.thesis-report-filtered.get,
+-- institution.thesis-report-filtered-csv.get and
+-- institution.thesis-report-totals-csv.get, SRV-IZVJESCA-USTANOVE-DODATAK).
 -- Only a confirmed, not revoked administrator reads, and only the own
 -- institution, which comes from the session; a teacher, a mentor, a student,
 -- an account with a role nobody confirmed, an unconfirmed administrator and a
@@ -27,7 +30,8 @@ INSERT INTO report_call VALUES
   ('activity', 'app.institution_report_activity(NULL, NULL)'),
   ('totals', 'app.institution_report_totals(NULL, NULL)'),
   ('mentor-workload', 'app.institution_report_mentor_workload(NULL)'),
-  ('thesis-report', 'app.read_thesis_report(NULL)');
+  ('thesis-report', 'app.read_thesis_report(NULL)'),
+  ('thesis-report-filtered', 'app.read_thesis_report_filtered(NULL, NULL, NULL)');
 
 -- One call as the web process: ok when it answered, else "SQLSTATE: message".
 CREATE FUNCTION pg_temp.reads(p_actor text, p_call text) RETURNS text LANGUAGE sql AS $$
@@ -42,7 +46,8 @@ SELECT is_empty(
               WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
              UNION ALL SELECT 'public') AS r
       CROSS JOIN unnest(ARRAY['app.institution_report_activity(text,text)', 'app.institution_report_totals(text,text)',
-                              'app.institution_report_mentor_workload(text)', 'app.read_thesis_report(text)']) f
+                              'app.institution_report_mentor_workload(text)', 'app.read_thesis_report(text)',
+                              'app.read_thesis_report_filtered(text,text,text)']) f
       WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'only ductus_app and the owner execute the reports of the institution'
 );
@@ -80,7 +85,14 @@ CROSS JOIN (VALUES
   ('app.institution_report_totals(NULL, ''master'')', 'ZD422: invalid input'),
   ('app.institution_report_mentor_workload(''all'')', 'ZD422: invalid input'),
   ('app.read_thesis_report(''2026/2028'')', 'ZD422: invalid input'),
-  ('app.read_thesis_report(''1990/1991'')', 'ZD404: no such academic year')
+  ('app.read_thesis_report(''1990/1991'')', 'ZD404: no such academic year'),
+  -- SRV-IZVJESCA-USTANOVE-DODATAK: the week and the programme of the filtered report.
+  ('app.read_thesis_report_filtered(''-'', NULL, NULL)', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(NULL, ''2999-W01'', NULL)', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(NULL, ''2026-W60'', NULL)', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(NULL, ''2026-48'', NULL)', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(NULL, NULL, ''master'')', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(''1990/1991'', ''2026-W01'', ''graduate'')', 'ZD404: no such academic year')
 ) AS f (call, admin);
 
 -- 4. A teacher with an administrator role nobody confirmed reads nothing.

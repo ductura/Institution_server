@@ -1,0 +1,231 @@
+{
+  "route": "institution.thesis-report-totals-csv.get",
+  "vectors": [
+    {
+      "name": "programme-and-week",
+      "kind": "success",
+      "request": {
+        "query": {
+          "academicYear": "2026/2027",
+          "week": "2026-W48",
+          "studyProgramme": "graduate"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/csv",
+        "headers": {
+          "cache-control": "no-store",
+          "content-disposition": "attachment; filename=\"thesis-report-totals.csv\""
+        },
+        "body": "77u/YWNhZGVtaWNZZWFyO3dlZWs7c3R1ZHlQcm9ncmFtbWU7d29ya3M7c3VibWl0dGVkO2RlZmVuZGVkO2NvdXJzZXM7YWN0aXZlQXNzaWdubWVudHMNCjIwMjYvMjAyNzsyMDI2LVc0ODtncmFkdWF0ZTsxMjs3Ozw1OzY7OQ0K"
+      }
+    },
+    {
+      "name": "all",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/csv",
+        "headers": {
+          "cache-control": "no-store",
+          "content-disposition": "attachment; filename=\"thesis-report-totals.csv\""
+        },
+        "body": "77u/YWNhZGVtaWNZZWFyO3dlZWs7c3R1ZHlQcm9ncmFtbWU7d29ya3M7c3VibWl0dGVkO2RlZmVuZGVkO2NvdXJzZXM7YWN0aXZlQXNzaWdubWVudHMNCmFsbDtub3c7YWxsO3g7Nzs8NTt4OzkNCg=="
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000d0da0033"
+        }
+      }
+    },
+    {
+      "name": "forbidden-mentor",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zavrsni-0000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000d0da0034"
+        }
+      }
+    },
+    {
+      "name": "no-such-year",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "query": {
+          "academicYear": "2019/2020",
+          "studyProgramme": "graduate"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-0000d0da0035"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "query": {
+          "week": "2026-W40"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000d0da0036"
+        }
+      }
+    },
+    {
+      "name": "week-not-ended-or-malformed",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "week": "2026-W54"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000d0da0037"
+        }
+      }
+    },
+    {
+      "name": "unknown-programme",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "studyProgramme": "doctoral"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000d0da0038"
+        }
+      }
+    },
+    {
+      "name": "years-do-not-follow",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "academicYear": "2026/2028"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000d0da0039"
+        }
+      }
+    },
+    {
+      "name": "unknown-parameter",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "programme": "graduate"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000d0da0040"
+        }
+      }
+    }
+  ]
+}

@@ -5,16 +5,30 @@
 // paging key. Read only.
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
 import { REPORT_WORK_BUDGET, workBudget } from "./disclosure.ts";
-import { shapeReport, type ReportRow } from "./report.ts";
+import { shapeReportAndTotals, type ReportRow } from "./report.ts";
 
 export {
   disclosureModel,
   reportCount,
   shapeReport,
+  shapeReportAndTotals,
   type ReportCount,
+  type ReportFilter,
   type ReportRow,
   type ThesisReport,
+  type ThesisReportTotals,
 } from "./report.ts";
+
+/**
+ * SRV-IZVJESCA-USTANOVE-DODATAK: what the report is narrowed to; null is every
+ * year, the state now, or every study programme.
+ */
+export type ThesisReportQuery = {
+  readonly academicYear: string | null;
+  /** An ISO week YYYY-Www that has ended: the report as it stood at its end. */
+  readonly week: string | null;
+  readonly programme: string | null;
+};
 
 type Row = {
   mentorshipId: string;
@@ -108,31 +122,38 @@ export function createThesisOverviewStore(
   reportWorkUnits: number = REPORT_WORK_BUDGET,
 ) {
   return {
-    /** The counts per group for the dean's office; null year is every year. */
-    report: async (token: string, academicYear: string | null) => {
-      // Every year comes back; the hiding is decided over all of them. It is
-      // decided after the transaction has ended, so the search holds no
-      // connection; its own budget bounds how long it holds the event loop.
+    /**
+     * The counts per group for the dean's office and their totals, narrowed by
+     * the query. Every year and every programme comes back; the hiding is
+     * decided over all of them, then the asked slice is cut out. It is decided
+     * after the transaction has ended, so the search holds no connection; its
+     * own budget bounds how long it holds the event loop.
+     */
+    report: async (token: string, query: ThesisReportQuery) => {
       const rows = await withActor(token, async (tx) => {
         const result = await tx.query<ReportRow>(
-          `SELECT academic_year AS "academicYear", dimension, group_key AS "groupKey",
+          `SELECT academic_year AS "academicYear", programme, dimension, group_key AS "groupKey",
                   to_char(group_start, 'YYYY-MM-DD') AS "groupStart",
                   works, submitted, defended, courses, active_assignments AS "activeAssignments"
-             FROM app.read_thesis_report($1)`,
-          [academicYear],
+             FROM app.read_thesis_report_filtered($1, $2, $3)`,
+          [query.academicYear, query.week, query.programme],
         );
         return result.rows;
       });
-      return shapeReport(rows, academicYear, workBudget(reportWorkUnits));
+      return shapeReportAndTotals(
+        rows,
+        { academicYear: query.academicYear, programme: query.programme },
+        workBudget(reportWorkUnits),
+      );
     },
     /**
      * Who may read, without reading: the RPC refuses a caller who is no
-     * administrator (ZD403) before it judges the year, so a year it can
+     * administrator (ZD403) before it judges the query, so a year it can
      * never accept answers ZD422 to an administrator and costs no query.
      */
     refuseBadQuery: (token: string) =>
       withActor(token, async (tx) => {
-        await tx.query("SELECT 1 FROM app.read_thesis_report('-')");
+        await tx.query("SELECT 1 FROM app.read_thesis_report_filtered('-', NULL, NULL)");
       }),
     /** A page of the theses; `after` must already be a cursor this route wrote. */
     overview: (token: string, query: ThesisOverviewQuery) => {

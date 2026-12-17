@@ -435,6 +435,10 @@ const SRV_V16_POPIS = [
   // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
   "institution.thesis-report.get",
   "institution.thesis-report-csv.get",
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and study programme, and its totals.
+  "institution.thesis-report-filtered.get",
+  "institution.thesis-report-filtered-csv.get",
+  "institution.thesis-report-totals-csv.get",
   "institution.thesis-overview.get",
 ];
 // The teacher contracts of SRV-27 (Ductus#2028 c.7009405737): contract now,
