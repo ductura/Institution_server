@@ -12,7 +12,7 @@
  * ceiling is raised (contract and migration, a separate step), and nothing is
  * cut without a trace. Pure: no I/O; the file is read by the HTTP edge.
  */
-import { MAX_IMPORT_RAW_BYTES } from "../../contracts/index.ts";
+import { MAX_IMPORT_RAW_BYTES, WORK_TEMPLATE_TYPES } from "../../contracts/index.ts";
 
 export const IMPORT_SIZE_SETTING_FORMAT = "ductura-faculty-import-limits-v1";
 export const IMPORT_SIZE_SETTING_FILE = "import-limits.json";
@@ -33,16 +33,8 @@ export const IMPORT_SIZE_CEILINGS: Readonly<Record<ImportSizeKind, number>> = Ob
   image: MAX_IMPORT_IMAGE_BYTES,
 });
 
-/** The work types of an assignment, in the contract's fixed order. */
-export const IMPORT_SIZE_WORK_TYPES = [
-  "short_paper",
-  "essay",
-  "seminar_paper",
-  "bachelor_thesis",
-  "master_thesis",
-  "specialist_thesis",
-  "doctoral_thesis",
-] as const;
+/** The work types of an assignment: the contract's set, in its fixed order. */
+export const IMPORT_SIZE_WORK_TYPES = WORK_TEMPLATE_TYPES;
 export type ImportSizeWorkType = (typeof IMPORT_SIZE_WORK_TYPES)[number];
 
 export type ImportSizeKindSetting = {

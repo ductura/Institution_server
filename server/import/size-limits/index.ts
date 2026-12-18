@@ -1,5 +1,4 @@
-// UVOZ-VECI-PROJEKTNI-SRV: size limits of an import per faculty and work type,
-// and the core of receiving a file in parts.
+// UVOZ-VECI-PROJEKTNI-SRV: size limits of an import per faculty and work type.
 export {
   ceilingImportSizeLimit,
   checkImportSize,
@@ -20,11 +19,3 @@ export {
   type ImportSizeSetting,
   type ImportSizeWorkType,
 } from "./policy.ts";
-export {
-  MAX_IMPORT_CHUNK_BYTES,
-  startChunkedReceive,
-  type ChunkedReceiver,
-  type ChunkedStart,
-  type ChunkRefusal,
-  type ChunkSink,
-} from "./chunked.ts";

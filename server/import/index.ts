@@ -19,5 +19,5 @@ export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";
 export { hasPdfHeader, preparePdfImport } from "./pdf/index.ts";
 // PROC-META-SRV: the technical facts the file states about itself, apart from the manifest.
 export { NO_FILE_FACTS, readFileFacts } from "./file-facts/index.ts";
-// UVOZ-VECI-PROJEKTNI-SRV: limits per faculty and work type, and receiving in parts.
+// UVOZ-VECI-PROJEKTNI-SRV: size limits per faculty and work type.
 export * from "./size-limits/index.ts";
