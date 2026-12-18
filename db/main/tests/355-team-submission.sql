@@ -268,9 +268,9 @@ SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruc
   'nor reads its reconstruction');
 SELECT is(pg_temp.ask('ana', $$ SELECT state FROM app.my_submission_state({z1}) $$), 'not_found',
   'nor reads her own state, though the chain is in her name');
-SELECT is(pg_temp.history('ana'), '-', 'nor does her history');
+SELECT is(pg_temp.history('ana'), 'ZD403: forbidden', 'nor does her history');
 SELECT is(pg_temp.ask('ana', $$ SELECT concat_ws(' ', outcome, coalesce(code, '-')) FROM app.my_submission_confirmation_code({z1}) $$),
-  'found -', 'nor her confirmation code');
+  'not_found -', 'nor her confirmation code');
 SELECT is(pg_temp.confirmations('ana'), '0|-', 'nor her confirmation');
 SELECT is(pg_temp.ask('ana', 'SELECT outcome FROM app.read_submission_record({request}::uuid)'), 'not_found', 'nor the record');
 SELECT is(pg_temp.history('dora'), 'submission:1:1:true withdrawal:1:1:true', 'Dora, still a member, reads the history');
