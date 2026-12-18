@@ -11,7 +11,7 @@ const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin
 const OPEN = "/api/v1/teacher/course-openings";
 const LIST = "/api/v1/institution/admin/course-openings";
 const resolve = (id: string) => `${LIST}/${id}/resolution`;
-const COURSE = { name: "Izmišljeni otvoreni kolegij", academicYear: "2026/2027" };
+const COURSE = { name: "Otvoreni kolegij", academicYear: "2026/2027" };
 
 type Opened = { outcome: "created"; courseId: string; enrollmentCode: string };
 
@@ -41,7 +41,7 @@ describe("course openings", () => {
     const course = state.courses.find((c) => c.id === courseId)!;
     expect(course.holderId).toBe(IDS.teacher);
 
-    const again = await open({ name: "  izmišljeni   OTVORENI kolegij".trim() });
+    const again = await open({ name: "  otvoreni   KOLEGIJ".trim() });
     expect(again.status).toBe(200);
     expect(contractProblems("teacher.course-openings.post", again)).toEqual([]);
     expect(again.json).toMatchObject({ outcome: "existing", courseId, isMember: true });
@@ -70,7 +70,7 @@ describe("course openings", () => {
   it("lists the openings for the administrator only, newest first", async () => {
     const { teacher, admin, state, open } = await setUp();
     await open();
-    await open({ name: "Izmišljeni drugi kolegij" });
+    await open({ name: "Drugi kolegij" });
     const listed = await send(state, LIST, { headers: admin });
     expect(listed.status).toBe(200);
     expect(contractProblems("institution.admin-course-openings.get", listed)).toEqual([]);
@@ -79,10 +79,7 @@ describe("course openings", () => {
       truncated: boolean;
     };
     expect(truncated).toBe(false);
-    expect(courses.map((c) => c.name)).toEqual([
-      "Izmišljeni drugi kolegij",
-      "Izmišljeni otvoreni kolegij",
-    ]);
+    expect(courses.map((c) => c.name)).toEqual(["Drugi kolegij", "Otvoreni kolegij"]);
     expect(courses[0]).toMatchObject({ state: "pending", openedBy: IDS.teacher });
     expect((await send(state, LIST, { headers: teacher })).status).toBe(403);
   });
@@ -105,7 +102,7 @@ describe("course openings", () => {
 
   it("merges an opening into a course of the same year and no longer offers it", async () => {
     const { state, admin, open, resolveAs } = await setUp();
-    const { courseId } = (await open({ name: "Izmišljeni kolegij za spajanje" })).json as Opened;
+    const { courseId } = (await open({ name: "Kolegij za spajanje" })).json as Opened;
     const target = state.courses.find((c) => c.id === IDS.course)!;
     const sameYear = state.courses.find((c) => c.id === courseId)!;
     expect(sameYear.academicYear).toBe(target.academicYear);
@@ -118,7 +115,7 @@ describe("course openings", () => {
       mergedInto: IDS.course,
     });
     // A course merged away stands for its target: the same name is offered the target.
-    const reopened = await open({ name: "Izmišljeni kolegij za spajanje" });
+    const reopened = await open({ name: "Kolegij za spajanje" });
     expect(reopened.status).toBe(200);
     expect(reopened.json).toMatchObject({ outcome: "existing", courseId: IDS.course });
   });
@@ -131,7 +128,7 @@ describe("course openings", () => {
     state.courses.push({
       ...target,
       id: targetId,
-      name: "Izmišljeni ciljni kolegij",
+      name: "Ciljni kolegij",
       groups: [],
       studentIds: [],
       teacherIds: [],
@@ -139,7 +136,7 @@ describe("course openings", () => {
     const made = await send(state, OPEN, {
       method: "POST",
       headers: teacher2,
-      body: { ...COURSE, name: "Izmišljeni kolegij Maje", aiPolicy: "prohibited" },
+      body: { ...COURSE, name: "Kolegij Maje", aiPolicy: "prohibited" },
     });
     const { courseId } = made.json as Opened;
     expect(courseTeachers(state.courses.find((c) => c.id === targetId)!)).not.toContain(

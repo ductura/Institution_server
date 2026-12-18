@@ -27,6 +27,62 @@
       "uloga": "student",
       "ime": "Niko",
       "prezime": "Rastović"
+    },
+    {
+      "korisnik": "demo-med-student",
+      "domena": "medicina.demo.ductus.test",
+      "uloga": "student",
+      "ime": "Dora",
+      "prezime": "Vidaković"
+    },
+    {
+      "korisnik": "demo-med-nastavnik",
+      "domena": "medicina.demo.ductus.test",
+      "uloga": "nastavnik",
+      "ime": "Karlo",
+      "prezime": "Liječić"
+    },
+    {
+      "korisnik": "demo-eko-student",
+      "domena": "ekonomija.demo.ductus.test",
+      "uloga": "student",
+      "ime": "Petra",
+      "prezime": "Računić"
+    },
+    {
+      "korisnik": "demo-eko-nastavnik",
+      "domena": "ekonomija.demo.ductus.test",
+      "uloga": "nastavnik",
+      "ime": "Josip",
+      "prezime": "Bilančić"
+    },
+    {
+      "korisnik": "demo-sum-student",
+      "domena": "sumfak.demo.ductus.test",
+      "uloga": "student",
+      "ime": "Luka",
+      "prezime": "Hrastić"
+    },
+    {
+      "korisnik": "demo-sum-nastavnik",
+      "domena": "sumfak.demo.ductus.test",
+      "uloga": "nastavnik",
+      "ime": "Vera",
+      "prezime": "Šumarić"
+    },
+    {
+      "korisnik": "demo-nep-student",
+      "domena": "nepoznata.demo.ductus.test",
+      "uloga": "student",
+      "ime": "Mia",
+      "prezime": "Zalutić"
+    },
+    {
+      "korisnik": "demo-nep-nastavnik",
+      "domena": "nepoznata.demo.ductus.test",
+      "uloga": "nastavnik",
+      "ime": "Ante",
+      "prezime": "Tuđinić"
     }
   ]
 }

@@ -29,6 +29,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -82,6 +84,7 @@ import {
   createCourseOpeningRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createConsultationSlotRoutesFor,
   createWorkInterviewRoutesFor,
   createWorkInterviewPdfRouteFor,
@@ -434,6 +437,10 @@ const SRV_V16_POPIS = [
   // NF-A-IZVJESCE-DEKANAT-SRV: the counts per group for the dean's office, JSON and CSV.
   "institution.thesis-report.get",
   "institution.thesis-report-csv.get",
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and study programme, and its totals.
+  "institution.thesis-report-filtered.get",
+  "institution.thesis-report-filtered-csv.get",
+  "institution.thesis-report-totals-csv.get",
   "institution.thesis-overview.get",
 ];
 // The teacher contracts of SRV-27 (Ductus#2028 c.7009405737): contract now,
@@ -579,6 +586,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createMentorshipTransferRoutesFor(databases.main)",
     ids: NF_A_MENTOR_PRIJENOS,
     routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // PRISTUP-ODLAZAK-SRV: the administrator offboards a person who leaves the institution.
+    call: "...createPersonOffboardingRoutesFor(databases.main)",
+    ids: ["institution.person-offboarding.post"],
+    routes: () => createPersonOffboardingRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // PRISTUP-ROK-SRV: the administrator gives a role an end date or takes it away.
+    call: "...createRoleExpiryRoutesFor(databases.main)",
+    ids: ["institution.role-expiry.post"],
+    routes: () => createRoleExpiryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -912,6 +931,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.extension-request.post",
       "teacher.extension-requests.get",
       "teacher.extension-request-decision.post",
+      // TIM-ROK-IZNIMKA-SRV: a work team's extension or late exception over the same database.
+      "teacher.team-deadline-grants.get",
+      "teacher.team-deadline-grant.post",
     ],
     routes: () => createDeadlineExtensionRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1388,6 +1410,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     call: "...createWorkRubricRoutesFor(databases.main, recordTeaching)",
     ids: [
+      "teacher.work-rubric-aids.get",
+      "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-examples.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.exercise-rubric-publication.put",
@@ -1611,6 +1636,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: ["work.autotyper-flag.get"],
     routes: () => [createAutotyperFlagRouteFor(NO_ACTOR).contract.id],
   },
+  {
+    // IDE-F3-SRV-ZASTAVICE-PRAGOVI: the review flags of a work over the main database.
+    call: "createReviewFlagsRouteFor(databases.main)",
+    ids: ["work.review-flags.get"],
+    routes: () => [createReviewFlagsRouteFor(NO_ACTOR).contract.id],
+  },
 ];
 const ENTRY_TEXT = readFileSync(new URL("../../server/server.ts", import.meta.url), "utf8");
 
@@ -1771,6 +1802,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
+      "institution.person-offboarding.post",
+      "institution.role-expiry.post",
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
@@ -1880,6 +1913,8 @@ describe("routes the entry point mounts itself", () => {
       "student.extension-request.post",
       "teacher.extension-requests.get",
       "teacher.extension-request-decision.post",
+      "teacher.team-deadline-grants.get",
+      "teacher.team-deadline-grant.post",
       "student.assessment-objections.get",
       "student.assessment-objection.post",
       "teacher.assessment-objections.get",
@@ -2043,6 +2078,9 @@ describe("routes the entry point mounts itself", () => {
       "teacher.questionnaire.get",
       "teacher.questionnaire.patch",
       "teacher.questionnaire-state.post",
+      "teacher.work-rubric-aids.get",
+      "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-examples.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.exercise-rubric-publication.put",
@@ -2107,6 +2145,7 @@ describe("routes the entry point mounts itself", () => {
       "student.access-log.get",
       ...STUDENT_WRITE_ROUTES,
       "work.autotyper-flag.get",
+      "work.review-flags.get",
     ]);
     expect(mounted()).toContain("settings.values.put");
     expect(mounted()).toContain("profile.interface-locale.get");

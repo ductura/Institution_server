@@ -41,7 +41,7 @@ const SCENARIOS = [
   {
     account: "demo-student-3",
     code: "UPIS2026DEMO",
-    course: "Izmišljeni seminar iz ekologije grada",
+    course: "Seminar iz ekologije grada",
     title: "Seminarski rad: kućno kompostiranje",
     // Paragraph from ductura/.github: prototipovi/editor/samples/primjer-izmisljeni.json.
     text: "Cilj je ovog rada opisati kako se program provodio u tri gradske četvrti i koji su čimbenici povezani s time koliko kućanstava i nakon dvije godine redovito koristi komposter. Rad polazi od pitanja zašto ista ponuda daje različite ishode u četvrtima slične veličine i sastava.",
@@ -50,18 +50,18 @@ const SCENARIOS = [
   {
     account: "demo-student-4",
     code: "HIDRO2026DEMO",
-    course: "Izmišljeni seminar iz urbane hidrologije",
+    course: "Seminar iz urbane hidrologije",
     title: "Kratki osvrt: gradski vrtovi",
-    text: "U izmišljenom Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
+    text: "U Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
     afterDeadline: true,
   },
   {
     // SEED-PREDANI-RAD: the assignment allows import (db/main/local/seed.sql).
     account: "demo-student-7",
     code: "UVOZ2026DEMO",
-    course: "Izmišljeni seminar iz akademskog pisanja",
-    title: "Esej: uvoz izmišljenog teksta",
-    text: "Izmišljeni esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
+    course: "Seminar iz akademskog pisanja",
+    title: "Esej: uvoz teksta",
+    text: "Esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
     afterDeadline: false,
     // SRV-SEED-DOCX-PREGLED: the text arrives as an invented DOCX first.
     importDocx: true,
@@ -284,7 +284,7 @@ async function importDocx(api: Api, documentId: string, text: string) {
   const file = { fileBase64: docxOf(text), fileName: "Esej-izmisljeni.docx" };
   const preview = await json<{ source: string; content: unknown }>(api, `${imports}/preview`, file);
   if (preview.source !== "import" || !JSON.stringify(preview.content).includes(text))
-    throw new Error("Pregled uvoza nije vratio izmišljeni tekst.");
+    throw new Error("Pregled uvoza nije vratio tekst.");
   const { importId, manifestSha256 } = await json<{ importId: string; manifestSha256: string }>(
     api,
     imports,

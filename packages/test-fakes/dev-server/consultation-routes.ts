@@ -10,7 +10,29 @@
 // SRV-ED-ZAPISNIK-POTVRDA: the owner answers a record once (confirmed, or
 // objected with a text), as collaboration.answer_consultation_record.
 import type { Handlers } from "./server.ts";
-import { readerOf } from "./state.ts";
+import { readerOf, type State } from "./state.ts";
+
+// SRV-PREDANO-8: the teacher's confirmation of a record keeps a copy of it, as
+// collaboration.confirm_consultation_record; the copy is never changed.
+type Copy = {
+  heldOn: string;
+  heldAt: string | null;
+  revision: number;
+  topic: string;
+  agreement: string;
+  additions: { text: string; createdAt: string }[];
+  tasks: { text: string; kind: string | null; dueOn: string | null }[];
+  confirmedAt: string;
+};
+const COPIES = new WeakMap<State, Map<string, Copy>>();
+const copiesOf = (state: State): Map<string, Copy> => {
+  let copies = COPIES.get(state);
+  if (copies === undefined) {
+    copies = new Map();
+    COPIES.set(state, copies);
+  }
+  return copies;
+};
 
 /** The nth id of a kind: 000000c0 for records, 000000c1 for additions (the fake counts, so a scenario can name the first). */
 const idOf = (kind: 0 | 1, n: number): string =>
@@ -123,5 +145,89 @@ export const CONSULTATION_HANDLERS: Handlers = {
     if (record.confirmation !== null) return { error: "conflict" };
     record.confirmation = { state: body.state, objection, answeredAt: minuteOf(now) };
     return { status: 201, body: record.confirmation };
+  },
+  "teacher.consultation-record-confirmation.post": ({ state, account, params, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher") {
+      return { error: "not_found" };
+    }
+    const record = state.consultations.find(
+      (r) => r.id === params.recordId && r.documentId === work.documentId,
+    );
+    if (record === undefined) return { error: "not_found" };
+    const copies = copiesOf(state);
+    if (copies.has(record.id)) return { error: "conflict" };
+    const tasks = state.consultationTasks
+      .filter((t) => t.recordId === record.id && t.documentId === work.documentId)
+      .sort((a, b) => a.position - b.position)
+      .map((t) => ({ text: t.text, kind: t.kind, dueOn: t.dueOn }));
+    const copy: Copy = {
+      heldOn: record.heldOn,
+      heldAt: record.heldAt,
+      revision: record.revision,
+      topic: record.topic,
+      agreement: record.agreement,
+      additions: record.additions.map((a) => ({ text: a.text, createdAt: a.createdAt })),
+      tasks,
+      confirmedAt: minuteOf(now),
+    };
+    copies.set(record.id, copy);
+    return {
+      status: 201,
+      body: {
+        confirmedAt: copy.confirmedAt,
+        additionCount: copy.additions.length,
+        taskCount: copy.tasks.length,
+      },
+    };
+  },
+  "teacher.consultation-record-confirmations.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher") {
+      return { error: "not_found" };
+    }
+    const copies = copiesOf(state);
+    const confirmations = state.consultations
+      .filter((r) => r.documentId === work.documentId && copies.has(r.id))
+      .sort((a, b) => a.heldOn.localeCompare(b.heldOn))
+      .map((r) => {
+        const copy = copies.get(r.id)!;
+        return {
+          recordId: r.id,
+          confirmedAt: copy.confirmedAt,
+          additionCount: copy.additions.length,
+          taskCount: copy.tasks.length,
+        };
+      });
+    return { status: 200, body: { confirmations } };
+  },
+  "teacher.consultation-minutes-export.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher") {
+      return { error: "not_found" };
+    }
+    const record = state.consultations.find(
+      (r) => r.id === params.recordId && r.documentId === work.documentId,
+    );
+    const copy = record === undefined ? undefined : copiesOf(state).get(record.id);
+    if (record === undefined || copy === undefined) return { error: "not_found" };
+    const { confirmedAt, ...kept } = copy;
+    return {
+      status: 200,
+      headers: {
+        "content-disposition": `attachment; filename="zapisnik-konzultacija-${copy.heldOn}.json"`,
+      },
+      body: {
+        format: "ductura.consultation-minutes.v1",
+        work: work.documentId,
+        recordId: record.id,
+        ...kept,
+        teacherConfirmedAt: confirmedAt,
+        studentAnswer: record.confirmation,
+      },
+    };
   },
 };

@@ -2,6 +2,7 @@
 export {
   createPublicVerification,
   createPublicVerificationByCode,
+  publicKeyLabel,
   type PublicVerification,
   type PublicVerificationByCode,
   type PublicVerificationAnswer,

@@ -5,17 +5,21 @@
 // contract and the personal catalogue before the database (422 for any wrong
 // item, nothing written), then writes every key in one transaction, all or
 // none (server/database/settings/personal.ts). Origin is pipeline step 7.
+// POST-SRV-NASTAVNIK-ZADANO: a set with a teacher.* key from a caller without
+// the confirmed teacher role is refused whole, 422 as the contract's refusal
+// of an item, before the write.
 import type { IncomingMessage } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
 import {
+  createTeacherAccessReader,
   readPersonalSettings,
   type WithActor,
   writePersonalSettings,
 } from "../../database/index.ts";
-import { personalWritesOf } from "../../roles/index.ts";
+import { personalWritesOf, teacherKeysCheck } from "../../roles/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
   parseJson,
@@ -56,6 +60,7 @@ export type PersonalSettingsOptions = {
 
 export function createPersonalSettingsRoutes(options: PersonalSettingsOptions): readonly Route[] {
   const { withActor } = options;
+  const teacherAccess = createTeacherAccessReader(withActor);
   const timeoutMs = options.timeoutMs ?? PERSONAL_PATCH_TIMEOUT_MS;
   return [
     {
@@ -89,6 +94,10 @@ export function createPersonalSettingsRoutes(options: PersonalSettingsOptions): 
         const writes = personalWritesOf(parsed.value);
         if (!writes.ok) return sendProblem(response, 422, "invalid_input");
         try {
+          const keys = writes.value.map((write) => write.key);
+          const role = await teacherKeysCheck(token, keys, teacherAccess);
+          if (role === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+          if (role !== "allowed") return sendProblem(response, 422, "invalid_input");
           const done = await writePersonalSettings(withActor, token, writes.value);
           switch (done.status) {
             case "unauthenticated":

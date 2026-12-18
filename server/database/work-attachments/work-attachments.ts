@@ -18,7 +18,7 @@ import type { WithActor } from "../index.ts";
 export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg", "image/svg+xml"] as const;
 export type WorkAttachmentMediaType = (typeof WORK_ATTACHMENT_MEDIA_TYPES)[number];
 export const WORK_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
-/** SLIKA-SVG-SRV (migration 20261224200000): an SVG, already sanitized, is at most 512 KiB. */
+/** SLIKA-SVG-SRV (migration 20261224400000): an SVG, already sanitized, is at most 512 KiB. */
 export const WORK_ATTACHMENT_SVG_MAX_BYTES = 512 * 1024;
 
 /** The largest size of one attachment of this type. */

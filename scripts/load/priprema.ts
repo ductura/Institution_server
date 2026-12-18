@@ -37,7 +37,7 @@ const PARALLEL = 20;
 // more than about 400 students needs --zaglavlje.
 const MAX_USERS = 1_000;
 const MAX_SIZE = 2_000;
-const TEXT = "Kućno kompostiranje smanjuje količinu otpada u izmišljenoj četvrti.";
+const TEXT = "Kućno kompostiranje smanjuje količinu otpada u gradskoj četvrti.";
 
 export type PreparedStudent = {
   cookie: string;

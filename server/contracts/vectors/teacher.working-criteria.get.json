@@ -36,7 +36,7 @@
               "id": "sources",
               "label": "workingCriteria.sources",
               "assessment": 1,
-              "note": "Izmišljena napomena o izvorima."
+              "note": "Napomena o izvorima."
             },
             {
               "id": "method",

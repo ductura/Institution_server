@@ -72,7 +72,7 @@ SELECT ok(NOT has_function_privilege('ductus_app', 'institution.refuse_work_atta
 -- the assignment.
 SELECT is(pg_temp.add('ana', '{z1}', t.sha, t.typ, t.size, t.ref, t.w, t.h), 'ZD422', t.label)
 FROM (VALUES
-  (repeat('a', 64), 'image/svg+xml', 524289, 'privitci/x', 640, 480, 'an SVG over 512 KiB is refused (SLIKA-SVG-SRV: 384)'),
+  (repeat('a', 64), 'image/svg+xml', 524289, 'privitci/x', 640, 480, 'an SVG over 512 KiB is refused (SLIKA-SVG-SRV: 398)'),
   (repeat('a', 64), 'image/gif', 2048, 'privitci/x', 640, 480, 'a GIF is refused'),
   (repeat('a', 64), 'IMAGE/PNG', 2048, 'privitci/x', 640, 480, 'a file type in capitals is refused'),
   (repeat('a', 64), NULL, 2048, 'privitci/x', 640, 480, 'no file type is refused'),

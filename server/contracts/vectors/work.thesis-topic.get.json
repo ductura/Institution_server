@@ -47,22 +47,22 @@
           "state": "proposed",
           "current": {
             "version": 2,
-            "title": "Izmišljena tema o pamćenju radne memorije",
-            "summary": "Izmišljeni kratak opis istraživanja.",
+            "title": "Tema o pamćenju radne memorije",
+            "summary": "Kratak opis istraživanja.",
             "proposedAt": "2026-11-24T10:00:00.000Z"
           },
           "decision": null,
           "history": [
             {
               "version": 1,
-              "title": "Izmišljena tema o pamćenju",
+              "title": "Tema o pamćenju",
               "summary": "",
               "proposedAt": "2026-11-24T09:00:00.000Z"
             },
             {
               "version": 2,
-              "title": "Izmišljena tema o pamćenju radne memorije",
-              "summary": "Izmišljeni kratak opis istraživanja.",
+              "title": "Tema o pamćenju radne memorije",
+              "summary": "Kratak opis istraživanja.",
               "proposedAt": "2026-11-24T10:00:00.000Z"
             }
           ]
@@ -90,28 +90,28 @@
           "state": "returned",
           "current": {
             "version": 2,
-            "title": "Izmišljena tema o pamćenju radne memorije",
-            "summary": "Izmišljeni kratak opis istraživanja.",
+            "title": "Tema o pamćenju radne memorije",
+            "summary": "Kratak opis istraživanja.",
             "proposedAt": "2026-11-24T10:00:00.000Z"
           },
           "decision": {
             "version": 2,
             "decision": "returned",
-            "comment": "Izmišljeni komentar: suzite temu.",
+            "comment": "Komentar: suzite temu.",
             "decidedAt": "2026-11-24T11:00:00.000Z",
             "decidedByPart": "mentor"
           },
           "history": [
             {
               "version": 1,
-              "title": "Izmišljena tema o pamćenju",
+              "title": "Tema o pamćenju",
               "summary": "",
               "proposedAt": "2026-11-24T09:00:00.000Z"
             },
             {
               "version": 2,
-              "title": "Izmišljena tema o pamćenju radne memorije",
-              "summary": "Izmišljeni kratak opis istraživanja.",
+              "title": "Tema o pamćenju radne memorije",
+              "summary": "Kratak opis istraživanja.",
               "proposedAt": "2026-11-24T10:00:00.000Z"
             }
           ]
@@ -139,8 +139,8 @@
           "state": "approved",
           "current": {
             "version": 2,
-            "title": "Izmišljena tema o pamćenju radne memorije",
-            "summary": "Izmišljeni kratak opis istraživanja.",
+            "title": "Tema o pamćenju radne memorije",
+            "summary": "Kratak opis istraživanja.",
             "proposedAt": "2026-11-24T10:00:00.000Z"
           },
           "decision": {
@@ -153,14 +153,14 @@
           "history": [
             {
               "version": 1,
-              "title": "Izmišljena tema o pamćenju",
+              "title": "Tema o pamćenju",
               "summary": "",
               "proposedAt": "2026-11-24T09:00:00.000Z"
             },
             {
               "version": 2,
-              "title": "Izmišljena tema o pamćenju radne memorije",
-              "summary": "Izmišljeni kratak opis istraživanja.",
+              "title": "Tema o pamćenju radne memorije",
+              "summary": "Kratak opis istraživanja.",
               "proposedAt": "2026-11-24T10:00:00.000Z"
             }
           ]

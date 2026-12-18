@@ -207,6 +207,7 @@ describe("fake server over HTTP", () => {
     // SRV-NF4-KASNA-POLJE: institution.assignment-late-submission.put five.
     // SRV-ASIST-PREKIDAC: teacher.course-assistant.put five.
     // SRV-NF4-IZNIMKA-ZAPIS: teacher.late-exception.post five.
+    // TIM-ROK-IZNIMKA-SRV: teacher.team-deadline-grant.post five.
     // SRV-V15-UGOVOR: analysis.runs.post five.
     // SRV-V21-KOD-TESTOVI-RUTA: teacher.assignment-code-tests.put five.
     // SRV-ASIST-LIMIT-ADMIN: institution.assistant-request-limit.put five.
@@ -306,7 +307,15 @@ describe("fake server over HTTP", () => {
     // NF-A-OBAVIJEST-SRV: notifications.institution-announcements.post five.
     // teacher.studio.put and work.studio-exchange.post add five framing vectors each.
     // work.submission-acceptance.put adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1676);
+    // SRV-PREDANO-7: teacher.version-reading-progress.put five.
+    // SRV-PREDANO-8: teacher.consultation-record-confirmation.post five framing vectors.
+    // STUDIO-09-SRV: work.studio-assessments.post adds five framing vectors.
+    // STUDIO-15-SRV: teacher.defence.post and student.defence.post five each.
+    // STUDIO-07-SRV: teacher.work-rubric-passages.put and teacher.work-rubric-examples.put five each.
+    // RAD-PROFIL: student.work-profile.get, student.work-profile.patch and teacher.work-profile.get five more.
+    // PRISTUP-ODLAZAK-SRV: institution.person-offboarding.post five.
+    // PRISTUP-ROK-SRV: institution.role-expiry.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1731);
     expect(
       VECTORS.filter(
         (v) =>

@@ -180,6 +180,41 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["off", "1", "3", "7", "1_3", "1_3_7"],
     group: "notifications",
   }),
+  // POST-SRV-TIHI-SATI (Daniel 12. 12. 2026.): quiet hours, see ./quiet-hours.ts.
+  // start_minute and end_minute are minutes of the day (0 to 1439) in the
+  // person's time zone; an end before the start crosses midnight.
+  define({
+    key: "notifications.quiet.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.start_minute",
+    levels: ["personal"],
+    kind: "integer",
+    default: 1320,
+    min: 0,
+    max: 1439,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.end_minute",
+    levels: ["personal"],
+    kind: "integer",
+    default: 420,
+    min: 0,
+    max: 1439,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.weekend",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "notifications",
+  }),
   // D-298, personal: display.
   define({
     key: "display.reduced_motion",
@@ -187,6 +222,83 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     kind: "boolean",
     default: false,
     group: "display",
+  }),
+  // POST-SRV-PRIKAZ-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal display and accessibility keys. Numbers are strings of an enum
+  // (the closed list is the whole contract). Personal level only for now: a
+  // value of the institution as the start value (levels personal and
+  // institution) needs a scoped read of that level for every user, which is a
+  // new SECURITY DEFINER function (rights, Daniel) and which
+  // personalSettingsOf refuses until it exists; see the PR, "Otvoreno".
+  define({
+    key: "display.theme",
+    levels: ["personal"],
+    kind: "enum",
+    default: "system",
+    values: ["system", "light", "dark"],
+    group: "display",
+  }),
+  define({
+    key: "display.text_size",
+    levels: ["personal"],
+    kind: "enum",
+    default: "100",
+    values: ["100", "115", "130", "150"],
+    group: "display",
+  }),
+  define({
+    key: "display.contrast",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "more"],
+    group: "display",
+  }),
+  define({
+    key: "display.spacing",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "wide"],
+    group: "display",
+  }),
+  define({
+    key: "display.density",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["compact", "standard", "comfortable"],
+    group: "display",
+  }),
+  define({
+    key: "a11y.underline_links",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.focus_strong",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.announce",
+    levels: ["personal"],
+    kind: "enum",
+    default: "important",
+    values: ["all", "important", "off"],
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.font",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "readable"],
+    group: "accessibility",
   }),
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI (Daniel 12. 12. 2026., settings and
   // sounds): the personal defaults of the views. The server does not check
@@ -316,6 +428,98 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: "institution",
     values: ["institution", "shared"],
     group: "privacy",
+  }),
+  // POST-SRV-EDITOR-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of the editor. The reading settings of the editor lived only
+  // in the browser (reading-settings, rate-store.ts); these keys let them move
+  // between devices. The read-aloud speed is an enum of the four steps the
+  // dialog offers, as text ("0.75", "1", "1.25", "1.5"), because the catalogue
+  // has no fractional kind. The interface falls back to the default for a
+  // value it does not know.
+  define({
+    key: "editor.spellcheck",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "editor",
+  }),
+  define({
+    key: "editor.line_width",
+    levels: ["personal"],
+    kind: "enum",
+    default: "uobicajeno",
+    values: ["usko", "uobicajeno", "siroko"],
+    group: "editor",
+  }),
+  define({
+    key: "editor.focus_default",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "editor",
+  }),
+  define({
+    key: "editor.word_count",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "editor",
+  }),
+  define({
+    key: "editor.reading_rate",
+    levels: ["personal"],
+    kind: "enum",
+    default: "1",
+    values: ["0.75", "1", "1.25", "1.5"],
+    group: "editor",
+  }),
+  // POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026., settings and sounds): a
+  // teacher's own defaults, which a new assignment and the review start from.
+  // They are keys of the teacher.* prefix, and only a caller with the confirmed
+  // teacher role writes them (server/roles/settings-write.ts). The deadline
+  // hour is in the caller's own time zone (locale.time_zone). A default only
+  // fills a form: every assignment keeps its own deadline and late rule.
+  define({
+    key: "teacher.default_deadline_days",
+    levels: ["personal"],
+    kind: "integer",
+    default: 7,
+    min: 1,
+    max: 120,
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.default_deadline_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 23,
+    min: 0,
+    max: 23,
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.default_late",
+    levels: ["personal"],
+    kind: "enum",
+    default: "ne_prima",
+    values: ["ne_prima", "prima_s_oznakom"],
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.review_start",
+    levels: ["personal"],
+    kind: "enum",
+    default: "prvi_neprocitani",
+    values: ["prvi_neprocitani", "popis"],
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.submission_notify",
+    levels: ["personal"],
+    kind: "enum",
+    default: "svaka",
+    values: ["svaka", "sazetak"],
+    group: "teacher",
   }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
@@ -510,6 +714,14 @@ export function boundOfFields(fields: {
       ...(max === null ? {} : { max: max as number }),
     },
   };
+}
+
+/** The prefix of the keys only a caller with the confirmed teacher role writes. */
+export const TEACHER_SETTING_PREFIX = "teacher.";
+
+/** Does writing this key need the confirmed teacher role? Any teacher.* string does. */
+export function isTeacherSettingKey(key: unknown): boolean {
+  return typeof key === "string" && key.startsWith(TEACHER_SETTING_PREFIX);
 }
 
 /** The default of a key, or undefined for a key outside the catalogue. */

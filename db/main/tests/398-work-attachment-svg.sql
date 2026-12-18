@@ -1,4 +1,4 @@
--- SLIKA-SVG-SRV (Ductus#2074; migration 20261224200000): an image of a work
+-- SLIKA-SVG-SRV (Ductus#2074; migration 20261224400000): an image of a work
 -- may also be an SVG the server has already sanitized (server/import/svg), at
 -- most 512 KiB. The relation check, the readers and append-only are those of
 -- 156. Every person, course, hash and storage reference below is invented
