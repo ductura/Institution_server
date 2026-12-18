@@ -39,8 +39,10 @@ import {
   prepareDocxImport,
   prepareDocxImportV4,
   preparePdfImport,
+  type ImageAttachment,
 } from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
+import type { ImportImageStore } from "../attachments/index.ts";
 
 import {
   parseJson,
@@ -68,6 +70,7 @@ const POST_CONTRACT = find("work.imports.post");
 const CONFIRM_CONTRACT = find("work.imports.confirm.post");
 const LIST_CONTRACT = find("work.imports.get");
 const PREVIEW_CONTRACT = find("work.imports.preview.post");
+const PREVIEW_IMAGES_CONTRACT = find("work.imports.preview-images.post");
 const POST_BODY = POST_CONTRACT.request.body!;
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
@@ -230,8 +233,31 @@ export function createImportPreviewRoute(
   imports: Imports,
   sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
 ): Route {
+  return previewRoute(PREVIEW_CONTRACT, imports, sizes);
+}
+
+/**
+ * POST /api/v1/works/{documentId}/imports/preview-images
+ * (work.imports.preview-images.post, UVOZ-SLIKA-SRV): the same review, and the pictures of the
+ * DOCX stored as attachments of the work come back as image blocks. Without a store (no
+ * attachment storage in this process) every picture stays counted as left out.
+ */
+export function createImportPreviewImagesRoute(
+  imports: Imports,
+  images?: ImportImageStore,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
+  return previewRoute(PREVIEW_IMAGES_CONTRACT, imports, sizes, images);
+}
+
+function previewRoute(
+  contract: typeof PREVIEW_CONTRACT,
+  imports: Imports,
+  sizes: ImportSizeLimiter,
+  images?: ImportImageStore,
+): Route {
   return {
-    contract: PREVIEW_CONTRACT,
+    contract,
     async handle(request, response, params) {
       const received = await receiveFile(request, response, params);
       if (!received) return;
@@ -244,18 +270,35 @@ export function createImportPreviewRoute(
         const input = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         // Only a DOCX: a PDF or an ODT is a reader refusal of this route.
         if (importFormatOf(input) !== "docx") return sendProblem(response, 422, "invalid_document");
-        const prepared = prepareDocxImportV4({
+        const fail = (
+          code: Exclude<ReturnType<typeof prepareDocxImportV4>, { ok: true }>["code"],
+        ) => {
+          if (code === "FILE_TOO_LARGE") return sendProblem(response, 413, "body_too_large");
+          if (code === "MANIFEST_INVALID") return sendProblem(response, 422, "invalid_input");
+          return sendProblem(response, 422, "invalid_document");
+        };
+        const input4 = {
           bytes: input,
           documentId,
           fileName,
           limits: IMPORT_READ_LIMITS,
-        });
-        if (!prepared.ok) {
-          if (prepared.code === "FILE_TOO_LARGE")
-            return sendProblem(response, 413, "body_too_large");
-          if (prepared.code === "MANIFEST_INVALID")
-            return sendProblem(response, 422, "invalid_input");
-          return sendProblem(response, 422, "invalid_document");
+          withImages: images !== undefined,
+        };
+        let prepared = prepareDocxImportV4(input4);
+        if (!prepared.ok) return fail(prepared.code);
+        // UVOZ-SLIKA: the pictures of the file become attachments of the work (the same path,
+        // checks and bounds as an upload), then the file is read again with their ids. A picture
+        // the store does not take stays left out and is counted as before.
+        if (images !== undefined && prepared.preview.images.length > 0) {
+          const attached = new Map<string, ImageAttachment>();
+          for (const image of prepared.preview.images) {
+            const stored = await images(token, documentId, image.bytes);
+            if (stored !== null) attached.set(image.sha256, stored);
+          }
+          if (attached.size > 0) {
+            prepared = prepareDocxImportV4({ ...input4, attached });
+            if (!prepared.ok) return fail(prepared.code);
+          }
         }
         const { preview } = prepared;
         return sendJson(response, 200, {
@@ -271,7 +314,7 @@ export function createImportPreviewRoute(
           fileName: preview.fileName,
         });
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), PREVIEW_CONTRACT.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
     },
@@ -351,10 +394,11 @@ export function createImportListRoute(imports: Imports): Route {
   };
 }
 
-/** The four routes over main's application withActor, with the faculties' size limits. */
+/** The five routes over main's application withActor, with the faculties' size limits. */
 export function createImportRoutesFor(
   main: { withActor: WithActor },
   sizes: ImportSizeLimiter = createImportSizeLimiterFor(main),
+  images?: ImportImageStore,
 ): Route[] {
   const imports = createImports(main.withActor);
   return [
@@ -362,6 +406,7 @@ export function createImportRoutesFor(
     createImportConfirmRoute(imports),
     createImportListRoute(imports),
     createImportPreviewRoute(imports, sizes),
+    createImportPreviewImagesRoute(imports, images, sizes),
   ];
 }
 

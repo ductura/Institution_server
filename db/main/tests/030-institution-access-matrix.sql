@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10586);
+SELECT plan(10588);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1620,6 +1620,25 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.work_origin_segments_record(text,bigint,jsonb,integer,integer)', 'app.work_origin_segments(text,bigint)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-KARTA-RASPON: only the web role (and the owner) execute the RPCs of the ranges');
+
+-- 1c3c. PODRIJETLO-LEKTA-SRV: the Lekta changes of a revision (evidence.lekta_edit)
+-- only through the RPCs; the cells per actor are in 398-lekta-edit.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_evidence'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'PODRIJETLO-LEKTA-SRV: lekta_edit has forced RLS, the evidence owner and no privilege for another role')
+  FROM pg_class c WHERE c.oid = 'evidence.lekta_edit'::regclass;
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.work_origin_segments_record_lekta(text,bigint,jsonb,integer,integer,jsonb)',
+       'app.work_lekta_edits(text,bigint)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'PODRIJETLO-LEKTA-SRV: only the web role (and the owner) execute the RPCs of the Lekta changes');
 
 -- The trail of the late-submission exception (audit.late_submission_exception_event), SRV-NF4-IZNIMKA-ZAPIS.
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
@@ -5578,7 +5597,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.withdraw_submission(uuid,text,text)'), ('app.work_document_in_assignment(text,uuid)'),
   ('app.work_event_disputes(text)'), ('app.work_origin_composition(text)'), ('app.work_origin_explain(text,uuid)'),
   ('app.work_origin_record(text,text,integer)'), ('app.work_origin_segments(text,bigint)'),
-  ('app.work_origin_segments_record(text,bigint,jsonb,integer,integer)'), ('app.work_origin_threshold_status(text)'),
+  ('app.work_origin_segments_record(text,bigint,jsonb,integer,integer)'),
+  -- PODRIJETLO-LEKTA-SRV: called in 398-lekta-edit.sql.
+  ('app.work_origin_segments_record_lekta(text,bigint,jsonb,integer,integer,jsonb)'), ('app.work_lekta_edits(text,bigint)'),
+  ('app.work_origin_threshold_status(text)'),
   ('app.work_submitted(uuid)'), ('assistant.begin_request(uuid,uuid,uuid,integer,text,text,text,text,text,text[])'),
   ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
   ('assistant.complete_request(uuid,text,bigint)'), ('assistant.create_ai_transfer(text,uuid,text)'),

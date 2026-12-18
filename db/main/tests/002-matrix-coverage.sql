@@ -210,6 +210,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'input_rhythm_course_setting', '030-institution-access-matrix.sql'),
     ('evidence', 'input_rhythm_setting', '030-institution-access-matrix.sql'),
     ('evidence', 'legal_hold', '030-institution-access-matrix.sql'),
+    ('evidence', 'lekta_edit', '398-lekta-edit.sql'),
     ('evidence', 'origin_change', '223-origin-rhythm.sql'),
     ('evidence', 'origin_segment', '246-origin-segments.sql'),
     ('evidence', 'package', '040-evidence-schema.sql'),
@@ -443,7 +444,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 347, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 348, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

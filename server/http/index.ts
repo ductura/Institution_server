@@ -54,7 +54,11 @@ export {
   createEventExplanationRoutes,
   createEventExplanationRoutesFor,
 } from "./event-explanations/index.ts";
-export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export {
+  createAttachmentRoutesFor,
+  createImportImageStoreFor,
+  type ImportImageStore,
+} from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 // PRILOG-CRTEZ-VERZIJE-SRV: the versioned drawings of a work.
 export { createDrawingAttachmentRoutesFor } from "./drawing-attachments/index.ts";
@@ -706,7 +710,12 @@ export {
   createStudentAccessLogRouteFor,
 } from "./student-access-log.ts";
 export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
-export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+export {
+  createWorkExportOdtRoute,
+  createWorkExportOdtRouteFor,
+  createWorkExportRoute,
+  createWorkExportRouteFor,
+} from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {
   createRepositoryPackageRoute,

@@ -47,9 +47,19 @@ describe("origin composition contract", () => {
   it("gives the ranges the same closed kinds and nothing about typing", () => {
     const segments = ROUTES.find((candidate) => candidate.id === "work.origin-segments.get")!;
     const answer = segments.responses[0]!.body! as unknown as {
-      properties: { segments: { items: { properties: object } } };
+      properties: {
+        segments: { items: { properties: object } };
+        lektaEdits: { items: { properties: object } };
+      };
     };
-    expect(Object.keys(answer.properties)).toEqual(["revision", "segments"]);
+    // PODRIJETLO-LEKTA-SRV: the Lekta changes of the revision, their range and the text replaced.
+    expect(Object.keys(answer.properties)).toEqual(["revision", "segments", "lektaEdits"]);
+    expect(Object.keys(answer.properties.lektaEdits.items.properties)).toEqual([
+      "blockId",
+      "start",
+      "end",
+      "before",
+    ]);
     expect(Object.keys(answer.properties.segments.items.properties)).toEqual([
       "blockId",
       "start",

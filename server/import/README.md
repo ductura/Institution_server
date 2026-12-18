@@ -4,7 +4,7 @@ Uvoz datoteka u rad prema [Karti servera](../../docs/server-map.md).
 
 ## Što radi
 
-Čita primljenu datoteku i od nje gradi pregled uvoza: dokument Ducture (shema v2), tragove i manifest `ductus-import-manifest-v1` s tri hasha (SRV-1803, plan M8.2; ugovor [import-contract](../../docs/adr/import-contract.md)). Čitači: DOCX (`docx/`), PDF (`pdf/`) i ODT (`odt/`, ADR [manifest uvoza v2](../../docs/adr/import-manifest-v2.md); manifest v2 i ruta za ODT čekaju korak 1 ADR-a). DOCX se čita i u dokument v4 s fusnotama, tablicama i popisom izostavljenog, uz manifest `ductus-import-manifest-v2` (`prepareDocxImportV4`, ruta `.../imports/preview`, ADR §5). Čitač se bira po sadržaju (`importFormatOf`), nikad po nazivu. Ništa iz datoteke se ne pokreće, ne otvara ni ne dohvaća.
+Čita primljenu datoteku i od nje gradi pregled uvoza: dokument Ducture (shema v2), tragove i manifest `ductus-import-manifest-v1` s tri hasha (SRV-1803, plan M8.2; ugovor [import-contract](../../docs/adr/import-contract.md)). Čitači: DOCX (`docx/`), PDF (`pdf/`) i ODT (`odt/`, ADR [manifest uvoza v2](../../docs/adr/import-manifest-v2.md); manifest v2 i ruta za ODT čekaju korak 1 ADR-a). DOCX se čita i u dokument v4 s fusnotama, tablicama i popisom izostavljenog, uz manifest `ductus-import-manifest-v2` (`prepareDocxImportV4`, ruta `.../imports/preview`, ADR §5). Markdown (`markdown/`, unified, remark-parse, remark-gfm i remark-math, MIT) i LaTeX (`tex/`, unified-latex, MIT; bez Pandoca) čitaju se u dokument v4 (`readMarkdown`, `readTex`): naslovi, popisi, formule, tablice, slike (samo mjesto, sadržaj slike nije u datoteci pa se broji kao izostavljen), fusnote i navodi. Zajednička pravila su u `text/`. Ruta i manifest za te formate još ne postoje: traže odluku o ugovoru. Čitač se bira po sadržaju (`importFormatOf`), nikad po nazivu. Ništa iz datoteke se ne pokreće, ne otvara ni ne dohvaća.
 
 ## Tko ga zove
 
@@ -20,4 +20,4 @@ Samo bajtove koje je ruta primila, u memoriji. Ne piše bazu ni pohranu; zapis u
 
 ## Što ne smije uvoziti
 
-Smije samo `domain` i `contracts` (karta §2) te paket `fflate` za raspakiravanje. Ne uvozi `database`, `http` ni vanjske priključke.
+Smije samo `domain` i `contracts` (karta §2) te pakete `fflate` (raspakiravanje) te `unified`, `remark-*` i `@unified-latex/*` (čitanje Markdowna i LaTeXa). Ne uvozi `database`, `http` ni vanjske priključke.

@@ -47,6 +47,9 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
   }
 
   return {
+    /** The assignment of the caller's own work by its document id, or null. */
+    assignmentOfWork: (token: string, documentId: string) =>
+      attachments.assignmentOfWork(token, documentId),
     async upload(token: string, assignmentId: string, imageBase64: string) {
       const received = Buffer.from(imageBase64, "base64");
       if (received.length > WORK_ATTACHMENT_MAX_BYTES) {

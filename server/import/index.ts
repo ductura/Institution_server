@@ -13,11 +13,18 @@ export {
   type DocxImportPreviewV4,
   type DocxRead,
   type DocxReadV4,
+  type ExtractedImage,
+  type ImageAttachment,
 } from "./docx/index.ts";
 export { importFormatOf, type ImportReaderFormat } from "./format.ts";
 export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";
 export { hasPdfHeader, preparePdfImport } from "./pdf/index.ts";
 // PROC-META-SRV: the technical facts the file states about itself, apart from the manifest.
 export { NO_FILE_FACTS, readFileFacts } from "./file-facts/index.ts";
+// UVOZ-TEX-MD-SRV: Markdown and LaTeX read into a document v4 (reader only; the route and the
+// manifest for these formats are a contract decision and are not part of this step).
+export { readMarkdown, type MarkdownRead } from "./markdown/index.ts";
+export { readTex, type TexRead } from "./tex/index.ts";
+export type { BuildOptions, TextImportRead } from "./text/index.ts";
 // UVOZ-VECI-PROJEKTNI-SRV: size limits per faculty and work type.
 export * from "./size-limits/index.ts";
