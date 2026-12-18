@@ -2138,7 +2138,7 @@ const en = {
     secondFactorRequired:
       "To do this, confirm your sign-in with a second step: a code from the app or a security key.",
     secondFactorEnrolmentRequired:
-      "To do this, first set up a second sign-in step: an authenticator app or a security key.",
+      "To do this, first set up a second sign-in step: an app that gives sign-in codes, or a security key.",
     retentionPeriod: {
       decided: "The retention period is set.",
       awaitingDecision: "The retention period is not set; the faculty sets it.",

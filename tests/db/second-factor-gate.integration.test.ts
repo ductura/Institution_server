@@ -131,14 +131,13 @@ beforeAll(async () => {
   people.admin = await person("admin");
   people.bare = await person("bare");
   people.teacher = await person("teacher");
-  await admin.query("SELECT institution.appoint_institution_admin($1, $2)", [
-    people.admin,
-    `Zahtjev ${suffix}`,
-  ]);
-  for (const [user, role] of [
-    [people.bare, "admin"],
-    [people.teacher, "teacher"],
-  ] as const) {
+  for (const user of [people.admin, people.bare]) {
+    await admin.query("SELECT institution.appoint_institution_admin($1, $2)", [
+      user,
+      `Zahtjev ${suffix}`,
+    ]);
+  }
+  for (const [user, role] of [[people.teacher, "teacher"]] as const) {
     await admin.query(
       `INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_by, confirmed_at)
        VALUES ($1, $2, $3, $4, now())`,
