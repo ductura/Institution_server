@@ -23,6 +23,7 @@ Preneseno iz Ductusa `src/server/auth` (`d52a92c3`, S-0.18, DAN-731) bez promjen
   - Ishodi su ugovorni kodovi 840-1: `challenge_invalid`, `ceremony_invalid` i `counter_not_increased`. Funkcija ništa ne baca.
   - `coseEs256Key` čita samo kanonski COSE ključ ES256 od 77 bajtova (CTAP2), uz točku na krivulji, a sve drugo vraća kao `null`.
   - `verifyRegistration(input, expected, take)` (DAN-840-2c) radi isti redoslijed s tipom `webauthn.create`. `authenticatorData` čita kao `rpIdHash`, zastavice (UP i AT obavezni, bez ED, BS bez BE se odbija), brojač, AAGUID (ne provjerava se, atestacija `none`), duljinu id-a (1 do 1023), id i točno jedan kanonski COSE ključ. Id iz tijela mora biti isti. Vraća id, sirove bajtove COSE ključa i brojač kakav jest, točno ono što prima `identity.add_webauthn_credential`. Potpisa nema; povjerenje nose sesija i jednokratni izazov. ED se odbija, pa ruta (840-3) u `create()` ne traži discoverable ključ ni proširenja.
+- `totp.ts` (IDE-2FA-SRV): drugi korak nakon sesije AAI, nikad način prijave (D-09). Jednokratni kod po RFC 6238 (HMAC-SHA1, korak 30 s, 6 znamenki); `matchTotp` prihvaća korak prije i poslije, uspoređuje u konstantnom vremenu i odbija korak koji nije veći od zadnjeg prihvaćenog (ponovljeni kod). Tajna ima 20 bajtova, a aplikaciji se daje jednom kao `otpauth` URI s oznakom „Ductura”, bez imena i e-pošte. Tajna se u bazi drži šifrirana (AES-256-GCM, ključ `DUCTURA_TOTP_KEY` od 32 bajta u base64, dodatni podaci vežu je uz redak). Bez ključa upis drugog koraka odgovara 503, a ključ krivog oblika je greška pri pokretanju. Kodovi za oporavak (10 po 80 nasumičnih bita) spremaju se kao SHA-256 kanonskog oblika: kod je nasumičan, pa sažetak nije moguće obrnuti pogađanjem, a pokušaje na mreži ograničava isto zaključavanje kao kod TOTP-a. Tajna, kod i kodovi nikad ne idu u log ni u poruku greške.
 
 ## Tko ga zove
 
@@ -30,7 +31,7 @@ Preneseno iz Ductusa `src/server/auth` (`d52a92c3`, S-0.18, DAN-731) bez promjen
 
 ## Koje podatke dira
 
-Tablice sesija u glavnoj bazi, i to samo hash tokena, uvijek kroz portove koje predaje pozivatelj (`WithActor`, RPC-i iz `server/database`). Izazove WebAuthna drži u memoriji procesa (pretpostavka jednog web procesa, [karta](../../docs/server-map.md)). Ključeve WebAuthna ne sprema: provjere vraćaju vrijednosti koje pozivatelj predaje bazi.
+Tablice sesija u glavnoj bazi, i to samo hash tokena, uvijek kroz portove koje predaje pozivatelj (`WithActor`, RPC-i iz `server/database`). Izazove WebAuthna drži u memoriji procesa (pretpostavka jednog web procesa, [karta](../../docs/server-map.md)). Ključeve WebAuthna ne sprema: provjere vraćaju vrijednosti koje pozivatelj predaje bazi. Tajnu TOTP-a samo šifrira i dešifrira; sprema je baza.
 
 ## Što izvozi
 
