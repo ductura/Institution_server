@@ -576,6 +576,8 @@ SELECT bag_eq(
         'faculty_exam_term_proposal: faculty_exam_term_proposal_no_truncate 34 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
         'institution_role: institution_role_keeps_admin 17 O',
+        -- PRISTUP-ROK-SRV: a lapsed open row is closed before a new one; an end date keeps an administrator with none (395-role-in-force.sql).
+        'institution_role: institution_role_closes_lapsed 7 O', 'institution_role: institution_role_keeps_durable_admin 21 O',
         'notice_acknowledgment: notice_acknowledgment_fingerprint_immutable 19 O',
         'notice_acknowledgment: notice_acknowledgment_binding_fill 7 O',
         'notice_acknowledgment: notice_acknowledgment_binding_immutable 19 O',
@@ -772,6 +774,10 @@ SELECT bag_eq(
     'revoke_institution_admin(p_user_id uuid, p_request_ref text)',
     'check_admin_appointment() definer',
     'check_last_admin() definer',
+    -- PRISTUP-ROK-SRV: the one predicate of a role in force and the triggers of an end date (395-role-in-force.sql).
+    'role_in_force(r institution.institution_role)',
+    'close_lapsed_role() definer',
+    'check_durable_admin() definer',
     'is_work_language(p_language text)',
     'assignment_version_work_language() definer',
     'work_language_offered(p_assignment_id uuid, p_language text) definer',
