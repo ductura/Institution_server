@@ -54,8 +54,7 @@ SET LOCAL ROLE ductus_evidence;
 
 -- The key the team's withdrawal row carries the institution with.
 -- squawk-ignore disallowed-unique-constraint, constraint-missing-not-valid
-ALTER TABLE evidence.submission_withdrawal
-  ADD CONSTRAINT evidence_submission_withdrawal_id_institution_key UNIQUE (id, institution_id);
+ALTER TABLE evidence.submission_withdrawal ADD CONSTRAINT evidence_submission_withdrawal_id_institution_key UNIQUE (id, institution_id);
 
 CREATE TABLE evidence.team_submission (
   submission_id uuid PRIMARY KEY,
