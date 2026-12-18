@@ -20,16 +20,24 @@
 --                                        each member (rule 11)
 --   evidence.team_submission_withdrawal  the member whose session withdrew a
 --                                        submission of a team's document
--- All three are written only inside the functions below and never changed.
+--   evidence.team_submission_request     at the click that asks to submit: the
+--                                        member who clicked and the current
+--                                        members at that moment; the recorded
+--                                        submission takes both from it, so a
+--                                        member who records another's request
+--                                        is not taken for the clicker
+-- All four are written only inside the functions below and never changed.
 --
 -- The declaration (decision A of the orchestrator): the triggers of the
 -- declaration key on the principal, so the holder's declaration is the team's
 -- one, as before; a member's own declaration and its later addition are the
 -- task IZJAVA-SRV, not this one.
 --
--- The deadline and the late exception a request is judged against stay the
--- session's (student_effective_due_at, student_late_exception_until): those of
--- the member who clicks.
+-- The deadline (orchestrator decision): a request for the team's document is
+-- judged against the team's deadline, the assignment's with the extensions
+-- for all students (app.team_effective_due_at). A member's own extension or
+-- late exception does not move it; an exception for a whole team is a later
+-- task. Any other work keeps the student's own deadline and exception.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
 GRANT CREATE ON SCHEMA app, collaboration, institution, assistant TO ductus_identity;
@@ -47,6 +55,21 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION app.shared_document_members_now(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.shared_document_members_now(uuid, uuid) TO ductus_evidence;
+
+-- The team's deadline on the assignment, for a student of it: the latest
+-- extension for all students, else the version's deadline; no extension for
+-- one student counts.
+CREATE FUNCTION app.team_effective_due_at(p_assignment_id uuid) RETURNS timestamptz
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT institution.effective_due_at(a.id, NULL)
+    FROM institution.assignment a
+    JOIN app.current_actor() c ON a.institution_id = c.institution_id
+   WHERE a.id = p_assignment_id
+     AND institution.work_relation(c.user_id, a.id) = 'student'
+$$;
+REVOKE ALL ON FUNCTION app.team_effective_due_at(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.team_effective_due_at(uuid) TO ductus_evidence;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
@@ -88,12 +111,27 @@ CREATE TABLE evidence.team_submission_withdrawal (
   FOREIGN KEY (withdrawal_id, institution_id) REFERENCES evidence.submission_withdrawal (id, institution_id)
 );
 
+CREATE TABLE evidence.team_submission_request (
+  request_id uuid PRIMARY KEY,
+  institution_id uuid NOT NULL,
+  -- The holder, the principal of the request.
+  principal_id uuid NOT NULL,
+  team_id uuid NOT NULL,
+  -- The member whose session asked to submit the team's document.
+  requested_by uuid NOT NULL,
+  -- The current members of the team at that click, the clicker included.
+  member_ids uuid[] NOT NULL,
+  FOREIGN KEY (request_id, institution_id, principal_id)
+    REFERENCES evidence.submission_request (id, institution_id, principal_id)
+);
+
 -- Written only inside the functions below; never changed, also not by the owner.
 DO $$
 DECLARE
   t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['team_submission', 'team_submission_member', 'team_submission_withdrawal'] LOOP
+  FOREACH t IN ARRAY ARRAY['team_submission', 'team_submission_member', 'team_submission_withdrawal',
+                           'team_submission_request'] LOOP
     EXECUTE format('ALTER TABLE evidence.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE evidence.%I FORCE ROW LEVEL SECURITY', t);
     EXECUTE format('CREATE POLICY %I ON evidence.%I TO ductus_evidence USING (true) WITH CHECK (true)',
@@ -163,25 +201,47 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION app.team_submission_acts_for(uuid, uuid, uuid) FROM PUBLIC;
 
--- At a recorded submission of a team's document: who submitted it, and one
--- confirmation for every current member, with the server time of the click.
--- Called by app.record_submission under the team lock; nothing for any other work.
-CREATE FUNCTION evidence.record_team_submission(p_submission_id uuid, p_clicker_id uuid) RETURNS void
+-- At a new request to submit the team's document: the member who clicked and
+-- the current members at that click. Called by app.request_submission under
+-- the team lock, only when the click wrote the request; nothing for any other
+-- work.
+CREATE FUNCTION evidence.record_team_submission_request(p_request_id uuid, p_clicker_id uuid) RETURNS void
+LANGUAGE sql VOLATILE SET search_path = ''
+AS $$
+  INSERT INTO evidence.team_submission_request (request_id, institution_id, principal_id, team_id, requested_by, member_ids)
+  SELECT q.id, q.institution_id, q.principal_id, t.team_id, p_clicker_id,
+         ARRAY(SELECT m.member_id FROM app.shared_document_members_now(t.assignment_id, t.team_id) AS m (member_id)
+                ORDER BY m.member_id)
+    FROM evidence.submission_request q
+    JOIN evidence.team_document t
+      ON t.assignment_id = q.assignment_id AND t.institution_id = q.institution_id AND t.holder_id = q.principal_id
+   WHERE q.id = p_request_id;
+$$;
+REVOKE ALL ON FUNCTION evidence.record_team_submission_request(uuid, uuid) FROM PUBLIC;
+
+-- At a recorded submission of a team's document: who asked to submit it, and
+-- one confirmation for every member at that click, with the server time of the
+-- click; both from the request, never from the member who records it. Called
+-- by app.record_submission under the team lock; nothing for any other work.
+CREATE FUNCTION evidence.record_team_submission(p_submission_id uuid) RETURNS void
 LANGUAGE sql VOLATILE SET search_path = ''
 AS $$
   INSERT INTO evidence.team_submission (submission_id, institution_id, assignment_id, team_id, submitted_by, submitted_at)
-  SELECT s.id, s.institution_id, s.assignment_id, t.team_id, p_clicker_id, s.requested_at
+  SELECT s.id, s.institution_id, s.assignment_id, q.team_id, q.requested_by, s.requested_at
     FROM evidence.submission s
-    JOIN evidence.team_document t
-      ON t.assignment_id = s.assignment_id AND t.institution_id = s.institution_id AND t.holder_id = s.principal_id
+    JOIN evidence.team_submission_request q
+      ON q.request_id = s.submission_request_id AND q.institution_id = s.institution_id
    WHERE s.id = p_submission_id;
   INSERT INTO evidence.team_submission_member (submission_id, member_id, institution_id, confirmed_at)
   SELECT u.submission_id, m.member_id, u.institution_id, u.submitted_at
     FROM evidence.team_submission u
-    CROSS JOIN LATERAL app.shared_document_members_now(u.assignment_id, u.team_id) AS m (member_id)
+    JOIN evidence.submission s ON s.id = u.submission_id AND s.institution_id = u.institution_id
+    JOIN evidence.team_submission_request q
+      ON q.request_id = s.submission_request_id AND q.institution_id = s.institution_id
+    CROSS JOIN LATERAL unnest(q.member_ids) AS m (member_id)
    WHERE u.submission_id = p_submission_id;
 $$;
-REVOKE ALL ON FUNCTION evidence.record_team_submission(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION evidence.record_team_submission(uuid) FROM PUBLIC;
 
 -- At a withdrawal of a submission of a team's document: who withdrew it.
 CREATE FUNCTION evidence.record_team_withdrawal(p_withdrawal_id uuid, p_withdrawer_id uuid) RETURNS void
@@ -265,9 +325,9 @@ $p$,
 $p$),
     (5, 'app.record_submission(uuid,text)',
      $p$  RETURN QUERY SELECT 'recorded'::text, v_id,$p$,
-     $p$  -- NF-S-TIM-DOK-SRV-3: who submitted the team's document, and the
-  -- confirmation of every current member (rule 11).
-  PERFORM evidence.record_team_submission(v_id, v_actor.user_id);
+     $p$  -- NF-S-TIM-DOK-SRV-3: who asked to submit the team's document, and the
+  -- confirmation of every member at that click (rule 11), from the request.
+  PERFORM evidence.record_team_submission(v_id);
   RETURN QUERY SELECT 'recorded'::text, v_id,$p$),
     (6, 'app.prepare_submission_receipt(uuid,text,text)',
      $p$s.principal_id=v_actor.user_id;
@@ -362,7 +422,31 @@ $p$,
 $p$),
     (18, 'app.submission_acceptance(text,uuid)',
      $p$    IF ctx.relation <> 'teacher' OR$p$,
-     $p$    IF ctx.relation IS DISTINCT FROM 'teacher' OR$p$)
+     $p$    IF ctx.relation IS DISTINCT FROM 'teacher' OR$p$),
+    -- The team's document is judged against the team's deadline; a member's
+    -- own extension or late exception does not move it.
+    (19, 'app.request_submission(text,bigint)',
+     $p$  v_due := app.student_effective_due_at(v_project.assignment_id);
+$p$,
+     $p$  v_due := app.student_effective_due_at(v_project.assignment_id);
+  -- NF-S-TIM-DOK-SRV-3: the team's deadline for the team's document.
+  IF v_due IS NOT NULL AND app.team_document_team(v_project.assignment_id, v_actor.user_id) IS NOT NULL THEN
+    v_due := app.team_effective_due_at(v_project.assignment_id);
+  END IF;
+$p$),
+    (20, 'app.request_submission(text,bigint)',
+     $p$coalesce(app.student_late_exception_until(v_project.assignment_id), '-infinity'::timestamptz)$p$,
+     $p$coalesce(CASE WHEN app.team_document_team(v_project.assignment_id, v_actor.user_id) IS NULL
+                     THEN app.student_late_exception_until(v_project.assignment_id) END, '-infinity'::timestamptz)$p$),
+    -- The member who clicked and the members at the click, once, by the click
+    -- that wrote the request; a later click finds the request and adds nothing.
+    (21, 'app.request_submission(text,bigint)',
+     $p$  RETURN QUERY SELECT 'requested'::text, v_id, v_now, v_named.revision, v_assignment.current_version;
+$p$,
+     $p$  -- NF-S-TIM-DOK-SRV-3: the clicker and the members at the click.
+  PERFORM evidence.record_team_submission_request(v_id, (SELECT a.user_id FROM app.current_actor() a));
+  RETURN QUERY SELECT 'requested'::text, v_id, v_now, v_named.revision, v_assignment.current_version;
+$p$)
     ) AS t (n, fn, old, new);
 
   FOR i IN 1 .. pg_catalog.cardinality(v_fn) LOOP

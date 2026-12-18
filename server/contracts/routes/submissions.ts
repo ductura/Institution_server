@@ -166,7 +166,7 @@ export const studentSubmissionHistoryGet = defineRoute({
     {
       status: 200,
       description:
-        "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (null for one's own work or a submission made before the caller joined the team)",
+        "the history, possibly empty; on a submission of a team's shared document teamConfirmedAt is the server time of the caller's own confirmation (sent on every submission: null for one's own work or for a member who joined after the click that asked to submit it)",
       body: closed({ withdrawalAllowed: Type.Boolean(), dueAt: Instant, events: StudentHistory }),
       headers: ["cache-control"],
     },

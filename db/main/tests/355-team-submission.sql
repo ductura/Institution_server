@@ -81,27 +81,33 @@ $$;
 -- Catalogue: forced RLS, owned by the evidence role, no runtime role on the rows.
 SELECT is((SELECT string_agg(format('%s|%s|%s', c.relrowsecurity, c.relforcerowsecurity, c.relowner::regrole), ',' ORDER BY c.relname)
              FROM pg_class c WHERE c.oid = ANY (ARRAY['evidence.team_submission'::regclass, 'evidence.team_submission_member'::regclass,
-                                                      'evidence.team_submission_withdrawal'::regclass])),
-  't|t|ductus_evidence,t|t|ductus_evidence,t|t|ductus_evidence',
+                                                      'evidence.team_submission_withdrawal'::regclass,
+                                                      'evidence.team_submission_request'::regclass])),
+  't|t|ductus_evidence,t|t|ductus_evidence,t|t|ductus_evidence,t|t|ductus_evidence',
   'the team submission tables belong to the evidence role, with RLS forced');
 SELECT ok(NOT EXISTS (
   SELECT 1 FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_identity']) AS r
   CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) AS p
   CROSS JOIN unnest(ARRAY['evidence.team_submission', 'evidence.team_submission_member',
-                          'evidence.team_submission_withdrawal']) AS t
+                          'evidence.team_submission_withdrawal', 'evidence.team_submission_request']) AS t
   WHERE has_table_privilege(r, t, p)
 ), 'no runtime role reads or writes the team submission tables directly');
 SELECT is(
   (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f)
      FROM unnest(ARRAY['app.shared_document_members_now(uuid,uuid)', 'app.team_submission_holder(uuid,uuid)',
                        'app.team_submission_principal(uuid,uuid)', 'app.team_submission_principal_of_document(text,uuid)',
-                       'app.team_submission_acts_for(uuid,uuid,uuid)', 'evidence.record_team_submission(uuid,uuid)',
+                       'app.team_submission_acts_for(uuid,uuid,uuid)', 'evidence.record_team_submission(uuid)',
                        'evidence.record_team_withdrawal(uuid,uuid)', 'app.my_team_submission_confirmations(uuid)']) AS f),
   'app.my_team_submission_confirmations(uuid):true,app.shared_document_members_now(uuid,uuid):false,'
   'app.team_submission_acts_for(uuid,uuid,uuid):false,app.team_submission_holder(uuid,uuid):false,'
   'app.team_submission_principal(uuid,uuid):false,app.team_submission_principal_of_document(text,uuid):false,'
-  'evidence.record_team_submission(uuid,uuid):false,evidence.record_team_withdrawal(uuid,uuid):false',
+  'evidence.record_team_submission(uuid):false,evidence.record_team_withdrawal(uuid,uuid):false',
   'the web role calls only the reader of its own confirmations; the helpers stay with the owners');
+SELECT ok(NOT EXISTS (
+  SELECT 1 FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth']) AS r
+  CROSS JOIN unnest(ARRAY['evidence.record_team_submission_request(uuid,uuid)', 'app.team_effective_due_at(uuid)']) AS f
+  WHERE has_function_privilege(r, f, 'EXECUTE')
+), 'the request''s record and the team''s deadline stay with the owners too');
 SELECT ok(NOT EXISTS (
   SELECT 1 FROM unnest(ARRAY['ductus_worker', 'ductus_retention', 'ductus_auth']) AS r
   CROSS JOIN unnest(ARRAY['app.my_team_submission_confirmations(uuid)', 'app.team_submission_acts_for(uuid,uuid,uuid)']) AS f
@@ -125,6 +131,12 @@ SELECT is(pg_temp.ask('ana', format(
 SELECT is(pg_temp.code('nina', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok',
   'Nina leaves the team before anything is submitted');
 
+-- Dora's own extension; the team's document keeps the team's deadline.
+INSERT INTO institution.deadline_extension (institution_id, assignment_id, student_id, previous_due_at, due_at,
+                                            reason_id, created_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), institution.effective_due_at(pg_temp.id('z1'), NULL),
+        institution.effective_due_at(pg_temp.id('z1'), NULL) + interval '10 days', 'justified', pg_temp.id('vesna'));
+
 -- Who asks to submit: any current member, in the holder's name.
 SELECT is(pg_temp.request('nina'), 'unauthorized', 'Nina, who left, does not ask to submit the team''s document');
 SELECT is(pg_temp.request('boris'), 'unauthorized', 'Boris, never a member, does not either');
@@ -135,8 +147,16 @@ SELECT is((SELECT count(*)::integer FROM ref WHERE name = 'request'), 1,
 SELECT is((SELECT concat_ws('|', q.principal_id = pg_temp.id('ana'), q.document_id, q.revision)
              FROM evidence.submission_request q WHERE q.id = pg_temp.id('request')),
   't|doc-a|1', 'the request is in the holder''s name, of the team''s document: one chain');
+SELECT is((SELECT concat_ws('|', q.due_at = institution.effective_due_at(pg_temp.id('z1'), NULL),
+                            q.due_at < institution.effective_due_at(pg_temp.id('z1'), pg_temp.id('dora')))
+             FROM evidence.submission_request q WHERE q.id = pg_temp.id('request')),
+  't|t', 'the request has the team''s deadline, not Dora''s own extension');
 SELECT is(split_part(pg_temp.request('ana'), ' ', 2), pg_temp.id('request')::text,
   'a second click, by the holder, finds the same request');
+SELECT is((SELECT string_agg(concat_ws('|', q.requested_by = pg_temp.id('dora'), q.team_id = pg_temp.id('team'),
+                                       q.member_ids = ARRAY(SELECT unnest(ARRAY[pg_temp.id('ana'), pg_temp.id('dora')]) ORDER BY 1)), ',')
+             FROM evidence.team_submission_request q),
+  't|t|t', 'one record of the click: Dora, the team and its members at the click; the holder''s second click adds none');
 SELECT is((SELECT count(*)::integer FROM evidence.submission_request WHERE document_id = 'doc-a'), 1, 'so one request');
 SELECT is(pg_temp.ask('dora', 'SELECT outcome FROM app.read_submission_record({request}::uuid)'), 'found',
   'Dora reads the record of the request');
@@ -148,8 +168,8 @@ FROM (VALUES ('nina'), ('boris')) AS a (who);
 SELECT isnt(pg_temp.ask('nina', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
   'recorded', 'Nina does not record the submission');
 SELECT is((SELECT count(*)::integer FROM evidence.submission WHERE assignment_id = pg_temp.id('z1')), 0, 'nothing was submitted');
-SELECT is(pg_temp.ask('dora', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
-  'recorded', 'Dora records the submission of the team''s document');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
+  'recorded', 'Ana, the holder, records the submission Dora asked for');
 INSERT INTO ref SELECT 'submission', id::text FROM evidence.submission WHERE assignment_id = pg_temp.id('z1');
 
 -- The reconstruction of the team's submission from the rows.
@@ -157,7 +177,7 @@ SELECT is((SELECT concat_ws('|', s.principal_id = pg_temp.id('ana'), u.team_id =
                             u.submitted_by = pg_temp.id('dora'), u.submitted_at = s.requested_at, u.assignment_id = s.assignment_id,
                             u.institution_id = s.institution_id)
              FROM evidence.submission s JOIN evidence.team_submission u ON u.submission_id = s.id),
-  't|t|t|t|t|t', 'the submission keeps the holder; the team''s row names the team, Dora and the click''s time');
+  't|t|t|t|t|t', 'the submission keeps the holder; the team''s row names the team, Dora who clicked (not Ana who recorded) and the click''s time');
 SELECT is((SELECT string_agg(n.family_name || ':' || (m.confirmed_at = s.requested_at), ',' ORDER BY n.family_name)
              FROM evidence.team_submission_member m
              JOIN evidence.submission s ON s.id = m.submission_id
@@ -279,8 +299,19 @@ SELECT is(pg_temp.confirmations('dora'), pg_temp.confirmed(), 'and her confirmat
 -- The team submits again without its former holder; only its members read the acceptance.
 INSERT INTO ref SELECT 'request2', split_part(r, ' ', 2) FROM (SELECT pg_temp.request('dora') AS r) x
  WHERE split_part(r, ' ', 1) = 'requested';
-SELECT is(pg_temp.ask('dora', format('SELECT outcome FROM app.record_submission({request2}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
-  'recorded', 'Dora submits the team''s document again after Ana left');
+SELECT is(pg_temp.code('nina', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, pg_temp.id('team'))), 'ok',
+  'Nina joins the team again after Dora''s click');
+SELECT is(pg_temp.ask('boris', format('SELECT outcome FROM app.record_submission({request2}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
+  'recorded', 'Boris records the team''s second submission, which Dora asked for after Ana left');
+SELECT is((SELECT (u.submitted_by = pg_temp.id('dora'))::text || '|' ||
+                  string_agg(n.family_name || ':' || (m.confirmed_at = s.requested_at), ',' ORDER BY n.family_name)
+             FROM evidence.submission s
+             JOIN evidence.team_submission u ON u.submission_id = s.id
+             JOIN evidence.team_submission_member m ON m.submission_id = s.id
+             JOIN identity.person_name n ON n.user_id = m.member_id
+            WHERE s.submission_request_id = pg_temp.id('request2')
+            GROUP BY u.submitted_by),
+  'true|Anić:true,Babić:true', 'Dora clicked; the members at her click are confirmed with its time, Nina who joined after it not');
 SELECT is(pg_temp.acceptance(a.who), 'false', a.who || ' reads the new attempt as undecided')
 FROM (VALUES ('dora'), ('boris')) AS a (who);
 SELECT is(pg_temp.acceptance('ana'), 'ZD404', 'Ana, the holder who left, reads no acceptance of it');
