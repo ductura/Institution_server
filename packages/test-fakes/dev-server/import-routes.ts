@@ -228,6 +228,13 @@ export const IMPORT_HANDLERS: Handlers = {
       },
     };
   },
+  // UVOZ-SLIKA-SRV: the dev server keeps no attachments, so here the pictures stay counted as left out.
+  "work.imports.preview-images.post": (context) =>
+    (
+      IMPORT_HANDLERS["work.imports.preview.post"] as unknown as (
+        context: unknown,
+      ) => ReturnType<NonNullable<Handlers["work.imports.preview-images.post"]>>
+    )(context),
   "work.imports.confirm.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (body.importId !== params.importId) return { error: "invalid_input" };
