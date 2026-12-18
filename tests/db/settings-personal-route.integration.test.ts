@@ -179,6 +179,10 @@ const CHANNELS = [
   ...GROUPS.map((group) => `notifications.email.${group}=true default`),
   ...GROUPS.map((group) => `notifications.push.${group}=false default`),
   "notifications.reminder_offsets=1_3 default",
+  "notifications.quiet.enabled=false default",
+  "notifications.quiet.start_minute=1320 default",
+  "notifications.quiet.end_minute=420 default",
+  "notifications.quiet.weekend=false default",
 ];
 // The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
 const REGION = [
