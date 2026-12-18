@@ -205,16 +205,25 @@ export function createDrawingAttachmentRoutes(
   ];
 }
 
-/** The log record of one stored upload, written without waiting for it. */
-function logUploaded(log: LogWriter | undefined, requestId: string, uploaded: DrawingUploaded) {
-  if (log === undefined) return;
-  const record = {
-    time: new Date().toISOString(),
+/** The catalog record of one stored upload. */
+export function drawingUploadedRecord(
+  requestId: string,
+  uploaded: DrawingUploaded,
+  time: Date = new Date(),
+) {
+  return {
+    time: time.toISOString(),
     event: "attachment.drawing_uploaded",
     requestId,
     accountKind: "student",
     fields: { ...uploaded },
   };
+}
+
+/** Writes the record of one stored upload without waiting for it. */
+function logUploaded(log: LogWriter | undefined, requestId: string, uploaded: DrawingUploaded) {
+  if (log === undefined) return;
+  const record = drawingUploadedRecord(requestId, uploaded);
   void Promise.resolve()
     .then(() => log(record))
     .catch(() => undefined);

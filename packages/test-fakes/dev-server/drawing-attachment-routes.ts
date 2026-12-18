@@ -133,7 +133,7 @@ function readVersion(
   account: Parameters<typeof readerOf>[2],
   params: Record<string, string>,
 ) {
-  const row = rowsOf(state).find((r) => r.id === params.drawingId.toLowerCase());
+  const row = rowsOf(state).find((r) => r.id === params.drawingId?.toLowerCase());
   const work = state.works.find((w) => w.documentId === row?.documentId);
   if (row === undefined || readerOf(state, work, account) === null) return undefined;
   const version = row.versions.find((v) => v.version === Number(params.version));
@@ -180,7 +180,7 @@ export const DRAWING_ATTACHMENT_HANDLERS: Handlers = {
   },
   "student.drawing-versions.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
-    const row = rowsOf(state).find((r) => r.id === params.drawingId.toLowerCase());
+    const row = rowsOf(state).find((r) => r.id === params.drawingId?.toLowerCase());
     const work = state.works.find((w) => w.documentId === row?.documentId);
     if (row === undefined || work === undefined || work.studentId !== account.id)
       return { error: "not_found" };
