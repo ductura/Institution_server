@@ -40739,6 +40739,523 @@
     }
   },
   {
+    "route": "institution.person-offboarding.post",
+    "name": "offboarded",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "offboardingId": "00000000-0000-4000-8000-0000024181f1",
+        "revokedRoles": 2,
+        "closedSessions": 1
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "nothing-to-end",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "offboardingId": null,
+        "revokedRoles": 0,
+        "closedSessions": 0
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418006"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418007"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418008"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002418009"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"toTeacherId\": \"1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a02\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000241800a"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000241800b"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000241800c"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000241800d"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "99"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000241800e"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000241800f"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002418010"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": " Odlazak"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002418011"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "invalid-path-id",
+    "request": {
+      "params": {
+        "userId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002418012"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418013"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002418014"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002418015"
+      }
+    }
+  },
+  {
     "route": "institution.reports-export.get",
     "name": "activity-week",
     "request": {
@@ -87174,7 +87691,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.368.0",
+        "apiVersion": "1.369.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -87190,7 +87707,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.368.0",
+        "apiVersion": "1.369.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

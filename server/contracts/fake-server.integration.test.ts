@@ -313,7 +313,8 @@ describe("fake server over HTTP", () => {
     // STUDIO-15-SRV: teacher.defence.post and student.defence.post five each.
     // STUDIO-07-SRV: teacher.work-rubric-passages.put and teacher.work-rubric-examples.put five each.
     // RAD-PROFIL: student.work-profile.get, student.work-profile.patch and teacher.work-profile.get five more.
-    expect(VECTORS.length - overHttp.length).toBe(1721);
+    // PRISTUP-ODLAZAK-SRV: institution.person-offboarding.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1726);
     expect(
       VECTORS.filter(
         (v) =>
