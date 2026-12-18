@@ -155,7 +155,7 @@ SELECT is(pg_temp.ask('iva', $$ SELECT string_agg(actor_role, ',' ORDER BY actor
   'institution_admin,operator', 'Vesna''s appointment is Iva''s, Iva''s own is the operator''s');
 SELECT is(pg_temp.ask('iva', $$ SELECT format('%s %s %s', count(*), bool_and(actor_role = 'institution_admin')::text,
   bool_and(subject_role IS NULL)::text) FROM app.admin_action_log() WHERE action = 'person_offboarded' $$),
-  '4 true true', 'four offboardings, each an administrator''s, naming no one');
+  '3 true true', 'three offboardings (the student wrote none), each an administrator''s, naming no one');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.admin_action_log() WHERE action = 'person_offboarded' $$),
   '0', 'fak-b sees none of them');
 
