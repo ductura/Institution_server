@@ -198,6 +198,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -4295,6 +4296,20 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // PRISTUP-POPIS-SRV: the monthly access list and its extract; the live actor
+  // is no administrator (403).
+  "institution.access-list.get": {
+    method: "GET",
+    path: "/api/v1/institution/access-list",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.access-list-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/access-list/export?format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -5410,6 +5425,7 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
+  "createAccessListRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -5694,6 +5710,7 @@ const MOUNTED = [
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
+  ...createAccessListRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
