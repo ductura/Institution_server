@@ -420,7 +420,7 @@ export const SignedSubmissionReceipt = closed({
   hybridSignature: Type.Optional(HybridSignature),
 });
 
-/** The request and the answers of a submission, the same in both majors of the route. */
+/** The request and the answers of a submission, the same in every major of the route. */
 const SUBMIT_SHAPE = {
   request: {
     contentType: "application/json" as const,
@@ -513,6 +513,46 @@ export const submitV2 = defineRoute({
     "submission.submit.post answers the same case with 503 request.",
   ...SUBMIT_SHAPE,
   errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
+});
+
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355):
+// the third major refuses a submission whose word count (the editor's count of
+// the submitted revision; footnotes are not counted) is outside the word range
+// of the assignment version, word_min and word_max, with 409
+// requirements_unmet: the bounds not met, each with the bound and the count.
+// Both bounds block; a null bound is none. A new answer breaks the clients of
+// the second major (scripts/check-breaking.ts), so it is the next major of the
+// route under its own path; v1 and v2 stay as they were and do not check it.
+// It departs from C-31 (format rules never block a submission) by that owner
+// decision, for the word range of this major only.
+const UnmetWordRule = closed({
+  rule: Type.Union([Type.Literal("word_min"), Type.Literal("word_max")]),
+  required: Positive,
+  actual: Count,
+});
+
+export const submitV3 = defineRoute({
+  id: "submission.submit-third.post",
+  method: "POST",
+  path: "/api/v1/submission/v3",
+  inventory: "app/api/submission/v3/route.ts",
+  access: "student_owner",
+  summary:
+    "The third major of submission.submit.post: the same body, guards, answers and receipt as " +
+    "submission.submit-second.post, and one more answer. After the declaration and before anything " +
+    "is requested, the word count of the student's own submitted revision (footnotes not counted) " +
+    "is checked against the word range of the current assignment version: below word_min or above " +
+    "word_max the submission is refused with 409 requirements_unmet listing each bound not met " +
+    "with the bound and the count, and nothing is written. A null bound is none. A retry alone " +
+    "never changes it, so it has no `retry-after`. A range that cannot be read is 503 request.",
+  ...SUBMIT_SHAPE,
+  errors: [
+    ...SUBMIT_ERRORS,
+    refusal(409, "declaration_required"),
+    refusal(409, "requirements_unmet", {
+      unmet: Type.Array(UnmetWordRule, { minItems: 1, maxItems: 2 }),
+    }),
+  ],
 });
 
 // Port of Ductus src/server/evidence/replay-route.ts and
@@ -687,4 +727,4 @@ export const replay = defineRoute({
   ],
 });
 
-export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, replay] as const;
+export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, submitV3, replay] as const;

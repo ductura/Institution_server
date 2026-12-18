@@ -2084,6 +2084,8 @@ export const hr = {
     declarationRequired:
       "Za predaju ovog zadatka potrebna je potvrđena izjava za ovu verziju rada. Potvrdite izjavu pa predajte ponovno.",
     formOutdated: "Obrazac izjave se u međuvremenu promijenio. Učitajte novi obrazac.",
+    requirementsUnmet:
+      "Broj riječi rada nije u rasponu koji zadatak traži. Prilagodite duljinu rada pa ga predajte ponovno.",
     incomplete: "Izjava nije potpuna. Ispunite sva obavezna polja.",
     invalidAttachment: "Prilog nije pronađen ili ne pripada ovom radu.",
     mandatoryAttachmentMissing:

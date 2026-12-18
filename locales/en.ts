@@ -2104,6 +2104,8 @@ const en = {
     declarationRequired:
       "This assignment requires a confirmed declaration for this version of the work. Confirm the declaration, then submit again.",
     formOutdated: "The declaration form has changed in the meantime. Load the new form.",
+    requirementsUnmet:
+      "The word count of the work is outside the range the assignment sets. Adjust the length of the work, then submit again.",
     incomplete: "The declaration is not complete. Fill in all required fields.",
     invalidAttachment: "The attachment was not found or does not belong to this work.",
     mandatoryAttachmentMissing:
