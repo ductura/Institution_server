@@ -5449,6 +5449,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.mentorship_transfer_preview(uuid)'), ('app.transfer_mentorships(uuid,uuid)'),
   -- PRISTUP-ODLAZAK-SRV: every actor and case is in 396-person-offboarding.sql.
   ('app.offboard_person(uuid,text)'),
+  -- PRISTUP-ROK-SRV: every actor and case is in 397-role-expiry.sql.
+  ('app.set_role_expiry(uuid,text,timestamp with time zone,text)'),
   -- NF-A-MENTOR-ZAMJENA-SRV: every actor and case is in 357-mentor-substitution.sql.
   ('app.propose_mentor_substitute(uuid,uuid,timestamp with time zone,timestamp with time zone)'),
   ('app.decide_mentor_substitution(uuid,boolean)'), ('app.end_mentor_substitution(uuid)'),
