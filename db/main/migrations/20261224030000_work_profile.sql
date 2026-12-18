@@ -192,13 +192,13 @@ BEGIN
                    WHEN v_rules_changed THEN NULL
                    ELSE v_old.export_settings END;
 
+  -- On conflict only the fields the patch names, against the row as it stands
+  -- now: a concurrent patch or a rules change that cleared the export settings
+  -- is not overwritten with what this call read before.
   INSERT INTO institution.work_profile AS w
          (institution_id, assignment_id, student_id, title, author, kind, pattern, export_settings)
   VALUES (v_institution, p_assignment_id, v_user, v_title, v_author, v_kind, v_pattern, v_export)
   ON CONFLICT (assignment_id, student_id) DO UPDATE
-    -- Only the fields the patch names, against the row as it stands now: a
-    -- concurrent patch or a rules change that cleared the export settings is
-    -- not overwritten with what this call read before.
     SET title = CASE WHEN p_patch ? 'title' THEN excluded.title ELSE w.title END,
         author = CASE WHEN p_patch ? 'author' THEN excluded.author ELSE w.author END,
         kind = CASE WHEN p_patch ? 'kind' THEN excluded.kind ELSE w.kind END,
