@@ -6,7 +6,7 @@
 // session. An attachment is append-only: there is no change and no removal.
 //
 // The input is checked here before the database checks it again: PNG or
-// JPEG, 1 byte to 5 MiB, the SHA-256 as 64 lowercase hex digits, a storage
+// JPEG, 1 byte to 5 MiB, or an SVG the server has sanitized, at most 512 KiB, the SHA-256 as 64 lowercase hex digits, a storage
 // reference of printable ASCII without spaces (at most 1024) and both pixel
 // sizes or neither. The same bytes added again to the same work answer the
 // row already there (`created: false`). Refusals are outcomes, never thrown:
@@ -15,9 +15,15 @@
 // 100 MiB). Anything else is thrown.
 import type { WithActor } from "../index.ts";
 
-export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg"] as const;
+export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg", "image/svg+xml"] as const;
 export type WorkAttachmentMediaType = (typeof WORK_ATTACHMENT_MEDIA_TYPES)[number];
 export const WORK_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+/** SLIKA-SVG-SRV (migration 20261224200000): an SVG, already sanitized, is at most 512 KiB. */
+export const WORK_ATTACHMENT_SVG_MAX_BYTES = 512 * 1024;
+
+/** The largest size of one attachment of this type. */
+const maxBytesOf = (mediaType: WorkAttachmentMediaType): number =>
+  mediaType === "image/svg+xml" ? WORK_ATTACHMENT_SVG_MAX_BYTES : WORK_ATTACHMENT_MAX_BYTES;
 
 export type WorkAttachment = {
   readonly id: string;
@@ -106,7 +112,7 @@ function checkedOf(input: WorkAttachmentInput): unknown[] | undefined {
   if (
     !isId(input.assignmentId) ||
     !isWorkAttachmentMediaType(input.mediaType) ||
-    !isWhole(input.byteSize, 1, WORK_ATTACHMENT_MAX_BYTES) ||
+    !isWhole(input.byteSize, 1, maxBytesOf(input.mediaType)) ||
     typeof input.sha256 !== "string" ||
     !SHA256.test(input.sha256) ||
     typeof input.storageRef !== "string" ||
@@ -138,7 +144,7 @@ function attachmentOf(row: Row): WorkAttachment {
     typeof row.id !== "string" ||
     !UUID_V4.test(row.id) ||
     !isWorkAttachmentMediaType(row.mediaType) ||
-    !isWhole(row.byteSize, 1, WORK_ATTACHMENT_MAX_BYTES) ||
+    !isWhole(row.byteSize, 1, maxBytesOf(row.mediaType)) ||
     typeof row.sha256 !== "string" ||
     !SHA256.test(row.sha256) ||
     typeof row.storageRef !== "string" ||
