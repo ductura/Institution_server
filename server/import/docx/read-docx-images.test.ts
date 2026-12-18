@@ -2,16 +2,34 @@
 // them as attachments; alt text becomes the figure title; what cannot be taken stays counted as
 // left out. Packages are built in memory; the pictures are invented 1 x 1 files.
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 
 import {
   IMPORT_IMAGE_MAX_BYTES,
   IMPORT_IMAGE_MAX_COUNT,
+  IMPORT_IMAGE_MAX_REFERENCES,
   IMPORT_IMAGE_MAX_TOTAL_BYTES,
 } from "./convert-v4.ts";
 import { readDocxV4 } from "./index.ts";
+
+// Counts SHA-256 runs over picture bytes (data starting with the PNG signature).
+const hashed = vi.hoisted(() => ({ pictures: 0 }));
+vi.mock("node:crypto", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:crypto")>();
+  const sig = [0x89, 0x50, 0x4e, 0x47];
+  const createHash: typeof actual.createHash = (algorithm, options) => {
+    const hash = actual.createHash(algorithm, options);
+    const update = hash.update.bind(hash) as (data: unknown) => typeof hash;
+    hash.update = ((data: unknown) => {
+      if (data instanceof Uint8Array && sig.every((b, i) => data[i] === b)) hashed.pictures++;
+      return update(data);
+    }) as typeof hash.update;
+    return hash;
+  };
+  return { ...actual, createHash, default: { ...actual, createHash } };
+});
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 const R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
@@ -74,7 +92,7 @@ const STORED = {
 // The route holds the file to 2 MiB; the reader's own bounds are tested with a wider input.
 const WIDE = { ...IMPORT_READ_LIMITS, maxInputBytes: 64 * 1024 * 1024, maxRatio: 1_000_000 };
 const read = (bytes: Uint8Array, attached?: Map<string, typeof STORED>) => {
-  const r = readDocxV4(bytes, WIDE, uuid, attached);
+  const r = readDocxV4(bytes, WIDE, uuid, attached, true);
   if (!r.ok) throw new Error(r.code);
   return r;
 };
@@ -120,6 +138,32 @@ describe("DOCX pictures (UVOZ-SLIKA)", () => {
     expect(first.images).toHaveLength(1);
     const r = read(twice, new Map([[first.images[0]!.sha256, STORED]]));
     expect(r.content.nodes.map((x) => x.type)).toEqual(["image", "image"]);
+  });
+
+  it("many references to one picture hash it once and stop at the reference bound", () => {
+    const refs = IMPORT_IMAGE_MAX_REFERENCES + 7;
+    const many = pack(para(drawing("rId10").repeat(refs)), { "a.png": PNG });
+    hashed.pictures = 0;
+    const first = read(many);
+    expect(hashed.pictures).toBe(1);
+    expect(first.images).toHaveLength(1);
+    hashed.pictures = 0;
+    const r = read(many, new Map([[first.images[0]!.sha256, STORED]]));
+    expect(hashed.pictures).toBe(1);
+    expect(r.content.nodes.filter((x) => x.type === "image")).toHaveLength(
+      IMPORT_IMAGE_MAX_REFERENCES,
+    );
+    expect(r.omitted).toEqual([{ omittedKind: "image", count: 7 }]);
+  });
+
+  it("without pictures asked for, no picture is read or hashed and each is counted", () => {
+    const twice = pack(para(drawing("rId10") + drawing("rId10")), { "a.png": PNG });
+    hashed.pictures = 0;
+    const r = readDocxV4(twice, WIDE, uuid);
+    if (!r.ok) throw new Error(r.code);
+    expect(hashed.pictures).toBe(0);
+    expect(r.images).toEqual([]);
+    expect(r.omitted).toEqual([{ omittedKind: "image", count: 2 }]);
   });
 
   it("a picture the store did not take stays counted as left out", () => {

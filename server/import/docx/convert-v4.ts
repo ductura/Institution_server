@@ -67,6 +67,11 @@ export { IMPORT_IMAGE_MAX_BYTES };
 /** At most this many different pictures, and this many bytes of them, are taken from one DOCX. */
 export const IMPORT_IMAGE_MAX_COUNT = 50;
 export const IMPORT_IMAGE_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+/**
+ * At most this many picture references are looked at in one DOCX; later ones are left out unread.
+ * A small file can name the same picture tens of thousands of times.
+ */
+export const IMPORT_IMAGE_MAX_REFERENCES = 4 * IMPORT_IMAGE_MAX_COUNT;
 /** The text width Word gives a page by default (6 in), in EMU: 100% of the width of an image. */
 const FULL_WIDTH_EMU = 6 * 914_400;
 /** A valid id that only stands in while a table is checked; never in the content. */
@@ -161,18 +166,28 @@ function pictureOf(graphic: XmlElement): Picture | null {
   return { embed, width: Math.min(100, Math.max(20, width)) };
 }
 
+/** Picture references looked at so far and the SHA-256 of each picture part, for one walk. */
+type PictureHashes = { references: number; readonly byPart: WeakMap<object, string> };
+
 /** Takes the picture of a graphic: the node to build, or null when it stays left out. */
 function takePicture(
   graphic: XmlElement,
   parts: DocxParts,
   sink: ImageSink,
   uuid: (() => string) | undefined,
+  hashes: PictureHashes,
 ): ImageNode | null {
+  if (++hashes.references > IMPORT_IMAGE_MAX_REFERENCES) return null;
   const picture = pictureOf(graphic);
   if (picture === null) return null;
   const part = parts.image(picture.embed);
   if (part === null || part.bytes.length > IMPORT_IMAGE_MAX_BYTES) return null;
-  const sha256 = createHash("sha256").update(part.bytes).digest("hex");
+  // Each picture part is hashed once, however often the text names it.
+  let sha256 = hashes.byPart.get(part);
+  if (sha256 === undefined) {
+    sha256 = createHash("sha256").update(part.bytes).digest("hex");
+    hashes.byPart.set(part, sha256);
+  }
   if (!sink.found.some((image) => image.sha256 === sha256)) {
     const total = sink.found.reduce((sum, image) => sum + image.bytes.length, 0);
     if (
@@ -480,11 +495,12 @@ export function convertDocumentV4(
 
   // Pictures met while a paragraph is read follow it as image blocks (main body only).
   const pending: ImageNode[] = [];
+  const hashes: PictureHashes = { references: 0, byPart: new WeakMap() };
   const take =
     images === undefined
       ? undefined
       : (graphic: XmlElement): boolean => {
-          const node = takePicture(graphic, parts, images, uuid);
+          const node = takePicture(graphic, parts, images, uuid, hashes);
           if (node === null) return false;
           pending.push(node);
           return true;

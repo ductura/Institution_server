@@ -235,7 +235,13 @@ function previewRoute(
           if (code === "MANIFEST_INVALID") return sendProblem(response, 422, "invalid_input");
           return sendProblem(response, 422, "invalid_document");
         };
-        const input4 = { bytes: input, documentId, fileName, limits: IMPORT_READ_LIMITS };
+        const input4 = {
+          bytes: input,
+          documentId,
+          fileName,
+          limits: IMPORT_READ_LIMITS,
+          withImages: images !== undefined,
+        };
         let prepared = prepareDocxImportV4(input4);
         if (!prepared.ok) return fail(prepared.code);
         // UVOZ-SLIKA: the pictures of the file become attachments of the work (the same path,

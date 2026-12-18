@@ -55,8 +55,16 @@ export function prepareDocxImportV4(input: {
   readonly uuid?: () => string;
   /** SHA-256 of a picture to the id of its stored attachment (second pass); see readDocxV4. */
   readonly attached?: ReadonlyMap<string, ImageAttachment>;
+  /** Only the route that stores pictures gathers them (first pass); see readDocxV4. */
+  readonly withImages?: boolean;
 }): DocxImportPreparedV4 {
-  const read = readDocxV4(input.bytes, input.limits, input.uuid, input.attached);
+  const read = readDocxV4(
+    input.bytes,
+    input.limits,
+    input.uuid,
+    input.attached,
+    input.withImages === true,
+  );
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();
   const recomputed = {

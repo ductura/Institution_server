@@ -46,6 +46,11 @@ export function readDocxV4(
    * as left out; with it each stored picture becomes an image block.
    */
   attached?: ReadonlyMap<string, ImageAttachment>,
+  /**
+   * Whether the caller stores pictures. Without it (and without `attached`) pictures are only
+   * counted as left out: no picture part is read or hashed.
+   */
+  withImages = false,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -57,10 +62,14 @@ export function readDocxV4(
   const pkg = readPackage(zip.archive, limits, { footnotes: true });
   if (!pkg.ok) return pkg;
   const found: ExtractedImage[] = [];
-  const converted = convertDocumentV4(pkg.parts, uuid, undefined, {
-    found,
-    ...(attached === undefined ? {} : { attached }),
-  });
+  const converted = convertDocumentV4(
+    pkg.parts,
+    uuid,
+    undefined,
+    withImages || attached !== undefined
+      ? { found, ...(attached === undefined ? {} : { attached }) }
+      : undefined,
+  );
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
   const checked = validateDocumentV4({ schemaVersion: 4, nodes: converted.nodes, sources: [] });
