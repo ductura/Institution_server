@@ -11,12 +11,20 @@ Rečenice i oblici riječi hrvatskog teksta (RAZ-2-RECENICE-SRV), prvi korak pla
   - Imenice i pridjevi imaju prednost, pa se glagolski nastavci koji su ujedno i oblici imenica („-ati” u „rezultati”) ne skidaju.
   - Služi za značajke i ključne izraze, nikad za tekst koji čovjek čita.
 
+- **Model uloga rečenica** (`model/`, RAZ-3-MODEL): linearni model (multinomna logistička regresija) koji svakoj rečenici bloka daje jednu od uloga iz plana §4.1 (`model/labels.json`).
+  - Ulaz je samo tekst: korijeni riječi i parovi korijena, brojevi, navod, duljina, mjesto u bloku i uloga prethodne rečenice. Podaci o nastanku rada nikad ne ulaze (plan §3.2).
+  - Težine su verzionirana datoteka `model/weights-v1.json`. Piše ju `scripts/raz-model/train.ts` iz javnog korpusa RAZ-1, a uzorak od 500 rečenica u učenje ne ulazi. Isti korpus daje iste bajtove, a isti tekst iste uloge.
+  - Izlaz je uloga po rečenici i verzija modela, nikad broj, udio ni vjerojatnost.
+  - Model nije pušten. Puštanje traži ispitni skup (slijepe oznake neovisnog agenta, odluka vlasnika 18. 12. 2026.) i prag iz plana §6.5. Izvještaj je u `scripts/raz-model/izvjestaj-v1.md`.
+
 Nema procjene, broja ni zaključka o studentu ili nastanku rada (Ductus `docs/PRODUCT.md` §5). Ništa ne uvozi izvan mape.
 
 ## Tko ga zove
 
-Još nitko. Sljedeći koraci plana (RAZ-3 model uloga, RAZ-4 ruta) čitat će ga preko `server/text-analysis/index.ts`.
+Još nitko. RAZ-4 (ruta) čitat će rečenice preko `server/text-analysis/index.ts`, a uloge preko `server/text-analysis/model/index.ts`.
 
 ## Otvoreno
+
+- **Model v1 uči na slabim oznakama pravila iz RAZ-1, pa ih uglavnom ponavlja.** Privremena procjena prema slijepim oznakama agenta daje kappa 0,35, a pravila 0,33; prag je 0,7. Da model prijeđe prag, učenju trebaju bolje oznake od pravila. Ta odluka je otvorena.
 
 Popisi kratica i nastavaka su početni. Proširuju se samo uz test, prema greškama izmjerenima na javnom korpusu (RAZ-1).
