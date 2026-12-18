@@ -82,7 +82,7 @@ describe("work.origin-segments.post", () => {
     expect(got.status).toBe(201);
     expect(await got.json()).toEqual(RECORDED.response.body);
     expect(seen).toEqual([
-      [RECORDED.request.params.documentId, "7", JSON.stringify(segments), null, null],
+      [RECORDED.request.params.documentId, "7", JSON.stringify(segments), null, null, "[]"],
     ]);
   });
 
@@ -152,8 +152,97 @@ describe("work.origin-segments.post", () => {
         ]),
         null,
         null,
+        "[]",
       ],
     ]);
+  });
+
+  // PODRIJETLO-LEKTA-SRV: the Lekta changes of the revision go to the database in
+  // the same call as its ranges, exactly as sent.
+  it("hands the Lekta changes of the vector to the RPC with the ranges", async () => {
+    const vector = VECTORS.find((v) => v.name === "recorded-with-lekta-edits")!;
+    const body = vector.request.body as { segments: unknown[]; lektaEdits: unknown[] };
+    answer = () => [{ recorded: body.segments.length }];
+    const base = await start();
+    const got = await post(base, body, vector.request.params.documentId);
+    expect(got.status).toBe(201);
+    expect(await got.json()).toEqual(vector.response.body);
+    expect(seen).toEqual([
+      [
+        vector.request.params.documentId,
+        "9",
+        JSON.stringify(body.segments),
+        null,
+        null,
+        JSON.stringify(body.lektaEdits),
+      ],
+    ]);
+  });
+
+  const lekta = (edit: Record<string, unknown>) => ({
+    ...BODY,
+    lektaEdits: [{ blockId: BLOCK, start: 4, end: 9, before: "kuca", ...edit }],
+  });
+  it.each([
+    ["a Lekta change that ends before it starts", lekta({ start: 9, end: 4 })],
+    ["a Lekta change of nothing by nothing", lekta({ start: 4, end: 4, before: "" })],
+    ["a Lekta change with a negative start", lekta({ start: -1 })],
+    ["a Lekta change past the bound", lekta({ end: 10_000_001 })],
+    ["a Lekta change of a block that is not a node id", lekta({ blockId: "odlomak-1" })],
+    ["a Lekta change without the replaced text", lekta({ before: undefined })],
+    ["a Lekta change with a key outside the change", lekta({ after: "kuća" })],
+    ["a replaced text over 2000 code points", lekta({ before: "a".repeat(2001) })],
+    ["a control character in the replaced text", lekta({ before: "a\nb" })],
+    ["a lone surrogate in the replaced text", lekta({ before: "a\uD800" })],
+    [
+      "two Lekta changes that overlap in a block",
+      {
+        ...BODY,
+        lektaEdits: [
+          { blockId: BLOCK, start: 0, end: 10, before: "a" },
+          { blockId: BLOCK, start: 9, end: 20, before: "b" },
+        ],
+      },
+    ],
+    [
+      "two Lekta changes at one point",
+      {
+        ...BODY,
+        lektaEdits: [
+          { blockId: BLOCK, start: 5, end: 5, before: "a" },
+          { blockId: BLOCK, start: 5, end: 8, before: "b" },
+        ],
+      },
+    ],
+    [
+      "an empty range inside another change",
+      {
+        ...BODY,
+        lektaEdits: [
+          { blockId: BLOCK, start: 0, end: 10, before: "a" },
+          { blockId: BLOCK, start: 5, end: 5, before: "b" },
+        ],
+      },
+    ],
+  ])("%s is 422 and the database is not asked", async (_name, body) => {
+    const base = await start();
+    const got = await post(base, body);
+    expect(got.status).toBe(422);
+    expect(seen).toEqual([]);
+  });
+
+  it("accepts Lekta changes that touch, and one at the end of another", async () => {
+    answer = () => [{ recorded: 1 }];
+    const base = await start();
+    const got = await post(base, {
+      ...BODY,
+      lektaEdits: [
+        { blockId: BLOCK, start: 0, end: 10, before: "a" },
+        { blockId: BLOCK, start: 10, end: 20, before: "" },
+        { blockId: BLOCK, start: 20, end: 20, before: "\u{1F600}" },
+      ],
+    });
+    expect(got.status).toBe(201);
   });
 
   it.each([

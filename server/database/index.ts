@@ -1035,6 +1035,7 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  type LektaEdit,
   ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
   type OriginCompositionSecondOutcome,

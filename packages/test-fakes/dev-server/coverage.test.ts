@@ -3789,6 +3789,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {
         revision: 4,
         segments: [{ blockId: FAKE_ORIGIN_SEGMENTS[0]!.blockId, start: 0, end: 40, kind: "typed" }],
+        // PODRIJETLO-LEKTA-SRV: a Lekta change of the revision, recorded with its ranges.
+        lektaEdits: [
+          { blockId: FAKE_ORIGIN_SEGMENTS[0]!.blockId, start: 4, end: 9, before: "kuca" },
+        ],
       },
     },
   },
