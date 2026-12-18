@@ -198,15 +198,16 @@ U retku (inline atom):
 }
 ```
 
-| Polje      | Pravilo                                                                      | Greška                  |
-| ---------- | ---------------------------------------------------------------------------- | ----------------------- |
-| `language` | neobavezan; jedan od `c`, `html`, `java`, `javascript`, `python`, `r`, `sql` | `CODE_LANGUAGE_INVALID` |
-| `caption`  | neobavezan; uredan tekst do 300                                              | `CODE_CAPTION_INVALID`  |
-| `children` | niz tekstnih čvorova; od oznaka samo `paste` i `imported`; bez inline atoma  | `CODE_CONTENT_INVALID`  |
+| Polje      | Pravilo                                                                                                          | Greška                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `language` | neobavezan; jedan od `c`, `cpp`, `html`, `java`, `javascript`, `matlab`, `python`, `r`, `sql`, `verilog`, `vhdl` | `CODE_LANGUAGE_INVALID` |
+| `caption`  | neobavezan; uredan tekst do 300                                                                                  | `CODE_CAPTION_INVALID`  |
+| `children` | niz tekstnih čvorova; od oznaka samo `paste` i `imported`; bez inline atoma                                      | `CODE_CONTENT_INVALID`  |
 
 - Blok koda je tekstni blok kao odlomak, pa se u njemu tipka koracima nad tekstom. Tekst smije sadržavati prijelom retka (U+000A), kao svaki tekstni čvor. Prazan blok koda je `children: []`.
 - Izbor ugovora: oznake podrijetla `paste` i `imported` smiju na tekst bloka koda, jer oznaka ostaje do uklanjanja samog teksta (odjeljak 3.1, ✓ B-7): kod zalijepljen ili uvezen u blok koda, i odlomak s takvim tekstom pretvoren u blok koda, zadržavaju oznaku. Oznake oblikovanja (`bold` do `link`) u bloku koda ne postoje; pretvorba odlomka u blok koda ih uklanja kao `removeMark`.
-- Odsutan `language` znači „bez bojenja” (prototip `''`). Prototipni `c` pokriva C, C++ i C#.
+- Odsutan `language` znači „bez bojenja” (prototip `''`). Prototipni `c` pokriva C i C#; C++ ima svoj `cpp`.
+- `cpp`, `matlab`, `verilog` i `vhdl` dodani su naknadno (SHEMA-V4-FORMULA-KOD, [ADR](../adr/shema-v4-formula-kod.md)). Promjena je aditivna: dokument zapisan prije njih ih ne sadrži, pa ostaje valjan bez migracije. Popis je zatvoren i piše se točno ovako (malim slovima); `C++`, `CPP` ili `systemverilog` daju `CODE_LANGUAGE_INVALID`.
 - Broj ispisa („Ispis 2.”) se ne sprema; izvodi se redom blokova koda.
 - Tab: editor ga pretvara u četiri razmaka (prototip). Validator ne odbija tab u tekstu koda, jer ga ne odbija ni u drugom tekstu.
 
@@ -470,6 +471,7 @@ Klase 1 do 45 iz ugovora v2 i v3 vrijede i za v4, uz zamjenu verzije. Novo:
 | 64    | format v4 nad v3 radom i obrnuto                                                                                                                                                      | odbijeno, ništa upisano                                                                          |
 | 65    | potrošači iz odjeljka 11 na v4 dokumentu sa svim blokovima, atomima i oznakama                                                                                                        | ishod iz tablice, bez iznimke                                                                    |
 | 66    | `level` na `bulletItem` i `orderedItem`: odsutan, `0`, `1`, `2`; `-1`, `3`, `1.5`, `-0`, `"1"`, `null`; na odlomku; u koraku `null` i `3`                                             | prihvat; `LIST_LEVEL_INVALID`; `UNKNOWN_FIELD`; prihvat i `invalid_value`                        |
+| 67    | formula i `inlineFormula` točno na granici i jednu kodnu točku preko nje, sa zadnjim znakom izvan BMP-a; `tex` kao broj i `null`; blok koda sa svakim jezikom popisa, `C++`           | prihvat; `FORMULA_TEX_INVALID`; prihvat; `CODE_LANGUAGE_INVALID`                                 |
 
 Uz to fast-check svojstva (a) do (g) iz ugovora v2 vrijede za validator i parser v4, uz generator koji umeće i briše blokove, atome i oznake v4. Generatori i vektori koriste samo sintetičke podatke: izmišljene gradove i tekstove, „Izvor 1”, adrese `https://primjer.invalid/…`, hash od nula i UUID-e oblika `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`. Nema stvarnih radova, osoba, slika ni podataka.
 
@@ -483,6 +485,7 @@ Uz to fast-check svojstva (a) do (g) iz ugovora v2 vrijede za validator i parser
   - `vg` → `variantGroup` (UUID v4 umjesto prototipnog `uid('v')`); `xref` s `kind` i `target` → `crossReference` s `targetId` bloka (bez `pid` i `rid`);
   - `S.cover` → `cover` samo sa `study`, `place` i `date`.
 - Razina stavke popisa (odjeljak 2.3): atribut `level` zadano `null`; razina 0 se ne piše (`null`), a 1 i 2 kao broj. Tab je najviše do 2, Shift+Tab najmanje do 0.
+- Jezik bloka koda (odjeljak 4.2): editor nudi i sprema `cpp`, `matlab`, `verilog` i `vhdl` istim zapisom kao poslužitelj. Dok WEB validator (`editor-core`) nema ta četiri jezika, odbio bi dokument koji poslužitelj prihvaća, pa WEB prvo preslikava popis.
 - Klijent prije spremanja: obrezuje tekst polja koja traže uredan tekst, prijelom retka u formuli i ćeliji pretvara u razmak, izostavlja neobavezno polje koje bi bilo prazno, a formulu s praznim zapisom ne umeće.
 - Dok rad nije v4 (odjeljak 10), klijent šalje dokument i korake verzije revizije nula rada, a v4 čvorove i oznake ne šalje.
 - Brojevi, tekst poveznica, naslovnica, oblik stranice i napomena „tekst je kasnije mijenjan” računaju se pri prikazu (odjeljak 8).
