@@ -26,7 +26,8 @@ const ORIGIN = "https://ductura.example.invalid";
 const ROUTE_ID = "institution.assistant-setting.get";
 /**
  * signed_in routes that give an administrator more than other members: the
- * institution's action record, the network tools and the infrastructure views.
+ * institution's action record, the network tools, the infrastructure views,
+ * the institution's settings, mentor substitutions and thesis forms.
  */
 const ACTION_LOG_IDS = [
   "institution.action-log.get",
@@ -35,6 +36,9 @@ const ACTION_LOG_IDS = [
   "support.network-tool-runs.post",
   "infrastructure.metrics.get",
   "infrastructure.permission.get",
+  "settings.values.get",
+  "mentorship.substitutions.get",
+  "institution.thesis-forms.get",
 ] as const;
 const suffix = randomBytes(4).toString("hex");
 const institution = randomUUID();

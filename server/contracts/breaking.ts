@@ -13,7 +13,12 @@
 //   `oneOf` and the like a looser subschema can reject what was accepted. A
 //   `oneOf` discriminated in both documents by the same field (discriminator)
 //   counts as positive: no value can match two of its branches (DAN-791);
-//   - a change of `description`, `example`, `examples` or `title`.
+//   - a change of `description`, `example`, `examples` or `title`;
+//   - the gate's 403 forbidden with the second-factor reason
+//     (SECOND_FACTOR_REFUSAL) on a route whose 403 had no forbidden, as a new
+//     403 or as one new branch of its 403 oneOf, with its x-errors entry: the gate refuses a session without a confirmed second
+//     factor on any route it covers (owner's decision of 18 December 2026,
+//     "Može iznimka."). Nothing else about that status is let through.
 // Nothing is inferred about anyOf, format or bounds: any change there is reported.
 type Obj = Record<string, unknown>;
 type Direction = "request" | "response";
@@ -264,6 +269,91 @@ function byKey(v: unknown): Map<string, unknown> {
   );
 }
 
+/** The reasons of the second factor gate's 403 (server/http/second-factor-gate.ts). */
+const SECOND_FACTOR_REASONS = ["second_factor_enrolment_required", "second_factor_required"];
+
+/** Whether a schema is the body of the gate's refusal: a closed 403 forbidden with its reasons. */
+function isRefusalSchema(schema: unknown): boolean {
+  const s = obj(normalizeSchema(schema));
+  const props = obj(own(s, "properties"));
+  const constOf = (name: string): unknown => own(obj(own(props, name)), "const");
+  const reasons = own(obj(own(props, "reason")), "anyOf");
+  const consts = Array.isArray(reasons) ? reasons.map((r) => own(obj(r), "const")).sort() : [];
+  return (
+    own(s, "additionalProperties") === false &&
+    canonical(own(s, "required")) === canonical(["error"]) &&
+    constOf("error") === "forbidden" &&
+    constOf("status") === 403 &&
+    canonical(consts) === canonical(SECOND_FACTOR_REASONS)
+  );
+}
+
+const jsonSchemaOf = (response: unknown): unknown => {
+  const content = obj(own(obj(response), "content"));
+  return Object.keys(content).join() === "application/json"
+    ? own(obj(own(content, "application/json")), "schema")
+    : undefined;
+};
+
+/** Whether a response is the gate's refusal alone: a JSON 403 whose body isRefusalSchema. */
+export function isSecondFactorRefusal(response: unknown): boolean {
+  return isRefusalSchema(jsonSchemaOf(response));
+}
+
+const FORBIDDEN_ENTRY = canonical({ code: "forbidden", key: "errors.forbidden", status: 403 });
+const errorOf = (branch: unknown): unknown =>
+  own(obj(own(obj(normalizeSchema(branch)), "properties")), "error");
+
+/**
+ * The 403 of `before` with the gate's refusal added where `after` added it,
+ * or null when `after` added anything else: either a new 403 that is the
+ * refusal alone, or one new refusal branch in a 403 oneOf (the request-origin
+ * refusals of a write) that had no forbidden branch.
+ */
+function refusalAdded(a: unknown, b: unknown): unknown {
+  if (a === undefined) return isSecondFactorRefusal(b) ? b : null;
+  const sa = obj(jsonSchemaOf(a));
+  const sb = obj(jsonSchemaOf(b));
+  const oa = own(sa, "oneOf");
+  const ob = own(sb, "oneOf");
+  if (!Array.isArray(oa) || !Array.isArray(ob) || ob.length !== oa.length + 1) return null;
+  if (oa.some((x) => own(obj(errorOf(x)), "const") === "forbidden")) return null;
+  const at = ob.findIndex(isRefusalSchema);
+  if (at < 0) return null;
+  const content = obj(own(obj(a), "content"));
+  const media = obj(own(content, "application/json"));
+  const oneOf = [...oa.slice(0, at), ob[at], ...oa.slice(at)];
+  return {
+    ...obj(a),
+    content: { ...content, "application/json": { ...media, schema: { ...sa, oneOf } } },
+  };
+}
+
+/**
+ * An operation of `before` with SECOND_FACTOR_REFUSAL applied: when `after`
+ * adds exactly the gate's refusal to a route whose 403 had no forbidden,
+ * `before` gains it and its x-errors entry, so the rest is compared as usual.
+ */
+function withSecondFactorRefusal(a: unknown, b: unknown): unknown {
+  if (!isObj(a) || !isObj(b)) return a;
+  const ra = obj(own(a, "responses"));
+  const rb = obj(own(b, "responses"));
+  if (!has(rb, "403")) return a;
+  const refusal = refusalAdded(own(ra, "403"), rb["403"]);
+  if (refusal === null) return a;
+  const ea = own(a, "x-errors");
+  const eb = own(b, "x-errors");
+  if (!Array.isArray(ea) || !Array.isArray(eb)) return a;
+  if (ea.some((e) => canonical(e) === FORBIDDEN_ENTRY) || eb.length !== ea.length + 1) return a;
+  const at = eb.findIndex((e) => canonical(e) === FORBIDDEN_ENTRY);
+  if (at < 0) return a;
+  return {
+    ...a,
+    responses: { ...ra, "403": refusal },
+    "x-errors": [...ea.slice(0, at), eb[at], ...ea.slice(at)],
+  };
+}
+
 /** Two OpenAPI objects (operation, response, media type ...); annotations are skipped. */
 function node(
   r: Report,
@@ -309,7 +399,7 @@ function paths(r: Report, a: Obj, b: Obj): void {
       if (!METHODS.has(method)) continue;
       const at = `${method.toUpperCase()} ${path}`;
       if (!has(ib, method)) r.add(at, [], "route removed");
-      else node(r, at, [], ia[method], ib[method], "request");
+      else node(r, at, [], withSecondFactorRefusal(ia[method], ib[method]), ib[method], "request");
     }
     // Path-level keys (shared parameters, servers); a new method is a new route and safe.
     const rest = (i: Obj) => Object.fromEntries(Object.entries(i).filter(([k]) => !METHODS.has(k)));

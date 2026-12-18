@@ -894,3 +894,93 @@ describe("a oneOf with a discriminator", () => {
     ]);
   });
 });
+
+// SECOND_FACTOR_REFUSAL (owner's decision of 18 December 2026): a route that
+// declared no 403 may gain the gate's 403 forbidden with its x-errors entry,
+// and nothing else about that status.
+describe("the second-factor refusal on a route that declared no 403", () => {
+  const METRICS = "/api/v1/infrastructure/metrics";
+  const plainForbidden = (e: unknown) => (e as Obj).status === 403;
+  // The published document with the metrics view's 403 removed: a route as it
+  // was before the gate covered it.
+  const without403 = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    delete responses(doc, METRICS)["403"];
+    const o = op(doc, METRICS);
+    o["x-errors"] = list(o, "x-errors").filter((e) => !plainForbidden(e));
+    return doc;
+  };
+  const withRefusal = (edit: (doc: Obj) => void = () => {}): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    node(doc, "info").version = MINOR_UP;
+    edit(doc);
+    return doc;
+  };
+  const reasons = (d: Obj) =>
+    list(
+      node(responses(d, METRICS), "403", "content", JSON_TYPE, "schema", "properties", "reason"),
+      "anyOf",
+    );
+
+  it("the gate's 403 and its x-errors entry are not breaking", () => {
+    expect(breakingChanges(without403(), withRefusal())).toEqual([]);
+  });
+
+  it("a 403 without the second-factor reason is still breaking", () => {
+    const after = withRefusal((d) => {
+      delete node(responses(d, METRICS), "403", "content", JSON_TYPE, "schema", "properties")
+        .reason;
+    });
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} responses/403: added`);
+  });
+
+  it("a reason other than the gate's is still breaking", () => {
+    const after = withRefusal((d) => reasons(d).push({ const: "other", type: "string" }));
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} responses/403: added`);
+  });
+
+  it("another new error beside the refusal is still breaking", () => {
+    const after = withRefusal((d) =>
+      list(op(d, METRICS), "x-errors").push({
+        status: 409,
+        code: "conflict",
+        key: "errors.conflict",
+      }),
+    );
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} x-errors: changed`);
+  });
+
+  it("the refusal without its x-errors entry is still breaking", () => {
+    const after = withRefusal((d) => {
+      const o = op(d, METRICS);
+      o["x-errors"] = list(o, "x-errors").filter((e) => !plainForbidden(e));
+    });
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} responses/403: added`);
+  });
+
+  // A write already declares the request-origin refusals as a 403 oneOf; the
+  // gate's refusal joins it as one more branch.
+  const SETTINGS = "/api/v1/settings/values";
+  const forbiddenBranch = (b: unknown) =>
+    (node(b, "properties", "error") as Obj).const === "forbidden";
+  const withoutForbiddenBranch = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    const schema = node(responses(doc, SETTINGS, "put"), "403", "content", JSON_TYPE, "schema");
+    schema.oneOf = list(schema, "oneOf").filter((b) => !forbiddenBranch(b));
+    const o = op(doc, SETTINGS, "put");
+    o["x-errors"] = list(o, "x-errors").filter((e) => (e as Obj).code !== "forbidden");
+    return doc;
+  };
+
+  it("the refusal as a new branch of a write's 403 oneOf is not breaking", () => {
+    expect(breakingChanges(withoutForbiddenBranch(), withRefusal())).toEqual([]);
+  });
+
+  it("a new branch beside a dropped origin refusal is still breaking", () => {
+    const after = withRefusal((d) => {
+      const schema = node(responses(d, SETTINGS, "put"), "403", "content", JSON_TYPE, "schema");
+      schema.oneOf = list(schema, "oneOf").slice(1);
+    });
+    expect(breakingChanges(withoutForbiddenBranch(), after).length).toBeGreaterThan(0);
+  });
+});

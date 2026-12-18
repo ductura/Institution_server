@@ -116,8 +116,9 @@ export type RouteContract = {
  * Routes declared signed_in that give a confirmed administrator of the
  * institution what no other account of it gets: the institution's action
  * record and its CSV extract, the data exports of students, the inbox of
- * problem reports, the network tools and the infrastructure views. The second-factor gate covers them as it covers the
- * institution_admin routes; it asks for the factor only of an account that
+ * problem reports, the network tools, the infrastructure views, the
+ * institution's settings, mentor substitutions and thesis forms. The
+ * second-factor gate covers them as it covers the institution_admin routes; it asks for the factor only of an account that
  * must hold one, so a clerk, a network engineer or a student is answered as
  * before. Every other signed_in route that names an administrator is in
  * SIGNED_IN_ADMIN_EXEMPT with its reason (second-factor-gate.test.ts).
@@ -133,6 +134,13 @@ export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   "support.network-tool-runs.post",
   "infrastructure.metrics.get",
   "infrastructure.permission.get",
+  // These declared no 403: the gate adds its refusal, the one 403 the contract
+  // guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts).
+  "settings.values.get",
+  "settings.values.put",
+  "mentorship.substitution-end.post",
+  "mentorship.substitutions.get",
+  "institution.thesis-forms.get",
 ]);
 
 /**
@@ -147,14 +155,6 @@ export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["mentorship.substitute-notices.list.get", "the student's own notifications"],
   ["notifications.institution-announcements.list.get", "the caller's own notifications"],
   ["messages.conversation-messages.get", "a member's own conversation"],
-  // Each entry below gives an administrator more than a member but declares no
-  // 403: gating it adds one, a change the contract guard (breaking.ts) refuses.
-  // They await the owner's choice of the refusal's shape.
-  ["settings.values.get", "awaits a decision: the contract declares no 403"],
-  ["settings.values.put", "awaits a decision: the contract declares no 403"],
-  ["mentorship.substitution-end.post", "awaits a decision: the contract declares no 403"],
-  ["mentorship.substitutions.get", "awaits a decision: the contract declares no 403"],
-  ["institution.thesis-forms.get", "awaits a decision: the contract declares no 403"],
   ["app-admin.me.get", "the application administrator, an account outside the institution"],
   [
     "app-admin.lekta-faculty-requests.get",
@@ -179,6 +179,10 @@ export function needsSecondFactorRoute(route: Pick<RouteContract, "access" | "id
 export function defineRoute<const R extends RouteContract>(route: R): R {
   if (!needsSecondFactorRoute(route)) return route;
   const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
+  // A route that declared no 403 forbidden gains ADMIN_FORBIDDEN: the one 403
+  // the contract guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts,
+  // the owner's decision of 18 December 2026).
+  if (forbidden.length === 0) return { ...route, errors: [...route.errors, ADMIN_FORBIDDEN] };
   if (
     forbidden.length !== 1 ||
     JSON.stringify(forbidden[0]?.body) !== JSON.stringify(errorBody("forbidden", 403))
