@@ -3886,6 +3886,20 @@ export type Operations = {
     success: { status: 200; body: { "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean })[] }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
+  "teacher.team-deadline-grant.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "teamId": string; "kind": "extension" | "late_exception"; "at": string; "reasonId": "justified" | "technical" | "agreement" };
+    success: { status: 201; body: { "grant": { "id": string; "teamId": string; "kind": "extension" | "late_exception"; "previousAt": string | null; "at": string; "reasonId": "justified" | "technical" | "agreement" | null; "createdBy": string; "createdAt": string } }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
+  };
+  "teacher.team-deadline-grants.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "grants": ({ "id": string; "teamId": string; "kind": "extension" | "late_exception"; "previousAt": string | null; "at": string; "reasonId": "justified" | "technical" | "agreement" | null; "createdBy": string; "createdAt": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "teacher.text-note.delete": {
     params: { "documentId": string; "noteId": string };
     query: undefined;

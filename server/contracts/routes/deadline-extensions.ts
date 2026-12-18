@@ -665,6 +665,87 @@ export const teacherExtensionRequestDecisionPost = defineRoute({
   ],
 });
 
+// TIM-ROK-IZNIMKA-SRV: the teacher of an assignment gives a whole work team an
+// extension of its deadline or an exception of a late submission, with a
+// reason from the closed list of an extension for one student. A grant is
+// never changed or removed; the submission of the team's shared document
+// honours it, while a member's own extension or exception does not move the
+// team's deadline. A member who joins later has the grant, one who leaves
+// loses it. Database: institution.grant_team_deadline and
+// institution.team_deadline_grants (20261224060000).
+
+const TeamDeadlineGrant = closed({
+  id: Uuid,
+  teamId: Uuid,
+  kind: literals(["extension", "late_exception"]),
+  /** The team's deadline the extension replaced; null on a late exception. */
+  previousAt: Type.Union([Instant, Type.Null()]),
+  /** The team's new deadline, or the end of its late exception. */
+  at: Instant,
+  /** Null on a grant another teacher wrote. */
+  reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
+  createdBy: Uuid,
+  createdAt: Instant,
+});
+
+export const teacherTeamDeadlineGrantsGet = defineRoute({
+  id: "teacher.team-deadline-grants.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/team-deadline-grants",
+  inventory: "app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts",
+  access: "course_teacher",
+  summary:
+    "The deadline grants of the work teams of an assignment, oldest first, for its teacher. A grant of a team with a current member outside the caller's boundary is left out. reasonId is null on a grant another teacher wrote. An inaccessible, unknown or malformed assignment id returns 404.",
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the grants, possibly none",
+      body: closed({ grants: Type.Array(TeamDeadlineGrant) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherTeamDeadlineGrantPost = defineRoute({
+  id: "teacher.team-deadline-grant.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/team-deadline-grants",
+  inventory: "app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of the assignment gives one work team of it an extension of its deadline until at, or an exception of a late submission until at, with a reason from the closed list. An extension must be later than the team's deadline in force; a late exception later than now, than the team's deadline and than its earlier late exception. The team must have a current member and every current member must be within the caller's boundary. The grant is never changed or removed. Success follows the database commit. An inaccessible assignment or team returns 404; invalid input or a time that is not later 422.",
+  request: {
+    params: AssignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({
+      teamId: AnyCaseUuid,
+      kind: literals(["extension", "late_exception"]),
+      at: Instant,
+      reasonId: ExceptionReasonId,
+    }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the recorded grant",
+      body: closed({ grant: TeamDeadlineGrant }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const deadlineExtensionRoutes = [
   teacherDeadlineExtensionsGet,
   teacherDeadlineExtensionPost,
@@ -672,6 +753,8 @@ export const deadlineExtensionRoutes = [
   teacherLateExceptionsGet,
   teacherLateExceptionPost,
   studentLateExceptionsGet,
+  teacherTeamDeadlineGrantsGet,
+  teacherTeamDeadlineGrantPost,
   studentDeadlineRequestsGet,
   studentDeadlineRequestPost,
   studentDeadlineRequestDelete,
