@@ -2008,6 +2008,16 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
+  "institution.person-offboarding.post": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.teacher2}/offboarding`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { reason: "Izmisljeni odlazak s ustanove." },
+    },
+  },
   "institution.student-removal.post": {
     request: { path: `${C}/students/${IDS.student}/removal`, as: "nastavnik", body: {} },
   },

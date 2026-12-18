@@ -114,6 +114,11 @@ export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingRoutes,
+  createPersonOffboardingRoutesFor,
+} from "./person-offboarding/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,

@@ -2609,6 +2609,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7669314098",
   },
+  // PRISTUP-ODLAZAK-SRV: a person leaves the institution; no Ductus route.
+  "app/api/institution/admin/people/[userId]/offboarding/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ODLAZAK-SRV)",
+  },
 };
 
 /**

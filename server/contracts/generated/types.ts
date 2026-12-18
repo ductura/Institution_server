@@ -778,6 +778,13 @@ export type Operations = {
     success: { status: 200; body: { "thresholds": ({ "origin": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "thresholdPercent": number; "strictness": "hard" | "soft" })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.person-offboarding.post": {
+    params: { "userId": string };
+    query: undefined;
+    body: { "reason": string };
+    success: { status: 200; body: { "offboardingId": string | null; "revokedRoles": number; "closedSessions": number }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable" | "unsupported_media_type" | "invalid_json";
+  };
   "institution.reports-export.get": {
     params: undefined;
     query: { "report": "activity" | "totals" | "mentor-workload"; "week"?: string; "programme"?: "undergraduate" | "graduate" | "integrated" | "unknown"; "format": "csv" };
