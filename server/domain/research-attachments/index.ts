@@ -14,6 +14,7 @@ export {
   isResearchAttachmentFileName,
   isResearchAttachmentKind,
   isResearchAttachmentMediaType,
+  isUtf8,
   mediaTypeOfFileName,
   RESEARCH_ATTACHMENT_KINDS,
   RESEARCH_ATTACHMENT_MAX_BYTES,
@@ -22,6 +23,7 @@ export {
   RESEARCH_ATTACHMENT_MEDIA_TYPES,
   type ResearchAttachmentKind,
   type ResearchAttachmentMediaType,
+  startsWith,
 } from "./file-type.ts";
 export {
   type PackagedResearchAttachment,

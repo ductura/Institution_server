@@ -474,6 +474,16 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./research-attachments.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the versioned drawings of a work.
+export {
+  drawingAttachmentRoutes,
+  drawingDisplayGet,
+  drawingFileGet,
+  studentDrawingsGet,
+  studentDrawingsPost,
+  studentDrawingVersionsPost,
+  teacherDrawingsGet,
+} from "./drawing-attachments.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   ASSESSMENT_OBJECTION_DEFAULT_DAYS,

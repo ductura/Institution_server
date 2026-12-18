@@ -150,6 +150,7 @@ import {
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
   researchAttachmentRoutes,
+  drawingAttachmentRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
@@ -890,6 +891,14 @@ export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, s
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
 export {
+  drawingDisplayGet,
+  drawingFileGet,
+  studentDrawingsGet,
+  studentDrawingsPost,
+  studentDrawingVersionsPost,
+  teacherDrawingsGet,
+} from "./routes/index.ts";
+export {
   researchAttachmentGet,
   researchAttachmentRoutes,
   studentResearchAttachmentPut,
@@ -1184,6 +1193,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
+  ...drawingAttachmentRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
   ...teacherSubmissionVersionRoutes,

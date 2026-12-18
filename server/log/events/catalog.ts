@@ -421,6 +421,18 @@ export const EVENT_CATALOG = {
     actors: ["institution_admin"],
     fields: { hasLogo: FLAG },
   },
+  // A drawing of a work (PRILOG-CRTEZ-VERZIJE-SRV): the student uploaded a
+  // version; its format, whether it carries a display image, whether it is a
+  // new drawing and whether anything new was stored. Never a name or the bytes.
+  "attachment.drawing_uploaded": {
+    actors: ["student"],
+    fields: {
+      format: code("dwg", "dxf", "svg", "pdf", "png"),
+      hasDisplay: FLAG,
+      newDrawing: FLAG,
+      created: FLAG,
+    },
+  },
   // Backup.
   "backup.started": { actors: BACKUP, fields: { trigger: code("scheduled", "manual") } },
   "backup.completed": { actors: BACKUP, fields: { durationMs: DURATION_MS, sizeBytes: COUNT } },

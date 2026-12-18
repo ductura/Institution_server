@@ -73,6 +73,7 @@ describe("server/domain imports nothing outside itself", () => {
       "course-team",
       "declaration",
       "document",
+      "drawing-attachments",
       "evidence",
       "export-snapshot",
       "forensics",

@@ -95,12 +95,13 @@ export function mediaTypeOfFileName(fileName: string): ResearchAttachmentMediaTy
   return BY_EXTENSION.get(fileName.slice(dot + 1).toLowerCase());
 }
 
-function startsWith(bytes: Uint8Array, prefix: readonly number[]): boolean {
+/** Whether the bytes begin with the prefix. */
+export function startsWith(bytes: Uint8Array, prefix: readonly number[]): boolean {
   return prefix.every((byte, index) => bytes[index] === byte);
 }
 
 /** Whether the bytes are well-formed UTF-8 (RFC 3629: no overlong form, no surrogate, at most U+10FFFF) without NUL. */
-function isUtf8(bytes: Uint8Array): boolean {
+export function isUtf8(bytes: Uint8Array): boolean {
   let index = 0;
   while (index < bytes.length) {
     const first = bytes[index]!;
