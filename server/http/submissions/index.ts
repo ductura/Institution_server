@@ -116,7 +116,14 @@ function wireEvent(event: SubmissionHistoryEvent): unknown {
           payloadDigestSha256: event.payloadDigestSha256,
           signature: event.signature,
         };
-  return { ...base, afterDeadline: event.afterDeadline, receipt };
+  return event.teamConfirmedAt === undefined
+    ? { ...base, afterDeadline: event.afterDeadline, receipt }
+    : {
+        ...base,
+        afterDeadline: event.afterDeadline,
+        receipt,
+        teamConfirmedAt: event.teamConfirmedAt,
+      };
 }
 
 function withdrawalRoute(port: SubmissionWithdrawals, signer: SigningKeyProvider): Route {

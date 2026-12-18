@@ -1831,6 +1831,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and programme, and its totals.
+  "institution.thesis-report-filtered.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/filtered",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.thesis-report-filtered-csv.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/filtered/csv",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.thesis-report-totals-csv.get": {
+    method: "GET",
+    path: "/api/v1/institution/thesis-overview/report/totals/csv",
+    body: () => undefined,
+    live: 403,
+  },
   "student.my-assignments.get": {
     method: "GET",
     path: "/api/v1/student/my-assignments",

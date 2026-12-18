@@ -52,6 +52,8 @@ async function serveWith(reportWorkUnits: number | undefined, ...answers: Answer
   return { get, query };
 }
 
+// SRV-IZVJESCA-USTANOVE-DODATAK: every report route reads the filtered RPC.
+const REFUSE_BAD_QUERY = "SELECT 1 FROM app.read_thesis_report_filtered('-', NULL)";
 const sqlError = (code: string) => Object.assign(new Error("refused"), { code });
 const line = (academicYear: string, dimension: string, groupKey: string, extra: object = {}) => ({
   academicYear,
@@ -117,7 +119,7 @@ it("reads the counts, hides every group below five and leaves out empty groups",
     ],
     examTerms: [{ name: "Zimski rok", startsOn: "2027-02-01", works: 5, defended: "<5" }],
   });
-  expect(query.mock.calls[0]?.[1]).toEqual([null]);
+  expect(query.mock.calls[0]?.[1]).toEqual([null, null]);
 });
 
 it("names no person, no AI figure and no time in the answer", async () => {
@@ -130,7 +132,7 @@ it("narrows to one academic year, hiding as over all years", async () => {
   const { get, query } = await serve(ROWS);
   const response = await get("?academicYear=2026/2027");
   expect(response.status).toBe(200);
-  expect(query.mock.calls[0]?.[1]).toEqual(["2026/2027"]);
+  expect(query.mock.calls[0]?.[1]).toEqual(["2026/2027", null]);
   const body = (await response.json()) as { academicYears: unknown[]; stages: unknown[] };
   expect(body.academicYears).toHaveLength(1);
   expect(body.stages).toEqual([
@@ -179,8 +181,8 @@ it.each([
   expect((await get(search, { cookie: COOKIE }, "/csv")).status).toBe(422);
   // Only the check of the role runs, never the report itself (nalaz 2).
   expect(query.mock.calls.map(([sql, values]) => [sql, values])).toEqual([
-    ["SELECT 1 FROM app.read_thesis_report('-')", undefined],
-    ["SELECT 1 FROM app.read_thesis_report('-')", undefined],
+    [REFUSE_BAD_QUERY, undefined],
+    [REFUSE_BAD_QUERY, undefined],
   ]);
 });
 
@@ -220,7 +222,7 @@ it.each([
 it("a caller who is no administrator reads 403 whatever the query is", async () => {
   const { get, query } = await serve(sqlError("ZD403"));
   expect((await get("?order=desc")).status).toBe(403);
-  expect(query.mock.calls[0]?.[0]).toBe("SELECT 1 FROM app.read_thesis_report('-')");
+  expect(query.mock.calls[0]?.[0]).toBe(REFUSE_BAD_QUERY);
 });
 
 it("any other database failure is 503", async () => {
@@ -254,4 +256,129 @@ it("a report over its budget of work is 503, never part of a report", async () =
   const csv = await get("", { cookie: COOKIE }, "/csv");
   expect(csv.status).toBe(503);
   expect(csv.headers.get("content-type")).not.toMatch(/csv/u);
+});
+
+// SRV-IZVJESCA-USTANOVE-DODATAK (Studio II): the report by study
+// programme, and its totals, over the same scripted database. Every name and
+// number is invented.
+const byProgramme = (programme: string | null, row: object) => ({ ...row, programme });
+const PROGRAMME_ROWS = [
+  byProgramme("graduate", line(Y1, "academic_year", Y1, { works: 12, submitted: 7 })),
+  byProgramme("undergraduate", line(Y1, "academic_year", Y1, { works: 3, submitted: 1 })),
+  byProgramme(null, line(Y1, "academic_year", Y1, { courses: 6, activeAssignments: 9 })),
+  byProgramme("graduate", line(Y1, "work_type", "master_thesis", { works: 12, submitted: 7 })),
+  byProgramme(
+    "undergraduate",
+    line(Y1, "work_type", "bachelor_thesis", { works: 3, submitted: 1 }),
+  ),
+  byProgramme("graduate", line(Y1, "stage", "none", { works: 5 })),
+  byProgramme("graduate", line(Y1, "stage", "submitted_to_office", { works: 7, submitted: 7 })),
+  byProgramme("undergraduate", line(Y1, "stage", "none", { works: 2 })),
+  byProgramme(
+    "undergraduate",
+    line(Y1, "stage", "submitted_to_office", { works: 1, submitted: 1 }),
+  ),
+];
+
+it("narrows by programme: the database gets it, the hiding covers every programme", async () => {
+  const { get, query } = await serve(PROGRAMME_ROWS, PROGRAMME_ROWS, PROGRAMME_ROWS);
+  const graduate = await get("?studyProgramme=graduate", { cookie: COOKIE }, "/filtered");
+  expect(graduate.status).toBe(200);
+  expect(query.mock.calls[0]?.[1]).toEqual([null, "graduate"]);
+  const g = (await graduate.json()) as { academicYears: { works: unknown; courses: unknown }[] };
+  const undergraduate = (await (
+    await get("?studyProgramme=undergraduate", { cookie: COOKIE }, "/filtered")
+  ).json()) as { academicYears: { works: unknown }[]; workTypes: unknown[] };
+  const all = (await (await get("", { cookie: COOKIE }, "/filtered")).json()) as {
+    academicYears: { works: unknown }[];
+  };
+  expect(undergraduate.academicYears[0]?.works).toBe("<5");
+  expect(undergraduate.workTypes).toEqual([
+    { workType: "bachelor_thesis", works: "<5", submitted: "<5", defended: "<5" },
+  ]);
+  // 15 - 12 would give the 3 undergraduate theses back: one of the two is hidden.
+  expect(
+    typeof g.academicYears[0]?.works === "number" &&
+      typeof all.academicYears[0]?.works === "number",
+  ).toBe(false);
+  // Courses are of no programme: the graduate answer has the faculty's.
+  expect(g.academicYears[0]?.courses).toBe(6);
+});
+
+it("exports the totals as one CSV row: what was not narrowed says all or now", async () => {
+  const { get } = await serve(PROGRAMME_ROWS, PROGRAMME_ROWS);
+  const response = await get("", { cookie: COOKIE }, "/totals/csv");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toMatch(/^text\/csv/u);
+  expect(response.headers.get("content-disposition")).toBe(
+    'attachment; filename="thesis-report-totals.csv"',
+  );
+  const bytes = Buffer.from(await response.arrayBuffer());
+  expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+  const rows = bytes.subarray(3).toString("utf8").split("\r\n");
+  expect(rows[0]).toBe(
+    "academicYear;studyProgramme;works;submitted;defended;courses;activeAssignments",
+  );
+  expect(rows[1]).toMatch(/^all;all;(15|x);(8|x);<5;6;9$/u);
+  expect(rows[2]).toBe("");
+  const narrowed = await get(
+    "?academicYear=2026/2027&studyProgramme=undergraduate",
+    { cookie: COOKIE },
+    "/totals/csv",
+  );
+  const text = Buffer.from(await narrowed.arrayBuffer())
+    .subarray(3)
+    .toString("utf8");
+  // A programme of 3 works: "<5", never 3.
+  expect(text.split("\r\n")[1]).toBe("2026/2027;undergraduate;<5;<5;<5;6;9");
+});
+
+it("the filtered CSV has the columns of the report CSV", async () => {
+  const { get } = await serve(PROGRAMME_ROWS);
+  const response = await get("?studyProgramme=undergraduate", { cookie: COOKIE }, "/filtered/csv");
+  expect(response.status).toBe(200);
+  const text = Buffer.from(await response.arrayBuffer())
+    .subarray(3)
+    .toString("utf8");
+  expect(text).toContain("workType;bachelor_thesis;;<5;<5;<5;;\r\n");
+  expect(text).not.toContain("master_thesis");
+});
+
+it.each([
+  // The filter by week is a later task (Ductus#2074 c.7826796409): no route takes it.
+  ["a week", "?week=2026-W48"],
+  ["a week and a programme", "?week=2026-W48&studyProgramme=graduate"],
+  ["an unknown programme", "?studyProgramme=doctoral"],
+  ["the name of the CSV export's filter", "?programme=graduate"],
+  ["a repeated programme", "?studyProgramme=graduate&studyProgramme=unknown"],
+])("refuses %s with 422 on the filtered and totals routes", async (_name, search) => {
+  const { get, query } = await serve([], [], []);
+  for (const suffix of ["/filtered", "/filtered/csv", "/totals/csv"])
+    expect((await get(search, { cookie: COOKIE }, suffix)).status).toBe(422);
+  expect(query.mock.calls.map(([sql]) => sql)).toEqual([
+    REFUSE_BAD_QUERY,
+    REFUSE_BAD_QUERY,
+    REFUSE_BAD_QUERY,
+  ]);
+});
+
+it("the report routes of before take no week and no programme (their contract is unchanged)", async () => {
+  const { get } = await serve([], []);
+  expect((await get("?week=2026-W01")).status).toBe(422);
+  expect((await get("?studyProgramme=graduate", { cookie: COOKIE }, "/csv")).status).toBe(422);
+});
+
+it("a programme is judged after the check of the role", async () => {
+  const { get } = await serve(sqlError("ZD403"));
+  // A caller who is no administrator reads 403 whatever the programme.
+  expect((await get("?studyProgramme=doctoral", { cookie: COOKIE }, "/totals/csv")).status).toBe(
+    403,
+  );
+});
+
+it("the new routes are 401 without a session, before the database", async () => {
+  const { get, query } = await serve();
+  for (const suffix of ["/filtered", "/filtered/csv", "/totals/csv"])
+    expect((await get("", {}, suffix)).status).toBe(401);
+  expect(query).not.toHaveBeenCalled();
 });
