@@ -161,6 +161,8 @@ function pictureOf(graphic: XmlElement): Picture | null {
   return { embed, width: Math.min(100, Math.max(20, width)) };
 }
 
+const hashed = new WeakMap<Uint8Array, string>();
+
 /** Takes the picture of a graphic: the node to build, or null when it stays left out. */
 function takePicture(
   graphic: XmlElement,
@@ -172,7 +174,12 @@ function takePicture(
   if (picture === null) return null;
   const part = parts.image(picture.embed);
   if (part === null || part.bytes.length > IMPORT_IMAGE_MAX_BYTES) return null;
-  const sha256 = createHash("sha256").update(part.bytes).digest("hex");
+  // A part is read once (package.ts) and hashed once, however often the text names it.
+  let sha256 = hashed.get(part.bytes);
+  if (sha256 === undefined) {
+    sha256 = createHash("sha256").update(part.bytes).digest("hex");
+    hashed.set(part.bytes, sha256);
+  }
   if (!sink.found.some((image) => image.sha256 === sha256)) {
     const total = sink.found.reduce((sum, image) => sum + image.bytes.length, 0);
     if (

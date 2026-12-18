@@ -1,5 +1,5 @@
 // UVOZ-SLIKA: pictures of a DOCX become image blocks of document v4 once the caller has stored
-// them as attachments; alt text becomes the figure title; what cannot be taken stays counted as
+// them as attachments (the alt text is not carried, document v4 has no alt field); what cannot be taken stays counted as
 // left out. Packages are built in memory; the pictures are invented 1 x 1 files.
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
