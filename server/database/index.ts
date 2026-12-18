@@ -839,10 +839,15 @@ export {
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
+  createWorkRubricAid,
   type AssessmentDraftItem,
   type AssessmentPublicationInput,
   type ExerciseRubricPublicationInput,
   type WorkGradeInput,
+  type WorkRubricAidEntry,
+  type WorkRubricAidExample,
+  type WorkRubricAidRefusal,
+  type WorkRubricAidStore,
   type WorkRubricLevel,
   type WorkRubricMark,
   type WorkRubricMarks,
@@ -1243,6 +1248,16 @@ export {
   createTeacherVersionReadingProgress,
   type TeacherVersionReadingProgress,
 } from "./teacher-version-reading-progress/index.ts";
+export {
+  createConsultationMinutes,
+  type ConfirmAnswer,
+  type ConfirmedMinutes,
+  type ConsultationMinutes,
+  type ListConfirmationsAnswer,
+  type ListedConfirmation,
+  type MinutesAnswer,
+  type MinutesCopy,
+} from "./consultation-minutes/index.ts";
 export {
   createTeacherSubmissionVersion,
   roundOf,

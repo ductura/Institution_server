@@ -1,4 +1,4 @@
--- SRV-RAD-PROFIL-MIGRACIJA (20261224000000_work_profile.sql): the data and
+-- SRV-RAD-PROFIL-MIGRACIJA (20261224030000_work_profile.sql): the data and
 -- profile of a student's work. The student of the work reads and changes it;
 -- a teacher of the course or the mentor of the work only reads it (C-23); a
 -- student of another work, the administrator, another institution and an

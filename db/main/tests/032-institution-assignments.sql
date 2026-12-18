@@ -425,8 +425,9 @@ ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_tru
 -- The teacher's grade export to the trial ISVU source (NF-N-ISVU-OCJ-SRV) may name the assignment; it and its trail are fixed.
 ALTER TABLE institution.isvu_grade_export DISABLE TRIGGER isvu_grade_export_no_truncate;
 ALTER TABLE audit.isvu_grade_export_event DISABLE TRIGGER isvu_grade_export_event_no_truncate;
--- The task details and the revision plans of SRV-ED-1 are reached by the cascade; they are append only.
+-- The task details and the revision plans of SRV-ED-1 and the teacher confirmations of SRV-PREDANO-8 are reached by the cascade; they are append only.
 ALTER TABLE collaboration.consultation_task_detail DISABLE TRIGGER consultation_task_detail_no_truncate;
+ALTER TABLE collaboration.consultation_teacher_confirmation DISABLE TRIGGER consultation_teacher_confirmation_no_truncate;
 ALTER TABLE collaboration.revision_plan DISABLE TRIGGER revision_plan_no_truncate;
 ALTER TABLE collaboration.revision_plan_item DISABLE TRIGGER revision_plan_item_no_truncate;
 ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_no_truncate;

@@ -534,8 +534,13 @@ export {
   teacherReadingProgressRoutes,
 } from "./teacher-reading-progress.ts";
 export { teacherSubmissionVersionRoutes } from "./teacher-submission-versions.ts";
+export {
+  CONSULTATION_MINUTES_FORMAT,
+  teacherConsultationMinutesRoutes,
+} from "./teacher-consultation-minutes.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
+export { workRubricAidRoutes } from "./work-rubric-aid.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,

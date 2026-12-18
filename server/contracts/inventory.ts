@@ -1040,6 +1040,21 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
   },
+  // STUDIO-07-SRV (Ductura Studio 60, functions 11, 12, 19; orchestrator order of 17. 12. 2026,
+  // Ductus#2074 c.7817858162): the teacher's own linked passages and reasoned examples per
+  // criterion of a work; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/rubric-aids/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
+  },
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
+  },
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
+  },
   // SRV-1107 (Ductus#2051 c.7048423903, wave 11, B-9): the teacher's private working criteria; Ductus has no such route.
   "app/api/teacher/works/[documentId]/working-criteria/route.ts": {
     methods: ["GET"],
@@ -2511,6 +2526,20 @@ export const SERVER_SOURCES: Readonly<
   },
   "app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts": {
     methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  // SRV-PREDANO-8 (LAB-EDITOR c.7667436658 item 4, NAST-1; Ductus#2074): the teacher's
+  // confirmation of a consultation record and the download of the confirmed minutes.
+  "app/api/teacher/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/consultation-record-confirmations/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
+  },
+  "app/api/teacher/works/[documentId]/consultation-records/[recordId]/minutes/route.ts": {
+    methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667436658",
   },
   "app/api/notifications/institution-announcements/route.ts": {

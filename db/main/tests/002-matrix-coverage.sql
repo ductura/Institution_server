@@ -137,6 +137,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'consultation_task', '236-mentorship-opening-consultations.sql'),
     ('collaboration', 'consultation_task_mark', '236-mentorship-opening-consultations.sql'),
     ('collaboration', 'consultation_task_detail', '356-teacher-editor-server-state.sql'),
+    ('collaboration', 'consultation_teacher_confirmation', '385-consultation-teacher-confirmation.sql'),
     ('collaboration', 'direct_edit_setting', '200-teacher-direct-edit.sql'),
     ('collaboration', 'direct_edit_setting_change', '200-teacher-direct-edit.sql'),
     ('collaboration', 'exercise_rubric_publication', '307-exercise-rubric-publication.sql'),
@@ -180,6 +181,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'work_review', '201-comment-delay-bank.sql'),
     ('collaboration', 'work_plan', '261-work-plan.sql'),
     ('collaboration', 'work_plan_version', '261-work-plan.sql'),
+    ('collaboration', 'work_rubric_aid', '384-work-rubric-aid.sql'),
     ('collaboration', 'work_rubric_level', '251-work-rubric-level.sql'),
     ('collaboration', 'work_self_note', '237-mentorship-self-note-overview.sql'),
     ('declaration', 'conversation_attachment', '030-institution-access-matrix.sql'),
@@ -432,7 +434,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 336, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 338, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

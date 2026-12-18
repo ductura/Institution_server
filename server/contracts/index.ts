@@ -111,6 +111,7 @@ import {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   teacherSubmissionVersionRoutes,
+  teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
   assignmentMilestonesRoutes,
@@ -118,6 +119,7 @@ import {
   questionnaireRoutes,
   workRevisionDueRoutes,
   workRubricRoutes,
+  workRubricAidRoutes,
   teacherSourcesRoutes,
   teacherWorkRoutes,
   teacherWorkSubmittedVersionRoutes,
@@ -263,6 +265,7 @@ export {
 export { appAdminGet } from "./routes/index.ts";
 // SRV-PREDANO-6: the format of the export of a published closing review.
 export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
+export { CONSULTATION_MINUTES_FORMAT } from "./routes/index.ts";
 // SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
 export {
   PRIVATE_NOTES_PER_WORK,
@@ -760,6 +763,7 @@ export {
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
+export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
 export {
   NotificationId,
@@ -997,6 +1001,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
   ...workRubricRoutes,
+  ...workRubricAidRoutes,
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
@@ -1149,6 +1154,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
   ...teacherSubmissionVersionRoutes,
+  ...teacherConsultationMinutesRoutes,
 ];
 
 /**

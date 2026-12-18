@@ -247,6 +247,9 @@ describe("route inventory", () => {
       "teacher.work-grade.get: app/api/teacher/works/[documentId]/grade/route.ts is not in the inventory",
       "teacher.work-grade.put: app/api/teacher/works/[documentId]/grade/route.ts is not in the inventory",
       "student.work-grade.get: app/api/works/[documentId]/grade/route.ts is not in the inventory",
+      "teacher.work-rubric-aids.get: app/api/teacher/works/[documentId]/rubric-aids/route.ts is not in the inventory",
+      "teacher.work-rubric-passages.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/route.ts is not in the inventory",
+      "teacher.work-rubric-examples.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts is not in the inventory",
       "course.aggregate.get: app/api/courses/[id]/aggregate/route.ts is not in the inventory",
       "ops.pilot-metrics.get: app/api/ops/pilot-metrics/route.ts is not in the inventory",
       "institution.usage-metrics.get: app/api/institution/usage-metrics/route.ts is not in the inventory",
@@ -772,6 +775,9 @@ describe("route inventory", () => {
       "teacher.work.submission-version.get: app/api/teacher/works/[documentId]/submission-versions/[revision]/route.ts is not in the inventory",
       "teacher.version-reading-progress.get: app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts is not in the inventory",
       "teacher.version-reading-progress.put: app/api/teacher/works/[documentId]/submission-versions/[revision]/reading-progress/route.ts is not in the inventory",
+      "teacher.consultation-record-confirmation.post: app/api/teacher/works/[documentId]/consultation-records/[recordId]/confirmation/route.ts is not in the inventory",
+      "teacher.consultation-record-confirmations.get: app/api/teacher/works/[documentId]/consultation-record-confirmations/route.ts is not in the inventory",
+      "teacher.consultation-minutes-export.get: app/api/teacher/works/[documentId]/consultation-records/[recordId]/minutes/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(
