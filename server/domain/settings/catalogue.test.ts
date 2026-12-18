@@ -560,6 +560,10 @@ const CHANNEL_KEYS = [
   ...NOTIFICATION_GROUPS.map((group) => `notifications.email.${group}`),
   ...NOTIFICATION_GROUPS.map((group) => `notifications.push.${group}`),
   "notifications.reminder_offsets",
+  "notifications.quiet.enabled",
+  "notifications.quiet.start_minute",
+  "notifications.quiet.end_minute",
+  "notifications.quiet.weekend",
 ];
 const CHANNEL_DEFAULTS = CHANNEL_KEYS.map((key) => ({
   key,

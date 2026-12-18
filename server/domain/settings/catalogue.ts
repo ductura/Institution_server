@@ -180,6 +180,41 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["off", "1", "3", "7", "1_3", "1_3_7"],
     group: "notifications",
   }),
+  // POST-SRV-TIHI-SATI (Daniel 12. 12. 2026.): quiet hours, see ./quiet-hours.ts.
+  // start_minute and end_minute are minutes of the day (0 to 1439) in the
+  // person's time zone; an end before the start crosses midnight.
+  define({
+    key: "notifications.quiet.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.start_minute",
+    levels: ["personal"],
+    kind: "integer",
+    default: 1320,
+    min: 0,
+    max: 1439,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.end_minute",
+    levels: ["personal"],
+    kind: "integer",
+    default: 420,
+    min: 0,
+    max: 1439,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.weekend",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "notifications",
+  }),
   // D-298, personal: display.
   define({
     key: "display.reduced_motion",

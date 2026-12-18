@@ -92,6 +92,16 @@ function offsetMs(epochMs: number, zone: string): number {
   return base + (summer ? HOUR_MS : 0);
 }
 
+/** The wall clock of an instant in a zone of the list; null off the list or for a bad instant. */
+export function wallParts(
+  epochMs: number,
+  zone: string,
+): { readonly minuteOfDay: number; readonly weekday: number } | null {
+  if (!Number.isFinite(epochMs) || !TIME_ZONES.includes(zone)) return null;
+  const wall = new Date(epochMs + offsetMs(epochMs, zone));
+  return { minuteOfDay: wall.getUTCHours() * 60 + wall.getUTCMinutes(), weekday: wall.getUTCDay() };
+}
+
 /**
  * The instant of a wall time ("YYYY-MM-DDTHH:MM") in a zone of the list, as
  * ISO 8601 UTC; null for text that is not a real wall time or a zone off the
