@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.371.0",
+    "version": "1.374.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -341077,6 +341077,41 @@
                           }
                         }
                       }
+                    },
+                    "lektaEdits": {
+                      "maxItems": 10000,
+                      "description": "Since API 1.374.0, always sent by this server: the Lekta changes recorded with the ranges of the revision answered, in the order recorded; empty when none (or no revision).",
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "blockId",
+                          "start",
+                          "end",
+                          "before"
+                        ],
+                        "properties": {
+                          "blockId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "start": {
+                            "minimum": 0,
+                            "maximum": 10000000,
+                            "type": "integer"
+                          },
+                          "end": {
+                            "minimum": 0,
+                            "maximum": 10000000,
+                            "type": "integer"
+                          },
+                          "before": {
+                            "maxLength": 2000,
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -341351,6 +341386,41 @@
                         },
                         "changeId": {
                           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "lektaEdits": {
+                    "maxItems": 10000,
+                    "description": "Since API 1.374.0: the Lekta changes standing in this revision, each {blockId, start, end, before}: the range of code points where Lekta's text stands (end at or above start; an empty range is a deletion, and then before is not empty) and the text Lekta replaced, verbatim, without control characters. Changes of one block do not overlap. Recorded with the ranges and never later; absent records none.",
+                    "type": "array",
+                    "items": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "blockId",
+                        "start",
+                        "end",
+                        "before"
+                      ],
+                      "properties": {
+                        "blockId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "start": {
+                          "minimum": 0,
+                          "maximum": 10000000,
+                          "type": "integer"
+                        },
+                        "end": {
+                          "minimum": 0,
+                          "maximum": 10000000,
+                          "type": "integer"
+                        },
+                        "before": {
+                          "maxLength": 2000,
                           "type": "string"
                         }
                       }
