@@ -8,6 +8,9 @@ SET LOCAL lc_messages TO 'C';
 SELECT no_plan();
 -- Each deferred check of institution_role runs at the end of its statement, inside the call.
 SET CONSTRAINTS ALL IMMEDIATE;
+-- The log names each administrator who acted from identity.person_name.
+INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+VALUES (pg_temp.id('iva'), pg_temp.id('fak_a'), 'Iva', 'Testić'), (pg_temp.id('dora'), pg_temp.id('fak_a'), 'Dora', 'Testić');
 
 -- Every call in this file runs in one transaction, so now() is the same for each row written; the
 -- trail and the log are compared as bags, not in time order.
@@ -19,7 +22,7 @@ RETURNS text LANGUAGE sql AS $$
 $$;
 CREATE FUNCTION pg_temp.role_of(p_name text, p_role text) RETURNS text
 LANGUAGE sql STABLE AS $$
-  SELECT format('%s|%s', r.expires_at IS NOT NULL, coalesce(r.grant_reason, '-'))
+  SELECT format('%s|%s', (r.expires_at IS NOT NULL)::text, coalesce(r.grant_reason, '-'))
     FROM institution.institution_role r
    WHERE r.user_id = pg_temp.id(p_name) AND r.role = p_role AND r.revoked_at IS NULL
 $$;

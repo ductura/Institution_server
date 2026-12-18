@@ -45,10 +45,10 @@ SELECT lives_ok(format($$ UPDATE institution.institution_role SET grant_reason =
   'a reason of 500 characters is kept');
 UPDATE institution.institution_role SET grant_reason = NULL WHERE user_id = pg_temp.id('vesna');
 
-SELECT row_eq(
-  $$ SELECT p.prosecdef, p.proowner::regrole::text, p.provolatile::text, array_to_string(p.proconfig, ',')
-       FROM pg_proc p WHERE p.oid = 'institution.role_in_force(institution.institution_role)'::regprocedure $$,
-  ROW(false, 'ductus_identity'::text, 's'::text, 'search_path=""'::text),
+SELECT is(
+  (SELECT format('%s|%s|%s|%s', p.prosecdef, p.proowner::regrole, p.provolatile, array_to_string(p.proconfig, ','))
+     FROM pg_proc p WHERE p.oid = 'institution.role_in_force(institution.institution_role)'::regprocedure),
+  'false|ductus_identity|s|search_path=""',
   'the predicate is a stable invoker function of the identity role with an empty search_path');
 SELECT ok(NOT has_function_privilege('ductus_app', 'institution.role_in_force(institution.institution_role)'::regprocedure, 'EXECUTE')
          AND NOT has_function_privilege('public', 'institution.role_in_force(institution.institution_role)'::regprocedure, 'EXECUTE'),

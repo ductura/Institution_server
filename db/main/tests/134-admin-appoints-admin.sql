@@ -139,7 +139,7 @@ SELECT ok(
           AND strpos(p.prosrc, $l$'institution.institution_admin:' || actor.institution_id::text$l$) > 0
           AND strpos(p.prosrc, 'pg_advisory_xact_lock') > 0
           AND regexp_instr(p.prosrc,
-                'PERFORM 1 FROM institution\.institution_role r\s+WHERE r\.institution_id = actor\.institution_id AND r\.user_id = actor\.user_id\s+AND r\.role = ''admin'' AND r\.confirmed_at IS NOT NULL AND r\.revoked_at IS NULL\s+FOR SHARE;\s+IF NOT FOUND') > 0
+                'PERFORM 1 FROM institution\.institution_role r\s+WHERE r\.institution_id = actor\.institution_id AND r\.user_id = actor\.user_id\s+AND r\.role = ''admin'' AND institution\.role_in_force\(r\)\s+FOR SHARE;\s+IF NOT FOUND') > 0
           AND strpos(p.prosrc, 'pg_advisory_xact_lock') < regexp_instr(p.prosrc, 'PERFORM 1 FROM institution\.institution_role r')
      FROM pg_proc p WHERE p.oid = 'institution.admin_appoint_admin(uuid)'::regprocedure),
   'the function refuses a level above read committed with 25000 and reads the caller''s office only under the lock');
