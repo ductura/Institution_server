@@ -17,6 +17,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -3936,6 +3937,12 @@ const SESSION_ROUTES = {
     body: () => ({ reason: "Izmisljeni odlazak." }),
     live: 403,
   },
+  // PRISTUP-ROK-SRV: the account is no administrator, so the end date is 403.
+  "institution.role-expiry.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
+    body: () => ({ expiresAt: null, reason: null }),
+    live: 403,
+  },
   "mentorship.mentor-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/mentor-changes",
@@ -5268,6 +5275,7 @@ const FACTORIES = [
   "createTeacherRoleRoutesFor",
   "createMentorshipTransferRoutesFor",
   "createPersonOffboardingRoutesFor",
+  "createRoleExpiryRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -5536,6 +5544,7 @@ const MOUNTED = [
   ...createTeacherRoleRoutesFor(databases.main),
   ...createMentorshipTransferRoutesFor(databases.main),
   ...createPersonOffboardingRoutesFor(databases.main),
+  ...createRoleExpiryRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),

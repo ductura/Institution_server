@@ -2619,6 +2619,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ODLAZAK-SRV)",
   },
+  // PRISTUP-ROK-SRV: the end date of a role; no Ductus route.
+  "app/api/institution/admin/people/[userId]/roles/[role]/expiry/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
+  },
 };
 
 /**
