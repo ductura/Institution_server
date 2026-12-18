@@ -198,6 +198,12 @@ export {
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
 } from "./institution-onboarding/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution and its CSV extract.
+export {
+  createAccessListExportRoute,
+  createAccessListRoute,
+  createAccessListRoutesFor,
+} from "./access-list/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,
