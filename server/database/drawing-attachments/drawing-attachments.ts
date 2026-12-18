@@ -55,6 +55,7 @@ export type Drawing = {
 export type DrawingVersionRecord = {
   readonly drawingId: string;
   readonly title: string;
+  readonly createdAt: string;
   readonly assignmentId: string;
   readonly studentId: string;
   readonly version: DrawingVersion;
@@ -369,8 +370,7 @@ export function createDrawingAttachments(withActor: WithActor) {
           return {
             status: "read",
             record: {
-              drawingId: head.drawingId,
-              title: head.title,
+              ...head,
               assignmentId: row.assignmentId,
               studentId: row.studentId,
               version: versionOf(row),

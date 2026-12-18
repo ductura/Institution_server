@@ -56,6 +56,8 @@ export {
 } from "./event-explanations/index.ts";
 export { createAttachmentRoutesFor } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the versioned drawings of a work.
+export { createDrawingAttachmentRoutesFor } from "./drawing-attachments/index.ts";
 export {
   createPushRoutes,
   createPushRoutesFor,

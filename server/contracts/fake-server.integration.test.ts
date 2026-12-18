@@ -315,7 +315,8 @@ describe("fake server over HTTP", () => {
     // RAD-PROFIL: student.work-profile.get, student.work-profile.patch and teacher.work-profile.get five more.
     // PRISTUP-ODLAZAK-SRV: institution.person-offboarding.post five.
     // PRISTUP-ROK-SRV: institution.role-expiry.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1731);
+    // PRILOG-CRTEZ-VERZIJE-SRV: student.drawings.post and student.drawing-versions.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1741);
     expect(
       VECTORS.filter(
         (v) =>

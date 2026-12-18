@@ -8,6 +8,7 @@ import { ACCOUNT_HANDLERS } from "./account-routes.ts";
 import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
 import { ATTACHMENT_HANDLERS } from "./attachment-routes.ts";
+import { DRAWING_ATTACHMENT_HANDLERS } from "./drawing-attachment-routes.ts";
 import { RESEARCH_ATTACHMENT_HANDLERS } from "./research-attachment-routes.ts";
 import { WORK_PROFILE_HANDLERS } from "./work-profile-routes.ts";
 import { COLLABORATION_HANDLERS } from "./collaboration-routes.ts";
@@ -198,6 +199,7 @@ export {
 export const DEV_HANDLERS: Handlers = {
   ...ATTACHMENT_HANDLERS,
   ...RESEARCH_ATTACHMENT_HANDLERS,
+  ...DRAWING_ATTACHMENT_HANDLERS,
   ...WORK_PROFILE_HANDLERS,
   ...ACCOUNT_HANDLERS,
   ...INSTITUTION_HANDLERS,

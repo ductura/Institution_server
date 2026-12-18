@@ -97,6 +97,7 @@ import {
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createDrawingAttachmentRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportRouteFor,
@@ -484,7 +485,8 @@ async function main(): Promise<void> {
   if (typedBoundUnset !== null) console.log(typedBoundUnset);
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
-  // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.
+  // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's;
+  // PRILOG-CRTEZ-VERZIJE-SRV writes attachment.drawing_uploaded through it too.
   const institutionBrandingLog = logsConfigured(process.env)
     ? trafficLogFor(databases.metricSamples)
     : undefined;
@@ -835,6 +837,13 @@ async function main(): Promise<void> {
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      // PRILOG-CRTEZ-VERZIJE-SRV: the versioned drawings of a work; each stored upload is logged.
+      ...createDrawingAttachmentRoutesFor(
+        databases.main,
+        process.env,
+        process.cwd(),
+        institutionBrandingLog,
+      ),
       // SRV-PUSH: Web Push subscriptions and switches, off until PUSH_ENABLED and the VAPID keys.
       ...createPushRoutesFor(databases.main, process.env),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and

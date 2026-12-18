@@ -114,7 +114,7 @@ describe("add", () => {
       display: null,
     });
     expect(result).toMatchObject({ status: "added", created: false, version: { display: null } });
-    expect(seen[0]!.values.slice(6, 10)).toEqual([null, null, null, null]);
+    expect(seen[0]!.values.slice(7, 11)).toEqual([null, null, null, null]);
   });
 
   it("refuses bad input before the database", async () => {

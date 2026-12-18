@@ -1,0 +1,131 @@
+{
+  "route": "work.drawing-file.get",
+  "vectors": [
+    {
+      "name": "verified-file",
+      "kind": "success",
+      "request": {
+        "params": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "version": "1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "drawing": {
+            "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+            "title": "Tlocrt prizemlja",
+            "createdAt": "2026-12-18T09:00:00.000Z"
+          },
+          "version": {
+            "version": 1,
+            "fileName": "tlocrt-prizemlja.dxf",
+            "format": "dxf",
+            "mediaType": "image/vnd.dxf",
+            "byteSize": 76,
+            "sha256": "cfd9cb1cdf062a220f19e15e0efeb8153675f63c59c859758687d4265382fccc",
+            "display": {
+              "format": "svg",
+              "mediaType": "image/svg+xml",
+              "byteSize": 117,
+              "sha256": "ba68fc9143a249d1c430ba9b38f681d423f416a8ee6a0e69fa7b28862e810f0f"
+            },
+            "summary": "Prvi nacrt prizemlja s glavnim zidovima.",
+            "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+            "recordedAt": "2026-12-18T09:00:00.000Z"
+          },
+          "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNS4wCjAKRU5EU0VDCjAKRU9GCg=="
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "version": "1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "version": "1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "version": "1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    }
+  ]
+}

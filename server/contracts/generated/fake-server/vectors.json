@@ -118407,6 +118407,1197 @@
     }
   },
   {
+    "route": "student.drawing-versions.post",
+    "name": "next-version",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNi4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": null,
+        "summary": "Pomaknut zid prema mentorovoj primjedbi."
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "drawing": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "title": "Tlocrt prizemlja",
+          "createdAt": "2026-12-18T09:00:00.000Z"
+        },
+        "version": {
+          "version": 2,
+          "fileName": "tlocrt-prizemlja.dxf",
+          "format": "dxf",
+          "mediaType": "image/vnd.dxf",
+          "byteSize": 76,
+          "sha256": "620d86fe25ef75c8a8efbf52e1f826481dfa3756014185ee872636a63d02511e",
+          "display": null,
+          "summary": "Pomaknut zid prema mentorovoj primjedbi.",
+          "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+          "recordedAt": "2026-12-18T11:30:00.000Z"
+        },
+        "created": true
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "20987909"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "200"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "already-submitted",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNi4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": null,
+        "summary": "Pomaknut zid prema mentorovoj primjedbi."
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "already_submitted",
+        "code": "already_submitted",
+        "messageKey": "errors.alreadySubmitted",
+        "status": 409,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNi4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": null,
+        "summary": "Pomaknut zid prema mentorovoj primjedbi."
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNi4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": null,
+        "summary": "Pomaknut zid prema mentorovoj primjedbi."
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawing-versions.post",
+    "name": "conflict",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expectedVersion": 1,
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNi4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": null,
+        "summary": "Pomaknut zid prema mentorovoj primjedbi."
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.get",
+    "name": "two-versions",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "drawings": [
+          {
+            "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+            "title": "Tlocrt prizemlja",
+            "createdAt": "2026-12-18T09:00:00.000Z",
+            "versions": [
+              {
+                "version": 1,
+                "fileName": "tlocrt-prizemlja.dxf",
+                "format": "dxf",
+                "mediaType": "image/vnd.dxf",
+                "byteSize": 76,
+                "sha256": "cfd9cb1cdf062a220f19e15e0efeb8153675f63c59c859758687d4265382fccc",
+                "display": {
+                  "format": "svg",
+                  "mediaType": "image/svg+xml",
+                  "byteSize": 117,
+                  "sha256": "ba68fc9143a249d1c430ba9b38f681d423f416a8ee6a0e69fa7b28862e810f0f"
+                },
+                "summary": "Prvi nacrt prizemlja s glavnim zidovima.",
+                "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+                "recordedAt": "2026-12-18T09:00:00.000Z"
+              },
+              {
+                "version": 2,
+                "fileName": "tlocrt-prizemlja.dxf",
+                "format": "dxf",
+                "mediaType": "image/vnd.dxf",
+                "byteSize": 76,
+                "sha256": "620d86fe25ef75c8a8efbf52e1f826481dfa3756014185ee872636a63d02511e",
+                "display": null,
+                "summary": "Pomaknut zid prema mentorovoj primjedbi.",
+                "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+                "recordedAt": "2026-12-18T11:30:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.drawings.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "uploaded-dxf-with-display",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "title": "Tlocrt prizemlja",
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNS4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCA1Ij48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxMCIgeTI9IjUiIHN0cm9rZT0iYmxhY2siLz48L3N2Zz4K",
+        "summary": "Prvi nacrt prizemlja s glavnim zidovima."
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "drawing": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "title": "Tlocrt prizemlja",
+          "createdAt": "2026-12-18T09:00:00.000Z"
+        },
+        "version": {
+          "version": 1,
+          "fileName": "tlocrt-prizemlja.dxf",
+          "format": "dxf",
+          "mediaType": "image/vnd.dxf",
+          "byteSize": 76,
+          "sha256": "cfd9cb1cdf062a220f19e15e0efeb8153675f63c59c859758687d4265382fccc",
+          "display": {
+            "format": "svg",
+            "mediaType": "image/svg+xml",
+            "byteSize": 117,
+            "sha256": "ba68fc9143a249d1c430ba9b38f681d423f416a8ee6a0e69fa7b28862e810f0f"
+          },
+          "summary": "Prvi nacrt prizemlja s glavnim zidovima.",
+          "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+          "recordedAt": "2026-12-18T09:00:00.000Z"
+        },
+        "created": true
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "20987909"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "200"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "already-submitted",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "title": "Tlocrt prizemlja",
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNS4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCA1Ij48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxMCIgeTI9IjUiIHN0cm9rZT0iYmxhY2siLz48L3N2Zz4K",
+        "summary": "Prvi nacrt prizemlja s glavnim zidovima."
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "already_submitted",
+        "code": "already_submitted",
+        "messageKey": "errors.alreadySubmitted",
+        "status": 409,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "title": "Tlocrt prizemlja",
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNS4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCA1Ij48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxMCIgeTI9IjUiIHN0cm9rZT0iYmxhY2siLz48L3N2Zz4K",
+        "summary": "Prvi nacrt prizemlja s glavnim zidovima."
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "student.drawings.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "title": "Tlocrt prizemlja",
+        "fileName": "tlocrt-prizemlja.dxf",
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNS4wCjAKRU5EU0VDCjAKRU9GCg==",
+        "displayContentBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCA1Ij48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxMCIgeTI9IjUiIHN0cm9rZT0iYmxhY2siLz48L3N2Zz4K",
+        "summary": "Prvi nacrt prizemlja s glavnim zidovima."
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
     "route": "student.enrollments.get",
     "name": "ready",
     "request": {
@@ -171812,6 +173003,144 @@
     }
   },
   {
+    "route": "teacher.drawings.get",
+    "name": "two-versions",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "drawings": [
+          {
+            "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+            "title": "Tlocrt prizemlja",
+            "createdAt": "2026-12-18T09:00:00.000Z",
+            "versions": [
+              {
+                "version": 1,
+                "fileName": "tlocrt-prizemlja.dxf",
+                "format": "dxf",
+                "mediaType": "image/vnd.dxf",
+                "byteSize": 76,
+                "sha256": "cfd9cb1cdf062a220f19e15e0efeb8153675f63c59c859758687d4265382fccc",
+                "display": {
+                  "format": "svg",
+                  "mediaType": "image/svg+xml",
+                  "byteSize": 117,
+                  "sha256": "ba68fc9143a249d1c430ba9b38f681d423f416a8ee6a0e69fa7b28862e810f0f"
+                },
+                "summary": "Prvi nacrt prizemlja s glavnim zidovima.",
+                "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+                "recordedAt": "2026-12-18T09:00:00.000Z"
+              },
+              {
+                "version": 2,
+                "fileName": "tlocrt-prizemlja.dxf",
+                "format": "dxf",
+                "mediaType": "image/vnd.dxf",
+                "byteSize": 76,
+                "sha256": "620d86fe25ef75c8a8efbf52e1f826481dfa3756014185ee872636a63d02511e",
+                "display": null,
+                "summary": "Pomaknut zid prema mentorovoj primjedbi.",
+                "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+                "recordedAt": "2026-12-18T11:30:00.000Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.drawings.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "teacher.drawings.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "teacher.drawings.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "9c2d7e41-6b0a-4f83-a5d1-3e8b72c04f16",
+        "studentId": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
     "route": "teacher.exercise-rubric-definition.get",
     "name": "default-definition",
     "request": {
@@ -219360,6 +220689,252 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-0000000000bd"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-display.get",
+    "name": "verified-display",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "drawing": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "title": "Tlocrt prizemlja",
+          "createdAt": "2026-12-18T09:00:00.000Z"
+        },
+        "version": {
+          "version": 1,
+          "fileName": "tlocrt-prizemlja.dxf",
+          "format": "dxf",
+          "mediaType": "image/vnd.dxf",
+          "byteSize": 76,
+          "sha256": "cfd9cb1cdf062a220f19e15e0efeb8153675f63c59c859758687d4265382fccc",
+          "display": {
+            "format": "svg",
+            "mediaType": "image/svg+xml",
+            "byteSize": 117,
+            "sha256": "ba68fc9143a249d1c430ba9b38f681d423f416a8ee6a0e69fa7b28862e810f0f"
+          },
+          "summary": "Prvi nacrt prizemlja s glavnim zidovima.",
+          "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+          "recordedAt": "2026-12-18T09:00:00.000Z"
+        },
+        "contentBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCA1Ij48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIxMCIgeTI9IjUiIHN0cm9rZT0iYmxhY2siLz48L3N2Zz4K"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-display.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-display.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-display.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-file.get",
+    "name": "verified-file",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "drawing": {
+          "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+          "title": "Tlocrt prizemlja",
+          "createdAt": "2026-12-18T09:00:00.000Z"
+        },
+        "version": {
+          "version": 1,
+          "fileName": "tlocrt-prizemlja.dxf",
+          "format": "dxf",
+          "mediaType": "image/vnd.dxf",
+          "byteSize": 76,
+          "sha256": "cfd9cb1cdf062a220f19e15e0efeb8153675f63c59c859758687d4265382fccc",
+          "display": {
+            "format": "svg",
+            "mediaType": "image/svg+xml",
+            "byteSize": 117,
+            "sha256": "ba68fc9143a249d1c430ba9b38f681d423f416a8ee6a0e69fa7b28862e810f0f"
+          },
+          "summary": "Prvi nacrt prizemlja s glavnim zidovima.",
+          "recordedBy": "6e8b1d2a-4c7f-4a39-9b52-0d3e7f1a8c65",
+          "recordedAt": "2026-12-18T09:00:00.000Z"
+        },
+        "contentBase64": "MApTRUNUSU9OCjIKRU5USVRJRVMKMApMSU5FCjgKMAoxMAowLjAKMjAKMC4wCjExCjEwLjAKMjEKNS4wCjAKRU5EU0VDCjAKRU9GCg=="
+      }
+    }
+  },
+  {
+    "route": "work.drawing-file.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-file.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+      }
+    }
+  },
+  {
+    "route": "work.drawing-file.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "drawingId": "3f6a2c81-7d4e-4b19-8e05-c1a9d7b26e40",
+        "version": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
       }
     }
   },

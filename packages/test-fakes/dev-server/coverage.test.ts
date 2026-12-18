@@ -698,6 +698,23 @@ const ADD_RESEARCH_ATTACHMENT: Step = {
 };
 const RESEARCH_ATTACHMENT = "/api/v1/research-attachments/00000000-0000-4000-8000-b00000000001";
 
+const DRAWING_DXF = "0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n";
+const ADD_DRAWING: Step = {
+  path: `${STUDENT_ASSIGNMENT}/drawings`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    title: "Tlocrt prizemlja",
+    fileName: "tlocrt.dxf",
+    contentBase64: Buffer.from(DRAWING_DXF).toString("base64"),
+    displayContentBase64: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>',
+    ).toString("base64"),
+    summary: "Prvi nacrt prizemlja.",
+  },
+};
+const DRAWING_VERSION_1 = "/api/v1/drawings/00000000-0000-4000-8000-d00000000001/versions/1";
+
 const SUBMIT: Step = {
   path: "/api/v1/submission",
   as: "student",
@@ -2668,6 +2685,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/research-attachments`,
       as: "nastavnik",
     },
+  },
+  // PRILOG-CRTEZ-VERZIJE-SRV: the versioned drawings of a work.
+  "student.drawings.post": { request: ADD_DRAWING },
+  "student.drawings.get": {
+    before: [ADD_DRAWING],
+    request: { path: `${STUDENT_ASSIGNMENT}/drawings`, as: "student" },
+  },
+  "student.drawing-versions.post": {
+    before: [ADD_DRAWING],
+    request: {
+      path: "/api/v1/student/drawings/00000000-0000-4000-8000-d00000000001/versions",
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 1,
+        fileName: "tlocrt.dxf",
+        contentBase64: Buffer.from(DRAWING_DXF.replace("ENTITIES", "BLOCKS")).toString("base64"),
+        displayContentBase64: null,
+        summary: "Drugi nacrt.",
+      },
+    },
+  },
+  "teacher.drawings.get": {
+    before: [ADD_DRAWING],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/drawings`,
+      as: "nastavnik",
+    },
+  },
+  "work.drawing-file.get": {
+    before: [ADD_DRAWING],
+    request: { path: `${DRAWING_VERSION_1}/file`, as: "student" },
+  },
+  "work.drawing-display.get": {
+    before: [ADD_DRAWING],
+    request: { path: `${DRAWING_VERSION_1}/display`, as: "student" },
   },
   "work.attachments.get": {
     before: [ADD_ATTACHMENT],
