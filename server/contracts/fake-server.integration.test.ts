@@ -176,6 +176,7 @@ describe("fake server over HTTP", () => {
     // PIL-K-RAZGOVOR-SRV: work.interview-notes.post two.
     // INT-21 C: work.restore.post five.
     // PIL-K-IZJAVA-SRV: teacher.declaration-required.put five, submission.submit-second.post two (as submit).
+    // IDE-F3-SRV-PREDAJA-BLOK: submission.submit-third.post two (as submit).
     // work.comments.publish-selected.post five.
     // PIL-P1-RITAM-PREDMET-SRV: teacher.input-rhythm.delete and teacher.course-input-rhythm.put five each.
     // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: work.assistant-match-explanation.post five.
@@ -311,7 +312,7 @@ describe("fake server over HTTP", () => {
     // STUDIO-09-SRV: work.studio-assessments.post adds five framing vectors.
     // STUDIO-15-SRV: teacher.defence.post and student.defence.post five each.
     // STUDIO-07-SRV: teacher.work-rubric-passages.put and teacher.work-rubric-examples.put five each.
-    expect(VECTORS.length - overHttp.length).toBe(1711);
+    expect(VECTORS.length - overHttp.length).toBe(1713);
     expect(
       VECTORS.filter(
         (v) =>

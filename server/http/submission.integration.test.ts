@@ -9,7 +9,12 @@ import { connect } from "node:net";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ActorReader } from "../database/index.ts";
+import {
+  type ActorReader,
+  createSubmissionWordRangeReader,
+  type SubmissionWordRangeRead,
+  type WithActor,
+} from "../database/index.ts";
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
@@ -20,6 +25,7 @@ import {
   type SubmissionMajor,
   type SubmissionOutcome,
   submissionAnswer,
+  submissionPortFor,
 } from "./submission.ts";
 
 type Vector = {
@@ -37,6 +43,9 @@ const VECTORS = vectorsOf("submission.submit.post");
 // PIL-K-IZJAVA-SRV: the second major of the route, the same vectors and 409 declaration_required.
 const SECOND = vectorsOf("submission.submit-second.post");
 const SECOND_PATH = "/api/v1/submission/v2";
+// IDE-F3-SRV-PREDAJA-BLOK: the third major, the second's vectors and 409 requirements_unmet.
+const THIRD = vectorsOf("submission.submit-third.post");
+const THIRD_PATH = "/api/v1/submission/v3";
 const ORIGIN = "https://ductura.example.invalid";
 const PATH = "/api/v1/submission";
 
@@ -48,6 +57,9 @@ let outcome: SubmissionOutcome | (() => never) = { status: "invalid" };
 let gate: (() => Promise<"proceed" | "declaration_required">) | null = null;
 const gated: unknown[][] = [];
 let major: SubmissionMajor = 1;
+// IDE-F3-SRV-PREDAJA-BLOK: the word range reader of the third major; null is no port of a major.
+let wordRange: ((token: string) => Promise<SubmissionWordRangeRead>) | null = null;
+const ranged: string[] = [];
 
 async function start() {
   const port = async (token: string, input: { documentId: string; revision: number }) => {
@@ -55,6 +67,26 @@ async function start() {
     return typeof outcome === "function" ? outcome() : outcome;
   };
   const current = gate;
+  const reader = wordRange;
+  const submit =
+    reader === null
+      ? current === null
+        ? port
+        : gatedSubmit(async (token, input) => {
+            gated.push([token, input]);
+            return current();
+          }, port)
+      : submissionPortFor(
+          major,
+          {
+            gate: async () => (current === null ? "proceed" : current()),
+            wordRange: async (token) => {
+              ranged.push(token);
+              return reader(token);
+            },
+          },
+          port,
+        );
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -62,13 +94,7 @@ async function start() {
     databases: createDatabases(),
     routes: [
       createSubmissionRoute({
-        submit:
-          current === null
-            ? port
-            : gatedSubmit(async (token, input) => {
-                gated.push([token, input]);
-                return current();
-              }, port),
+        submit,
         actors: {} as ActorReader,
         recordActivity: async (token) => activity.push(token),
         timeoutMs: 300,
@@ -82,6 +108,8 @@ afterEach(async () => {
   gated.length = 0;
   gate = null;
   major = 1;
+  wordRange = null;
+  ranged.length = 0;
   activity.length = 0;
   await server?.close();
   server = undefined;
@@ -152,6 +180,12 @@ function outcomeOf(v: Vector): SubmissionOutcome | undefined {
       return { status: "unavailable", stage: body.stage as "signing", code: "izmisljeno" };
     case "declaration-required":
       return { status: "declaration_required" };
+    case "requirements-unmet-word-min":
+    case "requirements-unmet-word-max":
+      return {
+        status: "requirements_unmet",
+        unmet: body.unmet as { rule: "word_min"; required: number; actual: number }[],
+      };
     default:
       return undefined;
   }
@@ -161,6 +195,7 @@ describe("every vector a socket can reach", () => {
   it.each([
     ...VECTORS.map((v) => [`${v.name}`, v, 1, PATH] as const),
     ...SECOND.map((v) => [`second major: ${v.name}`, v, 2, SECOND_PATH] as const),
+    ...THIRD.map((v) => [`third major: ${v.name}`, v, 3, THIRD_PATH] as const),
   ])("%s", async (_name, v, routeMajor, path) => {
     const arranged = outcomeOf(v);
     outcome = arranged ?? { status: "invalid" };
@@ -339,6 +374,146 @@ describe("the declaration gate", () => {
       body: { status: "declaration_required" },
     });
     expect(submissionAnswer(refused, 1)).toEqual({
+      status: 503,
+      body: { status: "unavailable", stage: "request" },
+      headers: { "retry-after": "5" },
+    });
+  });
+});
+
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355): on
+// the third major the word count of the caller's own submitted revision is
+// checked against the word range of the assignment version after the
+// declaration and before the port; outside it the answer is 409
+// requirements_unmet and nothing is requested. The second major never reads it.
+describe("the word range of the third major", () => {
+  const v = THIRD.find((x) => x.name === "submitted")!;
+  const headers = Object.entries(v.request.headers);
+  const token = v.request.headers.cookie!.slice("__Host-ductus_session=".length);
+  const sent = v.request.body as { documentId: string; revision: number };
+  const count = (words: number, wordMin: number | null, wordMax: number | null) => async () =>
+    ({ status: "count", words, range: { wordMin, wordMax } }) as const;
+  const post = (path: string) => send(raw(path, headers, JSON.stringify(v.request.body)));
+
+  it("a count inside the range is submitted", async () => {
+    major = 3;
+    wordRange = count(1500, 1500, 2500);
+    outcome = { status: "submitted", receipt: v.response.body.receipt };
+    await start();
+    const got = await post(THIRD_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([200, v.response.body]);
+    expect(calls).toEqual([[token, sent]]);
+    expect(activity).toEqual([token]);
+  });
+
+  it("below word_min is 409 requirements_unmet, without retry-after, nothing requested", async () => {
+    major = 3;
+    wordRange = count(1499, 1500, 2500);
+    outcome = { status: "submitted", receipt: v.response.body.receipt };
+    await start();
+    const got = await post(THIRD_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([
+      409,
+      { status: "requirements_unmet", unmet: [{ rule: "word_min", required: 1500, actual: 1499 }] },
+    ]);
+    expect(got.head["retry-after"]).toBeUndefined();
+    expect(calls).toEqual([]);
+    expect(activity).toEqual([]);
+  });
+
+  it("above word_max is 409 requirements_unmet", async () => {
+    major = 3;
+    wordRange = count(2501, null, 2500);
+    await start();
+    const got = await post(THIRD_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([
+      409,
+      { status: "requirements_unmet", unmet: [{ rule: "word_max", required: 2500, actual: 2501 }] },
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it("a range that cannot be read or counted is 503 request, never a pass", async () => {
+    for (const read of [
+      async (): Promise<SubmissionWordRangeRead> => ({ status: "unreadable" }),
+      async (): Promise<SubmissionWordRangeRead> => {
+        throw new Error("izmišljeno");
+      },
+    ]) {
+      major = 3;
+      wordRange = read;
+      outcome = { status: "submitted", receipt: v.response.body.receipt };
+      await start();
+      const got = await post(THIRD_PATH);
+      expect([got.status, JSON.parse(got.body)]).toEqual([
+        503,
+        { status: "unavailable", stage: "request" },
+      ]);
+      expect(calls).toEqual([]);
+      await server?.close();
+      server = undefined;
+    }
+  });
+
+  it("a missing declaration is answered first and the range is not read", async () => {
+    major = 3;
+    gate = async () => "declaration_required";
+    wordRange = count(1, 1500, null);
+    await start();
+    const got = await post(THIRD_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([409, { status: "declaration_required" }]);
+    expect(ranged).toEqual([]);
+    expect(calls).toEqual([]);
+  });
+
+  it("someone else's document is the submission's 404 not_found: no row, no count, no body read", async () => {
+    const queries: string[] = [];
+    const withActor: WithActor = (_token, run) =>
+      run({
+        query: async (sql: string) => {
+          queries.push(sql);
+          // The own document at that revision: none for a document of someone else.
+          return { rows: [], rowCount: 0 };
+        },
+      });
+    const reader = createSubmissionWordRangeReader(withActor);
+    major = 3;
+    wordRange = (t) => reader(t, sent);
+    outcome = { status: "not_found" };
+    await start();
+    const got = await post(THIRD_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([404, { status: "not_found" }]);
+    expect(queries).toHaveLength(1);
+    expect(calls).toEqual([[token, sent]]);
+  });
+
+  it("the second major answers the same document without reading the range", async () => {
+    major = 2;
+    wordRange = count(1, 1500, null);
+    outcome = { status: "submitted", receipt: v.response.body.receipt };
+    await start();
+    const got = await post(SECOND_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([200, v.response.body]);
+    expect(ranged).toEqual([]);
+    expect(calls).toEqual([[token, sent]]);
+  });
+
+  it("the closed mapping: 409 only on the third major, 503 request on the others", () => {
+    const refused = {
+      status: "requirements_unmet",
+      unmet: [{ rule: "word_min", required: 3, actual: 2 }],
+    } as const;
+    expect(submissionAnswer(refused, 3)).toEqual({
+      status: 409,
+      body: { status: "requirements_unmet", unmet: [{ rule: "word_min", required: 3, actual: 2 }] },
+    });
+    for (const other of [1, 2] as const)
+      expect(submissionAnswer(refused, other)).toEqual({
+        status: 503,
+        body: { status: "unavailable", stage: "request" },
+        headers: { "retry-after": "5" },
+      });
+    expect(submissionAnswer({ status: "requirements_unmet", unmet: [] }, 3)).toEqual({
       status: 503,
       body: { status: "unavailable", stage: "request" },
       headers: { "retry-after": "5" },
