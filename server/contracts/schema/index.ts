@@ -113,12 +113,38 @@ export type RouteContract = {
 };
 
 /**
- * A route contract as written. A route of an institution's administrator gets
+ * Routes declared signed_in that give a confirmed administrator of the
+ * institution what no other account of it gets: the institution's action
+ * record and its CSV extract, the data exports of students, and the inbox of
+ * problem reports. The second-factor gate covers them as it covers the
+ * institution_admin routes; it asks for the factor only of an account that
+ * must hold one, so a clerk or a network engineer is answered as before.
+ */
+export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "institution.action-log.get",
+  "institution.action-log-export.get",
+  "institution.student-data-exports.get",
+  "institution.student-data-export-students.get",
+  "support.problem-reports.get",
+  "support.problem-report-status.post",
+]);
+
+/** Whether the second-factor gate covers a route of this access and id. */
+export function needsSecondFactorRoute(route: Pick<RouteContract, "access" | "id">): boolean {
+  return (
+    route.access === "institution_admin" ||
+    (route.access === "signed_in" && SIGNED_IN_ADMIN_ROUTE_IDS.has(route.id))
+  );
+}
+
+/**
+ * A route contract as written. A route the second-factor gate covers (an
+ * institution administrator's route, or one of SIGNED_IN_ADMIN_ROUTE_IDS) gets
  * ADMIN_FORBIDDEN in place of its plain 403 forbidden, so every such route
  * declares the second-factor reason its gate may answer (server/http/second-factor-gate.ts).
  */
 export function defineRoute<const R extends RouteContract>(route: R): R {
-  if (route.access !== "institution_admin") return route;
+  if (!needsSecondFactorRoute(route)) return route;
   const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
   if (
     forbidden.length !== 1 ||

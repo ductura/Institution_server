@@ -1,5 +1,6 @@
 // IDE-2FA-SRV-PROVEDBA: every route of an institution's administrator
-// (contract access "institution_admin") needs a confirmed second factor in
+// (contract access "institution_admin", and the signed_in routes of
+// SIGNED_IN_ADMIN_ROUTE_IDS that give an administrator more) needs a confirmed second factor in
 // THIS session, a TOTP code or a security key (WebAuthn). server/server.ts
 // wraps the mounted routes once with withSecondFactorGate, so such a route
 // cannot be mounted without it. Teachers are not covered here (a later task,
@@ -21,6 +22,7 @@
 // later step-up task. Routes to get the proof (/api/v1/auth/*), logout and
 // health are never an administrator's route, which wrap time checks.
 import {
+  needsSecondFactorRoute,
   ROUTES,
   secondFactorReasonKey,
   type ErrorSpec,
@@ -42,9 +44,10 @@ const BY_ID: ReadonlyMap<string, (typeof ROUTES)[number]> = new Map(
 /** Paths that must stay reachable without the proof: getting it, logout and health. */
 const EXEMPT_PREFIXES = ["/api/v1/auth/", "/api/v1/health", "/api/v1/platform/"] as const;
 
-/** Whether the contract of this route id is an institution administrator's. */
+/** Whether the gate covers the route of this id (needsSecondFactorRoute). */
 export function needsSecondFactor(id: string): boolean {
-  return BY_ID.get(id)?.access === "institution_admin";
+  const route = BY_ID.get(id);
+  return route !== undefined && needsSecondFactorRoute(route);
 }
 
 /** The reason of a refusal, from the session's state. */

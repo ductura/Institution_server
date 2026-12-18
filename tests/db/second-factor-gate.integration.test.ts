@@ -3,7 +3,8 @@
 // The proof is the session's: an administrator's session with a TOTP proof or
 // a security-key proof passes, another session of the same person is refused,
 // an administrator with nothing enrolled is asked to enrol, and a teacher is
-// left to the handler. Every person, token and key is random and synthetic.
+// left to the handler, also on the signed_in routes of the institution's
+// action record. Every person, token and key is random and synthetic.
 import { randomBytes, randomUUID } from "node:crypto";
 
 import pg from "pg";
@@ -23,6 +24,8 @@ const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const ORIGIN = "https://ductura.example.invalid";
 const ROUTE_ID = "institution.assistant-setting.get";
+/** signed_in routes that give an administrator the institution's action record. */
+const ACTION_LOG_IDS = ["institution.action-log.get", "institution.action-log-export.get"] as const;
 const suffix = randomBytes(4).toString("hex");
 const institution = randomUUID();
 
@@ -95,18 +98,15 @@ async function keyProof(user: string, t: string): Promise<void> {
   );
 }
 
-async function get(t: string) {
-  const answer = await fetch(
-    `http://127.0.0.1:${server.port}/api/v1/institution/assistant-setting`,
-    {
-      headers: {
-        origin: ORIGIN,
-        "sec-fetch-site": "same-origin",
-        "ductus-protocol": "1",
-        cookie: `__Host-ductus_session=${t}`,
-      },
+async function get(t: string, path = "/api/v1/institution/assistant-setting") {
+  const answer = await fetch(`http://127.0.0.1:${server.port}${path}`, {
+    headers: {
+      origin: ORIGIN,
+      "sec-fetch-site": "same-origin",
+      "ductus-protocol": "1",
+      cookie: `__Host-ductus_session=${t}`,
     },
-  );
+  });
   const text = await answer.text();
   return {
     status: answer.status,
@@ -152,21 +152,20 @@ beforeAll(async () => {
   await totpProof(people.admin, tokens.totp);
   await keyProof(people.admin, tokens.key);
 
-  const contract = ROUTES.find((route) => route.id === ROUTE_ID)!;
-  const route: Route = {
-    contract,
+  const routes: Route[] = [ROUTE_ID, ...ACTION_LOG_IDS].map((id) => ({
+    contract: ROUTES.find((route) => route.id === id)!,
     handle: async (_request, response) => {
       handled += 1;
       response.statusCode = 200;
       response.end("{}");
     },
-  };
+  }));
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases,
-    routes: withSecondFactorGate([route], databases.main.totp.status),
+    routes: withSecondFactorGate(routes, databases.main.totp.status),
   });
 });
 
@@ -233,6 +232,23 @@ describe("the second-factor gate over real PostgreSQL", () => {
     const before = handled;
     expect((await get(tokens.teacher)).status).toBe(200);
     expect(handled).toBe(before + 1);
+  });
+
+  it("asks the factor for the institution's action record and its extract, declared signed_in", async () => {
+    for (const id of ACTION_LOG_IDS) {
+      const path = ROUTES.find((route) => route.id === id)!.path;
+      const before = handled;
+      const refused = await get(tokens.none, path);
+      expect(refused.status, id).toBe(403);
+      expect(refused.body, id).toMatchObject({ reason: "second_factor_required" });
+      expect((await get(tokens.bare, path)).body, id).toMatchObject({
+        reason: "second_factor_enrolment_required",
+      });
+      expect(handled, id).toBe(before);
+      expect((await get(tokens.totp, path)).status, id).toBe(200);
+      expect((await get(tokens.teacher, path)).status, id).toBe(200);
+      expect(handled, id).toBe(before + 2);
+    }
   });
 
   it("answers 401 to a closed session", async () => {

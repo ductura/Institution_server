@@ -8,7 +8,12 @@ import type { TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ADMIN_FORBIDDEN, ROUTES, secondFactorReasonKey } from "../contracts/index.ts";
+import {
+  ADMIN_FORBIDDEN,
+  ROUTES,
+  SIGNED_IN_ADMIN_ROUTE_IDS,
+  secondFactorReasonKey,
+} from "../contracts/index.ts";
 import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/index.ts";
 
 import type { Route } from "./router.ts";
@@ -182,10 +187,27 @@ describe("withSecondFactorGate", () => {
 describe("the gated routes", () => {
   const gated = ROUTES.filter((route) => needsSecondFactor(route.id));
 
-  it("are exactly the institution administrator's routes", () => {
-    expect(gated.length).toBeGreaterThan(0);
-    expect(gated.every((route) => route.access === "institution_admin")).toBe(true);
-    expect(gated).toHaveLength(ROUTES.filter((r) => r.access === "institution_admin").length);
+  it("are exactly the institution administrator's routes and the listed signed_in ones", () => {
+    const admin = ROUTES.filter((r) => r.access === "institution_admin");
+    expect(admin.length).toBeGreaterThan(0);
+    expect(gated.map((r) => r.id).sort()).toEqual(
+      [...admin.map((r) => r.id), ...SIGNED_IN_ADMIN_ROUTE_IDS].sort(),
+    );
+  });
+
+  it("cover the institution's action record, its extract, data exports and problem reports", () => {
+    for (const id of SIGNED_IN_ADMIN_ROUTE_IDS) {
+      const route = ROUTES.find((r) => r.id === id);
+      expect(route?.access, id).toBe("signed_in");
+      expect(needsSecondFactor(id), id).toBe(true);
+    }
+    for (const id of ["institution.action-log.get", "institution.action-log-export.get"])
+      expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(id), id).toBe(true);
+  });
+
+  it("leave the other signed_in routes, an account's own record included, to the handler", () => {
+    for (const id of ["profile.me.get", "student.action-log.get", "settings.personal.get"])
+      expect(needsSecondFactor(id), id).toBe(false);
   });
 
   it("each declare the 401, the 503 and the forbidden with the reason", () => {
