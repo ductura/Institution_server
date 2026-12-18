@@ -14,6 +14,7 @@ import type {
   SettingsWriteOutcome,
   SettingsWriter,
   SettingWriteInput,
+  TeacherAccessReader,
 } from "../database/index.ts";
 
 import { createDatabases } from "./databases.ts";
@@ -53,6 +54,15 @@ function outcomeOf(v: Vector): SettingsWriteOutcome {
 const PASS: OperatorTrail = async (_token, _response, _who, run) => ({ ran: await run() });
 /** By default the caller is no application administrator (app.my_app_admin() ZD403). */
 const NOT_APP_ADMIN: AppAdminReader = async () => ({ ok: false, reason: "forbidden" });
+/** The caller's confirmed teacher role (POST-SRV-NASTAVNIK-ZADANO); by default none. */
+const teacherRole =
+  (answer: "allowed" | "denied"): TeacherAccessReader =>
+  async () => ({
+    ok: true,
+    access: answer,
+    userId: "3f405162-7c8d-4e9f-a0b1-c2d3e4f50617",
+    institutionId: "40516273-8d9e-4fa0-b1c2-d3e4f5061728",
+  });
 
 let server: Running | undefined;
 const calls: { token: string; write: SettingWriteInput }[] = [];
@@ -62,6 +72,7 @@ async function start(
   outcome: () => Promise<SettingsWriteOutcome> | SettingsWriteOutcome,
   trail: OperatorTrail = PASS,
   appAdmin: AppAdminReader = NOT_APP_ADMIN,
+  teacherAccess: TeacherAccessReader = teacherRole("denied"),
 ) {
   answer = async () => outcome();
   const writer: SettingsWriter = {
@@ -75,7 +86,9 @@ async function start(
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createSettingsValuesPutRoute({ writer, trail, appAdmin, timeoutMs: 300 })],
+    routes: [
+      createSettingsValuesPutRoute({ writer, trail, appAdmin, teacherAccess, timeoutMs: 300 }),
+    ],
   });
 }
 afterEach(async () => {
@@ -431,5 +444,44 @@ describe("the operator trail", () => {
     await start(saved, trail);
     const got = await put(at("institution"));
     expect([got.status, refusal(got).code, calls.length, records()]).toEqual([status, code, 0, []]);
+  });
+});
+
+// POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026.): a teacher.* key of a caller
+// without the confirmed teacher role is refused before the port. The contract
+// of this route has no 403 for it (contracts:breaking), so the refusal is the
+// contract's 422, as any key the caller may not hold.
+describe("the teacher's own defaults", () => {
+  // BODY is a personal write with no bound; only the key and value change.
+  const teacherBody = JSON.stringify({
+    ...BODY,
+    key: "teacher.default_late",
+    value: "prima_s_oznakom",
+  });
+
+  it("refuses a student's teacher.* write with 422 and writes nothing", async () => {
+    await start(() => ({ status: "invalid" }));
+    const got = await put(teacherBody);
+    expect(got.status).toBe(422);
+    expect(refusal(got).code).toBe("invalid_input");
+    expect(calls).toEqual([]);
+  });
+
+  it("passes a teacher's write to the port", async () => {
+    await start(
+      () => ({
+        status: "saved",
+        key: "teacher.default_late",
+        value: "prima_s_oznakom",
+        bound: null,
+        changed: true,
+      }),
+      PASS,
+      NOT_APP_ADMIN,
+      teacherRole("allowed"),
+    );
+    const got = await put(teacherBody);
+    expect(got.status).toBe(200);
+    expect(calls.map((call) => call.write.key)).toEqual(["teacher.default_late"]);
   });
 });

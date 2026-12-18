@@ -473,6 +473,54 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["0.75", "1", "1.25", "1.5"],
     group: "editor",
   }),
+  // POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026., settings and sounds): a
+  // teacher's own defaults, which a new assignment and the review start from.
+  // They are keys of the teacher.* prefix, and only a caller with the confirmed
+  // teacher role writes them (server/roles/settings-write.ts). The deadline
+  // hour is in the caller's own time zone (locale.time_zone). A default only
+  // fills a form: every assignment keeps its own deadline and late rule.
+  define({
+    key: "teacher.default_deadline_days",
+    levels: ["personal"],
+    kind: "integer",
+    default: 7,
+    min: 1,
+    max: 120,
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.default_deadline_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 23,
+    min: 0,
+    max: 23,
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.default_late",
+    levels: ["personal"],
+    kind: "enum",
+    default: "ne_prima",
+    values: ["ne_prima", "prima_s_oznakom"],
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.review_start",
+    levels: ["personal"],
+    kind: "enum",
+    default: "prvi_neprocitani",
+    values: ["prvi_neprocitani", "popis"],
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.submission_notify",
+    levels: ["personal"],
+    kind: "enum",
+    default: "svaka",
+    values: ["svaka", "sazetak"],
+    group: "teacher",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
@@ -666,6 +714,14 @@ export function boundOfFields(fields: {
       ...(max === null ? {} : { max: max as number }),
     },
   };
+}
+
+/** The prefix of the keys only a caller with the confirmed teacher role writes. */
+export const TEACHER_SETTING_PREFIX = "teacher.";
+
+/** Does writing this key need the confirmed teacher role? Any teacher.* string does. */
+export function isTeacherSettingKey(key: unknown): boolean {
+  return typeof key === "string" && key.startsWith(TEACHER_SETTING_PREFIX);
 }
 
 /** The default of a key, or undefined for a key outside the catalogue. */
