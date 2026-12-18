@@ -25,6 +25,12 @@ export type DemoAccountClaims = {
   hrEduPersonHomeOrg: string[];
   hrEduPersonAffiliation: string[];
   /**
+   * IDE-F1-SRV-LAZNI-FAKULTETI: `<student|employee>@<domain>`, the attribute
+   * server/identity/session/home-scope.ts reads the home scope from. Released
+   * by the simulated accounts only; the fixed demo accounts keep their claims.
+   */
+  eduPersonScopedAffiliation?: string[];
+  /**
    * SRV-MENTOR-PRAVO: the level, year and length of study of a student, as
    * server/external/srce-auth/study-status.ts reads them (the category from the
    * hrEdu register code list; year and length NEPROVJERENO names).

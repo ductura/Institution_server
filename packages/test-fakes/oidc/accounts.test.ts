@@ -1,6 +1,6 @@
 // Ported from Ductus infra/fake-oidc/accounts.test.mjs (DAN-729): the same
 // cases, node:test replaced by vitest.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vitest";
@@ -17,6 +17,7 @@ import {
   demoAccountClaims,
   type DemoAccountClaims,
 } from "./accounts.ts";
+import { homeScopeFromClaims } from "../../../server/identity/index.ts";
 import { parseSimulatedAccountsFile, simulatedAccountClaims } from "./simulated-accounts.ts";
 
 function claimsOf(id: string): DemoAccountClaims {
@@ -231,20 +232,19 @@ test("the file accounts cover four faculties with a student and a teacher each",
         account.role === "student" ? "student" : "djelatnik",
       ]);
       // A teacher releases the staff affiliation, never a role (C-23).
+      // The home scope the server reads is the account's own domain (IDE-F1-SRV-AAI-SCOPE).
+      expect(homeScopeFromClaims({ ...claims }), `${account.user} scope`).toBe(domain);
       expect(claims.hrEduPersonStudentCategory !== undefined).toBe(account.role === "student");
     }
   }
   // No scope is one of the three seeded demo institutions.
   for (const seeded of [DEMO_HOME_ORG, DEMO_HOME_ORG_B, DEMO_HOME_ORG_FSB])
     expect(scopes).not.toContain(seeded);
-  // The unknown institution is in no seed: its home organisation appears in none.
-  const seeds = ["seed.sql", "demo-fsb.sql", "demo-bogato.sql", "demo-k3.sql"]
-    .map((name) =>
-      readFileSync(
-        fileURLToPath(new URL(`../../../db/main/local/${name}`, import.meta.url)),
-        "utf8",
-      ),
-    )
+  // The unknown institution is in no file of db/main/local/ (but the accounts file itself).
+  const localDir = fileURLToPath(new URL("../../../db/main/local/", import.meta.url));
+  const seeds = readdirSync(localDir)
+    .filter((name) => name !== "lazni-oidc-racuni.json" && statSync(`${localDir}${name}`).isFile())
+    .map((name) => readFileSync(`${localDir}${name}`, "utf8"))
     .join("\n");
   expect(seeds).not.toContain(DEMO_HOME_ORG_NEPOZNATA);
   // Names are invented and unique across the whole file.
