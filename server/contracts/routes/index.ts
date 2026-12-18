@@ -764,6 +764,8 @@ export {
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,
