@@ -216,6 +216,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -667,6 +668,8 @@ async function main(): Promise<void> {
       ...createMentorshipTransferRoutesFor(databases.main),
       // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
       ...createPersonOffboardingRoutesFor(databases.main),
+      // PRISTUP-ROK-SRV: the end date of a role.
+      ...createRoleExpiryRoutesFor(databases.main),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).

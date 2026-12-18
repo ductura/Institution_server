@@ -820,6 +820,13 @@ export type Operations = {
     success: { status: 200; body: { "confirmed": true }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "unavailable" | "not_found";
   };
+  "institution.role-expiry.post": {
+    params: { "userId": string; "role": string };
+    query: undefined;
+    body: { "expiresAt": string | null; "reason": string | null };
+    success: { status: 200; body: { "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid_input" | "unavailable" | "unsupported_media_type" | "invalid_json";
+  };
   "institution.role-revocation.post": {
     params: { "teacherId": string };
     query: undefined;

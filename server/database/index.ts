@@ -92,6 +92,8 @@ export {
   type OffboardingOutcome,
   type PersonOffboardingStore,
 } from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
