@@ -119,7 +119,7 @@ CREATE CONSTRAINT TRIGGER institution_role_keeps_durable_admin AFTER INSERT OR U
   WHEN (NEW.role = 'admin' AND NEW.expires_at IS NOT NULL)
   EXECUTE FUNCTION institution.check_durable_admin();
 
--- app.admin_action_log(): the body of 20261223770000, the in-force check through the predicate.
+-- app.admin_action_log(): the body of 20261224160000, the in-force check through the predicate.
 CREATE OR REPLACE FUNCTION app.admin_action_log()
 RETURNS TABLE (occurred_at timestamptz, actor_role text, action text, subject_role text, outcome text,
                course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer,
@@ -160,11 +160,17 @@ BEGIN
             FROM institution.institution_role r
             LEFT JOIN LATERAL (SELECT x.actor_id FROM audit.institution_admin_event x
                                 WHERE x.role_id = r.id AND x.institution_id = r.institution_id
+                                  AND x.kind = 'appointed'
                                 ORDER BY x.occurred_at LIMIT 1) ae ON true
            WHERE r.institution_id = v_actor.institution_id AND r.role = 'admin' AND r.confirmed_at IS NOT NULL
           UNION ALL
-          SELECT r.revoked_at, 'operator', 'role_revoked', 'institution_admin', NULL::uuid
+          -- PRISTUP-ODLAZAK-SRV: at most one 'revoked' event per role row (UNIQUE (role_id, kind)).
+          SELECT r.revoked_at,
+                 CASE WHEN rv.actor_id IS NOT NULL THEN 'institution_admin' ELSE 'operator' END,
+                 'role_revoked', 'institution_admin', rv.actor_id
             FROM institution.institution_role r
+            LEFT JOIN audit.institution_admin_event rv
+              ON rv.role_id = r.id AND rv.institution_id = r.institution_id AND rv.kind = 'revoked'
            WHERE r.institution_id = v_actor.institution_id AND r.role = 'admin' AND r.revoked_at IS NOT NULL
              -- PRISTUP-ROK-SRV: a lapsed row closed when the role is given again is
              -- no revocation by the operator.
@@ -212,6 +218,10 @@ BEGIN
           -- NF-A-MENTOR-PRIJENOS-SRV: a transfer of mentorships and committee places.
           SELECT x.occurred_at, 'institution_admin', 'mentorship_transferred', 'teacher', x.actor_id
             FROM institution.mentorship_transfer x WHERE x.institution_id = v_actor.institution_id
+          UNION ALL
+          -- PRISTUP-ODLAZAK-SRV: an offboarding; never the reason nor the person.
+          SELECT x.occurred_at, 'institution_admin', 'person_offboarded', NULL, x.actor_id
+            FROM institution.person_offboarding x WHERE x.institution_id = v_actor.institution_id
         ) AS b
       UNION ALL
       SELECT i.confirmed_at, 'institution_admin'::text, 'roster_import_confirmed'::text, NULL::text, i.confirmed_by,
@@ -587,6 +597,115 @@ BEGIN
        AND m.role = 'student' AND m.member_to IS NULL
   ) r;
   roles := coalesce(roles, ARRAY['student']);
+END
+$$;
+
+-- app.offboard_person(uuid,text): the body of 20261224160000, the in-force check through the predicate.
+CREATE OR REPLACE FUNCTION app.offboard_person(p_user_id uuid, p_reason text)
+RETURNS TABLE (offboarding_id uuid, revoked_roles integer, closed_sessions integer)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+  v_roles integer := 0;
+  v_count integer;
+  v_sessions integer;
+  v_id uuid;
+BEGIN
+  IF pg_catalog.current_setting('transaction_isolation') NOT IN ('read committed', 'read uncommitted') THEN
+    RAISE EXCEPTION 'read committed required' USING ERRCODE = '25000';
+  END IF;
+  SELECT * INTO v_actor FROM institution.require_actor();
+  -- Only an administrator takes the institution's lock, so no other caller can hold up the
+  -- operator; the office is read again under the lock.
+  IF NOT institution.actor_has_role('admin') THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+    'institution.institution_admin:' || v_actor.institution_id::text, 0));
+  PERFORM 1 FROM institution.institution_role r
+   WHERE r.institution_id = v_actor.institution_id AND r.user_id = v_actor.user_id
+     AND r.role = 'admin' AND institution.role_in_force(r)
+   FOR SHARE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_user_id IS NULL OR p_reason IS NULL
+     OR pg_catalog.char_length(p_reason) NOT BETWEEN 1 AND 500
+     OR p_reason <> pg_catalog.btrim(p_reason)
+     OR p_reason ~ '[[:cntrl:]]' THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  IF p_user_id = v_actor.user_id THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  PERFORM 1 FROM identity.user_account u
+   WHERE u.id = p_user_id AND u.institution_id = v_actor.institution_id
+   FOR SHARE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+
+  -- Teacher roles: a confirmed one with its trail row, as revoke_teacher_role; a pending request
+  -- is closed as admin_appoint_admin closes one, without a trail row (nothing was confirmed).
+  WITH revoked AS (
+    UPDATE institution.institution_role r SET revoked_at = pg_catalog.now()
+     WHERE r.institution_id = v_actor.institution_id AND r.user_id = p_user_id
+       AND r.role = 'teacher' AND r.revoked_at IS NULL
+    RETURNING r.id, r.institution_id, r.user_id, r.role, r.confirmed_at
+  ), trail AS (
+    INSERT INTO audit.teacher_role_event (institution_id, role_id, teacher_id, role, kind, actor_id, occurred_at)
+    SELECT revoked.institution_id, revoked.id, revoked.user_id, revoked.role, 'revoked', v_actor.user_id,
+           pg_catalog.now()
+      FROM revoked WHERE revoked.confirmed_at IS NOT NULL
+  )
+  SELECT count(*) INTO v_count FROM revoked;
+  v_roles := v_roles + v_count;
+
+  -- Administrator roles, pending included, each with the acting administrator in the trail.
+  WITH revoked AS (
+    UPDATE institution.institution_role r SET revoked_at = pg_catalog.now()
+     WHERE r.institution_id = v_actor.institution_id AND r.user_id = p_user_id
+       AND r.role = 'admin' AND r.revoked_at IS NULL
+    RETURNING r.id, r.institution_id, r.user_id, r.role
+  )
+  INSERT INTO audit.institution_admin_event (institution_id, role_id, admin_id, role, kind, actor_id, occurred_at)
+  SELECT revoked.institution_id, revoked.id, revoked.user_id, revoked.role, 'revoked', v_actor.user_id,
+         pg_catalog.now()
+    FROM revoked;
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  v_roles := v_roles + v_count;
+
+  -- The network engineer appointment, as revoke_network_engineer.
+  WITH revoked AS (
+    UPDATE identity.network_engineer_appointment a SET revoked_at = greatest(pg_catalog.now(), a.appointed_at)
+     WHERE a.institution_id = v_actor.institution_id AND a.user_id = p_user_id AND a.revoked_at IS NULL
+    RETURNING a.id, a.institution_id, a.user_id, a.revoked_at
+  )
+  INSERT INTO audit.network_engineer_event (institution_id, appointment_id, engineer_id, kind, actor_id, occurred_at)
+  SELECT revoked.institution_id, revoked.id, revoked.user_id, 'revoked', v_actor.user_id, revoked.revoked_at
+    FROM revoked;
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  v_roles := v_roles + v_count;
+
+  -- Least privilege: a person without any role (a student, for one) is not this route's to sign
+  -- out, so nothing changes and nothing is written.
+  IF v_roles = 0 THEN
+    RETURN QUERY SELECT NULL::uuid, 0, 0;
+    RETURN;
+  END IF;
+
+  -- Every live session of the person, as identity.close_user_sessions picks them.
+  UPDATE identity.session s SET closed_at = pg_catalog.now(), close_reason = 'role_changed'
+   WHERE s.user_id = p_user_id AND s.institution_id = v_actor.institution_id
+     AND s.closed_at IS NULL AND s.expires_at > pg_catalog.now();
+  GET DIAGNOSTICS v_sessions = ROW_COUNT;
+
+  INSERT INTO institution.person_offboarding (institution_id, user_id, actor_id, reason, revoked_roles,
+                                              closed_sessions)
+  VALUES (v_actor.institution_id, p_user_id, v_actor.user_id, p_reason, v_roles, v_sessions)
+  RETURNING id INTO v_id;
+  RETURN QUERY SELECT v_id, v_roles, v_sessions;
 END
 $$;
 

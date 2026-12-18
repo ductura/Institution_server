@@ -53,6 +53,14 @@ SELECT row_eq(
 SELECT ok(NOT has_function_privilege('ductus_app', 'institution.role_in_force(institution.institution_role)'::regprocedure, 'EXECUTE')
          AND NOT has_function_privilege('public', 'institution.role_in_force(institution.institution_role)'::regprocedure, 'EXECUTE'),
   'only the owner calls the predicate; it is asked inside the owner''s functions');
+SELECT is_empty(
+  $$ SELECT p.oid::regprocedure::text || ' ' || r.rolname FROM pg_proc p
+      CROSS JOIN (SELECT rolname::text FROM pg_roles WHERE NOT rolsuper UNION ALL SELECT 'public') r
+      WHERE p.prosrc ~ 'institution\.role_in_force\(' AND NOT p.prosecdef
+        AND has_function_privilege(r.rolname, p.oid, 'EXECUTE')
+        AND NOT has_function_privilege(r.rolname, 'institution.role_in_force(institution.institution_role)'::regprocedure,
+                                       'EXECUTE') $$,
+  'every invoker function that asks the predicate runs only as the owner, so nobody meets a permission error');
 
 -- 2. The guard. Every function of the migrations, in any schema, that reads
 -- institution.institution_role asks the predicate, or is on this list:
