@@ -35,6 +35,11 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   // PITANJA-ZA-NASTAVNIKA-BEZ-AI: the Croatian words the question rules look for,
   // kept in JSON for the same reason.
   "server/teacher-questions/triggers.ts": "./lexicon-hr.json",
+  // RAZ-3-MODEL: the learned weights of the sentence-role model, written by
+  // scripts/raz-model/train.ts.
+  "server/text-analysis/model/index.ts": "./weights-v1.json",
+  // RAZ-3-MODEL: the role names, shared with the corpus of RAZ-1.
+  "server/text-analysis/model/features.ts": "./labels.json",
   // SRV-LEKTA-VEZA: the per-profile Lekta rule packages, one named file each
   // (tests/unit/lekta/catalog.test.ts keeps this list equal to paketi/).
   "server/domain/lekta/catalog.ts": Object.freeze([
