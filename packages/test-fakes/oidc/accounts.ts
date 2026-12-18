@@ -55,6 +55,16 @@ export const DEMO_HOME_ORG_B = "b.demo.ductus.test";
 // home organisation, never from code.
 export const DEMO_HOME_ORG_FSB = "fsb.demo.ductus.test";
 
+// IDE-F1-SRV-LAZNI-FAKULTETI: the home organisations of the invented faculties
+// of the file accounts (db/main/local/lazni-oidc-racuni.json): medicine,
+// economics and forestry (sumfak), plus one institution no seed knows, so a
+// login of an unknown institution can be tried. They are scopes of the login
+// only; the institution always comes from the account's home organisation.
+export const DEMO_HOME_ORG_MEDICINA = "medicina.demo.ductus.test";
+export const DEMO_HOME_ORG_EKONOMIJA = "ekonomija.demo.ductus.test";
+export const DEMO_HOME_ORG_SUMFAK = "sumfak.demo.ductus.test";
+export const DEMO_HOME_ORG_NEPOZNATA = "nepoznata.demo.ductus.test";
+
 // hrEdu004 values (NEPROVJERENO, see TEACHER_AFFILIATIONS in
 // src/server/auth/claims.ts). A teacher affiliation is the right to have a
 // teacher role confirmed, never the role itself.
