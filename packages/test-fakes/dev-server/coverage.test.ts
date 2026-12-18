@@ -1297,7 +1297,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.thesis-report-csv.get": {
     request: { path: "/api/v1/institution/thesis-overview/report/csv", as: "administrator" },
   },
-  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and study programme, and its totals.
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by study programme, and its totals.
   "institution.thesis-report-filtered.get": {
     request: {
       path: "/api/v1/institution/thesis-overview/report/filtered?studyProgramme=unknown",
@@ -1306,7 +1306,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.thesis-report-filtered-csv.get": {
     request: {
-      path: "/api/v1/institution/thesis-overview/report/filtered/csv?week=2026-W01",
+      path: "/api/v1/institution/thesis-overview/report/filtered/csv?studyProgramme=graduate",
       as: "administrator",
     },
   },

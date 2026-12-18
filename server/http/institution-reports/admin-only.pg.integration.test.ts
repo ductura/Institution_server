@@ -57,9 +57,9 @@ const ROUTES = [
   `${EXPORT}?report=mentor-workload&format=csv`,
   THESIS,
   `${THESIS}/csv`,
-  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and programme, and its totals.
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by study programme, and its totals.
   `${THESIS}/filtered?studyProgramme=graduate`,
-  `${THESIS}/filtered/csv?week=2026-W40`,
+  `${THESIS}/filtered/csv?studyProgramme=integrated`,
   `${THESIS}/totals/csv?studyProgramme=unknown`,
 ] as const;
 /** The same routes with a query outside the contract. */
@@ -70,8 +70,8 @@ const BAD = [
   `${THESIS}?academicYear=2026/2028`,
   `${THESIS}/csv?academicYear=x`,
   `${THESIS}/filtered?studyProgramme=doctoral`,
-  `${THESIS}/filtered/csv?week=2999-W01`,
-  `${THESIS}/totals/csv?week=2026-W60`,
+  `${THESIS}/filtered/csv?week=2026-W01`,
+  `${THESIS}/totals/csv?studyProgramme=all`,
 ] as const;
 
 it("every report of the institution is for its confirmed administrator alone", async () => {

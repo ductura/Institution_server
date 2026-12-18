@@ -1834,40 +1834,34 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "institution.thesis-report-filtered-csv.get:query": (() => {
   const local0 = /^[0-9]{4}\/[0-9]{4}$/;
-  const local1 = /^\d{4}-W\d{2}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
-      (value['week'] !== undefined ? ((typeof value['week'] === 'string') && local1.test(value['week'])) : true) &&
       (value['studyProgramme'] !== undefined ? ((((value['studyProgramme'] === 'undergraduate')) || ((value['studyProgramme'] === 'graduate')) || ((value['studyProgramme'] === 'integrated')) || ((value['studyProgramme'] === 'unknown')))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['academicYear', 'week', 'studyProgramme'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['academicYear', 'studyProgramme'].includes(key))
     )
   }
   })(),
   "institution.thesis-report-filtered.get:query": (() => {
   const local0 = /^[0-9]{4}\/[0-9]{4}$/;
-  const local1 = /^\d{4}-W\d{2}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
-      (value['week'] !== undefined ? ((typeof value['week'] === 'string') && local1.test(value['week'])) : true) &&
       (value['studyProgramme'] !== undefined ? ((((value['studyProgramme'] === 'undergraduate')) || ((value['studyProgramme'] === 'graduate')) || ((value['studyProgramme'] === 'integrated')) || ((value['studyProgramme'] === 'unknown')))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['academicYear', 'week', 'studyProgramme'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['academicYear', 'studyProgramme'].includes(key))
     )
   }
   })(),
   "institution.thesis-report-totals-csv.get:query": (() => {
   const local0 = /^[0-9]{4}\/[0-9]{4}$/;
-  const local1 = /^\d{4}-W\d{2}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['academicYear'] !== undefined ? ((typeof value['academicYear'] === 'string') && local0.test(value['academicYear'])) : true) &&
-      (value['week'] !== undefined ? ((typeof value['week'] === 'string') && local1.test(value['week'])) : true) &&
       (value['studyProgramme'] !== undefined ? ((((value['studyProgramme'] === 'undergraduate')) || ((value['studyProgramme'] === 'graduate')) || ((value['studyProgramme'] === 'integrated')) || ((value['studyProgramme'] === 'unknown')))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['academicYear', 'week', 'studyProgramme'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['academicYear', 'studyProgramme'].includes(key))
     )
   }
   })(),

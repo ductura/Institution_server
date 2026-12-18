@@ -969,21 +969,21 @@ export type Operations = {
   };
   "institution.thesis-report-filtered-csv.get": {
     params: undefined;
-    query: { "academicYear"?: string; "week"?: string; "studyProgramme"?: "undergraduate" | "graduate" | "integrated" | "unknown" };
+    query: { "academicYear"?: string; "studyProgramme"?: "undergraduate" | "graduate" | "integrated" | "unknown" };
     body: undefined;
     success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "institution.thesis-report-filtered.get": {
     params: undefined;
-    query: { "academicYear"?: string; "week"?: string; "studyProgramme"?: "undergraduate" | "graduate" | "integrated" | "unknown" };
+    query: { "academicYear"?: string; "studyProgramme"?: "undergraduate" | "graduate" | "integrated" | "unknown" };
     body: undefined;
     success: { status: 200; body: { "minimumGroup": 5; "academicYears": ({ "academicYear": string; "works": number | "<5" | null; "submitted": number | "<5" | null; "defended": number | "<5" | null; "courses": number | "<5" | null; "activeAssignments": number | "<5" | null })[]; "workTypes": ({ "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "works": number | "<5" | null; "submitted": number | "<5" | null; "defended": number | "<5" | null })[]; "stages": ({ "stage": "none" | "submitted_to_office" | "defense_scheduled" | "defended"; "works": number | "<5" | null })[]; "examTerms": ({ "name": string; "startsOn": string; "works": number | "<5" | null; "defended": number | "<5" | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "institution.thesis-report-totals-csv.get": {
     params: undefined;
-    query: { "academicYear"?: string; "week"?: string; "studyProgramme"?: "undergraduate" | "graduate" | "integrated" | "unknown" };
+    query: { "academicYear"?: string; "studyProgramme"?: "undergraduate" | "graduate" | "integrated" | "unknown" };
     body: undefined;
     success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";

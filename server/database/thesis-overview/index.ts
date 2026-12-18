@@ -21,12 +21,10 @@ export {
 
 /**
  * SRV-IZVJESCA-USTANOVE-DODATAK: what the report is narrowed to; null is every
- * year, the state now, or every study programme.
+ * year or every study programme.
  */
 export type ThesisReportQuery = {
   readonly academicYear: string | null;
-  /** An ISO week YYYY-Www that has ended: the report as it stood at its end. */
-  readonly week: string | null;
   readonly programme: string | null;
 };
 
@@ -135,8 +133,8 @@ export function createThesisOverviewStore(
           `SELECT academic_year AS "academicYear", programme, dimension, group_key AS "groupKey",
                   to_char(group_start, 'YYYY-MM-DD') AS "groupStart",
                   works, submitted, defended, courses, active_assignments AS "activeAssignments"
-             FROM app.read_thesis_report_filtered($1, $2, $3)`,
-          [query.academicYear, query.week, query.programme],
+             FROM app.read_thesis_report_filtered($1, $2)`,
+          [query.academicYear, query.programme],
         );
         return result.rows;
       });
@@ -153,7 +151,7 @@ export function createThesisOverviewStore(
      */
     refuseBadQuery: (token: string) =>
       withActor(token, async (tx) => {
-        await tx.query("SELECT 1 FROM app.read_thesis_report_filtered('-', NULL, NULL)");
+        await tx.query("SELECT 1 FROM app.read_thesis_report_filtered('-', NULL)");
       }),
     /** A page of the theses; `after` must already be a cursor this route wrote. */
     overview: (token: string, query: ThesisOverviewQuery) => {

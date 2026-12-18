@@ -69901,7 +69901,7 @@
     "/api/v1/institution/thesis-overview/report/filtered/csv": {
       "get": {
         "operationId": "institution.thesis-report-filtered-csv.get",
-        "summary": "The counts of institution.thesis-report-filtered.get as CSV, with the columns of institution.thesis-report-csv.get: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns dimension;group;startsOn;works;submitted;defended;courses;activeAssignments (a cell that does not apply is empty, a count hidden to protect a \"<5\" is x). Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. week (an ISO week YYYY-Www, Monday to Monday in Europe/Zagreb, that has ended before the current one) gives the counts as they stood at the end of that week: the works whose mentorship had started, each in the stage last recorded before then, the courses made before then and the assignments whose version then was not yet past its due time. studyProgramme (undergraduate, graduate, integrated, unknown: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter, a malformed value and a week that has not ended are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers of one moment gives a \"<5\" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.",
+        "summary": "The counts of institution.thesis-report-filtered.get as CSV, with the columns of institution.thesis-report-csv.get: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns dimension;group;startsOn;works;submitted;defended;courses;activeAssignments (a cell that does not apply is empty, a count hidden to protect a \"<5\" is x). Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. studyProgramme (undergraduate, graduate, integrated, unknown: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter and a malformed value are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers gives a \"<5\" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/thesis-overview/report/filtered/csv/route.ts",
         "parameters": [
@@ -69911,15 +69911,6 @@
             "required": false,
             "schema": {
               "pattern": "^[0-9]{4}/[0-9]{4}$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "week",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "pattern": "^\\d{4}-W\\d{2}(?![\\s\\S])",
               "type": "string"
             }
           },
@@ -70186,7 +70177,7 @@
     "/api/v1/institution/thesis-overview/report/filtered": {
       "get": {
         "operationId": "institution.thesis-report-filtered.get",
-        "summary": "The counts of institution.thesis-report.get, narrowed by week and study programme as well as by academic year. Only sums per group; a group below five is the text \"<5\", and a count that would let a reader work one out by subtraction is null. No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. week (an ISO week YYYY-Www, Monday to Monday in Europe/Zagreb, that has ended before the current one) gives the counts as they stood at the end of that week: the works whose mentorship had started, each in the stage last recorded before then, the courses made before then and the assignments whose version then was not yet past its due time. studyProgramme (undergraduate, graduate, integrated, unknown: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter, a malformed value and a week that has not ended are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers of one moment gives a \"<5\" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.",
+        "summary": "The counts of institution.thesis-report.get, narrowed by study programme as well as by academic year. Only sums per group; a group below five is the text \"<5\", and a count that would let a reader work one out by subtraction is null. No student, no mentor, no AI indicator, no ranking and no measure of time. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. studyProgramme (undergraduate, graduate, integrated, unknown: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter and a malformed value are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers gives a \"<5\" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/thesis-overview/report/filtered/route.ts",
         "parameters": [
@@ -70196,15 +70187,6 @@
             "required": false,
             "schema": {
               "pattern": "^[0-9]{4}/[0-9]{4}$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "week",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "pattern": "^\\d{4}-W\\d{2}(?![\\s\\S])",
               "type": "string"
             }
           },
@@ -70772,7 +70754,7 @@
     "/api/v1/institution/thesis-overview/report/totals/csv": {
       "get": {
         "operationId": "institution.thesis-report-totals-csv.get",
-        "summary": "The totals of the report as one CSV row under a header row: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns academicYear;week;studyProgramme;works;submitted;defended;courses;activeAssignments. The row sums every work and course of the asked academic year (or of all years) and study programme (or all), at the end of the asked week (or now); academicYear, week and studyProgramme say what was asked, all or now when nothing was. A total below five is <5 and a total hidden to protect a \"<5\" elsewhere is x. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. week (an ISO week YYYY-Www, Monday to Monday in Europe/Zagreb, that has ended before the current one) gives the counts as they stood at the end of that week: the works whose mentorship had started, each in the stage last recorded before then, the courses made before then and the assignments whose version then was not yet past its due time. studyProgramme (undergraduate, graduate, integrated, unknown: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter, a malformed value and a week that has not ended are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers of one moment gives a \"<5\" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.",
+        "summary": "The totals of the report as one CSV row under a header row: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns academicYear;studyProgramme;works;submitted;defended;courses;activeAssignments. The row sums every work and course of the asked academic year (or of all years) and study programme (or all); academicYear and studyProgramme say what was asked, all when nothing was. A total below five is <5 and a total hidden to protect a \"<5\" elsewhere is x. Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. studyProgramme (undergraduate, graduate, integrated, unknown: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter and a malformed value are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers gives a \"<5\" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/thesis-overview/report/totals/csv/route.ts",
         "parameters": [
@@ -70782,15 +70764,6 @@
             "required": false,
             "schema": {
               "pattern": "^[0-9]{4}/[0-9]{4}$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "week",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "pattern": "^\\d{4}-W\\d{2}(?![\\s\\S])",
               "type": "string"
             }
           },

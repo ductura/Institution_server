@@ -67,10 +67,9 @@ type ReportContract =
 
 /**
  * The report's query as the route's contract has it: academicYear (like
- * 2026/2027) on every report route, and week (YYYY-Www) and studyProgramme
- * on the filtered and totals routes (SRV-IZVJESCA-USTANOVE-DODATAK); each at
- * most once and no other. Undefined is a bad query; whether the week has
- * ended is judged by the database (ZD422).
+ * 2026/2027) on every report route, and studyProgramme on the filtered and
+ * totals routes (SRV-IZVJESCA-USTANOVE-DODATAK); each at most once and no
+ * other. Undefined is a bad query.
  */
 function reportQueryOf(
   contract: ReportContract,
@@ -85,7 +84,7 @@ function reportQueryOf(
   const year = params.get("academicYear");
   // The two years follow each other: 2026/2027, not 2026/2028.
   if (year !== null && Number(year.slice(5)) !== Number(year.slice(0, 4)) + 1) return undefined;
-  return { academicYear: year, week: params.get("week"), programme: params.get("studyProgramme") };
+  return { academicYear: year, programme: params.get("studyProgramme") };
 }
 
 /** One CSV cell: formula-like text gets an apostrophe, then RFC 4180 quoting. */
@@ -147,13 +146,12 @@ export function thesisReportCsv(report: ThesisReport): string {
   return `﻿${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
 }
 
-/** The totals as CSV: a header row and one row; what was not narrowed says all or now. */
-export function thesisReportTotalsCsv(totals: ThesisReportTotals, week: string | null): string {
+/** The totals as CSV: a header row and one row; what was not narrowed says all. */
+export function thesisReportTotalsCsv(totals: ThesisReportTotals): string {
   const rows: (string | number | null)[][] = [
     [...THESIS_REPORT_TOTALS_COLUMNS],
     [
       totals.academicYear ?? "all",
-      week ?? "now",
       totals.studyProgramme ?? "all",
       count(totals.works),
       count(totals.submitted),
@@ -194,7 +192,7 @@ function reportRoute(
           if (typeof value === "number" && value < 5)
             throw new Error("invalid thesis report total");
         const bytes = Buffer.from(
-          format === "csv" ? thesisReportCsv(report) : thesisReportTotalsCsv(totals, query.week),
+          format === "csv" ? thesisReportCsv(report) : thesisReportTotalsCsv(totals),
           "utf8",
         );
         response.writeHead(200, {

@@ -24,20 +24,7 @@ const yearOk = (year: string | undefined) => {
   return match !== null && Number(match[2]) === Number(match[1]) + 1;
 };
 
-const WEEK = /^(\d{4})-W(\d{2})$/;
 const PROGRAMMES = new Set(["undergraduate", "graduate", "integrated", "unknown"]);
-
-/** The Monday of an ISO week, or null when there is no such week. */
-function weekStart(week: string): Date | null {
-  const match = WEEK.exec(week);
-  if (match === null) return null;
-  const year = Number(match[1]);
-  const jan4 = new Date(Date.UTC(year, 0, 4));
-  const monday = new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 86_400_000);
-  const start = new Date(monday.getTime() + (Number(match[2]) - 1) * 7 * 86_400_000);
-  const check = new Date(start.getTime() + 3 * 86_400_000);
-  return check.getUTCFullYear() === year && Number(match[2]) >= 1 ? start : null;
-}
 
 /** The works the filtered report counts, or the refusal, in the order of the real route. */
 function filteredWorks(
@@ -48,12 +35,6 @@ function filteredWorks(
   if (account === null) return { error: "unauthorized" as const };
   if (!account.roles.includes("institution_admin")) return { error: "forbidden" as const };
   if (!yearOk(query?.academicYear)) return { error: "invalid_input" as const };
-  if (query?.week !== undefined) {
-    const start = weekStart(query.week);
-    // Only a week that has ended before the current one.
-    if (start === null || start.getTime() + 7 * 86_400_000 > Date.now())
-      return { error: "invalid_input" as const };
-  }
   const programme = query?.studyProgramme;
   if (programme !== undefined && !PROGRAMMES.has(programme))
     return { error: "invalid_input" as const };
@@ -111,10 +92,9 @@ export const THESIS_OVERVIEW_HANDLERS: Handlers = {
       body: new Blob([`\uFEFF${lines.join("\r\n")}\r\n`], { type: "text/csv; charset=utf-8" }),
     };
   },
-  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by week and study programme, and
-  // its totals. The dev server has no history and no level of study, so a week
-  // that has ended gives the state now and every work is of the programme
-  // "unknown"; another programme has no work. Courses are none here.
+  // SRV-IZVJESCA-USTANOVE-DODATAK: the report by study programme, and its
+  // totals. The dev server has no level of study, so every work is of the
+  // programme "unknown"; another programme has no work. Courses are none here.
   "institution.thesis-report-filtered.get": ({ state, account, query }) => {
     const works = filteredWorks(state.works.length, account, query);
     if (typeof works !== "number") return works;
@@ -154,8 +134,8 @@ export const THESIS_OVERVIEW_HANDLERS: Handlers = {
     const works = filteredWorks(state.works.length, account, query);
     if (typeof works !== "number") return works;
     return csv("thesis-report-totals", [
-      "academicYear;week;studyProgramme;works;submitted;defended;courses;activeAssignments",
-      `${query?.academicYear ?? "all"};${query?.week ?? "now"};${query?.studyProgramme ?? "all"};${small(works)};<5;<5;<5;<5`,
+      "academicYear;studyProgramme;works;submitted;defended;courses;activeAssignments",
+      `${query?.academicYear ?? "all"};${query?.studyProgramme ?? "all"};${small(works)};<5;<5;<5;<5`,
     ]);
   },
   "institution.thesis-overview.get": ({ state, account, query }) => {

@@ -31,7 +31,7 @@ INSERT INTO report_call VALUES
   ('totals', 'app.institution_report_totals(NULL, NULL)'),
   ('mentor-workload', 'app.institution_report_mentor_workload(NULL)'),
   ('thesis-report', 'app.read_thesis_report(NULL)'),
-  ('thesis-report-filtered', 'app.read_thesis_report_filtered(NULL, NULL, NULL)');
+  ('thesis-report-filtered', 'app.read_thesis_report_filtered(NULL, NULL)');
 
 -- One call as the web process: ok when it answered, else "SQLSTATE: message".
 CREATE FUNCTION pg_temp.reads(p_actor text, p_call text) RETURNS text LANGUAGE sql AS $$
@@ -47,7 +47,7 @@ SELECT is_empty(
              UNION ALL SELECT 'public') AS r
       CROSS JOIN unnest(ARRAY['app.institution_report_activity(text,text)', 'app.institution_report_totals(text,text)',
                               'app.institution_report_mentor_workload(text)', 'app.read_thesis_report(text)',
-                              'app.read_thesis_report_filtered(text,text,text)']) f
+                              'app.read_thesis_report_filtered(text,text)']) f
       WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'only ductus_app and the owner execute the reports of the institution'
 );
@@ -86,13 +86,11 @@ CROSS JOIN (VALUES
   ('app.institution_report_mentor_workload(''all'')', 'ZD422: invalid input'),
   ('app.read_thesis_report(''2026/2028'')', 'ZD422: invalid input'),
   ('app.read_thesis_report(''1990/1991'')', 'ZD404: no such academic year'),
-  -- SRV-IZVJESCA-USTANOVE-DODATAK: the week and the programme of the filtered report.
-  ('app.read_thesis_report_filtered(''-'', NULL, NULL)', 'ZD422: invalid input'),
-  ('app.read_thesis_report_filtered(NULL, ''2999-W01'', NULL)', 'ZD422: invalid input'),
-  ('app.read_thesis_report_filtered(NULL, ''2026-W60'', NULL)', 'ZD422: invalid input'),
-  ('app.read_thesis_report_filtered(NULL, ''2026-48'', NULL)', 'ZD422: invalid input'),
-  ('app.read_thesis_report_filtered(NULL, NULL, ''master'')', 'ZD422: invalid input'),
-  ('app.read_thesis_report_filtered(''1990/1991'', ''2026-W01'', ''graduate'')', 'ZD404: no such academic year')
+  -- SRV-IZVJESCA-USTANOVE-DODATAK: the year and the programme of the filtered report.
+  ('app.read_thesis_report_filtered(''-'', NULL)', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(NULL, ''master'')', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(NULL, ''all'')', 'ZD422: invalid input'),
+  ('app.read_thesis_report_filtered(''1990/1991'', ''graduate'')', 'ZD404: no such academic year')
 ) AS f (call, admin);
 
 -- 4. A teacher with an administrator role nobody confirmed reads nothing.

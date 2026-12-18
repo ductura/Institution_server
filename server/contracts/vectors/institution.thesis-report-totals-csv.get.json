@@ -2,12 +2,11 @@
   "route": "institution.thesis-report-totals-csv.get",
   "vectors": [
     {
-      "name": "programme-and-week",
+      "name": "programme",
       "kind": "success",
       "request": {
         "query": {
           "academicYear": "2026/2027",
-          "week": "2026-W48",
           "studyProgramme": "graduate"
         },
         "headers": {
@@ -21,7 +20,7 @@
           "cache-control": "no-store",
           "content-disposition": "attachment; filename=\"thesis-report-totals.csv\""
         },
-        "body": "77u/YWNhZGVtaWNZZWFyO3dlZWs7c3R1ZHlQcm9ncmFtbWU7d29ya3M7c3VibWl0dGVkO2RlZmVuZGVkO2NvdXJzZXM7YWN0aXZlQXNzaWdubWVudHMNCjIwMjYvMjAyNzsyMDI2LVc0ODtncmFkdWF0ZTsxMjs3Ozw1OzY7OQ0K"
+        "body": "77u/YWNhZGVtaWNZZWFyO3N0dWR5UHJvZ3JhbW1lO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQoyMDI2LzIwMjc7Z3JhZHVhdGU7MTI7Nzs8NTs2OzkNCg=="
       }
     },
     {
@@ -39,7 +38,7 @@
           "cache-control": "no-store",
           "content-disposition": "attachment; filename=\"thesis-report-totals.csv\""
         },
-        "body": "77u/YWNhZGVtaWNZZWFyO3dlZWs7c3R1ZHlQcm9ncmFtbWU7d29ya3M7c3VibWl0dGVkO2RlZmVuZGVkO2NvdXJzZXM7YWN0aXZlQXNzaWdubWVudHMNCmFsbDtub3c7YWxsO3g7Nzs8NTt4OzkNCg=="
+        "body": "77u/YWNhZGVtaWNZZWFyO3N0dWR5UHJvZ3JhbW1lO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphbGw7YWxsO3g7Nzs8NTt4OzkNCg=="
       }
     },
     {
@@ -112,9 +111,6 @@
       "kind": "error",
       "code": "unavailable",
       "request": {
-        "query": {
-          "week": "2026-W40"
-        },
         "headers": {
           "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
         }
@@ -132,12 +128,12 @@
       }
     },
     {
-      "name": "week-not-ended-or-malformed",
+      "name": "no-week",
       "kind": "error",
       "code": "invalid_input",
       "request": {
         "query": {
-          "week": "2026-W54"
+          "week": "2026-W48"
         },
         "headers": {
           "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"

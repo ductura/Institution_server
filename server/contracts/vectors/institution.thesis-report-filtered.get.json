@@ -2,12 +2,11 @@
   "route": "institution.thesis-report-filtered.get",
   "vectors": [
     {
-      "name": "programme-and-week",
+      "name": "programme",
       "kind": "success",
       "request": {
         "query": {
           "academicYear": "2026/2027",
-          "week": "2026-W48",
           "studyProgramme": "graduate"
         },
         "headers": {
@@ -200,9 +199,6 @@
       "kind": "error",
       "code": "unavailable",
       "request": {
-        "query": {
-          "week": "2026-W40"
-        },
         "headers": {
           "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
         }
@@ -220,12 +216,12 @@
       }
     },
     {
-      "name": "week-not-ended-or-malformed",
+      "name": "no-week",
       "kind": "error",
       "code": "invalid_input",
       "request": {
         "query": {
-          "week": "2026-W54"
+          "week": "2026-W48"
         },
         "headers": {
           "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"

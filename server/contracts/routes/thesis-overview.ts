@@ -10,7 +10,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { INSTITUTION_REPORT_PROGRAMMES, IsoWeek } from "./institution-reports.ts";
+import { INSTITUTION_REPORT_PROGRAMMES } from "./institution-reports.ts";
 import { Name } from "./teacher.ts";
 
 const DocumentId = Type.String({ minLength: 1, maxLength: 256 });
@@ -187,22 +187,21 @@ export const institutionThesisReportCsvGet = defineRoute({
 });
 
 // SRV-IZVJESCA-USTANOVE-DODATAK (Studio II, owner 13. 12. 2026.): the same
-// report narrowed by an ended ISO week (as it stood at the end of that week)
-// and by study programme (the level of study, as in
+// report narrowed by study programme (the level of study, as in
 // institution.reports-export.get), and the export of its totals. New routes
 // beside the two above, whose query stays academicYear only (contracts:breaking).
 // The hiding is decided once over every year, every programme and the totals,
 // the same for every one of these routes, so neither one answer nor two
-// answers of one moment compared give a "<5" back.
+// answers compared give a "<5" back. A filter by week is a later task
+// (Ductus#2074 c.7826796409).
 export const THESIS_REPORT_PROGRAMMES = INSTITUTION_REPORT_PROGRAMMES;
 const filteredQuery = closed({
   academicYear: Type.Optional(AcademicYear),
-  week: Type.Optional(IsoWeek),
   studyProgramme: Type.Optional(
     Type.Union(THESIS_REPORT_PROGRAMMES.map((programme) => Type.Literal(programme))),
   ),
 });
-const FILTER_NOTE = `Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. week (an ISO week YYYY-Www, Monday to Monday in Europe/Zagreb, that has ended before the current one) gives the counts as they stood at the end of that week: the works whose mentorship had started, each in the stage last recorded before then, the courses made before then and the assignments whose version then was not yet past its due time. studyProgramme (${THESIS_REPORT_PROGRAMMES.join(", ")}: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter, a malformed value and a week that has not ended are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers of one moment gives a "<5" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.`;
+const FILTER_NOTE = `Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. studyProgramme (${THESIS_REPORT_PROGRAMMES.join(", ")}: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter and a malformed value are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers gives a "<5" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.`;
 
 export const institutionThesisReportFilteredGet = defineRoute({
   id: "institution.thesis-report-filtered.get",
@@ -210,7 +209,7 @@ export const institutionThesisReportFilteredGet = defineRoute({
   path: "/api/v1/institution/thesis-overview/report/filtered",
   inventory: "app/api/institution/thesis-overview/report/filtered/route.ts",
   access: "institution_admin",
-  summary: `The counts of institution.thesis-report.get, narrowed by week and study programme as well as by academic year. Only sums per group; a group below five is the text "<5", and a count that would let a reader work one out by subtraction is null. No student, no mentor, no AI indicator, no ranking and no measure of time. ${FILTER_NOTE}`,
+  summary: `The counts of institution.thesis-report.get, narrowed by study programme as well as by academic year. Only sums per group; a group below five is the text "<5", and a count that would let a reader work one out by subtraction is null. No student, no mentor, no AI indicator, no ranking and no measure of time. ${FILTER_NOTE}`,
   request: { query: filteredQuery },
   responses: [
     {
@@ -245,7 +244,6 @@ export const institutionThesisReportFilteredCsvGet = defineRoute({
 /** The columns of the CSV of the totals, in order. */
 export const THESIS_REPORT_TOTALS_COLUMNS = [
   "academicYear",
-  "week",
   "studyProgramme",
   "works",
   "submitted",
@@ -260,7 +258,7 @@ export const institutionThesisReportTotalsCsvGet = defineRoute({
   path: "/api/v1/institution/thesis-overview/report/totals/csv",
   inventory: "app/api/institution/thesis-overview/report/totals/csv/route.ts",
   access: "institution_admin",
-  summary: `The totals of the report as one CSV row under a header row: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns ${THESIS_REPORT_TOTALS_COLUMNS.join(";")}. The row sums every work and course of the asked academic year (or of all years) and study programme (or all), at the end of the asked week (or now); academicYear, week and studyProgramme say what was asked, all or now when nothing was. A total below five is <5 and a total hidden to protect a "<5" elsewhere is x. ${FILTER_NOTE}`,
+  summary: `The totals of the report as one CSV row under a header row: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns ${THESIS_REPORT_TOTALS_COLUMNS.join(";")}. The row sums every work and course of the asked academic year (or of all years) and study programme (or all); academicYear and studyProgramme say what was asked, all when nothing was. A total below five is <5 and a total hidden to protect a "<5" elsewhere is x. ${FILTER_NOTE}`,
   request: { query: filteredQuery },
   responses: [
     {
