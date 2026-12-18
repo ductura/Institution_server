@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.364.0",
+    "version": "1.364.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -127612,6 +127612,7 @@
                         "keyId": {
                           "minLength": 1,
                           "maxLength": 256,
+                          "description": "the first 16 hex digits of the SHA-256 of the verifying public key (SPKI DER), never the signer's own key id",
                           "type": "string"
                         }
                       }
@@ -128107,7 +128108,7 @@
     "/api/v1/public/verification": {
       "post": {
         "operationId": "public.verification.post",
-        "summary": "Checks whether a signed submission receipt binds exactly the given text (C-6). The body is the two values of the receipt's QR fragment: the submission id and the SHA-256 of the submitted text, lowercase. Works without a login, never reads or sets a session cookie and is not a way to sign in (D-09); it has its own rate limit per address. match is true only when the institution's receipt for that submission names that hash and its Ed25519 signature verifies with a key valid then and not revoked; the answer then carries only the submission and signing instants and the key id, never a name, course, assignment or text. Every other case, an unknown submission included, is the same match false.",
+        "summary": "Checks whether a signed submission receipt binds exactly the given text (C-6). The body is the two values of the receipt's QR fragment: the submission id and the SHA-256 of the submitted text, lowercase. Works without a login, never reads or sets a session cookie and is not a way to sign in (D-09); it has its own rate limit per address. match is true only when the institution's receipt for that submission names that hash and its Ed25519 signature verifies with a key valid then and not revoked; the answer then carries only the submission and signing instants and the key id (a label derived from the public key, not the signer's key id), never a name, course, assignment or text. Every other case, an unknown submission included, is the same match false.",
         "x-access": "anyone",
         "x-inventory": "app/api/public/verification/route.ts",
         "requestBody": {
@@ -128168,6 +128169,7 @@
                         "keyId": {
                           "minLength": 1,
                           "maxLength": 256,
+                          "description": "the first 16 hex digits of the SHA-256 of the verifying public key (SPKI DER), never the signer's own key id",
                           "type": "string"
                         }
                       }
