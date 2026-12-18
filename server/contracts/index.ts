@@ -13,6 +13,7 @@ import {
   mentorshipRoutes,
   mentorshipTransferRoutes,
   personOffboardingRoutes,
+  roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -533,6 +534,8 @@ export {
 } from "./routes/index.ts";
 // PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
 export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// PRISTUP-ROK-SRV: for server/http/role-expiry.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -1080,6 +1083,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
   ...personOffboardingRoutes,
+  ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,

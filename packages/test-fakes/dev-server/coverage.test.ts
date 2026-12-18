@@ -2041,6 +2041,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { reason: "Izmisljeni odlazak s ustanove." },
     },
   },
+  // PRISTUP-ROK-SRV: the administrator gives the second teacher's role an end date.
+  "institution.role-expiry.post": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.teacher2}/roles/teacher/expiry`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        expiresAt: "2099-02-28T23:00:00.000Z",
+        reason: "Izmisljena zamjena do kraja semestra.",
+      },
+    },
+  },
   "institution.student-removal.post": {
     request: { path: `${C}/students/${IDS.student}/removal`, as: "nastavnik", body: {} },
   },
