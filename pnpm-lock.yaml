@@ -75,6 +75,9 @@ importers:
       pkijs:
         specifier: 4.0.1
         version: 4.0.1(asn1js@4.1.0)
+      temml:
+        specifier: 0.14.1
+        version: 0.14.1
       unpdf:
         specifier: 3.0.0
         version: 3.0.0(@napi-rs/canvas@1.2.0)(pdfjs-dist@6.5.438)
@@ -2371,6 +2374,10 @@ packages:
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
+
+  temml@0.14.1:
+    resolution: {integrity: sha512-g4mi74qfAvLPLxI6QRnIIxOVhy3q7cZPMrXFWyh0JOVM47yYWpz5zd7n+Sk+aPDEue/t9rvSnxSW7KKvYPJHRg==}
+    engines: {node: '>=18.13.0'}
 
   temporal-spec@1.0.1:
     resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
@@ -4846,6 +4853,8 @@ snapshots:
   strip-final-newline@4.0.0: {}
 
   tagged-tag@1.0.0: {}
+
+  temml@0.14.1: {}
 
   temporal-spec@1.0.1: {}
 
