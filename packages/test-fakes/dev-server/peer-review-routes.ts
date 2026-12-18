@@ -193,7 +193,7 @@ export function seedReceivedReview(
   a.review = {
     reviewId,
     moderation: "approved",
-    byRubric: round.rubrics.map((r) => ({ key: r.key, text: "Izmišljeni osvrt." })),
+    byRubric: round.rubrics.map((r) => ({ key: r.key, text: "Osvrt recenzenta." })),
     general: null,
     submittedAt: new Date().toISOString(),
     withdrawn: null,

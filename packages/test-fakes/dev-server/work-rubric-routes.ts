@@ -15,6 +15,15 @@ type Mark = { level: 0 | 1 | 2 | null; note: string | null };
 
 // Keyed by the assignments array, which a reset of the state replaces (the State object itself is kept).
 const marks = new WeakMap<object, Map<string, Mark>>();
+
+// STUDIO-07-SRV: the teacher's own linked passages and reasoned examples per criterion, bound to
+// the latest rubric version like the marks above. The real rules are
+// 20261224020000_work_rubric_aid.sql.
+type Aid = {
+  passages: string[];
+  examples: Operations["teacher.work-rubric-examples.put"]["success"]["body"]["examples"];
+};
+const aids = new WeakMap<object, Map<string, Aid>>();
 type Publication = NonNullable<
   Operations["student.exercise-rubric-publication.get"]["success"]["body"]["publication"]
 >;
@@ -49,7 +58,7 @@ export function seedAssessmentPublication(
       id,
       rubricVersion: 0,
       selectedLevels: [{ criterionId: "sources", level: 1 }],
-      feedback: "Izmišljeno obrazloženje.",
+      feedback: "Obrazloženje.",
       replaces: chain.at(-1)?.id ?? null,
       publishedAt,
       criteria: null,
@@ -251,6 +260,66 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       status: 200,
       body: { criterionId: params.criterionId, level: body.level, note: body.note },
     };
+  },
+  "teacher.work-rubric-aids.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignmentId = assignmentOfWork(state, params.documentId);
+    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+      return { error: "not_found" };
+    }
+    const { version, ids } = latestRubricIds(state, assignmentId);
+    const stored = aids.get(state.assignments);
+    return {
+      status: 200,
+      body: {
+        rubricVersion: version,
+        criteria: ids.map((criterionId) => {
+          const aid = stored?.get(keyOf(account.id, params.documentId, version, criterionId));
+          return { criterionId, passages: aid?.passages ?? [], examples: aid?.examples ?? [] };
+        }),
+      },
+    };
+  },
+  "teacher.work-rubric-passages.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignmentId = assignmentOfWork(state, params.documentId);
+    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+      return { error: "not_found" };
+    }
+    const { version, ids } = latestRubricIds(state, assignmentId);
+    if (!ids.includes(params.criterionId)) return { error: "not_found" };
+    if (new Set(body.passages).size !== body.passages.length) return { error: "invalid_input" };
+    const all = aids.get(state.assignments) ?? new Map<string, Aid>();
+    const key = keyOf(account.id, params.documentId, version, params.criterionId);
+    const aid = { passages: [...body.passages], examples: all.get(key)?.examples ?? [] };
+    if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
+    else all.set(key, aid);
+    aids.set(state.assignments, all);
+    return { status: 200, body: { criterionId: params.criterionId, ...aid } };
+  },
+  "teacher.work-rubric-examples.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignmentId = assignmentOfWork(state, params.documentId);
+    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+      return { error: "not_found" };
+    }
+    const { version, ids } = latestRubricIds(state, assignmentId);
+    if (!ids.includes(params.criterionId)) return { error: "not_found" };
+    if (
+      body.examples.some(({ title, text, why }) => [title, text, why].some((x) => x.trim() === ""))
+    ) {
+      return { error: "invalid_input" };
+    }
+    const all = aids.get(state.assignments) ?? new Map<string, Aid>();
+    const key = keyOf(account.id, params.documentId, version, params.criterionId);
+    const aid = {
+      passages: all.get(key)?.passages ?? [],
+      examples: body.examples.map((e) => ({ ...e })),
+    };
+    if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
+    else all.set(key, aid);
+    aids.set(state.assignments, all);
+    return { status: 200, body: { criterionId: params.criterionId, ...aid } };
   },
   "teacher.exercise-rubric-definition.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

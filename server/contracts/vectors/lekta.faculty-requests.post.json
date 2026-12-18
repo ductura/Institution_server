@@ -12,7 +12,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet"
+          "facultyName": "Fakultet"
         }
       },
       "response": {
@@ -30,8 +30,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -49,7 +49,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
+          "facultyName": "Fakultet",
           "studyName": null
         }
       },
@@ -106,8 +106,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -134,8 +134,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -162,8 +162,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -243,8 +243,8 @@
           "content-length": "-1"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -272,8 +272,8 @@
           "content-length": "1"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -374,8 +374,8 @@
           "origin": "https://ductura.example.invalid"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -402,8 +402,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij",
+          "facultyName": "Fakultet",
+          "studyName": "Studij",
           "email": "x"
         }
       },
@@ -431,7 +431,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "studyName": "Izmišljeni studij"
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -620,7 +620,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
+          "facultyName": "Fakultet",
           "studyName": ""
         }
       },
@@ -648,7 +648,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
+          "facultyName": "Fakultet",
           "studyName": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
         }
       },
@@ -676,8 +676,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {
@@ -704,8 +704,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "facultyName": "Izmišljeni fakultet",
-          "studyName": "Izmišljeni studij"
+          "facultyName": "Fakultet",
+          "studyName": "Studij"
         }
       },
       "response": {

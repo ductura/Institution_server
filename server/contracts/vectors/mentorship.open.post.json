@@ -14,7 +14,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -67,7 +67,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -96,7 +96,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -125,7 +125,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -152,7 +152,7 @@
           "content-type": "application/json",
           "content-length": "4097"
         },
-        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Izmi\\u0161ljena tema: lokalne zajednice i voda\"}"
+        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Tema: lokalne zajednice i voda\"}"
       },
       "response": {
         "status": 413,
@@ -178,7 +178,7 @@
           "content-type": "application/json",
           "content-length": "156"
         },
-        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Izmi\\u0161ljena tema: lokalne zajednice i voda\"}"
+        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Tema: lokalne zajednice i voda\"}"
       },
       "response": {
         "status": 408,
@@ -207,7 +207,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -237,7 +237,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -291,7 +291,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -317,7 +317,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Izmi\\u0161ljena tema: lokalne zajednice i voda\"}"
+        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Tema: lokalne zajednice i voda\"}"
       },
       "response": {
         "status": 415,
@@ -342,7 +342,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Izmi\\u0161ljena tema: lokalne zajednice i voda\""
+        "rawBody": "{\"studentId\":\"00000000-0000-4000-8000-00000000a703\",\"workType\":\"master_thesis\",\"topic\":\"Tema: lokalne zajednice i voda\""
       },
       "response": {
         "status": 400,
@@ -370,7 +370,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda",
+          "topic": "Tema: lokalne zajednice i voda",
           "unknown": "x"
         }
       },
@@ -400,7 +400,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -429,7 +429,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {
@@ -458,7 +458,7 @@
         "body": {
           "studentId": "00000000-0000-4000-8000-00000000a703",
           "workType": "master_thesis",
-          "topic": "Izmišljena tema: lokalne zajednice i voda"
+          "topic": "Tema: lokalne zajednice i voda"
         }
       },
       "response": {

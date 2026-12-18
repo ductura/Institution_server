@@ -1,0 +1,28 @@
+export {
+  CLASS_MIN_STUDENTS,
+  classComparisonOf,
+  evaluateReviewFlags,
+  inputsPerMinute,
+  REVIEW_FLAG_KINDS,
+  REVIEW_FLAG_STATES,
+  REVIEW_FLAG_UNITS,
+  REVIEW_FLAGS_RULE,
+  type ClassComparison,
+  type ReviewFlag,
+  type ReviewFlagKind,
+  type ReviewFlagState,
+  type ReviewFlagThresholds,
+  type ReviewFlagUnit,
+  type StudentMeasures,
+} from "./rule.ts";
+export {
+  FAST_WRITING_MAX,
+  FEW_REVISIONS_MAX,
+  readReviewFlagsSetting,
+  readReviewFlagsSettingFile,
+  REVIEW_FLAGS_SETTING_FILE,
+  REVIEW_FLAGS_SETTING_FORMAT,
+  REVIEW_FLAGS_SETTING_MAX_BYTES,
+  REVIEW_FLAGS_SETTING_NONE,
+  type ReviewFlagsSetting,
+} from "./setting.ts";

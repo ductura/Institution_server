@@ -12,6 +12,8 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  personOffboardingRoutes,
+  roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -41,6 +43,7 @@ import {
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
+  accessListRoutes,
   downloadsRoutes,
   enrollmentRoutes,
   ERROR_CATALOG_DATA,
@@ -106,8 +109,12 @@ import {
   teacherPrivateNotesRoutes,
   teacherStudioRoutes,
   studioExchangeRoutes,
+  studioAssessmentRoutes,
+  workDefenceRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
+  teacherSubmissionVersionRoutes,
+  teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
   assignmentMilestonesRoutes,
@@ -115,6 +122,7 @@ import {
   questionnaireRoutes,
   workRevisionDueRoutes,
   workRubricRoutes,
+  workRubricAidRoutes,
   teacherSourcesRoutes,
   teacherWorkRoutes,
   teacherWorkSubmittedVersionRoutes,
@@ -123,6 +131,7 @@ import {
   aiTransferRoutes,
   inputRhythmRoutes,
   autotyperFlagRoutes,
+  reviewFlagsRoutes,
   declarationRequiredRoutes,
   assignmentProfileToolsRoutes,
   declarationQuestionRoutes,
@@ -180,6 +189,7 @@ import {
   assignmentTemplateRoutes,
   formatRulesRoutes,
   workRulesRoutes,
+  workProfileRoutes,
   returnForRevisionRoutes,
   thesisRoutes,
   thesisRepositoryRoutes,
@@ -260,6 +270,7 @@ export {
 export { appAdminGet } from "./routes/index.ts";
 // SRV-PREDANO-6: the format of the export of a published closing review.
 export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
+export { CONSULTATION_MINUTES_FORMAT } from "./routes/index.ts";
 // SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
 export {
   PRIVATE_NOTES_PER_WORK,
@@ -268,6 +279,14 @@ export {
 } from "./routes/index.ts";
 export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
 export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { studioAssessmentsGet, studioAssessmentsPost } from "./routes/index.ts";
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+} from "./routes/index.ts";
 export { isClip } from "./studio-audio.ts";
 // SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
 export {
@@ -514,6 +533,10 @@ export {
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
 } from "./routes/index.ts";
+// PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
+export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// PRISTUP-ROK-SRV: for server/http/role-expiry.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -521,6 +544,13 @@ export {
   MENTOR_SUBSTITUTIONS_MAX,
   MentorSubstituteNotificationsPage,
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
+} from "./routes/index.ts";
+// PRISTUP-POPIS-SRV: the access list and its extract, for server/http/access-list.
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
 } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
@@ -631,6 +661,15 @@ export {
   WorkRulesChoiceInput,
   WorkRulesMode,
   workRulesRoutes,
+  studentWorkProfileGet,
+  studentWorkProfilePatch,
+  teacherWorkProfileGet,
+  WORK_KINDS,
+  WorkExportSettings,
+  WorkKind,
+  WorkPattern,
+  WorkProfile,
+  WorkProfilePatch,
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,
@@ -656,8 +695,13 @@ export {
   THESIS_REPORT_MIN_GROUP,
   THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  THESIS_REPORT_PROGRAMMES,
+  THESIS_REPORT_TOTALS_COLUMNS,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportFilteredGet,
   institutionThesisReportGet,
+  institutionThesisReportTotalsCsvGet,
   thesisOverviewRoutes,
   practiceJournalRoutes,
   peerReviewRoutes,
@@ -749,6 +793,7 @@ export {
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
+export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
 export {
   NotificationId,
@@ -967,6 +1012,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...aiTransferRoutes,
   ...inputRhythmRoutes,
   ...autotyperFlagRoutes,
+  ...reviewFlagsRoutes,
   ...declarationRequiredRoutes,
   ...assignmentProfileToolsRoutes,
   ...declarationQuestionRoutes,
@@ -976,6 +1022,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
   ...studioExchangeRoutes,
+  ...studioAssessmentRoutes,
+  ...workDefenceRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
@@ -983,6 +1031,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
   ...workRubricRoutes,
+  ...workRubricAidRoutes,
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
@@ -1002,6 +1051,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionBrandingRoutes,
   ...institutionOnboardingRoutes,
   ...accessLogRoutes,
+  ...accessListRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
   ...studentDataExportRoutes,
@@ -1033,6 +1083,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...personOffboardingRoutes,
+  ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1101,6 +1153,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...assignmentTemplateRoutes,
   ...formatRulesRoutes,
   ...workRulesRoutes,
+  ...workProfileRoutes,
   ...returnForRevisionRoutes,
   ...thesisRoutes,
   ...thesisRepositoryRoutes,
@@ -1135,6 +1188,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...researchAttachmentRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
+  ...teacherSubmissionVersionRoutes,
+  ...teacherConsultationMinutesRoutes,
 ];
 
 /**

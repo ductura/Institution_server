@@ -93,13 +93,20 @@ export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
 export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
+export { createReviewFlagsRouteFor } from "./review-flags/index.ts";
 export { createRevisionRestoreRouteFor } from "./revision-restore/index.ts";
 export { createRevisionPointRoute, createRevisionPointRouteFor } from "./revision-point/index.ts";
 export { createTeacherWorkingCriteriaRoutesFor } from "./teacher-working-criteria/index.ts";
 export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/index.ts";
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
+export { createStudioAssessmentRoutesFor } from "./studio-assessment/index.ts";
 export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
+export { createTeacherSubmissionVersionRoutesFor } from "./teacher-submission-versions/index.ts";
+export {
+  createTeacherConsultationMinutesRoutes,
+  createTeacherConsultationMinutesRoutesFor,
+} from "./teacher-consultation-minutes/index.ts";
 export { createWorkRevisionDueRoutesFor } from "./work-revision-due/index.ts";
 export { createWorkConclusionRoutesFor } from "./work-conclusion/index.ts";
 export { createTeacherRoleRoutes, createTeacherRoleRoutesFor } from "./teacher-roles/index.ts";
@@ -107,6 +114,13 @@ export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingRoutes,
+  createPersonOffboardingRoutesFor,
+} from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,
@@ -191,6 +205,12 @@ export {
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
 } from "./institution-onboarding/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution and its CSV extract.
+export {
+  createAccessListExportRoute,
+  createAccessListRoute,
+  createAccessListRoutesFor,
+} from "./access-list/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,
@@ -721,6 +741,7 @@ export {
   createTeacherDefenceQuestionsRoutes,
   createTeacherDefenceQuestionsRoutesFor,
 } from "./teacher-defence-questions/index.ts";
+export { createWorkDefenceRoutes, createWorkDefenceRoutesFor } from "./work-defence/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,

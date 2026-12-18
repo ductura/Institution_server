@@ -44,10 +44,10 @@
           "questions": [
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
-              "text": "Izmišljeno pitanje: koga uzorak ne obuhvaća?",
+              "text": "Pitanje: koga uzorak ne obuhvaća?",
               "anchor": {
                 "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-                "quote": "izmišljeni odlomak",
+                "quote": "odlomak o kompostu",
                 "prefix": "",
                 "suffix": "",
                 "startHint": 0,
@@ -57,7 +57,7 @@
             },
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c22",
-              "text": "Izmišljeno pitanje o cijelom radu.",
+              "text": "Pitanje o cijelom radu.",
               "anchor": null,
               "createdAt": "2026-12-04T09:05:00.000Z"
             }

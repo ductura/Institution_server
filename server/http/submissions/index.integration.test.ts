@@ -330,6 +330,8 @@ function portEvent(event: Record<string, unknown>) {
           : JSON.stringify(receipt.payload),
     payloadDigestSha256: receipt?.payloadDigestSha256 ?? null,
     signature: receipt?.signature ?? null,
+    // NF-S-TIM-DOK-SRV-3: only the student's history carries it.
+    ...("teamConfirmedAt" in event ? { teamConfirmedAt: event.teamConfirmedAt } : {}),
   };
 }
 

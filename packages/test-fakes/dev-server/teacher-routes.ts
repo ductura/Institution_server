@@ -296,6 +296,27 @@ function readingProgressBody(chapters: Map<string, string> | undefined) {
   };
 }
 
+// SRV-PREDANO-7: the chapters marked as read per submitted version, keyed by account, document
+// and revision. In the fake the only version is the live submission: earlier rounds here are
+// all withdrawn (submissionWithdrawals), and a withdrawn submission is no version.
+const VERSION_READING_PROGRESS = new WeakMap<State, Map<string, Map<string, string>>>();
+function liveVersion(state: State, documentId: string, revisionText: string) {
+  const work = state.works.find((w) => w.documentId === documentId);
+  const revision = Number(revisionText);
+  if (
+    work === undefined ||
+    work.submittedAt === null ||
+    work.submittedDocument === null ||
+    revision !== work.revision
+  ) {
+    return null;
+  }
+  const withdrawn = state.submissionWithdrawals.filter(
+    (round) => round.assignmentId === work.assignmentId && round.studentId === work.studentId,
+  ).length;
+  return { revision, round: withdrawn + 1, document: work.submittedDocument };
+}
+
 export function taughtWork(state: State, account: Account | null, documentId: string): boolean {
   const work = state.works.find((w) => w.documentId === documentId);
   if (work === undefined || account === null) return false;
@@ -506,6 +527,58 @@ export const TEACHER_HANDLERS: Handlers = {
       return { error: "not_found" };
     }
     return { status: 200, body: { revision, document: work.submittedDocument } };
+  },
+  "teacher.work.submission-version.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const revision = Number(params.revision);
+    if (!Number.isSafeInteger(revision) || revision < 1) return { error: "invalid_input" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const version = liveVersion(state, params.documentId, params.revision);
+    if (version === null) return { error: "not_found" };
+    return { status: 200, body: { ...version, current: true } };
+  },
+  "teacher.version-reading-progress.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const revision = Number(params.revision);
+    if (!Number.isSafeInteger(revision) || revision < 1) return { error: "invalid_input" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (liveVersion(state, params.documentId, params.revision) === null) {
+      return { error: "not_found" };
+    }
+    return {
+      status: 200,
+      body: readingProgressBody(
+        VERSION_READING_PROGRESS.get(state)?.get(
+          `${account.id}:${params.documentId}:${params.revision}`,
+        ),
+      ),
+    };
+  },
+  "teacher.version-reading-progress.put": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const revision = Number(params.revision);
+    if (!Number.isSafeInteger(revision) || revision < 1) return { error: "invalid_input" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (liveVersion(state, params.documentId, params.revision) === null) {
+      return { error: "not_found" };
+    }
+    const ids = body.chapters.map((id) => id.toLowerCase());
+    if (
+      ids.length > READING_PROGRESS_MAX ||
+      !body.chapters.every((id) => CHAPTER_ID.test(id)) ||
+      new Set(ids).size !== ids.length
+    ) {
+      return { error: "invalid_input" };
+    }
+    if (!VERSION_READING_PROGRESS.has(state)) VERSION_READING_PROGRESS.set(state, new Map());
+    const all = VERSION_READING_PROGRESS.get(state)!;
+    const key = `${account.id}:${params.documentId}:${params.revision}`;
+    const before = all.get(key);
+    const next = new Map<string, string>();
+    for (const id of ids) next.set(id, before?.get(id) ?? now.toISOString());
+    if (next.size === 0) all.delete(key);
+    else all.set(key, next);
+    return { status: 200, body: readingProgressBody(next) };
   },
   // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
   "teacher.work.get": ({ state, account, params }) => {

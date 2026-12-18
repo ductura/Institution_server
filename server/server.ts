@@ -73,6 +73,7 @@ import {
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
@@ -81,7 +82,10 @@ import {
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
   createStudioExchangeRoutesFor,
+  createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createTeacherSubmissionVersionRoutesFor,
+  createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
@@ -170,6 +174,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -211,6 +216,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -231,6 +238,7 @@ import {
   createCommentRoutesFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
+  createWorkDefenceRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -608,6 +616,8 @@ async function main(): Promise<void> {
       ...createInputRhythmRoutesFor(databases.main),
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
+      // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.
+      createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
@@ -620,8 +630,13 @@ async function main(): Promise<void> {
       ...createTeacherPrivateNotesRoutesFor(databases.main),
       ...createTeacherStudioRoutesFor(databases.main),
       ...createStudioExchangeRoutesFor(databases.main),
+      ...createStudioAssessmentRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
       ...createTeacherReadingProgressRoutesFor(databases.main),
+      // An earlier submitted version and the reading progress per version (SRV-PREDANO-7).
+      ...createTeacherSubmissionVersionRoutesFor(databases.main),
+      // The teacher confirms a consultation record and downloads the confirmed minutes (SRV-PREDANO-8).
+      ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
@@ -652,6 +667,10 @@ async function main(): Promise<void> {
       ...createTeacherRoleRoutesFor(databases.main),
       // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
       ...createMentorshipTransferRoutesFor(databases.main),
+      // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+      ...createPersonOffboardingRoutesFor(databases.main),
+      // PRISTUP-ROK-SRV: the end date of a role.
+      ...createRoleExpiryRoutesFor(databases.main),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
@@ -698,6 +717,8 @@ async function main(): Promise<void> {
       ...createTeacherNotesRoutesFor(databases.main),
       // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
       ...createTeacherDefenceQuestionsRoutesFor(databases.main),
+      // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+      ...createWorkDefenceRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
@@ -943,6 +964,9 @@ async function main(): Promise<void> {
       // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
       // works (audit.access_log), by pages; each read is recorded as log_read.
       createWorkAccessTrailRouteFor(databases.main, consoleLog),
+      // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
+      // CSV extract; each read is recorded as log_read.
+      ...createAccessListRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.

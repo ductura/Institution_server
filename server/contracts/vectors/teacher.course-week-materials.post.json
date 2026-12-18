@@ -48,7 +48,7 @@
                 {
                   "materialId": "00000000-0000-4000-8000-00000000f002",
                   "kind": "literature",
-                  "title": "Izmišljeni članak o kompostiranju",
+                  "title": "Članak o kompostiranju",
                   "fileName": null,
                   "mediaType": null,
                   "byteSize": null,
@@ -92,7 +92,7 @@
         },
         "body": {
           "kind": "literature",
-          "title": "Izmišljeni članak o kompostiranju",
+          "title": "Članak o kompostiranju",
           "fileName": null,
           "fileBase64": null,
           "url": "https://izmisljeno.example.invalid/clanak"
@@ -123,7 +123,7 @@
                 {
                   "materialId": "00000000-0000-4000-8000-00000000f002",
                   "kind": "literature",
-                  "title": "Izmišljeni članak o kompostiranju",
+                  "title": "Članak o kompostiranju",
                   "fileName": null,
                   "mediaType": null,
                   "byteSize": null,

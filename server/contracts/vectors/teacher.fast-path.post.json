@@ -23,7 +23,7 @@
           "students": [
             {
               "id": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
-              "givenName": "Izmišljena",
+              "givenName": "Marija",
               "surname": "Anić",
               "documentId": "izmisljeni-rad-0001",
               "work": "submitted",
@@ -33,11 +33,11 @@
                 "blocks": [
                   {
                     "kind": "heading",
-                    "text": "Izmišljeni naslov"
+                    "text": "Naslov"
                   },
                   {
                     "kind": "paragraph",
-                    "text": "Izmišljeni odlomak teksta."
+                    "text": "Odlomak teksta."
                   }
                 ],
                 "summary": {

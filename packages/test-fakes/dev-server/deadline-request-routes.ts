@@ -41,7 +41,7 @@ export function seedDeadlineRequest(
 ): void {
   requestsOf(state).push({
     ...request,
-    reason: "Izmišljeni razlog.",
+    reason: "Razlog.",
     state: "pending",
     response: null,
     decidedBy: null,

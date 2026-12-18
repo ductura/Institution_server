@@ -43,7 +43,7 @@ Računi (vrijednosti iz SRV-01 `seed-lokalni`, w1119r):
 
 Mentorstvo: Petar Kranjčec je mentor završnog rada Lucije Đaković („Završni rad: zelene površine u izmišljenom gradu”, još nije započet). Brzi put nastavnika dodaje zapis u dnevnik pristupa koji student vidi.
 
-Kolegiji: „Izmišljeni seminar iz ekologije grada” (grupe A i B, zadatak „Seminarski rad: kućno kompostiranje”) i „Izmišljeni praktikum iz urbane sociologije” (bez zadatka). Kodovi za upis: `UPIS2026DEMO` (valjan), `STARI2025KOD` (istekao), `PRAZNI2026DEMO` (praktikum). Fiksni ID-ovi su `IDS` u [state.ts](state.ts).
+Kolegiji: „Seminar iz ekologije grada” (grupe A i B, zadatak „Seminarski rad: kućno kompostiranje”) i „Praktikum iz urbane sociologije” (bez zadatka). Kodovi za upis: `UPIS2026DEMO` (valjan), `STARI2025KOD` (istekao), `PRAZNI2026DEMO` (praktikum). Fiksni ID-ovi su `IDS` u [state.ts](state.ts).
 
 Pristup proizlazi iz odnosa u stanju (nastavnik kolegija, student u kolegiju), ne iz same uloge (C-23).
 
