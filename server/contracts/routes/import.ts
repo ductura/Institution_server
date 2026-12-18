@@ -240,7 +240,8 @@ const ImageV4 = closed({
   widthPercent: Type.Integer({ minimum: 20, maximum: 100 }),
   align: Type.Literal("center"),
   landscape: Type.Boolean(),
-  title: Type.Optional(Type.String({ minLength: 1, maxLength: 2000 })),
+  /** At most 500 code points (1000 UTF-16 units at most). */
+  title: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })),
 });
 const ContentV4Images = closed({
   schemaVersion: Type.Literal(4),

@@ -85,6 +85,8 @@ it("stores the picture as an attachment of the work and answers an image block w
   expect(Value.Check(CONTRACT.responses[0]!.body!, body)).toBe(true);
   expect(store).toHaveBeenCalledTimes(1);
   expect(store.mock.calls[0]![0]).toBe(TOKEN);
+  // The store gets the document id of the work; it resolves the assignment itself.
+  expect(store.mock.calls[0]![1]).toBe("izmisljeni-rad");
   expect(Buffer.from(store.mock.calls[0]![2]).equals(PNG)).toBe(true);
   expect(body.omitted).toEqual([]);
   expect(body.content.nodes[1]).toMatchObject({ type: "image", ...STORED, title: "Hrpa lišća" });

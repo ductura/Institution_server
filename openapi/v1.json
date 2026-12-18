@@ -318189,7 +318189,7 @@
                                   },
                                   "title": {
                                     "minLength": 1,
-                                    "maxLength": 2000,
+                                    "maxLength": 1000,
                                     "type": "string"
                                   }
                                 }
