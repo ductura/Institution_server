@@ -112,8 +112,23 @@ export type RouteContract = {
   readonly errors: readonly ErrorSpec[];
 };
 
+/**
+ * A route contract as written. A route of an institution's administrator gets
+ * ADMIN_FORBIDDEN in place of its plain 403 forbidden, so every such route
+ * declares the second-factor reason its gate may answer (server/http/second-factor-gate.ts).
+ */
 export function defineRoute<const R extends RouteContract>(route: R): R {
-  return route;
+  if (route.access !== "institution_admin") return route;
+  const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
+  if (
+    forbidden.length !== 1 ||
+    JSON.stringify(forbidden[0]?.body) !== JSON.stringify(errorBody("forbidden", 403))
+  )
+    throw new Error(`${route.id}: no single plain 403 forbidden`);
+  return {
+    ...route,
+    errors: route.errors.map((e) => (e === forbidden[0] ? ADMIN_FORBIDDEN : e)),
+  };
 }
 
 export function error(status: number, code: string, body?: ErrorSpec["body"]): ErrorSpec {
@@ -158,3 +173,54 @@ export function errorBody(code: string, status: number): TObject {
 export function closed<P extends Parameters<typeof Type.Object>[0]>(properties: P) {
   return Type.Object(properties, { additionalProperties: false });
 }
+
+/**
+ * IDE-2FA-SRV-PROVEDBA: why a route of an institution's administrator refused
+ * an administrator whose session has no confirmed second factor. The 403
+ * stays `forbidden` (a new code on an existing route would break v1 clients);
+ * the reason says which step the client asks for, and reasonKey names its
+ * text in the server's catalogue (locales, adminSettings).
+ */
+// Pairs, not object keys, so the snake_case reasons stay values (naming-convention).
+export const SECOND_FACTOR_REASONS = [
+  // A factor exists: confirm it in this session (TOTP code or security key).
+  ["second_factor_required", "adminSettings.secondFactorRequired"],
+  // No factor yet: enrol one (TOTP or a security key) first.
+  ["second_factor_enrolment_required", "adminSettings.secondFactorEnrolmentRequired"],
+] as const;
+export type SecondFactorReason = (typeof SECOND_FACTOR_REASONS)[number][0];
+export type SecondFactorReasonKey = (typeof SECOND_FACTOR_REASONS)[number][1];
+
+/** The catalogue key of a reason's text. */
+export function secondFactorReasonKey(reason: SecondFactorReason): SecondFactorReasonKey {
+  return SECOND_FACTOR_REASONS.find(([code]) => code === reason)![1];
+}
+
+/** The 403 forbidden of an administrator's route, with the optional second-factor reason. */
+export const ADMIN_FORBIDDEN: ErrorSpec = {
+  status: 403,
+  code: "forbidden",
+  key: messageKeyOf("forbidden"),
+  body: Type.Object(
+    {
+      error: Type.Literal("forbidden"),
+      ...problemFields("forbidden", 403),
+      reason: Type.Optional(
+        Type.Union(
+          SECOND_FACTOR_REASONS.map(([reason]) => Type.Literal(reason)),
+          {
+            description:
+              "Only for an administrator whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+          },
+        ),
+      ),
+      reasonKey: Type.Optional(
+        Type.Union(
+          SECOND_FACTOR_REASONS.map(([, key]) => Type.Literal(key)),
+          { description: "The key of the reason's text in the server's catalogue (locales)." },
+        ),
+      ),
+    },
+    { additionalProperties: false },
+  ),
+};
