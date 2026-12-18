@@ -95,6 +95,7 @@ import {
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -1146,6 +1147,13 @@ const SESSION_ROUTES = {
   "work.export-sheet-csv.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/csv`,
+    body: () => undefined,
+    live: 404,
+  },
+  // IZVOZ-ODT-SRV: the ODT of a work it may not read is 404, as a missing work.
+  "work.export-odt.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/odt`,
     body: () => undefined,
     live: 404,
   },
@@ -5168,6 +5176,7 @@ const FACTORIES = [
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkExportRouteFor",
+  "createWorkExportOdtRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -5438,6 +5447,7 @@ const MOUNTED = [
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
+  createWorkExportOdtRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),

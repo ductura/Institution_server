@@ -95,6 +95,7 @@ import {
   createResearchAttachmentRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
@@ -761,6 +762,7 @@ async function main(): Promise<void> {
       createWorkVersionsRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main),
+      createWorkExportOdtRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.

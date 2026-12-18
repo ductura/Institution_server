@@ -8,6 +8,8 @@ export {
   type ExportRun,
 } from "./model.ts";
 export { renderWorkDocx, type WorkDocx, type WorkDocxInput } from "./work-docx.ts";
+export { renderOdt, ODT_TYPE } from "./odt.ts";
+export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
 export {
   renderSheetXlsx,
   sheetXlsxBytes,

@@ -1,0 +1,341 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
+import { buildExportModel, renderOdt, type ExportCover, type ExportLabels } from "./index.ts";
+import { crc32 } from "./zip.ts";
+
+const LABELS: ExportLabels = {
+  listing: "Ispis",
+  table: "Tablica",
+  image: "Slika",
+  source: "Izvor:",
+  imageUnavailable: "Slika nije dostupna.",
+  boxes: {
+    definition: "D",
+    theorem: "T",
+    lemma: "L",
+    corollary: "K",
+    example: "P",
+    remark: "N",
+    proof: "Dokaz",
+  },
+};
+const COVER: ExportCover = {
+  institution: "Izmišljeno sveučilište",
+  unit: "Izmišljeni fakultet",
+  workType: "Seminarski rad",
+  student: "Demo Student",
+  mentor: "Demo Mentor",
+  place: "Grad",
+  date: "prosinac 2026.",
+};
+const id = (n: number): NodeId =>
+  newNodeId(() => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`);
+const t = (text: string, marks: unknown[] = []) => ({ type: "text" as const, text, marks });
+const ATT = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+const sha = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
+
+/** A whole PNG of the given size: IHDR, one IDAT and IEND, each with its CRC. */
+function png(width: number, height: number): Uint8Array {
+  const chunk = (type: string, data: Uint8Array): Uint8Array => {
+    const out = new Uint8Array(12 + data.length);
+    const view = new DataView(out.buffer);
+    view.setUint32(0, data.length);
+    out.set(new TextEncoder().encode(type), 4);
+    out.set(data, 8);
+    view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+    return out;
+  };
+  const header = new Uint8Array(13);
+  new DataView(header.buffer).setUint32(0, width);
+  new DataView(header.buffer).setUint32(4, height);
+  header.set([8, 0, 0, 0, 0], 8);
+  const parts = [
+    Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a),
+    chunk("IHDR", header),
+    chunk("IDAT", Uint8Array.of(0)),
+    chunk("IEND", new Uint8Array(0)),
+  ];
+  return Uint8Array.from(parts.flatMap((p) => [...p]));
+}
+
+type Entry = { readonly method: number; readonly data: Uint8Array };
+/** The entries of a ZIP written by writeZip, in order, with their CRC checked. */
+function zipEntries(zip: Uint8Array): Map<string, Entry> {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const out = new Map<string, Entry>();
+  let at = 0;
+  while (view.getUint32(at, true) === 0x04034b50) {
+    const size = view.getUint32(at + 22, true);
+    const nameLen = view.getUint16(at + 26, true);
+    const name = new TextDecoder().decode(zip.subarray(at + 30, at + 30 + nameLen));
+    const data = zip.subarray(at + 30 + nameLen, at + 30 + nameLen + size);
+    expect(crc32(data)).toBe(view.getUint32(at + 14, true));
+    out.set(name, { method: view.getUint16(at + 8, true), data });
+    at += 30 + nameLen + size;
+  }
+  return out;
+}
+const text = (e: Map<string, Entry>, name: string): string =>
+  new TextDecoder().decode(e.get(name)?.data);
+
+/** Every start tag has its end tag in order: a cheap well-formedness check for the XML parts. */
+function expectBalanced(xml: string): void {
+  const stack: string[] = [];
+  for (const m of xml
+    .replace(/<\?[\s\S]*?\?>/g, "")
+    .matchAll(/<(\/?)([A-Za-z][\w:.-]*)[^>]*?(\/?)>/g)) {
+    if (m[3] === "/") continue;
+    if (m[1] === "/") expect(stack.pop()).toBe(m[2]);
+    else stack.push(m[2]!);
+  }
+  expect(stack).toEqual([]);
+}
+
+const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
+  ({ schemaVersion: 4, sources: [], nodes }) as unknown as CanonicalDocumentV4;
+const renderOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
+  renderOdt(buildExportModel(doc, LABELS), COVER, undefined, images);
+const contentOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
+  text(zipEntries(renderOf(doc, images)), "content.xml");
+
+const table = (n: number, extra: object = {}) => ({
+  type: "table" as const,
+  id: id(n),
+  rows: [
+    ["Grad", "Kućanstva", "Udio"],
+    ["Izmišljeni Grad", "", "12 %"],
+    ["", "", "9 <%>"],
+  ],
+  header: true,
+  stripes: true,
+  landscape: false,
+  headerFill: "#dce6f2",
+  title: "Kompostiranje",
+  source: "izrada autora",
+  ...extra,
+});
+const image = (n: number, extra: object = {}) => ({
+  type: "image" as const,
+  id: id(n),
+  widthPercent: 50,
+  align: "center" as const,
+  landscape: false,
+  ...extra,
+});
+
+describe("renderOdt package", () => {
+  const doc = docOf(
+    { type: "heading", id: id(1), level: 1, children: [t('Kompost <1> & "gradovi"')] },
+    {
+      type: "paragraph",
+      id: id(2),
+      children: [
+        t("a "),
+        t("b", ["bold", "sup"]),
+        t(" c", [{ type: "link", href: "https://primjer.hr/?a=1&b=2" }]),
+      ],
+    },
+    { type: "formula", id: id(3), tex: "x^{2}" },
+    { type: "pageBreak", id: id(4) },
+  );
+  const bytes = renderOf(doc);
+  const parts = zipEntries(bytes);
+
+  it("starts with a stored mimetype and has the ODF parts", () => {
+    expect([...parts.keys()]).toEqual([
+      "mimetype",
+      "META-INF/manifest.xml",
+      "meta.xml",
+      "styles.xml",
+      "content.xml",
+    ]);
+    expect(parts.get("mimetype")?.method).toBe(0);
+    expect(text(parts, "mimetype")).toBe("application/vnd.oasis.opendocument.text");
+    expect(text(parts, "META-INF/manifest.xml")).toContain(
+      'manifest:media-type="application/vnd.oasis.opendocument.text"',
+    );
+    for (const name of ["META-INF/manifest.xml", "meta.xml", "styles.xml", "content.xml"]) {
+      expectBalanced(text(parts, name));
+    }
+  });
+
+  it("is byte-identical for the same input", () => {
+    const hash = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
+    expect(hash(renderOf(doc))).toBe(hash(bytes));
+  });
+
+  it("escapes text, marks runs, links and prints the cover before the work", () => {
+    const content = text(parts, "content.xml");
+    expect(content).toContain("Kompost &lt;1&gt; &amp; &quot;gradovi&quot;");
+    expect(content.indexOf("Seminarski rad")).toBeLessThan(content.lastIndexOf("Kompost"));
+    expect(content).toContain('fo:font-weight="bold"');
+    expect(content).toContain('style:text-position="super 58%"');
+    expect(content).toContain('xlink:href="https://primjer.hr/?a=1&amp;b=2"');
+    expect(content).toContain('fo:break-before="page"');
+    expect(content).toContain("x^{2}<text:tab/>(1)");
+  });
+
+  it("writes line feeds, tabs and runs of spaces as ODF elements", () => {
+    const content = contentOf(docOf({ type: "paragraph", id: id(5), children: [t("a\nb\tc  d")] }));
+    expect(content).toContain('a<text:line-break/>b<text:tab/>c<text:s text:c="2"/>d');
+  });
+
+  it("takes page shape from the setup, not the document", () => {
+    const a5 = renderOdt(buildExportModel(doc, LABELS), COVER, {
+      widthTwips: 8391,
+      heightTwips: 11906,
+      marginTwips: 1134,
+    });
+    expect(text(zipEntries(a5), "styles.xml")).toContain('fo:page-width="5.8271in"');
+  });
+});
+
+describe("footnotes, lists and boxes", () => {
+  it("prints a footnote as an ODF note with its own formatting and link", () => {
+    const content = contentOf(
+      docOf({
+        type: "paragraph",
+        id: id(10),
+        children: [
+          t("Tekst"),
+          {
+            type: "footnote",
+            text: "Bilješka kurziv",
+            content: [t("Bilješka "), t("kurziv", ["italic"])],
+          },
+          t(" dalje"),
+        ],
+      }),
+    );
+    expect(content).toContain('<text:note text:id="ftn1" text:note-class="footnote">');
+    expect(content).toContain("<text:note-citation>1</text:note-citation>");
+    expect(content).toContain('<text:p text:style-name="Footnote">Bilješka ');
+    expect(content).toContain('fo:font-style="italic"');
+    expectBalanced(content);
+  });
+
+  it("indents each list level one step further", () => {
+    const item = (n: number, level?: 0 | 1 | 2) => ({
+      type: "bulletItem",
+      id: id(n),
+      ...(level === undefined ? {} : { level }),
+      children: [t(`s${n}`)],
+    });
+    const content = contentOf(docOf(item(20), item(21, 1), item(22, 2)));
+    expect(content).toContain('fo:margin-left="0.3937in"');
+    expect(content).toContain('fo:margin-left="0.6438in"');
+    expect(content).toContain('fo:margin-left="0.8938in"');
+    expect(content).toContain("◦ ");
+  });
+
+  it("prints code lines, boxes and quotes", () => {
+    const content = contentOf(
+      docOf(
+        { type: "codeBlock", id: id(30), caption: "Prosjek", children: [t("x = 1\ny = 2")] },
+        {
+          type: "box",
+          id: id(31),
+          kind: "theorem",
+          children: [{ type: "paragraph", id: id(32), children: [t("T")] }],
+        },
+        { type: "quote", id: id(33), children: [t("Citat")] },
+      ),
+    );
+    expect(content).toContain("Preformatted_20_Text");
+    expect(content).toContain("Ispis 1. Prosjek");
+    expect(content).toContain("T 1.");
+    expect(content).toContain('fo:margin-right="0.4924in"');
+  });
+});
+
+describe("table (contract v4 §5.1)", () => {
+  it("prints caption, repeated header, fills, stripes, merges, escaped cells and source", () => {
+    const content = contentOf(
+      docOf(
+        table(1, {
+          merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 2 }],
+          cellFills: [{ row: 1, column: 2, color: "#ffeecc" }],
+        }),
+      ),
+    );
+    expect(content).toContain("Tablica 1. Kompostiranje");
+    expect(content).toContain("Izvor: izrada autora");
+    expect(content).toContain("<table:table-header-rows>");
+    expect(content).toContain('table:number-columns-repeated="3"');
+    expect(content).toContain('table:number-columns-spanned="2" table:number-rows-spanned="2"');
+    expect(content.match(/<table:covered-table-cell\/>/g)).toHaveLength(3);
+    expect(content).toContain('fo:background-color="#dce6f2"');
+    expect(content).toContain('fo:background-color="#ffeecc"');
+    expect(content).toContain('fo:background-color="#f2f2f2"');
+    expect(content).toContain("9 &lt;%&gt;");
+    expectBalanced(content);
+    // Every row has three cells, covered or not.
+    for (const row of content.match(/<table:table-row>[\s\S]*?<\/table:table-row>/g) ?? []) {
+      expect((row.match(/<table:(?:covered-)?table-cell\b/g) ?? []).length).toBe(3);
+    }
+  });
+
+  it("has no header block without a header row", () => {
+    expect(contentOf(docOf(table(2, { header: false })))).not.toContain("table-header-rows");
+  });
+
+  it("puts a landscape table on its own landscape page and returns to portrait", () => {
+    const content = contentOf(
+      docOf(
+        { type: "paragraph", id: id(40), children: [t("prije")] },
+        table(41, { landscape: true }),
+        { type: "paragraph", id: id(42), children: [t("poslije")] },
+      ),
+    );
+    expect(content).toContain('style:master-page-name="Landscape"');
+    expect(content).toContain('style:master-page-name="Standard"');
+    expect(content.indexOf("Landscape")).toBeLessThan(content.indexOf("poslije"));
+  });
+});
+
+describe("image (contract v4 §5.2)", () => {
+  const bytes = png(40, 20);
+  const bound = { attachmentId: ATT, attachmentSha256: sha(bytes) };
+
+  it("embeds a verified picture sized to the text width, with caption and source", () => {
+    const zip = zipEntries(
+      renderOf(
+        docOf(image(50, { ...bound, title: "Graf", source: "autor" })),
+        new Map([[ATT, { bytes }]]),
+      ),
+    );
+    expect(zip.get("Pictures/image1.png")?.data).toEqual(bytes);
+    const content = text(zip, "content.xml");
+    expect(content).toContain('xlink:href="Pictures/image1.png"');
+    // 50 % of the 9070 twip text width of A4, and the 2:1 shape of the picture.
+    expect(content).toContain('svg:width="3.1493in" svg:height="1.5750in"');
+    expect(content).toContain("Slika 1. Graf");
+    expect(content).toContain("Izvor: autor");
+    expect(content).toContain('fo:text-align="center"');
+    expect(text(zip, "META-INF/manifest.xml")).toContain(
+      'manifest:full-path="Pictures/image1.png" manifest:media-type="image/png"',
+    );
+    expect(content).not.toContain("fo:clip");
+  });
+
+  it("crops by the share of each side", () => {
+    const content = contentOf(
+      docOf(image(51, { ...bound, crop: { left: 10, right: 0, top: 0, bottom: 50 } })),
+      new Map([[ATT, { bytes }]]),
+    );
+    expect(content).toContain('fo:clip="rect(0.0000in, 0.0000in, 0.1042in, 0.0417in)"');
+  });
+
+  it("prints the unavailable line for a missing, changed or unreadable picture", () => {
+    for (const images of [
+      undefined,
+      new Map([[ATT, { bytes: png(41, 20) }]]),
+      new Map([[ATT, { bytes: Uint8Array.of(1, 2, 3) }]]),
+    ]) {
+      const zip = zipEntries(renderOf(docOf(image(52, bound)), images));
+      expect([...zip.keys()].some((name) => name.startsWith("Pictures/"))).toBe(false);
+      expect(text(zip, "content.xml")).toContain("Slika nije dostupna.");
+    }
+  });
+});

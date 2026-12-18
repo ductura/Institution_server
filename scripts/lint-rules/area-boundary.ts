@@ -145,6 +145,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "merlinHr",
   }),
+  // IZVOZ-ODT-SRV: the ODT of a work prints the same words as its DOCX.
+  "server/http/work-export/odt.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "merlinHr",
+  }),
   // SRV-V13-RUTA-IZVOZ: the words the .pptx of a slides work prints.
   "server/http/work-export-slides/index.ts": Object.freeze({
     specifier: "../../../locales/index.ts",

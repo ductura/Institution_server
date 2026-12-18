@@ -57,6 +57,7 @@ function send(
               res.headers["content-type"] === "text/csv" ||
               res.headers["content-type"] === "text/calendar" ||
               res.headers["content-type"] === "application/pdf" ||
+              res.headers["content-type"] === "application/vnd.oasis.opendocument.text" ||
               String(res.headers["content-type"]).startsWith(
                 "application/vnd.openxmlformats-officedocument.",
               )
