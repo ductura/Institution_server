@@ -2210,6 +2210,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7153957738",
   },
+  // TIM-ROK-IZNIMKA-SRV (Ductus#2074): a work team's extension or late exception; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // NF-S-PRODULJ-SRV (Ductus#2064): a student's request for a longer deadline or a late submission; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/deadline-requests/route.ts": {
     methods: ["GET", "POST"],
