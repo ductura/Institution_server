@@ -216,7 +216,16 @@ export function createTotpRoutes(options: TotpRouteOptions): Route[] {
         const result = await options.status(token);
         if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (result.status !== "read") return fault(response, STATUS.id, "status_malformed");
-        return sendJson(response, 200, result.value);
+        // Only the published fields: which requirement applies stays the server's.
+        const { required, totp, webauthn, confirmed, recoveryCodesLeft, locked } = result.value;
+        return sendJson(response, 200, {
+          required,
+          totp,
+          webauthn,
+          confirmed,
+          recoveryCodesLeft,
+          locked,
+        });
       } catch (error) {
         return thrown(response, STATUS.id, error);
       }

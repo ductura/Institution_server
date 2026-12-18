@@ -265,6 +265,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'student_affiliation', '297-student-affiliation.sql'),
     ('identity', 'student_study_status', '346-student-study-status.sql'),
     ('identity', 'teacher_eligibility', '024-teacher-eligibility.sql'),
+    ('identity', 'teacher_second_factor_event', '397-teacher-second-factor-setting.sql'),
+    ('identity', 'teacher_second_factor_setting', '397-teacher-second-factor-setting.sql'),
     ('identity', 'totp_credential', '390-totp-second-factor.sql'),
     ('identity', 'totp_recovery_code', '390-totp-second-factor.sql'),
     ('identity', 'user_account', '020-identity-session.sql'),

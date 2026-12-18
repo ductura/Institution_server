@@ -129,6 +129,10 @@ describe("second factor status reader", () => {
   };
   const ROW = {
     required: true,
+    ...Object.fromEntries([
+      ["admin_required", true],
+      ["teacher_required", false],
+    ]),
     totp: "active",
     webauthn: false,
     confirmed: false,
@@ -141,6 +145,8 @@ describe("second factor status reader", () => {
       status: "read",
       value: {
         required: true,
+        adminRequired: true,
+        teacherRequired: false,
         totp: "active",
         webauthn: false,
         confirmed: false,
@@ -153,6 +159,8 @@ describe("second factor status reader", () => {
   it.each([
     [],
     [{ status: { ...ROW, totp: "other" } }],
+    [{ status: { ...ROW, ...Object.fromEntries([["teacher_required", "yes"]]) } }],
+    [{ status: { ...ROW, required: false } }],
     [{ status: { ...ROW, ...Object.fromEntries([["recovery_codes_left", -1]]) } }],
   ])("is unavailable for a malformed answer %#", async (...rows) => {
     expect(await reader(rows)(TOKEN)).toEqual({
