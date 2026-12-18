@@ -20,8 +20,8 @@
           "cache-control": "no-store"
         },
         "body": {
-          "title": "Izmišljeni naslov završnog rada",
-          "author": "Iva Izmišljena",
+          "title": "Primjer naslova završnog rada",
+          "author": "Iva Primjerić",
           "kind": "final",
           "pattern": "efzg-zavrsni",
           "exportSettings": {

@@ -86462,7 +86462,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.364.0",
+        "apiVersion": "1.365.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -86478,7 +86478,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.364.0",
+        "apiVersion": "1.365.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -132383,8 +132383,8 @@
         "cache-control": "no-store"
       },
       "body": {
-        "title": "Izmišljeni naslov završnog rada",
-        "author": "Iva Izmišljena",
+        "title": "Primjer naslova završnog rada",
+        "author": "Iva Primjerić",
         "kind": "final",
         "pattern": "efzg-zavrsni",
         "exportSettings": {
@@ -132478,8 +132478,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "title": "Izmišljeni naslov završnog rada",
-        "author": "Iva Izmišljena",
+        "title": "Primjer naslova završnog rada",
+        "author": "Iva Primjerić",
         "kind": "final"
       }
     },
@@ -132487,8 +132487,8 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "title": "Izmišljeni naslov završnog rada",
-        "author": "Iva Izmišljena",
+        "title": "Primjer naslova završnog rada",
+        "author": "Iva Primjerić",
         "kind": "final",
         "pattern": "auto",
         "exportSettings": null,
@@ -132523,8 +132523,8 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "title": "Izmišljeni naslov završnog rada",
-        "author": "Iva Izmišljena",
+        "title": "Primjer naslova završnog rada",
+        "author": "Iva Primjerić",
         "kind": "final",
         "pattern": "auto",
         "exportSettings": null,
@@ -132564,8 +132564,8 @@
       "status": 200,
       "contentType": "application/json",
       "body": {
-        "title": "Izmišljeni naslov završnog rada",
-        "author": "Iva Izmišljena",
+        "title": "Primjer naslova završnog rada",
+        "author": "Iva Primjerić",
         "kind": "final",
         "pattern": "efzg-zavrsni",
         "exportSettings": {
@@ -132601,7 +132601,7 @@
       "contentType": "application/json",
       "body": {
         "title": null,
-        "author": "Iva Izmišljena",
+        "author": "Iva Primjerić",
         "kind": "final",
         "pattern": "efzg-zavrsni",
         "exportSettings": {
@@ -196883,8 +196883,8 @@
         "cache-control": "no-store"
       },
       "body": {
-        "title": "Izmišljeni naslov završnog rada",
-        "author": "Iva Izmišljena",
+        "title": "Primjer naslova završnog rada",
+        "author": "Iva Primjerić",
         "kind": "final",
         "pattern": "efzg-zavrsni",
         "exportSettings": {
