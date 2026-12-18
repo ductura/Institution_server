@@ -57,6 +57,7 @@ describe("server/downloads public interface", () => {
       "runStudentDataExportPass",
       "slidesBodyKind",
       "studentDataExportTokenHash",
+      "texToOmml",
       "verifyPortableRecord",
       "writeZip",
     ]);

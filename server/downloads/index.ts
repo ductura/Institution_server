@@ -18,6 +18,7 @@ export {
   renderSheetXlsx,
   XLSX_TYPE,
   renderWorkDocx,
+  texToOmml,
   type ExportLabels,
   type SheetCsv,
 } from "./export/index.ts";

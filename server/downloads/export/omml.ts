@@ -96,8 +96,128 @@ const arg = (node: MathNode | undefined, tag: string): string =>
 const chr = (props: string, value: string): string =>
   wrap(props, `<m:chr m:val="${xmlEscape(value)}"/>`);
 
-function sequence(nodes: readonly Item[]): string {
-  return nodes.map((k) => (isNode(k) ? convert(k) : mathRun(k, "default"))).join("");
+const isEmptyGroup = (node: MathNode | undefined): boolean =>
+  node !== undefined && node.tag === "mrow" && node.kids.length === 0;
+
+// Code points of the signs that end the operand of an n-ary operator (a sum or an integral
+// takes what follows up to the next + - = or the like, as Word's own equation editor does).
+const OPERAND_END = new Set([
+  0x2b, 0x2d, 0x2212, 0x3d, 0x3c, 0x3e, 0xb1, 0x2264, 0x2265, 0x2260, 0x2248, 0x2c, 0x3b, 0x2192,
+]);
+const endsOperand = (item: Item): boolean =>
+  isNode(item) &&
+  item.tag === "mo" &&
+  [...textOf(item).trim()].length === 1 &&
+  OPERAND_END.has(codeOf(textOf(item).trim()));
+
+type NaryParts = {
+  readonly op: string;
+  readonly sub?: MathNode;
+  readonly sup?: MathNode;
+  readonly under: boolean;
+};
+
+/** A big operator with its limits, as Temml writes it (alone, in scripts or over and under). */
+function naryParts(item: Item): NaryParts | undefined {
+  if (!isNode(item)) return undefined;
+  const node =
+    item.tag === "mrow" && elements(item).length === 1 && item.kids.length === 1
+      ? elements(item)[0]!
+      : item;
+  const kids = elements(node);
+  const op = operatorChar(kids[0]);
+  if (node.tag === "mo") {
+    const own = textOf(node).trim();
+    return isNary(own) ? { op: own, under: false } : undefined;
+  }
+  if (op === undefined || !isNary(op)) return undefined;
+  switch (node.tag) {
+    case "msub":
+      return { op, ...(kids[1] ? { sub: kids[1] } : {}), under: false };
+    case "msup":
+      return { op, ...(kids[1] ? { sup: kids[1] } : {}), under: false };
+    case "msubsup":
+      return {
+        op,
+        ...(kids[1] ? { sub: kids[1] } : {}),
+        ...(kids[2] ? { sup: kids[2] } : {}),
+        under: false,
+      };
+    case "munder":
+      return { op, ...(kids[1] ? { sub: kids[1] } : {}), under: true };
+    case "mover":
+      return { op, ...(kids[1] ? { sup: kids[1] } : {}), under: true };
+    case "munderover":
+      return {
+        op,
+        ...(kids[1] ? { sub: kids[1] } : {}),
+        ...(kids[2] ? { sup: kids[2] } : {}),
+        under: true,
+      };
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The last atom of a group and what stands before it: a script binds to one letter, but Temml
+ * writes an mhchem element group (`CO`) as one identifier.
+ */
+function splitLast(node: MathNode): [MathNode | undefined, MathNode] {
+  if (node.tag === "mi") {
+    // An element symbol is a capital and the small letters after it (`Fe`, `O`): the last one
+    // is the atom the script belongs to; what stands before it stays unscripted.
+    const letters = [...textOf(node)];
+    let at = letters.length - 1;
+    while (at > 0 && !/^\p{Lu}$/u.test(letters[at]!)) at -= 1;
+    if (at < 1) return [undefined, node];
+    const mi = (text: string): MathNode => ({ tag: "mi", attrs: node.attrs, kids: [text] });
+    return [mi(letters.slice(0, at).join("")), mi(letters.slice(at).join(""))];
+  }
+  const parts = node.kids.filter((k) => !isNode(k) || k.tag !== "mspace");
+  const last = parts[parts.length - 1];
+  if (["mrow", "mpadded", "mstyle"].includes(node.tag) && last !== undefined && isNode(last)) {
+    const [rest, atom] = splitLast(last);
+    const before = parts.slice(0, -1);
+    const kids = rest === undefined ? before : [...before, rest];
+    return [kids.length === 0 ? undefined : { tag: node.tag, attrs: node.attrs, kids }, atom];
+  }
+  return [undefined, node];
+}
+
+function sequence(items: readonly Item[]): string {
+  // mhchem writes a script on an empty base (`{}_2`): it belongs to the atom before it.
+  const list: Item[] = [];
+  for (const item of items) {
+    const kids = isNode(item) ? elements(item) : [];
+    const previous = list[list.length - 1];
+    if (
+      isNode(item) &&
+      (item.tag === "msub" || item.tag === "msup" || item.tag === "msubsup") &&
+      isEmptyGroup(kids[0]) &&
+      previous !== undefined &&
+      isNode(previous)
+    ) {
+      const [rest, last] = splitLast(previous);
+      list.pop();
+      if (rest !== undefined) list.push(rest);
+      list.push({ tag: item.tag, attrs: item.attrs, kids: [last, ...kids.slice(1)] });
+    } else list.push(item);
+  }
+  let out = "";
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i]!;
+    const parts = naryParts(item);
+    if (parts === undefined) {
+      out += isNode(item) ? convert(item) : mathRun(item, "default");
+      continue;
+    }
+    let end = i + 1;
+    while (end < list.length && !endsOperand(list[end]!)) end += 1;
+    out += nary(parts, sequence(list.slice(i + 1, end)));
+    i = end - 1;
+  }
+  return out;
 }
 
 function operatorChar(node: MathNode | undefined): string | undefined {
@@ -106,18 +226,13 @@ function operatorChar(node: MathNode | undefined): string | undefined {
   return inner.tag === "mo" ? textOf(inner).trim() : undefined;
 }
 
-function nary(
-  op: string,
-  sub: MathNode | undefined,
-  sup: MathNode | undefined,
-  under: boolean,
-): string {
+function nary(parts: NaryParts, body: string): string {
   const props =
-    `<m:naryPr><m:chr m:val="${xmlEscape(op)}"/><m:limLoc m:val="${under ? "undOvr" : "subSup"}"/>` +
-    (sub === undefined ? '<m:subHide m:val="1"/>' : "") +
-    (sup === undefined ? '<m:supHide m:val="1"/>' : "") +
+    `<m:naryPr><m:chr m:val="${xmlEscape(parts.op)}"/><m:limLoc m:val="${parts.under ? "undOvr" : "subSup"}"/>` +
+    (parts.sub === undefined ? '<m:subHide m:val="1"/>' : "") +
+    (parts.sup === undefined ? '<m:supHide m:val="1"/>' : "") +
     "</m:naryPr>";
-  return wrap("nary", `${props}${arg(sub, "sub")}${arg(sup, "sup")}<m:e/>`);
+  return wrap("nary", `${props}${arg(parts.sub, "sub")}${arg(parts.sup, "sup")}${wrap("e", body)}`);
 }
 
 function table(node: MathNode): string {
@@ -161,10 +276,16 @@ function convert(node: MathNode): string {
     case "mstyle":
     case "mpadded":
     case "semantics":
-    case "menclose":
     case "mtd":
       return sequence(node.kids);
+    case "menclose":
+      // A box is Word's border box; any other notation (strike, circle...) has no object here.
+      if (node.attrs.notation !== "box") throw new Error("unsupported menclose notation");
+      return wrap("borderBox", wrap("e", sequence(node.kids)));
     case "mrow":
+      // Temml writes \boxed as a group with a CSS border.
+      if ((node.attrs.style ?? "").includes("border:"))
+        return wrap("borderBox", wrap("e", sequence(node.kids)));
       return delimited(node) ?? sequence(node.kids);
     case "mi": {
       const text = textOf(node);
@@ -177,7 +298,8 @@ function convert(node: MathNode): string {
     case "mtext":
       return mathRun(textOf(node), "text");
     case "mspace":
-      return mathRun(" ", "default");
+      // Temml writes a zero-width space after an mhchem atom; only a real width is a space.
+      return node.attrs.width === undefined ? "" : mathRun(" ", "default");
     case "mfrac": {
       const bar =
         node.attrs.linethickness !== undefined && Number.parseFloat(node.attrs.linethickness) === 0;
@@ -198,21 +320,11 @@ function convert(node: MathNode): string {
     case "msub":
       return wrap("sSub", `${arg(kids[0], "e")}${arg(kids[1], "sub")}`);
     case "msubsup": {
-      const op = operatorChar(kids[0]);
-      if (op !== undefined && isNary(op)) return nary(op, kids[1], kids[2], false);
       return wrap("sSubSup", `${arg(kids[0], "e")}${arg(kids[1], "sub")}${arg(kids[2], "sup")}`);
     }
     case "munder":
     case "mover":
     case "munderover": {
-      const op = operatorChar(kids[0]);
-      if (op !== undefined && isNary(op)) {
-        return node.tag === "munder"
-          ? nary(op, kids[1], undefined, true)
-          : node.tag === "mover"
-            ? nary(op, undefined, kids[1], true)
-            : nary(op, kids[1], kids[2], true);
-      }
       const accent = operatorChar(kids[1]);
       // Temml writes \hat, \vec, \bar and \dot as a small, non-stretchy mark over the base.
       const accentMark = kids[1]?.tag === "mo" && kids[1].attrs.stretchy === "false";

@@ -41,6 +41,7 @@ import {
   buildExportModel,
   createSnapshotPdf,
   renderDocx,
+  texToOmml,
   type ExportLabels,
 } from "../../downloads/index.ts";
 
@@ -494,7 +495,8 @@ function readInline(
     } else if (child.type === "text") {
       const lang = child.marks.find((mark) => typeof mark !== "string" && mark.type === "lang");
       runs.push({ text: child.text, ...(lang && "lang" in lang ? { lang: lang.lang } : {}) });
-    } else if (child.type === "inlineFormula") runs.push({ text: "", equation: true });
+    } else if (child.type === "inlineFormula")
+      runs.push({ text: "", equation: true, shown: shownOf(child.tex) });
     else if (child.type === "footnote") {
       reading.notes.push(child.text);
       runs.push({ text: "", note: reading.notes.length });
@@ -636,11 +638,26 @@ function coverOf(snapshot: ExportSnapshot): Expected[] {
 }
 
 const sameRun = (a: DocxRun | undefined, b: DocxRun | undefined): boolean =>
-  a !== undefined && b !== undefined && a.text === b.text && a.lang === b.lang && a.note === b.note;
+  a !== undefined &&
+  b !== undefined &&
+  a.text === b.text &&
+  a.lang === b.lang &&
+  a.note === b.note &&
+  a.equation === b.equation &&
+  a.shown === b.shown;
 
 /** A block formula prints as its TeX, a tab and its number in brackets (degraded). */
 function formulaLine(tex: string, text: string): boolean {
   return text.startsWith(`${tex}\t(`) && /^\d+\)$/u.test(text.slice(tex.length + 2));
+}
+
+/** The characters of the equation the export writes for a TeX source (what Word shows). */
+function shownOf(tex: string): string {
+  const omml = texToOmml(tex, false);
+  if (omml === null) throw new Error(`no equation for ${tex}`);
+  return [...omml.matchAll(/<m:t[^>]*>(.*?)<\/m:t>/gs)]
+    .map((t) => unescapeXml(t[1] ?? ""))
+    .join("");
 }
 
 /**
@@ -654,6 +671,7 @@ function formulaRuns(tex: string, runs: readonly DocxRun[]): boolean {
     runs.length === 4 &&
     a!.text === "\t" &&
     b!.equation === true &&
+    b!.shown === shownOf(tex) &&
     c!.text === "\t" &&
     /^\(\d+\)$/u.test(d!.text)
   );
@@ -1163,6 +1181,31 @@ describe("a deliberate difference fails the check (SRV-1512 acceptance 2)", () =
         expect.stringMatching(/^docx node 9 \(codeBlock\) caption: expected caption /u),
       ]);
     }
+  });
+
+  it("in the DOCX: a block or inline equation that is not the author's formula", async () => {
+    const good = await channels();
+    const docx = docxOf(good.snapshot, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) => (b.kind === "formula" ? { ...b, tex: "V = a + b + h" } : b)),
+    }));
+    expect(await compareDisplayChannels({ ...good, docx })).toEqual([
+      expect.stringMatching(/^docx node 6 \(formula\): expected formula /u),
+    ]);
+    const inline = docxOf(good.snapshot, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) =>
+        b.kind === "paragraph"
+          ? {
+              ...b,
+              runs: b.runs.map((r) =>
+                r.formula === undefined ? r : { ...r, formula: "C:N \\approx 31" },
+              ),
+            }
+          : b,
+      ),
+    }));
+    expect(await compareDisplayChannels({ ...good, docx: inline })).not.toEqual([]);
   });
 
   it("in the DOCX bytes: an archive cut before its central directory", async () => {

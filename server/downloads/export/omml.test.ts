@@ -124,6 +124,49 @@ describe("texToOmml", () => {
   });
 });
 
+/** The characters of each run, between brackets, with the run properties left out. */
+const flat = (xml: string | null): string =>
+  (xml ?? "")
+    .replace(/<w:rPr>.*?<\/w:rPr>/g, "")
+    .replace(/<m:r>(?:<m:rPr>.*?<\/m:rPr>)?<m:t[^>]*>(.*?)<\/m:t><\/m:r>/g, "[$1]");
+
+describe("structure of the objects", () => {
+  it("puts a subscript on the last atom of an mhchem group, base H and index 2", () => {
+    expect(flat(texToOmml("\\ce{H2O}", false))).toBe(
+      "<m:oMath><m:sSub><m:e>[H]</m:e><m:sub>[2]</m:sub></m:sSub>[O]</m:oMath>",
+    );
+    expect(flat(texToOmml("\\ce{CO2}", false))).toBe(
+      "<m:oMath>[C]<m:sSub><m:e>[O]</m:e><m:sub>[2]</m:sub></m:sSub></m:oMath>",
+    );
+    expect(flat(texToOmml("\\ce{Fe^{3+}}", false))).toContain(
+      "<m:sSup><m:e>[Fe]</m:e><m:sup>[3][+]</m:sup></m:sSup>",
+    );
+    expect(texToOmml("\\ce{H2SO4}", false)).not.toContain("<m:e></m:e>");
+  });
+
+  it("takes the operand of a sum into the n-ary object", () => {
+    const xml = flat(texToOmml("\\sum_{i=1}^{n} i^{2} + 1", false));
+    expect(xml).toContain("<m:sub>[i][=][1]</m:sub><m:sup>[n]</m:sup>");
+    expect(xml).toContain(
+      "<m:e><m:sSup><m:e>[i]</m:e><m:sup>[2]</m:sup></m:sSup></m:e></m:nary>[+][1]",
+    );
+  });
+
+  it("takes the integrand of an integral into the n-ary object", () => {
+    const xml = flat(texToOmml("\\int_0^1 f(x)\\,dx = 1", false));
+    expect(xml).toMatch(/<m:nary>.*<m:e>.*\[f\].*\[d\]\[x\]<\/m:e><\/m:nary>\[=\]\[1\]/);
+    expect(flat(texToOmml("\\int f", false))).toContain("<m:e>[f]</m:e></m:nary>");
+  });
+
+  it("keeps a box as a border box and falls back to LaTeX for what it cannot draw", () => {
+    expect(flat(texToOmml("\\boxed{x}", false))).toBe(
+      "<m:oMath><m:borderBox><m:e>[x]</m:e></m:borderBox></m:oMath>",
+    );
+    expect(texToOmml("\\fbox{x}", false)).toContain("<m:borderBox>");
+    expect(texToOmml("\\cancel{x}", false)).toBeNull();
+  });
+});
+
 describe("formulas in the DOCX", () => {
   const doc: CanonicalDocumentV4 = {
     schemaVersion: 4,
