@@ -46,7 +46,7 @@ SELECT lives_ok(format($$ UPDATE institution.institution_role SET grant_reason =
 UPDATE institution.institution_role SET grant_reason = NULL WHERE user_id = pg_temp.id('vesna');
 
 SELECT is(
-  (SELECT format('%s|%s|%s|%s', p.prosecdef, p.proowner::regrole, p.provolatile, array_to_string(p.proconfig, ','))
+  (SELECT format('%s|%s|%s|%s', p.prosecdef::text, p.proowner::regrole, p.provolatile, array_to_string(p.proconfig, ','))
      FROM pg_proc p WHERE p.oid = 'institution.role_in_force(institution.institution_role)'::regprocedure),
   'false|ductus_identity|s|search_path=""',
   'the predicate is a stable invoker function of the identity role with an empty search_path');
@@ -57,6 +57,7 @@ SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text || ' ' || r.rolname FROM pg_proc p
       CROSS JOIN (SELECT rolname::text FROM pg_roles WHERE NOT rolsuper UNION ALL SELECT 'public') r
       WHERE p.prosrc ~ 'institution\.role_in_force\(' AND NOT p.prosecdef
+        AND p.pronamespace <> pg_my_temp_schema()
         AND has_function_privilege(r.rolname, p.oid, 'EXECUTE')
         AND NOT has_function_privilege(r.rolname, 'institution.role_in_force(institution.institution_role)'::regprocedure,
                                        'EXECUTE') $$,
