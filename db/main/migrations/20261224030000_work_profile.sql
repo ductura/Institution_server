@@ -196,8 +196,15 @@ BEGIN
          (institution_id, assignment_id, student_id, title, author, kind, pattern, export_settings)
   VALUES (v_institution, p_assignment_id, v_user, v_title, v_author, v_kind, v_pattern, v_export)
   ON CONFLICT (assignment_id, student_id) DO UPDATE
-    SET title = excluded.title, author = excluded.author, kind = excluded.kind,
-        pattern = excluded.pattern, export_settings = excluded.export_settings,
+    -- Only the fields the patch names, against the row as it stands now: a
+    -- concurrent patch or a rules change that cleared the export settings is
+    -- not overwritten with what this call read before.
+    SET title = CASE WHEN p_patch ? 'title' THEN excluded.title ELSE w.title END,
+        author = CASE WHEN p_patch ? 'author' THEN excluded.author ELSE w.author END,
+        kind = CASE WHEN p_patch ? 'kind' THEN excluded.kind ELSE w.kind END,
+        pattern = CASE WHEN p_patch ? 'pattern' THEN excluded.pattern ELSE w.pattern END,
+        export_settings = CASE WHEN p_patch ? 'exportSettings' OR v_rules_changed
+                               THEN excluded.export_settings ELSE w.export_settings END,
         updated_at = clock_timestamp();
 
   RETURN QUERY SELECT * FROM institution.work_profile_row(p_assignment_id, v_user);

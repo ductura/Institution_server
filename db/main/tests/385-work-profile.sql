@@ -12,7 +12,7 @@ SET LOCAL lc_messages TO 'C';
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
 \ir fixtures/mentorship.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
-SELECT plan(49);
+SELECT plan(56);
 
 CREATE FUNCTION pg_temp.profile(p_actor text, p_work text, p_student text) RETURNS text
 LANGUAGE sql AS $$
@@ -113,12 +113,23 @@ FROM (VALUES ('{}', 'an empty patch is refused'),
              ('{"pattern": null}', 'the pattern cannot be cleared'),
              ('{"pattern": "Demo Struktura"}', 'a pattern outside the slug shape is refused'),
              ('{"exportSettings": "demo"}', 'export settings that are no object are refused'),
-             ('{"rules": {"mode": "other"}}', 'other rules without a profile are refused')) AS cases(p, description);
+             ('{"rules": {"mode": "other"}}', 'other rules without a profile are refused'),
+             ('{"title": 5}', 'a title that is no string is refused'),
+             ('{"rules": "unit"}', 'rules that are no object are refused'),
+             ('{"rules": {"profileId": "demo-profil-b"}}', 'rules without a mode are refused'),
+             ('{"rules": {"mode": "unit", "extra": 1}}', 'an unknown key in the rules is refused'),
+             ('{"colour": "demo"}', 'an unknown key is refused')) AS cases(p, description);
 SELECT is(substr(pg_temp.patch('ana', 'z1', format('{"exportSettings": {"x": "%s"}}', repeat('a', 8200))), 1, 5),
   'ZD422', 'export settings above 8 KiB are refused');
 SELECT is((SELECT coalesce(title, '-') || ':' || pattern || ':' || export_settings::text
              FROM institution.work_profile WHERE assignment_id = pg_temp.id('z1') AND student_id = pg_temp.id('ana')),
   '-:auto:{"font": "demo"}', 'the refused inputs changed nothing');
+
+-- 7. A patch changes only the fields it names.
+SELECT is(pg_temp.patch('ana', 'z1', '{"title": "Demo Naslov"}'),
+  'Demo Naslov|Demo Autor|seminar|auto|{"font": "demo"}|unit|-', 'a patch keeps the fields it does not name');
+SELECT is(pg_temp.patch('ana', 'z1', '{"kind": null, "exportSettings": null}'),
+  'Demo Naslov|Demo Autor|-|auto|-|unit|-', 'the kind and the export settings are cleared with null');
 
 SELECT * FROM finish();
 ROLLBACK;
