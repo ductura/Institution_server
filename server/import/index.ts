@@ -13,6 +13,8 @@ export {
   type DocxImportPreviewV4,
   type DocxRead,
   type DocxReadV4,
+  type ExtractedImage,
+  type ImageAttachment,
 } from "./docx/index.ts";
 export { importFormatOf, type ImportReaderFormat } from "./format.ts";
 export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";

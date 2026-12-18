@@ -56,3 +56,9 @@ Tablica v4: `rows` je niz redaka jednake širine s čistim tekstom ćelija (praz
 ## Granica
 
 Pregled se još ne može potvrditi: baza prima samo manifest v1. Uvoz u rad i dalje ide kroz `work.imports.post` i `work.imports.confirm.post` (dokument v2). Pohrana i potvrda manifesta v2 su zaseban korak.
+
+## Pregled sa slikama: `work.imports.preview-images.post` (UVOZ-SLIKA-SRV)
+
+`POST /api/v1/works/{documentId}/imports/preview-images`: isti ulaz, ista vrata i iste greške kao pregled iznad, koji ostaje nepromijenjen (proširenje njegova odgovora lomi ugovor). Razlika: PNG i JPEG slike iz DOCX-a spremaju se kao privici rada istim putem kao `work.attachment.post` (bez metapodataka, uz ograničenja veličine i kvotu rada), a `content` ima blok `image` iza odlomka koji ga je sadržavao: `attachmentId`, `attachmentSha256`, `widthPercent` (20 do 100, iz veličine u Wordu), `align: center`. Alt tekst iz DOCX-a se ne prenosi: dokument v4 nema polje za alt tekst, a `title` je vidljiv naslov slike (Word često sam upiše generirani opis). Dodavanje polja `alt` je odluka o ugovoru dokumenta (vlasnik).
+
+Granice: slika do 5 MiB, najviše 50 različitih slika i 20 MiB po datoteci. Slika koju spremanje ne prihvaća (drugi tip, GIF/EMF/SVG, slika vezana izvana, preko granice, kvota rada) ostaje u `omitted` kao `image`. Jedini zapis je privitak (samo dodavanje; isti bajtovi su isti privitak); sam uvoz se još ne sprema.
