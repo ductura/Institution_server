@@ -1,0 +1,241 @@
+import { describe, expect, it } from "vitest";
+
+import { sanitizeSvg, SVG_MAX_BYTES, SVG_MAX_ELEMENTS, SVG_MAX_USES } from "./sanitize.ts";
+
+const NS = 'xmlns="http://www.w3.org/2000/svg"';
+const XLINK = 'xmlns:xlink="http://www.w3.org/1999/xlink"';
+const bytes = (text: string) => Buffer.from(text, "utf8");
+const svg = (inner: string, attributes = 'viewBox="0 0 100 50"') =>
+  bytes(`<svg ${NS} ${XLINK} ${attributes}>${inner}</svg>`);
+const clean = (input: Uint8Array) => {
+  const result = sanitizeSvg(input);
+  if (result === undefined) throw new Error("refused");
+  return { ...result, text: result.bytes.toString("utf8") };
+};
+
+/** Nothing that runs, fetches or links outside the file may remain. */
+function expectInert(output: string) {
+  const text = output.replace(` ${NS}`, "");
+  expect(text).not.toMatch(/<script|foreignObject|<image|<iframe|<style|<animate|<set\b/iu);
+  expect(text).not.toMatch(/\son[a-z]+=/iu);
+  expect(text).not.toMatch(/javascript|vbscript|data:|https?:|file:|\/\/evil/iu);
+  expect(text).not.toMatch(/url\((?!#)/iu);
+  expect(text).not.toMatch(/<!DOCTYPE|<!ENTITY|<\?|<!--/iu);
+  expect(text).not.toMatch(/xlink:href/iu);
+}
+
+describe("an ordinary drawing", () => {
+  it("keeps shapes, text, gradients and local references and reads the natural size", () => {
+    const input = svg(
+      '<defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient>' +
+        '<path id="p" d="M0 0L10 10"/></defs>' +
+        '<g transform="translate(1,2)"><rect width="10" height="5" fill="url(#g)" style="stroke:#000;stroke-width:2"/>' +
+        '<use xlink:href="#p" x="5"/><text x="1" y="2">A &amp; B &lt; C</text></g>',
+    );
+    const result = clean(input);
+    expect(result.removedParts).toBe(0);
+    expect(result.pixelWidth).toBe(100);
+    expect(result.pixelHeight).toBe(50);
+    expect(result.text).toBe(
+      `<svg ${NS} viewBox="0 0 100 50"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient>` +
+        '<path id="p" d="M0 0L10 10"/></defs><g transform="translate(1,2)">' +
+        '<rect width="10" height="5" fill="url(#g)" style="stroke:#000;stroke-width:2"/>' +
+        '<use href="#p" x="5"/><text x="1" y="2">A &amp; B &lt; C</text></g></svg>',
+    );
+  });
+
+  it("takes width and height in px before the viewBox and rounds up", () => {
+    expect(clean(svg("", 'width="10.2px" height="3" viewBox="0 0 1 1"'))).toMatchObject({
+      pixelWidth: 11,
+      pixelHeight: 3,
+    });
+    expect(clean(svg("", 'width="50%" height="3em"'))).toMatchObject({
+      pixelWidth: null,
+      pixelHeight: null,
+    });
+    expect(clean(svg("", 'viewBox="0 0 30000 10"'))).toMatchObject({ pixelWidth: null });
+  });
+
+  it("drops the public DOCTYPE editors write and a byte order mark", () => {
+    const input = bytes(
+      '\ufeff<?xml version="1.0" encoding="UTF-8"?>\n<!-- editor -->\n' +
+        '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">' +
+        `<svg ${NS}><circle r="1"/></svg>`,
+    );
+    const result = clean(input);
+    expect(result.text).toBe(`<svg ${NS}><circle r="1"/></svg>`);
+    expect(result.removedParts).toBe(1);
+  });
+
+  it("is a fixed point: sanitizing the output again changes nothing", () => {
+    const first = clean(
+      svg(
+        '<script>alert(1)</script><g onclick="x()"><text>\t a\r\nb "c" </text>' +
+          '<rect style="fill:red;behavior:url(x.htc)" title="&#9;x&quot;"/></g>',
+      ),
+    );
+    const second = clean(first.bytes);
+    expect(second.text).toBe(first.text);
+    expect(second.removedParts).toBe(0);
+  });
+});
+
+describe("hostile SVG", () => {
+  const cases: [string, string][] = [
+    ["script element", "<script>alert(document.cookie)</script>"],
+    [
+      "script in another prefix",
+      '<s:script xmlns:s="http://www.w3.org/2000/svg">alert(1)</s:script>',
+    ],
+    ["script with CDATA", "<script><![CDATA[alert(1)]]></script>"],
+    ["event attribute", '<rect onload="alert(1)" onmouseover="alert(2)" width="1" height="1"/>'],
+    ["event on the root child g", '<g onclick="alert(1)"><circle r="1"/></g>'],
+    [
+      "foreignObject with HTML",
+      '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml"><iframe src="javascript:alert(1)"/></div></foreignObject>',
+    ],
+    ["javascript link", '<a xlink:href="javascript:alert(1)"><circle r="1"/></a>'],
+    ["javascript link with SVG 2 href", '<a href="javascript:alert(1)"><text>x</text></a>'],
+    ["encoded javascript href", '<use href="&#106;avascript:alert(1)"/>'],
+    ["external use", '<use xlink:href="https://evil.invalid/sprite.svg#a"/>'],
+    ["data use", '<use href="data:image/svg+xml;base64,PHN2Zy8+#a"/>'],
+    ["external image", '<image href="https://evil.invalid/track.png" width="1" height="1"/>'],
+    ["data image", '<image xlink:href="data:image/svg+xml,&lt;svg onload=alert(1)&gt;"/>'],
+    ["file image", '<image href="file:///etc/passwd"/>'],
+    [
+      "style element with import",
+      "<style>@import url(https://evil.invalid/x.css); rect{fill:url(https://evil.invalid/a)}</style>",
+    ],
+    ["external fill", '<rect fill="url(https://evil.invalid/p.svg#g)" width="1" height="1"/>'],
+    ["external url in style", '<rect style="fill:url(//evil.invalid/x#g);stroke:red" width="1"/>'],
+    ["css escape in style", '<rect style="fill:u\\72l(https://evil.invalid/x)" width="1"/>'],
+    ["css comment trick", '<rect style="fill:u/**/rl(https://evil.invalid/x)" width="1"/>'],
+    ["css expression", '<rect style="width:expression(alert(1))" fill="red"/>'],
+    ["data url in mask", '<rect mask="url(data:image/svg+xml;base64,AAAA)"/>'],
+    [
+      "animate rewriting a link",
+      '<a><animate attributeName="href" to="javascript:alert(1)"/><text>x</text></a>',
+    ],
+    ["set rewriting a link", '<set attributeName="xlink:href" to="javascript:alert(1)"/>'],
+    ["feImage in a filter", '<filter id="f"><feImage href="https://evil.invalid/x.png"/></filter>'],
+    [
+      "iframe in an HTML namespace",
+      '<iframe xmlns="http://www.w3.org/1999/xhtml" src="https://evil.invalid"/>',
+    ],
+    ["handler and listener", '<handler type="text/javascript">alert(1)</handler>'],
+    [
+      "unknown namespace attribute",
+      '<rect xmlns:ev="http://www.w3.org/2001/xml-events" ev:event="click" width="1"/>',
+    ],
+    ["xml:base", '<g xml:base="https://evil.invalid/"><use href="#a"/></g>'],
+  ];
+
+  it.each(cases)("%s: nothing that runs or fetches is kept", (_name, inner) => {
+    const result = sanitizeSvg(svg(inner));
+    if (result === undefined) return; // a refusal is as safe as a clean file
+    expectInert(result.bytes.toString("utf8"));
+    expect(result.removedParts).toBeGreaterThan(0);
+  });
+
+  it("drops comments, which the reader never passes on", () => {
+    const result = clean(svg('<!-- <script>alert(1)</script> --><circle r="1"/>'));
+    expect(result.text).toBe(`<svg ${NS} viewBox="0 0 100 50"><circle r="1"/></svg>`);
+  });
+
+  it("keeps the drawing inside a dropped link", () => {
+    const result = clean(svg('<a href="https://primjer.invalid"><circle r="1"/></a>'));
+    expect(result.text).toBe(`<svg ${NS} viewBox="0 0 100 50"><circle r="1"/></svg>`);
+    expect(result.removedParts).toBe(1);
+  });
+
+  it("drops editor metadata and other namespaces, which may name the author", () => {
+    const result = clean(
+      svg(
+        '<metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">Ana Izmišljena</rdf:RDF></metadata>' +
+          '<i:pgf xmlns:i="http://ns.adobe.com/AdobeIllustrator/10.0/">AAAA</i:pgf>' +
+          '<path xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" inkscape:label="Ana" d="M0 0"/>',
+      ),
+    );
+    expect(result.text).toBe(`<svg ${NS} viewBox="0 0 100 50"><path d="M0 0"/></svg>`);
+    expect(result.removedParts).toBe(3);
+  });
+
+  it.each([
+    [
+      "internal DTD subset",
+      `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY a "aaaa">]><svg ${NS}>&a;</svg>`,
+    ],
+    [
+      "billion laughs",
+      `<!DOCTYPE lolz [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;&lol;">]><svg ${NS}>&lol2;</svg>`,
+    ],
+    [
+      "external entity",
+      `<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg ${NS}><text>&xxe;</text></svg>`,
+    ],
+    ["system DOCTYPE", `<!DOCTYPE svg SYSTEM "https://evil.invalid/x.dtd"><svg ${NS}/>`],
+    ["undeclared entity", `<svg ${NS}><text>&nbsp;</text></svg>`],
+    ["root that is not svg", `<html xmlns="http://www.w3.org/1999/xhtml"><svg ${NS}/></html>`],
+    ["svg without the SVG namespace", "<svg><script>alert(1)</script></svg>"],
+    ["HTML disguised as SVG", "<svg/onload=alert(1)>"],
+    ["two roots", `<svg ${NS}/><svg ${NS}/>`],
+    ["unclosed", `<svg ${NS}><g>`],
+    ["UTF-16", ""],
+    ["not UTF-8", ""],
+    ["encoding other than UTF-8", `<?xml version="1.0" encoding="ISO-8859-1"?><svg ${NS}/>`],
+    ["empty", ""],
+  ])("refuses %s", (name, text) => {
+    const input =
+      name === "UTF-16"
+        ? Buffer.from(`\ufeff<svg ${NS}/>`, "utf16le")
+        : name === "not UTF-8"
+          ? Buffer.concat([
+              bytes(`<svg ${NS}><text>`),
+              Buffer.from([0xc3, 0x28]),
+              bytes("</text></svg>"),
+            ])
+          : bytes(text);
+    expect(sanitizeSvg(input)).toBeUndefined();
+  });
+
+  it("refuses nesting deeper than 64", () => {
+    expect(sanitizeSvg(svg("<g>".repeat(70) + "</g>".repeat(70)))).toBeUndefined();
+  });
+
+  it("refuses more than SVG_MAX_ELEMENTS elements, counted before anything is dropped", () => {
+    expect(sanitizeSvg(svg("<x/>".repeat(SVG_MAX_ELEMENTS + 1)))).toBeUndefined();
+    expect(sanitizeSvg(svg("<circle/>".repeat(SVG_MAX_ELEMENTS)))).toBeDefined();
+  });
+
+  it("refuses more than SVG_MAX_BYTES before reading anything", () => {
+    const pad = "<circle/>".repeat(Math.ceil(SVG_MAX_BYTES / 9));
+    expect(sanitizeSvg(svg(pad))).toBeUndefined();
+    const filler = " ".repeat(SVG_MAX_BYTES - svg("").length);
+    expect(sanitizeSvg(svg(filler))).toBeDefined();
+  });
+
+  it("keeps no use that points to a use, to itself or outside, and at most SVG_MAX_USES", () => {
+    const nested = clean(
+      svg(
+        '<g id="a"><circle r="1"/></g><g id="b"><use href="#a"/><use href="#a"/></g>' +
+          '<use href="#b"/><g id="c"><use href="#c"/></g><use id="d" href="#a"/><use href="#d"/><use href="#none"/>',
+      ),
+    );
+    expect(nested.text).toBe(
+      `<svg ${NS} viewBox="0 0 100 50"><g id="a"><circle r="1"/></g><g id="b"><use href="#a"/><use href="#a"/></g>` +
+        '<g id="c"/><use id="d" href="#a"/></svg>',
+    );
+    expect(nested.removedParts).toBe(4);
+    const many = clean(
+      svg('<path id="p" d="M0 0"/>' + '<use href="#p"/>'.repeat(SVG_MAX_USES + 5)),
+    );
+    expect(many.text.match(/<use /gu)).toHaveLength(SVG_MAX_USES);
+    expect(many.removedParts).toBe(5);
+  });
+
+  it("keeps one id once: a second element with the same id loses it", () => {
+    const result = clean(svg('<path id="p" d="M0 0"/><circle id="p" r="1"/><use href="#p"/>'));
+    expect(result.text).toContain('<circle r="1"/>');
+    expect(result.removedParts).toBe(1);
+  });
+});

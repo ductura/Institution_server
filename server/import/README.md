@@ -6,6 +6,8 @@ Uvoz datoteka u rad prema [Karti servera](../../docs/server-map.md).
 
 Čita primljenu datoteku i od nje gradi pregled uvoza: dokument Ducture (shema v2), tragove i manifest `ductus-import-manifest-v1` s tri hasha (SRV-1803, plan M8.2; ugovor [import-contract](../../docs/adr/import-contract.md)). Čitači: DOCX (`docx/`), PDF (`pdf/`) i ODT (`odt/`, ADR [manifest uvoza v2](../../docs/adr/import-manifest-v2.md); manifest v2 i ruta za ODT čekaju korak 1 ADR-a). DOCX se čita i u dokument v4 s fusnotama, tablicama i popisom izostavljenog, uz manifest `ductus-import-manifest-v2` (`prepareDocxImportV4`, ruta `.../imports/preview`, ADR §5). Čitač se bira po sadržaju (`importFormatOf`), nikad po nazivu. Ništa iz datoteke se ne pokreće, ne otvara ni ne dohvaća.
 
+`svg/` (SLIKA-SVG-SRV): `sanitizeSvg` čita učitanu SVG sliku istim strogim XML čitačem kao DOCX (DTD i entiteti se nikad ne proširuju; dopušten je i odbačen samo javni SVG 1.0/1.1 DOCTYPE bez unutarnjeg podskupa) i ponovno je piše s popisa dopuštenog: samo elementi crteža i prezentacijski atributi. Odbacuju se `script`, `foreignObject`, `image`, `style`, animacije, atributi događaja, svaka poveznica koja nije `#id` iste datoteke, svaki CSS `url()` osim `url(#id)`, CSS escapeovi, komentari, metapodaci i elementi drugih imenskih prostora (npr. podaci uređivača s imenom autora). Granice: `SVG_MAX_BYTES` (512 KiB) prije i poslije, 10 000 elemenata, dubina 64, 64 atributa po elementu, najviše 256 `use` koji ne smiju pokazivati na element s `use`. Odgovor broji uklonjene dijelove (`removedParts`); ponovna sanitizacija izlaza daje iste bajtove.
+
 ## Tko ga zove
 
 `http` (rute `POST /api/v1/works/{documentId}/imports`, `.../imports/preview` i `.../imports/{importId}/confirm`, `server/http/import`).

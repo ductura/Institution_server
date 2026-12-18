@@ -19,3 +19,5 @@ export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";
 export { hasPdfHeader, preparePdfImport } from "./pdf/index.ts";
 // PROC-META-SRV: the technical facts the file states about itself, apart from the manifest.
 export { NO_FILE_FACTS, readFileFacts } from "./file-facts/index.ts";
+// SLIKA-SVG-SRV: an uploaded SVG written again from an allow-list, nothing that runs or fetches.
+export { sanitizeSvg, SVG_MAX_BYTES, type SvgSanitized } from "./svg/sanitize.ts";

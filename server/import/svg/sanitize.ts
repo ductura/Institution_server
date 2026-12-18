@@ -1,0 +1,375 @@
+// SLIKA-SVG-SRV: an uploaded SVG image is never kept as it came. It is read by
+// the strict XML reader of the DOCX import (no DTD or entity is ever expanded,
+// bounded depth and attributes, strict UTF-8) and written again from an
+// allow-list: only drawing elements and presentation attributes survive, so
+// nothing in the stored file can run or fetch. Gone are script, foreignObject,
+// image, style sheets, animation (which can rewrite a link), event attributes
+// (on*), every link that is not to an element of the same file (#id), every
+// CSS url() that is not url(#id), CSS escapes, comments, processing
+// instructions, metadata and elements of other namespaces (editor data such
+// as Inkscape's, which may name the author). Text is written escaped, so no
+// markup of the input reaches the output.
+//
+// The input is at most SVG_MAX_BYTES and SVG_MAX_ELEMENTS elements; a DOCTYPE
+// is refused, except the bare public SVG 1.0/1.1 DOCTYPE without an internal
+// subset, which editors write and which is dropped. A `use` may only point to
+// an element without a `use` of its own and there are at most SVG_MAX_USES of
+// them, so one small file cannot ask a reader to draw millions of copies.
+// Refusals carry no part of the input. Sanitizing the output again gives the
+// same bytes and removes nothing.
+import { decodeStrictUtf8 } from "../../domain/index.ts";
+import { readXml, type XmlElement } from "../docx/xml.ts";
+
+/** The largest SVG accepted, in bytes, before and after sanitizing. */
+export const SVG_MAX_BYTES = 512 * 1024;
+/** Elements in the input, counted before anything is dropped. */
+export const SVG_MAX_ELEMENTS = 10_000;
+/** `use` elements kept in the output. */
+export const SVG_MAX_USES = 256;
+/** The longest side, in user units rounded up, recorded as the natural size. */
+const MAX_SIDE = 20_000;
+const LIMITS = { maxDepth: 64, maxAttributes: 64 } as const;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const XLINK_NS = "http://www.w3.org/1999/xlink";
+const XML_NS = "http://www.w3.org/XML/1998/namespace";
+
+export type SvgSanitized = {
+  /** The written file, UTF-8. */
+  readonly bytes: Buffer;
+  /** From width and height in px or user units, else from viewBox; null when neither says. */
+  readonly pixelWidth: number | null;
+  readonly pixelHeight: number | null;
+  /** Elements, attributes and style declarations left out, and a dropped DOCTYPE. */
+  readonly removedParts: number;
+};
+
+const ELEMENTS = new Set([
+  "svg",
+  "g",
+  "defs",
+  "symbol",
+  "use",
+  "title",
+  "desc",
+  "path",
+  "rect",
+  "circle",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "text",
+  "tspan",
+  "textPath",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "clipPath",
+  "mask",
+  "pattern",
+  "marker",
+]);
+/** Elements whose text is drawn or read; text elsewhere is only layout space. */
+const TEXT_ELEMENTS = new Set(["text", "tspan", "textPath", "title", "desc"]);
+/** A link is dropped, its drawing kept. */
+const UNWRAPPED = new Set(["a"]);
+/** Elements that may point to another element of the same file. */
+const HREF_ELEMENTS = new Set(["use", "linearGradient", "radialGradient", "pattern", "textPath"]);
+
+/** Presentation properties, allowed as attributes and as declarations in style. */
+const PRESENTATION = new Set([
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-opacity",
+  "opacity",
+  "color",
+  "display",
+  "visibility",
+  "clip-path",
+  "clip-rule",
+  "mask",
+  "marker-start",
+  "marker-mid",
+  "marker-end",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "font-variant",
+  "text-anchor",
+  "dominant-baseline",
+  "alignment-baseline",
+  "baseline-shift",
+  "letter-spacing",
+  "word-spacing",
+  "text-decoration",
+  "stop-color",
+  "stop-opacity",
+  "paint-order",
+  "vector-effect",
+  "shape-rendering",
+  "text-rendering",
+]);
+/** Geometry and structure attributes, without a namespace. */
+const GEOMETRY = new Set([
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "fx",
+  "fy",
+  "fr",
+  "dx",
+  "dy",
+  "width",
+  "height",
+  "d",
+  "points",
+  "pathLength",
+  "transform",
+  "viewBox",
+  "preserveAspectRatio",
+  "offset",
+  "gradientUnits",
+  "gradientTransform",
+  "spreadMethod",
+  "patternUnits",
+  "patternContentUnits",
+  "patternTransform",
+  "clipPathUnits",
+  "maskUnits",
+  "maskContentUnits",
+  "markerWidth",
+  "markerHeight",
+  "markerUnits",
+  "refX",
+  "refY",
+  "orient",
+  "rotate",
+  "textLength",
+  "lengthAdjust",
+  "startOffset",
+]);
+
+const ID = /^[A-Za-z_][A-Za-z0-9_.:-]{0,255}$/u;
+const LOCAL_REF = /^#[A-Za-z_][A-Za-z0-9_.:-]{0,255}$/u;
+const LOCAL_URL = /url\(\s*(["']?)#[A-Za-z_][A-Za-z0-9_.:-]{0,255}\1\s*\)/giu;
+/** What may not stand in a value once the local url(#id) are taken out. */
+const UNSAFE_VALUE = /url\s*\(|[\\<>@]|\/\*|expression\s*\(|javascript|vbscript|data\s*:/iu;
+/** The public DOCTYPE editors write: no internal subset, so nothing to expand. */
+const PLAIN_DOCTYPE =
+  /^(\s*(?:<\?xml[^?]*\?>)?(?:\s|<!--(?:(?!--)[\s\S])*-->)*)<!DOCTYPE\s+svg(?:\s+PUBLIC\s+"[^"<>[\]]*"\s+"[^"<>[\]]*")?\s*>/u;
+const NUMBER = /^\s*(\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?\s*(?:px)?\s*$/iu;
+
+type Out = {
+  readonly name: string;
+  readonly attributes: [string, string][];
+  readonly children: (Out | string)[];
+  /** The element was a `use`. */
+  readonly use: boolean;
+};
+
+class TooLarge extends Error {}
+
+const safeValue = (value: string): boolean => !UNSAFE_VALUE.test(value.replace(LOCAL_URL, ""));
+
+/** The kept declarations of a style attribute, and how many were dropped. */
+function cleanStyle(value: string): { kept: string; removed: number } {
+  const kept: string[] = [];
+  let removed = 0;
+  for (const declaration of value.split(";")) {
+    if (declaration.trim() === "") continue;
+    const colon = declaration.indexOf(":");
+    const property = colon === -1 ? "" : declaration.slice(0, colon).trim().toLowerCase();
+    const propertyValue = colon === -1 ? "" : declaration.slice(colon + 1).trim();
+    if (PRESENTATION.has(property) && propertyValue !== "" && safeValue(propertyValue)) {
+      kept.push(`${property}:${propertyValue}`);
+    } else removed += 1;
+  }
+  return { kept: kept.join(";"), removed };
+}
+
+const escapeText = (text: string): string =>
+  text.replace(/[&<>\r]/gu, (c) =>
+    c === "\r" ? "&#13;" : `&${{ "&": "amp", "<": "lt", ">": "gt" }[c]};`,
+  );
+const escapeAttribute = (text: string): string =>
+  text.replace(/[&<>"\t\n\r]/gu, (c) => `&#${c.charCodeAt(0)};`);
+
+function serialize(node: Out, root: boolean): string {
+  const attributes = (root ? [["xmlns", SVG_NS] as [string, string]] : [])
+    .concat(node.attributes)
+    .map(([name, value]) => ` ${name}="${escapeAttribute(value)}"`)
+    .join("");
+  if (node.children.length === 0) return `<${node.name}${attributes}/>`;
+  const inner = node.children
+    .map((child) => (typeof child === "string" ? escapeText(child) : serialize(child, false)))
+    .join("");
+  return `<${node.name}${attributes}>${inner}</${node.name}>`;
+}
+
+function sizeOf(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  const match = NUMBER.exec(value);
+  if (match === null) return undefined;
+  const size = Number(value.trim().replace(/px$/iu, ""));
+  return Number.isFinite(size) && size > 0 ? size : undefined;
+}
+
+/** The natural size: width and height when both are lengths, else the viewBox. */
+function dimensionsOf(root: Out): [number, number] | null {
+  const attribute = (name: string) => root.attributes.find(([n]) => n === name)?.[1];
+  let width = sizeOf(attribute("width"));
+  let height = sizeOf(attribute("height"));
+  if (width === undefined || height === undefined) {
+    const box = (attribute("viewBox") ?? "").trim().split(/[\s,]+/u);
+    if (box.length !== 4) return null;
+    width = sizeOf(box[2]);
+    height = sizeOf(box[3]);
+    if (width === undefined || height === undefined) return null;
+  }
+  const w = Math.ceil(width);
+  const h = Math.ceil(height);
+  return w >= 1 && h >= 1 && w <= MAX_SIDE && h <= MAX_SIDE ? [w, h] : null;
+}
+
+/**
+ * The sanitized SVG, or undefined when the bytes are not one whole SVG document
+ * within the limits (not strict UTF-8, malformed, a DOCTYPE with a subset, a root
+ * that is not svg, too large or too many elements).
+ */
+export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
+  if (input.length === 0 || input.length > SVG_MAX_BYTES) return undefined;
+  let text = decodeStrictUtf8(input);
+  if (text === null) return undefined;
+  if (text.startsWith("\ufeff")) text = text.slice(1);
+  let removedParts = 0;
+  const doctype = PLAIN_DOCTYPE.exec(text);
+  if (doctype !== null) {
+    text = doctype[1] + text.slice(doctype[0].length);
+    removedParts += 1;
+  }
+  const read = readXml(Buffer.from(text, "utf8"), LIMITS);
+  if (!read.ok || read.root.ns !== SVG_NS || read.root.local !== "svg") return undefined;
+
+  let elements = 0;
+  const ids = new Map<string, Out>();
+  const uses: { node: Out; parent: Out; target: string }[] = [];
+
+  const attributesOf = (element: XmlElement): [string, string][] => {
+    const kept: [string, string][] = [];
+    for (const { ns, local, value } of element.attributes) {
+      if (ns === "" && local === "id" && ID.test(value) && !ids.has(value)) {
+        kept.push(["id", value]);
+      } else if (
+        ((ns === "" || ns === XLINK_NS) && local === "href") ||
+        (ns === XML_NS && local === "space")
+      ) {
+        if (local === "space" && (value === "preserve" || value === "default")) {
+          kept.push(["xml:space", value]);
+        } else if (
+          local === "href" &&
+          HREF_ELEMENTS.has(element.local) &&
+          LOCAL_REF.test(value) &&
+          !kept.some(([name]) => name === "href")
+        ) {
+          kept.push(["href", value]);
+        } else removedParts += 1;
+      } else if (ns === "" && local === "style") {
+        const style = cleanStyle(value);
+        removedParts += style.removed;
+        if (style.kept !== "") kept.push(["style", style.kept]);
+      } else if (
+        ns === "" &&
+        (PRESENTATION.has(local) || GEOMETRY.has(local)) &&
+        safeValue(value)
+      ) {
+        kept.push([local, value]);
+      } else removedParts += 1;
+    }
+    return kept;
+  };
+
+  /** The kept children of `element`, appended to `into`. */
+  const walk = (element: XmlElement, into: Out, inText: boolean) => {
+    for (const child of element.children) {
+      if (typeof child === "string") {
+        if (inText) into.children.push(child);
+        continue;
+      }
+      elements += 1;
+      if (elements > SVG_MAX_ELEMENTS) throw new TooLarge();
+      if (child.ns === SVG_NS && UNWRAPPED.has(child.local)) {
+        removedParts += 1;
+        walk(child, into, inText);
+        continue;
+      }
+      if (child.ns !== SVG_NS || !ELEMENTS.has(child.local)) {
+        removedParts += 1;
+        continue;
+      }
+      const node: Out = {
+        name: child.local,
+        attributes: attributesOf(child),
+        children: [],
+        use: child.local === "use",
+      };
+      const id = node.attributes.find(([name]) => name === "id")?.[1];
+      if (id !== undefined) ids.set(id, node);
+      if (node.use) {
+        const href = node.attributes.find(([name]) => name === "href")?.[1];
+        uses.push({ node, parent: into, target: href?.slice(1) ?? "" });
+      }
+      into.children.push(node);
+      walk(child, node, TEXT_ELEMENTS.has(child.local));
+    }
+  };
+
+  const root: Out = { name: "svg", attributes: attributesOf(read.root), children: [], use: false };
+  try {
+    walk(read.root, root, false);
+  } catch (error) {
+    if (error instanceof TooLarge) return undefined;
+    throw error;
+  }
+
+  // A `use` is kept only when it names an element of this file that has no `use`
+  // inside (and is not one), and only the first SVG_MAX_USES of them.
+  const hasUse = (node: Out): boolean =>
+    node.use || node.children.some((child) => typeof child !== "string" && hasUse(child));
+  let keptUses = 0;
+  for (const { node, parent, target } of uses) {
+    const named = ids.get(target);
+    if (named === undefined || hasUse(named) || keptUses >= SVG_MAX_USES) {
+      const at = parent.children.indexOf(node);
+      if (at !== -1) parent.children.splice(at, 1);
+      removedParts += 1;
+    } else keptUses += 1;
+  }
+
+  const bytes = Buffer.from(serialize(root, true), "utf8");
+  if (bytes.length > SVG_MAX_BYTES) return undefined;
+  const size = dimensionsOf(root);
+  return {
+    bytes,
+    pixelWidth: size?.[0] ?? null,
+    pixelHeight: size?.[1] ?? null,
+    removedParts,
+  };
+}
