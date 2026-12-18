@@ -5,15 +5,20 @@
 // an administrator with nothing enrolled is asked to enrol, and a teacher is
 // left to the handler, also on the signed_in routes of the institution's
 // action record. Every person, token and key is random and synthetic.
+// IDE-2FA-SRV-NASTAVNIK: while the institution's administrator keeps
+// "teachers must use two-step sign-in" OFF a teacher's route runs as before;
+// ON, a teacher without the proof is refused with the reason, and every change
+// of the setting leaves one row in its trail.
 import { randomBytes, randomUUID } from "node:crypto";
 
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ROUTES } from "../../server/contracts/index.ts";
+import { needsTeacherSecondFactorRoute, ROUTES } from "../../server/contracts/index.ts";
 import {
   createDatabases,
   createLayers,
+  createTeacherSecondFactorRoutesFor,
   type Route,
   type Running,
   startServer,
@@ -26,6 +31,12 @@ const ORIGIN = "https://ductura.example.invalid";
 const ROUTE_ID = "institution.assistant-setting.get";
 /** signed_in routes that give an administrator the institution's action record. */
 const ACTION_LOG_IDS = ["institution.action-log.get", "institution.action-log-export.get"] as const;
+/** A teacher's GET route without path parameters, gated only by the teacher setting. */
+const TEACHER_ROUTE = ROUTES.find(
+  (route) =>
+    route.method === "GET" && !route.path.includes("{") && needsTeacherSecondFactorRoute(route),
+)!;
+const SETTING_PATH = "/api/v1/institution/teacher-two-step";
 const suffix = randomBytes(4).toString("hex");
 const institution = randomUUID();
 
@@ -98,14 +109,21 @@ async function keyProof(user: string, t: string): Promise<void> {
   );
 }
 
-async function get(t: string, path = "/api/v1/institution/assistant-setting") {
+async function get(
+  t: string,
+  path = "/api/v1/institution/assistant-setting",
+  put?: Record<string, unknown>,
+) {
   const answer = await fetch(`http://127.0.0.1:${server.port}${path}`, {
+    method: put === undefined ? "GET" : "PUT",
     headers: {
       origin: ORIGIN,
       "sec-fetch-site": "same-origin",
       "ductus-protocol": "1",
       cookie: `__Host-ductus_session=${t}`,
+      ...(put === undefined ? {} : { "content-type": "application/json" }),
     },
+    ...(put === undefined ? {} : { body: JSON.stringify(put) }),
   });
   const text = await answer.text();
   return {
@@ -152,7 +170,7 @@ beforeAll(async () => {
   await totpProof(people.admin, tokens.totp);
   await keyProof(people.admin, tokens.key);
 
-  const routes: Route[] = [ROUTE_ID, ...ACTION_LOG_IDS].map((id) => ({
+  const routes: Route[] = [ROUTE_ID, ...ACTION_LOG_IDS, TEACHER_ROUTE.id].map((id) => ({
     contract: ROUTES.find((route) => route.id === id)!,
     handle: async (_request, response) => {
       handled += 1;
@@ -165,7 +183,10 @@ beforeAll(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases,
-    routes: withSecondFactorGate(routes, databases.main.totp.status),
+    routes: withSecondFactorGate(
+      [...routes, ...createTeacherSecondFactorRoutesFor(databases.main)],
+      databases.main.totp.status,
+    ),
   });
 });
 
@@ -249,6 +270,60 @@ describe("the second-factor gate over real PostgreSQL", () => {
       expect((await get(tokens.teacher, path)).status, id).toBe(200);
       expect(handled, id).toBe(before + 2);
     }
+  });
+
+  it("teacher setting: OFF leaves a teacher's route to the handler, ON asks the teacher for the factor", async () => {
+    const trail = async () =>
+      (
+        await admin.query<{ e: string }>(
+          `SELECT format('%s %s', required::text, actor_id::text) AS e
+             FROM identity.teacher_second_factor_event WHERE institution_id = $1
+            ORDER BY occurred_at, id`,
+          [institution],
+        )
+      ).rows.map((row) => row.e);
+    const teacherPath = TEACHER_ROUTE.path;
+    let before = handled;
+    expect((await get(tokens.totp, SETTING_PATH)).body).toEqual({ required: false });
+    expect((await get(tokens.teacher, teacherPath)).status).toBe(200);
+    expect(handled).toBe(before + 1);
+
+    // Only an administrator with the proof turns it on; a teacher cannot.
+    expect((await get(tokens.teacher, SETTING_PATH, { required: true })).status).toBe(403);
+    expect((await get(tokens.bare, SETTING_PATH, { required: true })).body).toMatchObject({
+      reason: "second_factor_enrolment_required",
+    });
+    expect(await trail()).toEqual([]);
+    const on = await get(tokens.totp, SETTING_PATH, { required: true });
+    expect(on.status).toBe(200);
+    expect(on.body).toEqual({ changed: true });
+    expect((await get(tokens.totp, SETTING_PATH, { required: true })).body).toEqual({
+      changed: false,
+    });
+    expect(await trail()).toEqual([`true ${people.admin}`]);
+
+    before = handled;
+    const refused = await get(tokens.teacher, teacherPath);
+    expect(refused.status).toBe(403);
+    expect(refused.body).toMatchObject({
+      error: "forbidden",
+      reason: "second_factor_enrolment_required",
+    });
+    expect(handled).toBe(before);
+    // An administrator's route still asks nothing of a teacher.
+    expect((await get(tokens.teacher)).status).toBe(200);
+
+    await totpProof(people.teacher, tokens.teacher);
+    before = handled;
+    expect((await get(tokens.teacher, teacherPath)).status).toBe(200);
+    expect(handled).toBe(before + 1);
+
+    expect((await get(tokens.totp, SETTING_PATH, { required: false })).body).toEqual({
+      changed: true,
+    });
+    expect(await trail()).toEqual([`true ${people.admin}`, `false ${people.admin}`]);
+    const other = await session(people.teacher);
+    expect((await get(other, teacherPath)).status).toBe(200);
   });
 
   it("answers 401 to a closed session", async () => {

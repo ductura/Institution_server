@@ -4617,6 +4617,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.assistant-setting.get": {
     request: { path: "/api/v1/institution/assistant-setting", as: "administrator" },
   },
+  "institution.teacher-second-factor.get": {
+    request: { path: "/api/v1/institution/teacher-two-step", as: "administrator" },
+  },
+  "institution.teacher-second-factor.put": {
+    request: {
+      path: "/api/v1/institution/teacher-two-step",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { required: true },
+    },
+  },
   "institution.faculty-rules.post": {
     request: {
       path: "/api/v1/institution/faculty-rules",
