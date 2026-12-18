@@ -5330,6 +5330,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_institutions(integer)'), ('app.operator_institution_onboarding(integer)'),
   -- Operator session state and every role are covered by 381-operator-session-factor.sql.
   ('app.operator_session_state()'),
+  -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
+  ('app.my_second_factor()'),
   ('app.my_institution_onboarding(integer)'),
   -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
   -- 334-infrastructure-permission.sql; the refusals of every other account are above.
