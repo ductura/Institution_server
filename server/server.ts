@@ -173,6 +173,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -958,6 +959,9 @@ async function main(): Promise<void> {
       // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
       // works (audit.access_log), by pages; each read is recorded as log_read.
       createWorkAccessTrailRouteFor(databases.main, consoleLog),
+      // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
+      // CSV extract; each read is recorded as log_read.
+      ...createAccessListRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.

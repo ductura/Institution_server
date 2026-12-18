@@ -1,0 +1,188 @@
+{
+  "route": "institution.access-list-export.get",
+  "vectors": [
+    {
+      "name": "extract",
+      "kind": "success",
+      "request": {
+        "query": {
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/csv",
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-disposition": "attachment; filename=\"popis-pristupa-2026-12-18.csv\""
+        },
+        "body": "77u/cGVyc29uSWQ7Z2l2ZW5OYW1lO2ZhbWlseU5hbWU7cm9sZTtncmFudGVkQXQ7Z3JhbnRlZEJ5SWQ7Z3JhbnRlZEJ5R2l2ZW5OYW1lO2dyYW50ZWRCeUZhbWlseU5hbWUNCjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBhMTtJdmE7QWRtaW47YWRtaW47MjAyNi0wOS0wMVQwODowMDowMC4wMDBaOzs7DQowMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYTM7TWFya287TXJlxb5pxIc7bmV0d29ya19lbmdpbmVlcjsyMDI2LTExLTAyVDA5OjMwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExO0l2YTtBZG1pbg0KMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGEyO1Zlc25hO05hc3Rhdm5pxIc7dGVhY2hlcjsyMDI2LTEwLTA1VDEwOjAwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExO0l2YTtBZG1pbg0KMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGE0Ozs7dGVhY2hlcjsyMDI2LTEyLTAxVDA3OjAwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGE5OzsNCg=="
+      }
+    },
+    {
+      "name": "only-the-first-administrator",
+      "kind": "success",
+      "request": {
+        "query": {
+          "format": "csv"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "text/csv",
+        "headers": {
+          "cache-control": "private, no-store",
+          "content-disposition": "attachment; filename=\"popis-pristupa-2026-12-18.csv\""
+        },
+        "body": "77u/cGVyc29uSWQ7Z2l2ZW5OYW1lO2ZhbWlseU5hbWU7cm9sZTtncmFudGVkQXQ7Z3JhbnRlZEJ5SWQ7Z3JhbnRlZEJ5R2l2ZW5OYW1lO2dyYW50ZWRCeUZhbWlseU5hbWUNCjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBhMTtJdmE7QWRtaW47YWRtaW47MjAyNi0wOS0wMVQwODowMDowMC4wMDBaOzs7DQo="
+      }
+    },
+    {
+      "name": "no-session",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {},
+        "query": {
+          "format": "csv"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000fa06"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+          "sec-fetch-site": "cross-site"
+        },
+        "query": {
+          "format": "csv"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000fa07"
+        }
+      }
+    },
+    {
+      "name": "teacher-is-not-an-administrator",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+        },
+        "query": {
+          "format": "csv"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000fa08"
+        }
+      }
+    },
+    {
+      "name": "no-format",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        },
+        "query": {}
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000fa09"
+        }
+      }
+    },
+    {
+      "name": "format-not-csv",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        },
+        "query": {
+          "format": "xlsx"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000fa0a"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        },
+        "query": {
+          "format": "csv"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000fa0b"
+        }
+      }
+    }
+  ]
+}
