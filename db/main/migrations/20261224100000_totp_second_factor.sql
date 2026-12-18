@@ -28,6 +28,7 @@ CREATE TABLE identity.totp_credential (
   locked_until timestamptz,
   revoked_at timestamptz,
   FOREIGN KEY (user_id, institution_id) REFERENCES identity.user_account (id, institution_id),
+  UNIQUE (id, institution_id),
   CHECK (confirmed_at IS NOT NULL OR last_step IS NULL)
 );
 CREATE INDEX totp_credential_account_idx ON identity.totp_credential (user_id, institution_id);
@@ -38,10 +39,12 @@ CREATE UNIQUE INDEX totp_credential_one_pending ON identity.totp_credential (use
 
 -- SHA-256 of a recovery code of 80 random bits; each is used once.
 CREATE TABLE identity.totp_recovery_code (
-  credential_id uuid NOT NULL REFERENCES identity.totp_credential (id) ON DELETE CASCADE,
+  credential_id uuid NOT NULL,
+  institution_id uuid NOT NULL,
   code_hash bytea NOT NULL CHECK (octet_length(code_hash) = 32),
   used_at timestamptz,
-  PRIMARY KEY (credential_id, code_hash)
+  PRIMARY KEY (credential_id, code_hash),
+  FOREIGN KEY (credential_id, institution_id) REFERENCES identity.totp_credential (id, institution_id)
 );
 
 ALTER TABLE identity.totp_credential ENABLE ROW LEVEL SECURITY;
@@ -265,8 +268,8 @@ BEGIN
     UPDATE identity.totp_credential t SET revoked_at = v_now
      WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
        AND t.confirmed_at IS NOT NULL AND t.revoked_at IS NULL;
-    INSERT INTO identity.totp_recovery_code (credential_id, code_hash)
-    SELECT v_credential.id, h FROM pg_catalog.unnest(p_recovery_hashes) h;
+    INSERT INTO identity.totp_recovery_code (credential_id, institution_id, code_hash)
+    SELECT v_credential.id, v_credential.institution_id, h FROM pg_catalog.unnest(p_recovery_hashes) h;
   END IF;
   UPDATE identity.totp_credential
      SET confirmed_at = COALESCE(confirmed_at, v_now), last_step = p_step,
@@ -354,8 +357,8 @@ BEGIN
     RAISE EXCEPTION 'not allowed' USING ERRCODE = 'ZD403';
   END IF;
   DELETE FROM identity.totp_recovery_code r WHERE r.credential_id = v_credential;
-  INSERT INTO identity.totp_recovery_code (credential_id, code_hash)
-  SELECT v_credential, h FROM pg_catalog.unnest(p_hashes) h;
+  INSERT INTO identity.totp_recovery_code (credential_id, institution_id, code_hash)
+  SELECT v_credential, v_session.institution_id, h FROM pg_catalog.unnest(p_hashes) h;
   RETURN true;
 END
 $$;
