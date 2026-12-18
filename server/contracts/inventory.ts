@@ -2041,6 +2041,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7655612767",
   },
+  // RAD-PROFIL (ED-OGL-2): the data and profile of the student's own work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/work-profile/route.ts": {
+    methods: ["GET", "PATCH"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7821926002",
+  },
+  // RAD-PROFIL (ED-OGL-2): a reader of the work reads its profile; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/work-profile/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7821926002",
+  },
   // SRV-1606 (Ductus#2052, WEB-2155): the teacher returns the whole submitted work for revision.
   "app/api/works/[documentId]/return-for-revision/route.ts": {
     methods: ["POST"],
