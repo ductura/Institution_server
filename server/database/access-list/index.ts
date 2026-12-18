@@ -86,17 +86,15 @@ export function accessListRowOf(row: Record<string, unknown>): AccessListRow | u
   return { personId: row.personId, name, role, grantedAt: granted.toISOString(), grantedBy };
 }
 
-const collator = new Intl.Collator("hr");
-
 /** Administrators, network engineers, teachers; then family and given name, those without a name last, then id. */
 export function compareAccessListRows(a: AccessListRow, b: AccessListRow): number {
   const byRole = ACCESS_LIST_ROLE_ORDER.indexOf(a.role) - ACCESS_LIST_ROLE_ORDER.indexOf(b.role);
   if (byRole !== 0) return byRole;
   if ((a.name === null) !== (b.name === null)) return a.name === null ? 1 : -1;
   if (a.name !== null && b.name !== null) {
-    const byFamily = collator.compare(a.name.familyName, b.name.familyName);
+    const byFamily = a.name.familyName.localeCompare(b.name.familyName, "hr");
     if (byFamily !== 0) return byFamily;
-    const byGiven = collator.compare(a.name.givenName, b.name.givenName);
+    const byGiven = a.name.givenName.localeCompare(b.name.givenName, "hr");
     if (byGiven !== 0) return byGiven;
   }
   return a.personId < b.personId ? -1 : a.personId > b.personId ? 1 : 0;

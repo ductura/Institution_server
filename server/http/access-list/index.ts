@@ -80,9 +80,7 @@ export function accessListLine(row: AccessListRow): string {
 /** The bytes of the file: a byte order mark, the header and the lines, each ended by CRLF. */
 export function accessListCsv(rows: readonly AccessListRow[]): Uint8Array {
   const header = ACCESS_LIST_EXPORT_COLUMNS.join(";");
-  return new TextEncoder().encode(
-    `\uFEFF${[header, ...rows.map(accessListLine)].join("\r\n")}\r\n`,
-  );
+  return new TextEncoder().encode(`﻿${[header, ...rows.map(accessListLine)].join("\r\n")}\r\n`);
 }
 
 /** True for a read the edge may let through; sends the 403 or 401 itself otherwise. */
