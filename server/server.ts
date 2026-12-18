@@ -727,7 +727,7 @@ async function main(): Promise<void> {
       ...createSuggestionRoutesFor(databases.main),
       // SRV-1803: a DOCX import into a work and its idempotent confirmation.
       // UVOZ-SLIKA: the pictures of the previewed DOCX are stored as attachments of the work.
-      ...createImportRoutesFor(databases.main, importImageStore),
+      ...createImportRoutesFor(databases.main, undefined, importImageStore),
       // PROC-KT-SRV: versions of a work written outside Ductura against its milestones.
       ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint

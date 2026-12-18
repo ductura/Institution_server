@@ -10,7 +10,7 @@ import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import type { ImportImageStore } from "../attachments/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
-import { createImportRoutesFor } from "./index.ts";
+import { CEILING_IMPORT_SIZE_LIMITER, createImportRoutesFor } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
@@ -61,7 +61,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createImportRoutesFor({ withActor }, store),
+    routes: createImportRoutesFor({ withActor }, CEILING_IMPORT_SIZE_LIMITER, store),
   });
 });
 afterEach(() => server.close());
