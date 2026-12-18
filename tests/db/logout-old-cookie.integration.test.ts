@@ -16,6 +16,7 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -3930,6 +3931,12 @@ const SESSION_ROUTES = {
     body: () => ({ toTeacherId: randomUUID() }),
     live: 403,
   },
+  // PRISTUP-ODLAZAK-SRV: the account is no administrator, so the offboarding is 403.
+  "institution.person-offboarding.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/offboarding`,
+    body: () => ({ reason: "Izmisljeni odlazak." }),
+    live: 403,
+  },
   "mentorship.mentor-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/mentor-changes",
@@ -5275,6 +5282,7 @@ const FACTORIES = [
   "createEnrollmentCodeStateRouteFor",
   "createTeacherRoleRoutesFor",
   "createMentorshipTransferRoutesFor",
+  "createPersonOffboardingRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -5543,6 +5551,7 @@ const MOUNTED = [
   createEnrollmentCodeStateRouteFor(databases.main),
   ...createTeacherRoleRoutesFor(databases.main),
   ...createMentorshipTransferRoutesFor(databases.main),
+  ...createPersonOffboardingRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),

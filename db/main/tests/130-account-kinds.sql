@@ -170,6 +170,7 @@ CREATE VIEW pg_temp.dynamic_definer AS
 SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
   ARRAY['identity.appoint_network_engineer(uuid) network_engineer_appointment writes',
         'identity.revoke_network_engineer(uuid) network_engineer_appointment writes',
+        'app.offboard_person(uuid,text) network_engineer_appointment writes',
         'identity.session_state(uuid) network_engineer_appointment reads',
         'settings.read_values(text,uuid) network_engineer_appointment reads',
         'app.my_account() network_engineer_appointment reads',
@@ -185,7 +186,7 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
         'settings.read_values(text,uuid) app_admin reads',
         'institution.lekta_faculty_requests() app_admin reads'],
-  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor');
+  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor, and since PRISTUP-ODLAZAK-SRV offboard_person, which revokes the appointment as revoke_network_engineer does');
 SELECT is_empty('SELECT found FROM pg_temp.dynamic_definer',
   'no SECURITY DEFINER function runs dynamic SQL');
 CREATE FUNCTION identity.test_atomic_write(p_institution uuid, p_user uuid, p_by uuid) RETURNS void
@@ -204,6 +205,7 @@ AS $f$ BEGIN EXECUTE format('DELETE FROM identity.%I', p_table); END $f$;
 SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
   ARRAY['identity.appoint_network_engineer(uuid) network_engineer_appointment writes',
         'identity.revoke_network_engineer(uuid) network_engineer_appointment writes',
+        'app.offboard_person(uuid,text) network_engineer_appointment writes',
         'identity.session_state(uuid) network_engineer_appointment reads',
         'settings.read_values(text,uuid) network_engineer_appointment reads',
         'app.my_account() network_engineer_appointment reads',

@@ -48,6 +48,7 @@ SELECT pg_temp.add('s_institution', 'vesna', '5 minutes', '11 hours', '1 minute'
 SELECT pg_temp.add('s_issuer', 'vesna', '5 minutes', '11 hours', '1 minute', 'issuer_removed');
 SELECT pg_temp.add('s_operator', 'vesna', '5 minutes', '11 hours', '1 minute', 'operator');
 SELECT pg_temp.add('s_superseded', 'marko', '5 minutes', '11 hours', '1 minute', 'superseded');
+SELECT pg_temp.add('s_role_changed', 'marko', '5 minutes', '11 hours', '1 minute', 'role_changed');
 -- Which came first: a logout after idleness is still idleness, and so on.
 SELECT pg_temp.add('s_logout_after_idle', 'ana', '3 hours', '11 hours', '30 minutes', 'logout');
 SELECT pg_temp.add('s_expired_before_idle', 'ana', '2 hours', '-30 minutes');
@@ -93,6 +94,7 @@ SELECT is(pg_temp.state('iva', 's_institution'), 'interrupted institution_change
 SELECT is(pg_temp.state('iva', 's_issuer'), 'interrupted issuer_removed', 'a removed issuer interrupts it');
 SELECT is(pg_temp.state('iva', 's_operator'), 'interrupted operator', 'the operator interrupts it');
 SELECT is(pg_temp.state('iva', 's_superseded'), 'interrupted superseded', 'a sixth session interrupts it');
+SELECT is(pg_temp.state('iva', 's_role_changed'), 'interrupted role_changed', 'an offboarding interrupts it');
 SELECT is(pg_temp.state('iva', 's_logout_after_idle'), 'interrupted idle', 'a logout after the idle limit does not hide the idleness');
 SELECT is(pg_temp.state('iva', 's_expired_before_idle'), 'ended expired', 'expiry before the idle limit ends it');
 SELECT is(pg_temp.state('iva', 's_idle_before_expiry'), 'interrupted idle', 'idleness before expiry interrupts it');
@@ -104,19 +106,22 @@ SELECT is(
   pg_temp.ask('iva', $q$
     SELECT string_agg(DISTINCT d.state || ' ' || coalesce(d.reason, '-'), ',' ORDER BY d.state || ' ' || coalesce(d.reason, '-'))
       FROM (VALUES ({s_active}), ({s_idle}), ({s_expired}), ({s_logout}), ({s_logout_all}), ({s_backchannel}),
-                   ({s_institution}), ({s_issuer}), ({s_operator}), ({s_superseded})) AS v (id)
+                   ({s_institution}), ({s_issuer}), ({s_operator}), ({s_superseded}),
+                   ({s_role_changed})) AS v (id)
       CROSS JOIN LATERAL identity.session_state(v.id::uuid) d $q$),
   'active -,ended backchannel_logout,ended expired,ended logout,ended logout_all,interrupted idle,'
-  || 'interrupted institution_changed,interrupted issuer_removed,interrupted operator,interrupted superseded',
+  || 'interrupted institution_changed,interrupted issuer_removed,interrupted operator,interrupted role_changed,'
+  || 'interrupted superseded',
   'the rows give only the closed lists, never in_progress');
 -- A close reason the function does not map would fail here first: the CHECK
--- on identity.session holds exactly the seven reasons mapped above.
+-- on identity.session holds exactly the eight reasons mapped above.
 SELECT is(
   (SELECT pg_get_constraintdef(oid) FROM pg_constraint
     WHERE conrelid = 'identity.session'::regclass AND conname = 'session_close_reason_check'),
   'CHECK ((close_reason = ANY (ARRAY[''logout''::text, ''backchannel_logout''::text, ''logout_all''::text, '
-  || '''institution_changed''::text, ''issuer_removed''::text, ''operator''::text, ''superseded''::text])))',
-  'the close reasons are the seven the function maps');
+  || '''institution_changed''::text, ''issuer_removed''::text, ''operator''::text, ''superseded''::text, '
+  || '''role_changed''::text])))',
+  'the close reasons are the eight the function maps');
 
 -- 5. Who reads: no session, a student, teachers → refused; other institution
 -- or an unknown id → no row, the same as a session that does not exist.

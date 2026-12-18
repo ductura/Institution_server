@@ -393,6 +393,7 @@ describe("route inventory", () => {
       "mentorship.transfer-preview.get: app/api/institution/teachers/[teacherId]/mentorship-transfer/route.ts is not in the inventory",
       "mentorship.transfer.post: app/api/institution/teachers/[teacherId]/mentorship-transfer/route.ts is not in the inventory",
       "mentorship.mentor-changes.list.get: app/api/notifications/mentor-changes/route.ts is not in the inventory",
+      "institution.person-offboarding.post: app/api/institution/admin/people/[userId]/offboarding/route.ts is not in the inventory",
       "mentorship.substitution.post: app/api/mentorships/[mentorshipId]/substitutions/route.ts is not in the inventory",
       "mentorship.substitutions.get: app/api/mentor-substitutions/route.ts is not in the inventory",
       "mentorship.substitution-decision.post: app/api/institution/mentor-substitutions/[substitutionId]/decision/route.ts is not in the inventory",

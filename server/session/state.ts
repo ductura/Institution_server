@@ -20,6 +20,7 @@ export const INTERRUPTED_REASONS = Object.freeze([
   "issuer_removed",
   "operator",
   "superseded",
+  "role_changed",
 ] as const);
 
 /** Reasons of an ordinary end: a logout of any kind or the absolute expiry. */
