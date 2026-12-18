@@ -13,7 +13,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -47,7 +47,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -81,7 +81,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -115,7 +115,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -149,7 +149,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -182,7 +182,7 @@
           "content-type": "application/json",
           "content-length": "5224"
         },
-        "rawBody": "{\"slug\":\"demo-ustanova-c\",\"displayName\":\"Izmišljena ustanova C\",\"aaiHomeOrg\":\"demo-ustanova-c.invalid\",\"studentSeats\":500,\"teacherSeats\":40,\"networkEngineerSeats\":2,\"institutionAdminSeats\":3,\"requestRef\":\"URBROJ-2026-0123\"}"
+        "rawBody": "{\"slug\":\"demo-ustanova-c\",\"displayName\":\"Ustanova C\",\"aaiHomeOrg\":\"demo-ustanova-c.invalid\",\"studentSeats\":500,\"teacherSeats\":40,\"networkEngineerSeats\":2,\"institutionAdminSeats\":3,\"requestRef\":\"URBROJ-2026-0123\"}"
       },
       "response": {
         "status": 413,
@@ -236,7 +236,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -271,7 +271,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -330,7 +330,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -362,7 +362,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"slug\":\"demo-ustanova-c\",\"displayName\":\"Izmišljena ustanova C\",\"aaiHomeOrg\":\"demo-ustanova-c.invalid\",\"studentSeats\":500,\"teacherSeats\":40,\"networkEngineerSeats\":2,\"institutionAdminSeats\":3,\"requestRef\":\"URBROJ-2026-0123\"}"
+        "rawBody": "{\"slug\":\"demo-ustanova-c\",\"displayName\":\"Ustanova C\",\"aaiHomeOrg\":\"demo-ustanova-c.invalid\",\"studentSeats\":500,\"teacherSeats\":40,\"networkEngineerSeats\":2,\"institutionAdminSeats\":3,\"requestRef\":\"URBROJ-2026-0123\"}"
       },
       "response": {
         "status": 415,
@@ -414,7 +414,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "Demo Ustanova C",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -448,7 +448,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -483,7 +483,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,
@@ -517,7 +517,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 900,
           "teacherSeats": 40,
@@ -551,7 +551,7 @@
         },
         "body": {
           "slug": "demo-ustanova-c",
-          "displayName": "Izmišljena ustanova C",
+          "displayName": "Ustanova C",
           "aaiHomeOrg": "demo-ustanova-c.invalid",
           "studentSeats": 500,
           "teacherSeats": 40,

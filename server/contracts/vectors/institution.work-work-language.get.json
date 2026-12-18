@@ -20,7 +20,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "title": "Izmišljeni naslov rada",
+          "title": "Naslov rada",
           "assignmentLanguage": "hr",
           "exception": null
         }
@@ -45,7 +45,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "title": "Izmišljeni naslov rada",
+          "title": "Naslov rada",
           "assignmentLanguage": "hr",
           "exception": "en"
         }

@@ -106,8 +106,12 @@ import {
   teacherPrivateNotesRoutes,
   teacherStudioRoutes,
   studioExchangeRoutes,
+  studioAssessmentRoutes,
+  workDefenceRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
+  teacherSubmissionVersionRoutes,
+  teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
   assignmentMilestonesRoutes,
@@ -115,6 +119,7 @@ import {
   questionnaireRoutes,
   workRevisionDueRoutes,
   workRubricRoutes,
+  workRubricAidRoutes,
   teacherSourcesRoutes,
   teacherWorkRoutes,
   teacherWorkSubmittedVersionRoutes,
@@ -123,6 +128,7 @@ import {
   aiTransferRoutes,
   inputRhythmRoutes,
   autotyperFlagRoutes,
+  reviewFlagsRoutes,
   declarationRequiredRoutes,
   assignmentProfileToolsRoutes,
   declarationQuestionRoutes,
@@ -259,6 +265,7 @@ export {
 export { appAdminGet } from "./routes/index.ts";
 // SRV-PREDANO-6: the format of the export of a published closing review.
 export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
+export { CONSULTATION_MINUTES_FORMAT } from "./routes/index.ts";
 // SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
 export {
   PRIVATE_NOTES_PER_WORK,
@@ -267,6 +274,14 @@ export {
 } from "./routes/index.ts";
 export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
 export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { studioAssessmentsGet, studioAssessmentsPost } from "./routes/index.ts";
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+} from "./routes/index.ts";
 export { isClip } from "./studio-audio.ts";
 // SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
 export {
@@ -748,6 +763,7 @@ export {
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
+export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
 export {
   NotificationId,
@@ -966,6 +982,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...aiTransferRoutes,
   ...inputRhythmRoutes,
   ...autotyperFlagRoutes,
+  ...reviewFlagsRoutes,
   ...declarationRequiredRoutes,
   ...assignmentProfileToolsRoutes,
   ...declarationQuestionRoutes,
@@ -975,6 +992,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
   ...studioExchangeRoutes,
+  ...studioAssessmentRoutes,
+  ...workDefenceRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...assignmentMilestonesRoutes,
@@ -982,6 +1001,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
   ...workRubricRoutes,
+  ...workRubricAidRoutes,
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
@@ -1133,6 +1153,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...researchAttachmentRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
+  ...teacherSubmissionVersionRoutes,
+  ...teacherConsultationMinutesRoutes,
 ];
 
 /**

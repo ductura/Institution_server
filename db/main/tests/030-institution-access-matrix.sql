@@ -5497,15 +5497,26 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_revision_requests_due(text)'),
   ('collaboration.list_suggestions(text)'), ('collaboration.list_teacher_notes(text)'),
   ('collaboration.list_work_items_seen_by_student(text)'), ('collaboration.list_work_messages(text)'),
-  ('collaboration.list_work_rubric(text)'), ('collaboration.list_working_criteria(text)'),
+  ('collaboration.list_work_rubric(text)'), ('collaboration.list_work_rubric_aid(text)'), ('collaboration.list_working_criteria(text)'),
   -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
   -- 383-studio-exchange.sql covers role, relation and both participants on every operation.
   ('collaboration.get_studio_exchange(text,text)'), ('collaboration.write_studio_exchange(text,text,text)'),
+  -- STUDIO-09-SRV: 384-studio-assessment.sql covers each role, the pair, the seal and every input.
+  ('collaboration.list_studio_assessments(text)'), ('collaboration.write_studio_assessment(text,text)'),
   ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
+  -- STUDIO-15-SRV: every role, relation, turn, input and bound cell is in 384-work-defence.sql.
+  ('collaboration.read_work_defence(text)'), ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
   -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
   ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
   -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.
   ('collaboration.list_reading_progress(text)'), ('collaboration.save_reading_progress(text,uuid[])'),
+  -- SRV-PREDANO-8: every actor, record and case is in 385-consultation-teacher-confirmation.sql.
+  ('collaboration.confirm_consultation_record(text,uuid)'),
+  ('collaboration.list_consultation_teacher_confirmations(text)'),
+  ('collaboration.consultation_minutes(text,uuid)'),
+  -- SRV-PREDANO-7: every actor, version and case is in 384-teacher-version-reading-progress.sql.
+  ('collaboration.list_version_reading_progress(text,bigint)'),
+  ('collaboration.save_version_reading_progress(text,bigint,uuid[])'),
   -- SRV-PREDANO-5: every role, relation, input, rev and bound cell is in 361-teacher-text-note.sql.
   ('collaboration.list_text_notes(text,bigint)'), ('collaboration.create_text_note(text,bigint,text,text,jsonb,text)'),
   ('collaboration.update_text_note(text,uuid,integer,text,text,text)'), ('collaboration.delete_text_note(text,uuid)'),
@@ -5539,7 +5550,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.reply_comment(uuid,text)'), ('collaboration.reply_comment_draft(text,uuid,text)'),
   ('collaboration.rereview_revision_request(uuid,bigint)'),
   ('collaboration.respond_revision_request(uuid,bigint,text,text,bigint)'),
-  ('collaboration.save_work_rubric_mark(text,text,smallint,text)'),
+  ('collaboration.save_work_rubric_mark(text,text,smallint,text)'), ('collaboration.save_work_rubric_aid(text,text,text,jsonb)'),
   ('collaboration.save_working_criterion(text,text,smallint,text)'), ('collaboration.send_revision(text,text)'),
   ('collaboration.set_direct_edit(text,text)'), ('collaboration.set_work_reading_place(text,jsonb)'),
   ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),

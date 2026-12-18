@@ -32,6 +32,7 @@ import { SOURCE_ANNOTATION_HANDLERS } from "./source-annotation-routes.ts";
 import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
 import { TEACHER_DEFENCE_QUESTIONS_HANDLERS } from "./teacher-defence-questions-routes.ts";
+import { WORK_DEFENCE_HANDLERS } from "./work-defence-routes.ts";
 import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
 import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
@@ -61,6 +62,7 @@ import { AI_TRANSFER_HANDLERS } from "./ai-transfer-routes.ts";
 import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
 import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
+import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
 import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
 import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
@@ -111,6 +113,7 @@ import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
+import { STUDIO_ASSESSMENT_HANDLERS } from "./studio-assessment-routes.ts";
 import { TEACHER_STUDIO_HANDLERS } from "./teacher-studio-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
 import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
@@ -242,6 +245,7 @@ export const DEV_HANDLERS: Handlers = {
   ...COMMENTS_HANDLERS,
   ...TEACHER_NOTES_HANDLERS,
   ...TEACHER_DEFENCE_QUESTIONS_HANDLERS,
+  ...WORK_DEFENCE_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,
@@ -261,6 +265,7 @@ export const DEV_HANDLERS: Handlers = {
   ...AI_TRANSFER_HANDLERS,
   ...INPUT_RHYTHM_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
+  ...REVIEW_FLAGS_HANDLERS,
   ...FACULTY_THRESHOLD_HANDLERS,
   ...TEACHER_SOURCE_HANDLERS,
   ...MILESTONE_HANDLERS,
@@ -318,6 +323,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
   ...STUDIO_EXCHANGE_HANDLERS,
+  ...STUDIO_ASSESSMENT_HANDLERS,
   ...TEACHER_STUDIO_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
   ...TEXT_NOTE_HANDLERS,

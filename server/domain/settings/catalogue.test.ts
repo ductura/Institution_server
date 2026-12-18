@@ -523,6 +523,17 @@ describe("institution thresholds", () => {
   });
 });
 
+const DISPLAY_KEYS = [
+  "display.theme",
+  "display.text_size",
+  "display.contrast",
+  "display.spacing",
+  "display.density",
+  "a11y.underline_links",
+  "a11y.focus_strong",
+  "a11y.announce",
+  "a11y.font",
+];
 const VIEW_DEFAULTS = [
   ["view.start_page", "pocetna"],
   ["view.page_size", 25],
@@ -537,6 +548,11 @@ const VIEW_DEFAULTS = [
 const PRIVACY_DEFAULTS = [
   ["privacy.show_presence", true],
   ["privacy.photo_visibility", "institution"],
+  ["editor.spellcheck", true],
+  ["editor.line_width", "uobicajeno"],
+  ["editor.focus_default", false],
+  ["editor.word_count", true],
+  ["editor.reading_rate", "1"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
@@ -564,6 +580,7 @@ describe("personal settings", () => {
       "notifications.email",
       ...CHANNEL_KEYS,
       "display.reduced_motion",
+      ...DISPLAY_KEYS,
       "view.start_page",
       "view.page_size",
       "view.works_sort",
@@ -578,34 +595,79 @@ describe("personal settings", () => {
       "locale.week_start",
       "privacy.show_presence",
       "privacy.photo_visibility",
+      "editor.spellcheck",
+      "editor.line_width",
+      "editor.focus_default",
+      "editor.word_count",
+      "editor.reading_rate",
     ]);
+  });
+
+  // POST-SRV-PRIKAZ-KLJUCEVI: every display and accessibility key, its closed
+  // values and its default; the personal level alone (see the catalogue).
+  it.each([
+    ["display.theme", "system", ["system", "light", "dark"]],
+    ["display.text_size", "100", ["100", "115", "130", "150"]],
+    ["display.contrast", "standard", ["standard", "more"]],
+    ["display.spacing", "standard", ["standard", "wide"]],
+    ["display.density", "standard", ["compact", "standard", "comfortable"]],
+    ["a11y.announce", "important", ["all", "important", "off"]],
+    ["a11y.font", "standard", ["standard", "readable"]],
+  ])("holds %s as a closed enum with its default", (key, fallback, values) => {
+    const definition = settingOf(key);
+    expect(definition).toMatchObject({ kind: "enum", default: fallback, levels: ["personal"] });
+    for (const value of values) expect(personal(key, value)).toBe(null);
+    for (const value of ["", "huge", 100, false, "Dark", values[0] + " "])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(personal(key, null)).toBe(null);
+    expect(codeOf({ level: "institution", key, value: values[0], bound: null })).toBe(
+      "SETTING_LEVEL_NOT_ALLOWED",
+    );
+  });
+
+  it.each(["a11y.underline_links", "a11y.focus_strong"])("holds %s as a boolean, off", (key) => {
+    expect(settingOf(key)).toMatchObject({ kind: "boolean", default: false, levels: ["personal"] });
+    expect(personal(key, true)).toBe(null);
+    expect(personal(key, "true")).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("refuses a personal set that mixes a display key with a wrong value", () => {
+    const result = checkPersonalWrites([
+      { key: "display.theme", value: "dark" },
+      { key: "display.text_size", value: 115 },
+    ]);
+    expect(result.ok ? null : result.error.code).toBe("SETTING_INVALID_VALUE");
   });
 
   it("shows the caller's own fitting row, else the default, in catalogue order", () => {
     const at = "2026-12-12T10:00:00.000Z";
-    expect(
-      personalSettingsOf([
-        { key: "display.reduced_motion", value: true, updatedAt: at },
-        // Outside the personal catalogue, and a value that no longer fits its key.
-        { key: "ui.size", value: 11, updatedAt: at },
-        { key: "notifications.email", value: "yes", updatedAt: at },
-      ]),
-    ).toEqual([
-      { key: "notifications.email", value: true, source: "default", bound: null, updatedAt: null },
-      ...CHANNEL_DEFAULTS,
-      {
-        key: "display.reduced_motion",
-        value: true,
-        source: "personal",
-        bound: null,
-        updatedAt: at,
-      },
-      ...VIEW_DEFAULTS,
-      ...["locale.time_zone", "locale.date_format", "locale.time_format", "locale.week_start"].map(
-        (key) => expect.objectContaining({ key, source: "default", updatedAt: null }),
-      ),
-      ...PRIVACY_DEFAULTS,
+    const shown = personalSettingsOf([
+      { key: "display.reduced_motion", value: true, updatedAt: at },
+      // A row of a display key is shown; one outside the catalogue, or whose value
+      // no longer fits its key, is not.
+      { key: "display.text_size", value: "130", updatedAt: at },
+      { key: "display.theme", value: "blue", updatedAt: at },
+      { key: "ui.size", value: 11, updatedAt: at },
+      { key: "notifications.email", value: "yes", updatedAt: at },
     ]);
+    expect(shown.map((setting) => setting.key)).toEqual(
+      PERSONAL_SETTINGS.map((definition) => definition.key),
+    );
+    const by = (key: string) => shown.find((setting) => setting.key === key);
+    expect(by("notifications.email")).toEqual({
+      key: "notifications.email",
+      value: true,
+      source: "default",
+      bound: null,
+      updatedAt: null,
+    });
+    expect(by("display.reduced_motion")).toMatchObject({ value: true, source: "personal" });
+    expect(by("display.text_size")).toMatchObject({
+      value: "130",
+      source: "personal",
+      updatedAt: at,
+    });
+    expect(by("display.theme")).toMatchObject({ value: "system", source: "default" });
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
   });
 
@@ -708,6 +770,35 @@ describe("personal settings", () => {
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(settingOf("privacy.photo_visibility")?.group).toBe("privacy");
     expect(defaultOf("privacy.photo_visibility")).toBe("institution");
+  });
+
+  // POST-SRV-EDITOR-KLJUCEVI: the personal keys of the editor.
+  it.each([
+    ["editor.line_width", ["usko", "uobicajeno", "siroko"]],
+    ["editor.reading_rate", ["0.75", "1", "1.25", "1.5"]],
+  ])("takes only the listed values of %s", (key, values) => {
+    for (const value of values) expect(personal(key, value)).toBeNull();
+    expect(personal(key, null)).toBeNull();
+    for (const value of ["", "Usko", "široko", "2", "1.0", 1, 1.25, true, [], {}, undefined])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+    expect(settingOf(key)?.levels).toEqual(["personal"]);
+    expect(settingOf(key)?.group).toBe("editor");
+  });
+
+  it.each([
+    ["editor.spellcheck", true],
+    ["editor.focus_default", false],
+    ["editor.word_count", true],
+  ])("takes both booleans for %s and no other level or value", (key, fallback) => {
+    expect(personal(key, true)).toBeNull();
+    expect(personal(key, false)).toBeNull();
+    expect(personal(key, "true")).toBe("SETTING_INVALID_VALUE");
+    expect(personal(key, 1)).toBe("SETTING_INVALID_VALUE");
+    expect(codeOf({ level: "institution", key, value: true, bound: null })).toBe(
+      "SETTING_LEVEL_NOT_ALLOWED",
+    );
+    expect(defaultOf(key)).toBe(fallback);
+    expect(settingOf(key)?.group).toBe("editor");
   });
 
   it("takes several personal keys and refuses the whole set for any wrong item", () => {

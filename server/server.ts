@@ -73,6 +73,7 @@ import {
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
@@ -81,7 +82,10 @@ import {
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
   createStudioExchangeRoutesFor,
+  createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createTeacherSubmissionVersionRoutesFor,
+  createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
@@ -230,6 +234,7 @@ import {
   createCommentRoutesFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
+  createWorkDefenceRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -607,6 +612,8 @@ async function main(): Promise<void> {
       ...createInputRhythmRoutesFor(databases.main),
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
+      // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.
+      createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
@@ -619,8 +626,13 @@ async function main(): Promise<void> {
       ...createTeacherPrivateNotesRoutesFor(databases.main),
       ...createTeacherStudioRoutesFor(databases.main),
       ...createStudioExchangeRoutesFor(databases.main),
+      ...createStudioAssessmentRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
       ...createTeacherReadingProgressRoutesFor(databases.main),
+      // An earlier submitted version and the reading progress per version (SRV-PREDANO-7).
+      ...createTeacherSubmissionVersionRoutesFor(databases.main),
+      // The teacher confirms a consultation record and downloads the confirmed minutes (SRV-PREDANO-8).
+      ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
@@ -697,6 +709,8 @@ async function main(): Promise<void> {
       ...createTeacherNotesRoutesFor(databases.main),
       // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
       ...createTeacherDefenceQuestionsRoutesFor(databases.main),
+      // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+      ...createWorkDefenceRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
