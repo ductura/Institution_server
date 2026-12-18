@@ -83,6 +83,20 @@ Tko je poslao promjenu znači mjesto i izvor promjene, a ne tvrdnju o autorstvu 
 
 Kartica doprinosa za `shared_document` broji iz istih odsječaka: svaki član dobiva točke koda koje su umetnuli njegovi događaji i koje su još u dokumentu, po kategoriji (`teamDocumentParts`, `server/evidence/team-document`). I dalje nema postotka, ranga ni oznake „najmanje doprinio” (pravilo 2). Izvor zapisa po predaji (SRV-1222) u ovoj bazi ne postoji, pa ruta doprinosa i dalje daje `disabled`. Rad dokumenta v4 udio ne računa (F4-V18-22-R05).
 
+## Predaja tima (NF-S-TIM-DOK-SRV-3)
+
+Predaja dokumenta tima ide postojećim rutama predaje; nova ruta ne postoji.
+
+- **Tko predaje.** Predaju pokreće bilo koji sadašnji član (pravilo 11: tuđa nepotpunost ne sprječava predaju). Zahtjev, predaja, lanac i potpisana potvrda zadržavaju nositelja kao `principalId`, pa se format potvrde, rekonstrukcija i provjera bez mreže ne mijenjaju. Člana koji je kliknuo baza bilježi u zasebnoj tablici, nikad prema podatku klijenta.
+- **Potvrda svakom članu.** Uz predaju baza upisuje po jedan redak za svakog člana koji je bio u timu u trenutku klika kojim je predaja zatražena, s vremenom tog klika. Klikača i članove baza bilježi uz zahtjev, pa član koji predaju samo dovrši nije zabilježen kao onaj koji ju je pokrenuo. Svaki član čita istu potpisanu potvrdu i prenosivi zapis kroz postojeće rute. U `student.submission-history.get` predaja dobiva aditivno polje `teamConfirmedAt`: vrijeme potvrde pozivatelja. Vrijednost je `null` za vlastiti rad i za člana koji je ušao nakon klika; polje je u shemi neobavezno samo radi starijih klijenata, a poslužitelj ga uz predaju uvijek šalje. Povlačenje ga nikad nema.
+- **Zamrzavanje.** Predan dokument je zamrznut kao i vlastiti rad: commit je odbijen dok predaja nije povučena (pravilo 14).
+- **Povlačenje.** Povlači bilo koji sadašnji član. Povlačenje bilježi i člana koji ga je pokrenuo, a potvrda povlačenja nosi nositelja.
+- **Prihvaćanje.** Odluku nastavnika (`work.submission-acceptance.get`) čita svaki sadašnji član. Donosi je samo nastavnik.
+- **Izjava o GenUI-ju.** Za sada vrijedi nositeljeva izjava, a obavezna izjava i dalje blokira predaju (`ZD428`). Izjave ostalih članova i kasnu dopunu daje IZJAVA-SRV.
+- **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne predaje, ne povlači i ne čita stanje, povijest, potvrdu ni prihvaćanje tima. Njegov redak potvrde ostaje u bazi kao zapis, a čitaju ga samo sadašnji članovi. Prenosivi zapis zato treba preuzeti dok je član.
+- **Rok.** Predaja dokumenta tima mjeri se rokom tima: rokom zadatka uz produljenja za sve studente. Osobno produljenje ili iznimka jednog člana ne pomiče rok tima. Iznimku za cijeli tim daje zaseban zadatak; do tada nastavnik ne može produljiti rok jednom timu.
+- **Granice.** Nastavnička povijest predaje vodi se po nositelju.
+
 ## Zajednička pravila ruta
 
 Neispravan id u putanji je 404 (isti kao tuđe i nepoznato, C-23); neispravan id ili vrijednost u tijelu (`studentId`, `teamId`, `action`, veličine) je 422 `invalid_input`. `minSize` veći od `maxSize` shema ne izražava, pa ga provodi rukovatelj kao 422 (vektor `min-above-max`).

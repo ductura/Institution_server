@@ -174,12 +174,13 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT outcome || ' ' || body FROM collaborati
 SELECT is(pg_temp.code('boris', $$ SELECT 1 FROM collaboration.read_live_state('doc-a', NULL) $$), 'ZD403',
   'Boris reads no live state of it');
 
--- Submission: the holder, a current member, gets past the team check (here the
--- revision named is not the current one); another member submits nothing of it.
+-- Submission: every current member gets past the team check (here the
+-- revision named is not the current one); NF-S-TIM-DOK-SRV-3 lets a member who
+-- does not hold the chain submit it in the holder's name (355 covers the flow).
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 99) $$), 'stale_revision',
   'the holder, a current member, reaches the submission''s own checks');
-SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.request_submission('doc-a', 3) $$), 'unauthorized',
-  'a member who does not hold the chain submits nothing of it in this step');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.request_submission('doc-a', 99) $$), 'stale_revision',
+  'so does a member who does not hold the chain');
 
 -- Leaving: a former member commits, opens and reads nothing of it.
 SELECT is(pg_temp.code('dora', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok', 'Dora leaves the team');
@@ -273,7 +274,8 @@ CREATE FUNCTION pg_temp.on_request(p_actor text, p_sql text) RETURNS text LANGUA
 $$;
 SELECT is(pg_temp.code('ana', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, (SELECT id FROM team_a))), 'ok',
   'with teams on again, Ana rejoins her team');
-SELECT is(pg_temp.request('dora'), 'unauthorized', 'a member who is not the holder does not submit (who submits is step 3)');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.request_submission('doc-a', 99) $$), 'stale_revision',
+  'a member who is not the holder reaches the submission''s own checks (step 3; 355 covers the flow)');
 INSERT INTO ana_request SELECT split_part(r, ' ', 2)::uuid FROM (SELECT pg_temp.request('ana') AS r) x
  WHERE split_part(r, ' ', 1) = 'requested';
 SELECT is((SELECT count(*)::integer FROM ana_request), 1, 'Ana, the holder and a member, asks to submit revision 4');
