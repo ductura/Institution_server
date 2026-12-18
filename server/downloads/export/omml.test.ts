@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest";
+import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
+import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
+import { MATH_NS, MAX_TEX_LENGTH, texToOmml } from "./omml.ts";
+
+const LABELS: ExportLabels = {
+  listing: "Ispis",
+  table: "Tablica",
+  image: "Slika",
+  source: "Izvor:",
+  imageUnavailable: "Slika nije dostupna.",
+  boxes: {
+    definition: "D",
+    theorem: "T",
+    lemma: "L",
+    corollary: "K",
+    example: "P",
+    remark: "N",
+    proof: "Dokaz",
+  },
+};
+const COVER: ExportCover = {
+  institution: "Izmišljeno sveučilište",
+  unit: "Izmišljeni fakultet",
+  workType: "Seminarski rad",
+  student: "Demo Student",
+  mentor: "Demo Mentor",
+};
+const id = (n: number): NodeId =>
+  newNodeId(() => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`);
+const t = (text: string) => ({ type: "text" as const, text, marks: [] as never });
+
+/** Every opened element is closed in order: what Word needs to open the part at all. */
+function wellFormed(xml: string): boolean {
+  const stack: string[] = [];
+  for (const m of xml.matchAll(/<(\/?)([\w:]+)[^>]*?(\/?)>/g)) {
+    if (m[3] === "/") continue;
+    if (m[1] === "/") {
+      if (stack.pop() !== m[2]) return false;
+    } else stack.push(m[2]!);
+  }
+  return stack.length === 0;
+}
+
+function documentXml(doc: CanonicalDocumentV4): string {
+  const bytes = renderDocx(buildExportModel(doc, LABELS), COVER);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = 0;
+  while (view.getUint32(at, true) === 0x04034b50) {
+    const size = view.getUint32(at + 18, true);
+    const nameLength = view.getUint16(at + 26, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 30, at + 30 + nameLength));
+    const data = bytes.subarray(at + 30 + nameLength, at + 30 + nameLength + size);
+    if (name === "word/document.xml") return new TextDecoder().decode(data);
+    at += 30 + nameLength + size;
+  }
+  throw new Error("no document part");
+}
+
+describe("texToOmml", () => {
+  it("writes a fraction, a root and scripts as Word equation objects", () => {
+    const xml = texToOmml("\\frac{a}{b}+\\sqrt{x}+\\sqrt[3]{y}+z^{2}+z_{i}+z_i^2", false)!;
+    expect(xml.startsWith("<m:oMath>")).toBe(true);
+    expect(xml).toContain("<m:f><m:num>");
+    expect(xml).toContain('<m:degHide m:val="1"/>');
+    expect(xml).toContain("<m:sSup>");
+    expect(xml).toContain("<m:sSub>");
+    expect(xml).toContain("<m:sSubSup>");
+    expect(xml).toMatch(/<m:rad><m:deg><m:r>.*3.*<\/m:r><\/m:deg>/);
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it("keeps a sum, an integral and a limit as n-ary objects with their limits", () => {
+    const sum = texToOmml("\\sum_{i=0}^{n} i", true)!;
+    expect(sum.startsWith("<m:oMathPara><m:oMath>")).toBe(true);
+    expect(sum).toContain('<m:naryPr><m:chr m:val="∑"/>');
+    expect(sum).toContain("<m:sub>");
+    expect(sum).toContain("<m:sup>");
+    expect(texToOmml("\\int_0^1 f", false)).toContain('<m:chr m:val="∫"/>');
+    expect(texToOmml("\\lim_{x \\to 0} f", true)).toContain("<m:limLow>");
+    expect(wellFormed(sum)).toBe(true);
+  });
+
+  it("writes brackets and a matrix as a delimiter around a matrix object", () => {
+    const xml = texToOmml("\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}", true)!;
+    expect(xml).toContain('<m:begChr m:val="("/><m:endChr m:val=")"/>');
+    expect(xml.match(/<m:mr>/g)).toHaveLength(2);
+    expect(xml.match(/<m:e>/g)!.length).toBeGreaterThanOrEqual(5);
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it("writes an accent, plain text and an upright function name", () => {
+    expect(texToOmml("\\hat{x}", false)).toContain("<m:acc>");
+    expect(texToOmml("\\text{brzina}", false)).toContain("<m:nor/>");
+    expect(texToOmml("\\sin x", false)).toContain('<m:sty m:val="p"/>');
+  });
+
+  it("converts a chemical formula (mhchem \\ce)", () => {
+    const xml = texToOmml("\\ce{2H2 + O2 -> 2H2O}", false)!;
+    expect(xml).toContain("<m:sSub>");
+    expect(xml).toContain("→");
+    expect(xml).toContain("H");
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it("escapes markup in the text of a formula", () => {
+    const xml = texToOmml("a < b \\& c", false)!;
+    expect(xml).toContain("&lt;");
+    expect(xml).not.toMatch(/<m:t[^>]*>[^<]*<[^/]/);
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it("returns the same text for the same input", () => {
+    expect(texToOmml("\\frac{1}{2}", false)).toBe(texToOmml("\\frac{1}{2}", false));
+  });
+
+  it("returns null for LaTeX that cannot be read, an empty or an oversized formula", () => {
+    expect(texToOmml("\\frac{1", false)).toBeNull();
+    expect(texToOmml("\\nepoznatakomanda{x}", false)).toBeNull();
+    expect(texToOmml("   ", false)).toBeNull();
+    expect(texToOmml("x".repeat(MAX_TEX_LENGTH + 1), false)).toBeNull();
+    expect(texToOmml("\\def\\a{\\a\\a}\\a", false)).toBeNull();
+    expect(texToOmml("\\href{https://primjer.invalid}{x}", false)).toBeNull();
+  });
+});
+
+describe("formulas in the DOCX", () => {
+  const doc: CanonicalDocumentV4 = {
+    schemaVersion: 4,
+    sources: [],
+    nodes: [
+      { type: "heading", id: id(1), level: 1, children: [t("Uvod")] },
+      {
+        type: "paragraph",
+        id: id(2),
+        children: [t("Poznato je da "), { type: "inlineFormula", tex: "E=mc^{2}" }, t(".")],
+      },
+      { type: "formula", id: id(4), tex: "\\frac{a}{b}" },
+      { type: "formula", id: id(5), tex: "\\frac{1" },
+      { type: "formula", id: id(6), tex: "\\ce{H2O}" },
+    ],
+  };
+  const xml = documentXml(doc);
+
+  it("declares the math namespace and stays well formed", () => {
+    expect(xml).toContain(`xmlns:m="${MATH_NS}"`);
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it("writes an inline formula as an equation inside its paragraph", () => {
+    expect(xml).toMatch(/Poznato je da <\/w:t><\/w:r><m:oMath>.*<\/m:oMath><w:r>.*\.<\/w:t>/);
+    expect(xml).not.toContain("E=mc^{2}");
+  });
+
+  it("writes a block formula as an equation with its number on the right tab", () => {
+    expect(xml).toContain('<w:tab w:val="right"');
+    expect(xml).toMatch(/<m:oMath>.*<m:f>.*<\/m:oMath><w:r><w:tab\/><\/w:r><w:r><w:t[^>]*>\(1\)/);
+  });
+
+  it("prints the LaTeX of a formula that cannot be converted, numbered, never dropped", () => {
+    expect(xml).toContain("\\frac{1");
+    expect(xml).toContain("(2)");
+    expect(xml).toContain("(3)");
+  });
+
+  it("leaves a work without a formula without the math namespace", () => {
+    const plain = documentXml({
+      schemaVersion: 4,
+      sources: [],
+      nodes: [{ type: "paragraph", id: id(1), children: [t("Tekst")] }],
+    });
+    expect(plain).not.toContain("xmlns:m=");
+    expect(plain).not.toContain("<m:");
+  });
+});

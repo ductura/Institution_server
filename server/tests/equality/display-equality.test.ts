@@ -215,7 +215,16 @@ const LABELS: ExportLabels = {
 // anything else is reported instead of skipped, so no element hides text.
 
 /** `note`: the number of the Word footnote a reference run points at; such a run has no text. */
-type DocxRun = { readonly text: string; readonly lang?: string; readonly note?: number };
+/**
+ * `equation`: the run is a Word equation (OMML, SRV form-omml-izvoz-srv), not text; such a run
+ * has no text here, as the LaTeX source is not in the DOCX, only the equation built from it.
+ */
+type DocxRun = {
+  readonly text: string;
+  readonly lang?: string;
+  readonly note?: number;
+  readonly equation?: true;
+};
 type DocxParagraph = {
   readonly style?: string;
   readonly pageBreak: boolean;
@@ -297,6 +306,7 @@ function runOf(inner: string): { run: DocxRun; pageBreak: boolean } {
   const props = /^<w:rPr>(.*?)<\/w:rPr>/s.exec(inner);
   const lang = props ? /<w:lang w:val="([^"]*)"\/>/.exec(props[1] ?? "")?.[1] : undefined;
   const content = inner.slice(props ? props[0].length : 0);
+  if (content === "<w:equation/>") return { run: { text: "", equation: true }, pageBreak: false };
   const reference = NOTE_REFERENCE.exec(content);
   if (reference && props?.[1] === '<w:vertAlign w:val="superscript"/>')
     return { run: { text: "", note: Number(reference[1]) }, pageBreak: false };
@@ -337,7 +347,9 @@ function docxParagraphs(docx: Uint8Array): DocxParagraph[] {
     const style = /^<w:pPr>.*?<w:pStyle w:val="([^"]*)"\/>.*?<\/w:pPr>/s.exec(inner)?.[1];
     const content = inner
       .replace(/^<w:pPr>.*?<\/w:pPr>/s, "")
-      .replace(/<\/?w:hyperlink[^>]*>/g, "");
+      .replace(/<\/?w:hyperlink[^>]*>/g, "")
+      // An equation stands between the runs; it is read as one run of its own.
+      .replace(/<m:oMath>.*?<\/m:oMath>/gs, "<w:r><w:equation/></w:r>");
     const runs: DocxRun[] = [];
     let pageBreak = false;
     const run = /<w:r>(.*?)<\/w:r>/gsy;
@@ -471,7 +483,7 @@ function readInline(
     } else if (child.type === "text") {
       const lang = child.marks.find((mark) => typeof mark !== "string" && mark.type === "lang");
       runs.push({ text: child.text, ...(lang && "lang" in lang ? { lang: lang.lang } : {}) });
-    } else if (child.type === "inlineFormula") runs.push({ text: child.tex });
+    } else if (child.type === "inlineFormula") runs.push({ text: "", equation: true });
     else if (child.type === "footnote") {
       reading.notes.push(child.text);
       runs.push({ text: "", note: reading.notes.length });
@@ -620,6 +632,22 @@ function formulaLine(tex: string, text: string): boolean {
   return text.startsWith(`${tex}\t(`) && /^\d+\)$/u.test(text.slice(tex.length + 2));
 }
 
+/**
+ * A block formula is a Word equation between two tabs, then its number in brackets; one that
+ * cannot be converted prints as its TeX (formulaLine).
+ */
+function formulaRuns(tex: string, runs: readonly DocxRun[]): boolean {
+  if (runs.length === 1) return formulaLine(tex, runs[0]!.text);
+  const [a, b, c, d] = runs;
+  return (
+    runs.length === 4 &&
+    a!.text === "\t" &&
+    b!.equation === true &&
+    c!.text === "\t" &&
+    /^\(\d+\)$/u.test(d!.text)
+  );
+}
+
 /** "<label> <n>." alone, or followed by a space and exactly the author's caption. */
 function captionLine(caption: string, text: string): boolean {
   const label = caption === "" ? text : text.slice(0, -(caption.length + 1));
@@ -658,7 +686,7 @@ function matchParagraph(expected: Expected, actual: DocxParagraph): string | und
       ? undefined
       : `${expected.at}: expected ${JSON.stringify(expected.source)}, DOCX has ${show(actual.runs)}`;
   if ("formula" in expected)
-    return actual.runs.length === 1 && formulaLine(expected.formula, actual.runs[0]!.text)
+    return formulaRuns(expected.formula, actual.runs)
       ? undefined
       : `${expected.at}: expected formula ${JSON.stringify(expected.formula)}, DOCX has ${show(actual.runs)}`;
   if (expected.style !== undefined && actual.style !== expected.style)
