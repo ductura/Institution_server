@@ -10,9 +10,7 @@ import { expect, it } from "vitest";
 
 import { createTestDatabase, exclusive, settled } from "../../../test-support/database/index.ts";
 import type { WithActor } from "../../database/index.ts";
-import { createDatabases } from "../databases.ts";
-import { createLayers } from "../pipeline.ts";
-import { type Running, startServer } from "../start.ts";
+import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
 import { createPersonOffboardingRoutesFor } from "./index.ts";
 
