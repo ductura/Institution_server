@@ -505,6 +505,11 @@ export {
   type TrailRefusal,
 } from "./operator-trail.ts";
 export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
+export {
+  needsSecondFactor,
+  secondFactorReason,
+  withSecondFactorGate,
+} from "./second-factor-gate.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
