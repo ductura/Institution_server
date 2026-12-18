@@ -2766,6 +2766,20 @@ export type Operations = {
     success: { status: 200; body: { "official": false; "grade": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "justificationId": string; "publishedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null } | null; "history": ({ "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "justificationId": string; "publishedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.work-profile.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "title": string | null; "author": string | null; "kind": "graduate" | "final" | "doctoral" | "specialist" | "seminar" | "project" | "article" | null; "pattern": "auto" | string; "exportSettings": { [key: string]: unknown } | null; "rules": { "mode": "unit" | "other" | "free"; "profileId": string | null } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.work-profile.patch": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "title"?: string | null; "author"?: string | null; "kind"?: "graduate" | "final" | "doctoral" | "specialist" | "seminar" | "project" | "article" | null; "pattern"?: "auto" | string; "exportSettings"?: { [key: string]: unknown } | null; "rules"?: { "mode": "unit" | "other" | "free"; "profileId"?: string | null } };
+    success: { status: 200; body: { "title": string | null; "author": string | null; "kind": "graduate" | "final" | "doctoral" | "specialist" | "seminar" | "project" | "article" | null; "pattern": "auto" | string; "exportSettings": { [key: string]: unknown } | null; "rules": { "mode": "unit" | "other" | "free"; "profileId": string | null } | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input";
+  };
   "student.work-rules.get": {
     params: { "assignmentId": string };
     query: undefined;
@@ -3990,6 +4004,13 @@ export type Operations = {
     body: { "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "reason": string | null; "publish": boolean; "points"?: { "value": number; "max": number } | null };
     success: { status: 200; body: { "official": false; "current": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null } | null; "shown": { "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null } | null; "history": ({ "id": string; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "previousGrade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail" | null; "reason": string | null; "published": boolean; "justificationId": string | null; "authorId": string; "recordedAt": string; "points"?: { "value": number; "max": number } | null; "previousPoints"?: { "value": number; "max": number } | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
+  "teacher.work-profile.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "title": string | null; "author": string | null; "kind": "graduate" | "final" | "doctoral" | "specialist" | "seminar" | "project" | "article" | null; "pattern": "auto" | string; "exportSettings": { [key: string]: unknown } | null; "rules": { "mode": "unit" | "other" | "free"; "profileId": string | null } | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "teacher.work-rubric-aids.get": {
     params: { "documentId": string };

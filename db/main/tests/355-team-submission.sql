@@ -137,6 +137,50 @@ INSERT INTO institution.deadline_extension (institution_id, assignment_id, stude
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), institution.effective_due_at(pg_temp.id('z1'), NULL),
         institution.effective_due_at(pg_temp.id('z1'), NULL) + interval '10 days', 'justified', pg_temp.id('vesna'));
 
+-- A member's own late-submission exception does not open the team's document
+-- once the team's deadline has passed (patch 20 of 20261224040000). Tried in a
+-- subtransaction that is rolled back, so the rest of the file keeps the open
+-- deadline: a past version, late submission not allowed, an exception for Dora.
+CREATE FUNCTION pg_temp.late_try(p_actor text, p_exception_for text) RETURNS text LANGUAGE plpgsql AS $f$
+DECLARE
+  r text;
+BEGIN
+  BEGIN
+    SET LOCAL ROLE ductus_identity;
+    INSERT INTO institution.assignment_version (
+      assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+      evidence_profile, import_allowed, created_by)
+    SELECT v.assignment_id, v.version_no + 1, v.title, v.instructions, v.work_type, now() - interval '2 days',
+           now() - interval '1 day', v.ai_policy, v.ai_purposes, v.evidence_profile, v.import_allowed, v.created_by
+      FROM institution.assignment_version v
+      JOIN institution.assignment a ON a.id = v.assignment_id AND a.current_version = v.version_no
+     WHERE a.id = pg_temp.id('z1');
+    UPDATE institution.assignment SET current_version = current_version + 1, late_submission_allowed = false
+     WHERE id = pg_temp.id('z1');
+    INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+    SELECT a.id, a.current_version, pg_temp.id(s), a.institution_id
+      FROM institution.assignment a CROSS JOIN unnest(ARRAY['ana', 'dora']) AS s
+     WHERE a.id = pg_temp.id('z1');
+    INSERT INTO institution.late_submission_exception
+      (institution_id, assignment_id, student_id, until_at, reason_id, created_by)
+    SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(p_exception_for), now() + interval '1 day', 'justified',
+           pg_temp.id('vesna')
+     WHERE p_exception_for IS NOT NULL;
+    RESET ROLE;
+    r := pg_temp.request(p_actor);
+    RAISE EXCEPTION 'late_try' USING DETAIL = r;
+  EXCEPTION WHEN raise_exception THEN
+    GET STACKED DIAGNOSTICS r = PG_EXCEPTION_DETAIL;
+  END;
+  RETURN r;
+END
+$f$;
+SELECT is(pg_temp.late_try('dora', 'dora'), 'not_open',
+  'Dora''s own late exception does not let her ask to submit the team''s document after the team''s deadline');
+SELECT is(pg_temp.late_try('ana', 'dora'), 'not_open', 'nor Ana, the holder');
+SELECT is((SELECT count(*)::integer FROM evidence.submission_request WHERE document_id = 'doc-a'), 0,
+  'nothing was requested, and the trial left no row behind');
+
 -- Who asks to submit: any current member, in the holder's name.
 SELECT is(pg_temp.request('nina'), 'unauthorized', 'Nina, who left, does not ask to submit the team''s document');
 SELECT is(pg_temp.request('boris'), 'unauthorized', 'Boris, never a member, does not either');
@@ -165,8 +209,8 @@ SELECT is(pg_temp.ask(a.who, 'SELECT outcome FROM app.read_submission_record({re
 FROM (VALUES ('nina'), ('boris')) AS a (who);
 
 -- Recording: a former member records nothing; a current member records it.
-SELECT isnt(pg_temp.ask('nina', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
-  'recorded', 'Nina does not record the submission');
+SELECT is(pg_temp.ask('nina', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
+  'unauthorized', 'Nina does not record the submission');
 SELECT is((SELECT count(*)::integer FROM evidence.submission WHERE assignment_id = pg_temp.id('z1')), 0, 'nothing was submitted');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission({request}::uuid, %L)', pg_temp.sha('prvi odlomak'))),
   'recorded', 'Ana, the holder, records the submission Dora asked for');
@@ -200,7 +244,7 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.attach_submission_r
   'attached', 'Ana binds the receipt');
 
 -- Every current member reads the receipt, the record, the reconstruction and the state.
-SELECT isnt(pg_temp.ask(a.who, 'SELECT outcome FROM app.read_submission_receipt({submission}::uuid)'), 'not_found',
+SELECT is(pg_temp.ask(a.who, 'SELECT outcome FROM app.read_submission_receipt({submission}::uuid)'), 'found',
   a.who || ' reads the receipt')
 FROM (VALUES ('ana'), ('dora')) AS a (who);
 SELECT is(pg_temp.ask(a.who, $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'found',

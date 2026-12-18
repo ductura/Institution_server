@@ -467,6 +467,11 @@ export type State = {
   workSources: WorkSource[];
   /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
   workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
+  /** RAD-PROFIL: the data and profile of a work by "assignmentId:studentId", without the rules. */
+  workProfiles: Map<
+    string,
+    Omit<Operations["student.work-profile.get"]["success"]["body"], "rules">
+  >;
   /** POST-SRV-PREDLOSCI-KOMENTARA: the teachers' feedback snippets, with their owner's account id. */
   feedbackSnippets: FakeFeedbackSnippet[];
   /** How many snippets were ever added: the next id, never reused after a removal. */
@@ -842,6 +847,7 @@ export function createState(
     withdrawalSettings: new Map(),
     workSources: [],
     workRules: new Map(),
+    workProfiles: new Map(),
     feedbackSnippets: [],
     feedbackSnippetsAdded: 0,
     lektaFacultyRequests: [],
