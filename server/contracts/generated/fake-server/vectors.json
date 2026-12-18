@@ -16334,6 +16334,387 @@
     }
   },
   {
+    "route": "institution.access-list-export.get",
+    "name": "extract",
+    "request": {
+      "query": {
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"popis-pristupa-2026-12-18.csv\""
+      },
+      "body": "77u/cGVyc29uSWQ7Z2l2ZW5OYW1lO2ZhbWlseU5hbWU7cm9sZTtncmFudGVkQXQ7Z3JhbnRlZEJ5SWQ7Z3JhbnRlZEJ5R2l2ZW5OYW1lO2dyYW50ZWRCeUZhbWlseU5hbWUNCjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBhMTtJdmE7QWRtaW47YWRtaW47MjAyNi0wOS0wMVQwODowMDowMC4wMDBaOzs7DQowMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYTM7TWFya287TXJlxb5pxIc7bmV0d29ya19lbmdpbmVlcjsyMDI2LTExLTAyVDA5OjMwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExO0l2YTtBZG1pbg0KMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGEyO1Zlc25hO05hc3Rhdm5pxIc7dGVhY2hlcjsyMDI2LTEwLTA1VDEwOjAwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExO0l2YTtBZG1pbg0KMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGE0Ozs7dGVhY2hlcjsyMDI2LTEyLTAxVDA3OjAwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGE5OzsNCg=="
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "only-the-first-administrator",
+    "request": {
+      "query": {
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"popis-pristupa-2026-12-18.csv\""
+      },
+      "body": "77u/cGVyc29uSWQ7Z2l2ZW5OYW1lO2ZhbWlseU5hbWU7cm9sZTtncmFudGVkQXQ7Z3JhbnRlZEJ5SWQ7Z3JhbnRlZEJ5R2l2ZW5OYW1lO2dyYW50ZWRCeUZhbWlseU5hbWUNCjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBhMTtJdmE7QWRtaW47YWRtaW47MjAyNi0wOS0wMVQwODowMDowMC4wMDBaOzs7DQo="
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "no-session",
+    "request": {
+      "headers": {},
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000fa06"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "cross-site"
+      },
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa07"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "teacher-is-not-an-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      },
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa08"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "no-format",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {}
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000fa09"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "format-not-csv",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "format": "xlsx"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000fa0a"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000fa0b"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a1",
+            "name": {
+              "givenName": "Iva",
+              "familyName": "Admin"
+            },
+            "role": "admin",
+            "grantedAt": "2026-09-01T08:00:00.000Z",
+            "grantedBy": null
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a3",
+            "name": {
+              "givenName": "Marko",
+              "familyName": "Mrežić"
+            },
+            "role": "network_engineer",
+            "grantedAt": "2026-11-02T09:30:00.000Z",
+            "grantedBy": {
+              "personId": "00000000-0000-4000-8000-0000000000a1",
+              "name": {
+                "givenName": "Iva",
+                "familyName": "Admin"
+              }
+            }
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a2",
+            "name": {
+              "givenName": "Vesna",
+              "familyName": "Nastavnić"
+            },
+            "role": "teacher",
+            "grantedAt": "2026-10-05T10:00:00.000Z",
+            "grantedBy": {
+              "personId": "00000000-0000-4000-8000-0000000000a1",
+              "name": {
+                "givenName": "Iva",
+                "familyName": "Admin"
+              }
+            }
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a4",
+            "name": null,
+            "role": "teacher",
+            "grantedAt": "2026-12-01T07:00:00.000Z",
+            "grantedBy": {
+              "personId": "00000000-0000-4000-8000-0000000000a9",
+              "name": null
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "only-the-first-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a1",
+            "name": {
+              "givenName": "Iva",
+              "familyName": "Admin"
+            },
+            "role": "admin",
+            "grantedAt": "2026-09-01T08:00:00.000Z",
+            "grantedBy": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "no-session",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000fa01"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa02"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "teacher-is-not-an-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa03"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "query-is-refused",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "role": "teacher"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000fa04"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000fa05"
+      }
+    }
+  },
+  {
     "route": "institution.acknowledgment.post",
     "name": "acknowledged",
     "request": {

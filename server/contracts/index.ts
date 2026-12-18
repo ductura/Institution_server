@@ -43,6 +43,7 @@ import {
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
+  accessListRoutes,
   downloadsRoutes,
   enrollmentRoutes,
   ERROR_CATALOG_DATA,
@@ -543,6 +544,13 @@ export {
   MentorSubstituteNotificationsPage,
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./routes/index.ts";
+// PRISTUP-POPIS-SRV: the access list and its extract, for server/http/access-list.
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
+} from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -1042,6 +1050,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionBrandingRoutes,
   ...institutionOnboardingRoutes,
   ...accessLogRoutes,
+  ...accessListRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
   ...studentDataExportRoutes,

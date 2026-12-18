@@ -2705,6 +2705,46 @@ AS $$
   ) r
 $$;
 
+-- app.institution_access_list(): the body of 20261224300000, the in-force check through the predicate.
+CREATE OR REPLACE FUNCTION app.institution_access_list()
+RETURNS TABLE (
+  person_id uuid, given_name text, family_name text, role text, granted_at timestamptz,
+  granted_by uuid, granted_by_given_name text, granted_by_family_name text
+)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+BEGIN
+  SELECT a.user_id, a.institution_id INTO v_actor FROM app.current_actor() a;
+  IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
+    RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
+  END IF;
+  PERFORM 1 FROM institution.institution_role r
+   WHERE r.institution_id = v_actor.institution_id AND r.user_id = v_actor.user_id AND r.role = 'admin'
+     AND institution.role_in_force(r);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN QUERY
+  WITH held AS (
+    SELECT r.user_id AS who, r.role::text AS what, r.confirmed_at AS since, r.confirmed_by AS by_whom
+      FROM institution.institution_role r
+     WHERE r.institution_id = v_actor.institution_id
+       AND institution.role_in_force(r)
+    UNION ALL
+    SELECT e.user_id, 'network_engineer', e.appointed_at, e.appointed_by
+      FROM identity.network_engineer_appointment e
+     WHERE e.institution_id = v_actor.institution_id AND e.revoked_at IS NULL
+  )
+  SELECT h.who, n.given_name, n.family_name, h.what, h.since, h.by_whom, g.given_name, g.family_name
+    FROM held h
+    LEFT JOIN identity.person_name n ON n.user_id = h.who AND n.institution_id = v_actor.institution_id
+    LEFT JOIN identity.person_name g ON g.user_id = h.by_whom AND g.institution_id = v_actor.institution_id
+   ORDER BY CASE h.what WHEN 'admin' THEN 0 WHEN 'network_engineer' THEN 1 ELSE 2 END, h.who;
+END
+$$;
+
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution, app, identity, collaboration FROM ductus_identity;
 
@@ -2714,6 +2754,6 @@ REVOKE CREATE ON SCHEMA institution, app, identity, collaboration FROM ductus_id
 -- A local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'PRISTUP-ROK-SRV (20261224300000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'PRISTUP-ROK-SRV (20261224320000) does not go down; recreate the local database';
 END
 $$;

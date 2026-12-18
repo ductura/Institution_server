@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10474);
+SELECT plan(10486);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1779,6 +1779,26 @@ SELECT is(pg_temp.ask(c.actor,
   format('NF-A-TRAG-PRISTUPA-SRV: %s reads the trail of openings: %s', c.actor, c.result))
 FROM (VALUES
   ('iva', '0'), ('lea', '0'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- PRISTUP-POPIS-SRV: the monthly access list of the institution. Only the web role
+-- executes it; a confirmed administrator reads the own institution's people
+-- (more than none here), any other account ZD403, no session ZD401. The rows,
+-- the other institution and the ended roles are in 391-institution-access-list.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_access_list'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_access_list()', 'EXECUTE') $$,
+  'PRISTUP-POPIS-SRV: only ductus_app and the owner execute the access list'
+);
+SELECT is(pg_temp.ask(c.actor,
+    'SELECT (count(*) > 0)::text FROM app.institution_access_list()'), c.result,
+  format('PRISTUP-POPIS-SRV: %s reads the access list: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
   ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
   ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
 ) AS c (actor, result);

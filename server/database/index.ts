@@ -1863,6 +1863,18 @@ export {
   type WorkAccessTrailFilter,
   type WorkAccessTrailResult,
 } from "./access-log/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution, for server/http/access-list.
+export {
+  ACCESS_LIST_ROLE_ORDER,
+  accessListRowOf,
+  compareAccessListRows,
+  createAccessListReader,
+  type AccessListName,
+  type AccessListPerson,
+  type AccessListReader,
+  type AccessListResult,
+  type AccessListRow,
+} from "./access-list/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,

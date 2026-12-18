@@ -142,7 +142,7 @@ $$;
 REVOKE ALL ON FUNCTION app.set_role_expiry(uuid, text, timestamptz, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.set_role_expiry(uuid, text, timestamptz, text) TO ductus_app;
 
--- app.admin_action_log(): the body of 20261224300000 (part A), with the changes of an end date.
+-- app.admin_action_log(): the body of 20261224320000 (part A), with the changes of an end date.
 CREATE OR REPLACE FUNCTION app.admin_action_log()
 RETURNS TABLE (occurred_at timestamptz, actor_role text, action text, subject_role text, outcome text,
                course_id uuid, enrolled_count integer, already_enrolled_count integer, skipped_count integer,
@@ -286,6 +286,6 @@ REVOKE CREATE ON SCHEMA audit, app FROM ductus_identity;
 -- with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'PRISTUP-ROK-SRV (20261224310000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'PRISTUP-ROK-SRV (20261224330000) does not go down; recreate the local database';
 END
 $$;

@@ -1,4 +1,4 @@
--- PRISTUP-ROK-SRV (part A, migration 20261224300000): a role at the
+-- PRISTUP-ROK-SRV (part A, migration 20261224320000): a role at the
 -- institution may end on a date, and every check of a role in force asks one
 -- predicate, institution.role_in_force. The guard in section 2 reads every
 -- function of the database: one that reads institution.institution_role

@@ -675,6 +675,13 @@ export {
   studentActionLogGet,
   teacherCourseActionLogGet,
 } from "./action-log.ts";
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  accessListRoutes,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
+} from "./access-list.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
