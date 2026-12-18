@@ -66,6 +66,24 @@ Drugi \href{https://primjer.invalid/a}{odlomak}.
     ]);
   });
 
+  it("the word chapter in running text does not shift heading levels", () => {
+    const result = read(String.raw`\section{A} This chapter is about it.\subsection{B}`);
+    expect(result.content.nodes.filter((n) => n.type === "heading")).toMatchObject([
+      { level: 1 },
+      { level: 2 },
+    ]);
+  });
+
+  it("a real \\chapter shifts the other levels by one", () => {
+    const result = read(String.raw`\chapter{A}\section{B}\subsection{C}\subsubsection{D}`);
+    expect(result.content.nodes).toMatchObject([
+      { level: 1 },
+      { level: 2 },
+      { level: 3 },
+      { level: 3 },
+    ]);
+  });
+
   it("reads lists with levels, ordered and not", () => {
     const result = read(
       String.raw`\begin{itemize}

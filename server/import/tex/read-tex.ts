@@ -293,7 +293,16 @@ export function readTex(
 
   const blocks: IrBlock[] = [];
   let ignored = 0;
-  const hasChapter = JSON.stringify(nodesOf(root)).includes('"content":"chapter"');
+  // Only a real `\chapter` command shifts the levels, never the word in running text.
+  const hasChapter = (nodes: readonly LNode[], depth = 0): boolean =>
+    depth <= MAX_DEPTH &&
+    nodes.some(
+      (node) =>
+        (node.type === "macro" && stringOf(node) === "chapter") ||
+        hasChapter(nodesOf(node), depth + 1) ||
+        (node.args ?? []).some((arg) => hasChapter(nodesOf(arg), depth + 1)),
+    );
+  const chapters = hasChapter(nodesOf(root));
 
   /** Inline runs of `nodes`. Block-level commands inside read as their text. */
   const inline = (nodes: readonly LNode[], start: Flags, depth: number): IrInline[] => {
@@ -517,7 +526,7 @@ export function readTex(
         flush();
         const base = SECTION_LEVEL.get(name)!;
         const level =
-          hasChapter && name !== "part" && name !== "chapter" ? Math.min(base + 1, 3) : base;
+          chapters && name !== "part" && name !== "chapter" ? Math.min(base + 1, 3) : base;
         blocks.push({ k: "heading", level, inline: inline(lastArg(node), {}, depth + 1) });
       } else if (node.type === "macro" && name === "item") {
         flush();
