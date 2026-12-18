@@ -312,6 +312,8 @@ describe("route inventory", () => {
       "teacher.late-exceptions.get: app/api/teacher/assignments/[assignmentId]/late-submission-exceptions/route.ts is not in the inventory",
       "teacher.late-exception.post: app/api/teacher/assignments/[assignmentId]/late-submission-exceptions/route.ts is not in the inventory",
       "student.late-exceptions.get: app/api/student/assignments/[assignmentId]/late-submission-exceptions/route.ts is not in the inventory",
+      "teacher.team-deadline-grants.get: app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts is not in the inventory",
+      "teacher.team-deadline-grant.post: app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts is not in the inventory",
       "student.deadline-requests.get: app/api/student/assignments/[assignmentId]/deadline-requests/route.ts is not in the inventory",
       "student.deadline-request.post: app/api/student/assignments/[assignmentId]/deadline-requests/route.ts is not in the inventory",
       "student.deadline-request.delete: app/api/student/assignments/[assignmentId]/deadline-requests/[requestId]/route.ts is not in the inventory",

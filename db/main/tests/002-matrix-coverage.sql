@@ -319,6 +319,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'institution_role', '030-institution-access-matrix.sql'),
     ('institution', 'institution_settings', '030-institution-access-matrix.sql'),
     ('institution', 'late_submission_exception', '030-institution-access-matrix.sql'),
+    ('institution', 'team_deadline_grant', '030-institution-access-matrix.sql'),
     ('institution', 'mentor_note', '030-institution-access-matrix.sql'),
     ('institution', 'mentor_working_style', '030-institution-access-matrix.sql'),
     ('institution', 'mentorship', '030-institution-access-matrix.sql'),

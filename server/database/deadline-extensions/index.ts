@@ -16,6 +16,14 @@ export {
   type OwnLateExceptionList,
 } from "./late-exceptions.ts";
 export {
+  createTeamDeadlineGrants,
+  type TeamDeadlineGrant,
+  type TeamDeadlineGrantInput,
+  type TeamDeadlineGrantList,
+  type TeamDeadlineGrantResult,
+  type TeamDeadlineGrants,
+} from "./team-grants.ts";
+export {
   createDeadlineExtensionsSome,
   DEADLINE_EXTENSION_SOME_LIMIT,
   type DeadlineExtensionSomeInput,
