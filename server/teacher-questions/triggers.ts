@@ -30,8 +30,20 @@ const MIN_TERM = 6;
 const CITATION = /\([^()]*\b(?:1[5-9]|20)\d{2}[a-z]?\b[^()]*\)|\[\d+(?:\s*[-–,]\s*\d+)*\]/u;
 const CITATIONS = new RegExp(CITATION.source, "gu");
 const LETTERS = /^\p{L}+$/u;
-// The words of a text as server/text-analysis wordsOf finds them, in their written form, to show a term as written.
-const WRITTEN_WORD = /[\p{L}\p{N}]+/gu;
+// A written token: letters, digits and the combining marks between them, so a text in NFD form
+// ("c" followed by a caron) keeps a word whole. Folding never joins or splits across the characters
+// outside a token, so the words of a text are the words of its tokens, in order.
+const WRITTEN_TOKEN = /[\p{L}\p{N}\p{M}]+/gu;
+
+/** Each folded word of `text` with the token it was written as, shown NFC and in lower case. */
+export function writtenWords(text: string, tools: TextTools): { word: string; written: string }[] {
+  const out: { word: string; written: string }[] = [];
+  for (const token of text.match(WRITTEN_TOKEN) ?? []) {
+    const written = token.normalize("NFC").toLocaleLowerCase("hr");
+    for (const word of tools.words(token)) out.push({ word, written });
+  }
+  return out;
+}
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
@@ -128,19 +140,17 @@ type Term = {
 function termsOf(sentences: readonly Located[], tools: TextTools, rules: Rules): Map<string, Term> {
   const terms = new Map<string, Term>();
   for (const s of sentences) {
-    const written = s.text.match(WRITTEN_WORD) ?? [];
-    tools.words(s.text).forEach((word, i) => {
-      if (word.length < MIN_TERM || !LETTERS.test(word) || rules.common.has(word)) return;
+    for (const { word, written } of writtenWords(s.text, tools)) {
+      if (word.length < MIN_TERM || !LETTERS.test(word) || rules.common.has(word)) continue;
       const stem = tools.stem(word);
       const known = terms.get(stem);
       if (known) {
         known.count += 1;
         known.sentences.add(s);
       } else {
-        const shown = (written[i] ?? word).toLocaleLowerCase("hr");
-        terms.set(stem, { stem, written: shown, first: s, count: 1, sentences: new Set([s]) });
+        terms.set(stem, { stem, written, first: s, count: 1, sentences: new Set([s]) });
       }
-    });
+    }
   }
   return terms;
 }
