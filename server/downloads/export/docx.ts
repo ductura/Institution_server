@@ -4,6 +4,7 @@ import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImagePart } from "./docx-table.ts";
 import type { ExportImages } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
+import { MATH_NS, texToOmml } from "./omml.ts";
 
 export { xmlEscape };
 
@@ -67,6 +68,8 @@ function runs(items: readonly ExportRun[], links: Links, notes?: Notes, prefix =
   return items
     .map((r) => {
       if (r.footnote !== undefined && notes !== undefined) return noteReference(r.footnote, notes);
+      // An inline formula is a Word equation; one that cannot be converted stays its LaTeX text.
+      if (r.formula !== undefined) return texToOmml(r.formula, false) ?? run(r);
       if (r.href === undefined) return run(r);
       links.push(r.href);
       return `<w:hyperlink r:id="${prefix}${links.length}">${run(r)}</w:hyperlink>`;
@@ -90,7 +93,7 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
 const plain = (text: string, style?: string, jc?: string): string =>
   `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${run({ text, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
 
-function block(b: ExportBlock, links: Links, notes: Notes): string {
+function block(b: ExportBlock, links: Links, notes: Notes, width: number): string {
   switch (b.kind) {
     case "heading":
       return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
@@ -116,8 +119,14 @@ function block(b: ExportBlock, links: Links, notes: Notes): string {
         `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="808080"/></w:pBdr></w:pPr>${run({ text: b.label, bold: true, italic: false, superscript: false, subscript: false })}</w:p>` +
         b.paragraphs.map((p) => `<w:p>${runs(p, links, notes)}</w:p>`).join("")
       );
-    case "formula":
-      return plain(`${b.tex}\t(${b.number})`, undefined, "center");
+    case "formula": {
+      const omml = texToOmml(b.tex, false);
+      if (omml === null) return plain(`${b.tex}\t(${b.number})`, undefined, "center");
+      // The equation stands on the centre tab, its number on the right one, as in Word.
+      const tabs = `<w:tabs><w:tab w:val="center" w:pos="${Math.floor(width / 2)}"/><w:tab w:val="right" w:pos="${width}"/></w:tabs>`;
+      const tab = "<w:r><w:tab/></w:r>";
+      return `<w:p><w:pPr>${tabs}</w:pPr>${tab}${omml}${tab}${run({ text: `(${b.number})`, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
+    }
     case "pageBreak":
       return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     case "table":
@@ -187,13 +196,15 @@ export function renderDocx(
         ? tableXml(b, width)
         : b.kind === "image"
           ? imageXml(b, images, width, parts)
-          : block(b, links, notes),
+          : block(b, links, notes, width),
     );
   }
   const first = model.blocks[0];
   const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
   const sect = sectionOf(page, landscape);
   const mainBody = cover0 + body.join("");
+  // The math namespace only when the work has an equation, so a work without stays byte-equal.
+  const mathNs = mainBody.includes("<m:oMath") ? ` xmlns:m="${MATH_NS}"` : "";
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   // Parts for footnotes only when the work has one, so a work without stays byte-equal.
   const hasNotes = notes.xml.length > 0;
@@ -237,7 +248,7 @@ export function renderDocx(
       ["word/styles.xml", stylesXml],
       [
         "word/document.xml",
-        `${head}<w:document ${NS}><w:body>${mainBody}${sect}</w:body></w:document>`,
+        `${head}<w:document ${NS}${mathNs}><w:body>${mainBody}${sect}</w:body></w:document>`,
       ],
       ...noteParts,
     ]

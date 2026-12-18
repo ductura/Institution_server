@@ -6,7 +6,7 @@
 -- another administrator names them (institution.hand_over_course,
 -- institution.mentorship_transfer and app.decide_mentor_substitution already
 -- refuse the caller in the same way). A course they open as a teacher is
--- resolved by another administrator (20261224150100).
+-- resolved by another administrator (20261224830100).
 --
 -- institution.admin_create_course is redeclared from its latest definition
 -- (20261119150000; no later migration changed it). The only change: a holder
@@ -36,7 +36,7 @@ BEGIN
   -- committed first, even while this call waited for the row, leaves no row.
   PERFORM 1 FROM institution.institution_role r
    WHERE r.institution_id = actor.institution_id AND r.user_id = actor.user_id AND r.role = 'admin'
-     AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL
+     AND institution.role_in_force(r)
    FOR SHARE OF r;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
@@ -108,7 +108,7 @@ BEGIN
   -- committed first, even while this call waited for the row, leaves no row.
   PERFORM 1 FROM institution.institution_role r
    WHERE r.institution_id = actor.institution_id AND r.user_id = actor.user_id AND r.role = 'admin'
-     AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL
+     AND institution.role_in_force(r)
    FOR SHARE OF r;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';

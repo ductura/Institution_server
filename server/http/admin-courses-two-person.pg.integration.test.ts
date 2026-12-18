@@ -1,4 +1,4 @@
-// PRISTUP-SAMODODJELA-SRV (migration 20261224150000): POST
+// PRISTUP-SAMODODJELA-SRV (migration 20261224830000): POST
 // /api/v1/institution/admin/courses on a real server over the real
 // institution.admin_create_course. A course holder must be someone other than
 // the creating administrator (two-person rule): Iva, an administrator of fak-a

@@ -388,6 +388,8 @@ ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_trunca
 ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 -- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
 ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
+-- The Lekta changes of a revision (PODRIJETLO-LEKTA-SRV) reference the revisions of a work; append only.
+ALTER TABLE evidence.lekta_edit DISABLE TRIGGER lekta_edit_no_truncate;
 -- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
 ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
 -- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
@@ -453,6 +455,7 @@ ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
 ALTER TABLE institution.deadline_request ENABLE TRIGGER deadline_request_no_truncate;
 ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
+ALTER TABLE evidence.lekta_edit ENABLE TRIGGER lekta_edit_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;

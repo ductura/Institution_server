@@ -1,9 +1,9 @@
--- PRISTUP-SAMODODJELA-SRV (migration 20261224150000): a course holder must be
+-- PRISTUP-SAMODODJELA-SRV (migration 20261224830000): a course holder must be
 -- someone other than the creating administrator (two-person rule). Iva is an
 -- administrator of fak-a and here also a confirmed teacher; Boris becomes a
 -- second administrator of fak-a. Iva cannot name herself; Boris can name Iva;
 -- Iva still names Marko; nothing else changed. A course Iva opens as a
--- teacher (migration 20261224150100) is kept or merged by Boris, never by her.
+-- teacher (migration 20261224830100) is kept or merged by Boris, never by her.
 -- Every person and course below is invented (fixtures/institution.inc).
 BEGIN;
 \ir fixtures/institution.inc

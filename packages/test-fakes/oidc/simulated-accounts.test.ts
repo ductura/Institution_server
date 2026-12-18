@@ -48,6 +48,7 @@ describe("the login form's account", () => {
       hrEduPersonUniqueID: ["ana.k@b.primjer.test"],
       hrEduPersonHomeOrg: ["b.primjer.test"],
       hrEduPersonAffiliation: ["djelatnik"],
+      eduPersonScopedAffiliation: ["employee@b.primjer.test"],
     });
   });
 

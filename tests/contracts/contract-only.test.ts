@@ -29,6 +29,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -584,6 +586,18 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createMentorshipTransferRoutesFor(databases.main)",
     ids: NF_A_MENTOR_PRIJENOS,
     routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // PRISTUP-ODLAZAK-SRV: the administrator offboards a person who leaves the institution.
+    call: "...createPersonOffboardingRoutesFor(databases.main)",
+    ids: ["institution.person-offboarding.post"],
+    routes: () => createPersonOffboardingRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // PRISTUP-ROK-SRV: the administrator gives a role an end date or takes it away.
+    call: "...createRoleExpiryRoutesFor(databases.main)",
+    ids: ["institution.role-expiry.post"],
+    routes: () => createRoleExpiryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -1788,6 +1802,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
+      "institution.person-offboarding.post",
+      "institution.role-expiry.post",
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
