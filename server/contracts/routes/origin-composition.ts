@@ -147,7 +147,7 @@ const LektaEdit = closed({
   start: Type.Integer({ minimum: 0, maximum: ORIGIN_SEGMENT_END_MAX }),
   /** The code point after Lekta's text (exclusive), at or above start. */
   end: Type.Integer({ minimum: 0, maximum: ORIGIN_SEGMENT_END_MAX }),
-  /** The text Lekta replaced, verbatim; no control characters. */
+  /** The text Lekta replaced, verbatim; no control character but a line break or tab. */
   before: Type.String({ maxLength: LEKTA_EDIT_BEFORE_MAX }),
 });
 
@@ -230,7 +230,7 @@ export const originSegmentsPost = defineRoute({
         Type.Array(LektaEdit, {
           maxItems: LEKTA_EDITS_MAX,
           description:
-            "Since API 1.374.0: the Lekta changes standing in this revision, each {blockId, start, end, before}: the range of code points where Lekta's text stands (end at or above start; an empty range is a deletion, and then before is not empty) and the text Lekta replaced, verbatim, without control characters. Changes of one block do not overlap. Recorded with the ranges and never later; absent records none.",
+            "Since API 1.374.0: the Lekta changes standing in this revision, each {blockId, start, end, before}: the range of code points where Lekta's text stands (end at or above start; an empty range is a deletion, and then before is not empty) and the text Lekta replaced, verbatim, without a control character other than a line break or tab (a code block has them). Changes of one block do not overlap. Recorded with the ranges and never later; absent records none.",
         }),
       ),
     }),

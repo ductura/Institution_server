@@ -253,7 +253,7 @@ function toLektaEdits(rows: readonly Record<string, unknown>[]): LektaEdit[] {
       typeof before !== "string" ||
       (end === start && before === "") ||
       [...before].length > LEKTA_BEFORE_MAX ||
-      /[\p{Cc}\p{Cs}]/u.test(before)
+      /(?![\n\t])[\p{Cc}\p{Cs}]/u.test(before)
     ) {
       throw new Malformed();
     }

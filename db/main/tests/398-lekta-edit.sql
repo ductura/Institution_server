@@ -128,7 +128,7 @@ FROM (VALUES
   ('a fractional end', jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 4, 'a') || '{"end": 4.5}')),
   ('an end past the bound', jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 10000001, 'a'))),
   ('a replaced text over 2000 code points', jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 1, repeat('a', 2001)))),
-  ('a control character in the replaced text', jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 1, E'a\nb'))),
+  ('a control character in the replaced text', jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 1, E'a\x07b'))),
   ('a block that is not a node id', jsonb_build_array(pg_temp.ed('odlomak-1', 0, 1, 'a'))),
   ('a block id in capitals', jsonb_build_array(pg_temp.ed(upper((SELECT a FROM b)), 0, 1, 'a'))),
   ('a missing replaced text', jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 1, 'a') - 'before')),
@@ -144,9 +144,9 @@ SELECT is((SELECT count(*) FROM evidence.origin_segment WHERE revision = 3)
   'nothing of revision 3 was recorded');
 SELECT matches(pg_temp.record('ana', 9, '[]'), '^ZD422', 'a revision that is not saved');
 SELECT is(pg_temp.record('ana', 3, jsonb_build_array(pg_temp.ed((SELECT a FROM b), 0, 10, 'a'),
-    pg_temp.ed((SELECT a FROM b), 10, 20, 'b'), pg_temp.ed((SELECT a FROM b), 20, 20, 'c'),
+    pg_temp.ed((SELECT a FROM b), 10, 20, E'b\n\tb'), pg_temp.ed((SELECT a FROM b), 20, 20, 'c'),
     pg_temp.ed((SELECT c FROM b), 0, 10, 'd'))),
-  '1', 'changes that touch, a deletion at the end of another, and another block at the same place are fine');
+  '1', 'changes that touch, a deletion at the end of another, another block at the same place and a line break or tab of a code block are fine');
 SELECT is((SELECT count(*) FROM evidence.lekta_edit WHERE revision = 3), 4::bigint, 'and all four are stored');
 
 -- 7. The table refuses a row the RPC would never write, also from its owner.

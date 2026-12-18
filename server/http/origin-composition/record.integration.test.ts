@@ -192,7 +192,7 @@ describe("work.origin-segments.post", () => {
     ["a Lekta change without the replaced text", lekta({ before: undefined })],
     ["a Lekta change with a key outside the change", lekta({ after: "kuća" })],
     ["a replaced text over 2000 code points", lekta({ before: "a".repeat(2001) })],
-    ["a control character in the replaced text", lekta({ before: "a\nb" })],
+    ["a control character in the replaced text", lekta({ before: "a\u0007b" })],
     ["a lone surrogate in the replaced text", lekta({ before: "a\uD800" })],
     [
       "two Lekta changes that overlap in a block",
@@ -231,14 +231,14 @@ describe("work.origin-segments.post", () => {
     expect(seen).toEqual([]);
   });
 
-  it("accepts Lekta changes that touch, and one at the end of another", async () => {
+  it("accepts Lekta changes that touch, one at the end of another and a code block's line break", async () => {
     answer = () => [{ recorded: 1 }];
     const base = await start();
     const got = await post(base, {
       ...BODY,
       lektaEdits: [
         { blockId: BLOCK, start: 0, end: 10, before: "a" },
-        { blockId: BLOCK, start: 10, end: 20, before: "" },
+        { blockId: BLOCK, start: 10, end: 20, before: "a\n\tb" },
         { blockId: BLOCK, start: 20, end: 20, before: "\u{1F600}" },
       ],
     });

@@ -48,7 +48,8 @@ const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)
 // app.work_origin_segments_record_lekta; the read answers those of the
 // revision it answers. A change whose end is below its start, that replaces
 // nothing by nothing, whose replaced text is longer than 2000 code points, not
-// well formed or holds a control character, or that overlaps another of its
+// well formed or holds a control character other than a line break or tab
+// (a code block has them), or that overlaps another of its
 // block is 422 before the database, which checks all of it again.
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): GET .../origin-composition/v2, the seven
 // kinds with unknown_input on its own, with the access and the 404 of the six;
@@ -109,7 +110,7 @@ function lektaEditsValid(edits: readonly LektaEdit[]): boolean {
   for (const edit of edits) {
     if (edit.end < edit.start || (edit.end === edit.start && edit.before === "")) return false;
     // A lone surrogate is no text the database can keep; a control character is refused there too.
-    if (/[\p{Cc}\p{Cs}]/u.test(edit.before)) return false;
+    if (/(?![\n\t])[\p{Cc}\p{Cs}]/u.test(edit.before)) return false;
     if ([...edit.before].length > LEKTA_BEFORE_MAX) return false;
   }
   // Changes of one block do not overlap (they may touch), and no two empty

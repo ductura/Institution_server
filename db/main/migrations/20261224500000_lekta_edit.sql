@@ -52,7 +52,7 @@ CREATE TABLE evidence.lekta_edit (
     CHECK (block_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'),
   start_at integer NOT NULL CHECK (start_at BETWEEN 0 AND 10000000),
   end_at integer NOT NULL CHECK (end_at BETWEEN 0 AND 10000000),
-  before_text text NOT NULL CHECK (char_length(before_text) <= 2000 AND before_text !~ '[[:cntrl:]]'),
+  before_text text NOT NULL CHECK (char_length(before_text) <= 2000 AND translate(before_text, E'\n\t', '') !~ '[[:cntrl:]]'),
   recorded_at timestamptz NOT NULL DEFAULT now(),
   CHECK (end_at >= start_at),
   -- A change replaces something or inserts something: never nothing by nothing.
@@ -126,7 +126,7 @@ BEGIN
     IF v_block !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
        OR v_start <> trunc(v_start) OR v_end <> trunc(v_end)
        OR v_start NOT BETWEEN 0 AND 10000000 OR v_end NOT BETWEEN 0 AND 10000000 OR v_end < v_start
-       OR char_length(v_before) > 2000 OR v_before ~ '[[:cntrl:]]'
+       OR char_length(v_before) > 2000 OR translate(v_before, E'\n\t', '') ~ '[[:cntrl:]]'
        OR (v_end = v_start AND v_before = '') THEN
       RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
     END IF;
