@@ -1035,6 +1035,11 @@ export {
   type TypedBound,
 } from "./origin-kind/index.ts";
 export {
+  createSubmissionWordRangeReader,
+  type SubmissionWordRangeRead,
+  type SubmissionWordRangeReader,
+} from "./submission-word-range.ts";
+export {
   createDeclarationQuestionPort,
   createDeclarationRequiredSwitch,
   createSubmissionDeclarationGate,
@@ -1867,3 +1872,5 @@ export {
   MAX_GDOCS_UPLOAD_BYTES,
   type GdocsUploadOutcome,
 } from "../domain/index.ts";
+// IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
+export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";

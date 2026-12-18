@@ -94,10 +94,15 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // SRV-TEMPO-PISANJA-RUTA: the writing pace reads only the checkpoints
     // app.student_own_work_pace_points names, of the caller's own work; only
     // word counts leave the server.
+    // IDE-F3-SRV-PREDAJA-BLOK: the word range of the third submission major
+    // reads only the revision of the caller's own document it submits
+    // (principal_id = actor, at that revision); only the word count is used and
+    // only the bounds not met leave the server.
     callers: [
       "server/database/commit-history.ts",
       "server/database/replay-source.ts",
       "server/database/student-assignments-progress.ts",
+      "server/database/submission-word-range.ts",
       "server/database/writing-pace/index.ts",
       "server/http/time-machine/store.ts",
     ],

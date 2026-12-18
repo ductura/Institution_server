@@ -14,3 +14,4 @@ export * from "./validate.ts";
 export * from "./validate-marks-v4.ts";
 export * from "./validate-v4.ts";
 export * from "./word-count.ts";
+export * from "./word-range.ts";

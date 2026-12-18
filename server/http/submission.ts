@@ -28,11 +28,27 @@
 // 409 branch breaks its clients, scripts/check-breaking.ts) and keeps its 503
 // request. A gate that fails to read is 503 request on both: never a pass
 // (PRODUCT §5 rule 11), and a retry may succeed.
+//
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355):
+// the third major (POST /api/v1/submission/v3, submission.submit-third.post)
+// is the second plus the word range of the assignment version: after the
+// declaration gate and before anything is requested, the word count of the
+// caller's own submitted revision (submission-word-range.ts) is checked
+// against word_min and word_max; outside it the answer is 409
+// requirements_unmet with the bounds not met, and nothing is written. Both
+// bounds block, a null bound is none. A document that is not the caller's at
+// that revision is left to the submission, which answers it as on v2 (404
+// not_found for someone else's, never a count). A range that is set but cannot
+// be read or counted is 503 request: never a pass. v1 and v2 are unchanged.
 import { ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
   createSubmissionDeclarationGate,
+  createSubmissionWordRangeReader,
   type SubmissionDeclarationGate,
+  type SubmissionWordRangeReader,
+  type UnmetWordRule,
+  unmetWordRange,
 } from "../database/index.ts";
 import {
   createSubmissionTimeStamping,
@@ -90,6 +106,7 @@ export type SubmissionOutcome =
         | "invalid"
         | "declaration_required";
     }
+  | { readonly status: "requirements_unmet"; readonly unmet: readonly UnmetWordRule[] }
   | { readonly status: "unavailable"; readonly stage: SubmissionStage; readonly code: string };
 
 export type SubmitWork = (
@@ -107,12 +124,13 @@ export type SubmissionRouteOptions = {
   readonly timeoutMs?: number;
   /**
    * The major of the route: 1 is submission.submit.post, 2 is
-   * submission.submit-second.post, the only one with 409 declaration_required.
+   * submission.submit-second.post, with 409 declaration_required; 3 is
+   * submission.submit-third.post, which adds 409 requirements_unmet.
    */
   readonly major?: SubmissionMajor;
 };
 
-export type SubmissionMajor = 1 | 2;
+export type SubmissionMajor = 1 | 2 | 3;
 
 const contractOf = (id: string) => {
   const found = ROUTES.find((route) => route.id === id);
@@ -122,6 +140,7 @@ const contractOf = (id: string) => {
 const CONTRACTS = {
   1: contractOf("submission.submit.post"),
   2: contractOf("submission.submit-second.post"),
+  3: contractOf("submission.submit-third.post"),
 } as const;
 
 const unavailable = (stage: string): EvidenceAnswer => ({
@@ -155,8 +174,23 @@ export function submissionAnswer(
       return { status: 409, body: { status: outcome.status } };
     // PIL-K-IZJAVA-SRV: never a retry, so no retry-after; the first major has no such answer.
     case "declaration_required":
-      return major === 2
+      return major >= 2
         ? { status: 409, body: { status: "declaration_required" } }
+        : unavailable("request");
+    // IDE-F3-SRV-PREDAJA-BLOK: only the third major checks the range; never a retry.
+    case "requirements_unmet":
+      return major === 3 && outcome.unmet.length > 0
+        ? {
+            status: 409,
+            body: {
+              status: "requirements_unmet",
+              unmet: outcome.unmet.map(({ rule, required, actual }) => ({
+                rule,
+                required,
+                actual,
+              })),
+            },
+          }
         : unavailable("request");
     case "not_found":
       return { status: 404, body: { status: "not_found" } };
@@ -236,9 +270,52 @@ export function gatedSubmit(gate: SubmissionDeclarationGate, submit: SubmitWork)
 }
 
 /**
+ * IDE-F3-SRV-PREDAJA-BLOK: the submission behind the word range of the
+ * assignment version. `submit` runs only when the caller's own revision meets
+ * every bound set, or when there is nothing here to check (not the caller's
+ * document at that revision, not text, no bound): the submission answers
+ * those as on v2. A count outside a bound is requirements_unmet; a range that
+ * cannot be read or counted is 503 request, never a pass.
+ */
+export function wordRangeSubmit(reader: SubmissionWordRangeReader, submit: SubmitWork): SubmitWork {
+  return async (token, input) => {
+    let read: Awaited<ReturnType<SubmissionWordRangeReader>>;
+    try {
+      read = await reader(token, input);
+    } catch {
+      return { status: "unavailable", stage: "request", code: "word_range_failed" };
+    }
+    if (read.status === "unreadable")
+      return { status: "unavailable", stage: "request", code: "word_range_unreadable" };
+    if (read.status === "count") {
+      const unmet = unmetWordRange(read.words, read.range);
+      if (unmet.length > 0) return { status: "requirements_unmet", unmet };
+    }
+    return submit(token, input);
+  };
+}
+
+/**
+ * The port of a major: the declaration gate in front of `work` on every
+ * major, and on the third the word range between the gate and `work`.
+ */
+export function submissionPortFor(
+  major: SubmissionMajor,
+  checks: {
+    readonly gate: SubmissionDeclarationGate;
+    readonly wordRange: SubmissionWordRangeReader;
+  },
+  work: SubmitWork,
+): SubmitWork {
+  return gatedSubmit(checks.gate, major === 3 ? wordRangeSubmit(checks.wordRange, work) : work);
+}
+
+/**
  * The route over main's application withActor and actor reader, with Ductus
  * submitWork over this process's signer and payload storage (evidence-deps.ts).
- * `major` 2 is the second major of the route (submission.submit-second.post).
+ * `major` 2 is the second major of the route (submission.submit-second.post),
+ * 3 the third (submission.submit-third.post): the declaration gate, then the
+ * word range, then the submission.
  */
 export function createSubmissionRouteFor(
   main: Pick<Databases["main"], "withActor" | "actorReader">,
@@ -249,7 +326,7 @@ export function createSubmissionRouteFor(
   },
   major: SubmissionMajor = 1,
 ): Route {
-  const submit = gatedSubmit(createSubmissionDeclarationGate(main.withActor), (token, input) =>
+  const work: SubmitWork = (token, input) =>
     submitWork(
       {
         withActor: main.withActor,
@@ -259,7 +336,14 @@ export function createSubmissionRouteFor(
       },
       token,
       { documentId: input.documentId, revision: input.revision },
-    ),
+    );
+  const submit = submissionPortFor(
+    major,
+    {
+      gate: createSubmissionDeclarationGate(main.withActor),
+      wordRange: createSubmissionWordRangeReader(main.withActor),
+    },
+    work,
   );
   return createSubmissionRoute({
     submit,
