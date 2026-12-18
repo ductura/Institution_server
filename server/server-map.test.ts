@@ -22,6 +22,8 @@ const REQUIRED_AREAS = [
   "review-flags",
   // PITANJA-ZA-NASTAVNIKA-BEZ-AI phase 1: question suggestions for teachers by fixed rules, no external AI.
   "teacher-questions",
+  // RAZ-2-RECENICE-SRV (plan RAZUMIJEVANJE-RADA-ML): text analysis without a model or an external service.
+  "text-analysis",
   "traffic",
   "session",
   "external/srce-auth",
