@@ -211,6 +211,7 @@ import {
   facultyExamTermProposalsRoutes,
   assistantSettingRoutes,
   webauthnRoutes,
+  totpRoutes,
 } from "./routes/index.ts";
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
@@ -974,6 +975,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...cspReportRoutes,
   ...authRoutes,
   ...webauthnRoutes,
+  ...totpRoutes,
   ...profileRoutes,
   ...mePinsRoutes,
   ...profilePhotoRoutes,

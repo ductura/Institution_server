@@ -78,6 +78,48 @@ export type Operations = {
     success: { status: 303; body: undefined; headers: { "location"?: string; "set-cookie"?: string[] } };
     errorCode: "forbidden" | "unavailable";
   };
+  "auth.second-factor.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "required": boolean; "totp": "active" | "pending" | "none"; "webauthn": boolean; "confirmed": boolean; "recoveryCodesLeft": number; "locked": boolean }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "auth.totp-enrolment-confirm.post": {
+    params: undefined;
+    query: undefined;
+    body: { "code": string };
+    success: { status: 200; body: { "recoveryCodes": (string)[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden" | "code_refused" | "too_many_attempts";
+  };
+  "auth.totp-enrolment.post": {
+    params: undefined;
+    query: undefined;
+    body: { [key: string]: unknown };
+    success: { status: 200; body: { "secret": string; "otpauthUri": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "auth.totp-recovery-codes.post": {
+    params: undefined;
+    query: undefined;
+    body: { [key: string]: unknown };
+    success: { status: 200; body: { "recoveryCodes": (string)[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden";
+  };
+  "auth.totp-recovery.post": {
+    params: undefined;
+    query: undefined;
+    body: { "code": string };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden" | "code_refused" | "too_many_attempts";
+  };
+  "auth.totp-verify.post": {
+    params: undefined;
+    query: undefined;
+    body: { "code": string };
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden" | "code_refused" | "too_many_attempts";
+  };
   "auth.webauthn-assertion.post": {
     params: undefined;
     query: undefined;

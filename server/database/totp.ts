@@ -39,7 +39,7 @@ export type TotpAuth = {
     credentialId: string,
     step: number,
     hashes: readonly Buffer[] | null,
-  ): Promise<Result<{ readonly status: "enrolled" | "verified" }>>;
+  ): Promise<Result<{ readonly status: "enrolled" } | { readonly status: "verified" }>>;
   /** Only after a code read with `secret` did not match; never while locked. */
   fail(
     token: string,
