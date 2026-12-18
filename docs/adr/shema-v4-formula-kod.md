@@ -2,11 +2,11 @@
 
 SHEMA-V4-FORMULA-KOD `srv/shema-v4-formula-kod`, ugovor [`docs/contracts/document-schema-v4.md`](../contracts/document-schema-v4.md) (odjeljci 4.1, 4.2 i 12).
 
-**Status: PRIHVAĆENO** (nalog orkestratora, kritično: ugovor dokumenta).
+**Status: PRIJEDLOG.** Izveden po zadatku SHEMA-V4-FORMULA-KOD (kritično: ugovor dokumenta); čeka vlasnikovu potvrdu.
 
 ## 1. Kontekst
 
-Editor (WEB, `packages/editor-core`) treba blok-formulu, formulu u retku i blok koda za jezike koje studenti tehničkih studija stvarno pišu: C++, MATLAB, Verilog i VHDL. Shema dokumenta v4 je ugovor između editora i poslužitelja; vlasnik ugovora je SRV.
+Zadatak SHEMA-V4-FORMULA-KOD traži da shema v4 ima blok-formulu i formulu u retku te blok koda i za C++, MATLAB, Verilog i VHDL, u istom obliku kao editor (WEB, `packages/editor-core`). Shema dokumenta v4 je ugovor između editora i poslužitelja; vlasnik ugovora je SRV.
 
 Stanje prije ove promjene (`main` @ `f18fabf`):
 
@@ -27,8 +27,8 @@ Stanje prije ove promjene (`main` @ `f18fabf`):
 
 ## 4. Posljedice
 
-- **WEB** mora preslikati isti popis u `packages/editor-core` (`schema.ts`; provjeru koriste `validate-v4.ts`, `edit-step.ts` i `extensions-v4.ts`). Dok to ne učini, validator u editoru odbija dokument koji poslužitelj prihvaća, ali ga poslužitelj ne šalje prije nego što ga editor napiše.
-- Stariji klijent koji čita dokument s novim jezikom vidi nepoznatu vrijednost; prikaz bez bojenja je jednako siguran kao odsutan `language`.
+- **WEB** mora preslikati isti popis u `packages/editor-core` (`schema.ts`; provjeru koriste `validate-v4.ts`, `edit-step.ts` i `extensions-v4.ts`).
+- **Redoslijed uvođenja:** editor smije ponuditi nove jezike tek kad svaki WEB klijent nosi novi popis. Validator v4 u starom klijentu (i u starom bundleu otvorenom u pregledniku) nepoznat jezik odbija s `CODE_LANGUAGE_INVALID`, pa bi takav klijent mogao odbiti cijeli dokument, a ne samo prikazati kod bez bojenja. To je otvoren rizik dok WEB promjena nije posvuda.
 - Izvoz (DOCX) ne ovisi o jeziku bloka koda; ništa se ne mijenja.
 
 ## 5. Poznate granice
