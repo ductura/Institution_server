@@ -224,6 +224,8 @@ type DocxRun = {
   readonly lang?: string;
   readonly note?: number;
   readonly equation?: true;
+  /** The characters the equation shows, for a channel that prints it as text (the PDF). */
+  readonly shown?: string;
 };
 type DocxParagraph = {
   readonly style?: string;
@@ -306,7 +308,12 @@ function runOf(inner: string): { run: DocxRun; pageBreak: boolean } {
   const props = /^<w:rPr>(.*?)<\/w:rPr>/s.exec(inner);
   const lang = props ? /<w:lang w:val="([^"]*)"\/>/.exec(props[1] ?? "")?.[1] : undefined;
   const content = inner.slice(props ? props[0].length : 0);
-  if (content === "<w:equation/>") return { run: { text: "", equation: true }, pageBreak: false };
+  const equation = /^<w:equation>(.*)<\/w:equation>$/s.exec(content);
+  if (equation)
+    return {
+      run: { text: "", equation: true, shown: unescapeXml(equation[1] ?? "") },
+      pageBreak: false,
+    };
   const reference = NOTE_REFERENCE.exec(content);
   if (reference && props?.[1] === '<w:vertAlign w:val="superscript"/>')
     return { run: { text: "", note: Number(reference[1]) }, pageBreak: false };
@@ -349,7 +356,11 @@ function docxParagraphs(docx: Uint8Array): DocxParagraph[] {
       .replace(/^<w:pPr>.*?<\/w:pPr>/s, "")
       .replace(/<\/?w:hyperlink[^>]*>/g, "")
       // An equation stands between the runs; it is read as one run of its own.
-      .replace(/<m:oMath>.*?<\/m:oMath>/gs, "<w:r><w:equation/></w:r>");
+      .replace(
+        /<m:oMath>(.*?)<\/m:oMath>/gs,
+        (_, body: string) =>
+          `<w:r><w:equation>${[...body.matchAll(/<m:t[^>]*>(.*?)<\/m:t>/gs)].map((t) => t[1]).join("")}</w:equation></w:r>`,
+      );
     const runs: DocxRun[] = [];
     let pageBreak = false;
     const run = /<w:r>(.*?)<\/w:r>/gsy;
@@ -918,6 +929,24 @@ if (process.env.PDF_EXPORT_CI === "1") {
     }
     flush();
     const expected = normalize(lines.join("\n"));
+    // A converter prints an equation as text with spacing of its own, so the characters it
+    // shows are cut out of what it printed (white space between them ignored); an equation
+    // that the PDF lost would leave its marker behind, so the expected text has none.
+    const shown = docxParagraphs(input.docx).flatMap((p) =>
+      p.runs.flatMap((r) => (r.shown === undefined ? [] : [r.shown])),
+    );
+    const withoutEquations = (text: string) =>
+      shown.reduce(
+        (rest, chars) =>
+          rest.replace(
+            new RegExp(
+              [...chars].map((c) => c.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("\\s*"),
+              "u",
+            ),
+            " ",
+          ),
+        text,
+      );
     const convert = async (docx: Buffer, mode: "archive" | "plain") => {
       expect(docx).toEqual(Buffer.from(input.docx));
       return (await convertDocx(docx, mode === "archive" ? "pdf-a-2b" : "plain")).pdf;
@@ -960,7 +989,7 @@ if (process.env.PDF_EXPORT_CI === "1") {
         timeout: 30_000,
       });
       expect(text.status, text.stderr).toBe(0);
-      expect(normalize(text.stdout)).toBe(expected);
+      expect(normalize(withoutEquations(text.stdout))).toBe(expected);
     }
   }, 180_000);
 }
