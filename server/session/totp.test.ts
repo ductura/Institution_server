@@ -108,7 +108,8 @@ describe("DUCTURA_TOTP_KEY and the sealed secret", () => {
     expect(parseTotpKey(keyText)).toEqual(key);
     expect(parseTotpKey(Buffer.alloc(31).toString("base64"))).toBe("invalid");
     expect(parseTotpKey("not base64!")).toBe("invalid");
-    expect(totpKeyProblems({ DUCTURA_TOTP_KEY: "short" })).toEqual([
+    // Pairs, so the environment name stays a value (naming-convention).
+    expect(totpKeyProblems(Object.fromEntries([["DUCTURA_TOTP_KEY", "short"]]))).toEqual([
       "DUCTURA_TOTP_KEY is not 32 bytes in base64",
     ]);
     expect(totpKeyProblems({})).toEqual([]);
