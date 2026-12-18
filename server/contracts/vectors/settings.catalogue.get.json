@@ -128,6 +128,38 @@
               "group": "notifications"
             },
             {
+              "key": "notifications.quiet.enabled",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.quiet.start_minute",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 1320,
+              "min": 0,
+              "max": 1439,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.quiet.end_minute",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 420,
+              "min": 0,
+              "max": 1439,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.quiet.weekend",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
               "key": "display.reduced_motion",
               "levels": ["personal"],
               "kind": "boolean",
