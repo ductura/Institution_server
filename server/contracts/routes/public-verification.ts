@@ -56,7 +56,7 @@ export const publicVerificationPost = defineRoute({
   inventory: "app/api/public/verification/route.ts",
   access: "anyone",
   summary:
-    "Checks whether a signed submission receipt binds exactly the given text (C-6). The body is the two values of the receipt's QR fragment: the submission id and the SHA-256 of the submitted text, lowercase. Works without a login, never reads or sets a session cookie and is not a way to sign in (D-09); it has its own rate limit per address. match is true only when the institution's receipt for that submission names that hash and its Ed25519 signature verifies with a key valid then and not revoked; the answer then carries only the submission and signing instants and the key id (a label derived from the public key, not the signer's key id), never a name, course, assignment or text. Every other case, an unknown submission included, is the same match false.",
+    "Checks whether a signed submission receipt binds exactly the given text (C-6). The body is the two values of the receipt's QR fragment: the submission id and the SHA-256 of the submitted text, lowercase. Works without a login, never reads or sets a session cookie and is not a way to sign in (D-09); it has its own rate limit per address. match is true only when the institution's receipt for that submission names that hash and its Ed25519 signature verifies with a key valid then and not revoked; the answer then carries only the submission and signing instants and the key id, never a name, course, assignment or text. Every other case, an unknown submission included, is the same match false.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 256,
