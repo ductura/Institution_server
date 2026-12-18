@@ -2178,6 +2178,28 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { mode: "other", profileId: "efzg-zavrsni" },
     },
   },
+  "student.work-profile.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/work-profile`, as: "student" },
+  },
+  "student.work-profile.patch": {
+    request: {
+      path: `${STUDENT_ASSIGNMENT}/work-profile`,
+      as: "student",
+      method: "PATCH",
+      headers: ORIGIN,
+      body: {
+        title: "Naslov rada",
+        kind: "final",
+        rules: { mode: "other", profileId: "efzg-zavrsni" },
+      },
+    },
+  },
+  "teacher.work-profile.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/work-profile`,
+      as: "nastavnik",
+    },
+  },
   "teacher.course-passing-rules.get": {
     request: { path: `/api/v1/teacher/courses/${IDS.course}/passing-rules`, as: "nastavnik" },
   },
