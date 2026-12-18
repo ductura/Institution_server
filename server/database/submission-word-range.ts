@@ -3,7 +3,7 @@
 // (submission.submit-third.post) needs, read before anything is requested.
 // One withActor transaction, nothing written:
 //
-// 1. app.read_submission_word_source (20261224070000): the assignment, the
+// 1. app.read_submission_word_source (20261224820000): the assignment, the
 //    kind and the checkpoint text of the work at the submitted revision, only
 //    while it is the current one and only for whoever acts for the work as
 //    the submission decides: its own student, and for a team's shared

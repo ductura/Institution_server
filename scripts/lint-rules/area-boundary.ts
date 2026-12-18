@@ -52,6 +52,10 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "source-lookup": [],
   // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
   "review-flags": [],
+  // Tests read works with the real text-analysis tools; the code takes the tools as a parameter.
+  "teacher-questions": ["text-analysis"],
+  // RAZ-2-RECENICE-SRV: sentences and a Croatian stemmer, pure; no caller until RAZ-4 (http).
+  "text-analysis": [],
   "public-verification": ["domain", "database"],
   assistant: ["domain", "database"],
   worker: ["log", "database", "evidence", "external/storage"],
@@ -142,6 +146,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     name: "merlinHr",
   }),
   "server/http/work-export/index.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "merlinHr",
+  }),
+  // IZVOZ-ODT-SRV: the ODT of a work prints the same words as its DOCX.
+  "server/http/work-export/odt.ts": Object.freeze({
     specifier: "../../../locales/index.ts",
     name: "merlinHr",
   }),

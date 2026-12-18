@@ -222,6 +222,7 @@ SELECT is_empty(
                        'ductus_test_stranger', 'public']) AS r
      CROSS JOIN unnest(ARRAY['UPDATE', 'DELETE', 'TRUNCATE']) AS p
      CROSS JOIN unnest(ARRAY['audit.teacher_role_event', 'audit.institution_admin_event', 'audit.network_engineer_event',
+                             'audit.institution_role_expiry_event',
                              'audit.faculty_rule_event', 'audit.origin_threshold_event', 'audit.declaration_question_event',
                              'institution.roster_import', 'institution.work_mentor_consent_event',
                              'institution.work_thesis_stage_event', 'institution.work_thesis_form_event']) AS t

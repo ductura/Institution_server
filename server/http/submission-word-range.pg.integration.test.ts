@@ -1,6 +1,6 @@
 // IDE-F3-SRV-PREDAJA-BLOK: POST /api/v1/submission/v3 on a real server over
 // the real database, with the real word-range reader
-// (app.read_submission_word_source, 20261224070000) in front of a port that
+// (app.read_submission_word_source, 20261224820000) in front of a port that
 // writes the request through app.request_submission. Z1's shared document is
 // a team's: Ana holds its chain, Dora is a current member who is not the
 // holder, Nina has left. A revision below the version's word_min is refused

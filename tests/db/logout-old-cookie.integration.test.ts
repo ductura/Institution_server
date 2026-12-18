@@ -16,6 +16,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -95,6 +97,7 @@ import {
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -197,6 +200,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -986,6 +990,12 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  // UVOZ-SLIKA-SRV: the review with pictures asks the same gate.
+  "work.imports.preview-images.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-images`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
@@ -1185,6 +1195,13 @@ const SESSION_ROUTES = {
   "work.export-sheet-csv.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/csv`,
+    body: () => undefined,
+    live: 404,
+  },
+  // IZVOZ-ODT-SRV: the ODT of a work it may not read is 404, as a missing work.
+  "work.export-odt.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/odt`,
     body: () => undefined,
     live: 404,
   },
@@ -3935,6 +3952,18 @@ const SESSION_ROUTES = {
     body: () => ({ toTeacherId: randomUUID() }),
     live: 403,
   },
+  // PRISTUP-ODLAZAK-SRV: the account is no administrator, so the offboarding is 403.
+  "institution.person-offboarding.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/offboarding`,
+    body: () => ({ reason: "Izmisljeni odlazak." }),
+    live: 403,
+  },
+  // PRISTUP-ROK-SRV: the account is no administrator, so the end date is 403.
+  "institution.role-expiry.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
+    body: () => ({ expiresAt: null, reason: null }),
+    live: 403,
+  },
   "mentorship.mentor-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/mentor-changes",
@@ -4294,6 +4323,20 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // PRISTUP-POPIS-SRV: the monthly access list and its extract; the live actor
+  // is no administrator (403).
+  "institution.access-list.get": {
+    method: "GET",
+    path: "/api/v1/institution/access-list",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.access-list-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/access-list/export?format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -4381,6 +4424,23 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/late-submission-exceptions`,
     body: () => undefined,
+    live: 404,
+  },
+  // TIM-ROK-IZNIMKA-SRV: a live session that teaches no such assignment gets 404.
+  "teacher.team-deadline-grants.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/team-deadline-grants`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.team-deadline-grant.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/team-deadline-grants`,
+    body: () => ({
+      teamId: randomUUID(),
+      kind: "late_exception",
+      at: "2030-01-01T12:00:00.000Z",
+      reasonId: "agreement",
+    }),
     live: 404,
   },
   "student.deadline-history.get": {
@@ -5249,6 +5309,8 @@ const FACTORIES = [
   "createEnrollmentCodeStateRouteFor",
   "createTeacherRoleRoutesFor",
   "createMentorshipTransferRoutesFor",
+  "createPersonOffboardingRoutesFor",
+  "createRoleExpiryRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -5304,6 +5366,7 @@ const FACTORIES = [
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkExportRouteFor",
+  "createWorkExportOdtRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -5392,6 +5455,7 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
+  "createAccessListRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -5517,6 +5581,8 @@ const MOUNTED = [
   createEnrollmentCodeStateRouteFor(databases.main),
   ...createTeacherRoleRoutesFor(databases.main),
   ...createMentorshipTransferRoutesFor(databases.main),
+  ...createPersonOffboardingRoutesFor(databases.main),
+  ...createRoleExpiryRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
@@ -5580,6 +5646,7 @@ const MOUNTED = [
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
+  createWorkExportOdtRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
@@ -5676,6 +5743,7 @@ const MOUNTED = [
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
+  ...createAccessListRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.

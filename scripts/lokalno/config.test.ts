@@ -208,6 +208,15 @@ describe("the simulator's accounts file (SRV-01)", () => {
       ["demo-bez-uloge", "demo.ductus.test", "nastavnik"],
       ["demo-student-3", "demo.ductus.test", "student"],
       ["demo-student-4", "demo.ductus.test", "student"],
+      // IDE-F1-SRV-LAZNI-FAKULTETI: four faculties, a student and a teacher each.
+      ["demo-med-student", "medicina.demo.ductus.test", "student"],
+      ["demo-med-nastavnik", "medicina.demo.ductus.test", "nastavnik"],
+      ["demo-eko-student", "ekonomija.demo.ductus.test", "student"],
+      ["demo-eko-nastavnik", "ekonomija.demo.ductus.test", "nastavnik"],
+      ["demo-sum-student", "sumfak.demo.ductus.test", "student"],
+      ["demo-sum-nastavnik", "sumfak.demo.ductus.test", "nastavnik"],
+      ["demo-nep-student", "nepoznata.demo.ductus.test", "student"],
+      ["demo-nep-nastavnik", "nepoznata.demo.ductus.test", "nastavnik"],
     ]);
     const seed = readFileSync(join(ROOT, "db/main/local/seed.sql"), "utf8");
     // The administrator's subject is the simulator's account id; the account

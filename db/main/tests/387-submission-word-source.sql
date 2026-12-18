@@ -1,4 +1,4 @@
--- IDE-F3-SRV-PREDAJA-BLOK (20261224070000): app.read_submission_word_source,
+-- IDE-F3-SRV-PREDAJA-BLOK (20261224820000): app.read_submission_word_source,
 -- what the word range of the third submission major counts. It answers the
 -- text of the submitted revision only to whoever acts for the work as the
 -- submission decides: the holder of a team's shared document and a current
