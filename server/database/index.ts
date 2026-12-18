@@ -1092,6 +1092,18 @@ export {
   createCourseAnnouncementsPort,
 } from "./course-announcements/index.ts";
 export {
+  COURSE_MENTOR_FAQ_MAX,
+  type CourseMentorFaqDraft,
+  type CourseMentorFaqEntry,
+  type CourseMentorFaqPort,
+  type CourseMentorFaqRemoveResult,
+  type CourseMentorFaqStudentResult,
+  type CourseMentorFaqTeacherResult,
+  type CourseMentorFaqWriteResult,
+  createCourseMentorFaqPort,
+  type StudentCourseMentorFaqEntry,
+} from "./course-mentor-faq/index.ts";
+export {
   type ConversationDraft,
   type ConversationMessagePostResult,
   type ConversationMessageRow,
