@@ -6097,6 +6097,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
+        // IDE-2FA-SRV-RUTE: the second factor routes answer the problem body, as WebAuthn does.
+        id.startsWith("auth.second-factor.") ||
+        id.startsWith("auth.totp-") ||
         id.startsWith("me.pins.") ||
         id.startsWith("me.profile-photo") ||
         id.startsWith("profile.presence.") ||
