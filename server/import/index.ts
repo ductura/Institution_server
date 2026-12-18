@@ -24,3 +24,5 @@ export { NO_FILE_FACTS, readFileFacts } from "./file-facts/index.ts";
 export { readMarkdown, type MarkdownRead } from "./markdown/index.ts";
 export { readTex, type TexRead } from "./tex/index.ts";
 export type { BuildOptions, TextImportRead } from "./text/index.ts";
+// UVOZ-VECI-PROJEKTNI-SRV: size limits per faculty and work type.
+export * from "./size-limits/index.ts";

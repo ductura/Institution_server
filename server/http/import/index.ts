@@ -33,6 +33,7 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import {
+  checkImportSize,
   hasPdfHeader,
   importFormatOf,
   prepareDocxImport,
@@ -51,6 +52,12 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+
+import {
+  CEILING_IMPORT_SIZE_LIMITER,
+  createImportSizeLimiterFor,
+  type ImportSizeLimiter,
+} from "./size-limits.ts";
 
 const find = (id: string) => {
   const found = ROUTES.find((route) => route.id === id);
@@ -122,7 +129,32 @@ async function receiveFile(
   return { token, documentId, bytes, fileName };
 }
 
-export function createImportPostRoute(imports: Imports): Route {
+/**
+ * UVOZ-VECI-PROJEKTNI-SRV: after the gate (so another's work stays 404), the
+ * limit of the faculty and the work type; a file above it is 413
+ * body_too_large, exactly the limit passes. True when the answer was sent.
+ */
+async function refusedBySize(
+  sizes: ImportSizeLimiter,
+  response: ServerResponse,
+  token: string,
+  documentId: string,
+  byteLength: number,
+): Promise<boolean> {
+  const limit = await sizes.forDocument(token, documentId);
+  if (limit === "unavailable") {
+    sendProblem(response, 503, "unavailable");
+    return true;
+  }
+  if (checkImportSize(byteLength, limit).ok) return false;
+  sendProblem(response, 413, "body_too_large");
+  return true;
+}
+
+export function createImportPostRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
   return {
     contract: POST_CONTRACT,
     async handle(request, response, params) {
@@ -133,6 +165,7 @@ export function createImportPostRoute(imports: Imports): Route {
         const gate = await imports.gate(token, documentId);
         if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
         if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
+        if (await refusedBySize(sizes, response, token, documentId, bytes.length)) return;
         const input = {
           bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength),
           documentId,
@@ -193,7 +226,10 @@ export function createImportPostRoute(imports: Imports): Route {
  * Nothing is stored; only the gate is asked, so another's work is 404 and a
  * work that takes no import 403 before any byte of the file is read.
  */
-export function createImportPreviewRoute(imports: Imports): Route {
+export function createImportPreviewRoute(
+  imports: Imports,
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
+): Route {
   return {
     contract: PREVIEW_CONTRACT,
     async handle(request, response, params) {
@@ -204,6 +240,7 @@ export function createImportPreviewRoute(imports: Imports): Route {
         const gate = await imports.gate(token, documentId);
         if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
         if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
+        if (await refusedBySize(sizes, response, token, documentId, bytes.length)) return;
         const input = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         // Only a DOCX: a PDF or an ODT is a reader refusal of this route.
         if (importFormatOf(input) !== "docx") return sendProblem(response, 422, "invalid_document");
@@ -314,14 +351,17 @@ export function createImportListRoute(imports: Imports): Route {
   };
 }
 
-/** The four routes over main's application withActor. */
-export function createImportRoutesFor(main: { withActor: WithActor }): Route[] {
+/** The four routes over main's application withActor, with the faculties' size limits. */
+export function createImportRoutesFor(
+  main: { withActor: WithActor },
+  sizes: ImportSizeLimiter = createImportSizeLimiterFor(main),
+): Route[] {
   const imports = createImports(main.withActor);
   return [
-    createImportPostRoute(imports),
+    createImportPostRoute(imports, sizes),
     createImportConfirmRoute(imports),
     createImportListRoute(imports),
-    createImportPreviewRoute(imports),
+    createImportPreviewRoute(imports, sizes),
   ];
 }
 
@@ -335,3 +375,10 @@ export {
   createMilestoneVersionShareRoute,
   readVersion,
 } from "./milestone-versions.ts";
+export {
+  CEILING_IMPORT_SIZE_LIMITER,
+  createImportSizeLimiter,
+  createImportSizeLimiterFor,
+  readImportSizeSettingFile,
+  type ImportSizeLimiter,
+} from "./size-limits.ts";
