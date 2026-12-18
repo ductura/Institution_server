@@ -36,7 +36,7 @@
 --
 -- Known limit: the server holds no text of a revision here, so it cannot check
 -- that the replaced text and the range match the revision; they are what the
--- client recorded, as the ranges of origin (origin-segments-v1.md).
+-- client recorded, as the ranges of origin.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_identity, ductus_evidence;
 GRANT CREATE ON SCHEMA evidence TO ductus_evidence;
