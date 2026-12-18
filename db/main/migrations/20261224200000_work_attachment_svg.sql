@@ -13,11 +13,19 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
+-- The drop and the wider CHECK replace one constraint in the migration's one
+-- transaction: there is no window without it, and validating at once only
+-- scans institution.work_attachment under the lock this transaction holds
+-- (as 20261101210000). The new bound holds for every row already there,
+-- since none is an SVG.
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE institution.work_attachment DROP CONSTRAINT work_attachment_media_type_check;
 ALTER TABLE institution.work_attachment
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_attachment_media_type_check
   CHECK (media_type IN ('image/png', 'image/jpeg', 'image/svg+xml'));
 ALTER TABLE institution.work_attachment
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_attachment_svg_size_check
   CHECK (media_type <> 'image/svg+xml' OR byte_size <= 524288);
 
@@ -132,9 +140,12 @@ BEGIN
               w.created_at, true;
 END
 $$;
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE institution.work_attachment DROP CONSTRAINT work_attachment_svg_size_check;
+-- squawk-ignore ban-drop-constraint
 ALTER TABLE institution.work_attachment DROP CONSTRAINT work_attachment_media_type_check;
 ALTER TABLE institution.work_attachment
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT work_attachment_media_type_check CHECK (media_type IN ('image/png', 'image/jpeg'));
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
