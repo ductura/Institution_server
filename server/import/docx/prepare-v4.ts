@@ -20,6 +20,7 @@ import {
 } from "../../contracts/index.ts";
 import type { CanonicalDocumentV4 } from "../../domain/index.ts";
 
+import type { ExtractedImage, ImageAttachment } from "./convert-v4.ts";
 import { readDocxV4 } from "./read-docx-v4.ts";
 
 export type DocxImportPreviewV4 = {
@@ -35,6 +36,8 @@ export type DocxImportPreviewV4 = {
   readonly omitted: readonly ImportOmittedV2[];
   readonly rawByteLength: number;
   readonly fileName: string | null;
+  /** The pictures of the file (UVOZ-SLIKA); in the first pass none is in the content yet. */
+  readonly images: readonly ExtractedImage[];
 };
 
 export type DocxImportPreparedV4 =
@@ -50,8 +53,10 @@ export function prepareDocxImportV4(input: {
   readonly limits: ImportReadLimitsV1;
   readonly importId?: string;
   readonly uuid?: () => string;
+  /** SHA-256 of a picture to the id of its stored attachment (second pass); see readDocxV4. */
+  readonly attached?: ReadonlyMap<string, ImageAttachment>;
 }): DocxImportPreparedV4 {
-  const read = readDocxV4(input.bytes, input.limits, input.uuid);
+  const read = readDocxV4(input.bytes, input.limits, input.uuid, input.attached);
   if (!read.ok) return read;
   const importId = input.importId ?? randomUUID();
   const recomputed = {
@@ -89,6 +94,7 @@ export function prepareDocxImportV4(input: {
       omitted: read.omitted,
       rawByteLength: input.bytes.length,
       fileName: input.fileName === null ? null : normalizeImportFileName(input.fileName),
+      images: read.images,
     },
   };
 }

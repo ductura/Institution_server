@@ -4275,6 +4275,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   // UVOZ-DOCX-FUSNOTE-SRV: the same file read as document v4 for review.
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
+  "work.imports.preview-images.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-images` },
+  },
   "work.imports.get": {
     before: [POST_IMPORT],
     request: { path: IMPORTS, as: "student" },

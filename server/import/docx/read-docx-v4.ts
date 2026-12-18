@@ -17,7 +17,7 @@ import type {
   ImportTraceV1,
 } from "../../contracts/index.ts";
 
-import { convertDocumentV4 } from "./convert-v4.ts";
+import { convertDocumentV4, type ExtractedImage, type ImageAttachment } from "./convert-v4.ts";
 import { readPackage } from "./package.ts";
 import { openZip } from "./zip.ts";
 
@@ -29,6 +29,8 @@ export type DocxReadV4 =
       readonly contentCanonical: string;
       readonly traces: ImportTraceV1[];
       readonly omitted: ImportOmittedV2[];
+      /** The distinct PNG and JPEG pictures of the main part within the import bounds. */
+      readonly images: readonly ExtractedImage[];
     }
   | { readonly ok: false; readonly code: ImportReadRejectCode };
 
@@ -38,6 +40,12 @@ export function readDocxV4(
   bytes: Uint8Array,
   limits: ImportReadLimitsV1,
   uuid?: () => string,
+  /**
+   * UVOZ-SLIKA: `attached` maps the SHA-256 of a picture to the attachment
+   * stored for it. Without it (the first pass) the pictures are only gathered and counted
+   * as left out; with it each stored picture becomes an image block.
+   */
+  attached?: ReadonlyMap<string, ImageAttachment>,
 ): DocxReadV4 {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
@@ -48,7 +56,11 @@ export function readDocxV4(
   if (!zip.ok) return zip;
   const pkg = readPackage(zip.archive, limits, { footnotes: true });
   if (!pkg.ok) return pkg;
-  const converted = convertDocumentV4(pkg.parts, uuid);
+  const found: ExtractedImage[] = [];
+  const converted = convertDocumentV4(pkg.parts, uuid, undefined, {
+    found,
+    ...(attached === undefined ? {} : { attached }),
+  });
   if (converted === null) return { ok: false, code: "PACKAGE_INVALID" };
   if (converted === "CONTENT_TOO_LARGE") return { ok: false, code: converted };
   const checked = validateDocumentV4({ schemaVersion: 4, nodes: converted.nodes, sources: [] });
@@ -66,5 +78,6 @@ export function readDocxV4(
     contentCanonical,
     traces: converted.traces,
     omitted: converted.omitted,
+    images: found,
   };
 }

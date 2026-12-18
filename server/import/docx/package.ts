@@ -30,7 +30,21 @@ export type DocxParts = {
   readonly footnotes: XmlElement | null;
   /** How many header and footer parts the main document names; none is read. */
   readonly headersFooters: number;
+  /**
+   * The picture a relationship id of the main part names, read only on request:
+   * PNG or JPEG by content type and by signature, else null. Nothing else is read.
+   */
+  image(relationshipId: string): DocxImagePart | null;
 };
+/** A picture of the package, as stored (UVOZ-SLIKA: PNG and JPEG only). */
+export type DocxImagePart = {
+  readonly mediaType: "image/png" | "image/jpeg";
+  readonly bytes: Uint8Array;
+};
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
+const startsWith = (bytes: Uint8Array, signature: readonly number[]) =>
+  bytes.length >= signature.length && signature.every((byte, i) => bytes[i] === byte);
 export type PackageRead =
   | { readonly ok: true; readonly parts: DocxParts }
   | { readonly ok: false; readonly code: ImportReadRejectCode };
@@ -44,7 +58,7 @@ class Refusal extends Error {
   }
 }
 
-type Relationship = { type: string; target: string; external: boolean };
+type Relationship = { id: string | undefined; type: string; target: string; external: boolean };
 
 function lastSegment(uri: string): string {
   return uri.split("/").at(-1) ?? "";
@@ -159,6 +173,7 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1, footnotes: boolea
       if (target === undefined || target === "") throw new Refusal("PACKAGE_INVALID");
       const external = mode === "External";
       list.push({
+        id: attributeOf(item, "", "Id"),
         type: type!,
         target: external ? target : resolveTarget(folder, target),
         external,
@@ -187,11 +202,34 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1, footnotes: boolea
     return xmlOf(target);
   };
   const source = mainPart.toLowerCase();
+  const pictures = new Map(
+    (relationshipsOf.get(source) ?? [])
+      .filter((r) => !r.external && r.id !== undefined && lastSegment(r.type) === "image")
+      .map((r) => [r.id!, r.target] as const),
+  );
+  const image = (relationshipId: string): DocxImagePart | null => {
+    const target = pictures.get(relationshipId);
+    if (target === undefined || !has(target)) return null;
+    const declared = contentTypeOf(target)?.trim().toLowerCase();
+    if (declared !== "image/png" && declared !== "image/jpeg") return null;
+    const part = archive.read(target);
+    // A picture that cannot be read is left out and counted, never a refusal of the whole file.
+    if (!part.ok) return null;
+    const bytes = part.bytes;
+    if (
+      declared === "image/png"
+        ? !startsWith(bytes, PNG_SIGNATURE)
+        : !startsWith(bytes, JPEG_SIGNATURE)
+    )
+      return null;
+    return { mediaType: declared, bytes };
+  };
   return {
     document: xmlOf(mainPart),
     styles: single("styles"),
     comments: single("comments"),
     footnotes: footnotes ? single("footnotes") : null,
     headersFooters: internal(source, "header").length + internal(source, "footer").length,
+    image,
   };
 }
