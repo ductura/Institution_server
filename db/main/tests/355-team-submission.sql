@@ -94,12 +94,12 @@ SELECT ok(NOT EXISTS (
 SELECT is(
   (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f)
      FROM unnest(ARRAY['app.shared_document_members_now(uuid,uuid)', 'app.team_submission_holder(uuid,uuid)',
-                       'app.team_submission_principal(uuid,uuid)', 'app.team_submission_principal_of_document(text,uuid,uuid)',
+                       'app.team_submission_principal(uuid,uuid)', 'app.team_submission_principal_of_document(text,uuid)',
                        'app.team_submission_acts_for(uuid,uuid,uuid)', 'evidence.record_team_submission(uuid,uuid)',
                        'evidence.record_team_withdrawal(uuid,uuid)', 'app.my_team_submission_confirmations(uuid)']) AS f),
   'app.my_team_submission_confirmations(uuid):true,app.shared_document_members_now(uuid,uuid):false,'
   'app.team_submission_acts_for(uuid,uuid,uuid):false,app.team_submission_holder(uuid,uuid):false,'
-  'app.team_submission_principal(uuid,uuid):false,app.team_submission_principal_of_document(text,uuid,uuid):false,'
+  'app.team_submission_principal(uuid,uuid):false,app.team_submission_principal_of_document(text,uuid):false,'
   'evidence.record_team_submission(uuid,uuid):false,evidence.record_team_withdrawal(uuid,uuid):false',
   'the web role calls only the reader of its own confirmations; the helpers stay with the owners');
 SELECT ok(NOT EXISTS (
@@ -134,7 +134,7 @@ SELECT is((SELECT count(*)::integer FROM ref WHERE name = 'request'), 1,
   'Dora, a member who does not hold the chain, asks to submit revision 1');
 SELECT is((SELECT concat_ws('|', q.principal_id = pg_temp.id('ana'), q.document_id, q.revision)
              FROM evidence.submission_request q WHERE q.id = pg_temp.id('request')),
-  'true|doc-a|1', 'the request is in the holder''s name, of the team''s document: one chain');
+  't|doc-a|1', 'the request is in the holder''s name, of the team''s document: one chain');
 SELECT is(split_part(pg_temp.request('ana'), ' ', 2), pg_temp.id('request')::text,
   'a second click, by the holder, finds the same request');
 SELECT is((SELECT count(*)::integer FROM evidence.submission_request WHERE document_id = 'doc-a'), 1, 'so one request');
@@ -157,7 +157,7 @@ SELECT is((SELECT concat_ws('|', s.principal_id = pg_temp.id('ana'), u.team_id =
                             u.submitted_by = pg_temp.id('dora'), u.submitted_at = s.requested_at, u.assignment_id = s.assignment_id,
                             u.institution_id = s.institution_id)
              FROM evidence.submission s JOIN evidence.team_submission u ON u.submission_id = s.id),
-  'true|true|true|true|true|true', 'the submission keeps the holder; the team''s row names the team, Dora and the click''s time');
+  't|t|t|t|t|t', 'the submission keeps the holder; the team''s row names the team, Dora and the click''s time');
 SELECT is((SELECT string_agg(n.family_name || ':' || (m.confirmed_at = s.requested_at), ',' ORDER BY n.family_name)
              FROM evidence.team_submission_member m
              JOIN evidence.submission s ON s.id = m.submission_id
@@ -239,7 +239,7 @@ INSERT INTO ref SELECT 'withdrawal', id::text FROM evidence.submission_withdrawa
 SELECT is((SELECT concat_ws('|', w.principal_id = pg_temp.id('ana'), w.submission_id = pg_temp.id('submission'),
                             t.withdrawn_by = pg_temp.id('boris'), t.withdrawn_at = w.withdrawn_at)
              FROM evidence.submission_withdrawal w JOIN evidence.team_submission_withdrawal t ON t.withdrawal_id = w.id),
-  'true|true|true|true', 'the withdrawal keeps the holder; the team''s row names Boris and the time');
+  't|t|t|t', 'the withdrawal keeps the holder; the team''s row names Boris and the time');
 SELECT is(pg_temp.ask('nina', format('SELECT outcome FROM app.attach_withdrawal_receipt({withdrawal}::uuid, %L, %L::jsonb)',
                                           (SELECT payload_digest_sha256 FROM evidence.submission_withdrawal), pg_temp.sig()::text)),
   'not_found', 'Nina binds no withdrawal receipt');
@@ -266,8 +266,8 @@ SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NU
 SELECT is(pg_temp.request('ana'), 'unauthorized', 'she asks to submit nothing of it');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.my_submission_reconstruction({z1}) $$), 'not_found',
   'nor reads its reconstruction');
-SELECT is(pg_temp.ask('ana', $$ SELECT state FROM app.my_submission_state({z1}) $$), 'none',
-  'her own state names no submission, though the chain is in her name');
+SELECT is(pg_temp.ask('ana', $$ SELECT state FROM app.my_submission_state({z1}) $$), 'not_found',
+  'nor reads her own state, though the chain is in her name');
 SELECT is(pg_temp.history('ana'), '-', 'nor does her history');
 SELECT is(pg_temp.ask('ana', $$ SELECT concat_ws(' ', outcome, coalesce(code, '-')) FROM app.my_submission_confirmation_code({z1}) $$),
   'found -', 'nor her confirmation code');

@@ -52,32 +52,41 @@ RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_evidence;
 
+-- The key the team's withdrawal row carries the institution with.
+-- squawk-ignore disallowed-unique-constraint, constraint-missing-not-valid
+ALTER TABLE evidence.submission_withdrawal
+  ADD CONSTRAINT evidence_submission_withdrawal_id_institution_key UNIQUE (id, institution_id);
+
 CREATE TABLE evidence.team_submission (
-  submission_id uuid PRIMARY KEY REFERENCES evidence.submission (id),
+  submission_id uuid PRIMARY KEY,
   institution_id uuid NOT NULL,
   assignment_id uuid NOT NULL,
   team_id uuid NOT NULL,
   -- The member whose session submitted the team's document.
   submitted_by uuid NOT NULL,
   -- The server time of the click, as the submission and its receipt hold it.
-  submitted_at timestamptz NOT NULL
+  submitted_at timestamptz NOT NULL,
+  UNIQUE (submission_id, institution_id),
+  FOREIGN KEY (submission_id, institution_id) REFERENCES evidence.submission (id, institution_id)
 );
 
 CREATE TABLE evidence.team_submission_member (
-  submission_id uuid NOT NULL REFERENCES evidence.team_submission (submission_id),
+  submission_id uuid NOT NULL,
   member_id uuid NOT NULL,
   institution_id uuid NOT NULL,
   confirmed_at timestamptz NOT NULL,
-  PRIMARY KEY (submission_id, member_id)
+  PRIMARY KEY (submission_id, member_id),
+  FOREIGN KEY (submission_id, institution_id) REFERENCES evidence.team_submission (submission_id, institution_id)
 );
 CREATE INDEX team_submission_member_member_idx ON evidence.team_submission_member (member_id, institution_id);
 
 CREATE TABLE evidence.team_submission_withdrawal (
-  withdrawal_id uuid PRIMARY KEY REFERENCES evidence.submission_withdrawal (id),
+  withdrawal_id uuid PRIMARY KEY,
   institution_id uuid NOT NULL,
   -- The member whose session withdrew the team's submission.
   withdrawn_by uuid NOT NULL,
-  withdrawn_at timestamptz NOT NULL
+  withdrawn_at timestamptz NOT NULL,
+  FOREIGN KEY (withdrawal_id, institution_id) REFERENCES evidence.submission_withdrawal (id, institution_id)
 );
 
 -- Written only inside the functions below; never changed, also not by the owner.
@@ -126,18 +135,19 @@ $$;
 REVOKE ALL ON FUNCTION app.team_submission_principal(uuid, uuid) FROM PUBLIC;
 
 -- The same for a document: the holder when it is the team's document of the
--- user's current team, else the user.
-CREATE FUNCTION app.team_submission_principal_of_document(p_document_id text, p_institution_id uuid, p_user_id uuid)
+-- user's current team, else the user. The institution is the user's own.
+CREATE FUNCTION app.team_submission_principal_of_document(p_document_id text, p_user_id uuid)
 RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT coalesce(
     (SELECT t.holder_id FROM evidence.team_document t
-      WHERE t.document_id = p_document_id AND t.institution_id = p_institution_id
+      JOIN identity.user_account u ON u.id = p_user_id AND u.institution_id = t.institution_id
+      WHERE t.document_id = p_document_id
         AND app.shared_document_team_of(t.assignment_id, p_user_id) = t.team_id),
     p_user_id)
 $$;
-REVOKE ALL ON FUNCTION app.team_submission_principal_of_document(text, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.team_submission_principal_of_document(text, uuid) FROM PUBLIC;
 
 -- Whether the user acts on a submission whose principal is p_principal_id: for
 -- a team's document while a current member of its team (the holder after
@@ -228,7 +238,7 @@ BEGIN
 $p$,
      $p$  -- NF-S-TIM-DOK-SRV-3: a current member submits the team's document in the
   -- name of its holder (one chain, rule 14).
-  v_actor.user_id := app.team_submission_principal_of_document(p_document_id, v_actor.institution_id, v_actor.user_id);
+  v_actor.user_id := app.team_submission_principal_of_document(p_document_id, v_actor.user_id);
   SELECT pr.* INTO v_project
     FROM evidence.document d
 $p$),
