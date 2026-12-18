@@ -52,6 +52,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "source-lookup": [],
   // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
   "review-flags": [],
+  "teacher-questions": [],
   "public-verification": ["domain", "database"],
   assistant: ["domain", "database"],
   worker: ["log", "database", "evidence", "external/storage"],
