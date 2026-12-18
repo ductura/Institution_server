@@ -18,14 +18,14 @@ CREATE FUNCTION pg_temp.profile(p_actor text, p_work text, p_student text) RETUR
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     $q$ SELECT concat_ws('|', coalesce(title, '-'), coalesce(author, '-'), coalesce(kind, '-'), pattern,
-                         coalesce(export_settings::text, '-'), rules_mode, coalesce(rules_profile_id, '-'))
+                         coalesce(export_settings::text, '-'), coalesce(rules_mode, '-'), coalesce(rules_profile_id, '-'))
           FROM institution.work_profile_of({%s}, {%s}) $q$, p_work, p_student))
 $$;
 CREATE FUNCTION pg_temp.patch(p_actor text, p_work text, p_patch text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     $q$ SELECT concat_ws('|', coalesce(title, '-'), coalesce(author, '-'), coalesce(kind, '-'), pattern,
-                         coalesce(export_settings::text, '-'), rules_mode, coalesce(rules_profile_id, '-'))
+                         coalesce(export_settings::text, '-'), coalesce(rules_mode, '-'), coalesce(rules_profile_id, '-'))
           FROM institution.save_work_profile({%s}, %L::jsonb) $q$, p_work, p_patch))
 $$;
 
