@@ -36,18 +36,18 @@ DECLARE
   -- infra/fake-oidc/accounts.mjs: the provider's issuer, accounts and home organisation.
   c_issuer constant text := 'http://localhost:8090';
   c_home_org constant text := 'demo.ductus.test';
-  c_subjects constant text[] := ARRAY['demo-teacher', 'demo-student', 'demo-student-2'];
+  c_subjects constant text[] := ARRAY['demo-teacher', 'demo-student', 'demo-student-12'];
   -- Their given and family names, in the same order, as the provider releases them.
   c_given constant text[] := ARRAY['Petar', 'Lucija', 'Marko'];
   c_family constant text[] := ARRAY['Kranjčec', 'Đaković', 'Ljubić'];
   -- The idempotency key of the teacher's one create request; a rerun repeats it.
   c_request constant uuid := 'c3b20000-0000-4000-8000-000000000001';
-  c_course constant text := 'Lokalne javne politike (izmišljeni kolegij)';
+  c_course constant text := 'Lokalne javne politike';
   c_title constant text := 'Seminarski rad: gradske knjižnice kao javni prostor';
   c_instructions constant text :=
     'Opiši kako gradske knjižnice mogu služiti kao javni prostor za susret građana. '
     || 'Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.' || E'\n\n'
-    || 'Kolegij, zadatak i tekst su izmišljeni i služe samo za demo.';
+    || 'Kolegij, zadatak i tekst služe samo kao primjer za demo.';
   v_tokens text[] := ARRAY[]::text[];
   v_users uuid[] := ARRAY[]::uuid[];
   v_subject text;

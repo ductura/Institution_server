@@ -66,6 +66,8 @@ Po jedan redak za program mentoriranih studenata i, bez filtra programa, zadnji 
 
 Samo potvrđeni administrator ustanove, i to samo svoju ustanovu: ustanova dolazi iz sesije, nikad iz zahtjeva. Svaki drugi račun (nastavnik, mentor, student, mrežni inženjer) dobiva 403, bez sesije 401, zahtjev koji nije s istog podrijetla 403. Administrator druge ustanove ne dobiva ništa iz tuđe: njegov izvoz broji samo njegovu ustanovu. Provjeru radi baza (`ZD401`, `ZD403`, `ZD422`).
 
+SRV-IZVJESCA-CSV-SAMO-ADMIN (vlasnik 13. 12. 2026.: CSV izvješća ustanove vidi samo uloga admin): uloga se provjerava prije upita, pa račun koji nije potvrđeni administrator dobiva 403 i za neispravan upit, a samo administrator za njega dobiva 422. Ruta tada bazi šalje upit koji baza nakon provjere uloge odbija (`ZD422`), pa se ni tada ništa ne čita ni ne bilježi. Nepotvrđena ili opozvana uloga administratora ne otvara ništa, opozvana od trenutka opoziva, i uz živu sesiju. Pristup nikad ne daje odnos prema studentu ili radu (nastavnik kolegija, mentor), nego samo potvrđena uloga administratora vlastite ustanove. Matrica pristupa: `db/main/tests/366-institution-reports-admin-only.sql` (sve četiri funkcije izvješća ustanove, uz `app.read_thesis_report`) i `server/http/institution-reports/admin-only.pg.integration.test.ts` (svih pet ruta na stvarnoj bazi).
+
 ## 5. Zapis izvoza
 
 Svaki uspješan izvoz upisuje se u `audit.institution_report_export`: ustanova, tko je izvezao (`exported_by`), kada (`exported_at`), koje izvješće, filtri (`week`, `programme`) i broj redaka. Upis je u istoj transakciji kao čitanje: odgovor ne izlazi iz baze bez zapisa, a zapis koji se ne može upisati ruši izvoz. Odbijen zahtjev (401, 403, 422) ne čita ništa i ne bilježi se.

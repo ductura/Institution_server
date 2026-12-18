@@ -6,6 +6,7 @@ export * from "./collaboration/index.ts";
 export {
   appliedRange,
   applySuggestion,
+  isSuggestionAnchorAt,
   type AppliedRange,
   type Suggestion,
   type SuggestionChange,

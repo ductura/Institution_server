@@ -9,7 +9,7 @@ import { contractProblems, send, signIn } from "./testing.ts";
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const TEACHER_PATH = `/api/v1/teacher/courses/${IDS.course}/announcements`;
 const STUDENT_PATH = `/api/v1/student/courses/${IDS.course}/announcements`;
-const WHOLE = { title: "Izmišljena obavijest", body: "Izmišljeni tekst za cijeli kolegij." };
+const WHOLE = { title: "Obavijest", body: "Tekst za cijeli kolegij." };
 
 type Page = {
   courseId: string;

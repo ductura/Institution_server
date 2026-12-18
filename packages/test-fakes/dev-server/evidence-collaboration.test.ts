@@ -72,7 +72,7 @@ describe("dev fake server: evidence receipts", () => {
     });
     const { signature } = signedReceipt;
     const { privateKey } = generateKeyPairSync("ed25519");
-    const substitute = sign(null, Buffer.from("izmišljeni pogrešan potpis"), privateKey);
+    const substitute = sign(null, Buffer.from("pogrešan potpis"), privateKey);
     const changed = {
       ...signedReceipt,
       signature: { ...signature, signatureBase64Url: substitute.toString("base64url") },
@@ -223,31 +223,31 @@ describe("dev fake server: live view and collaboration", () => {
     const teacher = await signIn(state, "nastavnik");
     const anchor = {
       nodeId: "0a000000-0000-4000-8000-000000000001",
-      quote: "Izmišljeno",
+      quote: "Poglavlje",
       prefix: "",
       suffix: "",
       startHint: 0,
-      endHint: 10,
+      endHint: 9,
     };
     // INT-15-SRV: a teacher's thread names a revision that exists (here 1 to 2).
     state.works.find((w) => w.documentId === IDS.document)!.revision = 2;
     // A revision that is no whole number is refused too (wint15, SIROCE-SRV).
     for (const revision of [undefined, 0, 3, 1.5]) {
       const refused = await send(state, "/api/v1/comments/create", {
-        body: { anchor, body: "Izmišljeni komentar.", documentId: IDS.document, revision },
+        body: { anchor, body: "Komentar.", documentId: IDS.document, revision },
         headers: teacher,
       });
       expect([revision, refused.status]).toEqual([revision, 422]);
     }
     const created = await send(state, "/api/v1/comments/create", {
-      body: { anchor, body: "Izmišljeni komentar.", documentId: IDS.document, revision: 1 },
+      body: { anchor, body: "Komentar.", documentId: IDS.document, revision: 1 },
       headers: teacher,
     });
     expect(created.status).toBe(200);
     const threadId = (created.json as { id: string }).id;
     const student = await signIn(state, "student");
     const reply = await send(state, "/api/v1/comments/reply", {
-      body: { body: "Izmišljeni odgovor.", threadId },
+      body: { body: "Odgovor.", threadId },
       headers: student,
     });
     const replyId = (reply.json as { id: string }).id;
@@ -268,7 +268,7 @@ describe("dev fake server: live view and collaboration", () => {
     });
     // The owning student may open a thread without a revision.
     const own = await send(state, "/api/v1/comments/create", {
-      body: { anchor: null, body: "Izmišljeno pitanje.", documentId: IDS.document },
+      body: { anchor: null, body: "Pitanje.", documentId: IDS.document },
       headers: student,
     });
     expect(own.status).toBe(200);
@@ -287,11 +287,11 @@ describe("dev fake server: live view and collaboration", () => {
     const nodeId = "0a000000-0000-4000-8000-000000000001";
     const anchor = {
       nodeId,
-      quote: "Izmišljeno",
+      quote: "Poglavlje",
       prefix: "",
       suffix: "",
       startHint: 0,
-      endHint: 10,
+      endHint: 9,
     };
     const work = state.works.find((w) => w.documentId === IDS.document)!;
     work.revision = 1;
@@ -299,7 +299,7 @@ describe("dev fake server: live view and collaboration", () => {
       json: JSON.stringify({
         nodes: [
           {
-            children: [{ marks: [], text: "Izmišljeno poglavlje.", type: "text" }],
+            children: [{ marks: [], text: "Poglavlje.", type: "text" }],
             id: nodeId,
             type: "paragraph",
           },
@@ -312,7 +312,7 @@ describe("dev fake server: live view and collaboration", () => {
       send(state, "/api/v1/comments/create", {
         body: {
           anchor,
-          body: "Izmišljeni komentar.",
+          body: "Komentar.",
           documentId: IDS.document,
           revision: 1,
           suggestion,
@@ -320,7 +320,7 @@ describe("dev fake server: live view and collaboration", () => {
         headers,
       });
     expect((await create(student, "Druga")).status).toBe(403);
-    expect((await create(teacher, "Izmišljeno")).status).toBe(422);
+    expect((await create(teacher, "Poglavlje")).status).toBe(422);
     // As the server: a line break, a control and a bidi character are 422 too.
     for (const text of ["Dru\nga", "Dru\u0007ga", "Dru\u202ega"]) {
       expect((await create(teacher, text)).status).toBe(422);
@@ -354,17 +354,17 @@ describe("dev fake server: live view and collaboration", () => {
     const student = await signIn(state, "student");
     const anchor = {
       nodeId: "0a000000-0000-4000-8000-000000000001",
-      quote: "Izmišljeno",
+      quote: "Poglavlje",
       prefix: "",
       suffix: "",
       startHint: 0,
-      endHint: 10,
+      endHint: 9,
     };
     const created = await send(state, "/api/v1/revision-requests/create", {
       body: {
         anchor,
         documentId: IDS.document,
-        instruction: "Izmišljena uputa.",
+        instruction: "Uputa.",
         requestedRevision: 0,
       },
       headers: teacher,
@@ -373,7 +373,7 @@ describe("dev fake server: live view and collaboration", () => {
     const requestId = (created.json as { request_id: string }).request_id;
     const respond = {
       expectedSeq: 1,
-      explanation: "Izmišljeno.",
+      explanation: "Primjer.",
       kind: "done",
       requestId,
       responseRevision: 0,
@@ -408,18 +408,18 @@ describe("dev fake server: live view and collaboration", () => {
     const teacher = await signIn(state, "nastavnik");
     const anchor = {
       nodeId: "0a000000-0000-4000-8000-000000000001",
-      quote: "Izmišljeno",
+      quote: "Poglavlje",
       prefix: "",
       suffix: "",
       startHint: 0,
-      endHint: 10,
+      endHint: 9,
     };
     const create = (extra: Record<string, unknown>) =>
       send(state, "/api/v1/revision-requests/create", {
         body: {
           anchor,
           documentId: IDS.document,
-          instruction: "Izmišljena uputa.",
+          instruction: "Uputa.",
           requestedRevision: 0,
           ...extra,
         },
@@ -482,21 +482,21 @@ describe("dev fake server: live view and collaboration", () => {
       body: {
         anchor: {
           nodeId: "0a000000-0000-4000-8000-000000000001",
-          quote: "Izmišljeno",
+          quote: "Poglavlje",
           prefix: "",
           suffix: "",
           startHint: 0,
-          endHint: 10,
+          endHint: 9,
         },
         documentId: IDS.document,
-        instruction: "Izmišljena uputa.",
+        instruction: "Uputa.",
         requestedRevision: 0,
       },
       headers: teacher,
     });
     expect(created.status).toBe(200);
     expect((await sendRound(teacher)).json).toMatchObject({ error: "forbidden" });
-    const first = await sendRound(student, "Izmišljena poruka.");
+    const first = await sendRound(student, "Poruka.");
     expect(contractProblems("collaboration.revision-send.post", first)).toEqual([]);
     expect(first.json).toEqual({ round: 1 });
     expect((await sendRound(student)).json).toMatchObject({ error: "not_allowed" });
@@ -505,9 +505,7 @@ describe("dev fake server: live view and collaboration", () => {
       headers: student,
     });
     expect(missing.json).toMatchObject({ error: "not_found" });
-    expect(state.revisionSends.map((s) => [s.round, s.message])).toEqual([
-      [1, "Izmišljena poruka."],
-    ]);
+    expect(state.revisionSends.map((s) => [s.round, s.message])).toEqual([[1, "Poruka."]]);
   });
 });
 

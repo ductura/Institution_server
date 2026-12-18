@@ -23,13 +23,13 @@
           "courses": [
             {
               "sourceCourseKey": "SYN-101",
-              "name": "Izmišljeni seminar iz ekologije grada",
+              "name": "Seminar iz ekologije grada",
               "academicYear": "2026/2027",
               "enrolledCount": 3
             },
             {
               "sourceCourseKey": "SYN-102",
-              "name": "Izmišljeni seminar iz urbane hidrologije",
+              "name": "Seminar iz urbane hidrologije",
               "academicYear": "2026/2027",
               "enrolledCount": 2
             }

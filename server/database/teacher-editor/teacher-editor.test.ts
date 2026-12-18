@@ -180,7 +180,7 @@ describe("plans", () => {
       planRow({ planId: P2, revision: "4", itemId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c23" }),
     ]);
     const answer = await store.plans(TOKEN, DOCUMENT);
-    expect(seen[0]?.sql).toContain("FROM collaboration.list_revision_plans($1)");
+    expect(seen[0]?.sql).toContain("FROM collaboration.list_revision_plans_v2($1)");
     expect(seen[0]?.values).toEqual([DOCUMENT]);
     expect(answer.status).toBe("ok");
     if (answer.status !== "ok") return;

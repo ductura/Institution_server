@@ -39,7 +39,7 @@ export function studentAssignments(state: State, account: Account): Assignment[]
   return state.assignments.filter((a) => courses.has(a.courseId));
 }
 
-function ownAssignment(state: State, account: Account, id: string): Assignment | undefined {
+export function ownAssignment(state: State, account: Account, id: string): Assignment | undefined {
   return studentAssignments(state, account).find(
     (assignment) => assignment.id === id.toLowerCase(),
   );

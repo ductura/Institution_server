@@ -4,6 +4,7 @@ import { EventEmitter } from "node:events";
 import type { Pool } from "pg";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createAddinLinkStore } from "./addin-link/index.ts";
 import {
   type ActorTransaction,
   createWithActor,
@@ -133,6 +134,36 @@ function fakePool(replies: Record<string, Reply | Error> = {}, { guard = true } 
 }
 
 describe("withActor", () => {
+  it("rolls back a replacement add-in link before reporting not_found", async () => {
+    const assignment = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b";
+    const original = "1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c01";
+    const replacement = "1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c02";
+    const at = new Date("2026-12-08T20:00:00.000Z");
+    const db = fakePool({
+      "SELECT link_id": {
+        rows: [
+          {
+            linkId: replacement,
+            state: "revoked",
+            source: null,
+            createdAt: at,
+            pairedAt: null,
+            codeExpiresAt: at,
+            revokedAt: at,
+          },
+        ],
+        rowCount: 1,
+      },
+    });
+    const store = createAddinLinkStore(db.withActor);
+    expect(await store.revoke(TOKEN, assignment, original)).toEqual({ status: "not_found" });
+    expect(db.sent[4]?.text).toContain("app.addin_link_revoke");
+    expect(db.statements().slice(5)).toEqual(["ROLLBACK", "DISCARD"]);
+    expect(db.statements()).not.toContain("COMMIT");
+    expect(await store.revoke(TOKEN, assignment, replacement)).toMatchObject({ status: "ok" });
+    expect(db.statements().slice(-2)).toEqual(["COMMIT", "DISCARD"]);
+  });
+
   it("sets the token transaction-locally, runs fn and commits", async () => {
     const db = fakePool();
     const value = await db.withActor(TOKEN, async (tx) => (await tx.query("SELECT 1", [7])).rows);

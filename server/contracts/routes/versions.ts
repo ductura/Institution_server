@@ -18,10 +18,10 @@ import { MUTATION_GUARD } from "./shared.ts";
 // INT-21 C: a checkpoint that restored the text of an earlier revision names
 // that revision (restoredFromRevision), for the owner and the teacher alike.
 // The student who owns the work records it through work.restore.post
-// (app.record_revision_restore, 20261214100000): the client names only the
-// revision it restored from; the server finds the later revision of the same
-// student with the same committed text and never trusts a revision the client
-// names for itself.
+// (app.record_revision_restore, 20261214100000, 20261223880000): the client
+// names the source revision and may name an exact later target. The exact
+// path requires that target's own signed receipt and the same committed text;
+// without a target, the server keeps the legacy lowest-later-unrecorded match.
 //
 // SRV-ED-VERZIJA-TOCKA (B74, ED-CIJELI "Spremi točku"): the student who owns
 // the work names its current saved revision (work.checkpoints.post,
@@ -119,12 +119,15 @@ export const workRestorePost = defineRoute({
   access: "student_owner",
   summary:
     "The student who owns the work records that it restored the text of an earlier revision, exactly {fromRevision}. The server records it against the lowest later revision of the same student whose committed text is that of fromRevision and that has no record yet; the client never names that revision. Answers 200 {outcome, revision} with the revision the record is against: recorded (the revision just recorded) or already_recorded (the restore of fromRevision was recorded before and no later revision is left to record; the latest revision recorded as its restore), or 200 {outcome} with no_matching_revision (no such later revision is saved, as when the student typed before the save; nothing is recorded). A client confirms the restore only when that revision is the one it saved. A body that is not exactly this is 422. Anyone but the owner of the work, an unknown and a malformed work get 404.",
+  description:
+    "The summary describes legacy requests with {fromRevision}. API 1.356.0 also accepts an optional exact target {fromRevision, revision}. With revision, the server requires a later committed revision of the same work, institution and student, exactly the source revision's content hash, and that target revision's own signed receipt. A signed historical target remains eligible after the head advances; a receipt of another revision, even with equal content, cannot authorize it. While the target receipt is pending_signature, or the target is missing, has different bytes or carries a different restore annotation, the answer is 200 {outcome: no_matching_revision} and nothing is recorded. Success records only the exact target; retrying the same pair returns already_recorded without consuming another matching revision. Without revision, the legacy behavior is unchanged: record the lowest later unrecorded revision with the source text, or, when none remains, return the latest already recorded restore of fromRevision; without either match return no_matching_revision. Answers 200 {outcome, revision} for recorded or already_recorded. The client confirms only the revision its verified receipt names. An invalid body or invalid or nonincreasing revisions are 422. Anyone but the owner, an unknown and a malformed work get 404.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
     body: closed({
       fromRevision: Type.Integer({ minimum: 1, maximum: RESTORE_MAX_FROM_REVISION }),
+      revision: Type.Optional(Type.Integer({ minimum: 2, maximum: Number.MAX_SAFE_INTEGER })),
     }),
   },
   responses: [

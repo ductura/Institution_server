@@ -25,7 +25,7 @@
               "reader": null,
               "work": {
                 "documentId": "doc-izmisljeni-rad-1",
-                "assignmentTitle": "Izmišljeni esej",
+                "assignmentTitle": "Esej",
                 "owner": {
                   "givenName": "Ana",
                   "familyName": "Studentić"
@@ -33,7 +33,7 @@
               },
               "course": {
                 "id": "00000000-0000-4000-8000-0000000000c1",
-                "name": "Izmišljeni kolegij",
+                "name": "Kolegij",
                 "academicYear": "2026/2027"
               }
             },
@@ -51,7 +51,7 @@
               },
               "work": {
                 "documentId": "doc-izmisljeni-rad-1",
-                "assignmentTitle": "Izmišljeni esej",
+                "assignmentTitle": "Esej",
                 "owner": {
                   "givenName": "Ana",
                   "familyName": "Studentić"
@@ -59,7 +59,7 @@
               },
               "course": {
                 "id": "00000000-0000-4000-8000-0000000000c1",
-                "name": "Izmišljeni kolegij",
+                "name": "Kolegij",
                 "academicYear": "2026/2027"
               }
             }
@@ -107,7 +107,7 @@
               },
               "work": {
                 "documentId": "doc-izmisljeni-rad-1",
-                "assignmentTitle": "Izmišljeni esej",
+                "assignmentTitle": "Esej",
                 "owner": {
                   "givenName": "Ana",
                   "familyName": "Studentić"
@@ -115,7 +115,7 @@
               },
               "course": {
                 "id": "00000000-0000-4000-8000-0000000000c1",
-                "name": "Izmišljeni kolegij",
+                "name": "Kolegij",
                 "academicYear": "2026/2027"
               }
             }

@@ -24,8 +24,8 @@
               "kind": "review",
               "assignmentId": "00000000-0000-4000-8000-0000000019a1",
               "courseId": "00000000-0000-4000-8000-0000000019c1",
-              "courseName": "Izmišljeni kolegij A",
-              "title": "Izmišljeni esej o mlinovima",
+              "courseName": "Kolegij A",
+              "title": "Esej o mlinovima",
               "dueAt": "2027-03-10T22:59:00.000Z",
               "pendingCount": 4
             },
@@ -33,8 +33,8 @@
               "kind": "submission",
               "assignmentId": "00000000-0000-4000-8000-0000000019a2",
               "courseId": "00000000-0000-4000-8000-0000000019c2",
-              "courseName": "Izmišljeni kolegij B",
-              "title": "Izmišljeni seminar o rijekama",
+              "courseName": "Kolegij B",
+              "title": "Seminar o rijekama",
               "dueAt": "2027-03-12T22:59:00.000Z",
               "extended": true
             },
@@ -43,7 +43,7 @@
               "assignmentId": "00000000-0000-4000-8000-0000000019a3",
               "courseId": null,
               "courseName": null,
-              "title": "Izmišljeni diplomski rad",
+              "title": "Diplomski rad",
               "dueAt": "2027-06-30T21:59:00.000Z",
               "extended": false
             }
@@ -71,8 +71,8 @@
               "kind": "submission",
               "assignmentId": "00000000-0000-4000-8000-0000000019a2",
               "courseId": "00000000-0000-4000-8000-0000000019c2",
-              "courseName": "Izmišljeni kolegij B",
-              "title": "Izmišljeni seminar o rijekama",
+              "courseName": "Kolegij B",
+              "title": "Seminar o rijekama",
               "dueAt": "2027-03-12T22:59:00.000Z",
               "extended": true
             }

@@ -85,17 +85,17 @@
             {
               "kind": "heading",
               "level": 1,
-              "text": "Izmišljeni naslov",
+              "text": "Naslov",
               "change": "unchanged"
             },
             {
               "kind": "paragraph",
-              "text": "Izmišljeni stari odlomak.",
+              "text": "Stari odlomak.",
               "change": "removed"
             },
             {
               "kind": "paragraph",
-              "text": "Izmišljeni novi odlomak.",
+              "text": "Novi odlomak.",
               "change": "added"
             }
           ]

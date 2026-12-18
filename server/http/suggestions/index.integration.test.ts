@@ -324,6 +324,121 @@ describe("collaboration.suggestion-accept.post", () => {
   });
 });
 
+describe("versioned suggestions through their HTTP routes", () => {
+  // Property order is JCS, including mark attributes and atom fields.
+  const document = (version: number, replacement: string) =>
+    JSON.stringify({
+      ...(version === 4 ? { cover: { place: "Izmišljeni grad" } } : {}),
+      nodes: [
+        {
+          children: [
+            { marks: [], text: "Izmišljeni grad ima ", type: "text" },
+            ...(version >= 3 ? [{ text: "Izmišljena bilješka.", type: "footnote" }] : []),
+            {
+              marks:
+                version === 4
+                  ? ["underline", { href: "https://izmisljeno.invalid/izvor", type: "link" }]
+                  : ["bold"],
+              text: replacement,
+              type: "text",
+            },
+            { marks: [], text: ".", type: "text" },
+          ],
+          id: NODE,
+          type: "paragraph",
+        },
+      ],
+      schemaVersion: version,
+      sources: [],
+    });
+  const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+
+  it.each([2, 3, 4])(
+    "creates and accepts v%i, recording the exact canonical before/after hashes",
+    async (version) => {
+      const before = document(version, "tri trga");
+      const after = document(version, "četiri trga");
+      answers = {
+        readLiveState: [{ outcome: "state", content_hash: hash(before), body: before }],
+        createSuggestion: [{ id: ID }],
+        decideSuggestion: [
+          {
+            documentId: WORK,
+            anchor: ANCHOR,
+            text: "četiri trga",
+            liveHash: hash(before),
+            liveBody: before,
+          },
+        ],
+        recordSuggestionApplication: [{ done: "" }],
+      };
+      const created = await post("", { documentId: WORK, anchor: ANCHOR, text: "četiri trga" });
+      expect(created.status).toBe(200);
+      expect(await created.json()).toEqual({ suggestionId: ID, baseHash: hash(before) });
+      const accepted = await post("/accept", { suggestionId: ID });
+      expect(accepted.status).toBe(200);
+      expect(await accepted.json()).toEqual({
+        suggestionId: ID,
+        state: "accepted",
+        baseHash: hash(before),
+        text: after,
+        change: {
+          source: "teacher-suggestion",
+          suggestionId: ID,
+          nodeId: NODE,
+          start: 20,
+          end: 28,
+          removed: "tri trga",
+          inserted: "četiri trga",
+        },
+      });
+      expect(query.mock.calls.at(-1)?.[1]).toEqual([ID, hash(before), hash(after), NODE, 20, 31]);
+      expect(rolledBack).toHaveLength(0);
+    },
+  );
+
+  it.each(["wrong hash", "noncanonical", "unknown version", "crossed atom"])(
+    "rolls back a v4 create and accept with %s",
+    async (failure) => {
+      let before = document(4, "tri trga");
+      if (failure === "noncanonical") before = ` ${before}`;
+      if (failure === "unknown version")
+        before = before.replace('"schemaVersion":4', '"schemaVersion":5');
+      if (failure === "crossed atom") {
+        const doc = JSON.parse(before) as { nodes: { children: unknown[] }[] };
+        doc.nodes[0]!.children.splice(
+          2,
+          1,
+          { marks: [], text: "tri", type: "text" },
+          { text: "Uvijek ostaje", type: "footnote" },
+          { marks: [], text: " trga", type: "text" },
+        );
+        before = JSON.stringify(doc);
+      }
+      const baseHash = failure === "wrong hash" ? "f".repeat(64) : hash(before);
+      answers = {
+        readLiveState: [{ outcome: "state", content_hash: baseHash, body: before }],
+        createSuggestion: [{ id: ID }],
+        decideSuggestion: [
+          {
+            documentId: WORK,
+            anchor: ANCHOR,
+            text: "četiri trga",
+            liveHash: baseHash,
+            liveBody: before,
+          },
+        ],
+      };
+      expect(
+        await codeOf(await post("", { documentId: WORK, anchor: ANCHOR, text: "četiri trga" })),
+      ).toEqual([409, "conflict"]);
+      expect(await codeOf(await post("/accept", { suggestionId: ID }))).toEqual([409, "conflict"]);
+      expect(calls).not.toContain("recordSuggestionApplication");
+      expect(rolledBack).toHaveLength(2);
+    },
+  );
+});
+
 describe("collaboration.suggestion-reject.post", () => {
   it("answers 204 and passes the decision", async () => {
     answers = {

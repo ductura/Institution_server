@@ -511,8 +511,10 @@ export async function readReplayPage(
   }
 
   // SRV-PRIJEDLOG-DNEVNIK: the accepted suggestions of this page's segments.
-  // Read after the listing, as the marks: a binding is written with the
-  // student's commit of its revision, so a listed segment's event is there.
+  // The commit freezes a private candidate; the database reader publishes it
+  // only after that exact revision's own receipt is signed, even if the head
+  // has since advanced. A pending candidate adds no event and does not change
+  // the listed record or this page's success status.
   // Events of segments not on this page are dropped; a reader that fails
   // fails the whole page.
   let accepted;

@@ -125,7 +125,8 @@ const isJson = (request: IncomingMessage) => {
 };
 
 type Problem = { readonly problem: readonly [number, string] };
-type Answer = { readonly body: unknown } | Problem;
+type Answer =
+  { readonly body: unknown; readonly headers?: Readonly<Record<string, string>> } | Problem;
 
 const REFUSAL_PROBLEMS: ReadonlyMap<string, readonly [number, string]> = new Map([
   ["unauthorized", [401, "unauthorized"]],
@@ -160,7 +161,8 @@ export function createAddinLinkRoutes(store: AddinLinkStore): Route[] {
           const answer = await respond(request, response, params);
           if (answer === undefined) return;
           if ("problem" in answer) return sendProblem(response, ...answer.problem);
-          if (Value.Check(body, answer.body)) return sendJson(response, status, answer.body);
+          if (Value.Check(body, answer.body))
+            return sendJson(response, status, answer.body, answer.headers);
           reportServerError(
             "route",
             new Error("answer outside the contract"),
@@ -242,6 +244,7 @@ export function createAddinLinkRoutes(store: AddinLinkStore): Route[] {
     const result = await store.read(token, assignmentId, ADDIN_RECORDS_LIST_MAX);
     if (result.status !== "ok") return problemOf(result.status);
     return {
+      headers: { "Ductura-Link-Guard": "1" },
       body: { link: result.link, records: result.records, recordCount: result.recordCount },
     };
   });
@@ -251,7 +254,11 @@ export function createAddinLinkRoutes(store: AddinLinkStore): Route[] {
     if (token === undefined || !(await noBody(request, response))) return undefined;
     const assignmentId = assignmentOf(params);
     if (assignmentId === undefined) return problemOf("not_found");
-    const result = await store.revoke(token, assignmentId);
+    const supplied = request.headersDistinct["ductura-expected-link-id"];
+    if (supplied !== undefined && (supplied.length !== 1 || !UUID.test(supplied[0] ?? ""))) {
+      return problemOf("not_found");
+    }
+    const result = await store.revoke(token, assignmentId, supplied?.[0]?.toLowerCase());
     if (result.status !== "ok") return problemOf(result.status);
     return { body: { link: result.link } };
   });

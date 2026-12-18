@@ -10,6 +10,7 @@ export {
   DEMO_ACCOUNTS,
   DEMO_HOME_ORG,
   DEMO_HOME_ORG_B,
+  DEMO_HOME_ORG_FSB,
   demoAccountClaims,
   findDemoAccount,
   isDemoAccountId,

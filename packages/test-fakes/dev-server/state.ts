@@ -419,6 +419,7 @@ export type FakeRevisionPlan = {
     position: number;
     text: string;
     nodeId: string | null;
+    threadId?: string;
     steps: Operations["work.revision-plan-steps.post"]["success"]["body"][];
   }[];
 };
@@ -466,6 +467,11 @@ export type State = {
   workSources: WorkSource[];
   /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
   workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
+  /** RAD-PROFIL: the data and profile of a work by "assignmentId:studentId", without the rules. */
+  workProfiles: Map<
+    string,
+    Omit<Operations["student.work-profile.get"]["success"]["body"], "rules">
+  >;
   /** POST-SRV-PREDLOSCI-KOMENTARA: the teachers' feedback snippets, with their owner's account id. */
   feedbackSnippets: FakeFeedbackSnippet[];
   /** How many snippets were ever added: the next id, never reused after a removal. */
@@ -754,7 +760,7 @@ export function createState(
     courses: [
       {
         id: IDS.course,
-        name: "Izmišljeni seminar iz ekologije grada",
+        name: "Seminar iz ekologije grada",
         academicYear: "2026/2027",
         aiPolicy: "partially_allowed",
         holderId: IDS.teacher,
@@ -772,7 +778,7 @@ export function createState(
       },
       {
         id: IDS.emptyCourse,
-        name: "Izmišljeni praktikum iz urbane sociologije",
+        name: "Praktikum iz urbane sociologije",
         academicYear: "2026/2027",
         aiPolicy: "encouraged",
         holderId: IDS.teacher,
@@ -793,7 +799,7 @@ export function createState(
           instructions:
             "Opiši kako kućno kompostiranje u gradskom kućanstvu smanjuje količinu otpada. " +
             "Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.\n\n" +
-            "Kolegij, zadatak i tekst su izmišljeni i služe samo za lokalni demo.",
+            "Kolegij, zadatak i tekst služe samo kao primjer za lokalni demo.",
           workType: "seminar_paper",
           opensAt: "2026-10-01T06:00:00.000Z",
           dueAt: "2027-01-31T22:59:00.000Z",
@@ -841,6 +847,7 @@ export function createState(
     withdrawalSettings: new Map(),
     workSources: [],
     workRules: new Map(),
+    workProfiles: new Map(),
     feedbackSnippets: [],
     feedbackSnippetsAdded: 0,
     lektaFacultyRequests: [],
@@ -865,7 +872,7 @@ export function createState(
         mentorId: IDS.teacher,
         studentId: IDS.student,
         assignmentId: IDS.thesis,
-        title: "Završni rad: zelene površine u izmišljenom gradu",
+        title: "Završni rad: zelene površine u gradu",
         dueAt: "2027-05-01T12:00:00.000Z",
         workType: "bachelor_thesis",
         documentId: null,
@@ -986,21 +993,15 @@ function seedProblemReports(): FakeProblemReport[] {
     report(
       "PR-0A1B2C3D4E",
       "technical",
-      "Izmišljeni opis: stranica se sporo otvara.",
+      "Stranica se sporo otvara.",
       "2026-11-20T08:00:00.000Z",
       null,
     ),
-    report(
-      "PR-3B4C5D6E7F",
-      "account",
-      "Izmišljeni opis: ne vidim svoj kolegij.",
-      "2026-11-21T08:00:00.000Z",
-      null,
-    ),
+    report("PR-3B4C5D6E7F", "account", "Ne vidim svoj kolegij.", "2026-11-21T08:00:00.000Z", null),
     report(
       "PR-2A3B4C5D6E",
       "course",
-      "Izmišljeni opis: ne vidim rok zadatka.",
+      "Ne vidim rok zadatka.",
       "2026-11-22T08:00:00.000Z",
       IDS.course,
     ),
@@ -1024,7 +1025,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "role_confirmed",
       subjectRole: "teacher",
       outcome: "completed",
-      actorName: "Iva Izmišljena",
+      actorName: "Iva Primjerić",
     },
     {
       at: "2026-10-05T10:00:00.000Z",
@@ -1032,7 +1033,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "rule_published",
       subjectRole: null,
       outcome: "completed",
-      actorName: "Iva Izmišljena",
+      actorName: "Iva Primjerić",
     },
   ];
 }

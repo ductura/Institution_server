@@ -4,9 +4,15 @@
 // the port once, unchanged. All values are invented.
 import { describe, expect, it } from "vitest";
 
-import type { SettingsWriteOutcome, SettingsWriter, SettingWriteInput } from "../database/index.ts";
+import type {
+  SettingsWriteOutcome,
+  SettingsWriter,
+  SettingWriteInput,
+  TeacherAccessReader,
+  TeacherAccessResult,
+} from "../database/index.ts";
 
-import { createSettingsService } from "./settings-write.ts";
+import { createSettingsService, teacherKeysCheck } from "./settings-write.ts";
 
 const TOKEN = "izmisljeni-token-postavki-000000000000000001";
 const COURSE = "0b5c1d2e-3f40-4a51-8b62-7c83d94e0a1f";
@@ -18,7 +24,26 @@ const SAVED: SettingsWriteOutcome = {
   changed: true,
 };
 
-function harness() {
+const USER = "1d2e3f40-5a6b-4c7d-8e9f-a0b1c2d3e4f5";
+const INSTITUTION = "2e3f4051-6b7c-4d8e-9fa0-b1c2d3e4f506";
+const access = (answer: "allowed" | "denied"): TeacherAccessResult => ({
+  ok: true,
+  access: answer,
+  userId: USER,
+  institutionId: INSTITUTION,
+});
+
+/** A reader of the teacher role that counts its reads. */
+function roleReader(answer: TeacherAccessResult = access("denied")) {
+  const reads: string[] = [];
+  const read: TeacherAccessReader = async (token) => {
+    reads.push(token);
+    return answer;
+  };
+  return { reads, read };
+}
+
+function harness(answer?: TeacherAccessResult) {
   const calls: { token: string; write: SettingWriteInput }[] = [];
   const writer: SettingsWriter = {
     setValue: async (token, write) => {
@@ -26,7 +51,8 @@ function harness() {
       return SAVED;
     },
   };
-  return { calls, service: createSettingsService(writer) };
+  const role = roleReader(answer);
+  return { calls, reads: role.reads, service: createSettingsService(writer, role.read) };
 }
 
 const body = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -174,7 +200,7 @@ describe("createSettingsService passes a valid write on once", () => {
       { status: "unavailable", reason: "set_value_failed" },
     ];
     for (const outcome of outcomes) {
-      const service = createSettingsService({ setValue: async () => outcome });
+      const service = createSettingsService({ setValue: async () => outcome }, roleReader().read);
       expect(await service.put(TOKEN, body())).toEqual({ ok: true, value: outcome });
     }
   });
@@ -282,5 +308,97 @@ describe("an institution threshold", () => {
         },
       },
     ]);
+  });
+});
+
+// POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026.): a teacher.* key is written
+// only by a caller with the confirmed teacher role; anyone else is refused
+// before the port, and no other key costs a read of the role.
+describe("teacher defaults at the write service", () => {
+  const teacherKey = (fields: Record<string, unknown> = {}) =>
+    body({ key: "teacher.default_deadline_days", value: 14, ...fields });
+
+  it("refuses a caller without the confirmed teacher role, value or removal", async () => {
+    for (const input of [teacherKey(), teacherKey({ value: null })]) {
+      const { calls, reads, service } = harness(access("denied"));
+      const result = await service.put(TOKEN, input);
+      expect(result).toEqual({
+        ok: false,
+        error: { code: "SETTING_TEACHER_ROLE_REQUIRED", messageKey: "errors.invalidInput" },
+      });
+      expect(calls).toEqual([]);
+      expect(reads).toEqual([TOKEN]);
+    }
+  });
+
+  it("answers a closed session as unauthenticated, without a write", async () => {
+    const { calls, service } = harness({ ok: false, reason: "unauthenticated" });
+    expect(await service.put(TOKEN, teacherKey())).toEqual({
+      ok: true,
+      value: { status: "unauthenticated" },
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it("passes a teacher's write to the port once, unchanged", async () => {
+    const { calls, reads, service } = harness(access("allowed"));
+    expect(await service.put(TOKEN, teacherKey())).toEqual({ ok: true, value: SAVED });
+    expect(reads).toEqual([TOKEN]);
+    expect(calls).toEqual([
+      {
+        token: TOKEN,
+        write: {
+          level: "personal",
+          course: null,
+          key: "teacher.default_deadline_days",
+          value: 14,
+          bound: null,
+        },
+      },
+    ]);
+  });
+
+  it("refuses the catalogue's way first, without a read of the role", async () => {
+    const cases: [Record<string, unknown>, string][] = [
+      [teacherKey({ value: 121 }), "SETTING_INVALID_VALUE"],
+      [teacherKey({ level: "institution" }), "SETTING_LEVEL_NOT_ALLOWED"],
+      [teacherKey({ key: "teacher.unknown" }), "SETTING_UNKNOWN_KEY"],
+    ];
+    for (const [input, code] of cases) {
+      const { calls, reads, service } = harness(access("allowed"));
+      const result = await service.put(TOKEN, input);
+      expect(result.ok ? null : result.error.code).toBe(code);
+      expect(calls).toEqual([]);
+      expect(reads).toEqual([]);
+    }
+  });
+
+  it("reads no role for a key outside teacher.*", async () => {
+    const { calls, reads, service } = harness(access("denied"));
+    expect(await service.put(TOKEN, body())).toEqual({ ok: true, value: SAVED });
+    expect(calls).toHaveLength(1);
+    expect(reads).toEqual([]);
+  });
+
+  it("checks a whole set once: one teacher key refuses all of it", async () => {
+    const denied = roleReader(access("denied"));
+    const refusal = await teacherKeysCheck(
+      TOKEN,
+      ["notifications.email", "teacher.review_start", "teacher.default_late"],
+      denied.read,
+    );
+    expect(refusal).toEqual({
+      ok: false,
+      error: { code: "SETTING_TEACHER_ROLE_REQUIRED", messageKey: "errors.invalidInput" },
+    });
+    expect(denied.reads).toEqual([TOKEN]);
+    expect(await teacherKeysCheck(TOKEN, ["notifications.email"], denied.read)).toBe("allowed");
+    expect(denied.reads).toHaveLength(1);
+    const allowed = roleReader(access("allowed"));
+    expect(await teacherKeysCheck(TOKEN, ["teacher.review_start"], allowed.read)).toBe("allowed");
+    const closed = roleReader({ ok: false, reason: "unauthenticated" });
+    expect(await teacherKeysCheck(TOKEN, ["teacher.review_start"], closed.read)).toBe(
+      "unauthenticated",
+    );
   });
 });

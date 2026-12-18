@@ -14,7 +14,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -41,7 +41,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -77,7 +77,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -113,7 +113,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -148,7 +148,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -181,7 +181,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"izmišljeni odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
+        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
       },
       "response": {
         "status": 415,
@@ -207,7 +207,7 @@
           "content-type": "application/json",
           "content-length": "16385"
         },
-        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"izmišljeni odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
+        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
       },
       "response": {
         "status": 413,
@@ -233,7 +233,7 @@
           "content-type": "application/json",
           "content-length": "239"
         },
-        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"izmišljeni odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
+        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
       },
       "response": {
         "status": 408,
@@ -262,7 +262,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -299,7 +299,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -333,7 +333,7 @@
           "content-type": "application/json",
           "content-length": "239"
         },
-        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"izmišljeni odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
+        "rawBody": "{\"anchor\":{\"nodeId\":\"7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b\",\"quote\":\"odlomak\",\"prefix\":\"Ovo je \",\"suffix\":\" rada.\",\"startHint\":7,\"endHint\":25},\"documentId\":\"izmisljeni-rad-0001\",\"threadId\":\"6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01\"}"
       },
       "response": {
         "status": 400,
@@ -386,7 +386,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 30,
@@ -422,7 +422,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -430,7 +430,7 @@
           },
           "documentId": "izmisljeni-rad-0001",
           "threadId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
-          "body": "Izmišljeni tekst."
+          "body": "Tekst."
         }
       },
       "response": {
@@ -459,7 +459,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -495,7 +495,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -531,7 +531,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,
@@ -567,7 +567,7 @@
         "body": {
           "anchor": {
             "nodeId": "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
-            "quote": "izmišljeni odlomak",
+            "quote": "odlomak",
             "prefix": "Ovo je ",
             "suffix": " rada.",
             "startHint": 7,

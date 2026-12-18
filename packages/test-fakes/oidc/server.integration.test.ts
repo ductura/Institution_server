@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { homeScopeFromClaims } from "../../../server/identity/index.ts";
 import { DEMO_HOME_ORG } from "./accounts.ts";
 import type { FakeOidcMode } from "./modes.ts";
+import { simulatedAccountId } from "./simulated-accounts.ts";
 import { createFakeOidc, type FakeOidcOptions } from "./server.ts";
 
 const REDIRECT = "http://localhost:3000/api/auth/callback";
@@ -24,8 +26,13 @@ afterEach(async () => {
   if (server) await new Promise<void>((done) => server.close(() => done()));
 });
 
-function options(mode: FakeOidcMode, issuer: string): FakeOidcOptions {
+function options(
+  mode: FakeOidcMode,
+  issuer: string,
+  accounts?: FakeOidcOptions["accounts"],
+): FakeOidcOptions {
   return {
+    ...(accounts === undefined ? {} : { accounts }),
     issuer,
     redirectUris: [REDIRECT],
     postLogoutRedirectUris: ["http://localhost:3000/"],
@@ -37,13 +44,13 @@ function options(mode: FakeOidcMode, issuer: string): FakeOidcOptions {
 // The issuer names the port: a plain server takes a free port first, and the
 // provider built for that issuer answers its requests (no gap between a probe
 // and a second bind).
-async function start(mode: FakeOidcMode): Promise<string> {
+async function start(mode: FakeOidcMode, accounts?: FakeOidcOptions["accounts"]): Promise<string> {
   const server = createServer();
   running = server;
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const { port } = server.address() as AddressInfo;
   const issuer = `http://127.0.0.1:${port}`;
-  const provider = createFakeOidc(options(mode, issuer));
+  const provider = createFakeOidc(options(mode, issuer, accounts));
   server.on("request", (req: IncomingMessage, res: ServerResponse) =>
     provider.emit("request", req, res),
   );
@@ -163,6 +170,25 @@ describe("modes", () => {
       hrEduPersonStudyYear: ["3"],
       hrEduPersonStudyDuration: ["3"],
     });
+  });
+
+  test("success: a simulated account's eduPersonScopedAffiliation reaches userinfo and gives its home scope", async () => {
+    const account = {
+      role: "nastavnik",
+      user: "ana.test",
+      domain: "sumfak.demo.ductus.test",
+      givenName: "Ana",
+      familyName: "Testić",
+    } as const;
+    const issuer = await start("success", [account]);
+    const verifier = randomBytes(32).toString("base64url");
+    const back = await signIn(issuer, simulatedAccountId(account), verifier);
+    const tokens = await token(issuer, back.searchParams.get("code") ?? "", verifier);
+    const info = await userinfo(issuer, tokens.access_token);
+    expect(info.status).toBe(200);
+    const claims = (await info.json()) as Record<string, unknown>;
+    expect(claims.eduPersonScopedAffiliation).toEqual(["employee@sumfak.demo.ductus.test"]);
+    expect(homeScopeFromClaims(payload(tokens.id_token), claims)).toBe("sumfak.demo.ductus.test");
   });
 
   test("success: a wrong PKCE verifier gets no tokens", async () => {

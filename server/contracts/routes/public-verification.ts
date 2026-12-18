@@ -30,7 +30,12 @@ const RESPONSES = [
         match: Type.Literal(true),
         submittedAt: Microsecond,
         signedAt: Microsecond,
-        keyId: Type.String({ minLength: 1, maxLength: 256 }),
+        keyId: Type.String({
+          minLength: 1,
+          maxLength: 256,
+          description:
+            "the first 16 hex digits of the SHA-256 of the verifying public key (SPKI DER), never the signer's own key id",
+        }),
       }),
       closed({ match: Type.Literal(false) }),
     ]),

@@ -13,6 +13,8 @@
 // - what the content leaves out is counted by kind (comments, endnotes,
 //   equations, field codes, footnotes, headers and footers, images, tables,
 //   text boxes). Only kinds and numbers, never text, author or date.
+import { createHash } from "node:crypto";
+
 import {
   isAllowedText,
   isAllowedTrimmedText,
@@ -23,6 +25,7 @@ import {
   newNodeId,
   validateDocumentV4,
   type DocumentNodeV4,
+  type ImageNode,
   type InlineNodeV4,
   type MarkV4,
   type TableMerge,
@@ -50,13 +53,27 @@ import {
   type Run,
   type V4Sink,
 } from "./convert.ts";
-import type { DocxParts } from "./package.ts";
+import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 const MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 const VML_NS = "urn:schemas-microsoft-com:vml";
 const WPS_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
+const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+const WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
+const R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+export { IMPORT_IMAGE_MAX_BYTES };
+/** At most this many different pictures, and this many bytes of them, are taken from one DOCX. */
+export const IMPORT_IMAGE_MAX_COUNT = 50;
+export const IMPORT_IMAGE_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+/**
+ * At most this many picture references are looked at in one DOCX; later ones are left out unread.
+ * A small file can name the same picture tens of thousands of times.
+ */
+export const IMPORT_IMAGE_MAX_REFERENCES = 4 * IMPORT_IMAGE_MAX_COUNT;
+/** The text width Word gives a page by default (6 in), in EMU: 100% of the width of an image. */
+const FULL_WIDTH_EMU = 6 * 914_400;
 /** A valid id that only stands in while a table is checked; never in the content. */
 const CHECK_ID = "00000000-0000-4000-8000-000000000000";
 /** Footnotes Word keeps for its own layout, never referenced from the text. */
@@ -101,8 +118,110 @@ function alternateBranch(element: XmlElement): XmlElement | undefined {
   );
 }
 
+/** A picture of the DOCX that may become an attachment of the work (UVOZ-SLIKA). */
+export type ExtractedImage = {
+  readonly sha256: string;
+  readonly mediaType: DocxImagePart["mediaType"];
+  readonly bytes: Uint8Array;
+};
+
+/** The stored attachment of a picture: the hash is of the stored bytes, which carry no metadata. */
+export type ImageAttachment = { readonly attachmentId: string; readonly attachmentSha256: string };
+
+/**
+ * Pictures of the main part. `found` is filled by the walk (distinct pictures
+ * within the bounds). `attached` maps the SHA-256 of a picture to the id of the
+ * attachment the caller stored for it (the original is hashed here, the stored copy has no metadata): with it an image block is built, without
+ * it (the first pass) every picture is still counted as left out.
+ */
+export type ImageSink = {
+  readonly found: ExtractedImage[];
+  readonly attached?: ReadonlyMap<string, ImageAttachment>;
+};
+
+type Picture = { readonly embed: string; readonly width: number };
+
+/** The one DrawingML picture inside a graphic, or null (chart, group, linked or no picture). */
+function pictureOf(graphic: XmlElement): Picture | null {
+  const blips: XmlElement[] = [];
+  let extent: XmlElement | undefined;
+  const visit = (element: XmlElement): void => {
+    for (const child of elementsOf(element)) {
+      if (child.ns === A_NS && child.local === "blip") blips.push(child);
+      else if (child.ns === WP_NS && child.local === "extent" && extent === undefined)
+        extent = child;
+      visit(child);
+    }
+  };
+  visit(graphic);
+  const blip = blips[0];
+  if (blips.length !== 1 || blip === undefined) return null;
+  const embed = attributeOf(blip, R_NS, "embed");
+  if (embed === undefined || embed === "" || attributeOf(blip, R_NS, "link") !== undefined)
+    return null;
+  // The alt text of the DOCX (wp:docPr descr) is not carried: document v4 has no alt field, and
+  // `title` is the visible caption of the figure; Word often writes its own generated description.
+  const cx = extent === undefined ? NaN : Number(attributeOf(extent, "", "cx"));
+  const width = Number.isFinite(cx) && cx > 0 ? Math.round((cx / FULL_WIDTH_EMU) * 100) : 100;
+  return { embed, width: Math.min(100, Math.max(20, width)) };
+}
+
+/** Picture references looked at so far and the SHA-256 of each picture part, for one walk. */
+type PictureHashes = { references: number; readonly byPart: WeakMap<object, string> };
+
+/** Takes the picture of a graphic: the node to build, or null when it stays left out. */
+function takePicture(
+  graphic: XmlElement,
+  parts: DocxParts,
+  sink: ImageSink,
+  uuid: (() => string) | undefined,
+  hashes: PictureHashes,
+): ImageNode | null {
+  if (++hashes.references > IMPORT_IMAGE_MAX_REFERENCES) return null;
+  const picture = pictureOf(graphic);
+  if (picture === null) return null;
+  const part = parts.image(picture.embed);
+  if (part === null || part.bytes.length > IMPORT_IMAGE_MAX_BYTES) return null;
+  // Each picture part is hashed once, however often the text names it.
+  let sha256 = hashes.byPart.get(part);
+  if (sha256 === undefined) {
+    sha256 = createHash("sha256").update(part.bytes).digest("hex");
+    hashes.byPart.set(part, sha256);
+  }
+  if (!sink.found.some((image) => image.sha256 === sha256)) {
+    const total = sink.found.reduce((sum, image) => sum + image.bytes.length, 0);
+    if (
+      sink.found.length >= IMPORT_IMAGE_MAX_COUNT ||
+      total + part.bytes.length > IMPORT_IMAGE_MAX_TOTAL_BYTES
+    ) {
+      return null;
+    }
+    sink.found.push({ sha256, mediaType: part.mediaType, bytes: part.bytes });
+  }
+  const stored = sink.attached?.get(sha256);
+  if (stored === undefined) return null;
+  return {
+    type: "image",
+    id: newNodeId(uuid),
+    attachmentId: stored.attachmentId,
+    attachmentSha256: stored.attachmentSha256,
+    widthPercent: picture.width,
+    align: "center",
+    landscape: false,
+  };
+}
+
 /** Counts one representation of alternate content and one graphic per wrapper. */
-function countOther(element: XmlElement, omit: Omit): void {
+function countOther(
+  element: XmlElement,
+  omit: Omit,
+  take?: (graphic: XmlElement) => boolean,
+): void {
+  /** A graphic is a text box, a picture taken as an image block, or an image left out. */
+  const graphic = (part: XmlElement): void => {
+    if (contains(part, isTextBox)) omit("textBox");
+    else if (take === undefined || !take(part)) omit("image");
+  };
   if (isEquation(element)) {
     omit("equation");
     return;
@@ -113,14 +232,14 @@ function countOther(element: XmlElement, omit: Omit): void {
         const branch = alternateBranch(part);
         if (branch !== undefined) visit(branch);
       } else if (isEquation(part)) omit("equation");
-      else if (isGraphic(part)) omit(contains(part, isTextBox) ? "textBox" : "image");
+      else if (isGraphic(part)) graphic(part);
       else elementsOf(part).forEach(visit);
     };
     visit(element);
     return;
   }
   if (!isGraphic(element)) return;
-  omit(isTextBox(element) || contains(element, isTextBox) ? "textBox" : "image");
+  graphic(element);
 }
 
 /** The text runs joined, without footnote references (each counted as left out). */
@@ -352,6 +471,7 @@ export function convertDocumentV4(
   parts: DocxParts,
   uuid?: () => string,
   maxBytes = MAX_EVIDENCE_SEGMENT_BYTES,
+  images?: ImageSink,
 ): ConvertedV4 | "CONTENT_TOO_LARGE" | null {
   const counts = new Map<ImportOmittedKindV2, number>();
   const omit: Omit = (kind) => counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -373,13 +493,34 @@ export function convertDocumentV4(
     footnote: footnoteReader(parts.footnotes, new Map(), omit),
   };
 
+  // Pictures met while a paragraph is read follow it as image blocks (main body only).
+  const pending: ImageNode[] = [];
+  const hashes: PictureHashes = { references: 0, byPart: new WeakMap() };
+  const take =
+    images === undefined
+      ? undefined
+      : (graphic: XmlElement): boolean => {
+          const node = takePicture(graphic, parts, images, uuid, hashes);
+          if (node === null) return false;
+          pending.push(node);
+          return true;
+        };
+  const flushImages = () => {
+    for (const node of pending.splice(0)) emit(node, jsonBytes(node));
+  };
+
   const sink: V4Sink = {
     omit,
-    other: (element) => countOther(element, omit),
+    other: (element) => countOther(element, omit, take),
     paragraph: (kind, runs) => {
       const node = paragraphNode(kind, runs, reader);
-      // The inline nodes and their separators were counted as they were emitted.
-      emit(node, jsonBytes({ ...node, children: [] }));
+      // A paragraph that only held a picture says nothing beside it.
+      const bare = node.type === "paragraph" && node.children.length === 0;
+      if (!(bare && pending.length > 0)) {
+        // The inline nodes and their separators were counted as they were emitted.
+        emit(node, jsonBytes({ ...node, children: [] }));
+      }
+      flushImages();
     },
     table: (table, context) => {
       if (isSimpleTable(table)) {
@@ -421,6 +562,7 @@ export function convertDocumentV4(
   try {
     const walked = walkDocument(parts, uuid, sink);
     if (walked === null) return null;
+    flushImages();
     if (blocks.length === 0) {
       const node = { type: "paragraph" as const, id: newNodeId(uuid), children: [] };
       emit(node, jsonBytes(node));
