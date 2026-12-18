@@ -20,6 +20,8 @@ const MAP = readFileSync(join(ROOT, "docs", "server-map.md"), "utf8");
 const REQUIRED_AREAS = [
   "http",
   "review-flags",
+  // PITANJA-ZA-NASTAVNIKA-BEZ-AI phase 1: question suggestions for teachers by fixed rules, no external AI.
+  "teacher-questions",
   // RAZ-2-RECENICE-SRV (plan RAZUMIJEVANJE-RADA-ML): text analysis without a model or an external service.
   "text-analysis",
   "traffic",
