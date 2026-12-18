@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { type QuestionCandidate, type QuestionKind } from "./kinds.ts";
-import { acceptance, DEFAULT_LIMIT, rankCandidates, recordChoice } from "./rank.ts";
+import { QUESTION_KINDS, type QuestionCandidate, type QuestionKind } from "./kinds.ts";
+import {
+  acceptance,
+  DEFAULT_LIMIT,
+  DEFAULT_PER_KIND,
+  rankCandidates,
+  recordChoice,
+} from "./rank.ts";
 
 const c = (kind: QuestionKind, block: number): QuestionCandidate => ({
   kind,
@@ -75,6 +81,18 @@ describe("rankCandidates", () => {
     expect(rankCandidates(many, {}, -1)).toEqual([]);
     expect(rankCandidates([], {})).toEqual([]);
     expect(DEFAULT_LIMIT).toBe(10);
+  });
+
+  it("takes a limit or perKind that is not an integer as its default, never as no cap", () => {
+    const many = Array.from({ length: 40 }, (_, i) => c(QUESTION_KINDS[i % 7]!, i));
+    const capped = rankCandidates(many, {});
+    expect(capped).toHaveLength(DEFAULT_LIMIT);
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, 2.5]) {
+      expect(rankCandidates(many, {}, bad)).toEqual(capped);
+      expect(rankCandidates(many, {}, DEFAULT_LIMIT, bad)).toEqual(capped);
+    }
+    expect(rankCandidates(many, {}, 40, Number.NaN)).toHaveLength(7 * DEFAULT_PER_KIND);
+    expect(rankCandidates(many, {}, 3, -2)).toEqual([]);
   });
 
   it("does not change its input and gives the same order every time", () => {
