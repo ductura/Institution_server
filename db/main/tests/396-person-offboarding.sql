@@ -119,12 +119,15 @@ SELECT is(pg_temp.open_roles('iva'), 'admin', 'Iva is still the administrator');
 SELECT is(pg_temp.offboard('iva', 'marko'), 'false 0 0', 'offboarding Marko again changes nothing');
 SELECT is(pg_temp.offboardings('marko'), 1::bigint, 'and writes no second row');
 
--- 6. A pending teacher request is closed without a trail row; a person with only a session too.
+-- 6. A pending teacher request is closed without a trail row; a person without a role is left alone.
 SELECT is(pg_temp.offboard('iva', 'nina'), 'true 1 1', 'Iva offboards Nina: her pending request and her session');
 SELECT is(pg_temp.open_roles('nina'), '', 'Nina holds no request');
 SELECT is((SELECT count(*) FROM audit.teacher_role_event e WHERE e.teacher_id = pg_temp.id('nina')), 0::bigint,
   'a request nobody confirmed leaves no trail row');
-SELECT is(pg_temp.offboard('iva', 'boris'), 'true 0 1', 'a student is only signed out');
+SELECT is(pg_temp.live_sessions('boris'), 1::bigint, 'Boris, a student, has a live session');
+SELECT is(pg_temp.offboard('iva', 'boris'), 'false 0 0', 'offboarding a student changes nothing');
+SELECT is(pg_temp.live_sessions('boris'), 1::bigint, 'Boris stays signed in');
+SELECT is(pg_temp.offboardings('boris'), 0::bigint, 'and no offboarding is written for him');
 
 -- 7. An administrator leaves: the row is revoked in the administrators' trail, never the teachers'.
 SELECT is(pg_temp.ask('iva', 'SELECT institution.admin_appoint_admin({vesna})::text'), 'true',

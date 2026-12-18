@@ -180,16 +180,19 @@ BEGIN
   GET DIAGNOSTICS v_count = ROW_COUNT;
   v_roles := v_roles + v_count;
 
+  -- Least privilege: a person without any role (a student, for one) is not this route's to sign
+  -- out, so nothing changes and nothing is written.
+  IF v_roles = 0 THEN
+    RETURN QUERY SELECT NULL::uuid, 0, 0;
+    RETURN;
+  END IF;
+
   -- Every live session of the person, as identity.close_user_sessions picks them.
   UPDATE identity.session s SET closed_at = pg_catalog.now(), close_reason = 'role_changed'
    WHERE s.user_id = p_user_id AND s.institution_id = v_actor.institution_id
      AND s.closed_at IS NULL AND s.expires_at > pg_catalog.now();
   GET DIAGNOSTICS v_sessions = ROW_COUNT;
 
-  IF v_roles + v_sessions = 0 THEN
-    RETURN QUERY SELECT NULL::uuid, 0, 0;
-    RETURN;
-  END IF;
   INSERT INTO institution.person_offboarding (institution_id, user_id, actor_id, reason, revoked_roles,
                                               closed_sessions)
   VALUES (v_actor.institution_id, p_user_id, v_actor.user_id, p_reason, v_roles, v_sessions)
