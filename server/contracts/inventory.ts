@@ -367,6 +367,11 @@ export const SERVER_SOURCES: Readonly<
   // IDE-2FA-SRV: TOTP, the second factor of teachers and administrators of an
   // AAI@EduHr session (D-297); Ductus has no such route.
   "app/api/auth/second-factor/route.ts": { methods: ["GET"], source: WEBAUTHN_SOURCE },
+  // IDE-2FA-SRV-NASTAVNIK: the institution setting that asks teachers for two-step sign-in.
+  "app/api/institution/teacher-two-step/route.ts": {
+    methods: ["GET", "PUT"],
+    source: WEBAUTHN_SOURCE,
+  },
   "app/api/auth/totp/enrolment/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   "app/api/auth/totp/enrolment/confirm/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   "app/api/auth/totp/verify/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },

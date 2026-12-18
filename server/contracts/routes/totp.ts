@@ -55,7 +55,7 @@ export const secondFactorGet = defineRoute({
   inventory: "app/api/auth/second-factor/route.ts",
   access: "signed_in",
   summary:
-    "The second factor of the caller's own session: whether the account must hold one (a confirmed administrator or an operator), the TOTP state (active, pending, none), whether a security key is registered, whether this session confirmed a factor, how many recovery codes are left and whether TOTP is locked. Never a secret or a code. 401 without a live session.",
+    "The second factor of the caller's own session: whether the account must hold one (a confirmed administrator or an operator, or a confirmed teacher of an institution that asks its teachers for two-step sign-in), the TOTP state (active, pending, none), whether a security key is registered, whether this session confirmed a factor, how many recovery codes are left and whether TOTP is locked. Never a secret or a code. 401 without a live session.",
   request: {},
   responses: [
     {
