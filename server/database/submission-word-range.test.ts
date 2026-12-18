@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  BODY_SQL,
-  createSubmissionWordRangeReader,
-  OWN_DOCUMENT_AT_REVISION_SQL,
-  RANGE_SQL,
-} from "./submission-word-range.ts";
+import { createSubmissionWordRangeReader, RANGE_SQL, SOURCE_SQL } from "./submission-word-range.ts";
 import type { WithActor } from "./with-actor.ts";
 
 // The database answers snake_case keys; built from pairs (naming-convention).
@@ -24,7 +19,6 @@ const rangeRow = (
 // over a fake transaction. Invented data only.
 
 const token = "E".repeat(43);
-const hash = "b".repeat(64);
 const assignmentId = "00000000-0000-4000-8000-0000000000b1";
 const input = { documentId: "izmisljeni-rad-1", revision: 4 };
 const text = (words: string) =>
@@ -42,24 +36,21 @@ const text = (words: string) =>
       },
     ],
   });
-const own = { documentKind: "text", contentHash: hash, assignmentId };
+const own = { documentKind: "text", assignmentId, body: text("Jedan dva tri četiri") };
 
 function reader(options: {
   own?: Record<string, unknown>[];
   range?: Record<string, unknown>[];
   body?: unknown;
 }) {
+  const source = options.body === undefined ? own : { ...own, body: options.body };
   const query = vi.fn(async (sql: string, _params?: readonly unknown[]) => {
     const rows =
-      sql === OWN_DOCUMENT_AT_REVISION_SQL
-        ? (options.own ?? [own])
+      sql === SOURCE_SQL
+        ? (options.own ?? [source])
         : sql === RANGE_SQL
           ? (options.range ?? [rangeRow("found", 3, 10)])
-          : sql === BODY_SQL
-            ? options.body === null
-              ? []
-              : [{ body: options.body ?? text("Jedan dva tri četiri") }]
-            : [];
+          : [];
     return { rows, rowCount: rows.length };
   });
   const withActor: WithActor = (provided, run) => {
@@ -76,15 +67,13 @@ describe("createSubmissionWordRangeReader", () => {
     expect(answer).toEqual({ status: "count", words: 4, range: { wordMin: 3, wordMax: 10 } });
     expect(JSON.stringify(answer)).not.toContain("Jedan");
     expect(query.mock.calls.map(([sql, params]) => [sql, params])).toEqual([
-      [OWN_DOCUMENT_AT_REVISION_SQL, ["izmisljeni-rad-1", 4]],
+      [SOURCE_SQL, ["izmisljeni-rad-1", 4]],
       [RANGE_SQL, [assignmentId]],
-      [BODY_SQL, ["izmisljeni-rad-1", hash]],
     ]);
   });
 
-  it("filters the document to the caller and the submitted revision in the statement", () => {
-    expect(OWN_DOCUMENT_AT_REVISION_SQL).toContain("d.principal_id = app.current_user_id()");
-    expect(OWN_DOCUMENT_AT_REVISION_SQL).toContain("d.current_revision = $2");
+  it("asks the database door that decides who acts for the work, with the document and revision only", () => {
+    expect(SOURCE_SQL).toContain("app.read_submission_word_source($1, $2)");
   });
 
   it("reads nothing more for a document that is not the caller's at that revision", async () => {
@@ -99,11 +88,11 @@ describe("createSubmissionWordRangeReader", () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 
-  it("reads no body when no bound is set or the range is not the caller's", async () => {
+  it("counts nothing when no bound is set or the range is not the caller's", async () => {
     for (const range of [[rangeRow("found", null, null)], [rangeRow("not_found", null, null)]]) {
-      const { read, query } = reader({ range });
+      const { read, query } = reader({ range, body: "{not json" });
       expect(await read(token, input)).toEqual({ status: "none" });
-      expect(query.mock.calls.some(([sql]) => sql === BODY_SQL)).toBe(false);
+      expect(query).toHaveBeenCalledTimes(2);
     }
   });
 
@@ -125,7 +114,8 @@ describe("createSubmissionWordRangeReader", () => {
 
   it("throws on a row it cannot vouch for", async () => {
     for (const options of [
-      { own: [{ ...own, contentHash: "x" }] },
+      { own: [{ ...own, body: 7 }] },
+      { own: [{ ...own, documentKind: "pdf" }] },
       { own: [{ ...own, assignmentId: "nije-uuid" }] },
       { own: [own, own] },
       { range: [] },

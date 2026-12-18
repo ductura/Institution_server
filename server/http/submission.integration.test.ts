@@ -472,7 +472,7 @@ describe("the word range of the third major", () => {
       run({
         query: async (sql: string) => {
           queries.push(sql);
-          // The own document at that revision: none for a document of someone else.
+          // app.read_submission_word_source: no row for a document of someone else.
           return { rows: [], rowCount: 0 };
         },
       });

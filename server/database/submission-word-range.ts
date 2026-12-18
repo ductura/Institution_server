@@ -3,22 +3,21 @@
 // (submission.submit-third.post) needs, read before anything is requested.
 // One withActor transaction, nothing written:
 //
-// 1. The caller's own document at the submitted revision: the row of
-//    evidence.document joined to its evidence.project, both under their RLS
-//    and both filtered to the caller (principal_id = app.current_user_id()).
-//    No row (a document of someone else, none, a stale revision, revision 0)
+// 1. app.read_submission_word_source (20261224070000): the assignment, the
+//    kind and the checkpoint text of the work at the submitted revision, only
+//    while it is the current one and only for whoever acts for the work as
+//    the submission decides: its own student, and for a team's shared
+//    document a current member of its team (the holder after leaving not).
+//    No row (a work of someone else, none, a stale revision, revision 0)
 //    reads nothing more: the submission itself answers it, as on v2.
 // 2. The word range of the current version of the assignment
 //    (app.my_assignment_requirements; only for a student of its course).
-// 3. Only when a bound is set: the body of that revision through the owner's
-//    read of the checkpoints (app.read_replay_checkpoints; an owner's read
-//    writes no access log). Its hash is the revision's content hash (the FK of
-//    evidence.document_checkpoint), the hash record_submission later checks
-//    against the reconstruction, so the counted text is the submitted text.
 //
-// The body never leaves this file: only its word count does
-// (documentWordCount, the editor's count; footnotes are not counted). Nothing
-// here is logged.
+// The checkpoint is the one whose hash is the revision's content hash (the FK
+// of evidence.document_checkpoint), the hash record_submission later checks
+// against the reconstruction, so the counted text is the submitted text. The
+// text never leaves this file: only its word count does (documentWordCount,
+// the editor's count; footnotes are not counted). Nothing here is logged.
 import { documentWordCount, validateVersionedDocument, type WordRange } from "../domain/index.ts";
 
 import type { WithActor } from "./with-actor.ts";
@@ -39,21 +38,13 @@ export type SubmissionWordRangeReader = (
   input: { readonly documentId: string; readonly revision: number },
 ) => Promise<SubmissionWordRangeRead>;
 
-export const OWN_DOCUMENT_AT_REVISION_SQL = `SELECT d.document_kind AS "documentKind",
-  d.current_content_hash AS "contentHash", p.assignment_id::text AS "assignmentId"
-  FROM evidence.document d
-  JOIN evidence.project p
-    ON p.id = d.project_id AND p.institution_id = d.institution_id AND p.principal_id = d.principal_id
- WHERE d.id = $1 AND d.current_revision = $2
-   AND d.principal_id = app.current_user_id()
-   AND d.institution_id = app.current_institution_id()`;
+export const SOURCE_SQL = `SELECT assignment_id::text AS "assignmentId",
+  document_kind AS "documentKind", body
+  FROM app.read_submission_word_source($1, $2)`;
 export const RANGE_SQL = `SELECT outcome, word_min, word_max
   FROM app.my_assignment_requirements($1::uuid)`;
-export const BODY_SQL = `SELECT body FROM app.read_replay_checkpoints($1, ARRAY[$2]::text[])
-  WHERE content_hash = $2`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-const HASH = /^[0-9a-f]{64}$/u;
 const KINDS: ReadonlySet<unknown> = new Set(["text", "slides", "spreadsheet"]);
 
 const NONE = { status: "none" } as const;
@@ -92,19 +83,18 @@ function wordsOf(body: unknown): number | null {
 export function createSubmissionWordRangeReader(withActor: WithActor): SubmissionWordRangeReader {
   return (token, input) =>
     withActor(token, async (tx) => {
-      const own = await tx.query<Record<string, unknown>>(OWN_DOCUMENT_AT_REVISION_SQL, [
+      const source = await tx.query<Record<string, unknown>>(SOURCE_SQL, [
         input.documentId,
         input.revision,
       ]);
-      if (own.rows.length === 0) return NONE;
-      const row = own.rows.length === 1 ? own.rows[0] : undefined;
-      const { documentKind, contentHash, assignmentId } = row ?? {};
+      if (source.rows.length === 0) return NONE;
+      const row = source.rows.length === 1 ? source.rows[0] : undefined;
+      const { documentKind, assignmentId, body } = row ?? {};
       if (
         !KINDS.has(documentKind) ||
-        typeof contentHash !== "string" ||
-        !HASH.test(contentHash) ||
         typeof assignmentId !== "string" ||
-        !UUID.test(assignmentId)
+        !UUID.test(assignmentId) ||
+        (body !== null && typeof body !== "string")
       ) {
         invalid();
       }
@@ -120,11 +110,7 @@ export function createSubmissionWordRangeReader(withActor: WithActor): Submissio
       if (wordMin !== null && wordMax !== null && wordMin > wordMax) invalid();
       if (wordMin === null && wordMax === null) return NONE;
 
-      const { rows } = await tx.query<{ body?: unknown }>(BODY_SQL, [
-        input.documentId,
-        contentHash,
-      ]);
-      const words = rows.length === 1 ? wordsOf(rows[0]?.body) : null;
+      const words = wordsOf(body);
       return words === null ? UNREADABLE : { status: "count", words, range: { wordMin, wordMax } };
     });
 }

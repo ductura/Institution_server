@@ -94,15 +94,10 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // SRV-TEMPO-PISANJA-RUTA: the writing pace reads only the checkpoints
     // app.student_own_work_pace_points names, of the caller's own work; only
     // word counts leave the server.
-    // IDE-F3-SRV-PREDAJA-BLOK: the word range of the third submission major
-    // reads only the revision of the caller's own document it submits
-    // (principal_id = actor, at that revision); only the word count is used and
-    // only the bounds not met leave the server.
     callers: [
       "server/database/commit-history.ts",
       "server/database/replay-source.ts",
       "server/database/student-assignments-progress.ts",
-      "server/database/submission-word-range.ts",
       "server/database/writing-pace/index.ts",
       "server/http/time-machine/store.ts",
     ],
@@ -214,6 +209,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "owner_only",
     note: "the owner's own earlier text in the time machine",
     callers: ["server/http/time-machine/store.ts"],
+  },
+  {
+    fn: "app.read_submission_word_source",
+    why: "owner_only",
+    note: "IDE-F3-SRV-PREDAJA-BLOK: the text of the revision the caller submits, only for whoever acts for the work as the submission decides (its own student, for a shared document a current member of its team, as app.open_student_work); only its word count is used and only the bounds not met leave the server",
+    callers: ["server/database/submission-word-range.ts"],
   },
   {
     fn: "app.read_submission_record",
