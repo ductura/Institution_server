@@ -10,7 +10,11 @@ import {
   type SubmissionReceiptPayloadV2,
 } from "../domain/index.ts";
 
-import { createPublicVerification, createPublicVerificationByCode } from "./index.ts";
+import {
+  createPublicVerification,
+  createPublicVerificationByCode,
+  publicKeyLabel,
+} from "./index.ts";
 
 const payload: SubmissionReceiptPayloadV2 = {
   receiptSchema: "ductus-submission-receipt-v2",
@@ -109,7 +113,7 @@ const verifyWith = (rows: unknown[] | Error) => {
 };
 
 describe("public receipt verification", () => {
-  it("answers match with only the two instants and the key id", async () => {
+  it("answers match with only the two instants and the key label", async () => {
     const { verify, calls } = verifyWith([await matchRow()]);
     const result = await verify(payload.submissionId, payload.artifactSha256);
     expect(result).toEqual({
@@ -118,13 +122,36 @@ describe("public receipt verification", () => {
         match: true,
         submittedAt: payload.requestedAt,
         signedAt: payload.signedAt,
-        keyId: "izmisljeni-kljuc",
+        keyId: "06e3fd8fda29bb60",
       },
     });
     expect(calls).toHaveLength(1);
     expect(calls[0]?.token).toBeNull();
     expect(calls[0]?.values).toEqual([payload.submissionId, payload.artifactSha256]);
     expect(calls[0]?.text).toContain("app.public_receipt_verification($1::uuid, $2)");
+  });
+
+  it("names the key by its public key alone, never by the signer's key id", async () => {
+    const signerKeyId =
+      "arn:aws:kms:eu-central-1:000000000000:key/00000000-0000-4000-8000-000000000000";
+    const row = await matchRow();
+    const { verify } = verifyWith([
+      { ...row, signature: { ...row.signature, keyId: signerKeyId } },
+    ]);
+    const result = await verify(payload.submissionId, payload.artifactSha256);
+    expect(result).toEqual({
+      status: "ok",
+      answer: {
+        match: true,
+        submittedAt: payload.requestedAt,
+        signedAt: payload.signedAt,
+        keyId: publicKeyLabel(SPKI),
+      },
+    });
+    const text = JSON.stringify(result);
+    expect(text).not.toContain("arn:");
+    expect(text).not.toContain(signerKeyId);
+    expect(publicKeyLabel(SPKI)).toMatch(/^[0-9a-f]{16}$/u);
   });
 
   it("answers match false for the database's no_match", async () => {
@@ -219,7 +246,7 @@ describe("public receipt verification by code", () => {
   });
   const NONE = { status: "ok", answer: { match: false } };
 
-  it("answers match with only the two instants and the key id, read without a token", async () => {
+  it("answers match with only the two instants and the key label, read without a token", async () => {
     const { verify, calls } = byCode([await codeRow()]);
     expect(await verify(CODE)).toEqual({
       status: "ok",
@@ -227,7 +254,7 @@ describe("public receipt verification by code", () => {
         match: true,
         submittedAt: payload.requestedAt,
         signedAt: payload.signedAt,
-        keyId: "izmisljeni-kljuc",
+        keyId: "06e3fd8fda29bb60",
       },
     });
     expect(calls).toHaveLength(1);

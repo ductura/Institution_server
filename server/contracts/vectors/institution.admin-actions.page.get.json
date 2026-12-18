@@ -23,7 +23,7 @@
               "action": "export_approved",
               "subjectRole": null,
               "outcome": "completed",
-              "actorName": "Iva Izmišljena"
+              "actorName": "Iva Primjerić"
             },
             {
               "at": "2026-11-22T09:00:00.000Z",
@@ -47,7 +47,7 @@
               "action": "role_confirmed",
               "subjectRole": "network_engineer",
               "outcome": "completed",
-              "actorName": "Iva Izmišljena"
+              "actorName": "Iva Primjerić"
             },
             {
               "at": "2026-11-17T08:00:00.000Z",
@@ -92,7 +92,7 @@
               "action": "role_confirmed",
               "subjectRole": "teacher",
               "outcome": "completed",
-              "actorName": "Iva Izmišljena"
+              "actorName": "Iva Primjerić"
             }
           ],
           "page": 2,

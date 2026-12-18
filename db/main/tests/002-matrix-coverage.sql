@@ -137,6 +137,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'consultation_task', '236-mentorship-opening-consultations.sql'),
     ('collaboration', 'consultation_task_mark', '236-mentorship-opening-consultations.sql'),
     ('collaboration', 'consultation_task_detail', '356-teacher-editor-server-state.sql'),
+    ('collaboration', 'consultation_teacher_confirmation', '385-consultation-teacher-confirmation.sql'),
     ('collaboration', 'direct_edit_setting', '200-teacher-direct-edit.sql'),
     ('collaboration', 'direct_edit_setting_change', '200-teacher-direct-edit.sql'),
     ('collaboration', 'exercise_rubric_publication', '307-exercise-rubric-publication.sql'),
@@ -167,7 +168,10 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
     ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
+    ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
+    ('collaboration', 'work_defence_event', '384-work-defence.sql'),
     ('collaboration', 'teacher_reading_progress', '356-teacher-reading-progress.sql'),
+    ('collaboration', 'teacher_version_reading_progress', '384-teacher-version-reading-progress.sql'),
     ('collaboration', 'teacher_text_note', '361-teacher-text-note.sql'),
     ('collaboration', 'teacher_working_criterion', '165-teacher-working-criterion-access.sql'),
     ('collaboration', 'work_item_seen', '237-mentorship-self-note-overview.sql'),
@@ -177,6 +181,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'work_review', '201-comment-delay-bank.sql'),
     ('collaboration', 'work_plan', '261-work-plan.sql'),
     ('collaboration', 'work_plan_version', '261-work-plan.sql'),
+    ('collaboration', 'work_rubric_aid', '384-work-rubric-aid.sql'),
     ('collaboration', 'work_rubric_level', '251-work-rubric-level.sql'),
     ('collaboration', 'work_self_note', '237-mentorship-self-note-overview.sql'),
     ('declaration', 'conversation_attachment', '030-institution-access-matrix.sql'),
@@ -229,6 +234,10 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'submission_withdrawal', '205-submission-withdrawal.sql'),
     ('evidence', 'submission_withdrawal_receipt', '205-submission-withdrawal.sql'),
     ('evidence', 'team_document', '348-team-document-evidence.sql'),
+    ('evidence', 'team_submission', '355-team-submission.sql'),
+    ('evidence', 'team_submission_member', '355-team-submission.sql'),
+    ('evidence', 'team_submission_withdrawal', '355-team-submission.sql'),
+    ('evidence', 'team_submission_request', '355-team-submission.sql'),
     ('identity', 'app_admin', '130-account-kinds.sql'),
     ('identity', 'infrastructure_permission', '334-infrastructure-permission.sql'),
     ('identity', 'app_state_change', '333-app-state.sql'),
@@ -358,6 +367,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'source_proof_request', '030-institution-access-matrix.sql'),
     ('institution', 'student_calendar_feed', '030-institution-access-matrix.sql'),
     ('institution', 'work_rules_choice', '030-institution-access-matrix.sql'),
+    ('institution', 'work_profile', '030-institution-access-matrix.sql'),
     ('institution', 'feedback_snippet', '030-institution-access-matrix.sql'),
     ('institution', 'lekta_faculty_request', '030-institution-access-matrix.sql'),
     ('institution', 'lekta_faculty_request_quota', '030-institution-access-matrix.sql'),
@@ -428,7 +438,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 332, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 342, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

@@ -13,10 +13,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/png",
           "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
           "requestRef": "URBROJ-2026-0125"
@@ -33,7 +33,7 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "logo": {
             "url": "/api/v1/institution/branding/logo/1913547d874960333601292df4fd16f70b82fa6067764e6cacaa823c4beb3817",
@@ -44,7 +44,7 @@
             "bytes": 70
           },
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "updatedAt": "2026-12-03T09:30:00.000Z"
         }
       }
@@ -61,10 +61,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -81,11 +81,11 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "logo": null,
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "updatedAt": "2026-12-03T09:30:00.000Z"
         }
       }
@@ -102,10 +102,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -139,10 +139,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -176,10 +176,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -212,7 +212,7 @@
           "content-type": "application/json",
           "content-length": "5282"
         },
-        "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Izmišljeno sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Izmišljena napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
+        "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
         "params": {
           "slug": "demo-ustanova-c"
         }
@@ -272,10 +272,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -310,10 +310,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -375,10 +375,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -410,7 +410,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Izmišljeno sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Izmišljena napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
+        "rawBody": "{\"shortLabel\":\"DEMO\",\"universityNameHr\":\"Sveučilište\",\"universityNameEn\":\"Invented University\",\"sourceUrl\":\"https://primjer.invalid/znak.png\",\"permissionNote\":\"Napomena o dopuštenju.\",\"logoMediaType\":null,\"logoBase64\":null,\"requestRef\":\"URBROJ-2026-0125\"}",
         "params": {
           "slug": "demo-ustanova-c"
         }
@@ -468,10 +468,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/svg+xml",
           "logoBase64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
           "requestRef": "URBROJ-2026-0125"
@@ -505,10 +505,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/webp",
           "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
           "requestRef": "URBROJ-2026-0125"
@@ -542,10 +542,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/png",
           "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nJxQckn7DwADJAHMeFzbPgAAAABJRU5ErkJggg==",
           "requestRef": "URBROJ-2026-0125"
@@ -579,10 +579,10 @@
         },
         "body": {
           "shortLabel": "SEDAMZN",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/png",
           "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
           "requestRef": "URBROJ-2026-0125"
@@ -616,10 +616,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/png",
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -653,10 +653,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": "image/png",
           "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQ1zT+DwACYQF7Sm4kEQAAAABJRU5ErkJggg==",
           "institutionId": "00000000-0000-4000-8000-00000000000b",
@@ -691,10 +691,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null
         },
@@ -727,10 +727,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -764,10 +764,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"
@@ -801,10 +801,10 @@
         },
         "body": {
           "shortLabel": "DEMO",
-          "universityNameHr": "Izmišljeno sveučilište",
+          "universityNameHr": "Sveučilište",
           "universityNameEn": "Invented University",
           "sourceUrl": "https://primjer.invalid/znak.png",
-          "permissionNote": "Izmišljena napomena o dopuštenju.",
+          "permissionNote": "Napomena o dopuštenju.",
           "logoMediaType": null,
           "logoBase64": null,
           "requestRef": "URBROJ-2026-0125"

@@ -391,6 +391,11 @@ ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_
 -- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
 ALTER TABLE evidence.team_document DISABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author DISABLE TRIGGER segment_author_no_truncate;
+-- The submission of a team's shared document (NF-S-TIM-DOK-SRV-3) references the submission; it is append only.
+ALTER TABLE evidence.team_submission DISABLE TRIGGER team_submission_no_truncate;
+ALTER TABLE evidence.team_submission_member DISABLE TRIGGER team_submission_member_no_truncate;
+ALTER TABLE evidence.team_submission_withdrawal DISABLE TRIGGER team_submission_withdrawal_no_truncate;
+ALTER TABLE evidence.team_submission_request DISABLE TRIGGER team_submission_request_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -425,8 +430,9 @@ ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_tru
 -- The teacher's grade export to the trial ISVU source (NF-N-ISVU-OCJ-SRV) may name the assignment; it and its trail are fixed.
 ALTER TABLE institution.isvu_grade_export DISABLE TRIGGER isvu_grade_export_no_truncate;
 ALTER TABLE audit.isvu_grade_export_event DISABLE TRIGGER isvu_grade_export_event_no_truncate;
--- The task details and the revision plans of SRV-ED-1 are reached by the cascade; they are append only.
+-- The task details and the revision plans of SRV-ED-1 and the teacher confirmations of SRV-PREDANO-8 are reached by the cascade; they are append only.
 ALTER TABLE collaboration.consultation_task_detail DISABLE TRIGGER consultation_task_detail_no_truncate;
+ALTER TABLE collaboration.consultation_teacher_confirmation DISABLE TRIGGER consultation_teacher_confirmation_no_truncate;
 ALTER TABLE collaboration.revision_plan DISABLE TRIGGER revision_plan_no_truncate;
 ALTER TABLE collaboration.revision_plan_item DISABLE TRIGGER revision_plan_item_no_truncate;
 ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_no_truncate;
@@ -448,6 +454,10 @@ ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;
+ALTER TABLE evidence.team_submission ENABLE TRIGGER team_submission_no_truncate;
+ALTER TABLE evidence.team_submission_member ENABLE TRIGGER team_submission_member_no_truncate;
+ALTER TABLE evidence.team_submission_withdrawal ENABLE TRIGGER team_submission_withdrawal_no_truncate;
+ALTER TABLE evidence.team_submission_request ENABLE TRIGGER team_submission_request_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;

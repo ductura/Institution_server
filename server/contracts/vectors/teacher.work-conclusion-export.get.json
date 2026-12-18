@@ -24,9 +24,9 @@
           "documentId": "izmisljeni-rad-0001",
           "packageId": "00000000-0000-4000-8000-000000362a02",
           "version": 2,
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "publishedAt": "2026-12-13T09:45:00.000Z",
-          "contentSha256": "a7633bbc4d098723be4137bec5c1922cfe58e8eb17ac25b54e3361a4517e41de"
+          "contentSha256": "9d20518f50b11bb26b0978acf1aa65a2b25e2a6dccac435f299561a985bc06dc"
         }
       }
     },

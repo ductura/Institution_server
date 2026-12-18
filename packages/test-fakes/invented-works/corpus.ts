@@ -5,10 +5,10 @@ export const FIRST_NAMES = ["Ana", "Marko", "Ivana", "Luka", "Petra", "Matej", "
 
 /** Surnames that are plainly fictional. */
 export const SURNAMES = [
-  "Izmišljenić",
+  "Testić",
   "Primjerić",
   "Nepostojić",
-  "Zamišljenić",
+  "Maštić",
   "Lažnić",
   "Probić",
   "Uzorić",
@@ -16,10 +16,10 @@ export const SURNAMES = [
 ];
 
 export const TITLES = [
-  "Izmišljeni slučaj: sudjelovanje stanara u zamišljenoj općini Primjerovo",
-  "Zamišljena općina Primjerovo i dogovaranje o zajedničkim prostorima",
-  "Primjer iz izmišljene zajednice: pravila, rasprave i ishodi",
-  "Kako se u zamišljenom naselju odlučuje o zajedničkome",
+  "Slučaj: sudjelovanje stanara u općini Primjerovo",
+  "Općina Primjerovo i dogovaranje o zajedničkim prostorima",
+  "Primjer iz zajednice: pravila, rasprave i ishodi",
+  "Kako se u naselju odlučuje o zajedničkome",
 ];
 
 export const MIDDLE_HEADINGS = [
@@ -32,19 +32,19 @@ export const MIDDLE_HEADINGS = [
 ];
 
 export const SENTENCES = [
-  "Ovaj rad razmatra izmišljeni slučaj zamišljene općine Primjerovo i njezinih stanovnika.",
+  "Ovaj rad razmatra slučaj općine Primjerovo i njezinih stanovnika.",
   "Polazna pretpostavka jest da se javne odluke najbolje razumiju kroz svakodnevna iskustva zajednice.",
   "Autor nastoji pokazati kako se odnos između uprave i građana mijenja kroz vrijeme.",
-  "Podatci korišteni u radu u cijelosti su izmišljeni i služe samo kao primjer.",
+  "Podatci korišteni u radu u cijelosti služe samo kao primjer.",
   "Prvi dio razlaže pojmove koji se kasnije koriste u raspravi.",
-  "Drugi dio opisuje kako je zamišljeno vijeće donosilo odluke o uređenju zajedničkih prostora.",
+  "Drugi dio opisuje kako je vijeće donosilo odluke o uređenju zajedničkih prostora.",
   "Raspravu je važno smjestiti u širi povijesni i društveni okvir.",
   "Mali broj sudionika ne dopušta čvrste zaključke, ali omogućuje pažljivo opisivanje.",
   "Razlike među skupinama najbolje se vide kad se usporede njihova očekivanja i stvarni ishodi.",
   "Takav pristup traži strpljivo čitanje izvora i jasno razdvajanje činjenica od tumačenja.",
   "Zaključci se ovdje ne nameću, nego se postavljaju kao pitanja za daljnje istraživanje.",
   "Pojam sudjelovanja može se shvatiti usko, kao glasanje, ili široko, kao svakodnevna briga o zajedničkome.",
-  "U zamišljenom primjeru stanari su sami predložili pravila korištenja dvorišta.",
+  "U primjeru stanari su sami predložili pravila korištenja dvorišta.",
   "Pravila su se s vremenom mijenjala, no njihova osnovna svrha ostala je ista.",
   "Dnevnik sastanaka pokazuje da su se rasprave često vraćale na istu temu.",
   "Iz toga se može zaključiti da je dogovor bio sporiji, ali trajniji.",
@@ -71,14 +71,14 @@ export const SENTENCES = [
 ];
 
 export const SOURCE_TITLES = [
-  "Zajednica i zajednički prostori u zamišljenim naseljima",
-  "Pravila koja nastaju odozdo: izmišljeni primjer",
+  "Zajednica i zajednički prostori u naseljima",
+  "Pravila koja nastaju odozdo: primjer",
   "Bilješke o dogovaranju među susjedima",
-  "Kako se pamte odluke: zamišljena studija slučaja",
+  "Kako se pamte odluke: studija slučaja",
   "Sudjelovanje u maloj općini: primjer bez stvarnih osoba",
 ];
 
-export const PUBLISHERS = ["Nakladnik Primjer", "Izdavačka kuća Zamišljeni", "Naklada Izmišljena"];
+export const PUBLISHERS = ["Nakladnik Primjer", "Izdavačka kuća Lipa", "Naklada Lipa"];
 export const CITY = "Primjerovo";
 /** The only host in generated addresses: `.invalid` never resolves (RFC 6761). */
 export const INVALID_HOST = "primjer.invalid";

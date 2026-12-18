@@ -22,7 +22,7 @@
           "questionnaires": [
             {
               "id": "00000000-0000-4000-8000-0000000b1801",
-              "title": "Izmišljeno istraživanje: navike kompostiranja",
+              "title": "Istraživanje: navike kompostiranja",
               "state": "open",
               "createdOn": "2026-11-02",
               "questionCount": 3,
@@ -30,7 +30,7 @@
             },
             {
               "id": "00000000-0000-4000-8000-0000000b1802",
-              "title": "Izmišljeni nacrt upitnika",
+              "title": "Nacrt upitnika",
               "state": "draft",
               "createdOn": "2026-11-20",
               "questionCount": 1,

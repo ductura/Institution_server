@@ -262,6 +262,18 @@ export {
   workRulesRoutes,
 } from "./work-rules.ts";
 export {
+  studentWorkProfileGet,
+  studentWorkProfilePatch,
+  teacherWorkProfileGet,
+  WORK_KINDS,
+  WorkExportSettings,
+  WorkKind,
+  WorkPattern,
+  WorkProfile,
+  WorkProfilePatch,
+  workProfileRoutes,
+} from "./work-profile.ts";
+export {
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,
@@ -298,8 +310,13 @@ export {
   THESIS_REPORT_MIN_GROUP,
   THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  THESIS_REPORT_PROGRAMMES,
+  THESIS_REPORT_TOTALS_COLUMNS,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportFilteredGet,
   institutionThesisReportGet,
+  institutionThesisReportTotalsCsvGet,
   thesisOverviewRoutes,
 } from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";
@@ -383,6 +400,7 @@ export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
 export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
 export { autotyperFlagRoutes } from "./autotyper-flag.ts";
+export { reviewFlagsRoutes } from "./review-flags.ts";
 export { declarationRequiredRoutes } from "./declaration-required.ts";
 // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
 export { assignmentProfileToolsRoutes } from "./assignments.ts";
@@ -532,8 +550,14 @@ export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
 } from "./teacher-reading-progress.ts";
+export { teacherSubmissionVersionRoutes } from "./teacher-submission-versions.ts";
+export {
+  CONSULTATION_MINUTES_FORMAT,
+  teacherConsultationMinutesRoutes,
+} from "./teacher-consultation-minutes.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
+export { workRubricAidRoutes } from "./work-rubric-aid.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,
@@ -1019,3 +1043,17 @@ export {
   revisionPlanReviewPost,
 } from "./revision-plan-marks.ts";
 export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";
+export {
+  studioAssessmentsGet,
+  studioAssessmentsPost,
+  studioAssessmentRoutes,
+} from "./studio-assessment.ts";
+// STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+  workDefenceRoutes,
+} from "./work-defence.ts";

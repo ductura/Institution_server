@@ -165,7 +165,7 @@ describe("work.teacher-notes.get", () => {
 
   it("a throw is 503", async () => {
     port.listNotes = async () => {
-      throw new Error("izmišljeni kvar");
+      throw new Error("kvar");
     };
     const v = vector(GET, "none");
     const got = await fetch((await start()) + notesPath(), { headers: headersOf(v) });
@@ -185,7 +185,7 @@ describe("work.teacher-notes.post", () => {
         args: [
           TOKEN,
           WORK,
-          "Izmišljena bilješka: provjeriti izvor.",
+          "Bilješka: provjeriti izvor.",
           null,
           { paragraphId: null, threadId: null },
         ],
@@ -226,13 +226,13 @@ describe("work.teacher-notes.post", () => {
     const v = vector(POST, "created");
     const anchor = {
       nodeId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
-      quote: "izmišljeni odlomak",
+      quote: "odlomak",
       prefix: "",
       suffix: "",
       startHint: 0,
       endHint: 18,
     };
-    await post(await start(), v, JSON.stringify({ text: "Izmišljeno.", anchor }));
+    await post(await start(), v, JSON.stringify({ text: "Primjer.", anchor }));
     expect(calls[0]!.args[3]).toEqual(anchor);
   });
 
@@ -250,11 +250,11 @@ describe("work.teacher-notes.post", () => {
   });
 
   it.each([
-    ["an unknown field", { text: "Izmišljeno.", anchor: null, studentId: "x" }],
-    ["no anchor key", { text: "Izmišljeno." }],
-    ["a bidi control", { text: "Izmišljeno \u202E tekst", anchor: null }],
+    ["an unknown field", { text: "Primjer.", anchor: null, studentId: "x" }],
+    ["no anchor key", { text: "Primjer." }],
+    ["a bidi control", { text: "Primjer \u202E tekst", anchor: null }],
     ["a text not in NFC", { text: "Izmišljeno", anchor: null }],
-    ["a control character", { text: "Izmišljeno\u0007", anchor: null }],
+    ["a control character", { text: "Primjer\u0007", anchor: null }],
     ["an anchor with an extra key", { text: "x", anchor: { quote: "y", extra: 1 } }],
     [
       "a text anchor and a paragraph",

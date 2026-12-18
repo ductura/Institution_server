@@ -23,13 +23,13 @@
                 {
                   "materialId": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
                   "kind": "presentation",
-                  "title": "Izmišljena prezentacija prvog tjedna",
+                  "title": "Prezentacija prvog tjedna",
                   "url": "/api/v1/courses/0b9f6c1e-1d2a-4c3b-8e4f-5a6b7c8d9e02/weekly-plan/materials/7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
                 },
                 {
                   "materialId": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02",
                   "kind": "literature",
-                  "title": "Izmišljeni članak",
+                  "title": "Članak",
                   "url": "https://izvori.example.invalid/izmisljeni-clanak"
                 }
               ]

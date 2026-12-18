@@ -12,7 +12,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -36,7 +36,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -65,7 +65,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -94,7 +94,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -122,7 +122,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -150,7 +150,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"name\":\"Izmišljeni kolegij A\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
+        "rawBody": "{\"name\":\"Kolegij A\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
       },
       "response": {
         "status": 415,
@@ -176,7 +176,7 @@
           "content-type": "application/json",
           "content-length": "2049"
         },
-        "rawBody": "{\"name\":\"Izmišljeni kolegij A\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
+        "rawBody": "{\"name\":\"Kolegij A\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
       },
       "response": {
         "status": 413,
@@ -202,7 +202,7 @@
           "content-type": "application/json",
           "content-length": "90"
         },
-        "rawBody": "{\"name\":\"Izmišljeni kolegij A\",\"academicYear"
+        "rawBody": "{\"name\":\"Kolegij A\",\"academicYear"
       },
       "response": {
         "status": 408,
@@ -229,7 +229,7 @@
           "content-length": "-1"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -259,7 +259,7 @@
           "content-length": "140"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -313,7 +313,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"name\":\"Izmišljeni kolegij A\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\""
+        "rawBody": "{\"name\":\"Kolegij A\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\""
       },
       "response": {
         "status": 400,
@@ -339,7 +339,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2028",
           "aiPolicy": "partially_allowed"
         }
@@ -368,7 +368,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -397,7 +397,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -426,7 +426,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij A",
+          "name": "Kolegij A",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
