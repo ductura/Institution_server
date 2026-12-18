@@ -4439,6 +4439,13 @@ export type Operations = {
     success: { status: 201; body: { "explanationId": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };
+  "work.export-odt.get": {
+    params: { "documentId": string };
+    query: { "versionId"?: string };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "x-export-snapshot-sha256"?: string; "content-disposition"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "work.export-pdf.get": {
     params: { "assignmentId": string; "documentId": string };
     query: undefined;
@@ -4800,13 +4807,13 @@ export type Operations = {
     params: { "documentId": string };
     query: { "revision"?: string };
     body: undefined;
-    success: { status: 200; body: { "revision": number | null; "segments": ({ "blockId": string; "start": number; "end": number; "kind": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "segmentRef": string | null; "unknownInput"?: true })[] }; headers: {  } };
+    success: { status: 200; body: { "revision": number | null; "segments": ({ "blockId": string; "start": number; "end": number; "kind": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "segmentRef": string | null; "unknownInput"?: true })[]; "lektaEdits"?: ({ "blockId": string; "start": number; "end": number; "before": string })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
   "work.origin-segments.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "revision": number; "segments": ({ "blockId": string; "start": number; "end": number; "kind": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "segmentRef"?: string; "unknownInput"?: true; "changeId"?: string })[] };
+    body: { "revision": number; "segments": ({ "blockId": string; "start": number; "end": number; "kind": "typed" | "assistant_inserted" | "assistant_match" | "imported_file" | "pasted_known" | "pasted_unknown"; "segmentRef"?: string; "unknownInput"?: true; "changeId"?: string })[]; "lektaEdits"?: ({ "blockId": string; "start": number; "end": number; "before": string })[] };
     success: { status: 201; body: { "revision": number; "recorded": number }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable";
   };

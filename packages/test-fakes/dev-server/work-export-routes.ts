@@ -17,7 +17,9 @@ import {
   A4_PAGE,
   buildExportModel,
   PPTX_TYPE,
+  ODT_TYPE,
   renderDocx,
+  renderOdt,
   renderSheetCsv,
   renderSheetXlsx,
   renderSlidesPptx,
@@ -114,6 +116,39 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
         "x-export-sheet-sha256": xlsx.sheetSha256,
       },
       body: new Blob([xlsx.bytes], { type: XLSX_TYPE }),
+    };
+  },
+  // IZVOZ-ODT-SRV: the ODT of the same version, from the same snapshot as the DOCX.
+  "work.export-odt.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
+    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+    if (work.revision < 1 || asked !== work.revision || work.lastChangeAt === null)
+      return { error: "not_found" };
+    const checked = validateVersionedDocument(
+      JSON.parse(Buffer.from(work.document, "base64").toString("utf8")),
+    );
+    if (!checked.ok) return { error: "not_found" };
+    const snapshot = freezeExportSnapshot({
+      document: checked.doc as CanonicalDocumentV4,
+      versionId: String(work.revision),
+      kind: work.submittedAt === null ? "saved" : "submitted",
+      pageSetup: A4_PAGE,
+      cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
+      expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+    });
+    const model = buildExportModel(snapshot.document as CanonicalDocumentV4, merlinHr.exportLabels);
+    return {
+      status: 200,
+      headers: {
+        "cache-control": "private, no-store",
+        "content-disposition": 'attachment; filename="rad.odt"',
+        "x-export-snapshot-sha256": snapshot.sha256,
+      },
+      body: new Blob([renderOdt(model, snapshot.cover, snapshot.pageSetup)], { type: ODT_TYPE }),
     };
   },
   // SRV-V13-RUTA-IZVOZ: the .pptx of a slides work. A work that is not a slides work, another's

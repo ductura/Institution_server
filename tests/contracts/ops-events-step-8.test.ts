@@ -264,6 +264,7 @@ import {
   createWebAuthnRoutesFor,
   createWorkAccessRouteFor,
   createWorkCompareRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -824,6 +825,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
   ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],
+  ["createWorkExportOdtRouteFor", () => [createWorkExportOdtRouteFor(STAND_IN)]],
   ["createSheetCsvRouteFor", () => [createSheetCsvRouteFor(STAND_IN)]],
   ["createSheetXlsxRouteFor", () => [createSheetXlsxRouteFor(STAND_IN)]],
   [

@@ -8,6 +8,10 @@
 // the ranges of a revision, once (a second time is 409, an empty range 422);
 // the read then answers the latest recorded revision at or below the one asked,
 // the invented ranges while nothing is recorded.
+// PODRIJETLO-LEKTA-SRV: the write may carry the Lekta changes of the revision
+// (lektaEdits; end below start, nothing replaced by nothing or two changes of a
+// block that overlap are 422), and the read answers those of the revision it
+// answers, none for the invented ranges.
 // NF-ORIG-SEDMA-VRSTA: work.origin-changes.post lets only the owner record a
 // change (unknown_input too, never pasted_known) and
 // work.origin-change-explanation.post explain a recorded paste; the shares are
@@ -111,7 +115,26 @@ export const FAKE_ORIGIN_SEGMENTS = [
   },
 ] as const;
 
-type Recorded = { documentId: string; revision: number; segments: Segment[] };
+type LektaEdit = { blockId: string; start: number; end: number; before: string };
+type Recorded = {
+  documentId: string;
+  revision: number;
+  segments: Segment[];
+  lektaEdits: LektaEdit[];
+};
+
+/** As app.lekta_edits_add: a valid range, something changed, no overlap in a block. */
+function lektaEditsValid(edits: readonly LektaEdit[]): boolean {
+  if (edits.some((e) => e.end < e.start || (e.end === e.start && e.before === ""))) return false;
+  const sorted = [...edits].sort(
+    (a, b) => a.blockId.localeCompare(b.blockId) || a.start - b.start || a.end - b.end,
+  );
+  return sorted.every((e, i) => {
+    const previous = sorted[i - 1];
+    if (previous === undefined || previous.blockId !== e.blockId) return true;
+    return previous.end <= e.start && !(previous.start === e.start && previous.end === e.start);
+  });
+}
 type Segment = {
   blockId: string;
   start: number;
@@ -180,17 +203,22 @@ export const ORIGIN_HANDLERS: Handlers = {
     if (recorded !== undefined) {
       return {
         status: 200,
-        body: { revision: recorded.revision, segments: recorded.segments.map((s) => ({ ...s })) },
+        body: {
+          revision: recorded.revision,
+          segments: recorded.segments.map((s) => ({ ...s })),
+          lektaEdits: recorded.lektaEdits.map((e) => ({ ...e })),
+        },
       };
     }
     if (asked !== null && asked < FAKE_ORIGIN_SEGMENTS_REVISION) {
-      return { status: 200, body: { revision: null, segments: [] } };
+      return { status: 200, body: { revision: null, segments: [], lektaEdits: [] } };
     }
     return {
       status: 200,
       body: {
         revision: FAKE_ORIGIN_SEGMENTS_REVISION,
         segments: FAKE_ORIGIN_SEGMENTS.map((segment) => ({ ...segment })),
+        lektaEdits: [],
       },
     };
   },
@@ -203,7 +231,10 @@ export const ORIGIN_HANDLERS: Handlers = {
     const input = body as {
       revision: number;
       segments: (Omit<Segment, "segmentRef"> & { segmentRef?: string; changeId?: string })[];
+      lektaEdits?: LektaEdit[];
     };
+    const lektaEdits = input.lektaEdits ?? [];
+    if (!lektaEditsValid(lektaEdits)) return { error: "invalid_input" };
     if (input.segments.some((s) => s.end <= s.start)) return { error: "invalid_input" };
     // As the server: unknownInput only with pasted_unknown and without a change.
     if (
@@ -228,6 +259,12 @@ export const ORIGIN_HANDLERS: Handlers = {
         kind: s.kind,
         segmentRef: s.segmentRef ?? null,
         ...(s.unknownInput === true ? { unknownInput: true as const } : {}),
+      })),
+      lektaEdits: lektaEdits.map((e) => ({
+        blockId: e.blockId,
+        start: e.start,
+        end: e.end,
+        before: e.before,
       })),
     });
     RECORDED.set(state, all);

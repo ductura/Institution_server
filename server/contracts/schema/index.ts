@@ -56,6 +56,8 @@ export type BinaryContentType =
   | "text/calendar"
   | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  /** IZVOZ-ODT-SRV: OpenDocument Text, a ZIP. */
+  | "application/vnd.oasis.opendocument.text"
   | "application/pdf";
 
 export type SuccessSpec = {
