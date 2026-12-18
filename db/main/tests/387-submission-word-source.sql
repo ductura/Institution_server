@@ -106,5 +106,11 @@ SELECT is(pg_temp.source('ana', 'doc-a', NULL), '-', 'no revision reads nothing'
 SELECT is((SELECT count(*)::int FROM audit.access_log WHERE document_id = 'doc-a'), 0,
   'reading the word source writes no access-log row: no one but those who act for the work reads it');
 
+-- The holder leaves: the document stays the team's, so she reads nothing and Dora still does.
+SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok',
+  'Ana, the holder, leaves the team');
+SELECT is(pg_temp.source('ana'), '-', 'a holder who left reads nothing');
+SELECT is(pg_temp.source('dora'), 'true|text|prvi odlomak', 'a current member still reads the team''s text');
+
 SELECT * FROM finish();
 ROLLBACK;

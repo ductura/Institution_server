@@ -271,9 +271,10 @@ export function gatedSubmit(gate: SubmissionDeclarationGate, submit: SubmitWork)
 
 /**
  * IDE-F3-SRV-PREDAJA-BLOK: the submission behind the word range of the
- * assignment version. `submit` runs only when the caller's own revision meets
- * every bound set, or when there is nothing here to check (not the caller's
- * document at that revision, not text, no bound): the submission answers
+ * assignment version. `submit` runs only when the submitted revision meets
+ * every bound set, or when there is nothing here to check (no work the caller
+ * acts for at that revision, its own or a current team's, not text, no
+ * bound): the submission answers
  * those as on v2. A count outside a bound is requirements_unmet; a range that
  * cannot be read or counted is 503 request, never a pass.
  */

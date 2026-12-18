@@ -66,8 +66,15 @@ async function ask(actor: string, sql: string): Promise<string | null> {
   );
   return rows[0]?.answer ?? null;
 }
-const teamOf = (student: string) =>
-  `(SELECT team_id FROM institution.work_team_members_now(pg_temp.id('z1')) WHERE student_id = pg_temp.id('${student}'))`;
+// As 355's pg_temp.team_of: read outside the actor's session, passed as a literal.
+async function teamOf(student: string): Promise<string> {
+  const { rows } = await db.query<{ team: string }>(
+    `SELECT team_id::text AS team FROM institution.work_team_members_now(pg_temp.id('z1'))
+      WHERE student_id = pg_temp.id($1)`,
+    [student],
+  );
+  return rows[0]!.team;
+}
 
 beforeEach(async () => {
   db = await createTestDatabase("main", { authority: true });
@@ -98,10 +105,9 @@ beforeEach(async () => {
     RESET ROLE;
   `);
   expect(await ask("ana", "SELECT 'ok' FROM app.team_action({z1}, 'create', NULL)")).toBe("ok");
+  const team = await teamOf("ana");
   for (const who of ["dora", "nina"]) {
-    expect(await ask(who, `SELECT 'ok' FROM app.team_action({z1}, 'join', ${teamOf("ana")})`)).toBe(
-      "ok",
-    );
+    expect(await ask(who, `SELECT 'ok' FROM app.team_action({z1}, 'join', '${team}')`)).toBe("ok");
   }
   expect(
     await ask(
