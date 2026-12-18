@@ -6,8 +6,13 @@
 // against anything but the test set (the pre-check, which the settings were
 // chosen with) never releases a model.
 
-/** The file of the blind test set in ductura/.github docs/korpus. */
-export const TEST_SET_FILE = "provjera-500.jsonl";
+/**
+ * The reconciled blind test set in ductura/.github docs/korpus
+ * (RAZ-ISPITNI-USKLADEN, option B): the label of provjera-500.jsonl and a
+ * second blind agent where they agree, a third blind agent's verdict where
+ * they differ.
+ */
+export const TEST_SET_FILE = "ispitni-500.jsonl";
 /** The first blind check, used to choose the settings: never a test set. */
 export const PRE_CHECK_FILE = "predprovjera-agent-500.jsonl";
 
