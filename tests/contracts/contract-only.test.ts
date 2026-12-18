@@ -12,6 +12,7 @@ import { CONTRACT_ONLY, ROUTES } from "../../server/contracts/index.ts";
 import type {
   ActorReader,
   SettingsWriter,
+  TotpAuth,
   WebAuthnCredentials,
 } from "../../server/database/index.ts";
 import {
@@ -169,6 +170,7 @@ import {
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
+  createTotpRoutesFor,
   createWebAuthnRoutesFor,
   REFUSING_SIGNER,
   routesOf,
@@ -476,6 +478,7 @@ const NO_MAIN = { ...NO_ACTOR, settingsWriter: NO_WRITER };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
 const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredentials };
+const NO_TOTP = { ...NO_ACTOR, totp: {} as TotpAuth & { status: never } };
 const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => string[] }[] = [
   {
     call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
@@ -1555,6 +1558,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createWebAuthnRoutesFor(NO_WEBAUTHN, null).map((route) => route.contract.id),
   },
   {
+    // IDE-2FA-SRV: TOTP over the auth port, the key parsed once in the entry.
+    call: "createTotpRoutesFor(databases.main, totpOptions)",
+    ids: [
+      "auth.second-factor.get",
+      "auth.totp-enrolment.post",
+      "auth.totp-enrolment-confirm.post",
+      "auth.totp-verify.post",
+      "auth.totp-recovery.post",
+      "auth.totp-recovery-codes.post",
+    ],
+    routes: () => createTotpRoutesFor(NO_TOTP, { key: null }).map((route) => route.contract.id),
+  },
+  {
     // SRV-8E: the teacher's fast path, mounted with SRV-8E and left on the list.
     call: "createTeacherFastPathRouteFor(databases.main, evidenceDeps, process.env)",
     ids: ["teacher.fast-path.post"],
@@ -2110,6 +2126,12 @@ describe("routes the entry point mounts itself", () => {
       "auth.webauthn-challenge.post",
       "auth.webauthn-registration.post",
       "auth.webauthn-assertion.post",
+      "auth.second-factor.get",
+      "auth.totp-enrolment.post",
+      "auth.totp-enrolment-confirm.post",
+      "auth.totp-verify.post",
+      "auth.totp-recovery.post",
+      "auth.totp-recovery-codes.post",
       "teacher.fast-path.post",
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
