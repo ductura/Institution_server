@@ -20,6 +20,8 @@ const MAP = readFileSync(join(ROOT, "docs", "server-map.md"), "utf8");
 const REQUIRED_AREAS = [
   "http",
   "review-flags",
+  // RAZ-2-RECENICE-SRV (plan RAZUMIJEVANJE-RADA-ML): text analysis without a model or an external service.
+  "text-analysis",
   "traffic",
   "session",
   "external/srce-auth",
