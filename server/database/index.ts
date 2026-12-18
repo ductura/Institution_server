@@ -1227,6 +1227,11 @@ export {
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
 export {
+  createTeacherSecondFactorSetting,
+  TEACHER_SECOND_FACTOR_SQL,
+  type TeacherSecondFactorSetting,
+} from "./teacher-second-factor.ts";
+export {
   createTeacherDefenceQuestions,
   type DefenceQuestion,
   type TeacherDefenceQuestions,

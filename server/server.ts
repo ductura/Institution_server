@@ -77,6 +77,7 @@ import {
   createRevisionPointRouteFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
+  createTeacherSecondFactorRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
@@ -631,6 +632,7 @@ async function main(): Promise<void> {
       createRevisionPointRouteFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
+      ...createTeacherSecondFactorRoutesFor(databases.main),
       // The guidance of a teacher on sources (SRV-1605, WEB-2133).
       ...createTeacherSourceRoutesFor(databases.main),
       // The teacher's private working criteria of a work (SRV-1107, B-9).
