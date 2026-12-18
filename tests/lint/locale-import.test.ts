@@ -30,6 +30,7 @@ const STATUS_EXPORT = "server/http/teacher-submissions/status-export.ts";
 const EVIDENCE_EXPORT = "server/http/portable-record/evidence-export.ts";
 const CALENDAR_FEED = "server/http/calendar-feed.ts";
 const FAST_PATH = "server/teacher/fast-path.ts";
+const ROLE_BLOCKS = "server/text-analysis/blocks.ts";
 const RULES = ["local/area-boundary", "local/no-dynamic-load"];
 
 async function ruleIds(file: string, code: string): Promise<string[]> {
@@ -59,6 +60,7 @@ describe("the locales imports of the login page and receipt PDF", () => {
       [EVIDENCE_EXPORT]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
       [CALENDAR_FEED]: { specifier: "../../locales/index.ts", name: "messagesHr" },
       [FAST_PATH]: { specifier: "../../locales/index.ts", name: "workExportHr" },
+      [ROLE_BLOCKS]: { specifier: "../../locales/index.ts", name: "workExportHr" },
     });
     expect(Object.isFrozen(LOCALE_IMPORT_ALLOWED)).toBe(true);
   });
@@ -120,6 +122,13 @@ describe("the locales imports of the login page and receipt PDF", () => {
     expect(await ruleIds(FAST_PATH, code)).toEqual([]);
     const other = 'import { messagesHr as m } from "../../locales/index.ts";' + use;
     expect(await ruleIds(FAST_PATH, other)).toEqual(["local/no-dynamic-load"]);
+  });
+
+  it("allows only the same work labels in the text blocks of the sentence roles", async () => {
+    const code = 'import { workExportHr as m } from "../../locales/index.ts";' + use;
+    expect(await ruleIds(ROLE_BLOCKS, code)).toEqual([]);
+    const other = 'import { messagesHr as m } from "../../locales/index.ts";' + use;
+    expect(await ruleIds(ROLE_BLOCKS, other)).not.toEqual([]);
   });
 
   it.each([

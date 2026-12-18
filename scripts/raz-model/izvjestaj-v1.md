@@ -1,13 +1,17 @@
 # Izvještaj modela raz-uloge-v1
 
-**Privremeno.** Ispitni skup (`provjera-500.jsonl`, slijepe oznake neovisnog agenta) još ne postoji. Mjereno je prema predprovjeri (`predprovjera-agent-500.jsonl`), prema kojoj su odabrane postavke učenja. To je samo procjena i ne pušta model.
+Mjereno na ispitnom uzorku od 500 rečenica prema oznakama neovisnog slijepog agenta (`provjera-500.jsonl`; odluka vlasnika 18. 12. 2026.). Oznake nije dao čovjek.
 
-Korpus: ductura/.github `docs/korpus` na be2be65eadda93485671f0fe2141990b0a3da281. Učeno na 3978 rečenica; 500 rečenica uzorka nije u učenju.
+Korpus: ductura/.github `docs/korpus` na dc003fc048ee89e28bc804aee3895dd03cf9dcd5. Učeno na 3978 rečenica; 500 rečenica uzorka nije u učenju.
 
 | Oznake                  | kappa | F1 teza | F1 metoda | F1 rezultat | F1 zaključak |
 | ----------------------- | ----- | ------- | --------- | ----------- | ------------ |
-| model                   | 0,35  | 0,58    | 0,54      | 0,44        | 0,13         |
-| pravila (polazna točka) | 0,33  | 0,48    | 0,50      | 0,40        | 0,29         |
+| model                   | 0,17  | 0,37    | 0,28      | 0,25        | 0,04         |
+| pravila (polazna točka) | 0,17  | 0,35    | 0,35      | 0,19        | 0,12         |
+
+Model ne zadovoljava prag, pa ga poslužitelj ne koristi: `work.sentence-roles.get` odgovara `model_not_released` prije nego što pročita tekst.
+
+Dva neovisna slijepa agenta (predprovjera i ispitni skup) međusobno se slažu s kappa 0,46 na 500 rečenica. Model mjeren prema oznakama jednog od njih teško može biti bolji od toga.
 
 Prag za puštanje (plan §6.5): kappa barem 0,7 i F1 barem 0,75 za svaku od četiri glavne oznake, prema ispitnom skupu.
 

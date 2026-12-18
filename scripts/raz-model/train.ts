@@ -16,11 +16,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  MAIN_ROLES,
+  PRE_CHECK_FILE,
   predictBlockRoles,
   ROLE_LABELS,
+  roleModelReleased,
   sentenceFeatures,
   type RoleLabel,
   type RoleWeights,
+  TEST_SET_FILE,
 } from "../../server/text-analysis/model/index.ts";
 import { cohenKappa, compact, f1For, train, type Example } from "./logreg.ts";
 
@@ -115,9 +119,9 @@ if (import.meta.main) {
   const weights = compact(train(examples, OPTIONS), DIGITS);
   const model: RoleWeights = { version: VERSION, labels: ROLE_LABELS, weights };
 
-  const testSet = join(korpus, "provjera-500.jsonl");
+  const testSet = join(korpus, TEST_SET_FILE);
   const final = existsSync(testSet);
-  const goldFile = final ? testSet : join(korpus, "predprovjera-agent-500.jsonl");
+  const goldFile = final ? testSet : join(korpus, PRE_CHECK_FILE);
   const gold = new Map(
     readLines<{ id: string; oznaka: string }>(goldFile).map((g) => [g.id, g.oznaka]),
   );
@@ -134,11 +138,38 @@ if (import.meta.main) {
   const g = ids.map((id) => gold.get(id)!);
   const m = ids.map((id) => predicted.get(id) ?? "");
   const rules = ids.map((id) => sample.find((s) => s.id === id)!.prijedlog);
-  const main = ["teza", "metoda", "rezultat", "zakljucak"];
+  const main = MAIN_ROLES;
   const f = (x: number) => x.toFixed(2).replace(".", ",");
   const row = (name: string, pred: string[]) =>
     `| ${name} | ${f(cohenKappa(g, pred))} | ${main.map((l) => f(f1For(l, g, pred).f1)).join(" | ")} |`;
 
+  // RAZ-4: the measurement goes with the weights, so the server decides from
+  // the file itself whether this model may answer (release.ts).
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const measurement = {
+    against: final ? TEST_SET_FILE : PRE_CHECK_FILE,
+    sentences: ids.length,
+    kappa: r3(cohenKappa(g, m)),
+    f1: Object.fromEntries(main.map((l) => [l, r3(f1For(l, g, m).f1)])),
+  };
+  // How far two blind agents agree with each other on the same sample: an
+  // upper bound a model measured against one of them can hardly pass.
+  const agentsAgreement = (): string[] => {
+    const pre = join(korpus, PRE_CHECK_FILE);
+    if (!final || !existsSync(pre)) return [];
+    const other = new Map(
+      readLines<{ id: string; oznaka: string }>(pre).map((p) => [p.id, p.oznaka]),
+    );
+    const both = ids.filter((id) => other.has(id));
+    const kappa = cohenKappa(
+      both.map((id) => gold.get(id)!),
+      both.map((id) => other.get(id)!),
+    );
+    return [
+      `Dva neovisna slijepa agenta (predprovjera i ispitni skup) međusobno se slažu s kappa ${f(kappa)} na ${both.length} rečenica. Model mjeren prema oznakama jednog od njih teško može biti bolji od toga.`,
+      "",
+    ];
+  };
   const file = {
     version: VERSION,
     labels: ROLE_LABELS,
@@ -151,6 +182,7 @@ if (import.meta.main) {
       ...OPTIONS,
       digits: DIGITS,
     },
+    measurement,
     weights,
   };
   writeFileSync(
@@ -171,6 +203,11 @@ if (import.meta.main) {
     row("model", m),
     row("pravila (polazna točka)", rules),
     "",
+    roleModelReleased(measurement)
+      ? "Model zadovoljava prag i poslužitelj ga koristi (`work.sentence-roles.get`)."
+      : "Model ne zadovoljava prag, pa ga poslužitelj ne koristi: `work.sentence-roles.get` odgovara `model_not_released` prije nego što pročita tekst.",
+    "",
+    ...agentsAgreement(),
     "Prag za puštanje (plan §6.5): kappa barem 0,7 i F1 barem 0,75 za svaku od četiri glavne oznake, prema ispitnom skupu.",
     "",
     "Postavke učenja (najmanji broj pojavljivanja značajke, broj koraka, ujednačavanje oznaka) odabrane su s tri pokusa prema predprovjeri. Zato predprovjera ne smije postati ispitni skup: mjerenje prema `provjera-500.jsonl` prvo je neovisno mjerenje modela.",

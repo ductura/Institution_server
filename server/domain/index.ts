@@ -1,6 +1,8 @@
 export type { AppError, Result } from "./result.ts";
 export * from "./json/index.ts";
 export * from "./document/index.ts";
+// RAZ-4: the FPZG style, for text blocks with citations in their in-text form.
+export { FPZG_CITATION_STYLE } from "./citation/index.ts";
 export * from "./collaboration/index.ts";
 // SRV-ED42-PRIJEDLOZI: a teacher's suggestion applied to the live state on the student's acceptance.
 export {

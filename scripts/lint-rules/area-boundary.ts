@@ -55,7 +55,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   // Tests read works with the real text-analysis tools; the code takes the tools as a parameter.
   "teacher-questions": ["text-analysis"],
   // RAZ-2-RECENICE-SRV: sentences and a Croatian stemmer, pure; no caller until RAZ-4 (http).
-  "text-analysis": [],
+  // RAZ-4: the text blocks of a verified document (domain/document).
+  "text-analysis": ["domain"],
   "public-verification": ["domain", "database"],
   assistant: ["domain", "database"],
   worker: ["log", "database", "evidence", "external/storage"],
@@ -88,6 +89,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/anchor",
     "identity",
     "import",
+    // RAZ-4-ULOGE-SRV: work.sentence-roles.get reads the roles of the submitted text.
+    "text-analysis",
     // The composition of the worker process (F4-PM2-R01B, D-71, D-102); the web process builds no worker.
     "worker",
   ],
@@ -196,6 +199,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
   }),
   // The teacher's fast path also renders citations in excerpts of the saved work.
   "server/teacher/fast-path.ts": Object.freeze({
+    specifier: "../../locales/index.ts",
+    name: "workExportHr",
+  }),
+  // RAZ-4: the sentence roles read the same blocks as the fast path.
+  "server/text-analysis/blocks.ts": Object.freeze({
     specifier: "../../locales/index.ts",
     name: "workExportHr",
   }),

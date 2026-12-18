@@ -27,6 +27,8 @@ function staticText(source: Source | null | undefined): string | null {
  */
 export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> = Object.freeze({
   "server/contracts/routes/platform.ts": "./error-catalog.json",
+  // RAZ-4: the FPZG citation style, parsed once for the domain index.
+  "server/domain/citation/fpzg-style.ts": "./fpzg/citation.json",
   // DAN-1081: where a failed login ends, published as auth/sign-in-failure.json.
   "server/contracts/routes/auth.ts": "./sign-in-failure.json",
   // SRV-V22-ISVU-PORT: the invented courses and people of the synthetic ISVU source,

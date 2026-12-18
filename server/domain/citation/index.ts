@@ -17,3 +17,4 @@ export * from "./types.ts";
 
 // A style comes from the record of an institution (src/domain/institution-config,
 // M2.12-P02), never from a default here.
+export { FPZG_CITATION_STYLE } from "./fpzg-style.ts";
