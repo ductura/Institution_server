@@ -10,6 +10,7 @@ import {
   defaultOf,
   fitsDefinition,
   isMutableNotificationKind,
+  isTeacherSettingKey,
   isReminderDue,
   MANDATORY_NOTIFICATION_KINDS,
   NOTIFICATION_GROUPS,
@@ -545,6 +546,15 @@ const VIEW_DEFAULTS = [
   ["shortcuts.preset", "standardni"],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
+// POST-SRV-NASTAVNIK-ZADANO: the teacher's own defaults, in catalogue order.
+const TEACHER_KEYS = [
+  "teacher.default_deadline_days",
+  "teacher.default_deadline_hour",
+  "teacher.default_late",
+  "teacher.review_start",
+  "teacher.submission_notify",
+];
+
 const PRIVACY_DEFAULTS = [
   ["privacy.show_presence", true],
   ["privacy.photo_visibility", "institution"],
@@ -604,6 +614,7 @@ describe("personal settings", () => {
       "editor.focus_default",
       "editor.word_count",
       "editor.reading_rate",
+      ...TEACHER_KEYS,
     ]);
   });
 
@@ -830,6 +841,95 @@ describe("personal settings", () => {
     ).toBe("SETTING_LEVEL_NOT_ALLOWED");
     expect(code([{ key: "sounds.volume", value: 1 }])).toBe("SETTING_UNKNOWN_KEY");
     expect(code([{ key: "display.reduced_motion", value: 1 }])).toBe("SETTING_INVALID_VALUE");
+  });
+});
+
+// POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026.): the teacher's own defaults.
+// Who may write them is server/roles (settings-write.test.ts); here, what they hold.
+describe("teacher defaults", () => {
+  it("holds the deadline days from 1 to 120 and the hour from 0 to 23", () => {
+    expect(settingOf("teacher.default_deadline_days")).toEqual({
+      key: "teacher.default_deadline_days",
+      levels: ["personal"],
+      kind: "integer",
+      default: 7,
+      min: 1,
+      max: 120,
+      group: "teacher",
+    });
+    expect(settingOf("teacher.default_deadline_hour")).toEqual({
+      key: "teacher.default_deadline_hour",
+      levels: ["personal"],
+      kind: "integer",
+      default: 23,
+      min: 0,
+      max: 23,
+      group: "teacher",
+    });
+    for (const value of [1, 7, 120, null])
+      expect(personal("teacher.default_deadline_days", value)).toBeNull();
+    for (const value of [0, 121, -1, 7.5, -0, "7", true, Number.NaN, 1e300])
+      expect(personal("teacher.default_deadline_days", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+    for (const value of [0, 12, 23, null])
+      expect(personal("teacher.default_deadline_hour", value)).toBeNull();
+    for (const value of [-1, 24, 23.5, "23", false])
+      expect(personal("teacher.default_deadline_hour", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+  });
+
+  it.each([
+    ["teacher.default_late", "ne_prima", ["ne_prima", "prima_s_oznakom"]],
+    ["teacher.review_start", "prvi_neprocitani", ["prvi_neprocitani", "popis"]],
+    ["teacher.submission_notify", "svaka", ["svaka", "sazetak"]],
+  ])("holds %s as a closed enum with its default", (key, fallback, values) => {
+    expect(settingOf(key)).toEqual({
+      key,
+      levels: ["personal"],
+      kind: "enum",
+      default: fallback,
+      values,
+      group: "teacher",
+    });
+    for (const value of [...values, null]) expect(personal(key, value)).toBeNull();
+    for (const value of ["", "Svaka", "prima", `${values[0]} `, 1, true, [], {}, undefined])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("allows only the personal level, never a bound", () => {
+    for (const key of TEACHER_KEYS) {
+      const value = defaultOf(key);
+      for (const level of ["course", "institution", "system", "network_security", "x"])
+        expect(codeOf({ level, key, value, bound: null }), `${key} at ${level}`).toBe(
+          "SETTING_LEVEL_NOT_ALLOWED",
+        );
+      expect(codeOf({ level: "personal", key, value, bound: { locked: true } })).toBe(
+        "SETTING_INVALID_BOUND",
+      );
+    }
+  });
+
+  it("marks exactly the teacher.* keys as needing the teacher role", () => {
+    const marked = SETTINGS_CATALOGUE.filter((definition) => isTeacherSettingKey(definition.key));
+    expect(marked.map((definition) => definition.key)).toEqual(TEACHER_KEYS);
+    for (const definition of SETTINGS_CATALOGUE)
+      expect(definition.group === "teacher", definition.key).toBe(
+        isTeacherSettingKey(definition.key),
+      );
+    // Any string of the prefix needs the role, also one outside the catalogue.
+    expect(isTeacherSettingKey("teacher.unknown")).toBe(true);
+    for (const key of ["teacher", "teachers.x", "x.teacher.y", "Teacher.default_late", 1, null])
+      expect(isTeacherSettingKey(key), String(key)).toBe(false);
+  });
+
+  it("refuses a personal set with one wrong teacher value whole", () => {
+    const result = checkPersonalWrites([
+      { key: "teacher.default_deadline_days", value: 14 },
+      { key: "teacher.default_deadline_hour", value: 24 },
+    ]);
+    expect(result.ok ? null : result.error.code).toBe("SETTING_INVALID_VALUE");
   });
 });
 

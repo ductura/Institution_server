@@ -96771,6 +96771,67 @@
             "group": "editor"
           },
           {
+            "key": "teacher.default_deadline_days",
+            "levels": [
+              "personal"
+            ],
+            "kind": "integer",
+            "default": 7,
+            "min": 1,
+            "max": 120,
+            "group": "teacher"
+          },
+          {
+            "key": "teacher.default_deadline_hour",
+            "levels": [
+              "personal"
+            ],
+            "kind": "integer",
+            "default": 23,
+            "min": 0,
+            "max": 23,
+            "group": "teacher"
+          },
+          {
+            "key": "teacher.default_late",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "ne_prima",
+            "values": [
+              "ne_prima",
+              "prima_s_oznakom"
+            ],
+            "group": "teacher"
+          },
+          {
+            "key": "teacher.review_start",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "prvi_neprocitani",
+            "values": [
+              "prvi_neprocitani",
+              "popis"
+            ],
+            "group": "teacher"
+          },
+          {
+            "key": "teacher.submission_notify",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "svaka",
+            "values": [
+              "svaka",
+              "sazetak"
+            ],
+            "group": "teacher"
+          },
+          {
             "key": "network.session_idle_minutes",
             "levels": [
               "network_security"
