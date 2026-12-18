@@ -1967,6 +1967,29 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
     request: { path: `${TEACHER_TEAMS}/${FAKE_TEAM_ID}/contribution`, as: "nastavnik" },
   },
+  // TIM-ROK-IZNIMKA-SRV: a work team's extension or late exception.
+  "teacher.team-deadline-grants.get": {
+    before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/team-deadline-grants`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.team-deadline-grant.post": {
+    before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/team-deadline-grants`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        teamId: FAKE_TEAM_ID,
+        kind: "late_exception",
+        at: "2030-01-01T12:00:00.000Z",
+        reasonId: "agreement",
+      },
+    },
+  },
   "student.work-team-document.get": {
     before: [TEAMS_ON_STEP, TEAM_CREATE_STEP],
     request: { path: `${WORK_TEAM_BASE}/document`, as: "student" },

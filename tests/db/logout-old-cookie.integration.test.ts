@@ -4378,6 +4378,23 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // TIM-ROK-IZNIMKA-SRV: a live session that teaches no such assignment gets 404.
+  "teacher.team-deadline-grants.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/team-deadline-grants`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.team-deadline-grant.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/team-deadline-grants`,
+    body: () => ({
+      teamId: randomUUID(),
+      kind: "late_exception",
+      at: "2030-01-01T12:00:00.000Z",
+      reasonId: "agreement",
+    }),
+    live: 404,
+  },
   "student.deadline-history.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/deadline-extensions`,
