@@ -98,6 +98,8 @@ export {
   type ReportCount,
   shapeReport,
   type ThesisReport,
+  type ThesisReportQuery,
+  type ThesisReportTotals,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,
