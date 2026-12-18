@@ -1,5 +1,7 @@
 // IDE-2FA-SRV-PROVEDBA: the second-factor gate around an institution
 // administrator's routes, over a fake state reader, served by a real HTTP server.
+// IDE-2FA-SRV-NASTAVNIK: and around a teacher's routes while the institution's
+// teacher setting is ON.
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -12,6 +14,8 @@ import {
   ADMIN_FORBIDDEN,
   ROUTES,
   SIGNED_IN_ADMIN_ROUTE_IDS,
+  TEACHER_ROUTE_IDS_UNGATED,
+  errorBody,
   secondFactorReasonKey,
 } from "../contracts/index.ts";
 import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/index.ts";
@@ -19,6 +23,7 @@ import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/i
 import type { Route } from "./router.ts";
 import {
   needsSecondFactor,
+  needsTeacherSecondFactor,
   secondFactorReason,
   withSecondFactorGate,
 } from "./second-factor-gate.ts";
@@ -29,6 +34,8 @@ const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const ADMIN_ROUTE = "institution.legal-holds.post";
 const STATE: SecondFactorStatus = {
   required: true,
+  adminRequired: true,
+  teacherRequired: false,
   totp: "active",
   webauthn: false,
   confirmed: false,
@@ -41,7 +48,25 @@ const contractOf = (id: string) => {
   if (found === undefined) throw new Error(id);
   return found;
 };
-const teacherRoute = ROUTES.find((route) => route.access === "course_teacher")!;
+const TEACHER_ACCESS = [
+  "teacher",
+  "course_teacher",
+  "mentor_teacher",
+  "owner_or_course_teacher",
+  "owner_or_mentor",
+];
+const teacherRoute = ROUTES.find(
+  (route) => route.access === "course_teacher" && route.errors.some((e) => e === ADMIN_FORBIDDEN),
+)!;
+const undeclaredTeacherRoute = ROUTES.find(
+  (route) =>
+    needsTeacherSecondFactor(route.id) &&
+    !route.errors.some((e) => e.status === 403 && e.code === "forbidden"),
+)!;
+const PLAIN_FORBIDDEN = JSON.stringify(errorBody("forbidden", 403));
+const studentRoute = ROUTES.find((route) => route.access === "student")!;
+/** The teacher setting ON for a confirmed teacher who is no administrator. */
+const TEACHER_ON: Partial<SecondFactorStatus> = { adminRequired: false, teacherRequired: true };
 
 let server: Server | undefined;
 afterEach(async () => {
@@ -124,9 +149,73 @@ describe("withSecondFactorGate", () => {
   });
 
   it("leaves an account with no second factor required (a teacher) to the handler", async () => {
-    const { call, handler } = await serve(reads({ required: false, totp: "none" }));
+    const { call, handler } = await serve(
+      reads({ required: false, adminRequired: false, totp: "none" }),
+    );
     expect((await call()).status).toBe(201);
     expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("does not ask an administrator's route for the teacher setting", async () => {
+    const { call, handler } = await serve(reads({ ...TEACHER_ON, totp: "none" }));
+    expect((await call()).status).toBe(201);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("leaves a teacher to the handler while the teacher setting is OFF", async () => {
+    const { call, handler, read } = await serve(
+      reads({ required: false, adminRequired: false, teacherRequired: false, totp: "none" }),
+      teacherRoute.id,
+    );
+    expect((await call()).status).toBe(201);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(read).toHaveBeenCalledWith(TOKEN);
+  });
+
+  it("leaves an administrator who teaches to a teacher's route while the setting is OFF", async () => {
+    const { call, handler } = await serve(reads({ totp: "none" }), teacherRoute.id);
+    expect((await call()).status).toBe(201);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("refuses a teacher without the proof while the setting is ON, and runs nothing", async () => {
+    for (const [value, reason] of [
+      [{ totp: "none" }, "second_factor_enrolment_required"],
+      [{ totp: "active" }, "second_factor_required"],
+    ] as const) {
+      for (const id of [teacherRoute.id, undeclaredTeacherRoute.id]) {
+        const { call, handler } = await serve(reads({ ...TEACHER_ON, ...value }), id);
+        const answer = await call();
+        expect(answer.status, id).toBe(403);
+        expect(answer.body, id).toMatchObject({
+          error: "forbidden",
+          reason,
+          reasonKey: secondFactorReasonKey(reason),
+        });
+        expect(Value.Check(ADMIN_FORBIDDEN.body as TSchema, answer.body), id).toBe(true);
+        expect(handler).not.toHaveBeenCalled();
+        await new Promise((done) => server!.close(done));
+        server = undefined;
+      }
+    }
+  });
+
+  it("passes a teacher whose session has the proof while the setting is ON", async () => {
+    const { call, handler } = await serve(
+      reads({ ...TEACHER_ON, totp: "active", confirmed: true }),
+      teacherRoute.id,
+    );
+    expect((await call()).status).toBe(201);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("fails closed on a teacher's route too when the state cannot be read", async () => {
+    const { call, handler } = await serve(
+      async () => ({ status: "unavailable", reason: "database_error" }),
+      teacherRoute.id,
+    );
+    expect((await call()).status).toBe(503);
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it("leaves a request without a session cookie to the handler, without reading", async () => {
@@ -165,12 +254,12 @@ describe("withSecondFactorGate", () => {
     }
   });
 
-  it("returns every other route as it is, so a teacher's route reads nothing", async () => {
-    const route: Route = { contract: teacherRoute, handle: async () => undefined };
-    const read = vi.fn(reads({}));
+  it("returns every other route as it is, so a student's route reads nothing", async () => {
+    const route: Route = { contract: studentRoute, handle: async () => undefined };
+    const read = vi.fn(reads(TEACHER_ON));
     const [same] = withSecondFactorGate([route], read);
     expect(same).toBe(route);
-    const { call, handler } = await serve(read, teacherRoute.id);
+    const { call, handler } = await serve(read, studentRoute.id);
     expect((await call()).status).toBe(201);
     expect(handler).toHaveBeenCalledOnce();
     expect(read).not.toHaveBeenCalled();
@@ -178,6 +267,13 @@ describe("withSecondFactorGate", () => {
 
   it("refuses at wrap time an administrator's route on a path that must stay reachable", () => {
     const contract = { ...contractOf(ADMIN_ROUTE), path: "/api/v1/auth/logout" };
+    expect(() =>
+      withSecondFactorGate([{ contract, handle: async () => undefined }], reads({})),
+    ).toThrow(/must stay reachable/u);
+  });
+
+  it("refuses at wrap time a teacher's route on a path that must stay reachable", () => {
+    const contract = { ...teacherRoute, path: "/api/v1/health/teacher" };
     expect(() =>
       withSecondFactorGate([{ contract, handle: async () => undefined }], reads({})),
     ).toThrow(/must stay reachable/u);
@@ -236,6 +332,45 @@ describe("the gated routes", () => {
         expect(needsSecondFactor(route.id), route.id).toBe(false);
     }
     expect(needsSecondFactor("auth.second-factor.get")).toBe(false);
+  });
+
+  it("teacher's routes: every route of a teacher's access the administrator's gate leaves", () => {
+    const teacher = ROUTES.filter((r) => needsTeacherSecondFactor(r.id));
+    expect(teacher.length).toBeGreaterThan(0);
+    expect(teacher.map((r) => r.id).sort()).toEqual(
+      ROUTES.filter(
+        (r) =>
+          TEACHER_ACCESS.includes(r.access) &&
+          !needsSecondFactor(r.id) &&
+          !TEACHER_ROUTE_IDS_UNGATED.has(r.id),
+      )
+        .map((r) => r.id)
+        .sort(),
+    );
+    for (const route of teacher) {
+      expect(needsSecondFactor(route.id), route.id).toBe(false);
+      const codes = route.errors.map((e) => `${e.status} ${e.code}`);
+      expect(codes, route.id).toEqual(
+        expect.arrayContaining(["401 unauthorized", "503 unavailable"]),
+      );
+      // A single plain 403 forbidden became ADMIN_FORBIDDEN (defineRoute).
+      const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
+      if (forbidden.length === 1)
+        expect(JSON.stringify(forbidden[0]!.body), route.id).not.toBe(PLAIN_FORBIDDEN);
+    }
+    for (const id of TEACHER_ROUTE_IDS_UNGATED)
+      expect(needsTeacherSecondFactor(id), id).toBe(false);
+    expect(needsTeacherSecondFactor(studentRoute.id)).toBe(false);
+  });
+
+  it("teacher's routes: none on a path that must stay reachable, none of the operator", () => {
+    for (const route of ROUTES.filter((r) => needsTeacherSecondFactor(r.id))) {
+      expect(route.path.startsWith("/api/v1/auth/"), route.id).toBe(false);
+      expect(route.path.startsWith("/api/v1/health"), route.id).toBe(false);
+      expect(route.path.startsWith("/api/v1/platform/"), route.id).toBe(false);
+      expect(route.path.includes("logout"), route.id).toBe(false);
+      expect(route.access, route.id).not.toBe("operator");
+    }
   });
 
   it("reason: enrolment only when no factor is enrolled", () => {

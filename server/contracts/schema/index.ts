@@ -137,20 +137,62 @@ export function needsSecondFactorRoute(route: Pick<RouteContract, "access" | "id
   );
 }
 
+/** The accesses of a teacher's route (course, mentor, or a work's owner or its teacher). */
+const TEACHER_ACCESS: ReadonlySet<Access> = new Set<Access>([
+  "teacher",
+  "course_teacher",
+  "mentor_teacher",
+  "owner_or_course_teacher",
+  "owner_or_mentor",
+]);
+
+/**
+ * Teacher routes the teacher setting does not gate: evidence.replay.post
+ * answers its own 403 (not a problem body) and has no 401 to give.
+ */
+export const TEACHER_ROUTE_IDS_UNGATED: ReadonlySet<string> = new Set(["evidence.replay.post"]);
+
+/**
+ * Whether the teacher setting ("teachers must use two-step sign-in") gates a
+ * route of this access and id: a teacher's route that needsSecondFactorRoute
+ * does not already cover. The gate asks for the factor only while the
+ * institution has the setting ON and the account is a confirmed teacher.
+ */
+export function needsTeacherSecondFactorRoute(
+  route: Pick<RouteContract, "access" | "id">,
+): boolean {
+  return (
+    !needsSecondFactorRoute(route) &&
+    TEACHER_ACCESS.has(route.access) &&
+    !TEACHER_ROUTE_IDS_UNGATED.has(route.id)
+  );
+}
+
+function isPlainForbidden(e: ErrorSpec): boolean {
+  return (
+    e.status === 403 &&
+    e.code === "forbidden" &&
+    JSON.stringify(e.body) === JSON.stringify(errorBody("forbidden", 403))
+  );
+}
+
 /**
  * A route contract as written. A route the second-factor gate covers (an
  * institution administrator's route, or one of SIGNED_IN_ADMIN_ROUTE_IDS) gets
  * ADMIN_FORBIDDEN in place of its plain 403 forbidden, so every such route
  * declares the second-factor reason its gate may answer (server/http/second-factor-gate.ts).
+ * A teacher's route (needsTeacherSecondFactorRoute) that declares a single
+ * plain 403 forbidden gets it too; one without declares nothing new.
  */
 export function defineRoute<const R extends RouteContract>(route: R): R {
-  if (!needsSecondFactorRoute(route)) return route;
   const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
-  if (
-    forbidden.length !== 1 ||
-    JSON.stringify(forbidden[0]?.body) !== JSON.stringify(errorBody("forbidden", 403))
-  )
-    throw new Error(`${route.id}: no single plain 403 forbidden`);
+  if (needsTeacherSecondFactorRoute(route)) {
+    if (forbidden.length !== 1 || !isPlainForbidden(forbidden[0]!)) return route;
+  } else {
+    if (!needsSecondFactorRoute(route)) return route;
+    if (forbidden.length !== 1 || !isPlainForbidden(forbidden[0]!))
+      throw new Error(`${route.id}: no single plain 403 forbidden`);
+  }
   return {
     ...route,
     errors: route.errors.map((e) => (e === forbidden[0] ? ADMIN_FORBIDDEN : e)),
@@ -222,7 +264,7 @@ export function secondFactorReasonKey(reason: SecondFactorReason): SecondFactorR
   return SECOND_FACTOR_REASONS.find(([code]) => code === reason)![1];
 }
 
-/** The 403 forbidden of an administrator's route, with the optional second-factor reason. */
+/** The 403 forbidden of an administrator's or a teacher's route, with the optional second-factor reason. */
 export const ADMIN_FORBIDDEN: ErrorSpec = {
   status: 403,
   code: "forbidden",
@@ -236,7 +278,7 @@ export const ADMIN_FORBIDDEN: ErrorSpec = {
           SECOND_FACTOR_REASONS.map(([reason]) => Type.Literal(reason)),
           {
             description:
-              "Only for an administrator whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+              "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
           },
         ),
       ),
