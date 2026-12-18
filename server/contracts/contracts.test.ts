@@ -306,6 +306,8 @@ describe("route inventory", () => {
       "institution.onboarding.get: app/api/institution/onboarding/route.ts is not in the inventory",
       "work.access.get: app/api/works/[documentId]/access/route.ts is not in the inventory",
       "institution.work-access.get: app/api/institution/work-access/route.ts is not in the inventory",
+      "institution.access-list.get: app/api/institution/access-list/route.ts is not in the inventory",
+      "institution.access-list-export.get: app/api/institution/access-list/export/route.ts is not in the inventory",
       "teacher.deadline-extensions.get: app/api/teacher/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
       "teacher.deadline-extension.post: app/api/teacher/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
       "student.deadline-history.get: app/api/student/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",

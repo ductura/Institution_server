@@ -337,6 +337,20 @@ export type Operations = {
     success: { status: 200; body: { "years": (string)[] }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.access-list-export.get": {
+    params: undefined;
+    query: { "format": "csv" };
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.access-list.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "entries": ({ "personId": string; "name": { "givenName": string; "familyName": string } | null; "role": "admin" | "network_engineer" | "teacher"; "grantedAt": string; "grantedBy": { "personId": string; "name": { "givenName": string; "familyName": string } | null } | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.acknowledgment.post": {
     params: { "assignmentId": string };
     query: undefined;

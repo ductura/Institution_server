@@ -1348,6 +1348,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641737697",
   },
+  // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
+  // role in the institution, as a list and as a CSV extract; no Ductus route.
+  "app/api/institution/access-list/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/institution/access-list/export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
   // switch, read by anyone and switched by an operator; no Ductus route.
   "app/api/app-state/route.ts": {
