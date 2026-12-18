@@ -21,6 +21,7 @@ export {
   renderWorkDocx,
   renderWorkOdt,
   ODT_TYPE,
+  texToOmml,
   type ExportLabels,
   type SheetCsv,
 } from "./export/index.ts";
