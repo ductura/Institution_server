@@ -1535,6 +1535,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173654855",
   },
+  // IZVOZ-ODT-SRV (Ductus#2074 c.7843751534): the ODT of a saved version of a work; Ductus has no such route.
+  "app/api/works/[documentId]/export/odt/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843751534",
+  },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
     methods: ["GET"],

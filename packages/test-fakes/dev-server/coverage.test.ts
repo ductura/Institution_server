@@ -3910,6 +3910,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
   },
+  // IZVOZ-ODT-SRV: the same invented work as the DOCX, so the ODT is an answer, not a 404.
+  "work.export-odt.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { path: `/api/v1/works/${IDS.document}/export/odt`, as: "nastavnik" },
+  },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
     prepare: (state) => {
