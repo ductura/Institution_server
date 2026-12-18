@@ -262,6 +262,18 @@ export {
   workRulesRoutes,
 } from "./work-rules.ts";
 export {
+  studentWorkProfileGet,
+  studentWorkProfilePatch,
+  teacherWorkProfileGet,
+  WORK_KINDS,
+  WorkExportSettings,
+  WorkKind,
+  WorkPattern,
+  WorkProfile,
+  WorkProfilePatch,
+  workProfileRoutes,
+} from "./work-profile.ts";
+export {
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,

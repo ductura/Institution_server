@@ -4746,6 +4746,47 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "student.work-profile.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "student.work-profile.patch:params": (() => {
+  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "student.work-profile.patch:body": (() => {
+  const local0 = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  const local1 = /^(.*)$/
+  const local2 = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedRules = (typeof value === 'object' && value !== null ? value['rules'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length >= 1 &&
+      (value['title'] !== undefined ? ((((typeof value['title'] === 'string') && value['title'].length <= 300 && value['title'].length >= 1) || ((value['title'] === null)))) : true) &&
+      (value['author'] !== undefined ? ((((typeof value['author'] === 'string') && value['author'].length <= 200 && value['author'].length >= 1) || ((value['author'] === null)))) : true) &&
+      (value['kind'] !== undefined ? ((((((value['kind'] === 'graduate')) || ((value['kind'] === 'final')) || ((value['kind'] === 'doctoral')) || ((value['kind'] === 'specialist')) || ((value['kind'] === 'seminar')) || ((value['kind'] === 'project')) || ((value['kind'] === 'article')))) || ((value['kind'] === null)))) : true) &&
+      (value['pattern'] !== undefined ? ((((value['pattern'] === 'auto')) || ((typeof value['pattern'] === 'string') && value['pattern'].length <= 120 && value['pattern'].length >= 1 && local0.test(value['pattern'])))) : true) &&
+      (value['exportSettings'] !== undefined ? ((((typeof value['exportSettings'] === 'object' && value['exportSettings'] !== null && !Array.isArray(value['exportSettings']) && !(value['exportSettings'] instanceof Date) && !(value['exportSettings'] instanceof Uint8Array)) && Object.getOwnPropertyNames(value['exportSettings']).length <= 200 && (Object.entries(value['exportSettings']).every(([key, value]) => (local1.test(key) ? (true) : true)))) || ((value['exportSettings'] === null)))) : true) &&
+      (value['rules'] !== undefined ? ((typeof value['rules'] === 'object' && value['rules'] !== null && !Array.isArray(value['rules'])) && (((nestedRules['mode'] === 'unit')) || ((nestedRules['mode'] === 'other')) || ((nestedRules['mode'] === 'free'))) && (nestedRules['profileId'] !== undefined ? ((((typeof nestedRules['profileId'] === 'string') && nestedRules['profileId'].length <= 120 && nestedRules['profileId'].length >= 1 && local2.test(nestedRules['profileId'])) || ((nestedRules['profileId'] === null)))) : true) && Object.getOwnPropertyNames(value['rules']).every(key => ['mode', 'profileId'].includes(key))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['title', 'author', 'kind', 'pattern', 'exportSettings', 'rules'].includes(key))
+    )
+  }
+  })(),
   "student.work-rules.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -7374,6 +7415,20 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points'].includes(key))
     )
   }),
+  "teacher.work-profile.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  const local1 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      (typeof value['studentId'] === 'string') &&
+      local1.test(value['studentId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "teacher.work-rubric-aids.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
