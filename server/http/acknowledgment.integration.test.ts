@@ -8,6 +8,7 @@ import { connect } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { NoticeAcknowledgmentOutcome } from "../database/index.ts";
+import { NOTICE_TEMPLATE_VERSION } from "../institution/index.ts";
 
 import { createAcknowledgmentRoute } from "./acknowledgment.ts";
 import { createDatabases } from "./databases.ts";
@@ -54,7 +55,7 @@ async function start() {
             return outcome;
           },
         },
-        templateVersion: 1,
+        templateVersion: NOTICE_TEMPLATE_VERSION,
         recordActivity: async (token) => activity.push(token),
         timeoutMs: 300,
       }),
@@ -142,7 +143,14 @@ describe("every vector a socket can reach", () => {
       else {
         const sent = v.request.body as { versionNo: number; fingerprint: string };
         expect(calls).toEqual([
-          [token, { assignmentId: v.request.params.assignmentId, ...sent, templateVersion: 1 }],
+          [
+            token,
+            {
+              assignmentId: v.request.params.assignmentId,
+              ...sent,
+              templateVersion: NOTICE_TEMPLATE_VERSION,
+            },
+          ],
         ]);
       }
       expect(activity).toEqual(got.status === 200 ? [token] : []);

@@ -39,6 +39,21 @@ function fake(...answers: (unknown[] | Error)[]) {
 }
 
 describe("acknowledge", () => {
+  it("rejects a template-1 fingerprint against template 2 without accepting an acknowledgment", async () => {
+    // The same canonical notice under the two template versions (also held by the web tests).
+    const previous = "46887c60a041c0c4d9b03a87bc255037fd18a8d15eaf276aefd7c3e4877baf2d";
+    const current = "5679692eabf6343babc36a6a26ac6639ee28034a02535f21ebbcb189f4366a77";
+    const { port, seen, rolledBack } = fake(
+      [{ acknowledged_at: AT }],
+      [{ notice_fingerprint: current }],
+    );
+    expect(
+      await port.acknowledge(TOKEN, { ...INPUT, templateVersion: 2, fingerprint: previous }),
+    ).toEqual({ status: "notice_changed" });
+    expect(seen[0]!.values).toEqual([ASSIGNMENT, 2, 2]);
+    expect(rolledBack).toEqual([1]);
+  });
+
   it("records with the template version and checks the stored fingerprint in one transaction", async () => {
     const { port, seen, rolledBack } = fake(
       [{ acknowledged_at: AT }],

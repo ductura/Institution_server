@@ -4,6 +4,8 @@
 // course, student in it), never from a role alone (C-23).
 import { randomBytes, randomUUID } from "node:crypto";
 
+import { NOTICE_TEMPLATE_VERSION } from "../../../server/institution/index.ts";
+
 import type { Handlers } from "./server.ts";
 import {
   keptPurposeReasons,
@@ -212,7 +214,7 @@ export const INSTITUTION_HANDLERS: Handlers = {
       body: {
         assignmentId: assignment.id,
         versionNo: assignment.version,
-        templateVersion: 1,
+        templateVersion: NOTICE_TEMPLATE_VERSION,
         ...{ title: c.title, instructions: c.instructions, workType: c.workType },
         ...{ opensAt: c.opensAt, dueAt: c.dueAt, aiPolicy: c.aiPolicy },
         aiPurposes: c.aiPolicy === "prohibited" ? [] : c.aiPurposes,
