@@ -7,10 +7,13 @@
 //
 // Learns only from recenice.jsonl without the sentences of uzorak-500.jsonl:
 // the person's labels of that sample are the test set (plan §6.5). The report
-// measures the model on the sample against provjera-500.jsonl (the test set,
-// labelled blind by an independent agent: owner decision of 18. 12. 2026.)
-// when it exists, and otherwise against predprovjera-agent-500.jsonl,
-// marked as a provisional estimate that never releases the model.
+// measures the model on the sample against the reconciled test set
+// ispitni-500.jsonl (RAZ-ISPITNI-SRV: the label of provjera-500.jsonl and a
+// second blind agent where they agree, a third blind agent's verdict where
+// they differ; orchestrator, 18. 12. 2026.). Without it, it falls back to
+// provjera-500.jsonl, and without that to predprovjera-agent-500.jsonl,
+// marked as a provisional estimate that never releases the model. The
+// settings of learning are never tuned against the test set.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -115,7 +118,8 @@ if (import.meta.main) {
   const weights = compact(train(examples, OPTIONS), DIGITS);
   const model: RoleWeights = { version: VERSION, labels: ROLE_LABELS, weights };
 
-  const testSet = join(korpus, "provjera-500.jsonl");
+  const reconciled = existsSync(join(korpus, "ispitni-500.jsonl"));
+  const testSet = join(korpus, reconciled ? "ispitni-500.jsonl" : "provjera-500.jsonl");
   const final = existsSync(testSet);
   const goldFile = final ? testSet : join(korpus, "predprovjera-agent-500.jsonl");
   const gold = new Map(
@@ -136,6 +140,10 @@ if (import.meta.main) {
   const rules = ids.map((id) => sample.find((s) => s.id === id)!.prijedlog);
   const main = ["teza", "metoda", "rezultat", "zakljucak"];
   const f = (x: number) => x.toFixed(2).replace(".", ",");
+  const released = (gold: string[], pred: string[]) =>
+    ids.length === sample.length &&
+    cohenKappa(gold, pred) >= 0.7 &&
+    main.every((l) => f1For(l, gold, pred).f1 >= 0.75);
   const row = (name: string, pred: string[]) =>
     `| ${name} | ${f(cohenKappa(g, pred))} | ${main.map((l) => f(f1For(l, g, pred).f1)).join(" | ")} |`;
 
@@ -160,9 +168,11 @@ if (import.meta.main) {
   const report = [
     `# Izvještaj modela ${VERSION}`,
     "",
-    final
-      ? "Mjereno na ispitnom uzorku od 500 rečenica prema oznakama neovisnog slijepog agenta (`provjera-500.jsonl`; odluka vlasnika 18. 12. 2026.). Oznake nije dao čovjek."
-      : "**Privremeno.** Ispitni skup (`provjera-500.jsonl`, slijepe oznake neovisnog agenta) još ne postoji. Mjereno je prema predprovjeri (`predprovjera-agent-500.jsonl`), prema kojoj su odabrane postavke učenja. To je samo procjena i ne pušta model.",
+    reconciled
+      ? "Mjereno na ispitnom uzorku od 500 rečenica prema usklađenom ispitnom skupu (`ispitni-500.jsonl`; RAZ-ISPITNI-USKLADEN, opcija B). Gdje se slažu `provjera-500.jsonl` i drugi slijepi agent drugog modela, vrijedi njihova oznaka; gdje se razlikuju, presudio je treći slijepi agent. Oznake nije dao čovjek, pa prag mjeri slaganje s agentima."
+      : final
+        ? "Mjereno na ispitnom uzorku od 500 rečenica prema oznakama neovisnog slijepog agenta (`provjera-500.jsonl`; odluka vlasnika 18. 12. 2026.). Oznake nije dao čovjek."
+        : "**Privremeno.** Ispitni skup (`provjera-500.jsonl`, slijepe oznake neovisnog agenta) još ne postoji. Mjereno je prema predprovjeri (`predprovjera-agent-500.jsonl`), prema kojoj su odabrane postavke učenja. To je samo procjena i ne pušta model.",
     "",
     `Korpus: ductura/.github \`docs/korpus\` na ${korpusSha}. Učeno na ${examples.length} rečenica; ${held.size} rečenica uzorka nije u učenju.`,
     "",
@@ -173,8 +183,18 @@ if (import.meta.main) {
     "",
     "Prag za puštanje (plan §6.5): kappa barem 0,7 i F1 barem 0,75 za svaku od četiri glavne oznake, prema ispitnom skupu.",
     "",
-    "Postavke učenja (najmanji broj pojavljivanja značajke, broj koraka, ujednačavanje oznaka) odabrane su s tri pokusa prema predprovjeri. Zato predprovjera ne smije postati ispitni skup: mjerenje prema `provjera-500.jsonl` prvo je neovisno mjerenje modela.",
+    released(g, m) ? "Model zadovoljava prag." : "Model ne zadovoljava prag i ne pušta se.",
     "",
+    "Postavke učenja (najmanji broj pojavljivanja značajke, broj koraka, ujednačavanje oznaka) odabrane su s tri pokusa prema predprovjeri. Zato predprovjera ne smije postati ispitni skup, i zato se postavke ne ugađaju ni prema ispitnom skupu.",
+    "",
+    ...(reconciled
+      ? [
+          "Slaganje agenata (kappa; `node scripts/korpus/agreement.mjs` u ductura/.github): `provjera-500` i drugi agent 0,44, drugi agent i predprovjera 0,81, `provjera-500` i predprovjera 0,46. Usklađeni skup prema `provjera-500` 0,50, prema drugom agentu 0,85. Treći agent presudio je 164 puta uz drugog agenta, 24 puta uz `provjera-500` i 37 puta uz nijednog. Kappa 0,44 među glasačima zato je donja procjena gornje granice za model, ne strop.",
+          "",
+          "Usklađeni skup je blizu predprovjere (kappa 0,93), a prema predprovjeri su odabrane postavke učenja. Mjerenje modela prema njemu zato nije potpuno neovisno o tom izboru; to se navodi uz svaki rezultat.",
+          "",
+        ]
+      : []),
   ].join("\n");
   writeFileSync(join(ROOT, "scripts/raz-model/izvjestaj-v1.md"), report);
   process.stdout.write(`${report}\n${Object.keys(weights).length} features\n`);

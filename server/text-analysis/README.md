@@ -25,6 +25,6 @@ Još nitko. RAZ-4 (ruta) čitat će rečenice preko `server/text-analysis/index.
 
 ## Otvoreno
 
-- **Model v1 uči na slabim oznakama pravila iz RAZ-1, pa ih uglavnom ponavlja.** Privremena procjena prema slijepim oznakama agenta daje kappa 0,35, a pravila 0,33; prag je 0,7. Da model prijeđe prag, učenju trebaju bolje oznake od pravila. Ta odluka je otvorena.
+- **Model v1 uči na slabim oznakama pravila iz RAZ-1, pa ih uglavnom ponavlja.** Prema usklađenom ispitnom skupu (`ispitni-500.jsonl` u ductura/.github, oznake slijepih agenata) model ima kappa 0,35, a pravila 0,33; prag je 0,7 (`scripts/raz-model/izvjestaj-v1.md`). Skup je blizu predprovjere prema kojoj su odabrane postavke učenja, pa to mjerenje nije potpuno neovisno. Da model prijeđe prag, učenju trebaju bolje oznake od pravila. Ta odluka je otvorena.
 
 Popisi kratica i nastavaka su početni. Proširuju se samo uz test, prema greškama izmjerenima na javnom korpusu (RAZ-1).
