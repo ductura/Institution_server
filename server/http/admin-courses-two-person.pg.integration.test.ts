@@ -91,12 +91,12 @@ it("an administrator cannot name herself holder; another administrator can", asy
 
     const other = await post(BORIS, IVA_ID);
     expect(other.status).toBe(200);
-    const holder = await db.query<{ user_id: string; assigned_by: string }>(
-      `SELECT user_id::text, assigned_by::text FROM institution.course_holder
+    const holder = await db.query<{ userId: string; assignedBy: string }>(
+      `SELECT user_id::text AS "userId", assigned_by::text AS "assignedBy" FROM institution.course_holder
         WHERE course_id = $1 AND valid_to IS NULL`,
       [other.body.id],
     );
-    expect(holder.rows).toEqual([{ user_id: IVA_ID, assigned_by: BORIS_ID }]);
+    expect(holder.rows).toEqual([{ userId: IVA_ID, assignedBy: BORIS_ID }]);
   } finally {
     await server?.close();
     await db.close();
