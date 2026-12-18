@@ -210,6 +210,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'input_rhythm_course_setting', '030-institution-access-matrix.sql'),
     ('evidence', 'input_rhythm_setting', '030-institution-access-matrix.sql'),
     ('evidence', 'legal_hold', '030-institution-access-matrix.sql'),
+    ('evidence', 'lekta_edit', '398-lekta-edit.sql'),
     ('evidence', 'origin_change', '223-origin-rhythm.sql'),
     ('evidence', 'origin_segment', '246-origin-segments.sql'),
     ('evidence', 'package', '040-evidence-schema.sql'),
