@@ -42,6 +42,11 @@ export type ExportRun = {
    * `content` when the footnote has it, otherwise its plain `text`.
    */
   readonly footnote?: { readonly number: number; readonly runs: readonly ExportRun[] };
+  /**
+   * An inline formula: `text` is its LaTeX (what a writer without equations prints), and
+   * `formula` the same LaTeX for a writer that prints a real equation (DOCX, OMML).
+   */
+  readonly formula?: string;
 };
 
 export type ExportBlock =
@@ -163,7 +168,8 @@ function runsOf(children: readonly InlineNodeV4[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
-    else if (child.type === "inlineFormula") runs.push(runOf(child.tex, []));
+    else if (child.type === "inlineFormula")
+      runs.push({ ...runOf(child.tex, []), formula: child.tex });
     else if (child.type === "footnote") {
       notes.count += 1;
       runs.push({ ...runOf("", []), footnote: { number: notes.count, runs: noteRuns(child) } });

@@ -21,6 +21,13 @@ import {
   sendProblem,
 } from "../index.ts";
 
+import { checkImportSize } from "../../import/index.ts";
+import {
+  CEILING_IMPORT_SIZE_LIMITER,
+  createImportSizeLimiterFor,
+  type ImportSizeLimiter,
+} from "../import/index.ts";
+
 import { createAttachments } from "./service.ts";
 import { attachmentStorage } from "./storage.ts";
 
@@ -53,12 +60,20 @@ type Read = (
   attachmentId: string,
 ) => Promise<{ status: "ok"; body: unknown } | { status: string }>;
 
+/** A bound checked before `upload`: the body fits, the bound is unknown, or it is over. */
+type Limit = (
+  token: string,
+  assignmentId: string,
+  body: unknown,
+) => Promise<"ok" | "unavailable" | "too_large">;
+
 /** POST of one image: the session, the work in the path, JSON within the bound, then `upload`. */
 function uploadRoute(
   contract: typeof workAttachmentPost | typeof workAttachmentSvgPost,
   attachments: Attachments,
   actors: Databases["main"]["actorReader"],
   upload: Upload,
+  limit?: Limit,
 ): Route {
   return {
     contract,
@@ -85,6 +100,11 @@ function uploadRoute(
       if (!Value.Check(contract.request.body, json.value))
         return sendProblem(response, 422, "invalid_input");
       try {
+        if (limit !== undefined) {
+          const verdict = await limit(session.token, assignmentId, json.value);
+          if (verdict === "unavailable") return sendProblem(response, 503, "unavailable");
+          if (verdict === "too_large") return sendProblem(response, 413, "body_too_large");
+        }
         const result = await upload(attachments, session.token, assignmentId, json.value);
         if (result.status !== "ok")
           return sendProblem(response, REFUSALS.get(result.status) ?? 500, result.status);
@@ -128,10 +148,26 @@ function readRoute(
 export function createAttachmentRoutes(
   attachments: Attachments,
   actors: Databases["main"]["actorReader"],
+  sizes: ImportSizeLimiter = CEILING_IMPORT_SIZE_LIMITER,
 ): Route[] {
   return [
-    uploadRoute(workAttachmentPost, attachments, actors, (a, token, work, body) =>
-      a.upload(token, work, (body as { imageBase64: string }).imageBase64),
+    uploadRoute(
+      workAttachmentPost,
+      attachments,
+      actors,
+      (a, token, work, body) =>
+        a.upload(token, work, (body as { imageBase64: string }).imageBase64),
+      // UVOZ-VECI-PROJEKTNI-SRV: the faculty's image limit for the work type, never
+      // above the 5 MiB ceiling; exactly the limit passes, one byte more is 413.
+      async (token, work, body) => {
+        const limit = await sizes.forImage(token, work);
+        if (limit === "unavailable") return "unavailable";
+        const byteLength = Buffer.byteLength(
+          (body as { imageBase64: string }).imageBase64,
+          "base64",
+        );
+        return checkImportSize(byteLength, limit).ok ? "ok" : "too_large";
+      },
     ),
     readRoute(workAttachmentGet, attachments, (a, token, id) => a.read(token, id)),
     // SLIKA-SVG-SRV: an SVG is sanitized before it is stored; its own two routes.
@@ -150,6 +186,7 @@ export function createAttachmentRoutesFor(
   return createAttachmentRoutes(
     createAttachments(main.withActor, attachmentStorage(env, root)),
     main.actorReader,
+    createImportSizeLimiterFor(main),
   );
 }
 
@@ -167,5 +204,41 @@ export function createAttachmentBytesReaderFor(
   return async (token, attachmentId) => {
     const result = await attachments.read(token, attachmentId);
     return result.status === "ok" ? Buffer.from(result.body.imageBase64, "base64") : null;
+  };
+}
+
+/**
+ * UVOZ-SLIKA: stores one picture of an imported DOCX as an attachment of the work (given by its document id, resolved to its assignment here), through the
+ * same service, checks and quotas as the upload route (PNG or JPEG, metadata removed, the
+ * relation to the work checked by the RPC). A refusal (another's work, a bound, a picture the
+ * service does not take) is null, so the picture stays left out; a store that fails throws.
+ */
+export type ImportImageStore = (
+  token: string,
+  documentId: string,
+  image: Uint8Array,
+) => Promise<{ readonly attachmentId: string; readonly attachmentSha256: string } | null>;
+
+export function createImportImageStoreFor(
+  main: Pick<Databases["main"], "withActor">,
+  env: NodeJS.ProcessEnv,
+  root: string,
+): ImportImageStore {
+  const attachments = createAttachments(main.withActor, attachmentStorage(env, root));
+  return async (token, documentId, image) => {
+    // Attachments belong to the assignment, a work is named by its document id.
+    const assignmentId = await attachments.assignmentOfWork(token, documentId);
+    if (assignmentId === null) return null;
+    const result = await attachments.upload(
+      token,
+      assignmentId,
+      Buffer.from(image).toString("base64"),
+    );
+    return result.status === "ok"
+      ? {
+          attachmentId: result.body.attachmentId,
+          attachmentSha256: result.body.attachmentSha256,
+        }
+      : null;
   };
 }

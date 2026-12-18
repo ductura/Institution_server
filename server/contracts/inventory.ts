@@ -1535,6 +1535,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173654855",
   },
+  // IZVOZ-ODT-SRV (Ductus#2074 c.7843751534): the ODT of a saved version of a work; Ductus has no such route.
+  "app/api/works/[documentId]/export/odt/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843751534",
+  },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
     methods: ["GET"],
@@ -1810,6 +1815,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/imports/preview/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7294209616",
+  },
+  // UVOZ-SLIKA-SRV (Daniel 18. 12. 2026., Ductus#2074): the preview with the pictures of the DOCX stored as attachments; Ductus has no such route.
+  "app/api/works/[documentId]/imports/preview-images/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
   },
   // PROC-KT-SRV kontrolne-tocke-uvoz-verzije (Daniel 8. 12. 2026., Ductus#2064 c.7529235211): versions of a work written outside Ductura against its milestones; Ductus has no such route.
   "app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts": {

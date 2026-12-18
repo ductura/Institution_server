@@ -96,9 +96,11 @@ import {
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
+  createImportImageStoreFor,
   createResearchAttachmentRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
@@ -550,6 +552,8 @@ async function main(): Promise<void> {
   hostSampler.start();
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
+  // UVOZ-SLIKA-SRV: stores the pictures of a previewed DOCX as attachments of the work.
+  const importImageStore = createImportImageStoreFor(databases.main, process.env, process.cwd());
   const options = {
     host,
     port,
@@ -723,7 +727,8 @@ async function main(): Promise<void> {
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
       ...createSuggestionRoutesFor(databases.main),
       // SRV-1803: a DOCX import into a work and its idempotent confirmation.
-      ...createImportRoutesFor(databases.main),
+      // UVOZ-SLIKA: the pictures of the previewed DOCX are stored as attachments of the work.
+      ...createImportRoutesFor(databases.main, undefined, importImageStore),
       // PROC-KT-SRV: versions of a work written outside Ductura against its milestones.
       ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
@@ -782,6 +787,7 @@ async function main(): Promise<void> {
       createWorkVersionsRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main),
+      createWorkExportOdtRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.

@@ -1,4 +1,5 @@
 // Public interface of server/downloads/export; other areas import only this file.
+export { texToOmml } from "./omml.ts";
 export { A4_PAGE, renderDocx, type ExportCover, type PageSetup } from "./docx.ts";
 export {
   buildExportModel,
@@ -8,6 +9,8 @@ export {
   type ExportRun,
 } from "./model.ts";
 export { renderWorkDocx, type WorkDocx, type WorkDocxInput } from "./work-docx.ts";
+export { renderOdt, ODT_TYPE } from "./odt.ts";
+export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
 export {
   renderSheetXlsx,
   sheetXlsxBytes,

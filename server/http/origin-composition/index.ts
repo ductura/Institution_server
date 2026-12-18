@@ -3,6 +3,7 @@ import { Value } from "@sinclair/typebox/value";
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createOriginKind,
+  type LektaEdit,
   type OriginRecordKind,
   type OriginSegment,
   type OriginSegmentInput,
@@ -42,6 +43,14 @@ const SEGMENTS_BODY = SEGMENTS.responses.find((response) => response.status === 
 // not exactly the contract's, or an empty range, is 422 before the database.
 const RECORD = ROUTES.find((route) => route.id === "work.origin-segments.post")!;
 const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)!.body!;
+// PODRIJETLO-LEKTA-SRV: the write may carry the Lekta changes of the revision
+// (lektaEdits), recorded in the same call through
+// app.work_origin_segments_record_lekta; the read answers those of the
+// revision it answers. A change whose end is below its start, that replaces
+// nothing by nothing, whose replaced text is longer than 2000 code points, not
+// well formed or holds a control character other than a line break or tab
+// (a code block has them), or that overlaps another of its
+// block is 422 before the database, which checks all of it again.
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): GET .../origin-composition/v2, the seven
 // kinds with unknown_input on its own, with the access and the 404 of the six;
 // POST .../origin-changes, the owner records one change (unknown_input too,
@@ -91,7 +100,31 @@ type WireSegmentInput = Omit<OriginSegmentInput, "kind"> & {
   kind: Exclude<OriginSegmentInput["kind"], "unknown_input">;
   unknownInput?: true;
 };
-type RecordInput = { revision: number; segments: WireSegmentInput[] };
+type RecordInput = { revision: number; segments: WireSegmentInput[]; lektaEdits?: LektaEdit[] };
+
+/** The longest replaced text, in code points (evidence.lekta_edit). */
+const LEKTA_BEFORE_MAX = 2000;
+
+/** Whether the Lekta changes of a revision are what app.lekta_edits_add accepts. */
+function lektaEditsValid(edits: readonly LektaEdit[]): boolean {
+  for (const edit of edits) {
+    if (edit.end < edit.start || (edit.end === edit.start && edit.before === "")) return false;
+    // A lone surrogate is no text the database can keep; a control character is refused there too.
+    if (/(?![\n\t])[\p{Cc}\p{Cs}]/u.test(edit.before)) return false;
+    if ([...edit.before].length > LEKTA_BEFORE_MAX) return false;
+  }
+  // Changes of one block do not overlap (they may touch), and no two empty
+  // ranges, or an empty range and the start of another, share a point.
+  const sorted = [...edits].sort((a, b) =>
+    a.blockId === b.blockId ? a.start - b.start || a.end - b.end : a.blockId < b.blockId ? -1 : 1,
+  );
+  return sorted.every((edit, index) => {
+    const previous = sorted[index - 1];
+    if (previous === undefined || previous.blockId !== edit.blockId) return true;
+    if (previous.end > edit.start) return false;
+    return !(previous.start === edit.start && previous.end === edit.start);
+  });
+}
 
 // ORIG-VRSTA-SRV: on the wire a range of unconfirmed source is kind
 // pasted_unknown with unknownInput true; the database keeps it as the kind
@@ -179,7 +212,11 @@ export function createOriginCompositionRoutesFor(
           if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
           return unavailable(response, new Error("origin segments unavailable"), SEGMENTS.id);
         }
-        const body = { revision: result.revision, segments: result.segments.map(toWire) };
+        const body = {
+          revision: result.revision,
+          segments: result.segments.map(toWire),
+          lektaEdits: result.lektaEdits,
+        };
         if (!Value.Check(SEGMENTS_BODY, body)) {
           return unavailable(response, new Error("invalid origin segments"), SEGMENTS.id);
         }
@@ -209,6 +246,8 @@ export function createOriginCompositionRoutesFor(
         if (input.segments.some((segment) => segment.end <= segment.start)) {
           return sendProblem(response, 422, "invalid_input");
         }
+        const lektaEdits = input.lektaEdits ?? [];
+        if (!lektaEditsValid(lektaEdits)) return sendProblem(response, 422, "invalid_input");
         const stored = input.segments.map(toStored);
         if (stored.some((segment) => segment === null)) {
           return sendProblem(response, 422, "invalid_input");
@@ -220,6 +259,7 @@ export function createOriginCompositionRoutesFor(
           documentId,
           input.revision,
           stored as OriginSegmentInput[],
+          lektaEdits,
         );
         if (result.status !== "ok") {
           if (result.status === "unauthenticated")

@@ -18,7 +18,7 @@ import type { WithActor } from "../index.ts";
 export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg", "image/svg+xml"] as const;
 export type WorkAttachmentMediaType = (typeof WORK_ATTACHMENT_MEDIA_TYPES)[number];
 export const WORK_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
-/** SLIKA-SVG-SRV (migration 20261224400000): an SVG, already sanitized, is at most 512 KiB. */
+/** SLIKA-SVG-SRV (migration 20261224800000): an SVG, already sanitized, is at most 512 KiB. */
 export const WORK_ATTACHMENT_SVG_MAX_BYTES = 512 * 1024;
 
 /** The largest size of one attachment of this type. */
@@ -70,6 +70,11 @@ const ADD_SQL = `SELECT ${FIELDS}, created
 const LIST_SQL = `SELECT ${FIELDS} FROM institution.work_attachments($1::uuid, $2::uuid)`;
 const READ_SQL = `SELECT ${FIELDS}, assignment_id AS "assignmentId", student_id AS "studentId"
   FROM institution.read_work_attachment($1::uuid)`;
+
+// The assignment a work (its document id) of the caller belongs to: attachments are keyed by the
+// assignment, a work by its document id. Only the caller's own works (app.student_workspace()).
+const ASSIGNMENT_OF_WORK_SQL =
+  'SELECT assignment_id::text AS "assignmentId" FROM app.student_workspace() WHERE document_id = $1';
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
@@ -181,6 +186,22 @@ function refusalOf(code: unknown): Refusal | undefined {
 
 export function createWorkAttachments(withActor: WithActor) {
   return {
+    /** The assignment of one of the caller's own works by its document id; null for any other. */
+    async assignmentOfWork(token: string, documentId: string): Promise<string | null> {
+      if (typeof documentId !== "string" || documentId === "") return null;
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<{ assignmentId?: unknown }>(ASSIGNMENT_OF_WORK_SQL, [
+            documentId,
+          ]);
+          const id = rows[0]?.assignmentId;
+          return rows.length === 1 && isId(id) ? id : null;
+        });
+      } catch (error) {
+        if (refusalOf(codeOf(error)) !== undefined) return null;
+        throw error;
+      }
+    },
     /** The student of the work records an attachment whose bytes are already stored. */
     async add(token: string, input: WorkAttachmentInput): Promise<WorkAttachmentAdd> {
       const params = checkedOf(input);

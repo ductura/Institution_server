@@ -1036,6 +1036,7 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  type LektaEdit,
   ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
   type OriginCompositionSecondOutcome,
@@ -1699,6 +1700,11 @@ export {
   type ImportRefusal,
   type Imports,
   type PrepareImportInput,
+} from "./import/index.ts";
+export {
+  createImportSizeContextReader,
+  type ImportSizeContext,
+  type ImportSizeContextReader,
 } from "./import/index.ts";
 export {
   createMilestoneVersions,

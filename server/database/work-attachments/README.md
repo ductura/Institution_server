@@ -28,4 +28,4 @@ Tablicu `institution.work_attachment` glavne baze, samo kroz `institution.add_wo
 
 Ništa osim tipa `WithActor` iz `server/database` (karta servera).
 
-SLIKA-SVG-SRV (migracija `20261224400000_work_attachment_svg`): privitak smije biti i `image/svg+xml` do 512 KiB (`WORK_ATTACHMENT_SVG_MAX_BYTES`), koji je poslužitelj prije spremanja sanitizirao. Tablica tu granicu drži i provjerom `work_attachment_svg_size_check`; `add_work_attachment` zadržava potpis, prava i retke matrice pristupa (pgTAP 398).
+SLIKA-SVG-SRV (migracija `20261224800000_work_attachment_svg`): privitak smije biti i `image/svg+xml` do 512 KiB (`WORK_ATTACHMENT_SVG_MAX_BYTES`), koji je poslužitelj prije spremanja sanitizirao. Tablica tu granicu drži i provjerom `work_attachment_svg_size_check`; `add_work_attachment` zadržava potpis, prava i retke matrice pristupa (pgTAP 402).
