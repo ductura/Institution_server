@@ -311,6 +311,9 @@ ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_trunc
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
 ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
+-- A drawing and its versions (PRILOG-CRTEZ-VERZIJE-SRV) reference the assignment and are append-only.
+ALTER TABLE institution.drawing_attachment DISABLE TRIGGER drawing_attachment_no_truncate;
+ALTER TABLE institution.drawing_attachment_version DISABLE TRIGGER drawing_attachment_version_no_truncate;
 -- A deadline extension (SRV-1108) references the assignment and is append-only.
 ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no_truncate;
 -- A late-submission exception (SRV-NF4-IZNIMKA-ZAPIS) and its audit event reference the assignment and are append-only.
@@ -471,6 +474,8 @@ ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
+ALTER TABLE institution.drawing_attachment ENABLE TRIGGER drawing_attachment_no_truncate;
+ALTER TABLE institution.drawing_attachment_version ENABLE TRIGGER drawing_attachment_version_no_truncate;
 ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
 ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event ENABLE TRIGGER late_submission_exception_event_no_truncate;
