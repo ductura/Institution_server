@@ -24,7 +24,7 @@
         "contentType": "application/json",
         "body": {
           "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
-          "manifestSha256": "49fffa2d9c7f4441ddeb1068e476e231bd9518d1ce80c74f7744ec711c3af634",
+          "manifestSha256": "b75646397e36949b2bdcfb8d51c99d26f94b26788ea0dfe02ae467adbf829111",
           "source": "import",
           "evidenceKind": "imported",
           "fileFormat": "docx",
@@ -49,8 +49,7 @@
                 "attachmentSha256": "42b601bc0d93dfca6e350b46d113bf8e7ff9e40a87a0c57ab9b3c9c219062423",
                 "widthPercent": 50,
                 "align": "center",
-                "landscape": false,
-                "title": "Hrpa lišća na kompostištu"
+                "landscape": false
               }
             ],
             "sources": []

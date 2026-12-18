@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 
-import { IMPORT_IMAGE_MAX_COUNT } from "./convert-v4.ts";
+import {
+  IMPORT_IMAGE_MAX_BYTES,
+  IMPORT_IMAGE_MAX_COUNT,
+  IMPORT_IMAGE_MAX_TOTAL_BYTES,
+} from "./convert-v4.ts";
 import { readDocxV4 } from "./index.ts";
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
@@ -67,8 +71,10 @@ const STORED = {
   attachmentId: "11111111-1111-4111-8111-111111111111",
   attachmentSha256: "a".repeat(64),
 };
+// The route holds the file to 2 MiB; the reader's own bounds are tested with a wider input.
+const WIDE = { ...IMPORT_READ_LIMITS, maxInputBytes: 64 * 1024 * 1024, maxRatio: 1_000_000 };
 const read = (bytes: Uint8Array, attached?: Map<string, typeof STORED>) => {
-  const r = readDocxV4(bytes, IMPORT_READ_LIMITS, uuid, attached);
+  const r = readDocxV4(bytes, WIDE, uuid, attached);
   if (!r.ok) throw new Error(r.code);
   return r;
 };
@@ -86,26 +92,26 @@ describe("DOCX pictures (UVOZ-SLIKA)", () => {
     expect(r.content.nodes.map((x) => x.type)).toEqual(["paragraph"]);
   });
 
-  it("second pass makes an image block with the attachment and the alt text, after its paragraph", () => {
+  it("second pass makes an image block with the attachment, after its paragraph, and no title from the alt text", () => {
     const sha = read(bytes).images[0]!.sha256;
     const r = read(bytes, new Map([[sha, STORED]]));
     expect(r.omitted).toEqual([]);
     expect(r.content.nodes.map((x) => x.type)).toEqual(["paragraph", "image"]);
+    // The alt text (Word often writes a generated one) is not the visible title of the figure.
+    expect(r.content.nodes[1]).not.toHaveProperty("title");
     expect(r.content.nodes[1]).toMatchObject({
       type: "image",
       ...STORED,
-      title: "Kompostište u dvorištu",
       widthPercent: 50,
       align: "center",
     });
   });
 
-  it("a picture alone in its paragraph leaves no empty paragraph; no alt text gives no title", () => {
+  it("a picture alone in its paragraph leaves no empty paragraph", () => {
     const only = pack(para(drawing("rId10")), { "a.png": PNG });
     const sha = read(only).images[0]!.sha256;
     const r = read(only, new Map([[sha, STORED]]));
     expect(r.content.nodes.map((x) => x.type)).toEqual(["image"]);
-    expect(r.content.nodes[0]).not.toHaveProperty("title");
   });
 
   it("the same picture twice is one stored picture and two blocks", () => {
@@ -121,7 +127,7 @@ describe("DOCX pictures (UVOZ-SLIKA)", () => {
     expect(r.omitted).toEqual([{ omittedKind: "image", count: 1 }]);
   });
 
-  it("refuses pictures that are not PNG or JPEG by type or by signature, and over-long alt text is dropped", () => {
+  it("refuses pictures that are not PNG or JPEG by type or by signature", () => {
     const gif = pack(para(drawing("rId10")), { "a.gif": PNG });
     expect(read(gif).images).toEqual([]);
     const fake = pack(para(drawing("rId10")), {
@@ -129,9 +135,6 @@ describe("DOCX pictures (UVOZ-SLIKA)", () => {
     });
     expect(read(fake).images).toEqual([]);
     expect(read(fake).omitted).toEqual([{ omittedKind: "image", count: 1 }]);
-    const long = pack(para(drawing("rId10", "x".repeat(501))), { "a.png": PNG });
-    const sha = read(long).images[0]!.sha256;
-    expect(read(long, new Map([[sha, STORED]])).content.nodes[0]).not.toHaveProperty("title");
   });
 
   it("a missing relationship and a linked picture are left out", () => {
@@ -153,5 +156,50 @@ describe("DOCX pictures (UVOZ-SLIKA)", () => {
     const r = read(pack(body, media));
     expect(r.images).toHaveLength(IMPORT_IMAGE_MAX_COUNT);
     expect(r.omitted).toEqual([{ omittedKind: "image", count: count }]);
+  });
+
+  // A picture of the bound's size: a valid PNG start, padded with stored (not deflated) bytes.
+  const sized = (bytes: number, tail: number) => {
+    const out = new Uint8Array(bytes);
+    out.set(PNG);
+    out[bytes - 1] = tail;
+    return out;
+  };
+  const stored = (r: ReturnType<typeof read>) => r.content.nodes.filter((n) => n.type === "image");
+
+  it("takes a picture of exactly 5 MiB and leaves out one byte more, counted as image", () => {
+    const at = pack(para(drawing("rId10")), { "a.png": sized(IMPORT_IMAGE_MAX_BYTES, 1) });
+    const sha = read(at).images[0]!.sha256;
+    expect(stored(read(at, new Map([[sha, STORED]])))).toHaveLength(1);
+    const over = pack(para(drawing("rId10")), { "a.png": sized(IMPORT_IMAGE_MAX_BYTES + 1, 1) });
+    const r = read(over);
+    expect(r.images).toEqual([]);
+    expect(r.omitted).toEqual([{ omittedKind: "image", count: 1 }]);
+  });
+
+  it("holds the total of 20 MiB: the picture that would pass it is left out and counted", () => {
+    const each = IMPORT_IMAGE_MAX_BYTES;
+    const fit = Math.floor(IMPORT_IMAGE_MAX_TOTAL_BYTES / each);
+    const media = Object.fromEntries(
+      Array.from({ length: fit + 1 }, (_, i) => [`p${i}.png`, sized(each, i + 1)]),
+    );
+    const body = para(
+      Object.keys(media)
+        .map((_, i) => drawing(`rId${i + 10}`))
+        .join(""),
+    );
+    const r = read(pack(body, media));
+    expect(r.images).toHaveLength(fit);
+    expect(r.omitted).toEqual([{ omittedKind: "image", count: fit + 1 }]);
+    // One byte less per picture would let the last one in: the bound is the total, not the count.
+    const smaller = Object.fromEntries(
+      Array.from({ length: fit + 1 }, (_, i) => [`p${i}.png`, sized(each - 1, i + 1)]),
+    );
+    const body2 = para(
+      Object.keys(smaller)
+        .map((_, i) => drawing(`rId${i + 10}`))
+        .join(""),
+    );
+    expect(read(pack(body2, smaller)).images).toHaveLength(fit);
   });
 });

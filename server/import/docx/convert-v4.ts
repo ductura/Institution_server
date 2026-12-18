@@ -19,7 +19,6 @@ import {
   isAllowedText,
   isAllowedTrimmedText,
   MAX_EVIDENCE_SEGMENT_BYTES,
-  MAX_FIGURE_TEXT_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
   MAX_TABLE_CELLS,
   MAX_TABLE_CELL_CODE_POINTS,
@@ -54,7 +53,7 @@ import {
   type Run,
   type V4Sink,
 } from "./convert.ts";
-import type { DocxParts, DocxImagePart } from "./package.ts";
+import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 const MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006";
@@ -64,8 +63,7 @@ const WPS_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShap
 const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
 const R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-/** One picture of an import is at most as large as one attachment of a work (5 MiB). */
-export const IMPORT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export { IMPORT_IMAGE_MAX_BYTES };
 /** At most this many different pictures, and this many bytes of them, are taken from one DOCX. */
 export const IMPORT_IMAGE_MAX_COUNT = 50;
 export const IMPORT_IMAGE_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
@@ -136,17 +134,15 @@ export type ImageSink = {
   readonly attached?: ReadonlyMap<string, ImageAttachment>;
 };
 
-type Picture = { readonly embed: string; readonly alt: string | undefined; readonly width: number };
+type Picture = { readonly embed: string; readonly width: number };
 
 /** The one DrawingML picture inside a graphic, or null (chart, group, linked or no picture). */
 function pictureOf(graphic: XmlElement): Picture | null {
   const blips: XmlElement[] = [];
-  let docPr: XmlElement | undefined;
   let extent: XmlElement | undefined;
   const visit = (element: XmlElement): void => {
     for (const child of elementsOf(element)) {
       if (child.ns === A_NS && child.local === "blip") blips.push(child);
-      else if (child.ns === WP_NS && child.local === "docPr" && docPr === undefined) docPr = child;
       else if (child.ns === WP_NS && child.local === "extent" && extent === undefined)
         extent = child;
       visit(child);
@@ -158,12 +154,11 @@ function pictureOf(graphic: XmlElement): Picture | null {
   const embed = attributeOf(blip, R_NS, "embed");
   if (embed === undefined || embed === "" || attributeOf(blip, R_NS, "link") !== undefined)
     return null;
-  const raw = docPr === undefined ? undefined : attributeOf(docPr, "", "descr");
-  const text = cleanText(raw ?? "").trim();
-  const alt = isAllowedTrimmedText(text, MAX_FIGURE_TEXT_CODE_POINTS) ? text : undefined;
+  // The alt text of the DOCX (wp:docPr descr) is not carried: document v4 has no alt field, and
+  // `title` is the visible caption of the figure; Word often writes its own generated description.
   const cx = extent === undefined ? NaN : Number(attributeOf(extent, "", "cx"));
   const width = Number.isFinite(cx) && cx > 0 ? Math.round((cx / FULL_WIDTH_EMU) * 100) : 100;
-  return { embed, alt, width: Math.min(100, Math.max(20, width)) };
+  return { embed, width: Math.min(100, Math.max(20, width)) };
 }
 
 /** Takes the picture of a graphic: the node to build, or null when it stays left out. */
@@ -198,7 +193,6 @@ function takePicture(
     widthPercent: picture.width,
     align: "center",
     landscape: false,
-    ...(picture.alt === undefined ? {} : { title: picture.alt }),
   };
 }
 

@@ -318038,7 +318038,7 @@
     "/api/v1/works/{documentId}/imports/preview-images": {
       "post": {
         "operationId": "work.imports.preview-images.post",
-        "summary": "As work.imports.preview.post (the same body, gate, limits and refusals), but the PNG and JPEG pictures of the DOCX, each up to 5 MiB, at most 50 different ones and 20 MiB in all, are stored as attachments of the work through the path of the attachment upload (metadata removed, the quota of the work held), and content has an image block after the paragraph that held each: attachmentId, attachmentSha256, widthPercent, align center, and the alt text of the DOCX as title when it has one within 500 code points. A picture the store does not take stays counted as image in omitted. The only write is the append-only attachment; the same bytes again are the same attachment. Still nothing of the import itself is stored and it cannot be confirmed yet.",
+        "summary": "As work.imports.preview.post (the same body, gate, limits and refusals), but the PNG and JPEG pictures of the DOCX, each up to 5 MiB, at most 50 different ones and 20 MiB in all, are stored as attachments of the work through the path of the attachment upload (metadata removed, the quota of the work held), and content has an image block after the paragraph that held each: attachmentId, attachmentSha256, widthPercent, align center; the alt text of the DOCX is not carried, as document v4 has no alt field (a decision of the owner). A picture the store does not take stays counted as image in omitted. The only write is the append-only attachment; the same bytes again are the same attachment. Still nothing of the import itself is stored and it cannot be confirmed yet.",
         "x-access": "student_owner",
         "x-inventory": "app/api/works/[documentId]/imports/preview-images/route.ts",
         "parameters": [
@@ -318186,11 +318186,6 @@
                                   },
                                   "landscape": {
                                     "type": "boolean"
-                                  },
-                                  "title": {
-                                    "minLength": 1,
-                                    "maxLength": 1000,
-                                    "type": "string"
                                   }
                                 }
                               },

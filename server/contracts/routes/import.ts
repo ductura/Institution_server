@@ -230,7 +230,7 @@ const ContentV4 = closed({
 
 /**
  * UVOZ-SLIKA: a picture of the DOCX stored as an attachment of the work (PNG or JPEG), as the
- * v4 image block; the alt text of the DOCX is the title. No crop and no source.
+ * v4 image block; the alt text of the DOCX is not carried (document v4 has no alt field). No crop, title or source.
  */
 const ImageV4 = closed({
   type: Type.Literal("image"),
@@ -240,8 +240,6 @@ const ImageV4 = closed({
   widthPercent: Type.Integer({ minimum: 20, maximum: 100 }),
   align: Type.Literal("center"),
   landscape: Type.Boolean(),
-  /** At most 500 code points (1000 UTF-16 units at most). */
-  title: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })),
 });
 const ContentV4Images = closed({
   schemaVersion: Type.Literal(4),
@@ -300,8 +298,8 @@ export const workImportsPreviewPost = defineRoute({
 // UVOZ-SLIKA-SRV (Daniel 18. 12. 2026.: "slike se više ne gube"): the same review as
 // work.imports.preview.post, which stays as it is (widening its content is breaking), but the
 // PNG and JPEG pictures of the file are stored as attachments of the work, through the path and
-// bounds of the attachment upload, and come back as image blocks after their paragraph with the
-// alt text of the DOCX as the title. A picture the store does not take (another type, over 5 MiB,
+// bounds of the attachment upload, and come back as image blocks after their paragraph (the alt
+// text of the DOCX is not carried: document v4 has no alt field). A picture the store does not take (another type, over 5 MiB,
 // over 50 pictures or 20 MiB in the file, a bound of the work) stays counted as `image` in omitted.
 // The only write is the attachment, which is append-only; the same bytes again are the same row.
 export const workImportsPreviewImagesPost = defineRoute({
@@ -311,7 +309,7 @@ export const workImportsPreviewImagesPost = defineRoute({
   inventory: "app/api/works/[documentId]/imports/preview-images/route.ts",
   access: "student_owner",
   summary:
-    "As work.imports.preview.post (the same body, gate, limits and refusals), but the PNG and JPEG pictures of the DOCX, each up to 5 MiB, at most 50 different ones and 20 MiB in all, are stored as attachments of the work through the path of the attachment upload (metadata removed, the quota of the work held), and content has an image block after the paragraph that held each: attachmentId, attachmentSha256, widthPercent, align center, and the alt text of the DOCX as title when it has one within 500 code points. A picture the store does not take stays counted as image in omitted. The only write is the append-only attachment; the same bytes again are the same attachment. Still nothing of the import itself is stored and it cannot be confirmed yet.",
+    "As work.imports.preview.post (the same body, gate, limits and refusals), but the PNG and JPEG pictures of the DOCX, each up to 5 MiB, at most 50 different ones and 20 MiB in all, are stored as attachments of the work through the path of the attachment upload (metadata removed, the quota of the work held), and content has an image block after the paragraph that held each: attachmentId, attachmentSha256, widthPercent, align center; the alt text of the DOCX is not carried, as document v4 has no alt field (a decision of the owner). A picture the store does not take stays counted as image in omitted. The only write is the append-only attachment; the same bytes again are the same attachment. Still nothing of the import itself is stored and it cannot be confirmed yet.",
   request: workImportsPost.request,
   responses: [
     {

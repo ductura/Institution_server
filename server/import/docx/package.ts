@@ -22,6 +22,10 @@ import type { ZipArchive } from "./zip.ts";
 const CONTENT_TYPES_NS = "http://schemas.openxmlformats.org/package/2006/content-types";
 const RELATIONSHIPS_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
 
+/** One picture of an import is at most as large as one attachment of a work (5 MiB). */
+export const IMPORT_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const maxImageBytes = IMPORT_IMAGE_MAX_BYTES;
+
 export type DocxParts = {
   readonly document: XmlElement;
   readonly styles: XmlElement | null;
@@ -207,9 +211,19 @@ function read(archive: ZipArchive, limits: ImportReadLimitsV1, footnotes: boolea
       .filter((r) => !r.external && r.id !== undefined && lastSegment(r.type) === "image")
       .map((r) => [r.id!, r.target] as const),
   );
+  // Each picture part is inflated at most once, however often the text names it, and never when
+  // its declared size is over the bound of one picture (a bomb is not inflated to be refused).
+  const pictureCache = new Map<string, DocxImagePart | null>();
   const image = (relationshipId: string): DocxImagePart | null => {
     const target = pictures.get(relationshipId);
-    if (target === undefined || !has(target)) return null;
+    if (target === undefined) return null;
+    const key = target.toLowerCase();
+    if (!pictureCache.has(key)) pictureCache.set(key, readPicture(target));
+    return pictureCache.get(key) ?? null;
+  };
+  const readPicture = (target: string): DocxImagePart | null => {
+    const entry = archive.entries.get(target.toLowerCase());
+    if (entry === undefined || entry.uncompressedSize > maxImageBytes) return null;
     const declared = contentTypeOf(target)?.trim().toLowerCase();
     if (declared !== "image/png" && declared !== "image/jpeg") return null;
     const part = archive.read(target);
