@@ -1035,8 +1035,8 @@ SELECT bag_eq(
     'work_team_part_submitted(p_assignment_id uuid, p_student_id uuid)',
     -- TIM-ROK-IZNIMKA-SRV: a work team's deadline grants (356-team-deadline-grant.sql).
     'reject_team_deadline_grant_change()',
-    'team_due_at(p_assignment_id uuid, p_team_id uuid, p_institution_id uuid)',
-    'actor_team_work(p_assignment_id uuid, p_team_id uuid, p_institution_id uuid)',
+    'team_due_at(p_assignment_id uuid, p_team_id uuid)',
+    'actor_team_work(p_assignment_id uuid, p_team_id uuid)',
     'grant_team_deadline(p_assignment_id uuid, p_team_id uuid, p_kind text, p_at timestamp with time zone, p_reason_id text) definer app',
     'team_deadline_grants(p_assignment_id uuid) definer app',
     'peer_review_rubrics_valid(p_rubrics jsonb)',

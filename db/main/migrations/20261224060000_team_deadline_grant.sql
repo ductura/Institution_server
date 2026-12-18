@@ -119,34 +119,39 @@ REVOKE ALL ON FUNCTION app.team_late_exception_until(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.team_late_exception_until(uuid) TO ductus_evidence;
 
 -- The team's deadline as institution.effective_due_at has it for a team: the
--- assignment's, unless a later extension of the team holds.
-CREATE FUNCTION institution.team_due_at(p_assignment_id uuid, p_team_id uuid, p_institution_id uuid)
+-- assignment's, unless a later extension of the team holds. The institution
+-- is the team's own (the grant's key on institution.work_team), never an
+-- argument (rule U1).
+CREATE FUNCTION institution.team_due_at(p_assignment_id uuid, p_team_id uuid)
 RETURNS timestamptz
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT greatest(institution.effective_due_at(p_assignment_id, NULL), (
     SELECT max(g.at) FROM institution.team_deadline_grant g
-     WHERE g.assignment_id = p_assignment_id AND g.team_id = p_team_id
-       AND g.institution_id = p_institution_id AND g.kind = 'extension'))
+      JOIN institution.work_team t
+        ON t.id = g.team_id AND t.assignment_id = g.assignment_id AND t.institution_id = g.institution_id
+     WHERE g.assignment_id = p_assignment_id AND g.team_id = p_team_id AND g.kind = 'extension'))
 $$;
-REVOKE ALL ON FUNCTION institution.team_due_at(uuid, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.team_due_at(uuid, uuid) FROM PUBLIC;
 
--- The team is of the assignment in the institution and every current member's
--- work is within the caller's boundary (the caller's relation is asked apart).
-CREATE FUNCTION institution.actor_team_work(p_assignment_id uuid, p_team_id uuid, p_institution_id uuid)
+-- The team is of the assignment in the caller's institution (from the
+-- session, rule U1) and every current member's work is within the caller's
+-- boundary (the caller's relation is asked apart).
+CREATE FUNCTION institution.actor_team_work(p_assignment_id uuid, p_team_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT EXISTS (
            SELECT 1 FROM institution.work_team t
-            WHERE t.id = p_team_id AND t.assignment_id = p_assignment_id AND t.institution_id = p_institution_id)
+             JOIN app.current_actor() c ON c.institution_id = t.institution_id
+            WHERE t.id = p_team_id AND t.assignment_id = p_assignment_id)
      AND NOT EXISTS (
            SELECT 1 FROM institution.work_team_members_now(p_assignment_id) m
             WHERE m.team_id = p_team_id
               AND NOT (institution.actor_course_work(p_assignment_id, m.student_id)
                        OR institution.actor_group_work(p_assignment_id, m.student_id)))
 $$;
-REVOKE ALL ON FUNCTION institution.actor_team_work(uuid, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.actor_team_work(uuid, uuid) FROM PUBLIC;
 
 CREATE FUNCTION institution.grant_team_deadline(p_assignment_id uuid, p_team_id uuid, p_kind text,
                                                 p_at timestamptz, p_reason_id text)
@@ -171,7 +176,7 @@ BEGIN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   IF institution.work_relation(v_user, p_assignment_id) IS DISTINCT FROM 'teacher'
-     OR NOT institution.actor_team_work(p_assignment_id, p_team_id, v_institution)
+     OR NOT institution.actor_team_work(p_assignment_id, p_team_id)
      OR NOT EXISTS (SELECT 1 FROM institution.work_team_members_now(p_assignment_id) m
                      WHERE m.team_id = p_team_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
@@ -181,7 +186,7 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  v_due := institution.team_due_at(p_assignment_id, p_team_id, v_institution);
+  v_due := institution.team_due_at(p_assignment_id, p_team_id);
   IF p_kind = 'extension' THEN
     v_floor := v_due;
   ELSE
@@ -226,7 +231,7 @@ BEGIN
            g.created_by, g.created_at
       FROM institution.team_deadline_grant g
      WHERE g.institution_id = v_institution AND g.assignment_id = p_assignment_id
-       AND institution.actor_team_work(p_assignment_id, g.team_id, v_institution)
+       AND institution.actor_team_work(p_assignment_id, g.team_id)
      ORDER BY g.seq;
 END
 $$;

@@ -50,21 +50,23 @@ CREATE FUNCTION pg_temp.grant(p_actor text, p_assignment text, p_team text, p_ki
     p_assignment, coalesce(quote_literal(p_team) || '::uuid', 'NULL'), p_kind, p_at, p_reason))
 $$;
 -- A request to submit doc-a, rolled back: the outcome, and on a request
--- whether its deadline is p_due and the click after it.
+-- whether its deadline is p_due and the click after it. The request is read
+-- by a later statement than the one that wrote it, so it is visible.
 CREATE FUNCTION pg_temp.request_rolled_back(p_actor text, p_due timestamptz) RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE
+  v_answer text;
   v_result text;
 BEGIN
   BEGIN
-    SELECT concat_ws('|', split_part(r, ' ', 1),
+    v_answer := pg_temp.ask(p_actor, $q$ SELECT outcome || coalesce(' ' || submission_request_id, '')
+                                          FROM app.request_submission('doc-a', 1) $q$);
+    SELECT concat_ws('|', split_part(v_answer, ' ', 1),
                      (SELECT q.due_at = p_due FROM evidence.submission_request q
-                       WHERE q.id::text = split_part(r, ' ', 2)),
+                       WHERE q.id::text = split_part(v_answer, ' ', 2)),
                      (SELECT q.requested_at > q.due_at FROM evidence.submission_request q
-                       WHERE q.id::text = split_part(r, ' ', 2)))
-      INTO v_result
-      FROM (SELECT pg_temp.ask(p_actor, $q$ SELECT outcome || coalesce(' ' || submission_request_id, '')
-                                            FROM app.request_submission('doc-a', 1) $q$) AS r) x;
+                       WHERE q.id::text = split_part(v_answer, ' ', 2)))
+      INTO v_result;
     RAISE EXCEPTION USING ERRCODE = 'ZT001', MESSAGE = v_result;
   EXCEPTION WHEN SQLSTATE 'ZT001' THEN
     v_result := SQLERRM;
@@ -96,10 +98,10 @@ SELECT ok(NOT EXISTS (
 SELECT is(
   (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f)
      FROM unnest(ARRAY['institution.grant_team_deadline(uuid,uuid,text,timestamptz,text)',
-                       'institution.team_deadline_grants(uuid)', 'institution.actor_team_work(uuid,uuid,uuid)',
-                       'institution.team_due_at(uuid,uuid,uuid)']) AS f),
-  'institution.actor_team_work(uuid,uuid,uuid):false,institution.grant_team_deadline(uuid,uuid,text,timestamptz,text):true,'
-  'institution.team_deadline_grants(uuid):true,institution.team_due_at(uuid,uuid,uuid):false',
+                       'institution.team_deadline_grants(uuid)', 'institution.actor_team_work(uuid,uuid)',
+                       'institution.team_due_at(uuid,uuid)']) AS f),
+  'institution.actor_team_work(uuid,uuid):false,institution.grant_team_deadline(uuid,uuid,text,timestamptz,text):true,'
+  'institution.team_deadline_grants(uuid):true,institution.team_due_at(uuid,uuid):false',
   'the web role calls the grant and the list; the helpers stay with the owner');
 SELECT ok(NOT EXISTS (
   SELECT 1 FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth']) AS r
@@ -131,8 +133,8 @@ SELECT is(pg_temp.ask('ana', format(
   'reserved', 'Ana commits revision 1');
 SELECT is(pg_temp.code('nina', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok', 'Nina leaves the team');
 
--- Z1 gets a version 3 whose deadline passed yesterday; late submission is not
--- allowed; every student acknowledges it.
+-- Z1 gets a version 3 whose deadline passed yesterday; every student
+-- acknowledges it. Late submission is allowed by default; Vesna turns it off.
 SET LOCAL ROLE ductus_identity;
 INSERT INTO institution.assignment_version (
   assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
@@ -143,6 +145,8 @@ UPDATE institution.assignment SET current_version = 3 WHERE id = pg_temp.id('z1'
 INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
 SELECT pg_temp.id('z1'), 3, pg_temp.id(s), pg_temp.id('fak_a') FROM unnest(ARRAY['ana', 'dora', 'boris', 'nina']) AS s;
 RESET ROLE;
+SELECT is(pg_temp.ask('vesna', $$ SELECT late_submission_allowed::text FROM institution.set_late_submission_allowed({z1}, false) $$),
+  'false', 'Vesna does not allow late submission on Z1');
 
 -- Control: late, with no grant, the team's document is refused.
 SELECT is(pg_temp.request_rolled_back('dora', pg_temp.due()), 'not_open',
@@ -250,14 +254,12 @@ SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.team_dead
   'its grant stays in the list');
 
 -- Append-only, even for the owner.
-SET LOCAL ROLE ductus_identity;
-SELECT throws_ok($$ UPDATE institution.team_deadline_grant SET reason_id = 'technical' $$, 'ZD403',
-  'team deadline grant is append-only', 'a grant is never changed');
-SELECT throws_ok($$ DELETE FROM institution.team_deadline_grant $$, 'ZD403',
-  'team deadline grant is append-only', 'nor removed');
-SELECT throws_ok($$ TRUNCATE institution.team_deadline_grant $$, 'ZD403',
-  'team deadline grant is append-only', 'nor emptied');
-RESET ROLE;
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon', $$ UPDATE institution.team_deadline_grant SET reason_id = 'technical' RETURNING 1 $$),
+  'ZD403: team deadline grant is append-only', 'a grant is never changed');
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon', $$ DELETE FROM institution.team_deadline_grant RETURNING 1 $$),
+  'ZD403: team deadline grant is append-only', 'nor removed');
+SELECT is(pg_temp.ask_as('ductus_identity', 'anon', $$ TRUNCATE institution.team_deadline_grant $$),
+  'ZD403: team deadline grant is append-only', 'nor emptied');
 
 SELECT * FROM finish();
 ROLLBACK;
