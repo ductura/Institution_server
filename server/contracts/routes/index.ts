@@ -298,8 +298,13 @@ export {
   THESIS_REPORT_MIN_GROUP,
   THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  THESIS_REPORT_PROGRAMMES,
+  THESIS_REPORT_TOTALS_COLUMNS,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportFilteredGet,
   institutionThesisReportGet,
+  institutionThesisReportTotalsCsvGet,
   thesisOverviewRoutes,
 } from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";

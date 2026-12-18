@@ -50470,6 +50470,718 @@
     }
   },
   {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "programme",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027",
+        "studyProgramme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "no-store",
+        "content-disposition": "attachment; filename=\"thesis-report.csv\""
+      },
+      "body": "77u/ZGltZW5zaW9uO2dyb3VwO3N0YXJ0c09uO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphY2FkZW1pY1llYXI7MjAyNi8yMDI3OzsxMjs3Ozw1OzY7OQ0Kd29ya1R5cGU7bWFzdGVyX3RoZXNpczs7MTI7Nzs8NTs7DQpzdGFnZTtub25lOzs1Ozs7Ow0Kc3RhZ2U7c3VibWl0dGVkX3RvX29mZmljZTs7Nzs7OzsNCmV4YW1UZXJtO1ppbXNraSByb2s7MjAyNy0wMi0wMTs1Ozs8NTs7DQo="
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000d0da0017"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "forbidden-mentor",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zavrsni-0000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000d0da0018"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "no-such-year",
+    "request": {
+      "query": {
+        "academicYear": "2019/2020",
+        "studyProgramme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000d0da0019"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000d0da0020"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "no-week",
+    "request": {
+      "query": {
+        "week": "2026-W48"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0021"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "unknown-programme",
+    "request": {
+      "query": {
+        "studyProgramme": "doctoral"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0022"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "years-do-not-follow",
+    "request": {
+      "query": {
+        "academicYear": "2026/2028"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0023"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered-csv.get",
+    "name": "unknown-parameter",
+    "request": {
+      "query": {
+        "programme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0024"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "programme",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027",
+        "studyProgramme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "minimumGroup": 5,
+        "academicYears": [
+          {
+            "academicYear": "2026/2027",
+            "works": 12,
+            "submitted": 7,
+            "defended": "<5",
+            "courses": 6,
+            "activeAssignments": 9
+          }
+        ],
+        "workTypes": [
+          {
+            "workType": "master_thesis",
+            "works": 12,
+            "submitted": 7,
+            "defended": "<5"
+          }
+        ],
+        "stages": [
+          {
+            "stage": "none",
+            "works": 5
+          },
+          {
+            "stage": "submitted_to_office",
+            "works": 7
+          }
+        ],
+        "examTerms": [
+          {
+            "name": "Zimski rok",
+            "startsOn": "2027-02-01",
+            "works": 5,
+            "defended": "<5"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "all",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "minimumGroup": 5,
+        "academicYears": [
+          {
+            "academicYear": "2026/2027",
+            "works": 12,
+            "submitted": 7,
+            "defended": "<5",
+            "courses": 6,
+            "activeAssignments": 9
+          },
+          {
+            "academicYear": "2025/2026",
+            "works": "<5",
+            "submitted": "<5",
+            "defended": "<5",
+            "courses": 5,
+            "activeAssignments": "<5"
+          }
+        ],
+        "workTypes": [
+          {
+            "workType": "bachelor_thesis",
+            "works": "<5",
+            "submitted": "<5",
+            "defended": "<5"
+          },
+          {
+            "workType": "master_thesis",
+            "works": 12,
+            "submitted": 7,
+            "defended": "<5"
+          }
+        ],
+        "stages": [
+          {
+            "stage": "none",
+            "works": 5
+          },
+          {
+            "stage": "submitted_to_office",
+            "works": null
+          }
+        ],
+        "examTerms": [
+          {
+            "name": "Zimski rok",
+            "startsOn": "2027-02-01",
+            "works": 5,
+            "defended": "<5"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000d0da0001"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "forbidden-mentor",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zavrsni-0000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000d0da0002"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "no-such-year",
+    "request": {
+      "query": {
+        "academicYear": "2019/2020",
+        "studyProgramme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000d0da0003"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000d0da0004"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "no-week",
+    "request": {
+      "query": {
+        "week": "2026-W48"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0005"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "unknown-programme",
+    "request": {
+      "query": {
+        "studyProgramme": "doctoral"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0006"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "years-do-not-follow",
+    "request": {
+      "query": {
+        "academicYear": "2026/2028"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0007"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-filtered.get",
+    "name": "unknown-parameter",
+    "request": {
+      "query": {
+        "programme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0008"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "programme",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027",
+        "studyProgramme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "no-store",
+        "content-disposition": "attachment; filename=\"thesis-report-totals.csv\""
+      },
+      "body": "77u/YWNhZGVtaWNZZWFyO3N0dWR5UHJvZ3JhbW1lO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQoyMDI2LzIwMjc7Z3JhZHVhdGU7MTI7Nzs8NTs2OzkNCg=="
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "all",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "no-store",
+        "content-disposition": "attachment; filename=\"thesis-report-totals.csv\""
+      },
+      "body": "77u/YWNhZGVtaWNZZWFyO3N0dWR5UHJvZ3JhbW1lO3dvcmtzO3N1Ym1pdHRlZDtkZWZlbmRlZDtjb3Vyc2VzO2FjdGl2ZUFzc2lnbm1lbnRzDQphbGw7YWxsO3g7Nzs8NTt4OzkNCg=="
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000d0da0033"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "forbidden-mentor",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zavrsni-0000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000d0da0034"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "no-such-year",
+    "request": {
+      "query": {
+        "academicYear": "2019/2020",
+        "studyProgramme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000d0da0035"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000d0da0036"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "no-week",
+    "request": {
+      "query": {
+        "week": "2026-W48"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0037"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "unknown-programme",
+    "request": {
+      "query": {
+        "studyProgramme": "doctoral"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0038"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "years-do-not-follow",
+    "request": {
+      "query": {
+        "academicYear": "2026/2028"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0039"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-report-totals-csv.get",
+    "name": "unknown-parameter",
+    "request": {
+      "query": {
+        "programme": "graduate"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-referade-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000d0da0040"
+      }
+    }
+  },
+  {
     "route": "institution.thesis-report.get",
     "name": "all-years",
     "request": {
