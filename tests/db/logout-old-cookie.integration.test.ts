@@ -8,7 +8,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPOSE_DATABASE_URL } from "../../scripts/lokalno/index.ts";
-import { createOpenSession } from "../../server/database/index.ts";
+import { createOpenSession, createTotpAuth } from "../../server/database/index.ts";
 import {
   AREA_NAMES,
   createAcknowledgmentRouteFor,
@@ -5614,8 +5614,22 @@ const MOUNTED = [
   ...createReturnForRevisionRoutesFor(databases.main),
   createAcknowledgmentRouteFor(databases.main),
   ...createWebAuthnRoutesFor(databases.main, ORIGIN),
-  // An invented key: only the refusals before any secret is read are checked here.
-  ...createTotpRoutesFor(databases.main, { key: Buffer.alloc(32, 7) }),
+  // The TOTP writes go over this test's auth login (CI has no AUTH_DATABASE_URL), read
+  // when called: the pool opens in beforeAll. An invented key; each refusal here comes
+  // from the database before any secret is read.
+  ...createTotpRoutesFor(
+    {
+      withActor: databases.main.withActor,
+      totp: {
+        ...createTotpAuth({
+          query: ((...args: Parameters<pg.Pool["query"]>) =>
+            auth.query(...args)) as pg.Pool["query"],
+        }),
+        status: databases.main.totp.status,
+      },
+    },
+    { key: Buffer.alloc(32, 7) },
+  ),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),

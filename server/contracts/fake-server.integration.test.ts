@@ -313,8 +313,8 @@ describe("fake server over HTTP", () => {
     // STUDIO-15-SRV: teacher.defence.post and student.defence.post five each.
     // STUDIO-07-SRV: teacher.work-rubric-passages.put and teacher.work-rubric-examples.put five each.
     // RAD-PROFIL: student.work-profile.get, student.work-profile.patch and teacher.work-profile.get five more.
-    // IDE-2FA-SRV: the five TOTP POST routes have four each, like WebAuthn: timeout, length twice, stream.
-    expect(VECTORS.length - overHttp.length).toBe(1741);
+    // IDE-2FA-SRV: the five TOTP POST routes five each.
+    expect(VECTORS.length - overHttp.length).toBe(1746);
     expect(
       VECTORS.filter(
         (v) =>
