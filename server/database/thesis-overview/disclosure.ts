@@ -427,7 +427,11 @@ function copyMemo(memo: DisclosureMemo): DisclosureMemo {
  * small count from 1 to 4 can be worked out, a shown count that shares a
  * relation with it ("complement"): the smallest that covers it on its own,
  * else the smallest. A count of 0 that can be worked
- * out names nobody and needs no protection.
+ * out names nobody and needs no protection. While a leak has a shown
+ * neighbour in `prefer`, only those are tried and hidden (SRV-IZVJESCA-
+ * USTANOVE-DODATAK: a count only a narrowed answer or the totals show, before
+ * one of the report itself); with none, the order above. `initial` is hidden
+ * from the start (the hiding of the report itself).
  */
 export function protectSmallCounts(
   values: readonly number[],
@@ -436,8 +440,10 @@ export function protectSmallCounts(
   floors: ReadonlyMap<number, number> = new Map(),
   memo: DisclosureMemo = disclosureMemo(),
   work: WorkBudget = workBudget(),
+  prefer: ReadonlySet<number> = new Set(),
+  initial: ReadonlyMap<number, Hidden> = new Map(),
 ): Map<number, Hidden> {
-  const hidden = new Map<number, Hidden>();
+  const hidden = new Map<number, Hidden>(initial);
   values.forEach((value, cell) => {
     if (value < minimum) hidden.set(cell, "small");
   });
@@ -454,7 +460,12 @@ export function protectSmallCounts(
     const shown = (cells: Iterable<number>) =>
       [...cells]
         .filter((cell) => !hidden.has(cell))
-        .sort((a, b) => (values[a] as number) - (values[b] as number) || a - b);
+        .sort(
+          (a, b) =>
+            Number(!prefer.has(a)) - Number(!prefer.has(b)) ||
+            (values[a] as number) - (values[b] as number) ||
+            a - b,
+        );
     let added = false;
     let exposed: Set<number> | undefined = first;
     for (const leak of leaks.sort((a, b) => a - b)) {
@@ -464,7 +475,11 @@ export function protectSmallCounts(
       // The smallest shown neighbour that covers the leak on its own (a few
       // are tried); else the smallest shown neighbour; else the smallest
       // shown cell in any relation; else nothing is left to hide behind.
-      const candidates = shown(neighbours[leak] as Set<number>);
+      // A preferred neighbour is hidden before any other, even one that
+      // would cover the leak on its own; the others only when none is left.
+      const neighbouring = shown(neighbours[leak] as Set<number>);
+      const preferred = neighbouring.filter((cell) => prefer.has(cell));
+      const candidates = preferred.length > 0 ? preferred : neighbouring;
       // A trial's hidden set may be dropped, so it learns on a copy of the
       // memo; the copy of the chosen one becomes the memo.
       let chosenMemo: DisclosureMemo | undefined;
