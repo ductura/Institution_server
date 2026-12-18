@@ -2,8 +2,11 @@
 // receipt. One read of app.public_receipt_verification without a session (the
 // token is null, so the database sees no actor and the route never reads the
 // cookie: D-09), then the Ed25519 check of the stored receipt with the key the
-// read returned. The answer is match with the two instants and the key id, or
-// match false; nothing else of the receipt leaves this file.
+// read returned. The answer is match with the two instants and the key label, or
+// match false; nothing else of the receipt leaves this file. The key label is
+// derived from the public key that verified the receipt (SRV-JAVNA-POTVRDA-KLJUC),
+// never the signer's own key id.
+import { createHash } from "node:crypto";
 import type { WithActor } from "../database/index.ts";
 import {
   isSubmissionReceiptPayloadV2,
@@ -65,6 +68,17 @@ type Row = {
   revokedAt: unknown;
 };
 
+/**
+ * The key id of the public answer: the first 16 hex digits of the SHA-256 of the
+ * verifying key's SPKI DER. It names the key without the signer's key id.
+ */
+export function publicKeyLabel(keyBase64Url: string): string {
+  return createHash("sha256")
+    .update(Buffer.from(keyBase64Url, "base64url"))
+    .digest("hex")
+    .slice(0, 16);
+}
+
 const NO_MATCH: PublicVerificationResult = { status: "ok", answer: { match: false } };
 const UNAVAILABLE: PublicVerificationResult = { status: "unavailable" };
 
@@ -89,6 +103,7 @@ async function check(
   if (payload === null || typeof signature !== "object" || signature === null) return NO_MATCH;
   const { keyId, keyVersion } = signature as { keyId?: unknown; keyVersion?: unknown };
   if (typeof keyId !== "string" || typeof keyVersion !== "string") return NO_MATCH;
+  if (typeof row.keyBase64Url !== "string") return NO_MATCH;
   const key = {
     algorithm: "Ed25519",
     keyId,
@@ -117,7 +132,7 @@ async function check(
       match: true,
       submittedAt: verdict.payload.requestedAt,
       signedAt: verdict.payload.signedAt,
-      keyId,
+      keyId: publicKeyLabel(row.keyBase64Url),
     },
   };
 }

@@ -15,8 +15,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -29,22 +29,22 @@
           "state": "proposed",
           "current": {
             "version": 2,
-            "title": "Izmišljena tema o pamćenju radne memorije",
-            "summary": "Izmišljeni kratak opis istraživanja.",
+            "title": "Tema o pamćenju radne memorije",
+            "summary": "Kratak opis istraživanja.",
             "proposedAt": "2026-11-24T10:00:00.000Z"
           },
           "decision": null,
           "history": [
             {
               "version": 1,
-              "title": "Izmišljena tema o pamćenju",
+              "title": "Tema o pamćenju",
               "summary": "",
               "proposedAt": "2026-11-24T09:00:00.000Z"
             },
             {
               "version": 2,
-              "title": "Izmišljena tema o pamćenju radne memorije",
-              "summary": "Izmišljeni kratak opis istraživanja.",
+              "title": "Tema o pamćenju radne memorije",
+              "summary": "Kratak opis istraživanja.",
               "proposedAt": "2026-11-24T10:00:00.000Z"
             }
           ]
@@ -65,7 +65,7 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju"
+          "title": "Tema o pamćenju"
         }
       },
       "response": {
@@ -78,7 +78,7 @@
           "state": "proposed",
           "current": {
             "version": 1,
-            "title": "Izmišljena tema o pamćenju",
+            "title": "Tema o pamćenju",
             "summary": "",
             "proposedAt": "2026-11-24T09:00:00.000Z"
           },
@@ -86,7 +86,7 @@
           "history": [
             {
               "version": 1,
-              "title": "Izmišljena tema o pamćenju",
+              "title": "Tema o pamćenju",
               "summary": "",
               "proposedAt": "2026-11-24T09:00:00.000Z"
             }
@@ -108,8 +108,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -122,22 +122,22 @@
           "state": "proposed",
           "current": {
             "version": 2,
-            "title": "Izmišljena tema o pamćenju radne memorije",
-            "summary": "Izmišljeni kratak opis istraživanja.",
+            "title": "Tema o pamćenju radne memorije",
+            "summary": "Kratak opis istraživanja.",
             "proposedAt": "2026-11-24T10:00:00.000Z"
           },
           "decision": null,
           "history": [
             {
               "version": 1,
-              "title": "Izmišljena tema o pamćenju",
+              "title": "Tema o pamćenju",
               "summary": "",
               "proposedAt": "2026-11-24T09:00:00.000Z"
             },
             {
               "version": 2,
-              "title": "Izmišljena tema o pamćenju radne memorije",
-              "summary": "Izmišljeni kratak opis istraživanja.",
+              "title": "Tema o pamćenju radne memorije",
+              "summary": "Kratak opis istraživanja.",
               "proposedAt": "2026-11-24T10:00:00.000Z"
             }
           ]
@@ -158,8 +158,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -189,8 +189,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -220,8 +220,8 @@
           "sec-fetch-site": "cross-site"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -251,7 +251,7 @@
           "sec-fetch-site": "same-origin",
           "content-length": "8193"
         },
-        "rawBody": "{\"title\":\"Izmišljena tema o pamćenju radne memorije\",\"summary\":\"Izmišljeni kratak opis istraživanja.\"}"
+        "rawBody": "{\"title\":\"Tema o pamćenju radne memorije\",\"summary\":\"Kratak opis istraživanja.\"}"
       },
       "response": {
         "status": 413,
@@ -280,7 +280,7 @@
           "sec-fetch-site": "same-origin",
           "content-length": "88"
         },
-        "rawBody": "{\"title\":\"Izmišljena tema o pamćenju radne memorije\",\"summary\":\"Izmišljeni kratak opis istraživanja.\"}"
+        "rawBody": "{\"title\":\"Tema o pamćenju radne memorije\",\"summary\":\"Kratak opis istraživanja.\"}"
       },
       "response": {
         "status": 408,
@@ -310,8 +310,8 @@
           "content-length": "-1"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -342,8 +342,8 @@
           "content-length": "9999"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -401,8 +401,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -432,8 +432,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -463,8 +463,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -493,7 +493,7 @@
           "origin": "https://ductura.example.invalid",
           "sec-fetch-site": "same-origin"
         },
-        "rawBody": "{\"title\":\"Izmišljena tema o pamćenju radne memorije\",\"summary\":\"Izmišljeni kratak opis istraživanja.\""
+        "rawBody": "{\"title\":\"Tema o pamćenju radne memorije\",\"summary\":\"Kratak opis istraživanja.\""
       },
       "response": {
         "status": 400,
@@ -522,8 +522,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {
@@ -552,7 +552,7 @@
           "origin": "https://ductura.example.invalid",
           "sec-fetch-site": "same-origin"
         },
-        "rawBody": "{\"title\":\"Izmišljena tema o pamćenju radne memorije\",\"summary\":\"Izmišljeni kratak opis istraživanja.\"}"
+        "rawBody": "{\"title\":\"Tema o pamćenju radne memorije\",\"summary\":\"Kratak opis istraživanja.\"}"
       },
       "response": {
         "status": 415,
@@ -581,8 +581,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja.",
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja.",
           "extra": 1
         }
       },
@@ -734,8 +734,8 @@
           "sec-fetch-site": "same-origin"
         },
         "body": {
-          "title": "Izmišljena tema o pamćenju radne memorije",
-          "summary": "Izmišljeni kratak opis istraživanja."
+          "title": "Tema o pamćenju radne memorije",
+          "summary": "Kratak opis istraživanja."
         }
       },
       "response": {

@@ -116,6 +116,7 @@ export const RevisionPlanItem = closed({
   position: Type.Integer({ minimum: 1, maximum: REVISION_PLAN_ITEMS_MAX }),
   text: Text(REVISION_PLAN_ITEM_TEXT_MAX),
   nodeId: Type.Union([BlockId, Type.Null()]),
+  threadId: Type.Optional(Uuid),
   steps: Type.Array(RevisionPlanStep, { maxItems: REVISION_PLAN_STEPS_MAX }),
 });
 export const RevisionPlan = closed({
@@ -137,7 +138,10 @@ export const revisionPlansGet = defineRoute({
     {
       status: 200,
       description: "the plans, possibly none",
-      body: closed({ plans: Type.Array(RevisionPlan, { maxItems: REVISION_PLANS_MAX }) }),
+      body: closed({
+        linked: Type.Optional(Type.Literal(true)),
+        plans: Type.Array(RevisionPlan, { maxItems: REVISION_PLANS_MAX }),
+      }),
     },
   ],
   errors: READ_ERRORS,
@@ -159,6 +163,7 @@ export const revisionPlansPost = defineRoute({
       items: Type.Array(
         closed({
           text: Text(REVISION_PLAN_ITEM_TEXT_MAX),
+          threadId: Type.Optional(Uuid),
           nodeId: Type.Optional(Type.Union([BlockId, Type.Null()])),
         }),
         { minItems: 1, maxItems: REVISION_PLAN_ITEMS_MAX },

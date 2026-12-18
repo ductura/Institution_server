@@ -27,7 +27,7 @@
               "id": "00000000-0000-4000-8000-0000000000b1",
               "requestId": "00000000-0000-4000-8000-0000000000d1",
               "role": "student_paragraph",
-              "content": "Izmišljeni odlomak o vodenim mlinovima na izmišljenoj rijeci.",
+              "content": "Odlomak o vodenim mlinovima na rijeci.",
               "contentSha256": "e47d85e485dd52f39a7d1874d7d4854e20c5a7009d01106c50750e941ad532e3",
               "createdAt": "2026-11-21T10:00:00.000Z",
               "requestState": "completed"
@@ -37,7 +37,7 @@
               "id": "00000000-0000-4000-8000-0000000000d2",
               "requestId": "00000000-0000-4000-8000-0000000000d1",
               "role": "provider_response",
-              "content": "Izmišljeni odgovor: provjerite zarez iza riječi „mlinovima”.",
+              "content": "Odgovor: provjerite zarez iza riječi „mlinovima”.",
               "contentSha256": "ac7107f6ffcc03b585ef2c9fe98d530e00d852fc45bdce6599c1c3f9349e0b38",
               "createdAt": "2026-11-21T10:00:01.000Z",
               "requestState": "completed"

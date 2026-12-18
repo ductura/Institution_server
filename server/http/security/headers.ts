@@ -5,14 +5,26 @@
 // rest of the headers (security-header-values.ts) a route may still choose.
 // This file imports nothing from server/http, so the values can be read by
 // security-header-values.ts and problem.ts without a cycle.
+import { createHash } from "node:crypto";
 import type { ServerResponse } from "node:http";
 
 /**
- * API answers carry no markup to run; nothing may load from them. No
- * 'unsafe-inline' and no 'unsafe-eval' (M1.6).
+ * The one stylesheet of the neutral sign-in failure page (auth-flow.ts): the app's dark
+ * ground (#242422, --ground), so the page is not white. Lives here so the policy below
+ * allows exactly this text by its hash.
  */
-export const CONTENT_SECURITY_POLICY =
-  "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+export const FAILURE_STYLE =
+  ':root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#242422;color:#faf9f5;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:430px}a{color:#c8aa6e}';
+
+/** The CSP source of FAILURE_STYLE, computed from the same constant so it cannot drift. */
+export const FAILURE_STYLE_HASH = `'sha256-${createHash("sha256").update(FAILURE_STYLE).digest("base64")}'`;
+
+/**
+ * API answers carry no markup to run; nothing may load from them. No
+ * 'unsafe-inline' and no 'unsafe-eval' (M1.6). Only the failure page's own
+ * stylesheet is allowed, by hash.
+ */
+export const CONTENT_SECURITY_POLICY = `default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; style-src ${FAILURE_STYLE_HASH}`;
 
 /** Camera, microphone and location off, with the other powerful features. */
 export const PERMISSIONS_POLICY =

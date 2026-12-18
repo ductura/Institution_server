@@ -1,7 +1,7 @@
 // SRV-11 acceptance (Ductus#2028 c.7008147932) over real PostgreSQL with RLS:
 // on the local seed (db/main/local/seed.sql, SRV-01), demo-student reads the
 // access log of their own work and sees the one row the seed writes,
-// demo-teacher opening it on the fast path; demo-student-2 reads the same work
+// demo-teacher opening it on the fast path; demo-student-12 reads the same work
 // as 404 (C-23). The route is the real one with a ductus_app login. Every
 // person and text is invented; the login exists only while this file runs.
 import { randomBytes } from "node:crypto";
@@ -47,7 +47,7 @@ beforeAll(async () => {
   documentId = rows[0]!.document;
   for (const [subject, token] of [
     ["demo-student", tokens.student],
-    ["demo-student-2", tokens.other],
+    ["demo-student-12", tokens.other],
   ]) {
     await admin.query(
       `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
@@ -119,7 +119,7 @@ describe("SRV-11: the access log of the seeded work", () => {
     ]);
   });
 
-  it("demo-student-2 reads the same work as 404", async () => {
+  it("demo-student-12 reads the same work as 404", async () => {
     expect((await get(tokens.other)).status).toBe(404);
   });
 });

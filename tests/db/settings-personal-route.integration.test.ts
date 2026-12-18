@@ -156,6 +156,10 @@ const patch = (person: Person, values: unknown) =>
     body: JSON.stringify({ values }),
   });
 type State = { values: { key: string; value: unknown; source: string }[]; changed?: string[] };
+// The two keys these cases write; every other key must stay at its default.
+const WRITTEN = new Set(["notifications.email", "display.reduced_motion"]);
+const untouched = (state: State) =>
+  state.values.filter(({ key }) => !WRITTEN.has(key)).every(({ source }) => source === "default");
 const shown = (state: State) =>
   state.values.map(({ key, value, source }) => `${key}=${String(value)} ${source}`);
 // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the view keys stay at their defaults here.
@@ -175,6 +179,10 @@ const CHANNELS = [
   ...GROUPS.map((group) => `notifications.email.${group}=true default`),
   ...GROUPS.map((group) => `notifications.push.${group}=false default`),
   "notifications.reminder_offsets=1_3 default",
+  "notifications.quiet.enabled=false default",
+  "notifications.quiet.start_minute=1320 default",
+  "notifications.quiet.end_minute=420 default",
+  "notifications.quiet.weekend=false default",
 ];
 // The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
 const REGION = [
@@ -187,11 +195,35 @@ const REGION = [
 const PRIVACY = [
   "privacy.show_presence=true default",
   "privacy.photo_visibility=institution default",
+  "editor.spellcheck=true default",
+  "editor.line_width=uobicajeno default",
+  "editor.focus_default=false default",
+  "editor.word_count=true default",
+  "editor.reading_rate=1 default",
+  // POST-SRV-NASTAVNIK-ZADANO: the teacher's defaults come last.
+  "teacher.default_deadline_days=7 default",
+  "teacher.default_deadline_hour=23 default",
+  "teacher.default_late=ne_prima default",
+  "teacher.review_start=prvi_neprocitani default",
+  "teacher.submission_notify=svaka default",
+];
+// The display and accessibility keys (POST-SRV-PRIKAZ-KLJUCEVI) are never written here either.
+const DISPLAY = [
+  "display.theme=system default",
+  "display.text_size=100 default",
+  "display.contrast=standard default",
+  "display.spacing=standard default",
+  "display.density=standard default",
+  "a11y.underline_links=false default",
+  "a11y.focus_strong=false default",
+  "a11y.announce=important default",
+  "a11y.font=standard default",
 ];
 const DEFAULTS = [
   "notifications.email=true default",
   ...CHANNELS,
   "display.reduced_motion=false default",
+  ...DISPLAY,
   ...VIEW,
   ...REGION,
   ...PRIVACY,
@@ -206,6 +238,7 @@ const own = (email: boolean, motion: boolean) => [
   `notifications.email=${email} personal`,
   ...CHANNELS,
   `display.reduced_motion=${motion} personal`,
+  ...DISPLAY,
   ...VIEW,
   ...REGION,
   ...PRIVACY,
@@ -213,7 +246,9 @@ const own = (email: boolean, motion: boolean) => [
 
 it("lets a student, teacher, administrator and network engineer write only their own rows", async () => {
   for (const [person, [email, motion]] of Object.entries(OWN) as [Person, [boolean, boolean]][]) {
-    expect(shown((await (await get(person)).json()) as State), person).toEqual(DEFAULTS);
+    const before = (await (await get(person)).json()) as State;
+    expect(shown(before), person).toEqual(DEFAULTS);
+    expect(untouched(before), person).toBe(true);
     const saved = await patch(person, [
       { key: "notifications.email", value: email },
       { key: "display.reduced_motion", value: motion },
@@ -223,6 +258,7 @@ it("lets a student, teacher, administrator and network engineer write only their
     // A value equal to the default is still the person's own row.
     expect(body.changed).toEqual(["notifications.email", "display.reduced_motion"]);
     expect(shown(body)).toEqual(own(email, motion));
+    expect(untouched(body), person).toBe(true);
   }
   // Each still reads exactly their own, and the other institution's student nothing.
   for (const [person, [email, motion]] of Object.entries(OWN) as [Person, [boolean, boolean]][])
@@ -247,6 +283,7 @@ it("removes a row so the default holds again, and repeating it changes nothing",
     "notifications.email=false personal",
     ...CHANNELS,
     "display.reduced_motion=false default",
+    ...DISPLAY,
     ...VIEW,
     ...REGION,
     ...PRIVACY,
@@ -301,4 +338,70 @@ it("refuses a wrong set before the database, and without a live session", async 
   expect(shown((await (await get("admin")).json()) as State)).toEqual(own(true, true));
   const unknown = `__Host-ductus_session=${randomBytes(32).toString("base64url")}`;
   expect((await fetch(url(), { headers: { cookie: unknown } })).status).toBe(401);
+});
+
+// POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026.): only a caller with the
+// confirmed teacher role writes a teacher.* key. Anyone else, a pending
+// teacher among them, is refused before the database, the whole set with it,
+// and nothing changes. The contract of the route has no 403 for this
+// (contracts:breaking), so the refusal is its 422.
+it("lets only a confirmed teacher write the teacher's own defaults", async () => {
+  // The engineer is a teacher not yet confirmed: the role row alone is not enough.
+  await admin.query(
+    `INSERT INTO institution.institution_role (institution_id, user_id, role)
+     VALUES ($1, $2, 'teacher')`,
+    [inst.a, user.engineer],
+  );
+  const rowsOf = async () =>
+    (
+      await admin.query<{ user_id: string; key: string }>(
+        `SELECT user_id, key FROM settings.value
+          WHERE level = 'personal' AND institution_id = ANY ($1) ORDER BY user_id, key`,
+        [Object.values(inst)],
+      )
+    ).rows;
+  const before = await rowsOf();
+  for (const person of ["student", "admin", "engineer", "otherStudent"] as const) {
+    for (const values of [
+      [{ key: "teacher.default_deadline_days", value: 14 }],
+      [{ key: "teacher.review_start", value: null }],
+      [
+        { key: "display.reduced_motion", value: true },
+        { key: "teacher.submission_notify", value: "sazetak" },
+      ],
+    ]) {
+      const refused = await patch(person, values);
+      expect(refused.status, `${person} ${JSON.stringify(values)}`).toBe(422);
+      expect(((await refused.json()) as { code: string }).code).toBe("invalid_input");
+    }
+  }
+  expect(await rowsOf()).toEqual(before);
+  const saved = await patch("teacher", [
+    { key: "teacher.default_deadline_days", value: 14 },
+    { key: "teacher.default_deadline_hour", value: 0 },
+    { key: "teacher.default_late", value: "prima_s_oznakom" },
+  ]);
+  expect(saved.status).toBe(200);
+  const body = (await saved.json()) as State;
+  expect(body.changed).toEqual([
+    "teacher.default_deadline_days",
+    "teacher.default_deadline_hour",
+    "teacher.default_late",
+  ]);
+  expect(shown(body).filter((line) => line.startsWith("teacher."))).toEqual([
+    "teacher.default_deadline_days=14 personal",
+    "teacher.default_deadline_hour=0 personal",
+    "teacher.default_late=prima_s_oznakom personal",
+    "teacher.review_start=prvi_neprocitani default",
+    "teacher.submission_notify=svaka default",
+  ]);
+  // A teacher's value outside its limits is still the catalogue's refusal.
+  expect(
+    (await patch("teacher", [{ key: "teacher.default_deadline_days", value: 121 }])).status,
+  ).toBe(422);
+  // The teacher removes a row, and the default holds again.
+  const removed = (await (
+    await patch("teacher", [{ key: "teacher.default_late", value: null }])
+  ).json()) as State;
+  expect(removed.changed).toEqual(["teacher.default_late"]);
 });

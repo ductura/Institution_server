@@ -13,7 +13,7 @@ const HOME_ORG = "demo.ductus.test";
 const INSTITUTION = "demo-fakultet";
 const ACCOUNTS = [
   { id: "demo-student", name: "Demo studentica" },
-  { id: "demo-student-2", name: "Demo student 2" },
+  { id: "demo-student-12", name: "Demo student 12" },
   { id: "demo-teacher", name: "Demo nastavnik" },
   { id: "demo-teacher-2", name: "Demo nastavnica" },
 ];

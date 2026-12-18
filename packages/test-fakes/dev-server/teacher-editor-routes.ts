@@ -22,11 +22,15 @@ const nextId = (state: State) => {
   return `e7ed1000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 };
 
-const shown = (plan: FakeRevisionPlan) => ({
+const shown = (plan: FakeRevisionPlan, linked = true) => ({
   id: plan.id,
   revision: plan.revision,
   createdAt: plan.createdAt,
-  items: plan.items.map((item) => ({ ...item, steps: [...item.steps] })),
+  items: plan.items.map(({ threadId, ...item }) => ({
+    ...item,
+    ...(linked && threadId ? { threadId } : {}),
+    steps: [...item.steps],
+  })),
 });
 
 export const TEACHER_EDITOR_HANDLERS: Handlers = {
@@ -59,12 +63,19 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
     state.commentBankUses.set(params.entryId, { useCount, lastUsedAt });
     return { status: 200, body: { id: params.entryId, useCount, lastUsedAt } };
   },
-  "work.revision-plans.get": ({ state, account, params }) => {
+  "work.revision-plans.get": ({ state, account, params, header }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (readerOf(state, work, account) === null) return { error: "not_found" };
     const plans = state.revisionPlans.filter((p) => p.documentId === params.documentId);
-    return { status: 200, body: { plans: plans.map(shown) } };
+    const linked = header("prefer") === "include-plan-sources";
+    return {
+      status: 200,
+      body: {
+        ...(linked ? { linked: true as const } : {}),
+        plans: plans.map((plan) => shown(plan, linked)),
+      },
+    };
   },
   "work.revision-plans.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
@@ -75,6 +86,19 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
       body.revision > (work?.revision ?? 0) ||
       body.items.length > REVISION_PLAN_ITEMS_MAX ||
       body.items.some((item) => item.text.trim() === "") ||
+      body.items.some((item) => {
+        if (!item.threadId) return false;
+        const first = state.comments.find(
+          (c) => c.threadId === item.threadId && c.documentId === params.documentId,
+        );
+        return (
+          !first ||
+          first.deletedAt !== null ||
+          !state.accounts.some((a) => a.id === first.authorId && a.roles.includes("teacher")) ||
+          (first.revision !== null && first.revision > body.revision) ||
+          (first.anchor?.nodeId ?? null) !== (item.nodeId ?? null)
+        );
+      }) ||
       own.length >= REVISION_PLANS_MAX
     ) {
       return { error: "invalid_input" };
@@ -93,6 +117,7 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
         position: at + 1,
         text: item.text,
         nodeId: item.nodeId ?? null,
+        ...(item.threadId ? { threadId: item.threadId } : {}),
         steps: [],
       });
     }

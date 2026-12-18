@@ -1,4 +1,5 @@
 export { main as loadDemoBogato } from "./demo-bogato.ts";
+export { main as loadDemoFsb } from "./demo-fsb.ts";
 export { loadInvocation, main as loadDemoK3, PSQL_ARGS } from "./demo-k3.ts";
 export type { Invocation } from "./demo-k3.ts";
 export { dockerExecArgs, nativePsqlTarget } from "./psql-target.ts";

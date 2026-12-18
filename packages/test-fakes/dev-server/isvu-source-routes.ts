@@ -24,17 +24,17 @@ const person = (user: string, givenName: string, familyName: string): Person => 
 const COURSES = [
   {
     sourceCourseKey: "SYN-101",
-    name: "Izmišljeni seminar iz ekologije grada",
+    name: "Seminar iz ekologije grada",
     academicYear: "2026/2027",
     roster: [
       person("demo-student", "Lucija", "Đaković"),
-      person("demo-student-2", "Marko", "Ljubić"),
+      person("demo-student-12", "Marko", "Ljubić"),
       person("demo-izvor-1", "Ela", "Probić"),
     ],
   },
   {
     sourceCourseKey: "SYN-201",
-    name: "Izmišljeni seminar iz prošlogodišnje teme",
+    name: "Seminar iz prošlogodišnje teme",
     academicYear: "2025/2026",
     roster: [person("demo-izvor-2", "Tin", "Uzorak")],
   },

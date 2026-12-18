@@ -41,6 +41,7 @@ const VectorSchema = closed({
         Type.Literal("text/calendar"),
         Type.Literal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
         Type.Literal("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+        Type.Literal("application/vnd.oasis.opendocument.text"),
         Type.Literal("application/pdf"),
       ]),
     ),
@@ -82,6 +83,7 @@ export type Vector = {
       | "text/calendar"
       | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      | "application/vnd.oasis.opendocument.text"
       | "application/pdf";
     readonly headers?: Readonly<Record<string, string | readonly string[]>>;
     readonly body?: unknown;
@@ -199,6 +201,7 @@ const JPEG_BASE64 = /^\/9j\/[A-Za-z0-9+/]*={0,2}$/u;
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+const ODT_TYPE = "application/vnd.oasis.opendocument.text";
 /** Base64 of bytes that start with the PNG signature 89 50 4E 47 0D 0A 1A 0A (iVBORw0KGgo). */
 const PNG_BASE64 = /^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/u;
 /** Base64 of bytes that start with "RIFF" (UklGR); the WebP of a RIFF container. */
@@ -227,6 +230,7 @@ function checkBody(
     | "text/calendar"
     | typeof XLSX_TYPE
     | typeof PPTX_TYPE
+    | typeof ODT_TYPE
     | "application/pdf",
   response: Vector["response"],
   check: SchemaCheck,
@@ -266,6 +270,13 @@ function checkBody(
       ZIP_BASE64.test(response.body)
       ? []
       : ["the contract answers with .pptx bytes"];
+  }
+  if (expected === ODT_TYPE) {
+    return response.contentType === ODT_TYPE &&
+      typeof response.body === "string" &&
+      ZIP_BASE64.test(response.body)
+      ? []
+      : ["the contract answers with ODT bytes"];
   }
   if (expected === "application/pdf") {
     return response.contentType === "application/pdf" &&

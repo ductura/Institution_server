@@ -25,7 +25,7 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         FROM institution.assignment a
         JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
         JOIN institution.course c ON c.id = a.course_id
-        WHERE c.name = 'Izmišljeni seminar iz urbane hidrologije'
+        WHERE c.name = 'Seminar iz urbane hidrologije'
           AND v.title = 'Kratki osvrt: gradski vrtovi'
       `)
       ).rows;
@@ -47,8 +47,8 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         FROM institution.assignment a
         JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
         JOIN institution.course c ON c.id = a.course_id
-        WHERE c.name = 'Izmišljeni seminar iz akademskog pisanja'
-          AND v.title = 'Esej: uvoz izmišljenog teksta'
+        WHERE c.name = 'Seminar iz akademskog pisanja'
+          AND v.title = 'Esej: uvoz teksta'
       `)
       ).rows;
     // SEED-PREDANI-RAD: one assignment that allows import, made once.
@@ -61,12 +61,12 @@ it("preserves the existing demo states and seeds one past-due assignment on reru
         EXISTS (SELECT 1 FROM evidence.document d WHERE d.principal_id = u.id) AS "hasWork"
       FROM identity.user_account u
       WHERE u.oidc_issuer = 'http://localhost:8090'
-        AND u.oidc_subject IN ('demo-student', 'demo-student-2')
+        AND u.oidc_subject IN ('demo-student', 'demo-student-12')
       ORDER BY u.oidc_subject
     `);
     expect(states.rows).toEqual([
       { subject: "demo-student", enrolled: true, hasWork: true },
-      { subject: "demo-student-2", enrolled: false, hasWork: false },
+      { subject: "demo-student-12", enrolled: false, hasWork: false },
     ]);
   } finally {
     await db.close();

@@ -5,13 +5,18 @@
 // WeakMap by state, so it adds nothing to State. The contribution has invented
 // counts: it only shows the shape (members in alphabetical order, a count per
 // kind of origin, the notice), never a share or an order by an amount.
+import { randomUUID } from "node:crypto";
+
 import type { Operations } from "../../contracts/index.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type Course, type State } from "./state.ts";
 
 type Setting = Operations["institution.assignment-team-setting.put"]["body"];
 type Team = { teamId: string; assignmentId: string; memberIds: string[] };
-type TeamRecords = { settings: Map<string, Setting>; teams: Team[] };
+type Grant = Operations["teacher.team-deadline-grant.post"]["success"]["body"]["grant"] & {
+  assignmentId: string;
+};
+type TeamRecords = { settings: Map<string, Setting>; teams: Team[]; grants: Grant[] };
 
 /** The id of the first team a fake state creates (ids are counted, so a test can name it). */
 export const FAKE_TEAM_ID = "7f000000-0000-4000-8000-000000000001";
@@ -30,7 +35,7 @@ const CATEGORIES = ["written", "ai_transferred", "pasted", "imported", "unattrib
 function recordsOf(state: State): TeamRecords {
   let records = RECORDS.get(state);
   if (records === undefined) {
-    records = { settings: new Map(), teams: [] };
+    records = { settings: new Map(), teams: [], grants: [] };
     RECORDS.set(state, records);
   }
   return records;
@@ -331,5 +336,57 @@ export const WORK_TEAM_HANDLERS: Handlers = {
     const team = teacherTeam(state, account, params.assignmentId, params.teamId);
     if (team === undefined) return { error: "not_found" };
     return { status: 200, body: teamDocument(state, team.assignmentId, team) };
+  },
+  // TIM-ROK-IZNIMKA-SRV: a work team's extension or late exception. A grant is
+  // never changed or removed; the team must have a member; an extension must be
+  // later than the team's deadline, a late exception also than now and than the
+  // team's earlier one. The reason is null on another teacher's grant.
+  "teacher.team-deadline-grants.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = courseOf(state, params.assignmentId);
+    if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
+    const id = params.assignmentId.toLowerCase();
+    const grants = recordsOf(state)
+      .grants.filter((grant) => grant.assignmentId === id)
+      .map(({ assignmentId: _, ...grant }) => ({
+        ...grant,
+        reasonId: grant.createdBy === account.id ? grant.reasonId : null,
+      }));
+    return { status: 200, body: { grants } };
+  },
+  "teacher.team-deadline-grant.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const team = teacherTeam(state, account, params.assignmentId, body.teamId);
+    const assignment = state.assignments.find((a) => a.id === params.assignmentId.toLowerCase());
+    if (team === undefined || assignment === undefined || team.memberIds.length === 0) {
+      return { error: "not_found" };
+    }
+    const latest = (values: string[]) => values.reduce((max, value) => (value > max ? value : max));
+    const own = recordsOf(state).grants.filter((grant) => grant.teamId === team.teamId);
+    const dueAt = latest([
+      new Date(assignment.content.dueAt).toISOString(),
+      ...own.filter((grant) => grant.kind === "extension").map((grant) => grant.at),
+    ]);
+    const floor =
+      body.kind === "extension"
+        ? dueAt
+        : latest([
+            now.toISOString(),
+            dueAt,
+            ...own.filter((grant) => grant.kind === "late_exception").map((grant) => grant.at),
+          ]);
+    if (body.at <= floor) return { error: "invalid_input" };
+    const grant = {
+      id: randomUUID(),
+      teamId: team.teamId,
+      kind: body.kind,
+      previousAt: body.kind === "extension" ? dueAt : null,
+      at: body.at,
+      reasonId: body.reasonId,
+      createdBy: account.id,
+      createdAt: now.toISOString(),
+    };
+    recordsOf(state).grants.push({ assignmentId: team.assignmentId, ...grant });
+    return { status: 201, body: { grant } };
   },
 };

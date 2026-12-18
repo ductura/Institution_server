@@ -433,7 +433,24 @@ export const MAX_CODE_CAPTION_CODE_POINTS = 300;
 /** Longest `href` of a link mark (§3). */
 export const MAX_LINK_HREF_LENGTH = 2048;
 
-export const CODE_LANGUAGES = ["c", "html", "java", "javascript", "python", "r", "sql"] as const;
+/**
+ * Closed list of code block languages (§4.2), alphabetical. `cpp`, `matlab`,
+ * `verilog` and `vhdl` are additive (SHEMA-V4-FORMULA-KOD): a document written
+ * before them never carries them, so it stays valid without migration.
+ */
+export const CODE_LANGUAGES = [
+  "c",
+  "cpp",
+  "html",
+  "java",
+  "javascript",
+  "matlab",
+  "python",
+  "r",
+  "sql",
+  "verilog",
+  "vhdl",
+] as const;
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
 
 export const BOX_KINDS = [

@@ -27,7 +27,7 @@ export const ASSISTANT_HANDLERS: Handlers = {
     if (account === null || !course?.studentIds.includes(account.id)) return forbidden;
     const outcome = fakeAiOutcome(
       buildPortInput({
-        instructions: "Izmišljene upute.",
+        instructions: "Upute.",
         data: [{ kind: "paragraph", text: body.paragraph, truncated: false }],
         tools: [],
         purposeKey: body.purposeKey,

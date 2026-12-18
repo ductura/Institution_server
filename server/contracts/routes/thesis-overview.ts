@@ -10,6 +10,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { INSTITUTION_REPORT_PROGRAMMES } from "./institution-reports.ts";
 import { Name } from "./teacher.ts";
 
 const DocumentId = Type.String({ minLength: 1, maxLength: 256 });
@@ -185,8 +186,96 @@ export const institutionThesisReportCsvGet = defineRoute({
   errors: reportErrors,
 });
 
+// SRV-IZVJESCA-USTANOVE-DODATAK (Studio II, owner 13. 12. 2026.): the same
+// report narrowed by study programme (the level of study, as in
+// institution.reports-export.get), and the export of its totals. New routes
+// beside the two above, whose query stays academicYear only (contracts:breaking).
+// The hiding is decided once over every year, every programme and the totals,
+// the same for every one of these routes, so neither one answer nor two
+// answers compared give a "<5" back. A filter by week is a later task
+// (Ductus#2074 c.7826796409).
+export const THESIS_REPORT_PROGRAMMES = INSTITUTION_REPORT_PROGRAMMES;
+const filteredQuery = closed({
+  academicYear: Type.Optional(AcademicYear),
+  studyProgramme: Type.Optional(
+    Type.Union(THESIS_REPORT_PROGRAMMES.map((programme) => Type.Literal(programme))),
+  ),
+});
+const FILTER_NOTE = `Query: academicYear (like 2026/2027) narrows it to one year; a year with no course and no work is 404. studyProgramme (${THESIS_REPORT_PROGRAMMES.join(", ")}: the level of study the institution supplies now, unknown without one) narrows the works, kinds, stages and exam terms to the students of that programme; courses and active assignments are of no programme and stay those of the faculty. Each parameter at most once; any other or repeated parameter and a malformed value are 422. The hiding is decided once over every year, every programme and every total, the same as in institution.thesis-report.get, so no answer and no comparison of two answers gives a "<5" back. Only the administrator of the faculty reads it and only the own faculty's counts; anyone else with a session is 403 before the query is judged.`;
+
+export const institutionThesisReportFilteredGet = defineRoute({
+  id: "institution.thesis-report-filtered.get",
+  method: "GET",
+  path: "/api/v1/institution/thesis-overview/report/filtered",
+  inventory: "app/api/institution/thesis-overview/report/filtered/route.ts",
+  access: "institution_admin",
+  summary: `The counts of institution.thesis-report.get, narrowed by study programme as well as by academic year. Only sums per group; a group below five is the text "<5", and a count that would let a reader work one out by subtraction is null. No student, no mentor, no AI indicator, no ranking and no measure of time. ${FILTER_NOTE}`,
+  request: { query: filteredQuery },
+  responses: [
+    {
+      status: 200,
+      description: "The counts per group, possibly none",
+      body: ThesisReport,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: reportErrors,
+});
+
+export const institutionThesisReportFilteredCsvGet = defineRoute({
+  id: "institution.thesis-report-filtered-csv.get",
+  method: "GET",
+  path: "/api/v1/institution/thesis-overview/report/filtered/csv",
+  inventory: "app/api/institution/thesis-overview/report/filtered/csv/route.ts",
+  access: "institution_admin",
+  summary: `The counts of institution.thesis-report-filtered.get as CSV, with the columns of institution.thesis-report-csv.get: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns dimension;group;startsOn;works;submitted;defended;courses;activeAssignments (a cell that does not apply is empty, a count hidden to protect a "<5" is x). ${FILTER_NOTE}`,
+  request: { query: filteredQuery },
+  responses: [
+    {
+      status: 200,
+      description: "the CSV bytes of the report",
+      contentType: "text/csv",
+      headers: ["content-disposition", "cache-control"],
+    },
+  ],
+  errors: reportErrors,
+});
+
+/** The columns of the CSV of the totals, in order. */
+export const THESIS_REPORT_TOTALS_COLUMNS = [
+  "academicYear",
+  "studyProgramme",
+  "works",
+  "submitted",
+  "defended",
+  "courses",
+  "activeAssignments",
+] as const;
+
+export const institutionThesisReportTotalsCsvGet = defineRoute({
+  id: "institution.thesis-report-totals-csv.get",
+  method: "GET",
+  path: "/api/v1/institution/thesis-overview/report/totals/csv",
+  inventory: "app/api/institution/thesis-overview/report/totals/csv/route.ts",
+  access: "institution_admin",
+  summary: `The totals of the report as one CSV row under a header row: UTF-8 with a byte order mark, semicolon between cells, CRLF line ends, columns ${THESIS_REPORT_TOTALS_COLUMNS.join(";")}. The row sums every work and course of the asked academic year (or of all years) and study programme (or all); academicYear and studyProgramme say what was asked, all when nothing was. A total below five is <5 and a total hidden to protect a "<5" elsewhere is x. ${FILTER_NOTE}`,
+  request: { query: filteredQuery },
+  responses: [
+    {
+      status: 200,
+      description: "the CSV bytes of the totals",
+      contentType: "text/csv",
+      headers: ["content-disposition", "cache-control"],
+    },
+  ],
+  errors: reportErrors,
+});
+
 export const thesisOverviewRoutes = [
   institutionThesisOverviewGet,
   institutionThesisReportGet,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportTotalsCsvGet,
 ] as const;

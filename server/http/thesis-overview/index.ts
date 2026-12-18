@@ -7,14 +7,20 @@ import { Value } from "@sinclair/typebox/value";
 import {
   THESIS_OVERVIEW_DEFAULT_LIMIT,
   institutionThesisOverviewGet,
+  THESIS_REPORT_TOTALS_COLUMNS,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportFilteredGet,
   institutionThesisReportGet,
+  institutionThesisReportTotalsCsvGet,
 } from "../../contracts/index.ts";
 import {
   createThesisOverviewStore,
   decodeThesisOverviewCursor,
   type ReportCount,
   type ThesisReport,
+  type ThesisReportQuery,
+  type ThesisReportTotals,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -52,17 +58,33 @@ function queryOf(url: string | undefined) {
   };
 }
 
-/** The report's query: only academicYear, at most once, like 2026/2027. Undefined is a bad query. */
-function reportYearOf(url: string | undefined): string | null | undefined {
+type ReportContract =
+  | typeof institutionThesisReportGet
+  | typeof institutionThesisReportCsvGet
+  | typeof institutionThesisReportFilteredGet
+  | typeof institutionThesisReportFilteredCsvGet
+  | typeof institutionThesisReportTotalsCsvGet;
+
+/**
+ * The report's query as the route's contract has it: academicYear (like
+ * 2026/2027) on every report route, and studyProgramme on the filtered and
+ * totals routes (SRV-IZVJESCA-USTANOVE-DODATAK); each at most once and no
+ * other. Undefined is a bad query.
+ */
+function reportQueryOf(
+  contract: ReportContract,
+  url: string | undefined,
+): ThesisReportQuery | undefined {
   const params = new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
   const keys = [...params.keys()];
-  if (keys.some((key) => key !== "academicYear") || keys.length > 1) return undefined;
+  if (new Set(keys).size !== keys.length) return undefined;
+  const query: Record<string, string> = Object.fromEntries(params);
+  // The query schema is closed: a key the route does not take is refused.
+  if (!Value.Check(contract.request.query, query)) return undefined;
   const year = params.get("academicYear");
-  if (year === null) return null;
-  if (!Value.Check(institutionThesisReportGet.request.query, { academicYear: year }))
-    return undefined;
   // The two years follow each other: 2026/2027, not 2026/2028.
-  return Number(year.slice(5)) === Number(year.slice(0, 4)) + 1 ? year : undefined;
+  if (year !== null && Number(year.slice(5)) !== Number(year.slice(0, 4)) + 1) return undefined;
+  return { academicYear: year, programme: params.get("studyProgramme") };
 }
 
 /** One CSV cell: formula-like text gets an apostrophe, then RFC 4180 quoting. */
@@ -124,34 +146,59 @@ export function thesisReportCsv(report: ThesisReport): string {
   return `﻿${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
 }
 
+/** The totals as CSV: a header row and one row; what was not narrowed says all. */
+export function thesisReportTotalsCsv(totals: ThesisReportTotals): string {
+  const rows: (string | number | null)[][] = [
+    [...THESIS_REPORT_TOTALS_COLUMNS],
+    [
+      totals.academicYear ?? "all",
+      totals.studyProgramme ?? "all",
+      count(totals.works),
+      count(totals.submitted),
+      count(totals.defended),
+      count(totals.courses),
+      count(totals.activeAssignments),
+    ],
+  ];
+  return `﻿${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
+}
+
+type ReportFormat = "json" | "csv" | "totals-csv";
+
 function reportRoute(
-  contract: typeof institutionThesisReportGet | typeof institutionThesisReportCsvGet,
+  contract: ReportContract,
   store: ReturnType<typeof createThesisOverviewStore>,
-  csv: boolean,
+  format: ReportFormat,
 ): Route {
   return {
     contract,
     async handle(request, response) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return refuse(response, 401, "unauthorized");
-      const year = reportYearOf(request.url);
+      const query = reportQueryOf(contract, request.url);
       try {
         // The database answers who may read before the query is judged (403
         // first); for a bad query that costs only the check of the role.
-        if (year === undefined) {
+        if (query === undefined) {
           await store.refuseBadQuery(token);
           return sendProblem(response, 422, "invalid_input");
         }
-        const body = await store.report(token, year);
+        const { report, totals } = await store.report(token, query);
         // The schema refuses any count from 1 to 4, for the CSV as for JSON.
         const success = institutionThesisReportGet.responses[0];
-        if (!Value.Check(success.body, body)) throw new Error("invalid thesis report result");
-        if (!csv) return sendJson(response, success.status, body);
-        const bytes = Buffer.from(thesisReportCsv(body), "utf8");
+        if (!Value.Check(success.body, report)) throw new Error("invalid thesis report result");
+        if (format === "json") return sendJson(response, success.status, report);
+        for (const value of Object.values(totals))
+          if (typeof value === "number" && value < 5)
+            throw new Error("invalid thesis report total");
+        const bytes = Buffer.from(
+          format === "csv" ? thesisReportCsv(report) : thesisReportTotalsCsv(totals),
+          "utf8",
+        );
         response.writeHead(200, {
           "content-type": "text/csv; charset=utf-8",
           "content-length": String(bytes.byteLength),
-          "content-disposition": 'attachment; filename="thesis-report.csv"',
+          "content-disposition": `attachment; filename="${format === "csv" ? "thesis-report" : "thesis-report-totals"}.csv"`,
           "cache-control": "no-store",
           "x-content-type-options": "nosniff",
         });
@@ -175,8 +222,11 @@ export function createThesisOverviewRoutesFor(
   const store = createThesisOverviewStore(main.withActor, reportWorkUnits);
   const contract = institutionThesisOverviewGet;
   return [
-    reportRoute(institutionThesisReportGet, store, false),
-    reportRoute(institutionThesisReportCsvGet, store, true),
+    reportRoute(institutionThesisReportGet, store, "json"),
+    reportRoute(institutionThesisReportCsvGet, store, "csv"),
+    reportRoute(institutionThesisReportFilteredGet, store, "json"),
+    reportRoute(institutionThesisReportFilteredCsvGet, store, "csv"),
+    reportRoute(institutionThesisReportTotalsCsvGet, store, "totals-csv"),
     {
       contract,
       async handle(request, response) {

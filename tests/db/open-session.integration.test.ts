@@ -161,6 +161,32 @@ describe("openSession over a ductus_auth login", () => {
     expect(await nameOf()).toEqual([]);
   });
 
+  // IDE-F1-SRV-AAI-SCOPE: the home scope is kept with the session and the
+  // person through the real fourteen-argument call; an unknown one is NULL
+  // and the login stands.
+  it("keeps the home scope with the session and the person, and NULL for an unknown one", async () => {
+    const openSession = createOpenSession(loginPool(AUTH_LOGIN));
+    const who = { subject: "sub-it-scope", uniqueId: `sara@${homeOrg}` };
+    const scopes = async (hash: Buffer) =>
+      (
+        await admin.query<{ session: string | null; account: string | null }>(
+          `SELECT s.home_scope AS session, u.home_scope AS account
+             FROM identity.session s JOIN identity.user_account u ON u.id = s.user_id
+            WHERE s.token_hash = $1`,
+          [hash],
+        )
+      ).rows;
+    const first = input({ ...who, homeScope: homeOrg });
+    expect((await openSession(first)).ok).toBe(true);
+    expect(await scopes(first.tokenHash)).toEqual([{ session: homeOrg, account: homeOrg }]);
+    for (const unknown of ["Not A Scope", "", null]) {
+      const next = input({ ...who, homeScope: unknown });
+      expect((await openSession(next)).ok).toBe(true);
+      expect(await scopes(next.tokenHash)).toEqual([{ session: null, account: null }]);
+    }
+    expect(await scopes(first.tokenHash)).toEqual([{ session: homeOrg, account: null }]);
+  });
+
   // DAN-474 (#1620 E1, E5): only the SHA-256 of the provider's sid is kept,
   // on the session it opened; one the database finds invalid is left out and
   // the login stands.

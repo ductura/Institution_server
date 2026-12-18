@@ -97,7 +97,7 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 
 **Provjereno 8. 12. 2026. na `main` @ `5e92cd61`** (SRV-STG-PRIPREMA-0912; PostgreSQL 17.7 kao na Renderu, prenosivi paket s `get.enterprisedb.com` preko HTTPS-a, SHA-256 zipa `2AACC055D9BAC49763AC0164759C13866BC0235123D7FFDBB6A6AAA20DC25D9A`; EDB uz paket ne objavljuje kontrolni zbroj. Klaster samo na `127.0.0.1`, samo izmišljeni podaci, poslije obrisan. Vlasnik baze `LOGIN CREATEROLE CREATEDB` bez superusera):
 
-- **Put staginga, 55f7f2bf → main:** koraci 3 i 4 s datotekama `55f7f2bf` i `dbmate up --strict` daju točno pretpostavljeno stanje (308 / `20261221090000`, 8 / `20261118020000`); stari seed (korak 6, `rolbypassrls` = `f`) prolazi. Zatim `migrator.sql` iz `main` i `migrate-locked.ts`: glavna baza 308 → 353, baza zapisa 8 → 9, bez greške. Novi seed (korak 6, `f`) dvaput prolazi; pravilo `teacher_role_event_owner` i prisilni RLS ostaju. Poslije seeda postoje `demo-operater` (admin), `demo-teacher` i `demo-teacher-2` (nastavnici), `demo-student` i `demo-student-2`, svi s issuerom staginga, te ustanove `demo-fakultet`, `demo-fakultet-b` i `demo-bez-prijave`, 4 kolegija i 5 zadataka.
+- **Put staginga, 55f7f2bf → main:** koraci 3 i 4 s datotekama `55f7f2bf` i `dbmate up --strict` daju točno pretpostavljeno stanje (308 / `20261221090000`, 8 / `20261118020000`); stari seed (korak 6, `rolbypassrls` = `f`) prolazi. Zatim `migrator.sql` iz `main` i `migrate-locked.ts`: glavna baza 308 → 353, baza zapisa 8 → 9, bez greške. Novi seed (korak 6, `f`) dvaput prolazi; pravilo `teacher_role_event_owner` i prisilni RLS ostaju. Poslije seeda postoje `demo-operater` (admin), `demo-teacher` i `demo-teacher-2` (nastavnici), `demo-student` i `demo-student-12`, svi s issuerom staginga, te ustanove `demo-fakultet`, `demo-fakultet-b` i `demo-bez-prijave`, 4 kolegija i 5 zadataka.
 - **Prazna baza → main:** korisnik `BYPASSRLS` (put `rolbypassrls = t` iz koraka 6): koraci 3–4, `migrate-locked` za sve tri baze daje 353 / `20261221760000`, 9 / `20261118030000` i 2 / `20261118160000`; seed dvaput zaredom bez greške, isti demo računi i uloge kao gore (7 računa na izdavatelju staginga, 2 admina, 2 nastavnika).
 - **Proba povratka** ([OPERATIONS.md](OPERATIONS.md) §4.2): `pnpm db:migration-drill 20261221090000` → `ok: true` (308 migracija do vrha staginga, 222 tablice i 314 izmišljenih redaka, kopija, migracija do `20261221760000`, vraćanje kopije daje istu shemu, retke i verzije). Trajanja: do vrha staginga 19,4 s, kopija 2,1 s, HEAD 2,0 s, vraćanje 8,4 s.
 - **Pravna baza:** `20261115130000_roles.sql` je u #1346 (PROD-PRAVNA-MIGR) izmijenjen nakon što je na stagingu primijenjen, ali samo unutar jednokratnog bloka `DO $$…$$` koji ne ostavlja trajni objekt. dbmate primijenjenu verziju preskače bez usporedbe sadržaja, a `release:migrate` datoteke uspoređuje samo s `migrations.sum`. Zato nema drifta, nema čekajućih pravnih migracija i nije potrebna nova migracija; pravna baza se pri prijelazu ne dira.
@@ -349,6 +349,34 @@ Kad Srce izda testni klijent (STG-AAI), na **ductura-institution-server-staging 
 
 Seed (korak 6) veže demo ustanove uz issuer lažnog pružatelja (`identity.institution_issuer`), a korisnici koji su se prijavili lažnim pružateljem nose taj issuer. Ti redci ostaju u bazi i nakon prelaska: prije ili uz prelazak ukloni ih ili zamijeni retcima testnog AAI@EduHr issuera (zaseban zadatak trake S-B, ne ručni SQL na produkciji). Dok postoje, usluga `ductura-fake-oidc-staging` ostaje **suspendirana, ne obrisana**, da njezina javna adresa (`*.onrender.com`) ne pripadne nekom drugom dok je baza stagea još vezana uz nju.
 
+### 5b. Premještaj računa `demo-student-2` (samo postojeće baze)
+
+Stariji seedovi imali su `demo-student-2` u `demo-fakultet` (Marko Ljubić). Sada je to `demo-student-12`, a `demo-student-2` je studentica FSB-a (`fsb.demo.ductus.test`). Na bazi koja već ima stari redak `open_session` za `demo-student-2` vraća ZD403 (račun je u drugoj ustanovi) i korak 6d pada, a ponovni korak 6 ne nalazi `demo-student-12`. Zato **prije koraka 6 (i ponovljenog 6) i 6d** jednom pokreni korak ispod. **Pokreni ga PRIJE ponovnog deploya usluge `ductura-fake-oidc-staging`:** nakon deploya lažni pružatelj izdaje `demo-student-2` kao studenticu FSB-a, a 5b tada preskoči redak (nema što premjestiti pod starim issuerom/ustanovom) pa 6d kasnije pada s ZD403. Siguran je za ponavljanje: mijenja samo redak kojem se poklapaju issuer, subjekt `demo-student-2` i ustanova `demo-fakultet`, i samo dok `demo-student-12` ne postoji; otvorene sesije tog računa zatvara. Na svježoj bazi ne mijenja ništa. `GRANT` i `REVOKE` su zasebne naredbe izvan transakcije koja radi `UPDATE`: **`REVOKE` pokreni uvijek, i kad `UPDATE` padne** (zato je zadnja naredba odvojena `;` a ne `&&`; ako pad prekine ljusku, pokreni je ručno). `UPDATE` ide u jednoj transakciji (`-1`, `ON_ERROR_STOP`), pa pri padu ne ostaje napola promijenjen redak.
+
+```sh
+export STG_OIDC_ISSUER='https://...'
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "GRANT ductus_identity TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q -v issuer="$STG_OIDC_ISSUER" <<'SQL'
+WITH moved AS (
+  UPDATE identity.user_account u
+     SET oidc_subject = 'demo-student-12',
+         hr_edu_person_unique_id = 'demo-student-12@demo.ductus.test'
+    FROM identity.institution i
+   WHERE i.id = u.institution_id AND i.slug = 'demo-fakultet'
+     AND u.oidc_issuer = :'issuer' AND u.oidc_subject = 'demo-student-2'
+     AND NOT EXISTS (SELECT 1 FROM identity.user_account x
+                      WHERE x.oidc_issuer = u.oidc_issuer AND x.oidc_subject = 'demo-student-12'
+                        AND x.institution_id = u.institution_id)
+  RETURNING u.id)
+UPDATE identity.session s SET closed_at = now(), close_reason = 'logout'
+  FROM moved WHERE s.user_id = moved.id AND s.closed_at IS NULL;
+SQL
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 -c "REVOKE ductus_identity FROM CURRENT_USER"
+```
+
+Lokalno isto vrijedi za bazu iz starog seeda (issuer `http://localhost:8090`), ili je dovoljno `pnpm db:reset`.
+
 ### 6. Izmišljeni podaci (seed)
 
 Seed su samo izmišljene ustanove, osobe, kolegiji i tekstovi iz `db/main/local/seed.sql` (računi `demo-*` lažnog pružatelja). Ide samo u staging, nikad u produkciju, i samo dok je prijava (b) lažna: pruža issuer lažnog pružatelja.
@@ -426,7 +454,7 @@ Na stagingu (korak 6, vlasnik bez superusera, zadana uloga `ductus_identity`) bl
 
 ### 6c. Bogati demo za prezentaciju (DEMO-BOGATO)
 
-`db/main/local/demo-bogato.sql` dodaje u `demo-fakultet` izmišljene podatke za prezentaciju: 16 kolegija (po četiri nositelja `demo-teacher`, `demo-teacher-2`, `demo-profesor`, `demo-docentica`; `demo-asistentica` asistira u tri), šest studenata s prijavom u svih 16 kolegija (`demo-student`, `demo-student-2`, `demo-student-8` do `demo-student-11`), 80 studenata bez prijave (`demo-popis-01` do `-80`, nema ih u lažnom pružatelju), veliki kolegij „Uvod u gradske studije” s 86 studenata u četiri grupe s po jednim nastavnikom, 17 zadataka s rokovima, četiri ispitna roka, 11 mentorstava četiri mentora, dva otvorena zahtjeva te teme, povjerenstva i faze završnih i diplomskih radova. Administrator objavljuje i pravilo fakulteta za seminarski rad (vrstu demo zadatka iz seeda: potiče se, lektura i pretraga literature, osnovna evidencija, bez uvoza; svi demo seminarski radovi su u tim granicama), ako to pravilo još nije objavljeno (QA-DEMO-CISTO). Ide **nakon** koraka 6 (traži administratora `demo-operater` i pravila završnih radova iz seeda), samo u staging, nikad u produkciju.
+`db/main/local/demo-bogato.sql` dodaje u `demo-fakultet` izmišljene podatke za prezentaciju: 16 kolegija (po četiri nositelja `demo-teacher`, `demo-teacher-2`, `demo-profesor`, `demo-docentica`; `demo-asistentica` asistira u tri), šest studenata s prijavom u svih 16 kolegija (`demo-student`, `demo-student-12`, `demo-student-8` do `demo-student-11`), 80 studenata bez prijave (`demo-popis-01` do `-80`, nema ih u lažnom pružatelju), veliki kolegij „Uvod u gradske studije” s 86 studenata u četiri grupe s po jednim nastavnikom, 17 zadataka s rokovima, četiri ispitna roka, 11 mentorstava četiri mentora, dva otvorena zahtjeva te teme, povjerenstva i faze završnih i diplomskih radova. Administrator objavljuje i pravilo fakulteta za seminarski rad (vrstu demo zadatka iz seeda: potiče se, lektura i pretraga literature, osnovna evidencija, bez uvoza; svi demo seminarski radovi su u tim granicama), ako to pravilo još nije objavljeno (QA-DEMO-CISTO). Ide **nakon** koraka 6 (traži administratora `demo-operater` i pravila završnih radova iz seeda), samo u staging, nikad u produkciju.
 
 Svaki redak upisuje funkcija aplikacije pod sesijom izmišljenog računa, pa ne treba `BYPASSRLS` ni privremeno pravilo kao demo blok seeda: vlasnik baze bez superusera radi kao u koraku 6, sa zadanom ulogom `ductus_identity`.
 
@@ -458,6 +486,31 @@ psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
 ```
 
 `REVOKE` pokreni i kad naredba ili provjera padne. Postupak je 9. 12. 2026. dvaput prošao lokalno (PostgreSQL 17, superuser), a na svježoj bazi nakon seeda prvi put kao vlasnik bez superusera i bez `BYPASSRLS` sa zadanom ulogom `ductus_identity` (naredba gore, provjera 16|80|4|13|4). Novi računi (`demo-profesor`, `demo-docentica`, `demo-asistentica`, `demo-student-8` do `-11`) prijavljuju se na stagingu tek kad se `ductura-fake-oidc-staging` ponovno objavi s novim `packages/test-fakes/oidc/accounts.ts`; podaci u bazi ne ovise o tome.
+
+### 6d. FSB demo za studenticu 2 (DEMO-FSB)
+
+`db/main/local/demo-fsb.sql` dodaje treću izmišljenu ustanovu `fsb` (Fakultet strojarstva i brodogradnje, Sveučilište u Zagrebu, `aai_home_org` `fsb.demo.ductus.test`) s administraticom `demo-fsb-admin`, nastavnicima `demo-fsb-nastavnik`, `demo-fsb-nastavnica` i `demo-fsb-docent`, šest kolegija (Nauka o čvrstoći, Termodinamika, Mehanika fluida, Elementi konstrukcija, Tehnologija materijala, Brodske konstrukcije) sa zadacima i rokovima, ispitnim rokovima te mentorstvom završnog rada za `demo-student-2` (Marta Kotlić). Ustanova proizlazi iz matične organizacije računa u lažnom pružatelju (`fsb.demo.ductus.test`), ne iz koda. Ide nakon koraka 6, samo u staging. Staging pružatelj `ductura-fake-oidc-staging` treba ponovno objaviti s novim `accounts.ts`. Datoteka sadrži issuer dvaput, pa je provjera zamjene `== 2`:
+
+```sh
+export STG_OIDC_ISSUER='https://...'
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "GRANT ductus_identity, ductus_evidence, ductus_auth, ductus_app TO CURRENT_USER WITH INHERIT FALSE, SET TRUE"
+{
+  echo "CREATE POLICY stg_seed_admin ON audit.teacher_role_event AS PERMISSIVE FOR INSERT TO ductus_identity WITH CHECK (role = 'admin');"
+  sed -e '/^\\set ON_ERROR_STOP on$/,/^\\endif$/d' db/main/local/demo-fsb.sql \
+    | perl -0pe '
+        s{INSERT INTO evidence\.domain .*?;\n}{SELECT id AS stg_institution FROM identity.institution WHERE slug = \x27fsb\x27 \\gset\nSET ROLE ductus_evidence;\nINSERT INTO evidence.domain (institution_id, region)\nSELECT :\x27stg_institution\x27, \x27local\x27\n WHERE NOT EXISTS (SELECT 1 FROM evidence.domain WHERE institution_id = :\x27stg_institution\x27);\nRESET ROLE;\n}s or die "evidence.domain not found\n";
+        s{\x27http://localhost:8090\x27}{\x27$ENV{STG_OIDC_ISSUER}\x27}g == 2 or die "issuer count\n";'
+  echo "RESET ROLE;"
+  echo "DROP POLICY stg_seed_admin ON audit.teacher_role_event;"
+} | PGOPTIONS='-c role=ductus_identity' psql "$STG_MAIN_OWNER_URL" -1 -v ON_ERROR_STOP=1 -q
+psql "$STG_MAIN_OWNER_URL" -v ON_ERROR_STOP=1 \
+  -c "REVOKE ductus_identity, ductus_evidence, ductus_auth, ductus_app FROM CURRENT_USER"
+```
+
+Pravilo `stg_seed_admin` i `evidence.domain` kroz `ductus_evidence` i `\gset` rade kao u koraku 6 za vlasnika s `rolbypassrls = f` (Render): administratoricu `demo-fsb-admin` smije upisati samo uloga s `BYPASSRLS` ili to privremeno pravilo, a `ductus_evidence` ne čita `identity`. Sve je u jednoj transakciji (`-1`), pa pad vraća i pravilo. `REVOKE` pokreni i kad naredba padne.
+
+Uloge se dodjeljuju i oduzimaju kao u koraku 6c. Račun `demo-student-2` više nije u `demo-fakultet`: njegovo mjesto tamo zauzima `demo-student-12` (Marko Ljubić).
 
 ### 7. Provjera
 

@@ -17,7 +17,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -34,11 +34,11 @@
           "topic": "Metoda istraživanja",
           "closing": {
             "by": "teacher",
-            "reason": "Izmišljeni razlog: termin je zauzet.",
+            "reason": "Razlog: termin je zauzet.",
             "at": "2026-11-23T12:00:00.000Z"
           },
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -81,7 +81,7 @@
             "at": "2026-11-23T12:00:00.000Z"
           },
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -104,7 +104,7 @@
         },
         "body": {
           "action": "cancel",
-          "reason": "Izmišljeni razlog: putovanje."
+          "reason": "Razlog: putovanje."
         }
       },
       "response": {
@@ -121,11 +121,11 @@
           "topic": "Metoda istraživanja",
           "closing": {
             "by": "teacher",
-            "reason": "Izmišljeni razlog: putovanje.",
+            "reason": "Razlog: putovanje.",
             "at": "2026-11-23T12:00:00.000Z"
           },
           "preparation": {
-            "text": "Izmišljena priprema: dovršen pregled literature, pitanje o metodi.",
+            "text": "Priprema: dovršen pregled literature, pitanje o metodi.",
             "changedParagraphs": 4,
             "resolvedComments": 2
           }
@@ -148,7 +148,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -180,7 +180,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -212,7 +212,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -243,7 +243,7 @@
           "content-type": "application/json",
           "content-length": "8193"
         },
-        "rawBody": "{\"action\":\"decline\",\"reason\":\"Izmi\\u0161ljeni razlog: termin je zauzet.\"}"
+        "rawBody": "{\"action\":\"decline\",\"reason\":\"Razlog: termin je zauzet.\"}"
       },
       "response": {
         "status": 413,
@@ -273,7 +273,7 @@
           "content-type": "application/json",
           "content-length": "93"
         },
-        "rawBody": "{\"action\":\"decline\",\"reason\":\"Izmi\\u0161ljeni razlog: termin je zauzet.\"}"
+        "rawBody": "{\"action\":\"decline\",\"reason\":\"Razlog: termin je zauzet.\"}"
       },
       "response": {
         "status": 408,
@@ -305,7 +305,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -338,7 +338,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -399,7 +399,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -429,7 +429,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"action\":\"decline\",\"reason\":\"Izmi\\u0161ljeni razlog: termin je zauzet.\"}"
+        "rawBody": "{\"action\":\"decline\",\"reason\":\"Razlog: termin je zauzet.\"}"
       },
       "response": {
         "status": 415,
@@ -458,7 +458,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"action\":\"decline\",\"reason\":\"Izmi\\u0161ljeni razlog: termin je zauzet.\""
+        "rawBody": "{\"action\":\"decline\",\"reason\":\"Razlog: termin je zauzet.\""
       },
       "response": {
         "status": 400,
@@ -489,7 +489,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet.",
+          "reason": "Razlog: termin je zauzet.",
           "unknown": "x"
         }
       },
@@ -522,7 +522,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -554,7 +554,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -586,7 +586,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {
@@ -618,7 +618,7 @@
         },
         "body": {
           "action": "decline",
-          "reason": "Izmišljeni razlog: termin je zauzet."
+          "reason": "Razlog: termin je zauzet."
         }
       },
       "response": {

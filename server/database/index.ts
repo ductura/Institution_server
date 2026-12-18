@@ -86,6 +86,14 @@ export {
   type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingStore,
+  type OffboardingOutcome,
+  type PersonOffboardingStore,
+} from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
@@ -98,6 +106,8 @@ export {
   type ReportCount,
   shapeReport,
   type ThesisReport,
+  type ThesisReportQuery,
+  type ThesisReportTotals,
   decodeThesisOverviewCursor,
   encodeThesisOverviewCursor,
   type ThesisOverviewStore,
@@ -661,6 +671,14 @@ export {
   type DeadlineExtensionsSome,
 } from "./deadline-extensions/index.ts";
 export {
+  createTeamDeadlineGrants,
+  type TeamDeadlineGrant,
+  type TeamDeadlineGrantInput,
+  type TeamDeadlineGrantList,
+  type TeamDeadlineGrantResult,
+  type TeamDeadlineGrants,
+} from "./deadline-extensions/index.ts";
+export {
   createExtensionRequests,
   type ExtensionRequest,
   type ExtensionRequestCreate,
@@ -839,10 +857,15 @@ export {
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
+  createWorkRubricAid,
   type AssessmentDraftItem,
   type AssessmentPublicationInput,
   type ExerciseRubricPublicationInput,
   type WorkGradeInput,
+  type WorkRubricAidEntry,
+  type WorkRubricAidExample,
+  type WorkRubricAidRefusal,
+  type WorkRubricAidStore,
   type WorkRubricLevel,
   type WorkRubricMark,
   type WorkRubricMarks,
@@ -1012,6 +1035,7 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  type LektaEdit,
   ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
   type OriginCompositionSecondOutcome,
@@ -1208,6 +1232,13 @@ export {
   type TeacherDefenceQuestions,
 } from "./teacher-defence-questions/index.ts";
 export {
+  createWorkDefence,
+  DEFENCE_KINDS,
+  type DefenceAct,
+  type DefenceEvent,
+  type WorkDefence,
+} from "./work-defence/index.ts";
+export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
   type Assessment as WorkingCriterionAssessment,
@@ -1221,6 +1252,7 @@ export {
   type TeacherPrivateNotes,
 } from "./teacher-private-notes/index.ts";
 export { createStudioExchange, type ExchangeLane } from "./studio-exchange/index.ts";
+export { createStudioAssessments } from "./studio-assessment/index.ts";
 export {
   createTeacherStudio,
   isTeacherStudioState,
@@ -1231,6 +1263,27 @@ export {
   type ReadChapter,
   type TeacherReadingProgress,
 } from "./teacher-reading-progress/index.ts";
+export {
+  createTeacherVersionReadingProgress,
+  type TeacherVersionReadingProgress,
+} from "./teacher-version-reading-progress/index.ts";
+export {
+  createConsultationMinutes,
+  type ConfirmAnswer,
+  type ConfirmedMinutes,
+  type ConsultationMinutes,
+  type ListConfirmationsAnswer,
+  type ListedConfirmation,
+  type MinutesAnswer,
+  type MinutesCopy,
+} from "./consultation-minutes/index.ts";
+export {
+  createTeacherSubmissionVersion,
+  roundOf,
+  type SubmissionEvent,
+  type SubmissionVersionOutcome,
+  type TeacherSubmissionVersion,
+} from "./teacher-submission-version/index.ts";
 export {
   createTeacherTextNotes,
   type StudentTextNote,
@@ -1648,6 +1701,11 @@ export {
   type PrepareImportInput,
 } from "./import/index.ts";
 export {
+  createImportSizeContextReader,
+  type ImportSizeContext,
+  type ImportSizeContextReader,
+} from "./import/index.ts";
+export {
   createMilestoneVersions,
   type MilestoneVersions,
   type MilestoneVersionRefusal,
@@ -1665,6 +1723,12 @@ export {
   type MilestoneCloudSourceRefusal,
 } from "./milestone-cloud-sources/index.ts";
 export { createCourseAggregateReader } from "./course-aggregate/index.ts";
+export {
+  createReviewFlagsReader,
+  type ReviewFlagFacts,
+  type ReviewFlagsRead,
+  type ReviewFlagsReader,
+} from "./review-flags/index.ts";
 export { createStudentDeadlineHistoryReader } from "./student-deadline-history.ts";
 export {
   createPilotMetricsReader,
@@ -1805,6 +1869,18 @@ export {
   type WorkAccessTrailFilter,
   type WorkAccessTrailResult,
 } from "./access-log/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution, for server/http/access-list.
+export {
+  ACCESS_LIST_ROLE_ORDER,
+  accessListRowOf,
+  compareAccessListRows,
+  createAccessListReader,
+  type AccessListName,
+  type AccessListPerson,
+  type AccessListReader,
+  type AccessListResult,
+  type AccessListRow,
+} from "./access-list/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,
