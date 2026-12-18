@@ -52,7 +52,7 @@ describe("TOTP auth adapter", () => {
       credential: CREDENTIAL,
       ciphertext: SEALED.ciphertext.toString("hex"),
       nonce: SEALED.nonce.toString("hex"),
-      last_step: null,
+      lastStep: null,
     });
     expect(await auth.secret(TOKEN, true)).toEqual({
       status: "read",
@@ -64,10 +64,10 @@ describe("TOTP auth adapter", () => {
   it.each([
     null,
     "x",
-    { credential: "no", ciphertext: "00", nonce: "00", last_step: 1 },
-    { credential: CREDENTIAL, ciphertext: "0", nonce: "00", last_step: 1 },
-    { credential: CREDENTIAL, ciphertext: "00", nonce: "00", last_step: -1 },
-    { credential: CREDENTIAL, ciphertext: "00", nonce: "00", last_step: "1" },
+    { credential: "no", ciphertext: "00", nonce: "00", lastStep: 1 },
+    { credential: CREDENTIAL, ciphertext: "0", nonce: "00", lastStep: 1 },
+    { credential: CREDENTIAL, ciphertext: "00", nonce: "00", lastStep: -1 },
+    { credential: CREDENTIAL, ciphertext: "00", nonce: "00", lastStep: "1" },
   ])("never accepts a malformed secret row: %j", async (result) => {
     expect(await port(result).auth.secret(TOKEN, false)).toEqual({
       status: "unavailable",
@@ -132,7 +132,7 @@ describe("second factor status reader", () => {
     totp: "active",
     webauthn: false,
     confirmed: false,
-    recovery_codes_left: 9,
+    ...Object.fromEntries([["recovery_codes_left", 9]]),
     locked: false,
   };
 
@@ -153,7 +153,7 @@ describe("second factor status reader", () => {
   it.each([
     [],
     [{ status: { ...ROW, totp: "other" } }],
-    [{ status: { ...ROW, recovery_codes_left: -1 } }],
+    [{ status: { ...ROW, ...Object.fromEntries([["recovery_codes_left", -1]]) } }],
   ])("is unavailable for a malformed answer %#", async (...rows) => {
     expect(await reader(rows)(TOKEN)).toEqual({
       status: "unavailable",

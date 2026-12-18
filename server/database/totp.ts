@@ -2,8 +2,6 @@ import { createHash } from "node:crypto";
 
 import type { Pool } from "pg";
 
-import type { SealedSecret } from "../session/index.ts";
-
 import type { WithActor } from "./with-actor.ts";
 
 // IDE-2FA-SRV: TOTP as a second factor of teachers and administrators, never
@@ -14,6 +12,9 @@ import type { WithActor } from "./with-actor.ts";
 export type TotpRefusal = "unauthenticated" | "forbidden" | "locked" | "invalid" | "replayed";
 type Unavailable = { readonly status: "unavailable"; readonly reason: string };
 type Result<T> = T | { readonly status: TotpRefusal } | Unavailable;
+
+/** AES-256-GCM sealed secret, as session/sealTotpSecret makes it (database does not import session). */
+export type SealedSecret = { readonly ciphertext: Buffer; readonly nonce: Buffer };
 
 export type TotpSecretRow = {
   readonly credentialId: string;
@@ -85,7 +86,7 @@ export const TOTP_SQL = Object.freeze({
   // A set-returning function cannot stand in CASE: one row as jsonb, bytes in hex.
   secret: guarded(`(SELECT pg_catalog.jsonb_build_object(
                 'credential', t.credential, 'ciphertext', pg_catalog.encode(t.ciphertext, 'hex'),
-                'nonce', pg_catalog.encode(t.nonce, 'hex'), 'last_step', t.last_step)
+                'nonce', pg_catalog.encode(t.nonce, 'hex'), 'lastStep', t.last_step)
               FROM identity.totp_secret_for_session($1::bytea,$2::boolean) t)`),
   confirm: guarded("identity.confirm_totp_session($1::bytea,$2::uuid,$3::bigint,$4::bytea[])"),
   fail: guarded("identity.record_totp_failure($1::bytea,$2::uuid)"),
@@ -132,7 +133,7 @@ async function call<T>(
 
 function secretRow(value: unknown): { status: "read"; row: TotpSecretRow } | undefined {
   if (typeof value !== "object" || value === null) return undefined;
-  const { credential, ciphertext, nonce, last_step: lastStep } = value as Record<string, unknown>;
+  const { credential, ciphertext, nonce, lastStep } = value as Record<string, unknown>;
   if (typeof credential !== "string" || !UUID.test(credential)) return undefined;
   if (typeof ciphertext !== "string" || !HEX.test(ciphertext)) return undefined;
   if (typeof nonce !== "string" || !HEX.test(nonce)) return undefined;
