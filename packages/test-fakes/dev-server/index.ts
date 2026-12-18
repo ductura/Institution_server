@@ -140,6 +140,7 @@ import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
+import { PERSON_OFFBOARDING_HANDLERS } from "./person-offboarding-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
@@ -221,6 +222,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTOR_NOTES_HANDLERS,
   ...MENTOR_WORKING_STYLE_HANDLERS,
   ...MENTORSHIP_TRANSFER_HANDLERS,
+  ...PERSON_OFFBOARDING_HANDLERS,
   ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,

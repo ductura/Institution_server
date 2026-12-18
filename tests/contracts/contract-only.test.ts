@@ -29,6 +29,7 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createInstitutionGroupRoutesFor,
@@ -584,6 +585,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createMentorshipTransferRoutesFor(databases.main)",
     ids: NF_A_MENTOR_PRIJENOS,
     routes: () => createMentorshipTransferRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
+    // PRISTUP-ODLAZAK-SRV: the administrator offboards a person who leaves the institution.
+    call: "...createPersonOffboardingRoutesFor(databases.main)",
+    ids: ["institution.person-offboarding.post"],
+    routes: () => createPersonOffboardingRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createMentorSubstitutionRoutesFor(databases.main)",
@@ -1788,6 +1795,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
+      "institution.person-offboarding.post",
       ...NF_A_MENTOR_ZAMJENA,
       "institution.course-assignments.post",
       "institution.assignment-versions.post",

@@ -284,7 +284,7 @@ SELECT is(left(pg_temp.as_owner(format($$ INSERT INTO audit.institution_admin_ev
   VALUES (%s, %s, %s, %L, %L, {iva}, now()) RETURNING 'written' $$, v.inst, v.role_id, v.person, v.role, v.kind)), 6), v.code, v.why)
 FROM (VALUES
   (1, '{fak_a}', '{marko_office}', '{marko}', 'admin', 'appointed', '23505:', 'a second appointed row for one role row is refused'),
-  (2, '{fak_a}', '{marko_office}', '{marko}', 'admin', 'revoked', '23514:', 'a kind outside the list is refused'),
+  (2, '{fak_a}', '{marko_office}', '{marko}', 'admin', 'confirmed', '23514:', 'a kind outside the list is refused'),
   (3, '{fak_a}', '{vesna_teacher}', '{vesna}', 'teacher', 'appointed', '23514:', 'a teacher role is refused'),
   (4, '{fak_a}', '{vesna_teacher}', '{vesna}', 'admin', 'appointed', '23503:', 'a teacher row named as administrator is refused'),
   (5, '{fak_a}', '{lea_row}', '{marko}', 'admin', 'appointed', '23503:', 'another person and institution for a role row is refused'),

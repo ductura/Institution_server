@@ -12,6 +12,7 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  personOffboardingRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -529,6 +530,8 @@ export {
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
 } from "./routes/index.ts";
+// PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
+export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -1067,6 +1070,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...personOffboardingRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,

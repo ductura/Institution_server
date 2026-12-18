@@ -28,13 +28,13 @@ const EXPECTED: [SessionTransition, string, Record<string, unknown>][] = [
   [{ to: "active", secondFactor: true }, "session.created", { secondFactor: true }],
   [{ to: "interrupted", reason: "idle" }, "session.expired", { reason: "idle" }],
   [{ to: "ended", reason: "expired" }, "session.expired", { reason: "absolute" }],
-  ...(["institution_changed", "issuer_removed", "operator", "superseded"] as const).map(
-    (reason): [SessionTransition, string, Record<string, unknown>] => [
-      { to: "interrupted", reason },
-      "session.revoked",
-      { reason },
-    ],
-  ),
+  ...(
+    ["institution_changed", "issuer_removed", "operator", "superseded", "role_changed"] as const
+  ).map((reason): [SessionTransition, string, Record<string, unknown>] => [
+    { to: "interrupted", reason },
+    "session.revoked",
+    { reason },
+  ]),
   ...(["logout", "logout_all", "backchannel_logout"] as const).map(
     (reason): [SessionTransition, string, Record<string, unknown>] => [
       { to: "ended", reason },

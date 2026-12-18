@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 GRANT USAGE ON SCHEMA public TO ductus_app, ductus_auth;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO ductus_app, ductus_auth;
 
-SELECT plan(43);
+SELECT plan(44);
 
 INSERT INTO identity.institution (id, slug, aai_home_org) VALUES
   ('00000000-0000-4000-8000-00000000000a', 'test-a', 'a.example'),
@@ -111,6 +111,12 @@ SELECT ok(
                         WHERE c.conrelid = 'identity.session'::regclass AND c.conname = 'session_close_reason_check'))
     LIKE '%superseded%',
   'superseded is an allowed close reason'
+);
+SELECT ok(
+  pg_get_constraintdef((SELECT c.oid FROM pg_constraint c
+                        WHERE c.conrelid = 'identity.session'::regclass AND c.conname = 'session_close_reason_check'))
+    LIKE '%role_changed%',
+  'role_changed (PRISTUP-ODLAZAK-SRV) is an allowed close reason'
 );
 
 -- 2. Five live sessions in one statement are all kept: each firing counts
