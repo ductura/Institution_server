@@ -134,14 +134,14 @@ $$;
 REVOKE ALL ON FUNCTION app.team_submission_principal(uuid, uuid) FROM PUBLIC;
 
 -- The same for a document: the holder when it is the team's document of the
--- user's current team, else the user. The institution is the user's own.
+-- user's current team, else the user. Current membership of the document's
+-- team already pins the document to the user's institution.
 CREATE FUNCTION app.team_submission_principal_of_document(p_document_id text, p_user_id uuid)
 RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT coalesce(
     (SELECT t.holder_id FROM evidence.team_document t
-      JOIN identity.user_account u ON u.id = p_user_id AND u.institution_id = t.institution_id
       WHERE t.document_id = p_document_id
         AND app.shared_document_team_of(t.assignment_id, p_user_id) = t.team_id),
     p_user_id)
