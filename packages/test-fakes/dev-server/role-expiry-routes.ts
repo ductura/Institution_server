@@ -13,7 +13,7 @@ const ROLES: Readonly<Record<string, Role | undefined>> = {
 const EXPIRIES = new WeakMap<object, Map<string, string>>();
 
 export const ROLE_EXPIRY_HANDLERS: Handlers = {
-  "institution.role-expiry.post": ({ state, account, params, body }) => {
+  "institution.role-expiry.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
     const role = ROLES[params.role];
@@ -23,7 +23,7 @@ export const ROLE_EXPIRY_HANDLERS: Handlers = {
     const person = state.accounts.find((a) => a.id === userId);
     if (person === undefined || !person.roles.includes(role)) return { error: "not_found" };
     const { expiresAt, reason } = body;
-    if (expiresAt !== null && Date.parse(expiresAt) <= Date.now())
+    if (expiresAt !== null && Date.parse(expiresAt) <= now.getTime())
       return { error: "invalid_input" };
     const kept = EXPIRIES.get(state) ?? new Map<string, string>();
     EXPIRIES.set(state, kept);

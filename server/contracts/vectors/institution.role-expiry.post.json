@@ -16,7 +16,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -46,7 +46,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -106,7 +106,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -138,7 +138,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -170,7 +170,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -201,7 +201,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -323,7 +323,7 @@
           "content-length": "-1"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -356,7 +356,7 @@
           "content-length": "99"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -447,7 +447,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": " Zamjena"
         }
       },
@@ -479,7 +479,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -511,7 +511,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -543,7 +543,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -575,7 +575,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -607,7 +607,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
@@ -639,7 +639,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28",
+          "expiresAt": "2099-02-28",
           "reason": null
         }
       },
@@ -671,7 +671,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "expiresAt": "2027-02-28T23:00:00.000Z",
+          "expiresAt": "2099-02-28T23:00:00.000Z",
           "reason": "Zamjena do kraja semestra"
         }
       },
