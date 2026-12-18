@@ -663,6 +663,14 @@ export {
   type DeadlineExtensionsSome,
 } from "./deadline-extensions/index.ts";
 export {
+  createTeamDeadlineGrants,
+  type TeamDeadlineGrant,
+  type TeamDeadlineGrantInput,
+  type TeamDeadlineGrantList,
+  type TeamDeadlineGrantResult,
+  type TeamDeadlineGrants,
+} from "./deadline-extensions/index.ts";
+export {
   createExtensionRequests,
   type ExtensionRequest,
   type ExtensionRequestCreate,
