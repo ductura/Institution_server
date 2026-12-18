@@ -67,7 +67,7 @@ SELECT is(pg_temp.auth('ana', $$ SELECT identity.confirm_totp_session({h}, {c3}:
 SELECT is(pg_temp.ask('ana', 'SELECT app.operator_session_state()'), 'confirmed',
   'the TOTP refresh left the WebAuthn proof in place');
 UPDATE identity.session_webauthn_confirmation SET confirmed_at = clock_timestamp() - interval '16 minutes',
-  expires_at = clock_timestamp() - interval '1 minute'
+  expires_at = clock_timestamp() - interval '2 minutes'
  WHERE factor_kind = 'webauthn' AND session_id = (SELECT id FROM identity.session s WHERE s.user_id = pg_temp.id('ana') AND s.closed_at IS NULL
                                                     AND s.expires_at > now());
 SELECT is(pg_temp.ask('ana', 'SELECT app.operator_session_state()'), 'unconfirmed',

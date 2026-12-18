@@ -25,6 +25,11 @@ INSERT INTO ref VALUES ('c1', '00000000-0000-4000-8000-0000000000f1'), ('c2', '0
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole,
   c.relname || ' has forced RLS and the identity owner')
   FROM pg_class c WHERE c.oid IN ('identity.totp_credential'::regclass, 'identity.totp_recovery_code'::regclass);
+SELECT is((SELECT string_agg(tablename || ' ' || policyname || ' ' || cmd || ' ' || array_to_string(roles, ','), ' | '
+                     ORDER BY tablename) FROM pg_policies
+             WHERE schemaname = 'identity' AND tablename IN ('totp_credential', 'totp_recovery_code')),
+  'totp_credential totp_credential_owner ALL ductus_identity | totp_recovery_code totp_recovery_code_owner ALL ductus_identity',
+  'only the owner has a policy');
 SELECT is_empty($$ SELECT r.rolname || ' ' || p.priv || ' ' || t.tab
                      FROM (SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'ductus\_%' UNION ALL SELECT 'public') r
                     CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) p (priv)
@@ -144,6 +149,8 @@ SELECT is(left(pg_temp.auth('marko', $$ SELECT identity.record_totp_failure({h},
 
 SELECT is(left(pg_temp.ask(a.name, 'SELECT app.my_second_factor()::text'), 5), 'ZD401', a.name || ' has no status')
 FROM (VALUES ('anon'), ('unknown'), ('closed'), ('expired')) a (name);
+SELECT is(pg_temp.state('iva', 'required') || ' ' || pg_temp.state('vesna', 'required'), 'true false',
+  'a factor is reported as required for an administrator, not for a teacher');
 SELECT is(pg_temp.state('tomo', 'totp') || ' ' || pg_temp.state('tomo', 'required'), 'none false',
   'a student of the other institution has no factor and none is required');
 
