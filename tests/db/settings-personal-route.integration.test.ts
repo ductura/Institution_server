@@ -200,6 +200,12 @@ const PRIVACY = [
   "editor.focus_default=false default",
   "editor.word_count=true default",
   "editor.reading_rate=1 default",
+  // POST-SRV-NASTAVNIK-ZADANO: the teacher's defaults come last.
+  "teacher.default_deadline_days=7 default",
+  "teacher.default_deadline_hour=23 default",
+  "teacher.default_late=ne_prima default",
+  "teacher.review_start=prvi_neprocitani default",
+  "teacher.submission_notify=svaka default",
 ];
 // The display and accessibility keys (POST-SRV-PRIKAZ-KLJUCEVI) are never written here either.
 const DISPLAY = [
@@ -332,4 +338,70 @@ it("refuses a wrong set before the database, and without a live session", async 
   expect(shown((await (await get("admin")).json()) as State)).toEqual(own(true, true));
   const unknown = `__Host-ductus_session=${randomBytes(32).toString("base64url")}`;
   expect((await fetch(url(), { headers: { cookie: unknown } })).status).toBe(401);
+});
+
+// POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026.): only a caller with the
+// confirmed teacher role writes a teacher.* key. Anyone else, a pending
+// teacher among them, is refused before the database, the whole set with it,
+// and nothing changes. The contract of the route has no 403 for this
+// (contracts:breaking), so the refusal is its 422.
+it("lets only a confirmed teacher write the teacher's own defaults", async () => {
+  // The engineer is a teacher not yet confirmed: the role row alone is not enough.
+  await admin.query(
+    `INSERT INTO institution.institution_role (institution_id, user_id, role)
+     VALUES ($1, $2, 'teacher')`,
+    [inst.a, user.engineer],
+  );
+  const rowsOf = async () =>
+    (
+      await admin.query<{ user_id: string; key: string }>(
+        `SELECT user_id, key FROM settings.value
+          WHERE level = 'personal' AND institution_id = ANY ($1) ORDER BY user_id, key`,
+        [Object.values(inst)],
+      )
+    ).rows;
+  const before = await rowsOf();
+  for (const person of ["student", "admin", "engineer", "otherStudent"] as const) {
+    for (const values of [
+      [{ key: "teacher.default_deadline_days", value: 14 }],
+      [{ key: "teacher.review_start", value: null }],
+      [
+        { key: "display.reduced_motion", value: true },
+        { key: "teacher.submission_notify", value: "sazetak" },
+      ],
+    ]) {
+      const refused = await patch(person, values);
+      expect(refused.status, `${person} ${JSON.stringify(values)}`).toBe(422);
+      expect(((await refused.json()) as { code: string }).code).toBe("invalid_input");
+    }
+  }
+  expect(await rowsOf()).toEqual(before);
+  const saved = await patch("teacher", [
+    { key: "teacher.default_deadline_days", value: 14 },
+    { key: "teacher.default_deadline_hour", value: 0 },
+    { key: "teacher.default_late", value: "prima_s_oznakom" },
+  ]);
+  expect(saved.status).toBe(200);
+  const body = (await saved.json()) as State;
+  expect(body.changed).toEqual([
+    "teacher.default_deadline_days",
+    "teacher.default_deadline_hour",
+    "teacher.default_late",
+  ]);
+  expect(shown(body).filter((line) => line.startsWith("teacher."))).toEqual([
+    "teacher.default_deadline_days=14 personal",
+    "teacher.default_deadline_hour=0 personal",
+    "teacher.default_late=prima_s_oznakom personal",
+    "teacher.review_start=prvi_neprocitani default",
+    "teacher.submission_notify=svaka default",
+  ]);
+  // A teacher's value outside its limits is still the catalogue's refusal.
+  expect(
+    (await patch("teacher", [{ key: "teacher.default_deadline_days", value: 121 }])).status,
+  ).toBe(422);
+  // The teacher removes a row, and the default holds again.
+  const removed = (await (
+    await patch("teacher", [{ key: "teacher.default_late", value: null }])
+  ).json()) as State;
+  expect(removed.changed).toEqual(["teacher.default_late"]);
 });

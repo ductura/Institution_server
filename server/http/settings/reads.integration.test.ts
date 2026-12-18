@@ -136,6 +136,11 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "editor.focus_default", value: false, source: "default", bound: null },
       { key: "editor.word_count", value: true, source: "default", bound: null },
       { key: "editor.reading_rate", value: "1", source: "default", bound: null },
+      { key: "teacher.default_deadline_days", value: 7, source: "default", bound: null },
+      { key: "teacher.default_deadline_hour", value: 23, source: "default", bound: null },
+      { key: "teacher.default_late", value: "ne_prima", source: "default", bound: null },
+      { key: "teacher.review_start", value: "prvi_neprocitani", source: "default", bound: null },
+      { key: "teacher.submission_notify", value: "svaka", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [

@@ -3,16 +3,26 @@
 // against the route's contract and the settings catalogue before the port is
 // called, so nothing the catalogue refuses reaches the database. Who may
 // write which level, and the bounds of higher levels, the database decides
-// (settings.set_value, DAN-801).
+// (settings.set_value, DAN-801). A key of the teacher.* prefix
+// (POST-SRV-NASTAVNIK-ZADANO) is written only by a caller with the confirmed
+// teacher role at the own institution (institution.actor_has_role('teacher')):
+// for anyone else the write is refused with SETTING_TEACHER_ROLE_REQUIRED
+// before the port, and nothing is written.
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
-import type { SettingsWriteOutcome, SettingsWriter, SettingWriteInput } from "../database/index.ts";
+import type {
+  SettingsWriteOutcome,
+  SettingsWriter,
+  SettingWriteInput,
+  TeacherAccessReader,
+} from "../database/index.ts";
 import {
   type AppError,
   boundOfFields,
   checkPersonalWrites,
   checkSettingWrite,
+  isTeacherSettingKey,
   type PersonalWrite,
   type Result,
 } from "../domain/index.ts";
@@ -53,11 +63,37 @@ function writeOf(body: unknown): Result<SettingWriteInput> {
   return { ok: true, value: { level, course, key, value, bound: bound.value } };
 }
 
-export function createSettingsService(writer: SettingsWriter): SettingsService {
+/** The answer of teacherKeysCheck: the keys may be written, or why not. */
+export type TeacherKeysCheck = "allowed" | "unauthenticated" | { ok: false; error: AppError };
+
+/**
+ * May the caller write these keys? Keys outside the teacher.* prefix always
+ * may, without a read; any teacher.* key needs the confirmed teacher role,
+ * read from the session alone. A session that is no longer open is
+ * `unauthenticated`, anyone else SETTING_TEACHER_ROLE_REQUIRED.
+ */
+export async function teacherKeysCheck(
+  token: string,
+  keys: readonly string[],
+  teacherAccess: TeacherAccessReader,
+): Promise<TeacherKeysCheck> {
+  if (!keys.some(isTeacherSettingKey)) return "allowed";
+  const access = await teacherAccess(token);
+  if (!access.ok) return "unauthenticated";
+  return access.access === "allowed" ? "allowed" : refuse("SETTING_TEACHER_ROLE_REQUIRED");
+}
+
+export function createSettingsService(
+  writer: SettingsWriter,
+  teacherAccess: TeacherAccessReader,
+): SettingsService {
   return {
     async put(token, body) {
       const write = writeOf(body);
       if (!write.ok) return write;
+      const role = await teacherKeysCheck(token, [write.value.key], teacherAccess);
+      if (role === "unauthenticated") return { ok: true, value: { status: "unauthenticated" } };
+      if (role !== "allowed") return role;
       return { ok: true, value: await writer.setValue(token, write.value) };
     },
   };
@@ -66,7 +102,8 @@ export function createSettingsService(writer: SettingsWriter): SettingsService {
 // POST-SRV-OSOBNO-TEMELJ: the body of settings.personal.patch is checked
 // against the route's contract and the personal catalogue before the port is
 // called, so a set with any key the catalogue refuses reaches the database
-// with none of its keys.
+// with none of its keys. The route then asks teacherKeysCheck for the whole
+// set, so one teacher.* key of a caller without the role refuses all of it.
 const PATCH_ID = "settings.personal.patch";
 const patchSchema = ROUTES.find((route) => route.id === PATCH_ID)?.request.body;
 if (patchSchema === undefined) throw new Error(`no contract body ${PATCH_ID}`);
