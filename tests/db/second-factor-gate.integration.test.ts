@@ -236,9 +236,10 @@ describe("the second-factor gate over real PostgreSQL", () => {
   });
 
   it("answers 401 to a closed session", async () => {
-    await admin.query(`UPDATE identity.session SET closed_at = now() WHERE ${SESSION}`, [
-      tokens.none,
-    ]);
+    await admin.query(
+      `UPDATE identity.session SET closed_at = now(), close_reason = 'logout' WHERE ${SESSION}`,
+      [tokens.none],
+    );
     expect((await get(tokens.none)).status).toBe(401);
   });
 });
