@@ -76,4 +76,78 @@ export const workAttachmentGet = defineRoute({
   errors: ERRORS,
 });
 
-export const attachmentRoutes = [workAttachmentPost, workAttachmentGet] as const;
+// SLIKA-SVG-SRV (Daniel 18. 12. 2026.): an SVG image goes through its own two routes, so the
+// mediaType of the two above stays PNG or JPEG for every client written against them.
+const SVG_MAX_BYTES = 512 * 1024;
+const SVG_MAX_BASE64_LENGTH = 4 * Math.ceil(SVG_MAX_BYTES / 3);
+const SvgFields = {
+  ...AttachmentFields,
+  mediaType: Type.Literal("image/svg+xml"),
+  byteSize: Type.Integer({ minimum: 1, maximum: SVG_MAX_BYTES }),
+};
+
+export const workAttachmentSvgPost = defineRoute({
+  id: "work.attachments-svg.post",
+  method: "POST",
+  path: "/api/v1/student/assignments/{assignmentId}/attachments/svg",
+  inventory: "app/api/student/assignments/[assignmentId]/attachments/svg/route.ts",
+  access: "student_owner",
+  summary: `Upload an SVG image of up to ${SVG_MAX_BYTES} bytes as {svgBase64}, standard Base64 of UTF-8. The server never keeps the file as it came: it reads it as strict XML (no DTD or entity; only the bare public SVG DOCTYPE is dropped) and writes it again from an allow-list of drawing elements and presentation attributes, leaving out scripts, foreignObject, images, style sheets, animation, event attributes, every link and CSS url() that does not point to an element of the same file, comments, metadata and other namespaces. removedParts counts what was left out. The stored, hashed and answered bytes are the written file, at most ${SVG_MAX_BYTES} bytes, 10000 elements and nesting 64; a file it cannot read as one whole SVG within these bounds is 422 invalid_input, more bytes 413 body_too_large. pixelWidth and pixelHeight come from width and height in px or user units, else from the viewBox, rounded up, or are null. Repeating the same written bytes in the same work returns the existing attachment. Read it with work.attachments-svg.get; work.attachments.get answers 404 for it.`,
+  request: {
+    params: closed({
+      assignmentId: Type.String({ pattern: "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$" }),
+    }),
+    body: closed({ svgBase64: Type.String(BASE64_OPTIONS) }),
+    contentType: "application/json",
+    maxBodyBytes: SVG_MAX_BASE64_LENGTH + 64,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "Reference of the sanitized SVG attachment",
+      headers: ["cache-control"],
+      body: closed({
+        ...SvgFields,
+        created: Type.Boolean(),
+        removedParts: Type.Integer({ minimum: 0 }),
+      }),
+    },
+  ],
+  errors: [
+    ...ERRORS,
+    ...MUTATION_GUARD,
+    error(400, "invalid_json"),
+    error(415, "unsupported_media_type"),
+    error(422, "invalid_input"),
+  ],
+});
+
+export const workAttachmentSvgGet = defineRoute({
+  id: "work.attachments-svg.get",
+  method: "GET",
+  path: "/api/v1/work-attachments/{attachmentId}/svg",
+  inventory: "app/api/work-attachments/[attachmentId]/svg/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "Read a sanitized SVG attachment as standard Base64 after authorization against the work that owns it and verification of the stored bytes. A PNG or JPEG attachment, an unknown or an inaccessible one returns 404.",
+  request: { params: closed({ attachmentId: AttachmentFields.attachmentId }) },
+  responses: [
+    {
+      status: 200,
+      description: "Verified sanitized SVG bytes and attachment reference",
+      headers: ["cache-control"],
+      body: closed({
+        ...SvgFields,
+        svgBase64: Type.String({ ...BASE64_OPTIONS, maxLength: SVG_MAX_BASE64_LENGTH }),
+      }),
+    },
+  ],
+  errors: ERRORS,
+});
+
+export const attachmentRoutes = [
+  workAttachmentPost,
+  workAttachmentGet,
+  workAttachmentSvgPost,
+  workAttachmentSvgGet,
+] as const;

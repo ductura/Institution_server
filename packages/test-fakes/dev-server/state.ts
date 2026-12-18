@@ -224,7 +224,7 @@ export type Attachment = {
   readonly id: string;
   readonly documentId: string;
   readonly sha256: string;
-  readonly mediaType: "image/png" | "image/jpeg";
+  readonly mediaType: "image/png" | "image/jpeg" | "image/svg+xml";
   readonly bytes: Buffer;
 };
 

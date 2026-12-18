@@ -6,7 +6,9 @@ import {
   type WorkAttachment,
   type WorkAttachmentAdd,
   WORK_ATTACHMENT_MAX_BYTES,
+  WORK_ATTACHMENT_SVG_MAX_BYTES,
 } from "../../database/index.ts";
+import { sanitizeSvg } from "../../import/index.ts";
 
 import { imageDetails } from "./image.ts";
 import { withoutMetadata } from "./metadata.ts";
@@ -23,6 +25,7 @@ class Refused extends Error {
 }
 
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+const SVG = "image/svg+xml";
 
 function attachmentFields(record: WorkAttachment) {
   return {
@@ -46,6 +49,42 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
     return bytes;
   }
 
+  /**
+   * Records and stores bytes already checked. The RPC checks access and quota before
+   * touching storage; the same transaction stays open until the bytes exist, so an
+   * I/O error rolls back the row.
+   */
+  async function store(
+    token: string,
+    assignmentId: string,
+    bytes: Buffer,
+    details: {
+      mediaType: WorkAttachment["mediaType"];
+      pixelWidth: number | null;
+      pixelHeight: number | null;
+    },
+  ) {
+    try {
+      return await withActor(token, async (tx) => {
+        const result = await createWorkAttachments((_token, run) => run(tx)).add(token, {
+          assignmentId,
+          ...details,
+          byteSize: bytes.length,
+          sha256: sha256(bytes),
+          storageRef: randomUUID(),
+        });
+        if (result.status !== "added") throw new Refused(result);
+        const { attachment, created } = result;
+        if (created) await storage.put(attachment.storageRef, bytes);
+        else await verifiedBytes(attachment);
+        return { status: "ok", attachment, created } as const;
+      });
+    } catch (error) {
+      if (error instanceof Refused) return error.result;
+      throw error;
+    }
+  }
+
   return {
     async upload(token: string, assignmentId: string, imageBase64: string) {
       const received = Buffer.from(imageBase64, "base64");
@@ -66,35 +105,75 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       ) {
         return { status: "invalid_input" } as const;
       }
-      try {
-        return await withActor(token, async (tx) => {
-          // The RPC checks access and quota before touching storage. Keep the same
-          // transaction open until the bytes exist so an I/O error rolls back the row.
-          const result = await createWorkAttachments((_token, run) => run(tx)).add(token, {
-            assignmentId,
-            ...image,
-            byteSize: bytes.length,
-            sha256: sha256(bytes),
-            storageRef: randomUUID(),
-          });
-          if (result.status !== "added") throw new Refused(result);
-          const { attachment, created } = result;
-          if (created) await storage.put(attachment.storageRef, bytes);
-          else await verifiedBytes(attachment);
-          return { status: "ok", body: { ...attachmentFields(attachment), created } } as const;
-        });
-      } catch (error) {
-        if (error instanceof Refused) return error.result;
-        throw error;
-      }
+      const stored = await store(token, assignmentId, bytes, image);
+      if (stored.status !== "ok") return stored;
+      return {
+        status: "ok",
+        body: { ...attachmentFields(stored.attachment), created: stored.created },
+      } as const;
     },
+    /**
+     * SLIKA-SVG-SRV: only the sanitized file is stored, hashed and answered, never the
+     * bytes received. A file that is not one whole SVG within the bounds is invalid_input.
+     */
+    async uploadSvg(token: string, assignmentId: string, svgBase64: string) {
+      const received = Buffer.from(svgBase64, "base64");
+      if (received.length > WORK_ATTACHMENT_SVG_MAX_BYTES) {
+        return { status: "body_too_large" } as const;
+      }
+      if (received.toString("base64") !== svgBase64) return { status: "invalid_input" } as const;
+      const svg = sanitizeSvg(received);
+      if (svg === undefined) return { status: "invalid_input" } as const;
+      const stored = await store(token, assignmentId, svg.bytes, {
+        mediaType: SVG,
+        pixelWidth: svg.pixelWidth,
+        pixelHeight: svg.pixelHeight,
+      });
+      if (stored.status !== "ok") return stored;
+      const fields = attachmentFields(stored.attachment);
+      if (fields.mediaType !== SVG) throw new Error("stored attachment is not the SVG");
+      return {
+        status: "ok",
+        body: {
+          ...fields,
+          mediaType: SVG,
+          created: stored.created,
+          removedParts: svg.removedParts,
+        },
+      } as const;
+    },
+    /**
+     * A PNG or JPEG. An SVG is not_found here, so this route, the slides export and
+     * every other reader of raster bytes never meet one (SLIKA-SVG-SRV).
+     */
     async read(token: string, attachmentId: string) {
       const result = await attachments.read(token, attachmentId);
       if (result.status !== "read") return result;
+      const { mediaType } = result.attachment;
+      if (mediaType === SVG) return { status: "not_found" } as const;
       const bytes = await verifiedBytes(result.attachment);
       return {
         status: "ok",
-        body: { ...attachmentFields(result.attachment), imageBase64: bytes.toString("base64") },
+        body: {
+          ...attachmentFields(result.attachment),
+          mediaType,
+          imageBase64: bytes.toString("base64"),
+        },
+      } as const;
+    },
+    /** A sanitized SVG; a PNG or JPEG is not_found here. */
+    async readSvg(token: string, attachmentId: string) {
+      const result = await attachments.read(token, attachmentId);
+      if (result.status !== "read") return result;
+      if (result.attachment.mediaType !== SVG) return { status: "not_found" } as const;
+      const bytes = await verifiedBytes(result.attachment);
+      return {
+        status: "ok",
+        body: {
+          ...attachmentFields(result.attachment),
+          mediaType: SVG,
+          svgBase64: bytes.toString("base64"),
+        },
       } as const;
     },
   };

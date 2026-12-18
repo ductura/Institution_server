@@ -18,7 +18,7 @@
 // Refusals carry no part of the input. Sanitizing the output again gives the
 // same bytes and removes nothing.
 import { decodeStrictUtf8 } from "../../domain/index.ts";
-import { readXml, type XmlElement } from "../docx/xml.ts";
+import { readXml, type XmlElement } from "../docx/index.ts";
 
 /** The largest SVG accepted, in bytes, before and after sanitizing. */
 export const SVG_MAX_BYTES = 512 * 1024;
@@ -258,7 +258,7 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
   if (input.length === 0 || input.length > SVG_MAX_BYTES) return undefined;
   let text = decodeStrictUtf8(input);
   if (text === null) return undefined;
-  if (text.startsWith("\ufeff")) text = text.slice(1);
+  if (text.startsWith("﻿")) text = text.slice(1);
   let removedParts = 0;
   const doctype = PLAIN_DOCTYPE.exec(text);
   if (doctype !== null) {

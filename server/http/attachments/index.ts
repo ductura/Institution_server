@@ -1,6 +1,12 @@
 import { Value } from "@sinclair/typebox/value";
 
-import { workAttachmentGet, workAttachmentPost, workIdFromPath } from "../../contracts/index.ts";
+import {
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+  workIdFromPath,
+} from "../../contracts/index.ts";
 import { checkSession, liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -34,12 +40,28 @@ const REFUSALS = new Map<string, number>([
   ["body_too_large", 413],
 ]);
 
-export function createAttachmentRoutes(
-  attachments: ReturnType<typeof createAttachments>,
+type Attachments = ReturnType<typeof createAttachments>;
+type Upload = (
+  attachments: Attachments,
+  token: string,
+  assignmentId: string,
+  body: unknown,
+) => Promise<{ status: "ok"; body: unknown } | { status: string }>;
+type Read = (
+  attachments: Attachments,
+  token: string,
+  attachmentId: string,
+) => Promise<{ status: "ok"; body: unknown } | { status: string }>;
+
+/** POST of one image: the session, the work in the path, JSON within the bound, then `upload`. */
+function uploadRoute(
+  contract: typeof workAttachmentPost | typeof workAttachmentSvgPost,
+  attachments: Attachments,
   actors: Databases["main"]["actorReader"],
-): Route[] {
-  const post: Route = {
-    contract: workAttachmentPost,
+  upload: Upload,
+): Route {
+  return {
+    contract,
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       const session = await checkSession(token, actors, { live: true });
@@ -49,65 +71,75 @@ export function createAttachmentRoutes(
           : refuse(response, 503, "unavailable");
       }
       const assignmentId = workIdFromPath(params?.assignmentId ?? "");
-      if (
-        assignmentId === null ||
-        !Value.Check(workAttachmentPost.request.params, { assignmentId })
-      ) {
+      if (assignmentId === null || !Value.Check(contract.request.params, { assignmentId })) {
         return refuse(response, 404, "not_found");
       }
       const types = request.headersDistinct["content-type"];
       if (types?.length !== 1 || !JSON_MEDIA_TYPE.test(types[0] ?? "")) {
         return refuse(response, 415, "unsupported_media_type");
       }
-      const raw = await readBodyWithLimit(
-        request,
-        workAttachmentPost.request.maxBodyBytes,
-        BODY_TIMEOUT_MS,
-      );
+      const raw = await readBodyWithLimit(request, contract.request.maxBodyBytes, BODY_TIMEOUT_MS);
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
-      if (!Value.Check(workAttachmentPost.request.body, json.value))
+      if (!Value.Check(contract.request.body, json.value))
         return sendProblem(response, 422, "invalid_input");
       try {
-        const result = await attachments.upload(
-          session.token,
-          assignmentId,
-          json.value.imageBase64,
-        );
+        const result = await upload(attachments, session.token, assignmentId, json.value);
         if (result.status !== "ok")
           return sendProblem(response, REFUSALS.get(result.status) ?? 500, result.status);
-        sendJson(response, 200, result.body);
+        sendJson(response, 200, "body" in result ? result.body : undefined);
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), workAttachmentPost.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         sendProblem(response, 503, "unavailable");
       }
     },
   };
-  const get: Route = {
-    contract: workAttachmentGet,
+}
+
+/** GET of one image: the session cookie, the id in the path, then `read`. */
+function readRoute(
+  contract: typeof workAttachmentGet | typeof workAttachmentSvgGet,
+  attachments: Attachments,
+  read: Read,
+): Route {
+  return {
+    contract,
     async handle(request, response, params) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
       const attachmentId = workIdFromPath(params?.attachmentId ?? "");
-      if (
-        attachmentId === null ||
-        !Value.Check(workAttachmentGet.request.params, { attachmentId })
-      ) {
+      if (attachmentId === null || !Value.Check(contract.request.params, { attachmentId })) {
         return sendProblem(response, 404, "not_found");
       }
       try {
-        const result = await attachments.read(token, attachmentId);
+        const result = await read(attachments, token, attachmentId);
         if (result.status !== "ok")
           return sendProblem(response, REFUSALS.get(result.status) ?? 500, result.status);
-        sendJson(response, 200, result.body);
+        sendJson(response, 200, "body" in result ? result.body : undefined);
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), workAttachmentGet.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         sendProblem(response, 503, "unavailable");
       }
     },
   };
-  return [post, get];
+}
+
+export function createAttachmentRoutes(
+  attachments: Attachments,
+  actors: Databases["main"]["actorReader"],
+): Route[] {
+  return [
+    uploadRoute(workAttachmentPost, attachments, actors, (a, token, work, body) =>
+      a.upload(token, work, (body as { imageBase64: string }).imageBase64),
+    ),
+    readRoute(workAttachmentGet, attachments, (a, token, id) => a.read(token, id)),
+    // SLIKA-SVG-SRV: an SVG is sanitized before it is stored; its own two routes.
+    uploadRoute(workAttachmentSvgPost, attachments, actors, (a, token, work, body) =>
+      a.uploadSvg(token, work, (body as { svgBase64: string }).svgBase64),
+    ),
+    readRoute(workAttachmentSvgGet, attachments, (a, token, id) => a.readSvg(token, id)),
+  ];
 }
 
 export function createAttachmentRoutesFor(

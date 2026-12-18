@@ -679,6 +679,18 @@ const ADD_ATTACHMENT: Step = {
   body: { imageBase64: PNG_BASE64 },
 };
 
+// SLIKA-SVG-SRV: an invented drawing with a script the sanitizer leaves out.
+const ADD_SVG_ATTACHMENT: Step = {
+  path: `${STUDENT_ASSIGNMENT}/attachments/svg`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    svgBase64: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>x()</script><circle r="4"/></svg>',
+    ).toString("base64"),
+  },
+};
+
 const ADD_RESEARCH_ATTACHMENT: Step = {
   path: `${STUDENT_ASSIGNMENT}/research-attachments`,
   as: "student",
@@ -2633,6 +2645,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `${STUDENT_ASSIGNMENT}/text-check-config`, as: "student" },
   },
   "work.attachments.post": { request: ADD_ATTACHMENT },
+  "work.attachments-svg.post": { request: ADD_SVG_ATTACHMENT },
+  "work.attachments-svg.get": {
+    before: [ADD_SVG_ATTACHMENT],
+    request: {
+      path: "/api/v1/work-attachments/00000000-0000-4000-8000-a00000000001/svg",
+      as: "student",
+    },
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work.
   "student.research-attachments.post": { request: ADD_RESEARCH_ATTACHMENT },
   "student.research-attachments.get": {

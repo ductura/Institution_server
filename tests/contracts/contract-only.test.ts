@@ -1284,7 +1284,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createAttachmentRoutesFor(databases.main, process.env, process.cwd())",
-    ids: ["work.attachments.post", "work.attachments.get"],
+    ids: [
+      "work.attachments.post",
+      "work.attachments.get",
+      "work.attachments-svg.post",
+      "work.attachments-svg.get",
+    ],
     routes: () =>
       createAttachmentRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
   },
@@ -2027,6 +2032,8 @@ describe("routes the entry point mounts itself", () => {
       "notifications.muted-kinds-all.put",
       "work.attachments.post",
       "work.attachments.get",
+      "work.attachments-svg.post",
+      "work.attachments-svg.get",
       "student.research-attachments.post",
       "student.research-attachments.get",
       "student.research-attachment.put",

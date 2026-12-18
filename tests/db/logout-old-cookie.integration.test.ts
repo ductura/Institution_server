@@ -2024,6 +2024,23 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SLIKA-SVG-SRV: a sanitized SVG image; a live session that is no party to the work gets 404.
+  "work.attachments-svg.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/svg`,
+    body: () => ({
+      svgBase64: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg"><circle r="1"/></svg>',
+      ).toString("base64"),
+    }),
+    live: 404,
+  },
+  "work.attachments-svg.get": {
+    method: "GET",
+    path: `/api/v1/work-attachments/${randomUUID()}/svg`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work; a live session that is no party to the work gets 404.
   "student.research-attachments.post": {
     method: "POST",
