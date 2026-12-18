@@ -5,7 +5,8 @@
 -- administrator who also holds the teacher role gets that relation only when
 -- another administrator names them (institution.hand_over_course,
 -- institution.mentorship_transfer and app.decide_mentor_substitution already
--- refuse the caller in the same way).
+-- refuse the caller in the same way). A course they open as a teacher is
+-- resolved by another administrator (20261224150100).
 --
 -- institution.admin_create_course is redeclared from its latest definition
 -- (20261119150000; no later migration changed it). The only change: a holder

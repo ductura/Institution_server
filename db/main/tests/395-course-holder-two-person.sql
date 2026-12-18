@@ -2,12 +2,13 @@
 -- someone other than the creating administrator (two-person rule). Iva is an
 -- administrator of fak-a and here also a confirmed teacher; Boris becomes a
 -- second administrator of fak-a. Iva cannot name herself; Boris can name Iva;
--- Iva still names Marko; nothing else changed.
+-- Iva still names Marko; nothing else changed. A course Iva opens as a
+-- teacher (migration 20261224150100) is kept or merged by Boris, never by her.
 -- Every person and course below is invented (fixtures/institution.inc).
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(14);
+SELECT plan(18);
 
 CREATE FUNCTION pg_temp.create(p_actor text, p_args text) RETURNS text
 LANGUAGE sql AS $$
@@ -71,7 +72,23 @@ SELECT is(pg_temp.create('vesna', $$ 'Seminar', '2026/2027', 'encouraged', {mark
           'a teacher who is no administrator is still refused');
 SELECT is(pg_temp.create('lea', $$ 'Seminar', '2026/2027', 'encouraged', {lea} $$), 'ZD422: invalid input',
           'the administrator of fak-b naming herself, no teacher, is still ZD422');
-SELECT is(pg_temp.courses(), 5::bigint, 'two courses were created in all');
+SELECT is(pg_temp.courses(), 5::bigint, 'two courses were created by administrators');
+
+-- 5. The teacher's path: Iva opens a course as a teacher, as every teacher may;
+-- she does not confirm it as administrator, Boris does.
+CREATE TEMP TABLE opened_by_iva AS
+SELECT pg_temp.ask('iva', $$ SELECT course_id::text FROM institution.teacher_open_course(
+  'Izmišljena radionica Ive', '2026/2027', 'encouraged') $$) AS id;
+SELECT matches((SELECT id FROM opened_by_iva), '^[0-9a-f-]{36}$', 'Iva opens a course as a teacher');
+SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
+                                    (SELECT id FROM opened_by_iva))),
+          'ZD403: forbidden', 'the administrator who opened the course cannot keep it');
+SELECT is(pg_temp.ask('boris', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
+                                      (SELECT id FROM opened_by_iva))),
+          'kept', 'another administrator keeps it');
+SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
+                                    (SELECT id FROM opened_by_iva))),
+          'ZD403: forbidden', 'the opener is refused on a replay too');
 
 SELECT * FROM finish();
 ROLLBACK;
