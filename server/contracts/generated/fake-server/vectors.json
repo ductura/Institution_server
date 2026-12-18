@@ -87174,7 +87174,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.367.0",
+        "apiVersion": "1.367.1",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -87190,7 +87190,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.367.0",
+        "apiVersion": "1.367.1",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -94155,7 +94155,7 @@
         "match": true,
         "submittedAt": "2026-11-20T10:15:30.123456Z",
         "signedAt": "2026-11-20T10:15:31.654321Z",
-        "keyId": "izmisljeni-kljuc-potvrde-1"
+        "keyId": "06e3fd8fda29bb60"
       }
     }
   },
@@ -94492,7 +94492,7 @@
         "match": true,
         "submittedAt": "2026-11-20T10:15:30.123456Z",
         "signedAt": "2026-11-20T10:15:31.654321Z",
-        "keyId": "izmisljeni-kljuc-potvrde-1"
+        "keyId": "06e3fd8fda29bb60"
       }
     }
   },
