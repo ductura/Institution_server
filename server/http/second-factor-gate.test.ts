@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ADMIN_FORBIDDEN,
   ROUTES,
+  SIGNED_IN_ADMIN_EXEMPT,
   SIGNED_IN_ADMIN_ROUTE_IDS,
   secondFactorReasonKey,
 } from "../contracts/index.ts";
@@ -203,6 +204,33 @@ describe("the gated routes", () => {
     }
     for (const id of ["institution.action-log.get", "institution.action-log-export.get"])
       expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(id), id).toBe(true);
+  });
+
+  it("cover the network tools and the infrastructure views", () => {
+    for (const id of [
+      "support.network-tools.get",
+      "support.network-tool-runs.post",
+      "infrastructure.metrics.get",
+      "infrastructure.permission.get",
+    ])
+      expect(needsSecondFactor(id), id).toBe(true);
+  });
+
+  it("leave no signed_in route that names an administrator off both lists", () => {
+    const names = /\badmin(istrator)?s?\b/iu;
+    const unlisted = ROUTES.filter(
+      (r) =>
+        r.access === "signed_in" &&
+        names.test(`${r.summary} ${r.description ?? ""}`) &&
+        !SIGNED_IN_ADMIN_ROUTE_IDS.has(r.id) &&
+        !SIGNED_IN_ADMIN_EXEMPT.has(r.id),
+    ).map((r) => r.id);
+    expect(unlisted).toEqual([]);
+    for (const [id, reason] of SIGNED_IN_ADMIN_EXEMPT) {
+      expect(ROUTES.find((r) => r.id === id)?.access, id).toBe("signed_in");
+      expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(id), id).toBe(false);
+      expect(reason.length, id).toBeGreaterThan(0);
+    }
   });
 
   it("leave the other signed_in routes, an account's own record included, to the handler", () => {

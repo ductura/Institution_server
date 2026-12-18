@@ -115,10 +115,12 @@ export type RouteContract = {
 /**
  * Routes declared signed_in that give a confirmed administrator of the
  * institution what no other account of it gets: the institution's action
- * record and its CSV extract, the data exports of students, and the inbox of
- * problem reports. The second-factor gate covers them as it covers the
+ * record and its CSV extract, the data exports of students, the inbox of
+ * problem reports, the network tools and the infrastructure views. The second-factor gate covers them as it covers the
  * institution_admin routes; it asks for the factor only of an account that
- * must hold one, so a clerk or a network engineer is answered as before.
+ * must hold one, so a clerk, a network engineer or a student is answered as
+ * before. Every other signed_in route that names an administrator is in
+ * SIGNED_IN_ADMIN_EXEMPT with its reason (second-factor-gate.test.ts).
  */
 export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   "institution.action-log.get",
@@ -127,6 +129,37 @@ export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   "institution.student-data-export-students.get",
   "support.problem-reports.get",
   "support.problem-report-status.post",
+  "support.network-tools.get",
+  "support.network-tool-runs.post",
+  "infrastructure.metrics.get",
+  "infrastructure.permission.get",
+]);
+
+/**
+ * signed_in routes whose contract names an administrator and that the gate
+ * leaves open, each with why. A new such route must join one of the two lists.
+ */
+export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
+  ["auth.totp-enrolment.post", "enrolling the factor itself"],
+  ["institution.student-data-exports.post", "a clerk only; the contract refuses an administrator"],
+  ["mentorship.mentor-changes.list.get", "the student's own notifications"],
+  ["mentorship.substitute-notices.list.get", "the student's own notifications"],
+  ["notifications.institution-announcements.list.get", "the caller's own notifications"],
+  ["messages.conversation-messages.get", "a member's own conversation"],
+  // Each entry below gives an administrator more than a member but declares no
+  // 403: gating it adds one, a change the contract guard (breaking.ts) refuses.
+  // They await the owner's choice of the refusal's shape.
+  ["settings.values.get", "awaits a decision: the contract declares no 403"],
+  ["settings.values.put", "awaits a decision: the contract declares no 403"],
+  ["mentorship.substitution-end.post", "awaits a decision: the contract declares no 403"],
+  ["mentorship.substitutions.get", "awaits a decision: the contract declares no 403"],
+  ["institution.thesis-forms.get", "awaits a decision: the contract declares no 403"],
+  ["app-admin.me.get", "the application administrator, an account outside the institution"],
+  [
+    "app-admin.lekta-faculty-requests.get",
+    "the application administrator, an account outside the institution",
+  ],
 ]);
 
 /** Whether the second-factor gate covers a route of this access and id. */

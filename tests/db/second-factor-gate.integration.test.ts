@@ -24,8 +24,18 @@ const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const ORIGIN = "https://ductura.example.invalid";
 const ROUTE_ID = "institution.assistant-setting.get";
-/** signed_in routes that give an administrator the institution's action record. */
-const ACTION_LOG_IDS = ["institution.action-log.get", "institution.action-log-export.get"] as const;
+/**
+ * signed_in routes that give an administrator more than other members: the
+ * institution's action record, the network tools and the infrastructure views.
+ */
+const ACTION_LOG_IDS = [
+  "institution.action-log.get",
+  "institution.action-log-export.get",
+  "support.network-tools.get",
+  "support.network-tool-runs.post",
+  "infrastructure.metrics.get",
+  "infrastructure.permission.get",
+] as const;
 const suffix = randomBytes(4).toString("hex");
 const institution = randomUUID();
 
@@ -98,14 +108,17 @@ async function keyProof(user: string, t: string): Promise<void> {
   );
 }
 
-async function get(t: string, path = "/api/v1/institution/assistant-setting") {
+async function get(t: string, path = "/api/v1/institution/assistant-setting", method = "GET") {
   const answer = await fetch(`http://127.0.0.1:${server.port}${path}`, {
+    method,
     headers: {
       origin: ORIGIN,
       "sec-fetch-site": "same-origin",
       "ductus-protocol": "1",
       cookie: `__Host-ductus_session=${t}`,
+      ...(method === "GET" ? {} : { "content-type": "application/json" }),
     },
+    ...(method === "GET" ? {} : { body: JSON.stringify({ confirm: true }) }),
   });
   const text = await answer.text();
   return {
@@ -234,19 +247,21 @@ describe("the second-factor gate over real PostgreSQL", () => {
     expect(handled).toBe(before + 1);
   });
 
-  it("asks the factor for the institution's action record and its extract, declared signed_in", async () => {
+  it("asks the factor for the action record, the network tools and the infrastructure views, declared signed_in", async () => {
     for (const id of ACTION_LOG_IDS) {
-      const path = ROUTES.find((route) => route.id === id)!.path;
+      const route = ROUTES.find((r) => r.id === id)!;
+      const path = route.path.replace("{tool}", "cache_clear");
+      const call = (t: string) => get(t, path, route.method.toUpperCase());
       const before = handled;
-      const refused = await get(tokens.none, path);
+      const refused = await call(tokens.none);
       expect(refused.status, id).toBe(403);
       expect(refused.body, id).toMatchObject({ reason: "second_factor_required" });
-      expect((await get(tokens.bare, path)).body, id).toMatchObject({
+      expect((await call(tokens.bare)).body, id).toMatchObject({
         reason: "second_factor_enrolment_required",
       });
       expect(handled, id).toBe(before);
-      expect((await get(tokens.totp, path)).status, id).toBe(200);
-      expect((await get(tokens.teacher, path)).status, id).toBe(200);
+      expect((await call(tokens.totp)).status, id).toBe(200);
+      expect((await call(tokens.teacher)).status, id).toBe(200);
       expect(handled, id).toBe(before + 2);
     }
   });
