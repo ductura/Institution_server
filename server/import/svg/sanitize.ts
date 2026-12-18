@@ -172,10 +172,36 @@ const LOCAL_REF = /^#[A-Za-z_][A-Za-z0-9_.:-]{0,255}$/u;
 const LOCAL_URL = /url\(\s*(["']?)#[A-Za-z_][A-Za-z0-9_.:-]{0,255}\1\s*\)/giu;
 /** What may not stand in a value once the local url(#id) are taken out. */
 const UNSAFE_VALUE = /url\s*\(|[\\<>@]|\/\*|expression\s*\(|javascript|vbscript|data\s*:/iu;
-/** The public DOCTYPE editors write: no internal subset, so nothing to expand. */
+/**
+ * The public DOCTYPE editors write: no internal subset, so nothing to expand. Sticky and
+ * read only where the prologue ends, so it is linear in the input (no nested repeats).
+ */
 const PLAIN_DOCTYPE =
-  /^(\s*(?:<\?xml[^?]*\?>)?(?:\s|<!--(?:(?!--)[\s\S])*-->)*)<!DOCTYPE\s+svg(?:\s+PUBLIC\s+"[^"<>[\]]*"\s+"[^"<>[\]]*")?\s*>/u;
-const NUMBER = /^\s*(\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?\s*(?:px)?\s*$/iu;
+  /<!DOCTYPE[ \t\r\n]+svg(?:[ \t\r\n]+PUBLIC[ \t\r\n]+"[^"<>[\]]*"[ \t\r\n]+"[^"<>[\]]*")?[ \t\r\n]*>/uy;
+/** A length in px or user units, read after trimming, so no two repeats compete for spaces. */
+const NUMBER = /^(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px)?$/iu;
+const XML_SPACE = new Set([" ", "\t", "\r", "\n"]);
+
+/** Where the prologue (spaces, the XML declaration, comments) ends; one pass, no regex. */
+function prologueEnd(text: string): number {
+  let at = 0;
+  const skipSpace = () => {
+    while (at < text.length && XML_SPACE.has(text[at]!)) at += 1;
+  };
+  skipSpace();
+  if (text.startsWith("<?xml", at)) {
+    const end = text.indexOf("?>", at);
+    if (end === -1) return at;
+    at = end + 2;
+  }
+  for (;;) {
+    skipSpace();
+    if (!text.startsWith("<!--", at)) return at;
+    const end = text.indexOf("-->", at + 4);
+    if (end === -1) return at;
+    at = end + 3;
+  }
+}
 
 type Out = {
   readonly name: string;
@@ -226,9 +252,9 @@ function serialize(node: Out, root: boolean): string {
 
 function sizeOf(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
-  const match = NUMBER.exec(value);
-  if (match === null) return undefined;
-  const size = Number(value.trim().replace(/px$/iu, ""));
+  const trimmed = value.trim();
+  if (!NUMBER.test(trimmed)) return undefined;
+  const size = Number(trimmed.replace(/px$/iu, ""));
   return Number.isFinite(size) && size > 0 ? size : undefined;
 }
 
@@ -260,9 +286,10 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
   if (text === null) return undefined;
   if (text.startsWith("﻿")) text = text.slice(1);
   let removedParts = 0;
-  const doctype = PLAIN_DOCTYPE.exec(text);
-  if (doctype !== null) {
-    text = doctype[1] + text.slice(doctype[0].length);
+  const prologue = prologueEnd(text);
+  PLAIN_DOCTYPE.lastIndex = prologue;
+  if (PLAIN_DOCTYPE.test(text)) {
+    text = text.slice(0, prologue) + text.slice(PLAIN_DOCTYPE.lastIndex);
     removedParts += 1;
   }
   const read = readXml(Buffer.from(text, "utf8"), LIMITS);
@@ -350,17 +377,37 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
   }
 
   // A `use` is kept only when it names an element of this file that has no `use`
-  // inside (and is not one), and only the first SVG_MAX_USES of them.
-  const hasUse = (node: Out): boolean =>
-    node.use || node.children.some((child) => typeof child !== "string" && hasUse(child));
+  // inside (and is not one), and only the first SVG_MAX_USES of them. Whether a
+  // subtree holds a `use` is worked out once per element, and the dropped ones leave
+  // their parents in one pass, so this stays linear in the number of elements.
+  const holdsUse = new Map<Out, boolean>();
+  const hasUse = (node: Out): boolean => {
+    let known = holdsUse.get(node);
+    if (known === undefined) {
+      known = node.use;
+      for (const child of node.children) {
+        if (typeof child !== "string" && hasUse(child)) known = true;
+      }
+      holdsUse.set(node, known);
+    }
+    return known;
+  };
+  const dropped = new Set<Out>();
+  const parents = new Set<Out>();
   let keptUses = 0;
   for (const { node, parent, target } of uses) {
     const named = ids.get(target);
     if (named === undefined || hasUse(named) || keptUses >= SVG_MAX_USES) {
-      const at = parent.children.indexOf(node);
-      if (at !== -1) parent.children.splice(at, 1);
+      dropped.add(node);
+      parents.add(parent);
       removedParts += 1;
     } else keptUses += 1;
+  }
+  for (const parent of parents) {
+    const kept = parent.children.filter(
+      (child) => typeof child === "string" || !dropped.has(child),
+    );
+    parent.children.splice(0, parent.children.length, ...kept);
   }
 
   const bytes = Buffer.from(serialize(root, true), "utf8");

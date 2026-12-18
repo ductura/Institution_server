@@ -1,0 +1,7 @@
+# SLIKA-SVG-SRV: nalazi neovisnog pregleda (samo ID)
+
+Zadatak SLIKA-SVG-SRV (PR #1733). Opis nalaza iz neovisnog pregleda je privatan i nije dostupan ovom repou; ovdje su samo ID i stanje. Pravilo (wsrv1505, 21. 11. 2026.): zatvara se samo ono što je opisano kroz kod, ostalo stoji otvoreno dok ga ne zatvori orkestrator ili sigurnosni prolaz.
+
+| ID                 | Stanje   | Test ili dokaz                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| privatni zapis 118 | otvoreno | Opis privatan. Pisac je u `server/import/svg/sanitize.ts` i `server/http/attachments/service.ts` popravio ono što je sam našao: čitanje je linearno za svaki ulaz do 512 KiB (`sanitize.test.ts`, „cost”), a čitanje SVG-a poslužuje samo bajtove koji su fiksna točka sanitizatora (`attachments.integration.test.ts`). Je li to zapis 118, potvrđuje orkestrator. |

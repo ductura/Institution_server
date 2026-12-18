@@ -3,7 +3,7 @@
 - `POST /api/v1/student/assignments/{assignmentId}/attachments` prima JSON s `imageBase64` (PNG ili JPEG do 5 MiB). Vraća metapodatke privitka i `created`.
 - `GET /api/v1/work-attachments/{attachmentId}` vraća metapodatke i `imageBase64`. Vlasnik rada i čitatelji kojima postojeći odnos daje pristup mogu čitati sliku. Za SVG privitak odgovara 404.
 - `POST /api/v1/student/assignments/{assignmentId}/attachments/svg` (SLIKA-SVG-SRV) prima JSON sa `svgBase64` (SVG do 512 KiB). Sprema se, hashira i vraća samo sanitizirana datoteka (`sanitizeSvg` iz `server/import`), nikad primljeni bajtovi; odgovor uz metapodatke ima `removedParts`, broj izostavljenih dijelova. Datoteka koja nije jedan cijeli SVG unutar granica je 422, više bajtova 413.
-- `GET /api/v1/work-attachments/{attachmentId}/svg` vraća metapodatke i `svgBase64` sanitizirane datoteke uz iste provjere odnosa, duljine i SHA-256; PNG ili JPEG ovdje je 404.
+- `GET /api/v1/work-attachments/{attachmentId}/svg` vraća metapodatke i `svgBase64` sanitizirane datoteke uz iste provjere odnosa, duljine i SHA-256; PNG ili JPEG ovdje je 404. Spremljeni bajtovi poslužuju se samo ako ih sanitizator ne bi promijenio; inače 503 (RPC sam ne sanitizira, pa redak koji nije došao kroz rutu nikad ne stiže do čitatelja).
 
 `server/server.ts` montira sve četiri rute preko `createAttachmentRoutesFor`. SVG ima vlastite rute da `mediaType` postojećih ostane PNG ili JPEG za svakog klijenta i da ga izvoz (DOCX, PPTX, PDF) i čitač bajtova za izvoz slajdova nikad ne dobiju; u izvozu je SVG zasad „nedostupna slika”. Pozivatelj iz odgovora za prijenos uzima `attachmentId` i `attachmentSha256` za blok slike v4. HTTP test pokreće stvarni router i datotečnu pohranu s probnim RPC odgovorima.
 

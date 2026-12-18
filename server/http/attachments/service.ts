@@ -167,6 +167,12 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       if (result.status !== "read") return result;
       if (result.attachment.mediaType !== SVG) return { status: "not_found" } as const;
       const bytes = await verifiedBytes(result.attachment);
+      // Served only when the stored bytes are exactly what the sanitizer writes: a row
+      // whose bytes did not come through uploadSvg (the RPC alone does not sanitize) is
+      // an error, never a file handed to a reader.
+      if (sanitizeSvg(bytes)?.bytes.equals(bytes) !== true) {
+        throw new Error("stored SVG is not sanitized");
+      }
       return {
         status: "ok",
         body: {

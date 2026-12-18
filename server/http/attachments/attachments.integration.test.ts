@@ -131,6 +131,15 @@ async function fixture() {
     downloadSvg: (token: string) =>
       fetch(`${api}/work-attachments/${ATTACHMENT}/svg`, { headers: { cookie: cookie(token) } }),
     corrupt: () => writeFile(join(root, saved!.storageRef), "damaged bytes"),
+    /** Stored bytes that did not come through the sanitizer, with a matching record. */
+    plant: async (bytes: Buffer) => {
+      await writeFile(join(root, saved!.storageRef), bytes);
+      saved = {
+        ...saved!,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        byteSize: bytes.length,
+      } as AttachmentRow;
+    },
     put,
     read,
   };
@@ -279,6 +288,15 @@ it("stores only the sanitized SVG, answers what was left out and reads it on the
   expect((await download(OWNER)).status).toBe(404);
   expect((await downloadSvg(UNRELATED)).status).toBe(404);
   expect((await downloadSvg(ENDED)).status).toBe(401);
+});
+
+it("never serves stored SVG bytes the sanitizer would change, even with a matching record", async () => {
+  const { uploadSvg, downloadSvg, plant } = await fixture();
+  expect((await uploadSvg(CLEAN_SVG)).status).toBe(200);
+  await plant(Buffer.from(HOSTILE_SVG));
+  const answer = await downloadSvg(OWNER);
+  expect(answer.status).toBe(503);
+  expect(await answer.text()).not.toContain("script");
 });
 
 it("reads no PNG on the SVG route", async () => {

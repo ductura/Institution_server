@@ -239,3 +239,31 @@ describe("hostile SVG", () => {
     expect(result.removedParts).toBe(1);
   });
 });
+
+describe("cost", () => {
+  // A prologue, a DOCTYPE or a length padded with spaces once made two repeats of a
+  // regex compete for the same spaces (quadratic: about 10 s for 100 000). Every path
+  // must stay linear, so a hostile upload cannot hold the event loop.
+  const NS_ATTR = NS;
+  const pad = " ".repeat(100_000);
+  it.each([
+    ["spaces before the root", `${pad}<svg ${NS_ATTR}/>`],
+    ["spaces before something that is not XML", `${pad}x`],
+    ["spaces inside a DOCTYPE", `<!DOCTYPE svg${pad}x><svg ${NS_ATTR}/>`],
+    ["spaces after a public id", `<!DOCTYPE svg PUBLIC "a"${pad}x><svg ${NS_ATTR}/>`],
+    ["spaces inside a width", `<svg ${NS_ATTR} width="1${pad}x" height="1"/>`],
+    ["spaces inside url(", `<svg ${NS_ATTR}><rect fill="url(${pad}x"/></svg>`],
+  ])("%s is read in linear time", (_name, text) => {
+    const started = performance.now();
+    sanitizeSvg(bytes(text));
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
+  it("checks many uses of a large group without walking it again for each", () => {
+    const input = `<svg ${NS_ATTR}><g id="g">${"<circle/>".repeat(4000)}</g>${'<use href="#g"/>'.repeat(5000)}</svg>`;
+    const started = performance.now();
+    const result = clean(bytes(input));
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(result.text.match(/<use /gu)).toHaveLength(SVG_MAX_USES);
+  });
+});
