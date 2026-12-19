@@ -1,10 +1,13 @@
 // The names the server knows for an assistant request, masked before the
 // provider sees the text (AI-PSEUDONIMIZACIJA-SRV): the caller's own display
 // name and, for a request on an assignment, the mentor of the student's
-// notice. Read before anything is sent; a failed read sends nothing.
+// notice; for a teacher's request on one work, the caller's name and the
+// student who wrote the work. Read before anything is sent; a failed read
+// sends nothing.
 import {
   createMyAccountReader,
   createStudentNoticeReader,
+  createTeacherWork,
   STUDENT_NOTICE_NOT_FOUND,
   STUDENT_NOTICE_UNAUTHENTICATED,
   type WithActor,
@@ -70,4 +73,48 @@ export function personalNamesOver(
 
 export function personalNamesFrom(withActor: WithActor): PersonalNamesReader {
   return personalNamesOver(createMyAccountReader(withActor), createStudentNoticeReader(withActor));
+}
+
+/** The names for the caller of `token` and the author of the work `documentId`. */
+export type WorkNamesReader = (token: string, documentId: string) => Promise<PersonalNamesResult>;
+
+/** The student who wrote the work (teacher-work reader, app.teacher_work_get). */
+export type WorkStudentNameReader = {
+  get(
+    token: string,
+    documentId: string,
+  ): Promise<
+    | { readonly status: "ok"; readonly work: { readonly studentName: string | null } }
+    | { readonly status: "unauthenticated" | "not_found" | "unavailable" }
+  >;
+};
+
+/**
+ * The caller's name and the author of the work. The route reads the work's
+ * submitted text over the same relation first, so a work it may not read here
+ * is a failure, never a text sent without its author's name.
+ */
+export function workNamesOver(
+  account: AccountNameReader,
+  works: WorkStudentNameReader,
+): WorkNamesReader {
+  return async (token, documentId) => {
+    try {
+      const me = await account(token);
+      if (!me.ok) return { status: "unauthenticated" };
+      const work = await works.get(token, documentId);
+      if (work.status === "unauthenticated") return { status: "unauthenticated" };
+      if (work.status !== "ok") return { status: "unavailable" };
+      return {
+        status: "ok",
+        names: personalNamesOf([me.value.displayName, work.work.studentName]),
+      };
+    } catch {
+      return { status: "unavailable" };
+    }
+  };
+}
+
+export function workNamesFrom(withActor: WithActor): WorkNamesReader {
+  return workNamesOver(createMyAccountReader(withActor), createTeacherWork(withActor));
 }

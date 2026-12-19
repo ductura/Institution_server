@@ -23,7 +23,7 @@ import {
   createInterviewQuestionSuggestionRoutes,
   createInterviewQuestionSuggestionRoutesFor,
   parseAssistantProviderConfig,
-  type PersonalNamesReader,
+  type WorkNamesReader,
 } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
@@ -78,7 +78,7 @@ type Setup = {
   text?: InterviewSubmittedText;
   port?: AssistantPort | null;
   branch?: SyntheticBranch;
-  names?: PersonalNamesReader;
+  names?: WorkNamesReader;
 };
 
 let running: Running | undefined;
@@ -194,8 +194,8 @@ describe("work.interview-question-suggestions.post", () => {
     const body = bodyOf(text);
     const run = await start({
       text: { status: "ok", revision: 4, body, hash: hashOf(body) },
-      names: async (_token, assignmentId) =>
-        assignmentId === null
+      names: async (token, documentId) =>
+        token === TEACHER && documentId === DOCUMENT
           ? { status: "ok", names: ["Ivo Zamišljeni"] }
           : { status: "unavailable" },
       branch: {
@@ -215,6 +215,29 @@ describe("work.interview-question-suggestions.post", () => {
     for (const secret of ["Petra", "Primjerić", "0000000002", "Ivo", "Zamišljeni"]) {
       expect(sent, secret).not.toContain(secret);
     }
+  });
+
+  it("masks the author of the work on a title page without labels (AI-PSEUDONIMIZACIJA-SRV)", async () => {
+    const text = "Sveučilište u Zagrebu\nLucija Primjerović\nIZMIŠLJENI NASLOV RADA\n" + WORDS;
+    const body = bodyOf(text);
+    const run = await start({
+      text: { status: "ok", revision: 4, body, hash: hashOf(body) },
+      names: async (token, documentId) =>
+        token === TEACHER && documentId === DOCUMENT
+          ? { status: "ok", names: ["Ivo Zamišljeni", "Lucija Primjerović"] }
+          : { status: "unavailable" },
+      branch: {
+        branch: "success",
+        actualMicro: 9n,
+        text: JSON.stringify({ questions: ["Zašto je [OSOBA_1] odabrala ovu temu?"] }),
+      },
+    });
+    const got = await post(run.base);
+    expect(got.status).toBe(200);
+    const answer = (await got.json()) as { questions: string[] };
+    expect(answer.questions).toEqual(["Zašto je Lucija Primjerović odabrala ovu temu?"]);
+    const sent = JSON.stringify(portCalls(run.port));
+    for (const secret of ["Lucija", "Primjerović"]) expect(sent, secret).not.toContain(secret);
   });
 
   it("names that cannot be read release the reservation and send nothing", async () => {

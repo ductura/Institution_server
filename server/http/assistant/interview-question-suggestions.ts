@@ -52,11 +52,11 @@ import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } fro
 
 import {
   NO_KNOWN_NAMES,
-  personalNamesFrom,
   PORT_TIMEOUT_MS,
   PRODUCTION_ASSISTANT_PROVIDER,
+  workNamesFrom,
   type AssistantProvider,
-  type PersonalNamesReader,
+  type WorkNamesReader,
 } from "./index.ts";
 
 export type InterviewQuestionSuggestionRouteDeps = {
@@ -64,10 +64,11 @@ export type InterviewQuestionSuggestionRouteDeps = {
   readonly provider: AssistantProvider | null;
   /**
    * The names masked before the provider (AI-PSEUDONIMIZACIJA-SRV): the
-   * caller's own. Absent: none known; the names the work labels on its title
-   * page, e-mail, OIB and JMBAG are still masked.
+   * caller's own and the student who wrote the work. Absent: none known; the
+   * names the work labels on its title page, e-mail, OIB and JMBAG are still
+   * masked.
    */
-  readonly names?: PersonalNamesReader;
+  readonly names?: WorkNamesReader;
   readonly portTimeoutMs?: number;
 };
 
@@ -180,7 +181,7 @@ export function createInterviewQuestionSuggestionRoutes(
 
           // The names to mask, read before the provider is called: a failed
           // read sends nothing.
-          const names = await (deps.names ?? NO_KNOWN_NAMES)(token, null);
+          const names = await (deps.names ?? NO_KNOWN_NAMES)(token, documentId);
           if (names.status !== "ok") {
             await release();
             if (names.status === "unauthenticated")
@@ -239,7 +240,7 @@ export function createInterviewQuestionSuggestionRoutesFor(
 ): Route[] {
   return createInterviewQuestionSuggestionRoutes({
     suggestions: createInterviewQuestionSuggestions(main.withActor),
-    names: personalNamesFrom(main.withActor),
+    names: workNamesFrom(main.withActor),
     provider,
   });
 }

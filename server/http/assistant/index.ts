@@ -117,8 +117,10 @@ export {
 export {
   NO_KNOWN_NAMES,
   personalNamesFrom,
+  workNamesFrom,
   type PersonalNamesReader,
   type PersonalNamesResult,
+  type WorkNamesReader,
 } from "./personal-names.ts";
 export {
   CONFIG_VERSION_PATTERN,

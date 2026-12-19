@@ -10,8 +10,10 @@ import {
 
 import {
   personalNamesOver,
+  workNamesOver,
   type AccountNameReader,
   type MentorNameReader,
+  type WorkStudentNameReader,
 } from "./personal-names.ts";
 
 const TOKEN = "izmisljeni-token";
@@ -85,6 +87,56 @@ describe("personalNamesOver", () => {
       throw new Error("izmišljena greška baze");
     };
     expect(await personalNamesOver(throwing, mentor(null))(TOKEN, ASSIGNMENT)).toEqual({
+      status: "unavailable",
+    });
+  });
+});
+
+const DOCUMENT = "izmisljeni-rad-0001";
+const author = (studentName: string | null): WorkStudentNameReader => ({
+  get: async (_token, documentId) =>
+    documentId === DOCUMENT ? { status: "ok", work: { studentName } } : { status: "not_found" },
+});
+
+describe("workNamesOver", () => {
+  it("the caller's name and the student who wrote the work", async () => {
+    expect(
+      await workNamesOver(me("Ivo Zamišljeni"), author("Lucija Primjerović"))(TOKEN, DOCUMENT),
+    ).toEqual({ status: "ok", names: ["Ivo Zamišljeni", "Lucija Primjerović"] });
+    expect(await workNamesOver(me(null), author(null))(TOKEN, DOCUMENT)).toEqual({
+      status: "ok",
+      names: [],
+    });
+  });
+
+  it("a work it may not read sends nothing; a refused session is unauthenticated", async () => {
+    expect(
+      await workNamesOver(me("Ivo Zamišljeni"), author("Lucija Primjerović"))(
+        TOKEN,
+        "izmisljeni-tudi-rad",
+      ),
+    ).toEqual({ status: "unavailable" });
+    const refusedWork = (status: "unauthenticated" | "unavailable"): WorkStudentNameReader => ({
+      get: async () => ({ status }),
+    });
+    expect(
+      await workNamesOver(me("Ivo Zamišljeni"), refusedWork("unauthenticated"))(TOKEN, DOCUMENT),
+    ).toEqual({ status: "unauthenticated" });
+    expect(
+      await workNamesOver(me("Ivo Zamišljeni"), refusedWork("unavailable"))(TOKEN, DOCUMENT),
+    ).toEqual({ status: "unavailable" });
+    expect(
+      await workNamesOver(async () => ({ ok: false }), author("Lucija Primjerović"))(
+        TOKEN,
+        DOCUMENT,
+      ),
+    ).toEqual({ status: "unauthenticated" });
+    const throwing: WorkStudentNameReader = {
+      get: async () => {
+        throw new Error("izmišljena greška baze");
+      },
+    };
+    expect(await workNamesOver(me("Ivo Zamišljeni"), throwing)(TOKEN, DOCUMENT)).toEqual({
       status: "unavailable",
     });
   });

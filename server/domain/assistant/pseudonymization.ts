@@ -17,9 +17,11 @@
  *   student, the mentor, the caller) and the names the text itself labels
  *   (`Mentor:`, `Student:`, `Ime i prezime:` ...) or titles (`prof. dr. sc.`).
  *   A whole name is masked first, in its order and reversed, then each of its
- *   words, in the Croatian case forms of a closed list of endings. A word
- *   counts only when it starts with a capital letter, so `ana` the word is
- *   never a name while `Ana`, `Ani` and `ANA` are.
+ *   words and each part of a hyphenated word (`Kovač-Horvat` gives `Kovač`
+ *   and `Horvat`), in the Croatian case forms of a closed list of endings,
+ *   with a fleeting a (`Petar` → `Petra`, `Petrom`). A word counts only when
+ *   it starts with a capital letter, so `ana` the word is never a name while
+ *   `Ana`, `Ani` and `ANA` are.
  *
  * Each distinct surface form has its own placeholder, so restoration gives
  * back exactly the characters that were masked. A placeholder the answer
@@ -151,6 +153,15 @@ const NAME_ENDINGS = Object.freeze([
   "u",
 ] as const);
 const ENDINGS_SOURCE = `(?:${NAME_ENDINGS.join("|")})?`;
+const ENDINGS_REQUIRED = `(?:${NAME_ENDINGS.join("|")})`;
+
+/**
+ * A word whose last syllable has a fleeting a: `Petar` → `Petr-a`,
+ * `Aleksandar` → `Aleksandr-om`, `Marac` → `Marc-a`, `Petak` → `Petk-a`. The
+ * short stem counts only with an ending; masking a rarer form too wide is
+ * harmless, as it is restored exactly.
+ */
+const FLEETING_A = /[^aeiou]a[rck]$/iu;
 
 /** The OIB check digit (ISO 7064 MOD 11,10) of eleven digits holds. */
 export function isValidOib(value: string): boolean {
@@ -176,7 +187,8 @@ function bare(word: string): string {
 
 /**
  * The words of one name, without titles, punctuation around the words or
- * words shorter than two letters; a hyphenated word also gives its parts.
+ * words shorter than two letters. A hyphenated word stays whole here; its
+ * parts are matched as words of their own (matchersOf).
  */
 export function nameWordsOf(name: string): readonly string[] {
   const words: string[] = [];
@@ -255,7 +267,22 @@ function wordSource(word: string): string {
   const letters = [...word];
   const stem =
     letters.length >= 3 && /[aeiouAEIOU]$/u.test(word) ? letters.slice(0, -1).join("") : word;
-  return `${escapeRegExp(stem)}${ENDINGS_SOURCE}`;
+  const forms = `${escapeRegExp(stem)}${ENDINGS_SOURCE}`;
+  if (letters.length < 4 || !FLEETING_A.test(word)) return forms;
+  const short = `${letters.slice(0, -2).join("")}${letters.at(-1) ?? ""}`;
+  return `(?:${forms}|${escapeRegExp(short)}${ENDINGS_REQUIRED})`;
+}
+
+/** The words of a name and the parts of its hyphenated words, each once. */
+function singleWordsOf(words: readonly string[]): string[] {
+  const singles = new Set<string>();
+  for (const word of words) {
+    singles.add(word);
+    for (const part of word.split(/[-\u2010\u2011]/u)) {
+      if (part !== word && [...part].length >= 2 && NAME_WORD.test(part)) singles.add(part);
+    }
+  }
+  return [...singles];
 }
 
 type NameMatcher = { readonly pattern: RegExp; readonly first: string; readonly words: number };
@@ -279,7 +306,9 @@ function matchersOf(name: string): NameMatcher[] {
       words: words.length,
     });
   }
-  for (const word of words) matchers.push({ pattern: sequence([word]), first: word, words: 1 });
+  for (const word of singleWordsOf(words)) {
+    matchers.push({ pattern: sequence([word]), first: word, words: 1 });
+  }
   return matchers;
 }
 

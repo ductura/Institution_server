@@ -84,6 +84,23 @@ describe("names", () => {
     expect(p.mask("Horvatekovićeva knjiga")).toBe("Horvatekovićeva knjiga");
   });
 
+  it("masks each part of a hyphenated surname on its own, in its case forms", () => {
+    const p = createPseudonymizer(["Ana Kovač-Horvat"]);
+    const text = "Ana Kovač-Horvat piše. Horvat tvrdi, Kovaču to nije jasno, s Horvatom se slaže.";
+    const masked = p.mask(text);
+    expect(masked).not.toMatch(/Kovač|Horvat|Ana/u);
+    expect(p.restore(masked)).toBe(text);
+  });
+
+  it("masks the forms of a name with a fleeting a, and not the short stem alone", () => {
+    const p = createPseudonymizer(["Petar Kos", "Aleksandar Izmišljeni"]);
+    const text = "Petar je pisao Petru; s Petrom i Aleksandrom, bez Aleksandra. Petr ostaje.";
+    const masked = p.mask(text);
+    expect(masked).not.toMatch(/Petar|Petru|Petrom|Aleksandrom|Aleksandra/u);
+    expect(masked).toContain("Petr ostaje.");
+    expect(p.restore(masked)).toBe(text);
+  });
+
   it("learns the names a title page labels and masks them everywhere", () => {
     const p = createPseudonymizer([]);
     const masked = p.mask(
