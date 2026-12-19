@@ -538,6 +538,7 @@ export {
   teacherAssessmentObjectionsGet,
 } from "./assessment-objections.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
+export { teacherSecondFactorRoutes } from "./teacher-second-factor.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
   EXAM_TERM_NAME_MAX,

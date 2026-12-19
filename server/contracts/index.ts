@@ -157,6 +157,7 @@ import {
   workDrawingRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
+  teacherSecondFactorRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
@@ -1047,6 +1048,7 @@ export {
 export * from "./schema/index.ts";
 export {
   checkVectors,
+  SECOND_FACTOR_VECTOR,
   VectorFileSchema,
   type SchemaCheck,
   type Vector,
@@ -1101,6 +1103,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...declarationQuestionRoutes,
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
+  ...teacherSecondFactorRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,

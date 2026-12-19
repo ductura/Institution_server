@@ -214,6 +214,8 @@ describe("route inventory", () => {
       "institution.origin-threshold-second.put: app/api/institution/origin-thresholds-v2/[origin]/route.ts is not in the inventory",
       "institution.origin-threshold-second.delete: app/api/institution/origin-thresholds-v2/[origin]/route.ts is not in the inventory",
       "work.origin-thresholds-second.get: app/api/works/[documentId]/origin-thresholds/v2/route.ts is not in the inventory",
+      "institution.teacher-second-factor.get: app/api/institution/teacher-two-step/route.ts is not in the inventory",
+      "institution.teacher-second-factor.put: app/api/institution/teacher-two-step/route.ts is not in the inventory",
       "teacher.working-criteria.get: app/api/teacher/works/[documentId]/working-criteria/route.ts is not in the inventory",
       "teacher.working-criterion.put: app/api/teacher/works/[documentId]/working-criteria/[criterionId]/route.ts is not in the inventory",
       "student.working-criteria.get: app/api/student/works/[documentId]/working-criteria/route.ts is not in the inventory",
