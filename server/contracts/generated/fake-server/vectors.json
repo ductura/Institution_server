@@ -100182,6 +100182,111 @@
             "group": "editor"
           },
           {
+            "key": "sound.enabled",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": false,
+            "group": "sound"
+          },
+          {
+            "key": "sound.volume",
+            "levels": [
+              "personal"
+            ],
+            "kind": "integer",
+            "default": 60,
+            "min": 0,
+            "max": 100,
+            "group": "sound"
+          },
+          {
+            "key": "sound.set",
+            "levels": [
+              "personal"
+            ],
+            "kind": "enum",
+            "default": "meko",
+            "values": [
+              "meko",
+              "jasno"
+            ],
+            "group": "sound"
+          },
+          {
+            "key": "sound.respect_quiet",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.message",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.notification",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.mention",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.submit_success",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.error",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.deadline_reminder",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
+            "key": "sound.event.operator_alarm",
+            "levels": [
+              "personal"
+            ],
+            "kind": "boolean",
+            "default": true,
+            "group": "sound"
+          },
+          {
             "key": "teacher.default_deadline_days",
             "levels": [
               "personal"

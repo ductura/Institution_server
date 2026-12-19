@@ -35,6 +35,10 @@ export function closureNames(tree: readonly ListNode[]): Set<string> {
   return names;
 }
 
+// Walking the whole server/ tree with the TypeScript compiler is slow on a
+// loaded CI shard; the default 5 s timeout is too short for it.
+const TREE_WALK_TIMEOUT_MS = 30_000;
+
 const TEST_FILE = /\.test\.[cm]?ts$/u;
 
 function productionRoots(): string[] {
@@ -158,15 +162,19 @@ describe("@ductura/test-fakes stays out of production", () => {
     expect(closureNames(tree)).toContain("oidc-provider");
   });
 
-  it("no production file under server/ loads it", () => {
-    const roots = productionRoots();
-    expect(roots).toContain(join(REPO_ROOT, "server", "server.ts"));
-    const loaded = loadedFiles(roots);
-    expect(loaded).toContain("server/server-map.ts");
-    expect(loaded).toContain("server/http/start.ts");
-    expect(reachesFakes(loaded)).toEqual([]);
-    expect(reachesTestSupport(loaded)).toEqual([]);
-  });
+  it(
+    "no production file under server/ loads it",
+    () => {
+      const roots = productionRoots();
+      expect(roots).toContain(join(REPO_ROOT, "server", "server.ts"));
+      const loaded = loadedFiles(roots);
+      expect(loaded).toContain("server/server-map.ts");
+      expect(loaded).toContain("server/http/start.ts");
+      expect(reachesFakes(loaded)).toEqual([]);
+      expect(reachesTestSupport(loaded)).toEqual([]);
+    },
+    TREE_WALK_TIMEOUT_MS,
+  );
 
   it.each([
     `export { createTestDatabase } from "../test-support/database/index.ts";
@@ -175,11 +183,15 @@ describe("@ductura/test-fakes stays out of production", () => {
 `,
     `export * from "../test-support/database/exceptions.ts";
 `,
-  ])("the walk sees a production file that loads test-support: %s", (code) => {
-    const probe = join(REPO_ROOT, "server", "boundary-probe.ts");
-    const loaded = loadedFiles([probe], { [probe]: code });
-    expect(reachesTestSupport(loaded)).not.toEqual([]);
-  });
+  ])(
+    "the walk sees a production file that loads test-support: %s",
+    (code) => {
+      const probe = join(REPO_ROOT, "server", "boundary-probe.ts");
+      const loaded = loadedFiles([probe], { [probe]: code });
+      expect(reachesTestSupport(loaded)).not.toEqual([]);
+    },
+    TREE_WALK_TIMEOUT_MS,
+  );
 
   it.each([
     `import * as fakes from "${NAME}";\nexport const x = fakes;\n`,
@@ -188,15 +200,23 @@ describe("@ductura/test-fakes stays out of production", () => {
     `export * from "../packages/test-fakes/index.ts";\n`,
     `export { createPgliteDatabase } from "${NAME}/pglite";\n`,
     `export const load = () => import("../packages/test-fakes/pglite/database.ts");\n`,
-  ])("the walk sees a production file that loads it: %s", (code) => {
-    const probe = join(REPO_ROOT, "server", "boundary-probe.ts");
-    expect(reachesFakes(loadedFiles([probe], { [probe]: code }))).not.toEqual([]);
-  });
+  ])(
+    "the walk sees a production file that loads it: %s",
+    (code) => {
+      const probe = join(REPO_ROOT, "server", "boundary-probe.ts");
+      expect(reachesFakes(loadedFiles([probe], { [probe]: code }))).not.toEqual([]);
+    },
+    TREE_WALK_TIMEOUT_MS,
+  );
 
-  it("no production file under server/ names PGlite", () => {
-    const named = productionRoots().filter((path) => namesPglite(readFileSync(path, "utf8")));
-    expect(named).toEqual([]);
-  });
+  it(
+    "no production file under server/ names PGlite",
+    () => {
+      const named = productionRoots().filter((path) => namesPglite(readFileSync(path, "utf8")));
+      expect(named).toEqual([]);
+    },
+    TREE_WALK_TIMEOUT_MS,
+  );
 
   it.each([
     `import { PGlite } from "${PGLITE}";\nexport const x = PGlite;\n`,
@@ -206,24 +226,28 @@ describe("@ductura/test-fakes stays out of production", () => {
     expect(namesPglite(code)).toBe(true);
   });
 
-  it("the old fake OIDC folder under test-support is gone and nothing names it", () => {
-    const old = ["test-support", "fake-oidc"].join("/");
-    expect(existsSync(join(REPO_ROOT, old))).toBe(false);
-    const named: string[] = [];
-    const walk = (dir: string): void => {
-      for (const name of readdirSync(dir)) {
-        if (name === "node_modules" || name.startsWith(".git")) continue;
-        const path = join(dir, name);
-        if (statSync(path).isDirectory()) walk(path);
-        else if (
-          /\.(?:[cm]?ts|json|ya?ml)$/u.test(name) &&
-          readFileSync(path, "utf8").includes(old)
-        )
-          named.push(relative(REPO_ROOT, path));
-      }
-    };
-    for (const dir of ["server", "scripts", "tests", "test-support", "packages", "db", "infra"])
-      walk(join(REPO_ROOT, dir));
-    expect(named).toEqual([]);
-  });
+  it(
+    "the old fake OIDC folder under test-support is gone and nothing names it",
+    () => {
+      const old = ["test-support", "fake-oidc"].join("/");
+      expect(existsSync(join(REPO_ROOT, old))).toBe(false);
+      const named: string[] = [];
+      const walk = (dir: string): void => {
+        for (const name of readdirSync(dir)) {
+          if (name === "node_modules" || name.startsWith(".git")) continue;
+          const path = join(dir, name);
+          if (statSync(path).isDirectory()) walk(path);
+          else if (
+            /\.(?:[cm]?ts|json|ya?ml)$/u.test(name) &&
+            readFileSync(path, "utf8").includes(old)
+          )
+            named.push(relative(REPO_ROOT, path));
+        }
+      };
+      for (const dir of ["server", "scripts", "tests", "test-support", "packages", "db", "infra"])
+        walk(join(REPO_ROOT, dir));
+      expect(named).toEqual([]);
+    },
+    TREE_WALK_TIMEOUT_MS,
+  );
 });
