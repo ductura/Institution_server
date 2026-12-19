@@ -91,6 +91,8 @@ const CODE_IN_STATUS = new Set([
   "submission.submit-second.post",
   // IDE-F3-SRV-PREDAJA-BLOK: the third major answers as the second.
   "submission.submit-third.post",
+  // ED-OGL-6-SRV: the fourth major answers as the third.
+  "submission.submit-fourth.post",
   "evidence.replay.post",
 ]);
 

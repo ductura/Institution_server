@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { connect } from "node:net";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   type ActorReader,
@@ -24,6 +24,7 @@ import {
   gatedSubmit,
   type SubmissionMajor,
   type SubmissionOutcome,
+  type SubmitInput,
   submissionAnswer,
   wordRangeSubmit,
   submissionPortFor,
@@ -47,6 +48,9 @@ const SECOND_PATH = "/api/v1/submission/v2";
 // IDE-F3-SRV-PREDAJA-BLOK: the third major, the second's vectors and the word range warnings.
 const THIRD = vectorsOf("submission.submit-third.post");
 const THIRD_PATH = "/api/v1/submission/v3";
+// ED-OGL-6-SRV: the fourth major, the third's vectors with the student's message to the mentor.
+const FOURTH = vectorsOf("submission.submit-fourth.post");
+const FOURTH_PATH = "/api/v1/submission/v4";
 const ORIGIN = "https://ductura.example.invalid";
 const PATH = "/api/v1/submission";
 
@@ -63,7 +67,7 @@ let wordRange: ((token: string) => Promise<SubmissionWordRangeRead>) | null = nu
 const ranged: string[] = [];
 
 async function start() {
-  const port = async (token: string, input: { documentId: string; revision: number }) => {
+  const port = async (token: string, input: SubmitInput) => {
     calls.push([token, input]);
     return typeof outcome === "function" ? outcome() : outcome;
   };
@@ -159,10 +163,14 @@ function raw(path: string, headers: [string, string][], body: string): Buffer {
 /** The outcome of submitWork each vector that reaches the port stands for. */
 function outcomeOf(v: Vector): SubmissionOutcome | undefined {
   const body = v.response.body;
+  // ED-OGL-6-SRV: the fourth major's 200 carries the message the port answers.
+  const message = "message" in body ? { message: body.message as string | null } : {};
   switch (v.name) {
     case "submitted":
     case "submitted-after-deadline":
-      return { status: "submitted", receipt: body.receipt };
+    case "submitted-with-message":
+    case "submitted-empty-message":
+      return { status: "submitted", receipt: body.receipt, ...message };
     case "not-found":
       return { status: "not_found" };
     case "blocked-no-evidence":
@@ -187,6 +195,7 @@ function outcomeOf(v: Vector): SubmissionOutcome | undefined {
         status: "submitted",
         receipt: body.receipt,
         warnings: body.warnings as { rule: "word_min"; required: number; actual: number }[],
+        ...message,
       };
     default:
       return undefined;
@@ -198,6 +207,7 @@ describe("every vector a socket can reach", () => {
     ...VECTORS.map((v) => [`${v.name}`, v, 1, PATH] as const),
     ...SECOND.map((v) => [`second major: ${v.name}`, v, 2, SECOND_PATH] as const),
     ...THIRD.map((v) => [`third major: ${v.name}`, v, 3, THIRD_PATH] as const),
+    ...FOURTH.map((v) => [`fourth major: ${v.name}`, v, 4, FOURTH_PATH] as const),
   ])("%s", async (_name, v, routeMajor, path) => {
     const arranged = outcomeOf(v);
     outcome = arranged ?? { status: "invalid" };
@@ -217,7 +227,16 @@ describe("every vector a socket can reach", () => {
     expect(JSON.parse(got.body)).toEqual(v.response.body);
     const token = v.request.headers.cookie?.slice("__Host-ductus_session=".length);
     const sent = v.request.body as { documentId: string; revision: number } | undefined;
-    expect(calls).toEqual(arranged === undefined ? [] : [[token, sent]]);
+    // The fourth major hands the port the normalized message, null for none.
+    const input =
+      routeMajor === 4 && sent !== undefined
+        ? {
+            documentId: sent.documentId,
+            revision: sent.revision,
+            message: (v.response.status === 200 ? v.response.body.message : null) ?? null,
+          }
+        : sent;
+    expect(calls).toEqual(arranged === undefined ? [] : [[token, input]]);
     expect(activity).toEqual(got.status === 200 ? [token] : []);
   });
 });
@@ -562,6 +581,170 @@ describe("the word range of the third major", () => {
       expect([got.status, JSON.parse(got.body)]).toEqual([200, v.response.body]);
       await server?.close();
       server = undefined;
+    }
+  });
+});
+
+// ED-OGL-6-SRV (Ductus#2074 c.7825274188): the student's message to the
+// mentor on the fourth major. The edge normalizes it once (NFC, then trimmed,
+// empty is none), refuses a text outside the revision text rule before the
+// port, and answers the message the port says is stored with the submission.
+// The earlier majors take no message. The text never reaches a log line.
+describe("the message of the fourth major", () => {
+  const v = FOURTH.find((x) => x.name === "submitted")!;
+  const headers = Object.entries(v.request.headers);
+  const receipt = v.response.body.receipt;
+  const doc = "izmisljeni-rad-predaje-0001";
+  const body = (message: unknown) => JSON.stringify({ documentId: doc, revision: 7, message });
+  const post = (path: string, text: string) => send(raw(path, headers, text));
+
+  it("is normalized before the port: NFC, trimmed, and an empty one is none", async () => {
+    major = 4;
+    outcome = { status: "submitted", receipt, message: null };
+    await start();
+    for (const [sentText, expected] of [
+      ["  Poruka mentoru: uvod je dopunjen.\n", "Poruka mentoru: uvod je dopunjen."],
+      ["Cafe\u0301 i \u010dlanak", "Caf\u00e9 i \u010dlanak"],
+      ["prvi red\ndrugi red", "prvi red\ndrugi red"],
+      [" \t\n ", null],
+      ["", null],
+      [null, null],
+    ] as const) {
+      await post(FOURTH_PATH, body(sentText));
+      expect(calls.at(-1)).toEqual([
+        "izmisljeni-token-predaje-000000000000000000",
+        {
+          documentId: doc,
+          revision: 7,
+          message: expected,
+        },
+      ]);
+    }
+    await post(FOURTH_PATH, JSON.stringify({ documentId: doc, revision: 7 }));
+    expect(calls.at(-1)?.[1]).toEqual({ documentId: doc, revision: 7, message: null });
+  });
+
+  it("answers the message stored with the submission, not the one sent (the first click binds)", async () => {
+    major = 4;
+    outcome = { status: "submitted", receipt, message: "Prva poruka." };
+    await start();
+    const got = await post(FOURTH_PATH, body("Druga poruka."));
+    expect([got.status, JSON.parse(got.body)]).toEqual([
+      200,
+      { status: "submitted", receipt, message: "Prva poruka." },
+    ]);
+  });
+
+  it("is always in the 200: null when the port answers none", async () => {
+    major = 4;
+    outcome = { status: "submitted", receipt };
+    await start();
+    const got = await post(FOURTH_PATH, body(null));
+    expect(JSON.parse(got.body)).toEqual({ status: "submitted", receipt, message: null });
+  });
+
+  it("2000 code points pass, also as escaped surrogate pairs in the 32 KiB body", async () => {
+    major = 4;
+    outcome = { status: "submitted", receipt, message: null };
+    await start();
+    const astral = "\u{1D11E}".repeat(2000);
+    const escaped = body(astral).replace(
+      /[\uD800-\uDFFF]/g,
+      (c) => `\\u${c.charCodeAt(0).toString(16)}`,
+    );
+    expect(Buffer.byteLength(escaped)).toBeGreaterThan(16 * 1024);
+    expect((await post(FOURTH_PATH, escaped)).status).toBe(200);
+    expect((await post(FOURTH_PATH, body("m".repeat(2000)))).status).toBe(200);
+    expect(calls.map(([, input]) => (input as SubmitInput).message)).toEqual([
+      astral,
+      "m".repeat(2000),
+    ]);
+  });
+
+  it.each([
+    ["2001 code points", body("m".repeat(2001))],
+    ["2001 code points after the trim of 2003", body(` ${"m".repeat(2001)} `)],
+    ["a control character", body("Poruka\u0007mentoru.")],
+    ["a bidi control", body("Poruka \u202Ementoru.")],
+    ["only a zero width space", body("\u200B")],
+    ["a number", body(42)],
+    ["an object", body({ text: "Poruka." })],
+    ["a lone surrogate", `{"documentId":"${doc}","revision":7,"message":"\\ud800"}`],
+    ["a kind (review_copy)", JSON.stringify({ documentId: doc, revision: 7, kind: "review_copy" })],
+    [
+      "a kind (final)",
+      JSON.stringify({ documentId: doc, revision: 7, kind: "final", message: null }),
+    ],
+    ["a message twice", `{"documentId":"${doc}","revision":7,"message":"a","message":"b"}`],
+  ])("%s is 422 invalid without a call", async (_name, text) => {
+    major = 4;
+    outcome = { status: "submitted", receipt, message: null };
+    await start();
+    const got = await post(FOURTH_PATH, text);
+    expect([got.status, JSON.parse(got.body)]).toEqual([422, { status: "invalid" }]);
+    expect(calls).toEqual([]);
+  });
+
+  it("a body over 32 KiB is 413 too_large", async () => {
+    major = 4;
+    await start();
+    const got = await post(FOURTH_PATH, body("m".repeat(32 * 1024)));
+    expect([got.status, JSON.parse(got.body)]).toEqual([413, { status: "too_large" }]);
+    expect(calls).toEqual([]);
+  });
+
+  it("the earlier majors take no message: 422 on each, and no message in their 200", async () => {
+    for (const [routeMajor, path] of [
+      [1, PATH],
+      [2, SECOND_PATH],
+      [3, THIRD_PATH],
+    ] as const) {
+      major = routeMajor;
+      outcome = { status: "submitted", receipt, message: "Prva poruka." };
+      await start();
+      expect((await post(path, body("Poruka."))).status).toBe(422);
+      const got = await post(path, JSON.stringify({ documentId: doc, revision: 7 }));
+      expect(JSON.parse(got.body)).toEqual({ status: "submitted", receipt });
+      expect(calls.at(-1)?.[1]).toEqual({ documentId: doc, revision: 7 });
+      await server?.close();
+      server = undefined;
+      calls.length = 0;
+    }
+  });
+
+  it("never reaches a log line: not on a refusal, not when the port throws", async () => {
+    const secret = "Izmišljena tajna poruka mentoru 7f3a.";
+    const lines: string[] = [];
+    const keep = (...args: unknown[]) => {
+      lines.push(args.map(String).join(" "));
+    };
+    const spies = [
+      vi.spyOn(console, "error").mockImplementation(keep),
+      vi.spyOn(console, "log").mockImplementation(keep),
+      vi.spyOn(console, "warn").mockImplementation(keep),
+      vi.spyOn(process.stdout, "write").mockImplementation((chunk: unknown) => {
+        lines.push(String(chunk));
+        return true;
+      }),
+      vi.spyOn(process.stderr, "write").mockImplementation((chunk: unknown) => {
+        lines.push(String(chunk));
+        return true;
+      }),
+    ];
+    try {
+      major = 4;
+      outcome = () => {
+        throw new Error("izmišljeni kvar");
+      };
+      await start();
+      const thrown = await post(FOURTH_PATH, body(secret));
+      expect(thrown.status).toBe(503);
+      const refused = await post(FOURTH_PATH, body(`${secret}\u0007`));
+      expect(refused.status).toBe(422);
+      expect(lines.join("\n")).toContain("server_error");
+      expect(lines.join("\n")).not.toContain("tajna poruka");
+    } finally {
+      for (const spy of spies) spy.mockRestore();
     }
   });
 });
