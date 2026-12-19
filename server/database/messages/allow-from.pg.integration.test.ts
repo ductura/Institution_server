@@ -1,4 +1,4 @@
-// POST-SRV-PORUKE-POSTAVKE (Daniel 12 Dec 2026, settings and sounds; migration 20261225270000): a
+// POST-SRV-PORUKE-POSTAVKE (Daniel 12 Dec 2026, settings and sounds; migration 20261225300000): a
 // person's messages.allow_from, written through the personal settings port, decides who may start a
 // conversation with them through the messages port, on real PostgreSQL. A refused sender gets the
 // same answer as for an account that does not exist; the mandatory paths stay open. Personas of

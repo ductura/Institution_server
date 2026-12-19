@@ -1980,6 +1980,27 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074): the drawings of a work as versioned attachments (DWG, DXF, SVG, PDF, PNG) with the image shown for each version; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/drawings/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/student/drawings/[drawingId]/versions/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/drawings/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/work-drawing-versions/[versionId]/preview/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/work-drawing-versions/[versionId]/file/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
   // SRV-1105 (Ductus#2051, wave 11): the shared record of a consultation and its additions; Ductus has no such route.
   "app/api/works/[documentId]/milestones/route.ts": {
     methods: ["GET"],
@@ -2403,6 +2424,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // POST-SRV-MOJI-PODACI (Daniel 12. 12. 2026., settings and sounds): the download of the caller's
+  // own data for every role; Ductus has no such route.
+  "app/api/profile/my-data-exports/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/profile/my-data-export/[token]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // SRV-1903 (P-D3): withdrawal of a submission and the history; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/submission/withdrawal/route.ts": {
     methods: ["GET", "POST"],
@@ -2679,6 +2710,12 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/announcements/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071 (NF-A-OBAVIJEST-SRV, orchestrator 6 Dec 2026)",
+  },
+  // POST-SRV-SAZETAK (Daniel 12 Dec 2026, settings and sounds): the digest of the caller's
+  // notifications; no Ductus route.
+  "app/api/notifications/digest/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074 (POST-SRV-SAZETAK, Daniel 12 Dec 2026)",
   },
   // SRV-ED-1 (Ductus#2071 c.7666470362): the teacher editor's server state; Ductus has no such routes.
   "app/api/teacher/comment-bank-usage/route.ts": {

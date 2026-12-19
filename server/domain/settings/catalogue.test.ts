@@ -589,6 +589,8 @@ const CHANNEL_KEYS = [
   "notifications.quiet.start_minute",
   "notifications.quiet.end_minute",
   "notifications.quiet.weekend",
+  "notifications.digest",
+  "notifications.digest_hour",
 ];
 const CHANNEL_DEFAULTS = CHANNEL_KEYS.map((key) => ({
   key,
@@ -996,6 +998,25 @@ describe("notification channels", () => {
     expect(defaultOf("notifications.reminder_offsets")).toBe("1_3");
   });
 
+  // POST-SRV-SAZETAK: the digest, off by default, and its hour of the day.
+  it("takes only off, daily and weekly for the digest and an hour from 0 to 23", () => {
+    const personal = (key: string, value: unknown) =>
+      checkSettingWrite({ level: "personal", key, value, bound: null }).ok;
+    for (const value of ["off", "daily", "weekly"])
+      expect(personal("notifications.digest", value)).toBe(true);
+    for (const value of ["hourly", "Daily", "", 1, true])
+      expect(personal("notifications.digest", value)).toBe(false);
+    for (const value of [0, 8, 23]) expect(personal("notifications.digest_hour", value)).toBe(true);
+    for (const value of [-1, 24, 7.5, "8", -0])
+      expect(personal("notifications.digest_hour", value)).toBe(false);
+    expect(defaultOf("notifications.digest")).toBe("off");
+    expect(defaultOf("notifications.digest_hour")).toBe(8);
+    for (const key of ["notifications.digest", "notifications.digest_hour"]) {
+      expect(settingOf(key)?.levels).toEqual(["personal"]);
+      expect(settingOf(key)?.group).toBe("notifications");
+    }
+  });
+
   it("puts every kind in a group and keeps mandatory kinds out of muting", () => {
     for (const group of NOTIFICATION_KIND_GROUPS.values())
       expect(NOTIFICATION_GROUPS).toContain(group);
@@ -1226,7 +1247,7 @@ describe("message keys", () => {
   it("names the same values as the database, which treats any other as the default", () => {
     const migration = readFileSync(
       new URL(
-        "../../../db/main/migrations/20261225270000_conversation_allow_from.sql",
+        "../../../db/main/migrations/20261225300000_conversation_allow_from.sql",
         import.meta.url,
       ),
       "utf8",

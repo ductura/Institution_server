@@ -1415,6 +1415,13 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "deadline_request_new" | "deadline_request_decided"; "targetId": string; "requestId": string; "requestKind": "extension" | "late_exception"; "state": "pending" | "approved" | "declined" | "withdrawn"; "proposedAt": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "notifications.digest.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "notification_digest"; "frequency": "daily" | "weekly"; "periodStart": string; "unread": { "rokovi": number; "komentari": number; "predaje": number; "poruke": number; "mentorstvo": number; "ustanova": number; "sustav": number }; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.institution-announcements.list.get": {
     params: undefined;
     query: { "before"?: string };
@@ -1848,6 +1855,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "institution": { "slug": string; "displayName": string | null }; "roles": ("student" | "teacher" | "network_engineer" | "institution_admin")[]; "displayName": string | null; "journalScope": string; "sessionTag": string; "unit"?: { "slug": string; "displayName": string | null } | null; "mentorshipEligible"?: boolean }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "profile.my-data-export.get": {
+    params: { "token": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-content-sha256"?: string } };
+    errorCode: "not_allowed" | "unavailable";
+  };
+  "profile.my-data-exports.post": {
+    params: undefined;
+    query: undefined;
+    body: { [key: string]: unknown };
+    success: { status: 201; body: { "exportId": string; "token": string; "expiresAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "too_many_attempts" | "unavailable";
   };
   "profile.presence.get": {
     params: undefined;
@@ -2877,6 +2898,27 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "text": string; "publishedAt": string }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.work-drawing-versions.post": {
+    params: { "drawingId": string };
+    query: undefined;
+    body: { "expectedVersion": number; "summary": string; "fileName": string; "contentBase64": string; "previewBase64": string | null };
+    success: { status: 200; body: { "drawing": { "drawingId": string; "title": string; "createdAt": string; "versions": ({ "versionId": string; "version": number; "summary": string | null; "authorId": string; "createdAt": string; "file": { "fileName": string; "mediaType": "image/vnd.dwg" | "image/vnd.dxf" | "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string }; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string; "sameAsFile": boolean } })[] }; "created": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "already_submitted" | "unsupported_media_type" | "invalid_input" | "conflict";
+  };
+  "student.work-drawings.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "drawings": ({ "drawingId": string; "title": string; "createdAt": string; "versions": ({ "versionId": string; "version": number; "summary": string | null; "authorId": string; "createdAt": string; "file": { "fileName": string; "mediaType": "image/vnd.dwg" | "image/vnd.dxf" | "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string }; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string; "sameAsFile": boolean } })[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.work-drawings.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "title": string; "summary": string | null; "fileName": string; "contentBase64": string; "previewBase64": string | null };
+    success: { status: 200; body: { "drawing": { "drawingId": string; "title": string; "createdAt": string; "versions": ({ "versionId": string; "version": number; "summary": string | null; "authorId": string; "createdAt": string; "file": { "fileName": string; "mediaType": "image/vnd.dwg" | "image/vnd.dxf" | "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string }; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string; "sameAsFile": boolean } })[] }; "created": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "already_submitted" | "unsupported_media_type" | "invalid_input";
   };
   "student.work-grade.get": {
     params: { "documentId": string };
@@ -4166,6 +4208,13 @@ export type Operations = {
     success: { status: 200; body: { "draft": { "text": string; "updatedAt": string } | null; "published": { "text": string; "publishedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
+  "teacher.work-drawings.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "drawings": ({ "drawingId": string; "title": string; "createdAt": string; "versions": ({ "versionId": string; "version": number; "summary": string | null; "authorId": string; "createdAt": string; "file": { "fileName": string; "mediaType": "image/vnd.dwg" | "image/vnd.dxf" | "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string }; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string; "sameAsFile": boolean } })[] })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
   "teacher.work-grade.get": {
     params: { "documentId": string };
     query: undefined;
@@ -5397,6 +5446,20 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "versions": ({ "kind": "submission"; "revision": number; "savedMinute": string; "afterDeadline": boolean } | { "kind": "checkpoint"; "revision": number; "savedMinute": string; "restoredFromRevision"?: number; "name"?: string })[]; "nextBeforeRevision": number | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "work.work-drawing-file.get": {
+    params: { "versionId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "drawingId": string; "version": { "versionId": string; "version": number; "summary": string | null; "authorId": string; "createdAt": string; "file": { "fileName": string; "mediaType": "image/vnd.dwg" | "image/vnd.dxf" | "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string }; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string; "sameAsFile": boolean } }; "contentBase64": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.work-drawing-preview.get": {
+    params: { "versionId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "drawingId": string; "version": { "versionId": string; "version": number; "summary": string | null; "authorId": string; "createdAt": string; "file": { "fileName": string; "mediaType": "image/vnd.dwg" | "image/vnd.dxf" | "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string }; "preview": { "mediaType": "image/svg+xml" | "application/pdf" | "image/png"; "byteSize": number; "sha256": string; "sameAsFile": boolean } }; "previewBase64": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
 };
 

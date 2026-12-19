@@ -1,4 +1,4 @@
--- POST-SRV-PORUKE-POSTAVKE (Daniel 12 Dec 2026, settings and sounds; migration 20261225270000): who
+-- POST-SRV-PORUKE-POSTAVKE (Daniel 12 Dec 2026, settings and sounds; migration 20261225300000): who
 -- may start a conversation with a person, by the person's messages.allow_from, and the paths no
 -- setting closes. A refused sender reads the same answer, at the same place of the path, as for an
 -- account that does not exist. Personas of institution.inc: Iva administrator, Vesna teacher of K1,

@@ -83,6 +83,7 @@ import {
   deadlineExtensionRoutes,
   legalHoldRoutes,
   studentDataExportRoutes,
+  myDataExportRoutes,
   submissionsRoutes,
   assignmentCopyRoutes,
   courseCopyRoutes,
@@ -152,6 +153,7 @@ import {
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
   researchAttachmentRoutes,
+  workDrawingRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
@@ -636,6 +638,12 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./routes/index.ts";
 export {
+  MY_DATA_EXPORT_ALREADY_OPEN,
+  MY_DATA_EXPORT_ALREADY_OPEN_KEY,
+  MY_DATA_EXPORT_DAILY_LIMIT,
+  MY_DATA_EXPORT_DAILY_LIMIT_KEY,
+} from "./routes/index.ts";
+export {
   institutionWorkAccessGet,
   WORK_ACCESS_ROLES,
   WORK_ACCESS_SURFACES,
@@ -858,6 +866,8 @@ export {
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -949,6 +959,15 @@ export {
   studentResearchAttachmentsGet,
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
+} from "./routes/index.ts";
+export {
+  studentWorkDrawingsGet,
+  studentWorkDrawingsPost,
+  studentWorkDrawingVersionsPost,
+  teacherWorkDrawingsGet,
+  workDrawingFileGet,
+  workDrawingPreviewGet,
+  workDrawingRoutes,
 } from "./routes/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
@@ -1110,6 +1129,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
   ...studentDataExportRoutes,
+  // POST-SRV-MOJI-PODACI: the download of the caller's own data.
+  ...myDataExportRoutes,
   ...submissionsRoutes,
   ...assignmentCopyRoutes,
   ...courseCopyRoutes,
@@ -1241,6 +1262,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
+  ...workDrawingRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
   ...teacherSubmissionVersionRoutes,

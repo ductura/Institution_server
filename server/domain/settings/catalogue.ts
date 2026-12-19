@@ -105,7 +105,7 @@ export const SOUND_EVENTS = [
  * start a conversation with a person (messages.allow_from): the whole
  * institution, people of my courses and my mentor or mentee, or staff only.
  * The database applies it when a conversation starts
- * (institution.conversation_opening_allowed, migration 20261225270000), and
+ * (institution.conversation_opening_allowed, migration 20261225300000), and
  * no value closes the mandatory paths: a mentor and the own student, a teacher
  * and a student of the same course, and an official message of the
  * administrator or the registry office.
@@ -242,6 +242,26 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     levels: ["personal"],
     kind: "boolean",
     default: false,
+    group: "notifications",
+  }),
+  // POST-SRV-SAZETAK (Daniel 12. 12. 2026.): the digest of the person's
+  // notifications, see ./digest.ts. Off by default; digest_hour is the hour of
+  // the day (0 to 23) in the person's time zone at which a period starts.
+  define({
+    key: "notifications.digest",
+    levels: ["personal"],
+    kind: "enum",
+    default: "off",
+    values: ["off", "daily", "weekly"],
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.digest_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 8,
+    min: 0,
+    max: 23,
     group: "notifications",
   }),
   // D-298, personal: display.

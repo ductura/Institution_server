@@ -27,6 +27,7 @@ import {
   createAssignmentGradeRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
@@ -224,6 +225,7 @@ import {
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createSubmissionWithdrawalRoutesFor,
   createAssignmentCopyRouteFor,
@@ -2207,6 +2209,55 @@ const SESSION_ROUTES = {
   "teacher.research-attachments.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/research-attachments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work; a live session that is no party to the work gets 404.
+  "student.work-drawings.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/drawings`,
+    body: () => ({
+      title: "Tlocrt",
+      summary: null,
+      fileName: "tlocrt.pdf",
+      contentBase64: "JVBERi0xLjcK",
+      previewBase64: null,
+    }),
+    live: 404,
+  },
+  "student.work-drawing-versions.post": {
+    method: "POST",
+    path: `/api/v1/student/drawings/${randomUUID()}/versions`,
+    body: () => ({
+      expectedVersion: 1,
+      summary: "Izmjena.",
+      fileName: "tlocrt.pdf",
+      contentBase64: "JVBERi0xLjcK",
+      previewBase64: null,
+    }),
+    live: 404,
+  },
+  "student.work-drawings.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/drawings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-drawings.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/drawings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.work-drawing-preview.get": {
+    method: "GET",
+    path: `/api/v1/work-drawing-versions/${randomUUID()}/preview`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.work-drawing-file.get": {
+    method: "GET",
+    path: `/api/v1/work-drawing-versions/${randomUUID()}/file`,
     body: () => undefined,
     live: 404,
   },
@@ -4502,6 +4553,12 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 201,
   },
+  // POST-SRV-MOJI-PODACI: the live session records a download of its own data (removed in afterAll).
+  "profile.my-data-exports.post": {
+    path: "/api/v1/profile/my-data-exports",
+    body: () => ({}),
+    live: 201,
+  },
   "institution.student-data-exports-approve.post": {
     path: `/api/v1/institution/student-data-exports/${randomUUID()}/approve`,
     body: () => ({ reference: "Posao 1/2026" }),
@@ -4667,6 +4724,13 @@ const SESSION_ROUTES = {
   "notifications.institution-announcements.list.get": {
     method: "GET",
     path: "/api/v1/notifications/institution-announcements",
+    body: () => undefined,
+    live: 200,
+  },
+  // POST-SRV-SAZETAK: the account chose no digest, so its digests are an empty page.
+  "notifications.digest.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/digest",
     body: () => undefined,
     live: 200,
   },
@@ -5545,6 +5609,8 @@ const FACTORIES = [
   "createThesisOverviewRoutesFor",
   "createAttachmentRoutesFor",
   "createResearchAttachmentRoutesFor",
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  "createWorkDrawingRoutesFor",
   "createPushRoutesFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
@@ -5634,6 +5700,7 @@ const FACTORIES = [
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
   "createStudentDataExportRoutesFor",
+  "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
   "createSubmissionWithdrawalRoutesFor",
   "createAssignmentCopyRouteFor",
@@ -5843,6 +5910,8 @@ const MOUNTED = [
   ...createThesisOverviewRoutesFor(databases.main),
   ...createAttachmentRoutesFor(databases.main, ENV, ROOT),
   ...createResearchAttachmentRoutesFor(databases.main, ENV, ROOT),
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ...createWorkDrawingRoutesFor(databases.main, ENV, ROOT),
   ...createPushRoutesFor(databases.main, ENV),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
@@ -5951,6 +6020,7 @@ const MOUNTED = [
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
+  ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
   createStudentDeadlineHistoryRouteFor(databases.main),
   createAssignmentCopyRouteFor(databases.main),
@@ -6146,6 +6216,12 @@ afterAll(async () => {
   await admin.query(
     `BEGIN; SET LOCAL session_replication_role = replica;
      DELETE FROM app.student_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
+  );
+  // The live session of profile.my-data-exports.post recorded a download of its own data; the
+  // table refuses every removal by trigger too.
+  await admin.query(
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM app.my_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
   );
   // The live session of push.preferences.put saved its switches (SRV-PUSH): they refer to
   // user_account, as do a subscription and a queued push, so they go first.

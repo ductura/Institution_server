@@ -107,6 +107,8 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "notifications.quiet.start_minute", value: 1320, source: "default", bound: null },
       { key: "notifications.quiet.end_minute", value: 420, source: "default", bound: null },
       { key: "notifications.quiet.weekend", value: false, source: "default", bound: null },
+      { key: "notifications.digest", value: "off", source: "default", bound: null },
+      { key: "notifications.digest_hour", value: 8, source: "default", bound: null },
       { key: "display.reduced_motion", value: false, source: "default", bound: null },
       { key: "display.theme", value: "system", source: "default", bound: null },
       { key: "display.text_size", value: "100", source: "default", bound: null },
