@@ -2,9 +2,11 @@
 // (S-1C.2, DAN-832-1; contract Ductus#1836). An operator path from a client IP
 // outside a non-empty list, or without one, gets the shared 403 forbidden
 // through refuse(), so the connection closes; the answer names no address.
+// The IP is operatorIpOf: never one read past Cloudflare's shared ranges
+// (POGON-CLOUDFLARE-PROXY-SRV).
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import { type AllowedNetworks, clientIpOf, isOpsPath, networkAllows } from "../traffic/index.ts";
+import { type AllowedNetworks, isOpsPath, networkAllows, operatorIpOf } from "../traffic/index.ts";
 
 import { createOperatorDenialLog, type OperatorDenialLog } from "./operator-denial-log.ts";
 import { recordDenial } from "./operator-policy-layer.ts";
@@ -22,7 +24,7 @@ export function ipRulesLayer(
 ) {
   return async (request: IncomingMessage, response: ServerResponse): Promise<"next" | "done"> => {
     if (!isOpsPath(request.url)) return "next";
-    if (networkAllows(allowedNetworks(), clientIpOf(request))) return "next";
+    if (networkAllows(allowedNetworks(), operatorIpOf(request))) return "next";
     refuse(response, 403, "forbidden");
     recordDenial(log, request, response, "network_not_allowed");
     return "done";

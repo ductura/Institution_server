@@ -15,7 +15,7 @@ Lanac je: preglednik → Cloudflare → Renderov balanser (privatna mreža `10.0
 
 Redoslijed je važan. Ako se proxy uključi prije varijable, svi klijenti iza istog Cloudflareova ruba dijele jedan bucket ograničenja po IP-u (prijava: 30 u minuti), pa dobivaju 429.
 
-1. **Varijabla prije proxyja.** U Renderu, usluga `ductura-institution-server` → Environment: `TRUSTED_PROXIES` = `10.0.0.0/8, cloudflare`. Ako je raspon Renderova balansera do tada sužen na stvarne izlazne adrese ([STAGING.md](STAGING.md), „Otvoreno”), upiši te adrese umjesto `10.0.0.0/8`. Spremi i pričekaj novi deploy. Neispravna vrijednost zaustavlja pokretanje i u logu je redak koji imenuje varijablu ([OPERATIONS.md](OPERATIONS.md)). Varijabla ne smeta ni dok je oblak sivi. Ako je postavljen `OPERATOR_ALLOWED_NETWORKS`, uz unos `cloudflare` mora biti postavljen i `DUCTURA_EDGE_IP_KEY`, inače se server ne pokreće (niže, „Operatorski popis mreža”).
+1. **Varijabla prije proxyja.** U Renderu, usluga `ductura-institution-server` → Environment: `TRUSTED_PROXIES` = `10.0.0.0/8, cloudflare`. Ako je raspon Renderova balansera do tada sužen na stvarne izlazne adrese ([STAGING.md](STAGING.md), „Otvoreno”), upiši te adrese umjesto `10.0.0.0/8`. Spremi i pričekaj novi deploy. Neispravna vrijednost zaustavlja pokretanje i u logu je redak koji imenuje varijablu ([OPERATIONS.md](OPERATIONS.md)). Varijabla ne smeta ni dok je oblak sivi. Ako je postavljen `OPERATOR_ALLOWED_NETWORKS`, uz unos `cloudflare` mora biti postavljen i `DUCTURA_EDGE_IP_KEY`, inače se server ne pokreće; operatorske staze tada otvara samo potpisana adresa (niže, „Operatorski popis mreža”).
 2. **Domena i certifikat na Renderu, oblak sivi.** U Cloudflare DNS dodaj `CNAME` za domenu API-ja na `<usluga>.onrender.com` s isključenim proxyjem (sivi oblak, „DNS only”). U Renderu → Settings → Custom Domains dodaj istu domenu i pričekaj da Render potvrdi domenu i izda certifikat. Bez toga „Full (strict)” nema valjan certifikat na izvoru i Cloudflare vraća 526.
 3. **SSL/TLS.** Cloudflare → SSL/TLS → Overview: „Full (strict)”. Edge Certificates: „Always Use HTTPS” uključeno, „Minimum TLS Version” 1.2.
 4. **Strogi ETag.** Caching → Configuration: „Respect Strong ETags” uključeno. Inače Cloudflare pri sažimanju pretvara ETag u slabi (`W/"…"`), a ruta živog dokumenta prihvaća samo točan oblik ETaga koji je poslala, pa bi svaki zahtjev čitao cijelo tijelo.
@@ -43,14 +43,16 @@ Cloudflare objavljuje raspone na <https://www.cloudflare.com/ips/> i najavljuje 
 
 ## Preostali rizik
 
-- Cloudflareove adrese dijele svi Cloudflareovi korisnici, pa adresa klijenta iza unosa `cloudflare` nije jednako pouzdana kao adresa koju potpiše web poslužitelj (`DUCTURA_EDGE_IP_KEY`). To je iznimka od pravila u [STAGING.md](STAGING.md) da `TRUSTED_PROXIES` ne sadrži cijele raspone platforme, po Danielovoj odluci od 18. 12. 2026.
+- Adresa klijenta iza unosa `cloudflare` manje je pouzdana od adrese koju potpiše web poslužitelj (`DUCTURA_EDGE_IP_KEY`); to je iznimka od pravila u [STAGING.md](STAGING.md) da `TRUSTED_PROXIES` ne sadrži cijele raspone platforme, po Danielovoj odluci od 18. 12. 2026.
 
 ## Operatorski popis mreža
 
-Pokretanje se odbija ako `TRUSTED_PROXIES` sadrži `cloudflare`, a `OPERATOR_ALLOWED_NETWORKS` nije prazan, osim kad je postavljen `DUCTURA_EDGE_IP_KEY`. U logu je redak `startup.refused` koji imenuje te tri varijable, nikad njihove vrijednosti. Provjera je `cloudflareOperatorProblems` u [server/traffic/cloudflare-guard.ts](../server/traffic/cloudflare-guard.ts), test [cloudflare-guard.test.ts](../server/traffic/cloudflare-guard.test.ts).
+- Popis `OPERATOR_ALLOWED_NETWORKS` ne odlučuje po adresi pročitanoj preko Cloudflareovih raspona. Za operatorske staze (`/api/v1/ops`) vrijedi samo adresa koju je potpisao web poslužitelj (`DUCTURA_EDGE_IP_KEY`), a bez nje `X-Forwarded-For` se obilazi kao da nijedan Cloudflareov raspon nije povjerljiv (i kad je raspon u `TRUSTED_PROXIES` upisan ručno). Ostale staze, ograničenje broja zahtjeva i zapisi i dalje vide adresu koju je javio Cloudflare. Pravilo je `operatorIpOf` u [server/traffic/client-ip.ts](../server/traffic/client-ip.ts); testovi su u [client-ip.test.ts](../server/traffic/client-ip.test.ts) i [server/http/ip-rules.integration.test.ts](../server/http/ip-rules.integration.test.ts).
+- Pokretanje se odbija ako `TRUSTED_PROXIES` sadrži `cloudflare`, a `OPERATOR_ALLOWED_NETWORKS` nije prazan, osim kad je postavljen `DUCTURA_EDGE_IP_KEY`: bez ključa bi takav popis zatvorio operatorske staze svima. U logu je redak `startup.refused` koji imenuje te tri varijable, nikad njihove vrijednosti. Provjera je `cloudflareOperatorProblems` u [server/traffic/cloudflare-guard.ts](../server/traffic/cloudflare-guard.ts), test [cloudflare-guard.test.ts](../server/traffic/cloudflare-guard.test.ts).
 
 ## Otvoreno za vlasnika
 
-- Operatorski popis mreža (`OPERATOR_ALLOWED_NETWORKS`) iza Cloudflarea: radi samo uz `DUCTURA_EDGE_IP_KEY`; treba li drugačije rješenje, odlučuje Daniel.
+- Operatorski popis mreža (`OPERATOR_ALLOWED_NETWORKS`) iza Cloudflarea: operatorsku stazu otvara samo adresa koju potpiše web poslužitelj; treba li uključiti popis i kako operator dolazi do API-ja, odlučuje Daniel.
+- Politika izlaza ustanove (`DUCTURA_RATE_LIMIT_EGRESS_POLICY`) iza Cloudflarea: koliko se oslanjati na adresu koju je javio Cloudflare, odlučuje Daniel (izvan ovog zadatka).
 - IP u zapisima (`traffic.request`, evidencija) iza Cloudflarea: koliko se oslanjati na tu adresu, odlučuje Daniel.
 - Tajno zaglavlje (Cloudflare Transform Rule) je Danielov korak i nije u ovom zadatku.

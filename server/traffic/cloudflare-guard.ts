@@ -1,9 +1,11 @@
 // POGON-CLOUDFLARE-PROXY-SRV (Ductus#2074 c.7859314505): the start is refused
 // when TRUSTED_PROXIES names CLOUDFLARE_ENTRY while OPERATOR_ALLOWED_NETWORKS
 // is not empty, unless DUCTURA_EDGE_IP_KEY is set. The operator networks
-// decide on the client address alone, so they need an address the edge
-// signed (edge-ip.ts), not one read past the Cloudflare ranges. The line
-// names the variables, never their values.
+// decide on operatorIpOf (client-ip.ts), which never takes an address read
+// past a Cloudflare range: behind Cloudflare only the address the edge
+// signed (edge-ip.ts) can open an operator path, so without a key the list
+// would close the operator paths to everyone. The line names the variables,
+// never their values.
 import { CLOUDFLARE_ENTRY } from "./client-ip.ts";
 import { parseEdgeIpKeys } from "./edge-ip.ts";
 

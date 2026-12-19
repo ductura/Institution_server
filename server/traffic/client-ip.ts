@@ -301,6 +301,7 @@ export function signedClientIp(
 }
 
 const RESOLVED = new WeakMap<IncomingMessage, string | null>();
+const OPERATOR_RESOLVED = new WeakMap<IncomingMessage, string | null>();
 
 /** The client IP the clientIp layer recorded; null before it ran or without an address. */
 export function clientIpOf(request: IncomingMessage): string | null {
@@ -308,29 +309,77 @@ export function clientIpOf(request: IncomingMessage): string | null {
 }
 
 /**
- * Step 2: records the client IP and always lets the request through. With
- * edgeIpKeys (DUCTURA_EDGE_IP_KEY) a valid signed address comes first; now
- * is the clock for its timestamp.
+ * The client IP for the operator networks (ip-rules.ts), recorded by the
+ * clientIp layer next to clientIpOf: the signed address first, as there;
+ * otherwise X-Forwarded-For walked as if no Cloudflare range were trusted
+ * (operatorTrusted). Cloudflare's addresses are shared by every Cloudflare
+ * customer, so an address read past them never opens an operator path
+ * (POGON-CLOUDFLARE-PROXY-SRV). Null before the layer ran or without one.
+ */
+export function operatorIpOf(request: IncomingMessage): string | null {
+  return OPERATOR_RESOLVED.get(request) ?? null;
+}
+
+let cloudflareRanges: readonly Range[] | undefined;
+const OPERATOR_TRUSTED = new WeakMap<TrustedProxies, TrustedProxies>();
+
+const overlaps = (a: Range, b: Range): boolean => {
+  if (a.v !== b.v) return false;
+  const mask = a.mask & b.mask;
+  return (a.net & mask) === (b.net & mask);
+};
+
+/**
+ * The trusted ranges without any that overlaps a published Cloudflare range,
+ * whether it came from CLOUDFLARE_ENTRY or was written by hand. The same list
+ * when there is none.
+ */
+export function operatorTrusted(trusted: TrustedProxies): TrustedProxies {
+  const cached = OPERATOR_TRUSTED.get(trusted);
+  if (cached !== undefined) return cached;
+  cloudflareRanges ??= [...CLOUDFLARE_IPV4_RANGES, ...CLOUDFLARE_IPV6_RANGES].flatMap((entry) => {
+    const range = parseRange(entry);
+    return range === null ? [] : [range];
+  });
+  const cloudflare = cloudflareRanges;
+  const kept = trusted.filter((range) => !cloudflare.some((edge) => overlaps(range, edge)));
+  const result = kept.length === trusted.length ? trusted : Object.freeze(kept);
+  OPERATOR_TRUSTED.set(trusted, result);
+  return result;
+}
+
+/**
+ * Step 2: records the client IP (clientIpOf) and the operator IP
+ * (operatorIpOf) and always lets the request through. With edgeIpKeys
+ * (DUCTURA_EDGE_IP_KEY) a valid signed address comes first for both; now is
+ * the clock for its timestamp.
  */
 export function clientIpLayer(
   trusted: TrustedProxies,
   edgeIpKeys: EdgeIpKeys = NO_EDGE_IP_KEYS,
   now: () => number = Date.now,
 ) {
+  const forOperator = operatorTrusted(trusted);
   return async (request: IncomingMessage): Promise<"next"> => {
     let ip: string | null = null;
+    let operatorIp: string | null = null;
     try {
-      ip =
-        signedClientIp(
-          { method: request.method, url: request.url, header: (name) => request.headers[name] },
-          edgeIpKeys,
-          now(),
-        ) ??
-        resolve(request.socket?.remoteAddress, () => request.headers["x-forwarded-for"], trusted);
+      const signed = signedClientIp(
+        { method: request.method, url: request.url, header: (name) => request.headers[name] },
+        edgeIpKeys,
+        now(),
+      );
+      const remote = request.socket?.remoteAddress;
+      const forwarded = () => request.headers["x-forwarded-for"];
+      ip = signed ?? resolve(remote, forwarded, trusted);
+      operatorIp =
+        signed ?? (forOperator === trusted ? ip : resolve(remote, forwarded, forOperator));
     } catch {
       ip = null;
+      operatorIp = null;
     }
     RESOLVED.set(request, ip);
+    OPERATOR_RESOLVED.set(request, operatorIp);
     return "next";
   };
 }

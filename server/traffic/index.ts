@@ -7,6 +7,7 @@ export {
   clientIpLayer,
   clientIpOf,
   NO_TRUSTED_PROXIES,
+  operatorIpOf,
   parseTrustedProxies,
   type TrustedProxies,
 } from "./client-ip.ts";
@@ -20,7 +21,14 @@ export {
   runCloudflareRefresh,
   type RefreshDeps,
 } from "./cloudflare-refresh.ts";
-export { type EdgeIpKeys, NO_EDGE_IP_KEYS, parseEdgeIpKeys } from "./edge-ip.ts";
+export {
+  EDGE_IP_HEADERS,
+  edgeIpMessage,
+  type EdgeIpKeys,
+  NO_EDGE_IP_KEYS,
+  parseEdgeIpKeys,
+  signEdgeIp,
+} from "./edge-ip.ts";
 export {
   checkRateLimits,
   classOf,
