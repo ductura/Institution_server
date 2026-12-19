@@ -599,6 +599,8 @@ describe("route inventory", () => {
       "messages.conversation-messages.post: app/api/conversations/[conversationId]/messages/route.ts is not in the inventory",
       "messages.read.post: app/api/conversations/[conversationId]/read/route.ts is not in the inventory",
       "notifications.conversation-messages.list.get: app/api/notifications/conversation-messages/route.ts is not in the inventory",
+      "messages.mute.post: app/api/conversations/[conversationId]/mute/route.ts is not in the inventory",
+      "messages.archive.post: app/api/conversations/[conversationId]/archive/route.ts is not in the inventory",
       "work.compare.get: app/api/works/[documentId]/compare/route.ts is not in the inventory",
       "work.direct-edit.get: app/api/works/[documentId]/direct-edit/route.ts is not in the inventory",
       "work.direct-edit.put: app/api/works/[documentId]/direct-edit/route.ts is not in the inventory",
