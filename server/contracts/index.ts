@@ -859,6 +859,8 @@ export {
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,

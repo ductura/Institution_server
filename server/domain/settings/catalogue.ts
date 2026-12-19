@@ -229,6 +229,26 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: false,
     group: "notifications",
   }),
+  // POST-SRV-SAZETAK (Daniel 12. 12. 2026.): the digest of the person's
+  // notifications, see ./digest.ts. Off by default; digest_hour is the hour of
+  // the day (0 to 23) in the person's time zone at which a period starts.
+  define({
+    key: "notifications.digest",
+    levels: ["personal"],
+    kind: "enum",
+    default: "off",
+    values: ["off", "daily", "weekly"],
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.digest_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 8,
+    min: 0,
+    max: 23,
+    group: "notifications",
+  }),
   // D-298, personal: display.
   define({
     key: "display.reduced_motion",
