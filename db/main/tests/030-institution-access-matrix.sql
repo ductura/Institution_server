@@ -5504,6 +5504,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
   ('app.submission_acceptance(text,uuid)'),
+  -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
+  ('app.read_submission_word_source(text,bigint)'),
   ('app.set_assignment_code_tests(uuid,text,jsonb)'), ('app.set_assignment_template(uuid,boolean)'),
   -- NF-N-ISVU-OCJ-SRV: every actor and case is in 345-isvu-grade-export.sql.
   ('app.isvu_grade_export_preview(uuid,uuid,uuid[])'), ('app.isvu_grade_export_confirm(uuid,uuid,uuid,integer)'),
