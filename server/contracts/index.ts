@@ -117,6 +117,7 @@ import {
   teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
+  studentTaskPlanRoutes,
   assignmentMilestonesRoutes,
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
@@ -768,6 +769,19 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./routes/index.ts";
 export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
+} from "./routes/index.ts";
+export {
   studentAssignmentWritingPaceGet,
   WRITING_PACE_HISTORY_DAYS,
   WritingPace,
@@ -1031,6 +1045,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workDefenceRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
+  ...studentTaskPlanRoutes,
   ...assignmentMilestonesRoutes,
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,

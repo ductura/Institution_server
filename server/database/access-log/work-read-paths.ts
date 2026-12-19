@@ -243,8 +243,11 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "institution.student_writing_pace",
     why: "owner_only",
-    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints",
-    callers: ["server/database/writing-pace/index.ts"],
+    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",
+    callers: [
+      "server/database/student-task-plan/index.ts",
+      "server/database/writing-pace/index.ts",
+    ],
   },
   {
     fn: "app.evidence_commit_context",

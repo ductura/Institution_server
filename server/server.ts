@@ -49,6 +49,7 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -591,6 +592,7 @@ async function main(): Promise<void> {
       createStudentArchiveRouteFor(databases.main),
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
+      ...createStudentTaskPlanRoutesFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),

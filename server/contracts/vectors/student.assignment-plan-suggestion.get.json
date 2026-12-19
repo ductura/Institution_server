@@ -1,0 +1,301 @@
+{
+  "route": "student.assignment-plan-suggestion.get",
+  "vectors": [
+    {
+      "name": "planned",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "3000"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "planned",
+          "wordGoal": 3000,
+          "today": "2026-12-28",
+          "deadlineDay": "2027-01-03",
+          "steps": [
+            {
+              "day": "2026-12-28",
+              "words": 429
+            },
+            {
+              "day": "2026-12-29",
+              "words": 858
+            },
+            {
+              "day": "2026-12-30",
+              "words": 1286
+            },
+            {
+              "day": "2026-12-31",
+              "words": 1715
+            },
+            {
+              "day": "2027-01-01",
+              "words": 2143
+            },
+            {
+              "day": "2027-01-02",
+              "words": 2572
+            },
+            {
+              "day": "2027-01-03",
+              "words": 3000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "deadline-passed",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "3000"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "deadline_passed",
+          "today": "2026-12-28",
+          "deadlineDay": "2026-12-20"
+        }
+      }
+    },
+    {
+      "name": "no-goal",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "no_goal",
+          "today": "2026-12-28",
+          "deadlineDay": "2027-01-03"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "3000"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000511a"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "3000"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000511b"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "3000"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000000511c"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-zero",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "0"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000511d"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-too-big",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "1000001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000511e"
+        }
+      }
+    },
+    {
+      "name": "invalid-input-text",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "tri"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000511f"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "query": {
+          "wordGoal": "3000"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000005120"
+        }
+      }
+    }
+  ]
+}

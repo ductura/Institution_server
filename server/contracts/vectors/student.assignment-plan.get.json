@@ -1,0 +1,163 @@
+{
+  "route": "student.assignment-plan.get",
+  "vectors": [
+    {
+      "name": "planned",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "steps": [
+            {
+              "id": "s1",
+              "text": "Pročitati literaturu",
+              "done": true,
+              "day": "2026-12-28"
+            },
+            {
+              "id": "s2",
+              "text": "Napisati uvod",
+              "done": false,
+              "day": "2026-12-30"
+            },
+            {
+              "id": "s3",
+              "text": "Bez dana",
+              "done": false
+            }
+          ],
+          "stateVersion": "3"
+        }
+      }
+    },
+    {
+      "name": "never-written",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "steps": [],
+          "stateVersion": "0"
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000005101"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000005102"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000005103"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000b7f01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-plana-zadatka-0000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000005104"
+        }
+      }
+    }
+  ]
+}
