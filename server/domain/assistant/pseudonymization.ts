@@ -42,7 +42,10 @@ export const PSEUDONYM_NAMES_MAX = 64;
 /** The most words a name may have. */
 export const PSEUDONYM_NAME_WORDS_MAX = 4;
 
-const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
+// Starts only where a run of address characters starts, so one long run is
+// scanned once, not once per position (a work text is up to 96 KiB).
+const EMAIL =
+  /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 const ELEVEN_DIGITS = /(?<![\p{L}\p{N}])[0-9]{11}(?![\p{L}\p{N}])/gu;
 const TEN_DIGITS = /(?<![\p{L}\p{N}])[0-9]{10}(?![\p{L}\p{N}])/gu;
 

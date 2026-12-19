@@ -123,6 +123,21 @@ describe("names", () => {
   });
 });
 
+describe("hostile input", () => {
+  // Each case took about five seconds when the e-mail pattern was tried at
+  // every position of one long run; the work text may be 96 KiB.
+  it.each([
+    ["one long run of letters", "a".repeat(100_000)],
+    ["one long run of digits", "1".repeat(100_000)],
+    ["one long run of dots and letters", "a.".repeat(50_000)],
+    ["many at signs", "a@".repeat(50_000)],
+    ["many titles", "prof. ".repeat(16_000)],
+  ])("%s is masked in linear time", { timeout: 1_500 }, (_name, text) => {
+    const p = createPseudonymizer(["Ana Testić", "Ivo Zamišljeni"]);
+    expect(p.restore(p.mask(text))).toBe(text);
+  });
+});
+
 describe("restoration", () => {
   it("gives back exactly the text that was masked", () => {
     const p = createPseudonymizer(["Ana Testić"]);
