@@ -5355,6 +5355,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "submission.submit-fourth.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      value['documentId'].length >= 1 &&
+      (typeof value['revision'] === 'number' && Number.isInteger(value['revision'])) &&
+      value['revision'] <= 9007199254740991 &&
+      value['revision'] >= 0 &&
+      (value['message'] !== undefined ? ((((typeof value['message'] === 'string')) || ((value['message'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['documentId', 'revision', 'message'].includes(key))
+    )
+  }),
   "submission.submit-second.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

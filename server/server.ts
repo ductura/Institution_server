@@ -881,6 +881,8 @@ async function main(): Promise<void> {
       createSubmissionRouteFor(databases.main, submissionDeps, 2),
       // IDE-F3-SRV-PREDAJA-BLOK: the third major, with the word range as a warning in its 200.
       createSubmissionRouteFor(databases.main, submissionDeps, 3),
+      // ED-OGL-6-SRV: the fourth major, with the student's message to the mentor.
+      createSubmissionRouteFor(databases.main, submissionDeps, 4),
       ...createDeclarationRequiredRoutesFor(databases.main),
       // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
       ...createProfileToolsRoutesFor(databases.main),

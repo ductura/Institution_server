@@ -80,6 +80,7 @@ const SUBMIT_ROUTE_IDS: ReadonlySet<string> = new Set([
   "submission.submit.post",
   "submission.submit-second.post",
   "submission.submit-third.post",
+  "submission.submit-fourth.post",
 ]);
 const STATUS_ROUTE_IDS: ReadonlySet<string> = new Set(["student.submission.get"]);
 

@@ -3038,6 +3038,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { ...SUBMIT, path: "/api/v1/submission/v3" },
   },
+  // ED-OGL-6-SRV: the third with the student's message, trimmed and answered.
+  "submission.submit-fourth.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      ...SUBMIT,
+      path: "/api/v1/submission/v4",
+      body: { documentId: IDS.document, revision: 1, message: "  Izmišljena poruka mentoru.  " },
+    },
+  },
   "support.problem-report.post": {
     request: { path: "/api/v1/support/problem-report", as: "student", body: REPORT },
   },

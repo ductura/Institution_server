@@ -1226,6 +1226,12 @@ const SESSION_ROUTES = {
     body: () => ({ documentId: randomUUID(), revision: 1 }),
     live: 404,
   },
+  // ED-OGL-6-SRV: the fourth major, the same 404 with a message.
+  "submission.submit-fourth.post": {
+    path: "/api/v1/submission/v4",
+    body: () => ({ documentId: randomUUID(), revision: 1, message: "Izmišljena poruka." }),
+    live: 404,
+  },
   // SRV-23: a live session naming a work it may not read gets 404 and logs nothing.
   "projection.process-summary.post": {
     path: "/api/v1/process-summary",
@@ -5628,6 +5634,7 @@ const FACTORIES = [
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
+  "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
   "createProfileToolsRoutesFor",
   "createDeclarationQuestionRoutesFor",
@@ -5929,6 +5936,7 @@ const MOUNTED = [
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
   createSubmissionRouteFor(databases.main, evidenceDeps, 3),
+  createSubmissionRouteFor(databases.main, evidenceDeps, 4),
   ...createDeclarationRequiredRoutesFor(databases.main),
   ...createProfileToolsRoutesFor(databases.main),
   ...createDeclarationQuestionRoutesFor(databases.main),

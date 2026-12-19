@@ -1041,6 +1041,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7807481355",
   },
+  // ED-OGL-6-SRV: the fourth major, with the student's message to the mentor.
+  "app/api/submission/v4/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7825274188",
+  },
   // SRV-0910 (Ductus#2052 c.7079306579, P-1): the composition of a work by the kind of origin; Ductus has no such route.
   "app/api/works/[documentId]/origin-composition/route.ts": {
     methods: ["GET"],

@@ -561,6 +561,71 @@ export const submitV3 = defineRoute({
   errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
 });
 
+// ED-OGL-6-SRV (LAB-EDITOR BLOK, Ductus#2074 c.7825274188): the student's
+// message to the mentor with the submission ("Poruka mentoru"). The body of
+// the earlier majors is at most 1 KiB, and a larger bound on their route
+// breaks their clients (scripts/check-breaking.ts), so the message is the
+// next major of the route under its own path: the third major's body, guards,
+// refusals, receipt and warnings, plus an optional `message` and a 32 KiB
+// body (2000 code points even when every one is sent as an escaped surrogate
+// pair). The server normalizes it: NFC, then trimmed; absent, null or empty
+// after the trim is none. What is left is a revision text (isRevisionText, at
+// most REVISION_TEXT_MAX = 2000 code points), else 422 invalid. It is
+// recorded with the request to submit (evidence.submission_request_message,
+// 20261225410000), and the first click binds it as it binds the revision. The
+// 200 always carries `message`: the one stored with the submission, or null.
+// The message is not part of the signed receipt and never reaches a log.
+// There is no `kind`: sending a revision for review is
+// collaboration.revision-send.post, a submission is always final.
+
+/**
+ * The stored message: a revision text (collaboration.ts RevisionText): 1 to
+ * 2000 code points, no lone surrogate; NFC, trimmed, a visible character, no
+ * control character but newline and tab and no bidi control are the server's.
+ */
+const SubmissionMessage = Type.String({
+  pattern: "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,2000}(?![\\s\\S])",
+});
+
+export const submitV4 = defineRoute({
+  id: "submission.submit-fourth.post",
+  method: "POST",
+  path: "/api/v1/submission/v4",
+  inventory: "app/api/submission/v4/route.ts",
+  access: "student_owner",
+  summary:
+    "The fourth major of submission.submit.post: the same guards, refusals, receipt and warnings as " +
+    "submission.submit-third.post, and the student's message to the mentor. The body is " +
+    "{documentId, revision} with an optional `message`, a string or null, at most 32 KiB. The " +
+    "server normalizes the message (NFC, then trimmed); absent, null or empty is none. Over 2000 " +
+    "code points, without a visible character, or with a control character other than newline " +
+    "and tab or a bidi control, it is 422 invalid and nothing is written. The message is recorded " +
+    "with the request to submit and, like the revision, the first click binds it. The 200 always " +
+    "carries `message`, the one stored with the submission or null. It is not in the signed receipt.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 32 * 1024,
+    body: closed({
+      documentId: SUBMIT_SHAPE.request.body.properties.documentId,
+      revision: SUBMIT_SHAPE.request.body.properties.revision,
+      message: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "submitted",
+      body: closed({
+        status: Type.Literal("submitted"),
+        receipt: SignedSubmissionReceipt,
+        warnings: Type.Optional(Type.Array(WordRangeWarning, { minItems: 1, maxItems: 2 })),
+        message: Type.Union([SubmissionMessage, Type.Null()]),
+      }),
+    },
+  ],
+  errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
+});
+
 // Port of Ductus src/server/evidence/replay-route.ts and
 // src/application/evidence/replay-reader.ts at 333e163 (DAN-344, route R3;
 // DAN-818): one page of the replay of a work, the exact stored bytes of its
@@ -733,4 +798,13 @@ export const replay = defineRoute({
   ],
 });
 
-export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, submitV3, replay] as const;
+export const evidenceRoutes = [
+  open,
+  commit,
+  commitV4,
+  submit,
+  submitV2,
+  submitV3,
+  submitV4,
+  replay,
+] as const;
