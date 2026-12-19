@@ -299,6 +299,7 @@ import {
   createLayers,
   createOperatorPolicyFor,
   operatorNetworkProblems,
+  cloudflareOperatorProblems,
   createMetricsSampling,
   createShutdownCoordinator,
   createHealthRoute,
@@ -372,7 +373,9 @@ installUncaughtCapture(
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
 //    DUCTURA_EDGE_IP_KEY (one or two keys of at least 32 UTF-8 bytes) is
 //    optional; unset, the web server's signed client address is never read
-//    (SRV-IP-LANAC).
+//    (SRV-IP-LANAC). TRUSTED_PROXIES with cloudflare and a non-empty
+//    OPERATOR_ALLOWED_NETWORKS start only with DUCTURA_EDGE_IP_KEY
+//    (POGON-CLOUDFLARE-PROXY-SRV).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
 // IDE-2FA-SRV: parsed once; a malformed key is a startup problem (below),
@@ -388,6 +391,11 @@ const problems = [
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
   ...operatorNetworkProblems(process.env),
+  ...cloudflareOperatorProblems({
+    trustedProxies: process.env.TRUSTED_PROXIES,
+    operatorNetworks: process.env.OPERATOR_ALLOWED_NETWORKS,
+    edgeIpKey: process.env.DUCTURA_EDGE_IP_KEY,
+  }),
   ...cloudImportProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
