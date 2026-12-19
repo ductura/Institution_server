@@ -9,6 +9,7 @@ import {
   createWorkAttachments,
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
+  WORK_ATTACHMENT_SVG_MAX_BYTES,
   type WorkAttachmentInput,
 } from "./work-attachments.ts";
 
@@ -66,7 +67,7 @@ describe("file types", () => {
   it.each([
     ["image/png", true],
     ["image/jpeg", true],
-    ["image/svg+xml", false],
+    ["image/svg+xml", true],
     ["image/gif", false],
     ["IMAGE/PNG", false],
     [undefined, false],
@@ -112,7 +113,11 @@ describe("add", () => {
 
   it.each([
     ["an assignment id in capitals", { assignmentId: ASSIGNMENT.toUpperCase() }],
-    ["an SVG", { mediaType: "image/svg+xml" }],
+    ["a GIF", { mediaType: "image/gif" }],
+    [
+      "an SVG over 512 KiB",
+      { mediaType: "image/svg+xml", byteSize: WORK_ATTACHMENT_SVG_MAX_BYTES + 1 },
+    ],
     ["an empty file", { byteSize: 0 }],
     ["a file over 5 MiB", { byteSize: WORK_ATTACHMENT_MAX_BYTES + 1 }],
     ["a size that is not whole", { byteSize: 20.5 }],
@@ -128,6 +133,18 @@ describe("add", () => {
     const { port, seen } = fake();
     expect(await port.add(TOKEN, { ...INPUT, ...change })).toEqual({ status: "invalid_input" });
     expect(seen).toHaveLength(0);
+  });
+
+  it("accepts an SVG of exactly 512 KiB and checks the stored row by the same bound", async () => {
+    const svg = { ...INPUT, mediaType: "image/svg+xml", byteSize: WORK_ATTACHMENT_SVG_MAX_BYTES };
+    const { port, seen } = fake([{ ...ROW, ...svg, created: true }]);
+    const outcome = await port.add(TOKEN, svg);
+    expect(outcome).toMatchObject({ status: "added", attachment: { mediaType: "image/svg+xml" } });
+    expect(seen[0]?.values[1]).toBe("image/svg+xml");
+    const over = fake([
+      { ...ROW, ...svg, byteSize: WORK_ATTACHMENT_SVG_MAX_BYTES + 1, created: true },
+    ]);
+    await expect(over.port.add(TOKEN, svg)).rejects.toThrow("invalid work attachment row");
   });
 
   it("accepts exactly 5 MiB and a reference of 1024", async () => {

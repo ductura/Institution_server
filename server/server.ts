@@ -96,9 +96,11 @@ import {
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
+  createImportImageStoreFor,
   createResearchAttachmentRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
@@ -173,6 +175,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -214,6 +217,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -560,6 +565,8 @@ async function main(): Promise<void> {
   hostSampler.start();
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
+  // UVOZ-SLIKA-SRV: stores the pictures of a previewed DOCX as attachments of the work.
+  const importImageStore = createImportImageStoreFor(databases.main, process.env, process.cwd());
   const options = {
     host,
     port,
@@ -676,6 +683,10 @@ async function main(): Promise<void> {
       ...createTeacherRoleRoutesFor(databases.main),
       // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
       ...createMentorshipTransferRoutesFor(databases.main),
+      // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+      ...createPersonOffboardingRoutesFor(databases.main),
+      // PRISTUP-ROK-SRV: the end date of a role.
+      ...createRoleExpiryRoutesFor(databases.main),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
@@ -729,7 +740,8 @@ async function main(): Promise<void> {
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
       ...createSuggestionRoutesFor(databases.main),
       // SRV-1803: a DOCX import into a work and its idempotent confirmation.
-      ...createImportRoutesFor(databases.main),
+      // UVOZ-SLIKA: the pictures of the previewed DOCX are stored as attachments of the work.
+      ...createImportRoutesFor(databases.main, undefined, importImageStore),
       // PROC-KT-SRV: versions of a work written outside Ductura against its milestones.
       ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
@@ -789,6 +801,7 @@ async function main(): Promise<void> {
       createWorkVersionsRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main),
+      createWorkExportOdtRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.
@@ -850,6 +863,8 @@ async function main(): Promise<void> {
       createSubmissionRouteFor(databases.main, submissionDeps),
       // PIL-K-IZJAVA-SRV: the second major, with 409 declaration_required, and the teacher's switch.
       createSubmissionRouteFor(databases.main, submissionDeps, 2),
+      // IDE-F3-SRV-PREDAJA-BLOK: the third major, with the word range as a warning in its 200.
+      createSubmissionRouteFor(databases.main, submissionDeps, 3),
       ...createDeclarationRequiredRoutesFor(databases.main),
       // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
       ...createProfileToolsRoutesFor(databases.main),
@@ -969,6 +984,9 @@ async function main(): Promise<void> {
       // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
       // works (audit.access_log), by pages; each read is recorded as log_read.
       createWorkAccessTrailRouteFor(databases.main, consoleLog),
+      // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
+      // CSV extract; each read is recorded as log_read.
+      ...createAccessListRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.

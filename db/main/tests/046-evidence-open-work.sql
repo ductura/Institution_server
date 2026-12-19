@@ -154,7 +154,9 @@ SELECT bag_eq(
             -- NF-S-TIM-DOK-SRV-2: the keys the evidence read policies compare with (a team's shared document).
             ('app.evidence_visible_keys(text,text)'),
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
-            ('app.my_team_submission_confirmations(uuid)') $$,
+            ('app.my_team_submission_confirmations(uuid)'),
+            -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.
+            ('app.read_submission_word_source(text,bigint)') $$,
   'the web role executes exactly the expected evidence RPCs');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p

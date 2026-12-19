@@ -206,6 +206,7 @@ function providerConfiguration(options: FakeOidcOptions): Configuration {
         "hrEduPersonUniqueID",
         "hrEduPersonHomeOrg",
         "hrEduPersonAffiliation",
+        "eduPersonScopedAffiliation",
         "hrEduPersonStudentCategory",
         "hrEduPersonStudyYear",
         "hrEduPersonStudyDuration",

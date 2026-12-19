@@ -87,6 +87,14 @@ export {
   type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingStore,
+  type OffboardingOutcome,
+  type PersonOffboardingStore,
+} from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
@@ -594,6 +602,7 @@ export {
   createWorkAttachments,
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
+  WORK_ATTACHMENT_SVG_MAX_BYTES,
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,
@@ -902,6 +911,7 @@ export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp
 export type {
   SecondFactorStatus,
   SecondFactorStatusReader,
+  TotpUnavailableReason,
   TotpAuth,
   TotpRefusal,
   TotpSecretRow,
@@ -1036,6 +1046,7 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  type LektaEdit,
   ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
   type OriginCompositionSecondOutcome,
@@ -1051,6 +1062,11 @@ export {
   type OriginSegmentsRecordOutcome,
   type TypedBound,
 } from "./origin-kind/index.ts";
+export {
+  createSubmissionWordRangeReader,
+  type SubmissionWordRangeRead,
+  type SubmissionWordRangeReader,
+} from "./submission-word-range.ts";
 export {
   createDeclarationQuestionPort,
   createDeclarationRequiredSwitch,
@@ -1718,6 +1734,11 @@ export {
   type PrepareImportInput,
 } from "./import/index.ts";
 export {
+  createImportSizeContextReader,
+  type ImportSizeContext,
+  type ImportSizeContextReader,
+} from "./import/index.ts";
+export {
   createMilestoneVersions,
   type MilestoneVersions,
   type MilestoneVersionRefusal,
@@ -1881,6 +1902,18 @@ export {
   type WorkAccessTrailFilter,
   type WorkAccessTrailResult,
 } from "./access-log/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution, for server/http/access-list.
+export {
+  ACCESS_LIST_ROLE_ORDER,
+  accessListRowOf,
+  compareAccessListRows,
+  createAccessListReader,
+  type AccessListName,
+  type AccessListPerson,
+  type AccessListReader,
+  type AccessListResult,
+  type AccessListRow,
+} from "./access-list/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,
@@ -1901,3 +1934,5 @@ export {
   MAX_GDOCS_UPLOAD_BYTES,
   type GdocsUploadOutcome,
 } from "../domain/index.ts";
+// IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
+export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";

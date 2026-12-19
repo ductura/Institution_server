@@ -150,7 +150,7 @@ describe("withSecondFactorGate", () => {
     for (const status of [
       (async () => ({
         status: "unavailable",
-        reason: "database_error",
+        reason: "status_malformed",
       })) as SecondFactorStatusReader,
       async () => {
         throw new Error("database down");

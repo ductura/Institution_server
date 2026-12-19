@@ -152,6 +152,8 @@
           "code": "forbidden",
           "messageKey": "errors.forbidden",
           "status": 403,
+          "reason": "second_factor_enrolment_required",
+          "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
           "requestId": "00000000-0000-4000-8000-0000009f2a05"
         }
       }

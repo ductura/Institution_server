@@ -8,9 +8,13 @@ import type { WithActor } from "./with-actor.ts";
 // a way to sign in (D-09). Every write goes over the ductus_auth login, as the
 // WebAuthn confirmation does; the status read goes over the app login.
 
-/** A refusal of identity.* (SQLSTATE of migration 20261224100000). */
+/** A refusal of identity.* (SQLSTATE of migration 20261224510000). */
 export type TotpRefusal = "unauthenticated" | "forbidden" | "locked" | "invalid" | "replayed";
-type Unavailable = { readonly status: "unavailable"; readonly reason: string };
+/** The port's calls; each names its closed reason when the database answers out of shape. */
+type TotpCall = keyof typeof TOTP_SQL;
+/** Closed: the HTTP layer logs it as one stderr reason (TotpFault). */
+export type TotpUnavailableReason = `${TotpCall}_malformed` | "status_malformed";
+type Unavailable = { readonly status: "unavailable"; readonly reason: TotpUnavailableReason };
 type Result<T> = T | { readonly status: TotpRefusal } | Unavailable;
 
 /** AES-256-GCM sealed secret, as session/sealTotpSecret makes it (database does not import session). */
@@ -113,7 +117,7 @@ async function call<T>(
   token: string,
   rest: readonly unknown[],
   read: (value: unknown) => T | undefined,
-  name: string,
+  name: TotpCall,
 ): Promise<Result<T>> {
   if (!TOKEN.test(token)) return { status: "unauthenticated" };
   try {
@@ -200,7 +204,7 @@ export function createTotpAuth(pool: Pick<Pool, "query">): TotpAuth {
         token,
         [hashes],
         (v) => (v === true ? { status: "replaced" as const } : undefined),
-        "replace",
+        "replaceCodes",
       ),
   };
 }

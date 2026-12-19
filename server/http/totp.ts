@@ -12,7 +12,11 @@ import { randomBytes as nodeRandomBytes, randomUUID } from "node:crypto";
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
-import type { TotpAuth, SecondFactorStatusReader } from "../database/index.ts";
+import type {
+  TotpAuth,
+  SecondFactorStatusReader,
+  TotpUnavailableReason,
+} from "../database/index.ts";
 import type { LogWriter } from "../log/index.ts";
 import {
   base32Encode,
@@ -61,17 +65,7 @@ export const TOTP_BODY_TIMEOUT_MS = 5_000;
 
 /** Closed reasons of the one stderr line before a 503; never a secret, code or message. */
 export type TotpFault =
-  | "key_missing"
-  | "secret_unreadable"
-  | "unexpected_result"
-  | "begin_malformed"
-  | "secret_malformed"
-  | "confirm_malformed"
-  | "fail_malformed"
-  | "recover_malformed"
-  | "replaceCodes_malformed"
-  | "status_malformed"
-  | "invalid";
+  "key_missing" | "secret_unreadable" | "unexpected_result" | TotpUnavailableReason | "invalid";
 
 export type TotpRouteOptions = {
   readonly totp: TotpAuth;
@@ -94,7 +88,7 @@ type Response = Parameters<Route["handle"]>[1];
 type Refused = {
   readonly status: "unauthenticated" | "forbidden" | "locked" | "invalid" | "replayed";
 };
-type Unavailable = { readonly status: "unavailable"; readonly reason: string };
+type Unavailable = { readonly status: "unavailable"; readonly reason: TotpUnavailableReason };
 
 function isJson(values: readonly string[] | undefined): boolean {
   return (
@@ -172,7 +166,7 @@ export function createTotpRoutes(options: TotpRouteOptions): Route[] {
         // Every value the port gets here was made by this code.
         return fault(response, id, "invalid");
       case "unavailable":
-        return fault(response, id, result.reason as TotpFault);
+        return fault(response, id, result.reason);
     }
   };
 
@@ -263,7 +257,17 @@ export function createTotpRoutes(options: TotpRouteOptions): Route[] {
         const { credentialId } = found.row;
         const secret = openTotpSecret(key, credentialId, found.row.sealed);
         if (secret === null) return fault(response, id, "secret_unreadable");
-        const step = matchTotp(secret, read.body.code ?? "", now().getTime(), found.row.lastStep);
+        const code = read.body.code ?? "";
+        const at = now().getTime();
+        const step = matchTotp(secret, code, at, found.row.lastStep);
+        if (
+          step === null &&
+          found.row.lastStep !== null &&
+          matchTotp(secret, code, at, null) !== null
+        ) {
+          // A code of a step already accepted: refused like a wrong one, not counted.
+          return sendProblem(response, 422, "code_refused");
+        }
         if (step === null) {
           const counted = await totp.fail(token, credentialId);
           if (counted.status !== "counted") return refused(response, id, counted);

@@ -211,6 +211,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/http/time-machine/store.ts"],
   },
   {
+    fn: "app.read_submission_word_source",
+    why: "owner_only",
+    note: "IDE-F3-SRV-PREDAJA-BLOK: the text of the revision the caller submits, only for whoever acts for the work as the submission decides (its own student, for a shared document a current member of its team, as app.open_student_work); only its word count is used and only the bounds not met leave the server",
+    callers: ["server/database/submission-word-range.ts"],
+  },
+  {
     fn: "app.read_submission_record",
     why: "owner_only",
     note: "the owner's own submission request (principal_id = actor)",

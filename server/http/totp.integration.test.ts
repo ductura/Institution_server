@@ -282,6 +282,29 @@ describe("verify", () => {
     });
   });
 
+  it("refuses a code of a step already accepted 422 without counting it", async () => {
+    const readAt = (lastStep: number) => async () => ({
+      status: "read",
+      row: { credentialId: CREDENTIAL, sealed: sealTotpSecret(KEY, CREDENTIAL, SECRET), lastStep },
+    });
+    port = { ...defaultPort(), secret: readAt(totpStep(NOW)) };
+    await start();
+    for (let i = 0; i < 6; i += 1) {
+      const used = await send("POST", "/api/v1/auth/totp/verify", { code: NOW_CODE });
+      expect([used.status, codeOf(used)]).toEqual([422, "code_refused"]);
+    }
+    const earlier = totpCode(SECRET, totpStep(NOW) - 1);
+    const before = await send("POST", "/api/v1/auth/totp/verify", { code: earlier });
+    expect([before.status, codeOf(before)]).toEqual([422, "code_refused"]);
+    expect(calls.map(([name]) => name)).toEqual(Array(7).fill("secret"));
+    expect(await events()).toEqual([]);
+    calls = [];
+    port.secret = readAt(totpStep(NOW) - 1);
+    const next = await send("POST", "/api/v1/auth/totp/verify", { code: NOW_CODE });
+    expect(next.status).toBe(204);
+    expect(calls.map(([name]) => name)).toEqual(["secret", "confirm"]);
+  });
+
   it("maps refusals of the read to 401 and 403", async () => {
     port = { ...defaultPort(), secret: async () => ({ status: "forbidden" }) };
     await start();
@@ -342,5 +365,20 @@ describe("new recovery codes", () => {
     const got = await send("POST", "/api/v1/auth/totp/recovery-codes", {});
     expect([got.status, codeOf(got)]).toEqual([403, "forbidden"]);
     expect(await events()).toEqual([]);
+  });
+
+  it("logs a malformed answer of the replacement under its closed reason", async () => {
+    port = {
+      ...defaultPort(),
+      replaceCodes: async () => ({ status: "unavailable", reason: "replaceCodes_malformed" }),
+    };
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await start();
+    const got = await send("POST", "/api/v1/auth/totp/recovery-codes", {});
+    expect([got.status, codeOf(got)]).toEqual([503, "unavailable"]);
+    expect(JSON.parse(String(spy.mock.calls.at(-1)?.[0]))).toMatchObject({
+      event: "totp_fault",
+      reason: "replaceCodes_malformed",
+    });
   });
 });

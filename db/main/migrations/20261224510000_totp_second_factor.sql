@@ -24,7 +24,7 @@ CREATE TABLE identity.totp_credential (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   confirmed_at timestamptz,
   last_step bigint CHECK (last_step >= 0),
-  failed_attempts integer NOT NULL DEFAULT 0 CHECK (failed_attempts BETWEEN 0 AND 4),
+  failed_attempts integer NOT NULL DEFAULT 0 CHECK (failed_attempts BETWEEN 0 AND 100),
   locked_until timestamptz,
   revoked_at timestamptz,
   FOREIGN KEY (user_id, institution_id) REFERENCES identity.user_account (id, institution_id),
@@ -152,14 +152,22 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION identity.confirm_totp_proof(identity.session, uuid, timestamptz) FROM PUBLIC;
 
--- A failed code or recovery code: the fifth in a row locks the credential for
--- 15 minutes. Returns whether it is locked now.
+-- A failed code or recovery code. The count runs until a success resets it,
+-- never at a lock, so waiting out a lock buys no new guesses: every fifth
+-- failure in a row locks the credential, for 15 minutes the first time and
+-- twice as long each time after, at most 24 hours; the hundredth in a row
+-- locks it for good (NIST SP 800-63B 5.2.2). Returns whether it is locked now.
 CREATE FUNCTION identity.count_totp_failure(p_credential uuid, p_now timestamptz) RETURNS boolean
 LANGUAGE sql VOLATILE SET search_path = ''
 AS $$
   UPDATE identity.totp_credential
-     SET failed_attempts = CASE WHEN failed_attempts >= 4 THEN 0 ELSE failed_attempts + 1 END,
-         locked_until = CASE WHEN failed_attempts >= 4 THEN p_now + interval '15 minutes' ELSE locked_until END
+     SET failed_attempts = LEAST(failed_attempts + 1, 100),
+         locked_until = CASE
+           WHEN failed_attempts + 1 >= 100 THEN 'infinity'::timestamptz
+           WHEN (failed_attempts + 1) % 5 = 0
+             THEN p_now + LEAST(interval '15 minutes' * pg_catalog.power(2, (failed_attempts + 1) / 5 - 1),
+                                interval '24 hours')
+           ELSE locked_until END
    WHERE id = p_credential
   RETURNING locked_until IS NOT NULL AND locked_until > p_now
 $$;
@@ -180,12 +188,12 @@ BEGIN
    WHERE u.id = v_session.user_id AND u.institution_id = v_session.institution_id FOR NO KEY UPDATE;
   IF NOT EXISTS (SELECT 1 FROM institution.institution_role r
                   WHERE r.user_id = v_session.user_id AND r.institution_id = v_session.institution_id
-                    AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL) THEN
+                    AND institution.role_in_force(r)) THEN
     RAISE EXCEPTION 'not allowed' USING ERRCODE = 'ZD403';
   END IF;
   IF (EXISTS (SELECT 1 FROM identity.totp_credential t
                WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-                 AND t.confirmed_at IS NOT NULL AND t.revoked_at IS NULL)
+                 AND t.revoked_at IS NULL AND t.confirmed_at IS NOT NULL)
       OR EXISTS (SELECT 1 FROM identity.webauthn_credential c
                   WHERE c.user_id = v_session.user_id AND c.institution_id = v_session.institution_id
                     AND c.revoked_at IS NULL))
@@ -394,11 +402,11 @@ BEGIN
   END IF;
   SELECT t.* INTO v_totp FROM identity.totp_credential t
    WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-     AND t.confirmed_at IS NOT NULL AND t.revoked_at IS NULL;
+     AND t.revoked_at IS NULL AND t.confirmed_at IS NOT NULL;
   RETURN pg_catalog.jsonb_build_object(
     'required', EXISTS (SELECT 1 FROM institution.institution_role r
                          WHERE r.user_id = v_session.user_id AND r.institution_id = v_session.institution_id
-                           AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
+                           AND r.role = 'admin' AND institution.role_in_force(r))
              OR EXISTS (SELECT 1 FROM identity.platform_operator o
                          WHERE o.user_id = v_session.user_id AND o.institution_id = v_session.institution_id
                            AND o.revoked_at IS NULL AND o.created_at <= v_now),

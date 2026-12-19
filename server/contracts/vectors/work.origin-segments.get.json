@@ -61,6 +61,20 @@
               "segmentRef": null,
               "unknownInput": true
             }
+          ],
+          "lektaEdits": [
+            {
+              "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+              "start": 12,
+              "end": 17,
+              "before": "kuca"
+            },
+            {
+              "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+              "start": 30,
+              "end": 30,
+              "before": "je je"
+            }
           ]
         }
       }
@@ -92,7 +106,8 @@
               "kind": "pasted_unknown",
               "segmentRef": null
             }
-          ]
+          ],
+          "lektaEdits": []
         }
       }
     },
@@ -112,7 +127,8 @@
         "contentType": "application/json",
         "body": {
           "revision": null,
-          "segments": []
+          "segments": [],
+          "lektaEdits": []
         }
       }
     },

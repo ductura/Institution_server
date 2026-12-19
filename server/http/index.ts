@@ -54,7 +54,11 @@ export {
   createEventExplanationRoutes,
   createEventExplanationRoutesFor,
 } from "./event-explanations/index.ts";
-export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export {
+  createAttachmentRoutesFor,
+  createImportImageStoreFor,
+  type ImportImageStore,
+} from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
 export {
   createPushRoutes,
@@ -114,6 +118,13 @@ export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingRoutes,
+  createPersonOffboardingRoutesFor,
+} from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,
@@ -198,6 +209,12 @@ export {
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
 } from "./institution-onboarding/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution and its CSV extract.
+export {
+  createAccessListExportRoute,
+  createAccessListRoute,
+  createAccessListRoutesFor,
+} from "./access-list/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,
@@ -696,7 +713,12 @@ export {
   createStudentAccessLogRouteFor,
 } from "./student-access-log.ts";
 export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
-export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+export {
+  createWorkExportOdtRoute,
+  createWorkExportOdtRouteFor,
+  createWorkExportRoute,
+  createWorkExportRouteFor,
+} from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {
   createRepositoryPackageRoute,
