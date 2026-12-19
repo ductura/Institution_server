@@ -111,7 +111,10 @@ afterAll(async () => {
   try {
     const ids = Object.values(user);
     const institutions = Object.values(inst);
-    // The digests go with their notifications.
+    // Nothing cascades (033): the digests go before their notifications.
+    await admin.query("DELETE FROM institution.notification_digest WHERE recipient_id = ANY ($1)", [
+      ids,
+    ]);
     await admin.query("DELETE FROM institution.notification WHERE recipient_id = ANY ($1)", [ids]);
     await admin.query("DELETE FROM settings.value WHERE institution_id = ANY ($1)", [institutions]);
     await admin.query("DELETE FROM settings.change WHERE changed_by = ANY ($1)", [ids]);
