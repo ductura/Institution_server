@@ -364,6 +364,14 @@ export const SERVER_SOURCES: Readonly<
   "app/api/auth/webauthn/challenge/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   "app/api/auth/webauthn/registration/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   "app/api/auth/webauthn/assertion/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
+  // IDE-2FA-SRV: TOTP, the second factor of teachers and administrators of an
+  // AAI@EduHr session (D-297); Ductus has no such route.
+  "app/api/auth/second-factor/route.ts": { methods: ["GET"], source: WEBAUTHN_SOURCE },
+  "app/api/auth/totp/enrolment/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
+  "app/api/auth/totp/enrolment/confirm/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
+  "app/api/auth/totp/verify/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
+  "app/api/auth/totp/recovery/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
+  "app/api/auth/totp/recovery-codes/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   // DAN-903-1: Ductus reads it in its teacher page, not in a route.
   "app/api/teacher/assignment-submissions/route.ts": {
     methods: ["POST"],

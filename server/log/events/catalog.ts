@@ -185,6 +185,18 @@ export const EVENT_CATALOG = {
     actors: ["network_engineer"],
     fields: { reason: code("wrong_key", "cloned_key", "timeout", "not_registered", "cancelled") },
   },
+  // IDE-2FA-SRV: TOTP as a second factor. The route does not resolve the
+  // account kind, so the record names nobody (as operator.*_changed); never a
+  // code, a secret or a recovery code, only what happened.
+  "authn.totp_enrolment_started": { actors: ANONYMOUS, fields: {} },
+  "authn.totp_enrolment_confirmed": { actors: ANONYMOUS, fields: {} },
+  "authn.totp_verified": { actors: ANONYMOUS, fields: {} },
+  "authn.totp_failed": {
+    actors: ANONYMOUS,
+    fields: { reason: code("wrong_code", "wrong_recovery_code"), locked: FLAG },
+  },
+  "authn.totp_recovery_code_used": { actors: ANONYMOUS, fields: {} },
+  "authn.totp_recovery_codes_regenerated": { actors: ANONYMOUS, fields: {} },
   "authn.logout": { actors: SIGNED_IN, fields: { initiator: code("user", "backchannel") } },
   // Session and cookies.
   "session.created": { actors: SIGNED_IN, fields: { secondFactor: FLAG } },

@@ -1576,6 +1576,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "auth.second-factor.get": { request: { path: "/api/v1/auth/second-factor", as: "student" } },
+  "auth.totp-enrolment.post": {
+    request: { path: "/api/v1/auth/totp/enrolment", as: "nastavnik", body: {} },
+  },
+  "auth.totp-enrolment-confirm.post": {
+    request: {
+      path: "/api/v1/auth/totp/enrolment/confirm",
+      as: "nastavnik",
+      body: { code: "123456" },
+    },
+  },
+  "auth.totp-verify.post": {
+    request: { path: "/api/v1/auth/totp/verify", as: "nastavnik", body: { code: "123456" } },
+  },
+  "auth.totp-recovery.post": {
+    request: {
+      path: "/api/v1/auth/totp/recovery",
+      as: "nastavnik",
+      body: { code: "ABCD-EFGH-IJKL-MNOP" },
+    },
+  },
+  "auth.totp-recovery-codes.post": {
+    request: { path: "/api/v1/auth/totp/recovery-codes", as: "nastavnik", body: {} },
+  },
   "auth.webauthn-challenge.post": {
     request: {
       path: "/api/v1/auth/webauthn/challenge",

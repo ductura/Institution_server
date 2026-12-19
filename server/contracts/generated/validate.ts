@@ -78,6 +78,51 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['returnTo'] !== undefined ? ((typeof value['returnTo'] === 'string')) : true)
     )
   }),
+  "auth.totp-enrolment-confirm.post:body": (() => {
+  const local0 = /^[0-9]{6}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['code'] === 'string') &&
+      local0.test(value['code']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "auth.totp-enrolment.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "auth.totp-recovery-codes.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "auth.totp-recovery.post:body": (() => {
+  const local0 = /^[A-Za-z2-7]{4}-?[A-Za-z2-7]{4}-?[A-Za-z2-7]{4}-?[A-Za-z2-7]{4}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['code'] === 'string') &&
+      local0.test(value['code']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "auth.totp-verify.post:body": (() => {
+  const local0 = /^[0-9]{6}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['code'] === 'string') &&
+      local0.test(value['code']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "auth.webauthn-assertion.post:body": (() => {
   const local0 = /^[A-Za-z0-9_-]+(?![\s\S])/;
   const local1 = /^[A-Za-z0-9_-]+(?![\s\S])/;

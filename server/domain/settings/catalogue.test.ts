@@ -15,6 +15,8 @@ import {
   MANDATORY_NOTIFICATION_KINDS,
   NOTIFICATION_GROUPS,
   NOTIFICATION_KIND_GROUPS,
+  SOUND_EVENTS,
+  SOUND_SETS,
   PERSONAL_SETTINGS,
   personalSettingsOf,
   reminderDays,
@@ -563,6 +565,11 @@ const PRIVACY_DEFAULTS = [
   ["editor.focus_default", false],
   ["editor.word_count", true],
   ["editor.reading_rate", "1"],
+  ["sound.enabled", false],
+  ["sound.volume", 60],
+  ["sound.set", "meko"],
+  ["sound.respect_quiet", true],
+  ...SOUND_EVENTS.map((event) => [`sound.event.${event}`, true] as const),
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
@@ -616,6 +623,11 @@ describe("personal settings", () => {
       "editor.focus_default",
       "editor.word_count",
       "editor.reading_rate",
+      "sound.enabled",
+      "sound.volume",
+      "sound.set",
+      "sound.respect_quiet",
+      ...SOUND_EVENTS.map((event) => `sound.event.${event}`),
       ...TEACHER_KEYS,
     ]);
   });
@@ -1089,5 +1101,75 @@ describe("wallInstant (a reminder across the change of summer time)", () => {
     ])
       expect(wallInstant(bad, "UTC"), bad).toBe(null);
     expect(wallInstant("2027-03-28T08:00", "Asia/Tokyo")).toBe(null);
+  });
+});
+
+// POST-SRV-ZVUK-KLJUCEVI: the personal keys of sound.
+describe("sound keys", () => {
+  const personal = (key: string, value: unknown) => {
+    const result = checkPersonalWrites([{ key, value } as never]);
+    return result.ok ? null : result.error.code;
+  };
+
+  it("names the seven events and the two sets decided on 12 December 2026", () => {
+    expect([...SOUND_EVENTS]).toEqual([
+      "message",
+      "notification",
+      "mention",
+      "submit_success",
+      "error",
+      "deadline_reminder",
+      "operator_alarm",
+    ]);
+    expect([...SOUND_SETS]).toEqual(["meko", "jasno"]);
+  });
+
+  it("keeps sound off by default and respects the quiet hours by default", () => {
+    expect(defaultOf("sound.enabled")).toBe(false);
+    expect(defaultOf("sound.respect_quiet")).toBe(true);
+    expect(defaultOf("sound.set")).toBe("meko");
+    for (const event of SOUND_EVENTS) expect(defaultOf(`sound.event.${event}`)).toBe(true);
+  });
+
+  it("takes volume from 0 to 100 as an integer and nothing else", () => {
+    for (const value of [0, 1, 60, 100, null]) expect(personal("sound.volume", value)).toBeNull();
+    for (const value of [-1, 101, 50.5, "50", true, NaN, Infinity, -0, [], {}, undefined])
+      expect(personal("sound.volume", value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("takes only the two sets", () => {
+    for (const value of SOUND_SETS) expect(personal("sound.set", value)).toBeNull();
+    for (const value of ["", "Meko", "glasno", 0, true, []])
+      expect(personal("sound.set", value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it.each([
+    "sound.enabled",
+    "sound.respect_quiet",
+    ...SOUND_EVENTS.map((event) => `sound.event.${event}`),
+  ])("takes both booleans for %s and nothing else", (key) => {
+    expect(personal(key, true)).toBeNull();
+    expect(personal(key, false)).toBeNull();
+    for (const value of ["true", 1, 0, [], {}])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("is in the section sound, at the personal level alone, and takes no bound", () => {
+    const keys = SETTINGS_CATALOGUE.filter((definition) => definition.key.startsWith("sound."));
+    expect(keys).toHaveLength(4 + SOUND_EVENTS.length);
+    for (const definition of keys) {
+      expect(definition.group, definition.key).toBe("sound");
+      expect(definition.levels, definition.key).toEqual(["personal"]);
+      for (const level of ["course", "institution", "system", "network_security"])
+        expect(
+          codeOf({ level, key: definition.key, value: definition.default, bound: null }),
+          `${level} ${definition.key}`,
+        ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    }
+  });
+
+  it("refuses an event outside the list", () => {
+    for (const key of ["sound.event.other", "sound.event.", "sound.volume.message", "sound"])
+      expect(personal(key, true), key).toBe("SETTING_UNKNOWN_KEY");
   });
 });

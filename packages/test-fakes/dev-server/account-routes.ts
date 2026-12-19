@@ -9,6 +9,10 @@ import { fakeJournalScope, fakeSessionTag, INSTITUTION } from "./state.ts";
 const CHALLENGE = Buffer.alloc(32, 7).toString("base64url");
 const RP_ID = "localhost";
 
+/** IDE-2FA-SRV: an invented TOTP secret and recovery codes; the fake checks no code. */
+const TOTP_SECRET = "A".repeat(32);
+const RECOVERY_CODES = [..."ABCDEFGHIJ"].map((letter) => `ABCD-EFGH-IJKL-MNO${letter}`);
+
 /** SRV-ME-PINS: each account's pinned places, kept as long as the fake runs. */
 const PINS = new WeakMap<object, { href: string; label: string }[]>();
 
@@ -93,6 +97,31 @@ export const ACCOUNT_HANDLERS: Handlers = {
   }),
   "auth.webauthn-registration.post": () => ({ status: 204 }),
   "auth.webauthn-assertion.post": () => ({ status: 204 }),
+  "auth.second-factor.get": () => ({
+    status: 200,
+    body: {
+      required: false,
+      totp: "none",
+      webauthn: false,
+      confirmed: false,
+      recoveryCodesLeft: 0,
+      locked: false,
+    },
+  }),
+  "auth.totp-enrolment.post": () => ({
+    status: 200,
+    body: {
+      secret: TOTP_SECRET,
+      otpauthUri: `otpauth://totp/Ductura?secret=${TOTP_SECRET}&issuer=Ductura`,
+    },
+  }),
+  "auth.totp-enrolment-confirm.post": () => ({
+    status: 200,
+    body: { recoveryCodes: RECOVERY_CODES },
+  }),
+  "auth.totp-verify.post": () => ({ status: 204 }),
+  "auth.totp-recovery.post": () => ({ status: 204 }),
+  "auth.totp-recovery-codes.post": () => ({ status: 200, body: { recoveryCodes: RECOVERY_CODES } }),
 
   "profile.me.get": ({ account, token }) =>
     account === null || token === null

@@ -60,6 +60,7 @@ import {
   parseAssistantRequest,
   PRACTICE_FEEDBACK_PURPOSE,
   PURPOSE_CATALOG_VERSIONS,
+  pseudonymizingPort,
   type AiPolicy,
   type AssignmentRules,
   type AssistantPort,
@@ -90,6 +91,7 @@ import {
 } from "../index.ts";
 
 import type { AssistantProviderConfig } from "./config.ts";
+import { NO_KNOWN_NAMES, personalNamesFrom, type PersonalNamesReader } from "./personal-names.ts";
 
 export { openAiProviderFrom, type OpenAiEnv } from "./openai-provider.ts";
 // FUN-ASISTENT-POVRATNA-SRV: feedback on a practice assignment, over runAssistantRequest.
@@ -111,6 +113,15 @@ export {
   createPracticeFeedbackSwitchRoutes,
   createPracticeFeedbackSwitchRoutesFor,
 } from "./practice-feedback-switch.ts";
+// AI-PSEUDONIMIZACIJA-SRV: the names masked before the provider sees a text.
+export {
+  NO_KNOWN_NAMES,
+  personalNamesFrom,
+  workNamesFrom,
+  type PersonalNamesReader,
+  type PersonalNamesResult,
+  type WorkNamesReader,
+} from "./personal-names.ts";
 export {
   CONFIG_VERSION_PATTERN,
   parseAssistantProviderConfig,
@@ -166,6 +177,12 @@ export type AssistantRouteDeps = {
   readonly availability: AssistantAvailabilityReader;
   /** Absent: no tool is ever permitted and every tool request ends the loop. */
   readonly tools?: AssistantRouteTools | null;
+  /**
+   * The names masked before the provider sees the text (AI-PSEUDONIMIZACIJA-SRV).
+   * Absent: none known; e-mail, OIB, JMBAG and the names the text labels are
+   * still masked.
+   */
+  readonly names?: PersonalNamesReader;
   readonly portTimeoutMs?: number;
 };
 
@@ -334,6 +351,10 @@ export async function runAssistantRequest(
   const rules = await deps.rules(token, request.assignmentId);
   if (rules.status === "unauthenticated") return { failure: "unauthorized" };
   if (rules.status === "unavailable") return { failure: "unavailable" };
+  // The names to mask, read before mark_sent too: without them nothing is sent.
+  const names = await (deps.names ?? NO_KNOWN_NAMES)(token, request.assignmentId);
+  if (names.status === "unauthenticated") return { failure: "unauthorized" };
+  if (names.status !== "ok") return { failure: "unavailable" };
   const composed =
     rules.status === "ok" && isCatalogVersion(request.purposeCatalogVersion)
       ? compose(rules.rules, request.purposeKey, request.purposeCatalogVersion)
@@ -358,9 +379,12 @@ export async function runAssistantRequest(
 
   // Only now, after the commit of sent, the calls of the one provider (R2,
   // P7): one call, or the tool loop when the request has one (ai-tools-v1).
+  // Every call goes through one pseudonymizer: the provider sees placeholders
+  // for names, e-mail, OIB and JMBAG, and the answer comes back restored.
+  const masked = pseudonymizingPort(port, names.names);
   const result = await runToolLoop(
     {
-      callPort: (input) => callPort(port, input, deps.portTimeoutMs ?? PORT_TIMEOUT_MS),
+      callPort: (input) => callPort(masked, input, deps.portTimeoutMs ?? PORT_TIMEOUT_MS),
       beginStep: async (step) => {
         if (tools === null) return { status: "refused" };
         const begunStep = await tools.db.beginToolStep(token, {
@@ -616,6 +640,7 @@ export function createAssistantRoutesFor(
   return createAssistantRoutes({
     requests: createAssistantRequests(main.withActor),
     rules: assignmentRulesFrom(main.withActor),
+    names: personalNamesFrom(main.withActor),
     provider,
     availability: (token, assignmentId) =>
       createCourseAssistantPort(main.withActor).available(token, assignmentId),

@@ -398,14 +398,18 @@ describe("readDocxV4: what the content leaves out", () => {
     '<w:comment w:id="1"><w:p><w:r><w:t>Drugi.</w:t></w:r></w:p></w:comment>' +
     "</w:comments>";
 
-  it("counts equations in alternate content once and keeps counting direct equations", () => {
+  it("reads an equation in alternate content once and a direct equation once (FORM-OMML-UVOZ-SRV)", () => {
     const equation = "<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>";
     const alternate =
       "<mc:AlternateContent>" +
       `<mc:Choice Requires="m"><m:oMathPara>${equation}</m:oMathPara></mc:Choice>` +
       `<mc:Fallback>${equation}</mc:Fallback></mc:AlternateContent>`;
     const read = readOk(pack(para(alternate + equation), { ns: `${MC} ${M}` }));
-    expect(read.omitted).toEqual([{ omittedKind: "equation", count: 2 }]);
+    expect(read.omitted).toEqual([]);
+    expect(read.content.nodes).toMatchObject([
+      { type: "formula", tex: "x" },
+      { type: "paragraph", children: [{ type: "inlineFormula", tex: "x" }] },
+    ]);
   });
 
   it("counts each separate image in the selected alternate representation only", () => {
@@ -437,7 +441,7 @@ describe("readDocxV4: what the content leaves out", () => {
       para(run("Slika: ") + image + image) +
         para(textBox + complexField) +
         para('<w:fldSimple w:instr="PAGE">' + run("2") + "</w:fldSimple>") +
-        para("<m:oMathPara><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara>") +
+        para("<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>") +
         para(run("Kraj") + '<w:r><w:endnoteReference w:id="1"/></w:r>'),
       {
         ns: `${MC} ${WPS} ${M}`,
@@ -458,7 +462,6 @@ describe("readDocxV4: what the content leaves out", () => {
     expect(read.omitted).toEqual([
       { omittedKind: "comment", count: 2 },
       { omittedKind: "endnote", count: 1 },
-      { omittedKind: "equation", count: 1 },
       { omittedKind: "field", count: 2 },
       { omittedKind: "headerFooter", count: 3 },
       { omittedKind: "image", count: 2 },
@@ -489,6 +492,134 @@ describe("readDocxV4: what the content leaves out", () => {
     });
     const macro = pack(para(run("x")), { extra: { "word/vbaProject.bin": strToU8("x") } });
     expect(readDocxV4(macro, limits)).toEqual(readDocx(macro, limits));
+  });
+});
+
+describe("readDocxV4: equations (FORM-OMML-UVOZ-SRV)", () => {
+  const m = (inner: string) => `<m:oMath>${inner}</m:oMath>`;
+  const t = (text: string, props = "") =>
+    `<m:r>${props === "" ? "" : `<m:rPr>${props}</m:rPr>`}<m:t>${text}</m:t></m:r>`;
+  const fraction = `<m:f><m:num>${t("a")}</m:num><m:den>${t("b")}</m:den></m:f>`;
+  const M_NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+  const options = { ns: M_NS };
+
+  it("reads an equation in the line as an inline formula between the text around it", () => {
+    const read = readOk(pack(para(run("Vrijedi ") + m(fraction) + run(" svugdje.")), options));
+    expect(read.omitted).toEqual([]);
+    expect(read.content.nodes).toMatchObject([
+      {
+        type: "paragraph",
+        children: [
+          imported("Vrijedi "),
+          { type: "inlineFormula", tex: "\\frac{a}{b}" },
+          imported(" svugdje."),
+        ],
+      },
+    ]);
+  });
+
+  it("reads an equation paragraph as a formula block and keeps the text around it", () => {
+    const read = readOk(
+      pack(
+        para(
+          run("Prije: ") +
+            `<m:oMathPara>${m(fraction)}${m(t("c"))}</m:oMathPara>` +
+            run("Poslije."),
+        ),
+        options,
+      ),
+    );
+    expect(read.omitted).toEqual([]);
+    expect(read.content.nodes).toMatchObject([
+      { type: "paragraph", children: [imported("Prije: ")] },
+      { type: "formula", tex: "\\frac{a}{b}" },
+      { type: "formula", tex: "c" },
+      { type: "paragraph", children: [imported("Poslije.")] },
+    ]);
+    expect(new Set(read.content.nodes.map((n) => (n as { id: string }).id)).size).toBe(4);
+  });
+
+  it("keeps a list item as one item and puts only the text after an equation in a paragraph", () => {
+    const read = readOk(
+      pack(
+        para(
+          run("Stavka ") + `<m:oMathPara>${m(t("x"))}</m:oMathPara>` + run("nastavak"),
+          '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>',
+        ),
+        options,
+      ),
+    );
+    expect(read.content.nodes).toMatchObject([
+      { type: "bulletItem" },
+      { type: "formula", tex: "x" },
+      { type: "paragraph" },
+    ]);
+  });
+
+  it("leaves the LaTeX as text and counts the equation in a heading, a cell and a footnote", () => {
+    const heading = para(run("Naslov ") + m(t("x")), '<w:pStyle w:val="Heading1"/>');
+    const cellEquation = table(row(cell(para(m(t("y"))))));
+    const read = readOk(
+      pack(heading + cellEquation + para(run("Tekst") + note("1")), {
+        ns: M_NS,
+        documentRels: rel("rId5", "footnotes", "footnotes.xml"),
+        extra: {
+          "word/footnotes.xml": strToU8(
+            footnotesXml(footnote("1", para(m(t("z"))))).replace(
+              `<w:footnotes ${W}>`,
+              `<w:footnotes ${W} ${M_NS}>`,
+            ),
+          ),
+        },
+      }),
+    );
+    expect(read.omitted).toEqual([{ omittedKind: "equation", count: 3 }]);
+    const json = JSON.stringify(read.content.nodes);
+    expect(json).toContain("Naslov x");
+    expect(json).toContain('"rows":[["y"]]');
+    expect(json).toContain('"text":"z"');
+    expect(json).not.toContain("inlineFormula");
+  });
+
+  it("counts an empty equation and one above the length limit, never cutting it", () => {
+    const longTex = "x".repeat(20_001);
+    const read = readOk(pack(para(m("") + m(t(longTex)) + run("Kraj")), options));
+    expect(read.omitted).toEqual([{ omittedKind: "equation", count: 2 }]);
+    expect(read.content.nodes).toMatchObject([{ type: "paragraph", children: [imported("Kraj")] }]);
+  });
+
+  it("keeps a formula above the inline limit as text and one above the block limit as text", () => {
+    const inline = "y".repeat(1001);
+    const block = "z".repeat(4001);
+    const read = readOk(
+      pack(para(m(t(inline))) + para(`<m:oMathPara>${m(t(block))}</m:oMathPara>`), options),
+    );
+    expect(read.omitted).toEqual([{ omittedKind: "equation", count: 2 }]);
+    expect(read.content.nodes).toMatchObject([
+      { type: "paragraph", children: [imported(inline)] },
+      { type: "paragraph", children: [imported(block)] },
+    ]);
+  });
+
+  it("reads the largest allowed formula list: 200 equations with their formula nodes", () => {
+    const body = para(Array.from({ length: 200 }, (_, i) => m(t(`a${i}`))).join(""));
+    const read = readOk(pack(body, options));
+    expect(read.omitted).toEqual([]);
+    const first = read.content.nodes[0] as { children: { type: string; tex?: string }[] };
+    expect(first.children).toHaveLength(200);
+    expect(first.children[199]).toEqual({ type: "inlineFormula", tex: "a199" });
+  });
+
+  it("reads the characters of a formula that TeX treats as commands as symbols, not as markup", () => {
+    const read = readOk(pack(para(m(t("{ } \\ ~"))), options));
+    expect(read.content.nodes).toMatchObject([
+      { children: [{ type: "inlineFormula", tex: "\\{ \\} \\backslash \\sim" }] },
+    ]);
+  });
+
+  it("gives the same document for the same bytes", () => {
+    const bytes = pack(para(m(fraction) + `<m:oMathPara>${m(t("c"))}</m:oMathPara>`), options);
+    expect(readOk(bytes).contentCanonical).toBe(readOk(bytes).contentCanonical);
   });
 });
 
