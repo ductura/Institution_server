@@ -247,12 +247,23 @@ function referencesOf(node: Out): { id: string; marker: boolean }[] {
   return found;
 }
 
-/** An upper bound on the vertices of a shape: one per two numbers of its geometry. */
+/** Any letter of a path: a command, or the exponent of a number (counted too, to stay above). */
+const PATH_LETTER = /[A-Za-z]/gu;
+
+/**
+ * An upper bound on the vertices of a shape, each of which may carry a marker. In
+ * `points` a vertex takes two numbers. In a path a segment takes at least one number
+ * (h and v take one) or none at all (z and Z close the subpath and still make a
+ * vertex), so a path has at most one vertex per number plus one per letter.
+ */
 function verticesOf(node: Out): number {
   if (!MARKED.has(node.name)) return 0;
   if (node.name === "line") return 2;
-  const geometry = node.attributes.find(([name]) => name === "d" || name === "points")?.[1];
-  return Math.ceil((geometry?.match(NUMBER_TOKEN)?.length ?? 0) / 2) + 1;
+  const attribute = node.name === "path" ? "d" : "points";
+  const geometry = node.attributes.find(([name]) => name === attribute)?.[1] ?? "";
+  const numbers = geometry.match(NUMBER_TOKEN)?.length ?? 0;
+  if (node.name !== "path") return Math.ceil(numbers / 2) + 1;
+  return numbers + (geometry.match(PATH_LETTER)?.length ?? 0) + 1;
 }
 
 /**

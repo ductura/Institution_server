@@ -297,6 +297,31 @@ describe("drawing amplification through references", () => {
   });
 
   it.each([
+    ["closing the path again and again", "M10 10" + "z".repeat(20_000)],
+    ["horizontal lines, one number each", "M0 0" + "h1".repeat(6000)],
+    ["vertical lines, one number each", "M0 0" + "v1".repeat(6000)],
+  ])("refuses a marker on every vertex made by %s", (_name, d) => {
+    const input = svg(
+      `<marker id="k">${circles(10)}</marker><path d="${d}" marker-mid="url(#k)"/>`,
+    );
+    expect(sanitizeSvg(input)).toBeUndefined();
+  });
+
+  it("keeps the same short paths when they carry no marker", () => {
+    for (const d of ["M10 10" + "z".repeat(20_000), "M0 0" + "h1".repeat(6000)]) {
+      expect(clean(svg(`<path d="${d}"/>`)).removedParts).toBe(0);
+    }
+  });
+
+  it("counts the vertices of points as pairs of numbers", () => {
+    const points = "0,0 ".repeat(4000);
+    const input = svg(
+      `<marker id="k">${circles(10)}</marker><polyline points="${points}" marker-mid="url(#k)"/>`,
+    );
+    expect(clean(input).removedParts).toBe(0);
+  });
+
+  it.each([
     [
       "masks",
       '<mask id="a"><rect mask="url(#b)"/></mask><mask id="b"><rect mask="url(#a)"/></mask><rect mask="url(#a)"/>',
