@@ -574,6 +574,7 @@ export {
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
 export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
+export { cloudflareOperatorProblems } from "../traffic/index.ts";
 export {
   createDeviceLabelReader,
   createIdleMinutesFor,

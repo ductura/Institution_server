@@ -76,6 +76,7 @@ Brojači ograničenja, brojači metrike prometa i zbrojevi prometa po minuti u m
 - `TrafficService`: tip servisa bez članova (`service.ts`);
 - `parseTrustedProxies`, `NO_TRUSTED_PROXIES`, `TrustedProxies`, `CLOUDFLARE_ENTRY`: popis povjerljivih proxyja (`client-ip.ts`);
 - `runCloudflareRefresh`, `RefreshDeps`, `CLOUDFLARE_IPS_URL`: osvježavanje snimke Cloudflareovih raspona (`cloudflare-refresh.ts`);
+- `cloudflareOperatorProblems`, `CLOUDFLARE_OPERATOR_PROBLEM`, `CloudflareGuardInput`: pokretanje se odbija za `cloudflare` u `TRUSTED_PROXIES` uz neprazan `OPERATOR_ALLOWED_NETWORKS` bez `DUCTURA_EDGE_IP_KEY` (`cloudflare-guard.ts`);
 - `parseEdgeIpKeys`, `NO_EDGE_IP_KEYS`, `EdgeIpKeys`: ključevi `DUCTURA_EDGE_IP_KEY` (`edge-ip.ts`);
 - `clientIpLayer`: korak 2 pipelinea (s ključevima iz `DUCTURA_EDGE_IP_KEY` prvo potpisana adresa); `clientIpOf(request)`: IP koji je korak zapisao, za korake 3 do 5 (`client-ip.ts`);
 - `createTrafficRecorder`, `TRAFFIC_METHODS`, `STATUS_CLOSED_EARLY`, `MAX_DURATION_MS` i tipovi: zapis prometa, korak 5 (`traffic-record.ts`);

@@ -3,10 +3,11 @@ import * as area from "./index.ts";
 import type { TrafficService } from "./index.ts";
 
 describe("server/traffic public interface", () => {
-  it("exports the empty routes and schemas and the client IP, IP rules, rate limit steps and rate limit class the traffic recorder, the traffic tally, the traffic summary and the Cloudflare ranges refresh", () => {
+  it("exports the empty routes and schemas and the client IP, IP rules, rate limit steps and rate limit class the traffic recorder, the traffic tally, the traffic summary, the Cloudflare ranges refresh and the Cloudflare operator guard", () => {
     expect(Object.keys(area).sort()).toEqual([
       "CLOUDFLARE_ENTRY",
       "CLOUDFLARE_IPS_URL",
+      "CLOUDFLARE_OPERATOR_PROBLEM",
       "DEFAULT_RATE_LIMITS",
       "MAX_ALLOWED_NETWORKS",
       "MAX_ALLOWED_NETWORKS_LENGTH",
@@ -26,6 +27,7 @@ describe("server/traffic public interface", () => {
       "classOf",
       "clientIpLayer",
       "clientIpOf",
+      "cloudflareOperatorProblems",
       "createRateLimiter",
       "createTrafficRecorder",
       "createTrafficSummary",

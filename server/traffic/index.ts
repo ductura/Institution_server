@@ -11,6 +11,11 @@ export {
   type TrustedProxies,
 } from "./client-ip.ts";
 export {
+  CLOUDFLARE_OPERATOR_PROBLEM,
+  type CloudflareGuardInput,
+  cloudflareOperatorProblems,
+} from "./cloudflare-guard.ts";
+export {
   CLOUDFLARE_IPS_URL,
   runCloudflareRefresh,
   type RefreshDeps,
