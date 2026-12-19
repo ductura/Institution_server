@@ -434,6 +434,9 @@ export {
   messagesConversationsGet,
   messagesConversationsPost,
   messagesReadPost,
+  messagesMutePost,
+  messagesArchivePost,
+  ConversationSetting,
   notificationsConversationMessagesGet,
 } from "./routes/index.ts";
 export {
