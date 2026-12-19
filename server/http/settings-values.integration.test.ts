@@ -19,6 +19,8 @@ import type {
   TeacherAccessReader,
 } from "../database/index.ts";
 
+import { sessionTag } from "../session/index.ts";
+
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { createOperatorTrail, type OperatorTrail } from "./operator-trail.ts";
@@ -226,6 +228,22 @@ describe("refusals before the port leave it uncalled", () => {
     const got = await put(JSON.stringify(BODY), { cookie });
     expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
   });
+
+  it.each([
+    ["its own mark", (tag: string) => `ductus-ended-${tag}=1`],
+    ["the older shared mark", (tag: string) => `ductus-ended=${tag}`],
+  ])(
+    "an administrator's session cookie with %s of an ended session is 401 at the gate",
+    async (_name, mark) => {
+      // An administrator without a confirmed second factor (private finding 132).
+      await start(saved, PASS, NOT_APP_ADMIN, teacherRole("denied"), factor(true));
+      const institution = { ...BODY, level: "institution", key: "citation.style", value: "apa" };
+      const got = await put(JSON.stringify(institution), {
+        cookie: `${COOKIE}; ${mark(sessionTag(TOKEN)!)}`,
+      });
+      expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
+    },
+  );
 
   it.each([
     ["invalid UTF-8", Buffer.from([0x7b, 0xff, 0x7d])],

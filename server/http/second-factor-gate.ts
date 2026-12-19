@@ -9,6 +9,8 @@
 // Before the handler the gate reads the session's second-factor state
 // (app.my_second_factor, the same reader as GET /api/v1/auth/second-factor):
 // - no session cookie: the handler answers it as before (401);
+// - a session cookie this browser marked ended: 401, and the handler never
+//   runs (it might read the raw cookie);
 // - the session is not live: 401 unauthorized;
 // - the state cannot be read: 503 unavailable, never through (fail closed);
 // - no second factor is required of the account (not an administrator): the
@@ -29,7 +31,7 @@ import {
   type SecondFactorReason,
 } from "../contracts/index.ts";
 import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/index.ts";
-import { liveSessionTokenFromCookie } from "../session/index.ts";
+import { liveSessionTokenFromCookie, sessionTokenFromCookie } from "../session/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
 import { sendProblemWith } from "./problem.ts";
@@ -67,9 +69,15 @@ function gated(route: Route, status: SecondFactorStatusReader): Route {
   const id = route.contract.id;
   const forbidden = forbiddenOf(id);
   const handle: Route["handle"] = async (request, response, params) => {
+    // No session cookie at all: the handler refuses it as before, and nothing
+    // runs. A cookie this browser has marked ended is no pass: a handler may
+    // read the raw cookie (sessionTokenFromCookie) and act on it, so the gate
+    // answers 401 itself and never calls the handler (private finding 132).
+    if (sessionTokenFromCookie(request.headers.cookie) === undefined) {
+      return route.handle(request, response, params);
+    }
     const token = liveSessionTokenFromCookie(request.headers.cookie);
-    // No session: the handler refuses it as before, and nothing runs.
-    if (token === undefined) return route.handle(request, response, params);
+    if (token === undefined) return refuse(response, 401, "unauthorized");
     let result: Awaited<ReturnType<SecondFactorStatusReader>>;
     try {
       result = await status(token);

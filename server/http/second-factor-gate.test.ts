@@ -16,6 +16,7 @@ import {
   secondFactorReasonKey,
 } from "../contracts/index.ts";
 import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/index.ts";
+import { sessionTag } from "../session/index.ts";
 
 import type { Route } from "./router.ts";
 import {
@@ -135,6 +136,21 @@ describe("withSecondFactorGate", () => {
     expect((await call(null)).status).toBe(201);
     expect(handler).toHaveBeenCalledOnce();
     expect(read).not.toHaveBeenCalled();
+  });
+
+  it("answers 401 to a session cookie marked ended, and runs nothing", async () => {
+    // The handler may read the raw cookie; a marked cookie must not pass as no session.
+    const tag = sessionTag(TOKEN)!;
+    for (const mark of [`ductus-ended-${tag}=1`, `ductus-ended=${tag}`]) {
+      const { call, handler, read } = await serve(reads({}));
+      const answer = await call(`${COOKIE}; ${mark}`);
+      expect(answer.status).toBe(401);
+      expect(answer.body).toMatchObject({ error: "unauthorized" });
+      expect(handler).not.toHaveBeenCalled();
+      expect(read).not.toHaveBeenCalled();
+      await new Promise((done) => server!.close(done));
+      server = undefined;
+    }
   });
 
   it("answers 401 to a session that is not live", async () => {
