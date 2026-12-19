@@ -40,16 +40,23 @@ const messageRow = (i: number, over: Record<string, unknown> = {}) => ({
 type Answer = (sql: string, args: readonly unknown[]) => unknown[];
 // The caller's state beside a page of conversations: none unless a test answers it.
 const NO_SETTINGS: Answer = () => [];
+// POST-SRV-ODSUTNOST: nobody is away and no note was shown unless a test answers it.
+const NOBODY_AWAY: Answer = () => [];
 function fakeWithActor(
   answer: Answer,
   seen: { sql: string; args: readonly unknown[] }[] = [],
   settings: Answer = NO_SETTINGS,
+  away: Answer = NOBODY_AWAY,
 ) {
   const withActor: WithActor = async (_token, run) =>
     run({
       async query<R>(sql: string, args?: readonly unknown[]) {
         seen.push({ sql, args: args ?? [] });
-        const reply = sql.includes("my_conversation_settings") ? settings : answer;
+        const reply = sql.includes("my_conversation_settings")
+          ? settings
+          : /my_conversation_away|conversation_away_notices/u.test(sql)
+            ? away
+            : answer;
         const rows = reply(sql, args ?? []) as R[];
         return { rows, rowCount: rows.length };
       },
@@ -87,6 +94,7 @@ describe("conversations", () => {
             muted: false,
             mutedUntil: null,
             archived: false,
+            awayMemberIds: [],
           },
         ],
         nextBefore: null,
@@ -209,6 +217,114 @@ describe("messages", () => {
     expect(await createMessagesPort(failing("22P05")).post("t", CONVERSATION, "x")).toEqual({
       status: "invalid_input",
     });
+  });
+});
+
+// POST-SRV-ODSUTNOST: who of the others is away beside each conversation, and the away notes shown
+// after the messages of a page, each asked once per page.
+describe("away", () => {
+  const NOTE = "Izmišljeno: na terenu do kraja tjedna.";
+  const notice = (message: number, over: Record<string, unknown> = {}) => ({
+    messageId: idOf(message),
+    userId: OTHER,
+    note: NOTE,
+    endsAt: AT,
+    createdAt: AT,
+    ...over,
+  });
+
+  it("puts the away members beside each conversation of the page, asked once", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const rows = [conversationRow(), conversationRow({ id: idOf(2) })];
+    const port = createMessagesPort(
+      fakeWithActor(
+        () => rows,
+        seen,
+        NO_SETTINGS,
+        () => [{ conversationId: idOf(2), userId: OTHER }],
+      ),
+    );
+    const result = await port.conversations("t", null);
+    expect(
+      result.status === "read" && result.page.conversations.map((c) => c.awayMemberIds),
+    ).toEqual([[], [OTHER]]);
+    const asked = seen.filter((q) => q.sql.includes("my_conversation_away"));
+    expect(asked.map((q) => q.args)).toEqual([[[CONVERSATION, idOf(2)]]]);
+  });
+
+  it("throws on an away member outside the conversation or one listed twice", async () => {
+    const stranger = idOf(77);
+    for (const away of [
+      [{ conversationId: CONVERSATION, userId: stranger }],
+      [
+        { conversationId: CONVERSATION, userId: OTHER },
+        { conversationId: CONVERSATION, userId: OTHER },
+      ],
+      [{ conversationId: idOf(5), userId: OTHER }],
+    ]) {
+      const port = createMessagesPort(
+        fakeWithActor(
+          () => [conversationRow()],
+          [],
+          NO_SETTINGS,
+          () => away,
+        ),
+      );
+      await expect(port.conversations("t", null)).rejects.toThrow();
+    }
+  });
+
+  it("puts the notes of the page's messages beside it, asked once with their ids", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(
+      fakeWithActor(
+        () => [messageRow(2), messageRow(1)],
+        seen,
+        NO_SETTINGS,
+        () => [notice(1)],
+      ),
+    );
+    const result = await port.messages("t", CONVERSATION, null);
+    expect(result.status === "read" && result.page.awayNotices).toEqual([
+      {
+        messageId: idOf(1),
+        userId: OTHER,
+        note: NOTE,
+        endsAt: "2026-12-12T08:00:00.123Z",
+        createdAt: "2026-12-12T08:00:00.123Z",
+      },
+    ]);
+    const asked = seen.filter((q) => q.sql.includes("conversation_away_notices"));
+    expect(asked.map((q) => q.args)).toEqual([[CONVERSATION, [idOf(2), idOf(1)]]]);
+  });
+
+  it("asks for no note of an empty page, nor of the 51st row", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const empty = createMessagesPort(fakeWithActor(() => [], seen));
+    expect(await empty.messages("t", CONVERSATION, null)).toEqual({
+      status: "read",
+      page: { conversationId: CONVERSATION, messages: [], nextBefore: null, awayNotices: [] },
+    });
+    expect(seen.filter((q) => q.sql.includes("conversation_away_notices"))).toEqual([]);
+    const rows = Array.from({ length: 51 }, (_, i) => messageRow(1000 - i));
+    const full = createMessagesPort(fakeWithActor(() => rows, seen));
+    await full.messages("t", CONVERSATION, null);
+    const asked = seen.filter((q) => q.sql.includes("conversation_away_notices"));
+    expect((asked[0]?.args[1] as string[]).length).toBe(50);
+  });
+
+  it("throws on a note of a message not on the page, or a malformed one", async () => {
+    for (const away of [[notice(3)], [notice(1, { note: 7 })], [notice(1, { endsAt: "x" })]]) {
+      const port = createMessagesPort(
+        fakeWithActor(
+          () => [messageRow(2), messageRow(1)],
+          [],
+          NO_SETTINGS,
+          () => away,
+        ),
+      );
+      await expect(port.messages("t", CONVERSATION, null)).rejects.toThrow();
+    }
   });
 });
 
