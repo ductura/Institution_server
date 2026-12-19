@@ -5903,7 +5903,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local0.test(value['text']) &&
       (((value['kind'] === 'must')) || ((value['kind'] === 'sugg')) || ((value['kind'] === 'q')) || ((value['kind'] === 'praise'))) &&
       (value['label'] !== undefined ? ((((typeof value['label'] === 'string') && local1.test(value['label'])) || ((value['label'] === null)))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['text', 'kind', 'label'].includes(key))
+      (value['category'] !== undefined ? ((((((value['category'] === 'structure')) || ((value['category'] === 'citation')) || ((value['category'] === 'language')) || ((value['category'] === 'content')))) || ((value['category'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['text', 'kind', 'label', 'category'].includes(key))
     )
   }
   })(),
@@ -5939,7 +5940,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local0.test(value['text']) &&
       (((value['kind'] === 'must')) || ((value['kind'] === 'sugg')) || ((value['kind'] === 'q')) || ((value['kind'] === 'praise'))) &&
       (value['label'] !== undefined ? ((((typeof value['label'] === 'string') && local1.test(value['label'])) || ((value['label'] === null)))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['text', 'kind', 'label'].includes(key))
+      (value['category'] !== undefined ? ((((((value['category'] === 'structure')) || ((value['category'] === 'citation')) || ((value['category'] === 'language')) || ((value['category'] === 'content')))) || ((value['category'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['text', 'kind', 'label', 'category'].includes(key))
     )
   }
   })(),

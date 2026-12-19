@@ -107,6 +107,9 @@ it("serves group-scoped roster and submission data without opening a work", asyn
         assignmentId: ids.get("z1"),
         documentId: "doc-a",
         workState: "in_progress",
+        // NTE-KLG-1-SRV: the minute of the current revision; no grade entry yet.
+        lastActivityAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/),
+        graded: false,
       };
       const named = { title: "Z1", workType: "essay" };
       expect(await get(roster, "A")).toEqual({
@@ -115,7 +118,14 @@ it("serves group-scoped roster and submission data without opening a work", asyn
           expect.objectContaining({
             ...dora,
             assignments: [
-              { assignmentId: ids.get("z1"), documentId: null, workState: "not_started", ...named },
+              {
+                assignmentId: ids.get("z1"),
+                documentId: null,
+                workState: "not_started",
+                lastActivityAt: null,
+                graded: false,
+                ...named,
+              },
             ],
           }),
         ],

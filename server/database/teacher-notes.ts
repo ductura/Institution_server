@@ -18,6 +18,9 @@ import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 export const TEMPLATE_KINDS = ["must", "sugg", "q", "praise"] as const;
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
+/** NTE-BAN-1-SRV: what an entry of the bank is about; null for none. */
+export const TEMPLATE_CATEGORIES = ["structure", "citation", "language", "content"] as const;
+export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 
 export type TeacherNote = {
   readonly noteId: string;
@@ -41,6 +44,7 @@ export type CommentTemplate = {
   readonly body: string;
   /** A short label of the teacher's (SRV-V17-BANK-EDIT); null for none. */
   readonly label: string | null;
+  readonly category: TemplateCategory | null;
   readonly createdAt: string;
 };
 
@@ -71,14 +75,16 @@ export type TeacherNotes = {
     body: string,
     kind: TemplateKind,
     label?: string | null,
+    category?: TemplateCategory | null,
   ): Promise<Created | Refusal>;
-  /** Replaces text, kind and label of the caller's own entry; another's and a missing one are not_found. */
+  /** Replaces text, kind, label and category of the caller's own entry; another's and a missing one are not_found. */
   updateTemplate(
     token: string,
     templateId: string,
     body: string,
     kind: TemplateKind,
     label: string | null,
+    category: TemplateCategory | null,
   ): Promise<Updated | Refusal>;
   listTemplates(token: string): Promise<Listed<CommentTemplate> | Refusal>;
   deleteTemplate(token: string, templateId: string): Promise<Deleted | Refusal>;
@@ -91,10 +97,10 @@ const SQL = {
     'SELECT note_id AS "noteId", body, anchor, paragraph_id AS "paragraphId", thread_id AS "threadId", created_at AS "createdAt" FROM collaboration.list_teacher_notes_v2($1)',
   deleteNote: "SELECT collaboration.delete_teacher_note($1::uuid)",
   createTemplate:
-    'SELECT template_id AS id, created_at AS "createdAt" FROM collaboration.create_comment_template($1, $2, $3)',
-  updateTemplate: "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4)",
+    'SELECT template_id AS id, created_at AS "createdAt" FROM collaboration.create_comment_template($1, $2, $3, $4)',
+  updateTemplate: "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4, $5)",
   listTemplates:
-    'SELECT template_id AS "templateId", kind, body, label, created_at AS "createdAt" FROM collaboration.list_comment_templates()',
+    'SELECT template_id AS "templateId", kind, body, label, category, created_at AS "createdAt" FROM collaboration.list_comment_templates()',
   deleteTemplate: "SELECT collaboration.delete_comment_template($1::uuid)",
 } as const;
 
@@ -149,6 +155,11 @@ function toNote(row: Record<string, unknown>): TeacherNote {
     createdAt: iso(row.createdAt),
   };
 }
+function toCategory(value: unknown): TemplateCategory | null {
+  if (value === null) return null;
+  if (!(TEMPLATE_CATEGORIES as readonly unknown[]).includes(value)) throw new Malformed();
+  return value as TemplateCategory;
+}
 function toTemplate(row: Record<string, unknown>): CommentTemplate {
   if (!isKind(row.kind)) throw new Malformed();
   return {
@@ -156,6 +167,7 @@ function toTemplate(row: Record<string, unknown>): CommentTemplate {
     kind: row.kind,
     body: text(row.body),
     label: row.label === null ? null : text(row.label),
+    category: toCategory(row.category),
     createdAt: iso(row.createdAt),
   };
 }
@@ -197,11 +209,13 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
         await rowsOf(tx, SQL.deleteNote, [noteId]);
         return { status: "deleted" as const };
       }),
-    createTemplate: (token, body, kind, label = null) =>
-      run(token, async (tx) => created(await rowsOf(tx, SQL.createTemplate, [body, kind, label]))),
-    updateTemplate: (token, templateId, body, kind, label) =>
+    createTemplate: (token, body, kind, label = null, category = null) =>
+      run(token, async (tx) =>
+        created(await rowsOf(tx, SQL.createTemplate, [body, kind, label, category])),
+      ),
+    updateTemplate: (token, templateId, body, kind, label, category) =>
       run(token, async (tx) => {
-        await rowsOf(tx, SQL.updateTemplate, [templateId, body, kind, label]);
+        await rowsOf(tx, SQL.updateTemplate, [templateId, body, kind, label, category]);
         return { status: "updated" as const };
       }),
     listTemplates: (token) =>

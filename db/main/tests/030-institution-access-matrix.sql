@@ -5806,6 +5806,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_comment(text,text,jsonb)'),
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),
+  ('collaboration.create_comment_template(text,text,text,text)'),
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
   ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
   ('collaboration.create_general_comment(text,text)'),
@@ -5909,6 +5910,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.set_direct_edit(text,text)'), ('collaboration.set_work_reading_place(text,jsonb)'),
   ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),
   ('collaboration.update_comment_template(uuid,text,text,text)'),
+  ('collaboration.update_comment_template(uuid,text,text,text,text)'),
   ('collaboration.withdraw_revision_request(uuid,bigint)'), ('declaration.list_conversations(uuid)'),
   ('declaration.read_statement(uuid)'), ('declaration.save_statement(uuid,jsonb,text)'),
   ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
@@ -6086,7 +6088,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_marked_revision_plan(text,bigint,jsonb)'), ('collaboration.list_revision_plan_marks(text)'),
   ('collaboration.list_revision_plan_reviews(text)'), ('collaboration.request_revision_plan_review(text,uuid,text)'),
   -- TIM-ROK-IZNIMKA-SRV: every role, relation, team, input and institution cell is in 356-team-deadline-grant.sql.
-  ('institution.grant_team_deadline(uuid,uuid,text,timestamp with time zone,text)'), ('institution.team_deadline_grants(uuid)');
+  ('institution.grant_team_deadline(uuid,uuid,text,timestamp with time zone,text)'), ('institution.team_deadline_grants(uuid)'),
+  -- NTE-KLG-1-SRV: the course teacher, the owner, a classmate, another institution and no session in 415-teacher-course-work-activity.sql.
+  ('app.assignment_work_activity(uuid)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

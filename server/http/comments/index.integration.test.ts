@@ -253,8 +253,15 @@ it("discards a draft with 204 and answers 404 for one that is not the caller's",
 it("serves the comment bank: list, save, delete; the text rules apply", async () => {
   query.mockResolvedValueOnce(
     rows(
-      { templateId: ID, kind: "must", body: "Navedite izvor.", label: "Izvor", createdAt: AT },
-      { templateId: ID2, kind: "q", body: "Zašto?", label: null, createdAt: AT },
+      {
+        templateId: ID,
+        kind: "must",
+        body: "Navedite izvor.",
+        label: "Izvor",
+        category: "citation",
+        createdAt: AT,
+      },
+      { templateId: ID2, kind: "q", body: "Zašto?", label: null, category: null, createdAt: AT },
     ),
   );
   const listed = await fetch(`${base()}/teacher/comment-bank`, { headers: cookie });
@@ -265,9 +272,17 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
         kind: "must",
         text: "Navedite izvor.",
         label: "Izvor",
+        category: "citation",
         createdAt: AT.toISOString(),
       },
-      { id: ID2, kind: "q", text: "Zašto?", label: null, createdAt: AT.toISOString() },
+      {
+        id: ID2,
+        kind: "q",
+        text: "Zašto?",
+        label: null,
+        category: null,
+        createdAt: AT.toISOString(),
+      },
     ],
   });
   query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
@@ -295,10 +310,10 @@ it("saves a bank entry with its label, or none", async () => {
     (await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", label: "Oznaka" }))
       .status,
   ).toBe(201);
-  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", "Oznaka"]);
+  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", "Oznaka", null]);
   query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
   await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q" });
-  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null]);
+  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null, null]);
   const before = query.mock.calls.length;
   for (const label of ["", "   ", "x".repeat(41), "a\u0000b", "e\u0301", "a\u202eb", 7]) {
     expect(
@@ -316,12 +331,12 @@ it("replaces a bank entry: the body goes to the database, the answer is 204, ano
     label: "Nova",
   });
   expect(put.status).toBe(204);
-  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "Novi tekst.", "sugg", "Nova"]);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "Novi tekst.", "sugg", "Nova", null]);
   query.mockResolvedValueOnce(rows({}));
   expect((await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q" })).status).toBe(
     204,
   );
-  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null]);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null]);
   query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD403" }));
   expect((await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q" })).status).toBe(
     404,
@@ -344,6 +359,49 @@ it("replaces a bank entry: the body goes to the database, the answer is 204, ano
     (await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q", label: "" })).status,
   ).toBe(422);
   expect(query.mock.calls.length).toBe(before);
+});
+
+it("saves and replaces a bank entry with its category (NTE-BAN-1-SRV), or none", async () => {
+  for (const category of ["structure", "citation", "language", "content"]) {
+    query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
+    expect(
+      (await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", category })).status,
+    ).toBe(201);
+    expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null, category]);
+  }
+  query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
+  await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", category: null });
+  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null, null]);
+  query.mockResolvedValueOnce(rows({}));
+  expect(
+    (
+      await send("PUT", `/teacher/comment-bank/${ID}`, {
+        text: "T.",
+        kind: "q",
+        label: "Oznaka",
+        category: "language",
+      })
+    ).status,
+  ).toBe(204);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", "Oznaka", "language"]);
+  const before = query.mock.calls.length;
+  for (const category of ["grammar", "Citation", "", 3, ["content"]]) {
+    expect(
+      (await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", category })).status,
+    ).toBe(422);
+    expect(
+      (await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q", category }))
+        .status,
+    ).toBe(422);
+  }
+  expect(query.mock.calls.length).toBe(before);
+});
+
+it("answers 503 for a stored category outside the four, never a value the contract does not allow", async () => {
+  query.mockResolvedValueOnce(
+    rows({ templateId: ID, kind: "q", body: "x", label: null, category: "grammar", createdAt: AT }),
+  );
+  expect((await fetch(`${base()}/teacher/comment-bank`, { headers: cookie })).status).toBe(503);
 });
 
 it("marks a work reviewed with the revision the database gives, never one from the body", async () => {

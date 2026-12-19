@@ -140,16 +140,28 @@ describe("createTeacherNotes: templates", () => {
       id: TEMPLATE,
       createdAt: "2026-11-21T09:00:00.000Z",
     });
-    expect(create.calls[0]!.values).toEqual(["Dodajte stranicu u navod.", "must", null]);
+    expect(create.calls[0]!.values).toEqual(["Dodajte stranicu u navod.", "must", null, null]);
 
     const labelled = scripted([{ id: TEMPLATE, createdAt: AT }]);
     await labelled.port.createTemplate("t", "Dodajte stranicu u navod.", "must", "Navod");
-    expect(labelled.calls[0]!.text).toContain("create_comment_template($1, $2, $3)");
-    expect(labelled.calls[0]!.values).toEqual(["Dodajte stranicu u navod.", "must", "Navod"]);
+    expect(labelled.calls[0]!.text).toContain("create_comment_template($1, $2, $3, $4)");
+    expect(labelled.calls[0]!.values).toEqual(["Dodajte stranicu u navod.", "must", "Navod", null]);
+
+    // NTE-BAN-1-SRV: a category goes to the RPC as the fourth value.
+    const categorised = scripted([{ id: TEMPLATE, createdAt: AT }]);
+    await categorised.port.createTemplate("t", "Navedite izvor.", "must", null, "citation");
+    expect(categorised.calls[0]!.values).toEqual(["Navedite izvor.", "must", null, "citation"]);
 
     const list = scripted([
-      { templateId: TEMPLATE, kind: "praise", body: "Dobro.", label: "Pohvala", createdAt: AT },
-      { templateId: NOTE, kind: "q", body: "Zašto?", label: null, createdAt: AT },
+      {
+        templateId: TEMPLATE,
+        kind: "praise",
+        body: "Dobro.",
+        label: "Pohvala",
+        category: "language",
+        createdAt: AT,
+      },
+      { templateId: NOTE, kind: "q", body: "Zašto?", label: null, category: null, createdAt: AT },
     ]);
     expect(await list.port.listTemplates("t")).toEqual({
       status: "ok",
@@ -159,6 +171,7 @@ describe("createTeacherNotes: templates", () => {
           kind: "praise",
           body: "Dobro.",
           label: "Pohvala",
+          category: "language",
           createdAt: "2026-11-21T09:00:00.000Z",
         },
         {
@@ -166,6 +179,7 @@ describe("createTeacherNotes: templates", () => {
           kind: "q",
           body: "Zašto?",
           label: null,
+          category: null,
           createdAt: "2026-11-21T09:00:00.000Z",
         },
       ],
@@ -179,16 +193,30 @@ describe("createTeacherNotes: templates", () => {
 });
 
 describe("createTeacherNotes: editing a template", () => {
-  it("sends id, text, kind and label to the RPC under the caller's token", async () => {
+  it("sends id, text, kind, label and category to the RPC under the caller's token", async () => {
     const run = scripted([{}]);
-    expect(await run.port.updateTemplate("t", TEMPLATE, "Novi tekst.", "sugg", null)).toEqual({
-      status: "updated",
-    });
+    expect(
+      await run.port.updateTemplate("t", TEMPLATE, "Novi tekst.", "sugg", null, "structure"),
+    ).toEqual({ status: "updated" });
     expect(run.tokens).toEqual(["t"]);
     expect(run.calls[0]!.text).toBe(
-      "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4)",
+      "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4, $5)",
     );
-    expect(run.calls[0]!.values).toEqual([TEMPLATE, "Novi tekst.", "sugg", null]);
+    expect(run.calls[0]!.values).toEqual([TEMPLATE, "Novi tekst.", "sugg", null, "structure"]);
+  });
+
+  it("refuses a listed category outside the four as unavailable", async () => {
+    const run = scripted([
+      {
+        templateId: TEMPLATE,
+        kind: "q",
+        body: "x",
+        label: null,
+        category: "grammar",
+        createdAt: AT,
+      },
+    ]);
+    expect(await run.port.listTemplates("t")).toEqual({ status: "unavailable" });
   });
 
   it.each([
@@ -198,7 +226,9 @@ describe("createTeacherNotes: editing a template", () => {
     ["XX000", "unavailable"],
   ])("maps %s to %s", async (code, status) => {
     const run = scripted([], dbError(code));
-    expect(await run.port.updateTemplate("t", TEMPLATE, "x", "q", "Oznaka")).toEqual({ status });
+    expect(await run.port.updateTemplate("t", TEMPLATE, "x", "q", "Oznaka", null)).toEqual({
+      status,
+    });
   });
 });
 

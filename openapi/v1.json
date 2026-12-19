@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.388.0",
+    "version": "1.390.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -237532,6 +237532,33 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "const": "structure",
+                            "type": "string"
+                          },
+                          {
+                            "const": "citation",
+                            "type": "string"
+                          },
+                          {
+                            "const": "language",
+                            "type": "string"
+                          },
+                          {
+                            "const": "content",
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -239504,6 +239531,33 @@
                               }
                             ]
                           },
+                          "category": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "const": "structure",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "citation",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "language",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "content",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
                             "type": "string"
@@ -239716,6 +239770,33 @@
                         "description": "A short label of the teacher's, 1 to 40 characters, NFC; null or missing is none.",
                         "pattern": "^(?=[^\\u0000-\\u001f\\u007f-\\u009f]*\\S)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,40}(?![\\s\\S])",
                         "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "const": "structure",
+                            "type": "string"
+                          },
+                          {
+                            "const": "citation",
+                            "type": "string"
+                          },
+                          {
+                            "const": "language",
+                            "type": "string"
+                          },
+                          {
+                            "const": "content",
+                            "type": "string"
+                          }
+                        ]
                       },
                       {
                         "type": "null"
@@ -252595,6 +252676,20 @@
                                           "type": "string"
                                         }
                                       ]
+                                    },
+                                    "lastActivityAt": {
+                                      "anyOf": [
+                                        {
+                                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "graded": {
+                                      "type": "boolean"
                                     }
                                   }
                                 }
@@ -252710,6 +252805,20 @@
                                           "type": "string"
                                         }
                                       ]
+                                    },
+                                    "lastActivityAt": {
+                                      "anyOf": [
+                                        {
+                                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "graded": {
+                                      "type": "boolean"
                                     }
                                   }
                                 }
