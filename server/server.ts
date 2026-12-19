@@ -99,6 +99,7 @@ import {
   createAttachmentRoutesFor,
   createImportImageStoreFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
   createWorkExportOdtRouteFor,
@@ -869,6 +870,7 @@ async function main(): Promise<void> {
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      ...createWorkDrawingRoutesFor(databases.main, process.env, process.cwd()),
       // SRV-PUSH: Web Push subscriptions and switches, off until PUSH_ENABLED and the VAPID keys.
       ...createPushRoutesFor(databases.main, process.env),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and

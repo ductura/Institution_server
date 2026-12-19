@@ -711,6 +711,22 @@ const ADD_RESEARCH_ATTACHMENT: Step = {
 };
 const RESEARCH_ATTACHMENT = "/api/v1/research-attachments/00000000-0000-4000-8000-b00000000001";
 
+// PRILOG-CRTEZ-VERZIJE-SRV: an invented PDF drawing; the fake numbers what it stores
+// in order, so the drawing is ...d00000000001 and its first version ...d00000000002.
+const ADD_WORK_DRAWING: Step = {
+  path: `${STUDENT_ASSIGNMENT}/drawings`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    title: "Tlocrt",
+    summary: null,
+    fileName: "tlocrt.pdf",
+    contentBase64: Buffer.from("%PDF-1.7\nizmisljeni crtez\n").toString("base64"),
+    previewBase64: null,
+  },
+};
+const WORK_DRAWING_VERSION = "/api/v1/work-drawing-versions/00000000-0000-4000-8000-d00000000002";
+
 const SUBMIT: Step = {
   path: "/api/v1/submission",
   as: "student",
@@ -2765,6 +2781,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/research-attachments`,
       as: "nastavnik",
     },
+  },
+  // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work.
+  "student.work-drawings.post": { request: ADD_WORK_DRAWING },
+  "student.work-drawing-versions.post": {
+    before: [ADD_WORK_DRAWING],
+    request: {
+      path: "/api/v1/student/drawings/00000000-0000-4000-8000-d00000000001/versions",
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 1,
+        summary: "Izmjena.",
+        fileName: "tlocrt.pdf",
+        contentBase64: Buffer.from("%PDF-1.7\nizmisljeni crtez 2\n").toString("base64"),
+        previewBase64: null,
+      },
+    },
+  },
+  "student.work-drawings.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `${STUDENT_ASSIGNMENT}/drawings`, as: "student" },
+  },
+  "teacher.work-drawings.get": {
+    before: [ADD_WORK_DRAWING],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/drawings`,
+      as: "nastavnik",
+    },
+  },
+  "work.work-drawing-preview.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `${WORK_DRAWING_VERSION}/preview`, as: "student" },
+  },
+  "work.work-drawing-file.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `${WORK_DRAWING_VERSION}/file`, as: "student" },
   },
   "work.attachments.get": {
     before: [ADD_ATTACHMENT],

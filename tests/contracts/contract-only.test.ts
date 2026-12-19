@@ -126,6 +126,7 @@ import {
   createNotificationsArchiveRoutesFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createCourseWeeklyPlanRoutesFor,
   createCourseAnnouncementsRoutesFor,
@@ -1321,6 +1322,20 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
         (route) => route.contract.id,
       ),
   },
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  {
+    call: "...createWorkDrawingRoutesFor(databases.main, process.env, process.cwd())",
+    ids: [
+      "student.work-drawings.post",
+      "student.work-drawing-versions.post",
+      "student.work-drawings.get",
+      "teacher.work-drawings.get",
+      "work.work-drawing-preview.get",
+      "work.work-drawing-file.get",
+    ],
+    routes: () =>
+      createWorkDrawingRoutesFor(NO_ACTOR as never, {}, ".").map((route) => route.contract.id),
+  },
   {
     call: "...createPushRoutesFor(databases.main, process.env)",
     ids: [
@@ -2070,6 +2085,13 @@ describe("routes the entry point mounts itself", () => {
       "student.research-attachment.put",
       "work.research-attachment.get",
       "teacher.research-attachments.get",
+      // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+      "student.work-drawings.post",
+      "student.work-drawing-versions.post",
+      "student.work-drawings.get",
+      "teacher.work-drawings.get",
+      "work.work-drawing-preview.get",
+      "work.work-drawing-file.get",
       "push.status.get",
       "push.subscription.put",
       "push.subscription.delete",

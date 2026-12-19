@@ -1,0 +1,126 @@
+{
+  "route": "work.work-drawing-preview.get",
+  "vectors": [
+    {
+      "name": "pdf-image",
+      "kind": "success",
+      "request": {
+        "params": {
+          "versionId": "2a7e5c13-9b40-4d68-a1f5-c83e60b29d47"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "drawingId": "6d4b2a90-8e1f-4c37-b5a2-0f9e3d71c584",
+          "version": {
+            "versionId": "2a7e5c13-9b40-4d68-a1f5-c83e60b29d47",
+            "version": 1,
+            "summary": null,
+            "authorId": "3f6a1c84-2d9e-4b75-8e03-7a1c5d92b648",
+            "createdAt": "2026-12-18T09:00:00.000Z",
+            "file": {
+              "fileName": "tlocrt.dwg",
+              "mediaType": "image/vnd.dwg",
+              "byteSize": 24,
+              "sha256": "374d6db7b225c545dc6b78d099c51b1c9c1a4db43fab91fc2eac90d2cfabdcde"
+            },
+            "preview": {
+              "mediaType": "application/pdf",
+              "byteSize": 34,
+              "sha256": "5d46fae832bb998e002fcaaf484d326e55ab9a8500a0320898f14d9f74c7a6ec",
+              "sameAsFile": false
+            }
+          },
+          "previewBase64": "JVBERi0xLjcKJWl6bWlzbGplbmkgdGxvY3J0CiUlRU9GCg=="
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "versionId": "2a7e5c13-9b40-4d68-a1f5-c83e60b29d47"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "versionId": "2a7e5c13-9b40-4d68-a1f5-c83e60b29d47"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "versionId": "2a7e5c13-9b40-4d68-a1f5-c83e60b29d47"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    }
+  ]
+}

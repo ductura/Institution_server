@@ -153,6 +153,7 @@ import {
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
   researchAttachmentRoutes,
+  workDrawingRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
   TOO_MANY_REQUESTS,
@@ -959,6 +960,15 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./routes/index.ts";
+export {
+  studentWorkDrawingsGet,
+  studentWorkDrawingsPost,
+  studentWorkDrawingVersionsPost,
+  teacherWorkDrawingsGet,
+  workDrawingFileGet,
+  workDrawingPreviewGet,
+  workDrawingRoutes,
+} from "./routes/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   ASSESSMENT_OBJECTION_DEFAULT_DAYS,
@@ -1252,6 +1262,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
+  ...workDrawingRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
   ...teacherSubmissionVersionRoutes,
