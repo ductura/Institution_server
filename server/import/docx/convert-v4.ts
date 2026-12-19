@@ -10,6 +10,9 @@
 //   merges, a repeated first row as the header); a table v4 cannot hold is
 //   read as paragraphs, as v2 does, and counted;
 // - every text of the content carries the mark `imported` (contract v4 §3.1);
+// - a Word equation (OMML) becomes LaTeX (omml-to-tex.ts): an inline formula atom, or a
+//   formula block for an equation paragraph; in a heading, a table cell or a footnote, or
+//   when too long for the node, its LaTeX stays as text and the equation is counted;
 // - what the content leaves out is counted by kind (comments, endnotes,
 //   equations, field codes, footnotes, headers and footers, images, tables,
 //   text boxes). Only kinds and numbers, never text, author or date.
@@ -20,6 +23,8 @@ import {
   isAllowedTrimmedText,
   MAX_EVIDENCE_SEGMENT_BYTES,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
+  MAX_FORMULA_TEX_CODE_POINTS,
+  MAX_INLINE_FORMULA_TEX_CODE_POINTS,
   MAX_TABLE_CELLS,
   MAX_TABLE_CELL_CODE_POINTS,
   newNodeId,
@@ -51,13 +56,14 @@ import {
   type BlockKind,
   type Context,
   type Run,
+  type TextRun,
   type V4Sink,
 } from "./convert.ts";
+import { MATH_NS, ommlToTex } from "./omml-to-tex.ts";
 import { IMPORT_IMAGE_MAX_BYTES, type DocxParts, type DocxImagePart } from "./package.ts";
 import { attributeOf, elementsOf, type XmlElement } from "./xml.ts";
 
 const MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006";
-const MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 const VML_NS = "urn:schemas-microsoft-com:vml";
 const WPS_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
 const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -216,14 +222,17 @@ function countOther(
   element: XmlElement,
   omit: Omit,
   take?: (graphic: XmlElement) => boolean,
+  equation?: (equation: XmlElement) => void,
 ): void {
   /** A graphic is a text box, a picture taken as an image block, or an image left out. */
   const graphic = (part: XmlElement): void => {
     if (contains(part, isTextBox)) omit("textBox");
     else if (take === undefined || !take(part)) omit("image");
   };
+  const keep = (part: XmlElement): void =>
+    equation === undefined ? omit("equation") : equation(part);
   if (isEquation(element)) {
-    omit("equation");
+    keep(element);
     return;
   }
   if (isAlternate(element)) {
@@ -231,7 +240,7 @@ function countOther(
       if (isAlternate(part)) {
         const branch = alternateBranch(part);
         if (branch !== undefined) visit(branch);
-      } else if (isEquation(part)) omit("equation");
+      } else if (isEquation(part)) keep(part);
       else if (isGraphic(part)) graphic(part);
       else elementsOf(part).forEach(visit);
     };
@@ -247,9 +256,30 @@ function plainText(runs: readonly Run[], omit: Omit): string {
   let text = "";
   for (const run of runs) {
     if ("text" in run) text += cleanText(run.text);
-    else omit("footnote");
+    else if ("formula" in run) {
+      // A table cell or footnote holds text only: the LaTeX stays there, and is counted.
+      omit("equation");
+      text += cleanText(run.formula);
+    } else omit("footnote");
   }
   return text;
+}
+
+/**
+ * The equations of one `m:oMath` or `m:oMathPara` as formula runs, in order. An equation that
+ * is empty or too large for the converter is counted as left out (never silently dropped).
+ */
+function takeEquation(element: XmlElement, runs: Run[], omit: Omit): void {
+  const display = element.local === "oMathPara";
+  const maths = display
+    ? elementsOf(element).filter((e) => e.ns === MATH_NS && e.local === "oMath")
+    : [element];
+  if (maths.length === 0) omit("equation");
+  for (const math of maths) {
+    const tex = ommlToTex(math);
+    if (tex === null) omit("equation");
+    else runs.push({ formula: tex, display });
+  }
 }
 
 type Reader = {
@@ -271,16 +301,28 @@ function inlineNodes(runs: readonly Run[], reader: Reader, atoms: boolean): Inli
     emit({ type: "text", text: group.parts.join("").normalize("NFC"), marks: group.marks });
     group = undefined;
   };
-  for (const run of runs) {
-    if (!("text" in run)) {
-      const text = atoms ? reader.footnote(run.footnote) : null;
+  for (const item of runs) {
+    let run: TextRun;
+    if ("formula" in item) {
+      const tex = cleanText(item.formula).trim();
+      if (atoms && tex !== "" && isAllowedTrimmedText(tex, MAX_INLINE_FORMULA_TEX_CODE_POINTS)) {
+        flush();
+        emit({ type: "inlineFormula", tex });
+        continue;
+      }
+      // A heading takes no atom and a long formula does not fit one: the LaTeX stays as text.
+      reader.omit("equation");
+      if (tex === "") continue;
+      run = { text: tex, marks: [] };
+    } else if (!("text" in item)) {
+      const text = atoms ? reader.footnote(item.footnote) : null;
       if (text === null) reader.omit("footnote");
       else {
         flush();
         emit({ type: "footnote", text });
       }
       continue;
-    }
+    } else run = item;
     const text = cleanText(run.text);
     if (text === "") continue;
     const marks: MarkV4[] = [...run.marks];
@@ -310,11 +352,52 @@ function paragraphNode(kind: BlockKind, runs: readonly Run[], reader: Reader): D
   return { type: kind.kind, id, children };
 }
 
+/**
+ * A paragraph as blocks. An equation paragraph (`m:oMathPara`) outside a heading becomes a
+ * formula block of its own, splitting the text around it; one that does not fit a formula
+ * node is read in the line, where its LaTeX stays as text and is counted.
+ */
+function paragraphNodes(kind: BlockKind, runs: readonly Run[], reader: Reader): DocumentNodeV4[] {
+  const fits = (run: Run): run is { formula: string; display: true } =>
+    "formula" in run &&
+    run.display &&
+    kind.kind !== "heading" &&
+    isAllowedTrimmedText(cleanText(run.formula).trim(), MAX_FORMULA_TEX_CODE_POINTS);
+  if (!runs.some(fits)) return [paragraphNode(kind, runs, reader)];
+  const nodes: DocumentNodeV4[] = [];
+  let buffer: Run[] = [];
+  let own = kind;
+  const flush = () => {
+    if (buffer.length === 0) return;
+    const node = paragraphNode(own, buffer, reader);
+    buffer = [];
+    if (node.type === "paragraph" && node.children.length === 0) return;
+    nodes.push(node);
+    // Text after an equation is no new list item or heading.
+    if (own.kind !== "quote") own = { kind: "paragraph" };
+  };
+  for (const run of runs) {
+    if (fits(run)) {
+      flush();
+      const tex = cleanText(run.formula).trim();
+      nodes.push({ type: "formula", id: newNodeId(reader.uuid), tex });
+    } else buffer.push(run);
+  }
+  flush();
+  return nodes;
+}
+
 /** A sink that only gathers plain text (a table cell, a footnote); a nested table is flattened. */
 function textSink(parts: string[], omit: Omit): V4Sink {
   const sink: V4Sink = {
     omit,
-    other: (element) => countOther(element, omit),
+    other: (element, runs) =>
+      countOther(
+        element,
+        omit,
+        undefined,
+        runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
+      ),
     paragraph: (_kind, runs) => parts.push(plainText(runs, omit)),
     table: (table, context) => {
       omit("table");
@@ -511,14 +594,28 @@ export function convertDocumentV4(
 
   const sink: V4Sink = {
     omit,
-    other: (element) => countOther(element, omit, take),
+    other: (element, runs) =>
+      countOther(
+        element,
+        omit,
+        take,
+        runs === undefined ? undefined : (equation) => takeEquation(equation, runs, omit),
+      ),
     paragraph: (kind, runs) => {
-      const node = paragraphNode(kind, runs, reader);
+      const nodes = paragraphNodes(kind, runs, reader);
       // A paragraph that only held a picture says nothing beside it.
-      const bare = node.type === "paragraph" && node.children.length === 0;
+      const first = nodes[0];
+      const bare =
+        nodes.length === 1 &&
+        first !== undefined &&
+        first.type === "paragraph" &&
+        first.children.length === 0;
       if (!(bare && pending.length > 0)) {
-        // The inline nodes and their separators were counted as they were emitted.
-        emit(node, jsonBytes({ ...node, children: [] }));
+        for (const node of nodes) {
+          // The inline nodes and their separators were counted as they were emitted.
+          if (node.type === "formula") emit(node, jsonBytes(node));
+          else emit(node, jsonBytes({ ...node, children: [] }));
+        }
       }
       flushImages();
     },

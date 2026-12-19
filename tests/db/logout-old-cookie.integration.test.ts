@@ -8,10 +8,11 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { COMPOSE_DATABASE_URL } from "../../scripts/lokalno/index.ts";
-import { createOpenSession } from "../../server/database/index.ts";
+import { createOpenSession, createTotpAuth } from "../../server/database/index.ts";
 import {
   AREA_NAMES,
   createAcknowledgmentRouteFor,
+  createTotpRoutesFor,
   createAdminCourseRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
@@ -4859,6 +4860,35 @@ const SESSION_ROUTES = {
     body: () => ({ versionNo: 1, fingerprint: "0".repeat(64) }),
     live: 403,
   },
+  // IDE-2FA-SRV: TOTP. The status of a live session is 200; an account that is no
+  // confirmed teacher or administrator and holds no TOTP gets 403 everywhere else.
+  "auth.second-factor.get": {
+    method: "GET",
+    path: "/api/v1/auth/second-factor",
+    body: () => undefined,
+    live: 200,
+  },
+  "auth.totp-enrolment.post": { path: "/api/v1/auth/totp/enrolment", body: () => ({}), live: 403 },
+  "auth.totp-enrolment-confirm.post": {
+    path: "/api/v1/auth/totp/enrolment/confirm",
+    body: () => ({ code: "123456" }),
+    live: 403,
+  },
+  "auth.totp-verify.post": {
+    path: "/api/v1/auth/totp/verify",
+    body: () => ({ code: "123456" }),
+    live: 403,
+  },
+  "auth.totp-recovery.post": {
+    path: "/api/v1/auth/totp/recovery",
+    body: () => ({ code: "ABCD-EFGH-IJKL-MNOP" }),
+    live: 403,
+  },
+  "auth.totp-recovery-codes.post": {
+    path: "/api/v1/auth/totp/recovery-codes",
+    body: () => ({}),
+    live: 403,
+  },
   // DAN-840-3f1: WebAuthn. A live challenge is 200; a registration without a
   // challenge is 400 (the ceremony refuses it); an assertion of a key the
   // account does not hold is 403. The old cookie's registration carries a
@@ -5377,6 +5407,7 @@ const FACTORIES = [
   "createReturnForRevisionRoutesFor",
   "createAcknowledgmentRouteFor",
   "createWebAuthnRoutesFor",
+  "createTotpRoutesFor",
   "createEvidenceCommitRouteFor",
   // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
   "createEvidenceCommitRouteFor",
@@ -5656,6 +5687,22 @@ const MOUNTED = [
   ...createReturnForRevisionRoutesFor(databases.main),
   createAcknowledgmentRouteFor(databases.main),
   ...createWebAuthnRoutesFor(databases.main, ORIGIN),
+  // The TOTP writes go over this test's auth login (CI has no AUTH_DATABASE_URL), read
+  // when called: the pool opens in beforeAll. An invented key; each refusal here comes
+  // from the database before any secret is read.
+  ...createTotpRoutesFor(
+    {
+      withActor: databases.main.withActor,
+      totp: {
+        ...createTotpAuth({
+          query: ((...args: Parameters<pg.Pool["query"]>) =>
+            auth.query(...args)) as pg.Pool["query"],
+        }),
+        status: databases.main.totp.status,
+      },
+    },
+    { key: Buffer.alloc(32, 7) },
+  ),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
@@ -6126,6 +6173,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("practice.") ||
         id.startsWith("peer-review.") ||
         id.startsWith("auth.webauthn-") ||
+        // IDE-2FA-SRV-RUTE: the second factor routes answer the problem body, as WebAuthn does.
+        id.startsWith("auth.second-factor.") ||
+        id.startsWith("auth.totp-") ||
         id.startsWith("me.pins.") ||
         id.startsWith("me.profile-photo") ||
         id.startsWith("profile.presence.") ||

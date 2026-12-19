@@ -835,6 +835,14 @@ export {
 } from "./support-problem-report.ts";
 export { createProblemReportsRouteFor } from "./problem-report/index.ts";
 export {
+  createTotpRoutes,
+  createTotpRoutesFor,
+  parseTotpKey,
+  totpKeyProblems,
+  type TotpFault,
+  type TotpRouteOptions,
+} from "./totp.ts";
+export {
   createWebAuthnRoutes,
   createWebAuthnRoutesFor,
   decodeBase64url,
