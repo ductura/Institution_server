@@ -147,23 +147,33 @@ it("keeps a draft from the student until it is published, keeps the bank private
     const entryId = listed.items[0]!.templateId;
     expect(listed.items[0]!.label).toBeNull();
     for (const other of [OTHER_TEACHER, STUDENT, OTHER_STUDENT, OTHER_TENANT]) {
-      expect(await notes.updateTemplate(other, entryId, "Tuđe.", "q", "Tuđa")).toEqual({
+      expect(await notes.updateTemplate(other, entryId, "Tuđe.", "q", "Tuđa", null)).toEqual({
         status: "not_found",
       });
     }
     expect(
-      await notes.updateTemplate(TEACHER, entryId, "Dopunite izvor.", "sugg", "Izvor"),
+      await notes.updateTemplate(TEACHER, entryId, "Dopunite izvor.", "sugg", "Izvor", "citation"),
     ).toEqual({ status: "updated" });
     expect(await notes.listTemplates(TEACHER)).toMatchObject({
-      items: [{ templateId: entryId, body: "Dopunite izvor.", kind: "sugg", label: "Izvor" }],
+      items: [
+        {
+          templateId: entryId,
+          body: "Dopunite izvor.",
+          kind: "sugg",
+          label: "Izvor",
+          category: "citation",
+        },
+      ],
     });
-    expect(await notes.updateTemplate(TEACHER, entryId, "T.", "q", "x".repeat(41))).toEqual({
+    expect(await notes.updateTemplate(TEACHER, entryId, "T.", "q", "x".repeat(41), null)).toEqual({
       status: "invalid",
     });
-    expect(await notes.updateTemplate(TEACHER, entryId, "T.", "q", null)).toEqual({
+    expect(await notes.updateTemplate(TEACHER, entryId, "T.", "q", null, null)).toEqual({
       status: "updated",
     });
-    expect(await notes.listTemplates(TEACHER)).toMatchObject({ items: [{ label: null }] });
+    expect(await notes.listTemplates(TEACHER)).toMatchObject({
+      items: [{ label: null, category: null }],
+    });
 
     // N-05: the reviewed revision is the teacher's own.
     expect(await delay.markReviewed(TEACHER, WORK)).toEqual({ status: "conflict" });

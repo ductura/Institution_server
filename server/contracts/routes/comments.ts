@@ -254,12 +254,19 @@ const Label = Type.String({
   description: "A short label of the teacher's, 1 to 40 characters, NFC; null or missing is none.",
   pattern: `^(?=[^\\u0000-\\u001f\\u007f-\\u009f]*\\S)(?:${CODE_POINT}|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,40}${END}`,
 });
+/** NTE-BAN-1-SRV: what an entry of the bank is about; null or missing is none. */
+const TEMPLATE_CATEGORY = Type.Union([
+  literals(["structure", "citation", "language", "content"]),
+  Type.Null(),
+]);
 const BankEntry = closed({
   id: Id,
   kind: TEMPLATE_KIND,
   text: Type.String(),
   // Optional in the schema so that adding it does not break a client (scripts/check-breaking.ts); the server always sends it.
   label: Type.Optional(Type.Union([Label, Type.Null()])),
+  // Optional for the same reason; the server always sends it.
+  category: Type.Optional(TEMPLATE_CATEGORY),
   createdAt: Instant,
 });
 
@@ -297,6 +304,7 @@ export const teacherCommentBankPost = defineRoute({
       text: CommentText,
       kind: TEMPLATE_KIND,
       label: Type.Optional(Type.Union([Label, Type.Null()])),
+      category: Type.Optional(TEMPLATE_CATEGORY),
     }),
   },
   responses: [
@@ -333,6 +341,7 @@ export const teacherCommentBankPut = defineRoute({
       text: CommentText,
       kind: TEMPLATE_KIND,
       label: Type.Optional(Type.Union([Label, Type.Null()])),
+      category: Type.Optional(TEMPLATE_CATEGORY),
     }),
   },
   responses: [{ status: 204, description: "replaced" }],

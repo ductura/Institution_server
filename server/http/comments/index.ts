@@ -297,6 +297,7 @@ type BankBody = {
   text: string;
   kind: "must" | "sugg" | "q" | "praise";
   label?: string | null;
+  category?: "structure" | "citation" | "language" | "content" | null;
 };
 
 /** readBody, and the label rule: NFC and no bidi control (the rest is the contract's). */
@@ -335,6 +336,7 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
               kind: entry.kind,
               text: entry.body,
               label: entry.label,
+              category: entry.category,
               createdAt: entry.createdAt,
             })),
           });
@@ -356,6 +358,7 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
             body.text,
             body.kind,
             body.label ?? null,
+            body.category ?? null,
           );
           if (answer.status === "created") {
             return sendJson(response, 201, { id: answer.id, createdAt: answer.createdAt });
@@ -383,6 +386,7 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
             body.text,
             body.kind,
             body.label ?? null,
+            body.category ?? null,
           );
           if (answer.status === "updated") return noContent(response);
           return refusalOf(response, answer.status);
