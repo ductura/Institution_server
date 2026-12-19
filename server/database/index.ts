@@ -1912,6 +1912,12 @@ export {
   type LektaFacultyRequests,
 } from "./lekta-faculty-requests/index.ts";
 export {
+  createLektaEditorRepair,
+  type LektaEditorRepair,
+  type LektaEditorRepairFaculty,
+  type LektaEditorRepairState,
+} from "./lekta-editor-repair/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,

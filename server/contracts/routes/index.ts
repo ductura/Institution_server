@@ -971,6 +971,18 @@ export {
   lektaFacultyRequestRoutes,
 } from "./lekta-faculty-requests.ts";
 export {
+  LEKTA_EDITOR_REPAIR_LIST_MAX,
+  FacultySlug,
+  LektaEditorRepairFaculty,
+  LektaEditorRepairInput,
+  LektaEditorRepairList,
+  LektaEditorRepairState,
+  appAdminLektaEditorRepairGet,
+  appAdminLektaEditorRepairPut,
+  lektaEditorRepairGet,
+  lektaEditorRepairRoutes,
+} from "./lekta-editor-repair.ts";
+export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,
   INFRASTRUCTURE_PERMISSIONS_PAGE,

@@ -491,6 +491,8 @@ export type State = {
   lektaFacultyRequests: { facultyName: string; studyName: string | null; day: string }[];
   /** How many requests an account sent on a UTC day, by "accountId:day". */
   lektaFacultyRequestQuota: Map<string, number>;
+  /** LM-POPRAVI-SRV: Lekta's repair in the editor of the one faculty; null while never switched. */
+  lektaEditorRepair: { enabled: boolean; changedAt: string } | null;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -865,6 +867,7 @@ export function createState(
     feedbackSnippetsAdded: 0,
     lektaFacultyRequests: [],
     lektaFacultyRequestQuota: new Map(),
+    lektaEditorRepair: null,
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],

@@ -404,6 +404,16 @@ describe("the gated routes", () => {
       expect(needsSecondFactor(id), id).toBe(true);
   });
 
+  it("cover every write of the application administrator (private finding 137)", () => {
+    expect(needsSecondFactor("app-admin.lekta-editor-repair.put")).toBe(true);
+    const writes = ROUTES.filter((r) => r.id.startsWith("app-admin.") && r.method !== "GET");
+    expect(writes.map((r) => r.id)).toContain("app-admin.lekta-editor-repair.put");
+    for (const route of writes) {
+      expect(needsSecondFactor(route.id), route.id).toBe(true);
+      expect(SIGNED_IN_ADMIN_EXEMPT.has(route.id), route.id).toBe(false);
+    }
+  });
+
   it("leave no signed_in route that names an administrator off both lists", () => {
     const names = /\badmin(istrator)?s?\b/iu;
     const unlisted = ROUTES.filter(

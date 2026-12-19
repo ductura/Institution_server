@@ -154,6 +154,7 @@ export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
 export { createTeacherEditorRoutesFor } from "./teacher-editor/index.ts";
 export { createRevisionPlanMarksRoutesFor } from "./revision-plan-marks/index.ts";
 export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
+export { createLektaEditorRepairRoutesFor } from "./lekta-editor-repair/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,

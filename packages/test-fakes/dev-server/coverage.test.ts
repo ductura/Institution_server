@@ -3256,6 +3256,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },
   },
+  // LM-POPRAVI-SRV: the operator account stands in for the application administrator.
+  "app-admin.lekta-editor-repair.get": {
+    request: { path: "/api/v1/app-admin/lekta-editor-repair", as: "operater" },
+  },
+  "app-admin.lekta-editor-repair.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/app-admin/lekta-editor-repair/demo-fakultet",
+      as: "operater",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "lekta.editor-repair.get": { request: { path: "/api/v1/lekta/editor-repair", as: "student" } },
   // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
   "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
