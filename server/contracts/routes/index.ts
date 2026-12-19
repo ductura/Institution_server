@@ -885,6 +885,14 @@ export {
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
+// POST-SRV-MOJI-PODACI: the download of the caller's own data.
+export {
+  MY_DATA_EXPORT_ALREADY_OPEN,
+  MY_DATA_EXPORT_ALREADY_OPEN_KEY,
+  MY_DATA_EXPORT_DAILY_LIMIT,
+  MY_DATA_EXPORT_DAILY_LIMIT_KEY,
+  myDataExportRoutes,
+} from "./my-data-export.ts";
 // PROC-DODATAK-SRV: the reception of the add-in for Word and LibreOffice.
 export {
   ADDIN_PASTE_MAX_CHARACTERS,

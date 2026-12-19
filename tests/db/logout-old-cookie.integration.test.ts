@@ -225,6 +225,7 @@ import {
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createSubmissionWithdrawalRoutesFor,
   createAssignmentCopyRouteFor,
@@ -4552,6 +4553,12 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 201,
   },
+  // POST-SRV-MOJI-PODACI: the live session records a download of its own data (removed in afterAll).
+  "profile.my-data-exports.post": {
+    path: "/api/v1/profile/my-data-exports",
+    body: () => ({}),
+    live: 201,
+  },
   "institution.student-data-exports-approve.post": {
     path: `/api/v1/institution/student-data-exports/${randomUUID()}/approve`,
     body: () => ({ reference: "Posao 1/2026" }),
@@ -5693,6 +5700,7 @@ const FACTORIES = [
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
   "createStudentDataExportRoutesFor",
+  "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
   "createSubmissionWithdrawalRoutesFor",
   "createAssignmentCopyRouteFor",
@@ -6012,6 +6020,7 @@ const MOUNTED = [
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
+  ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
   createStudentDeadlineHistoryRouteFor(databases.main),
   createAssignmentCopyRouteFor(databases.main),
@@ -6207,6 +6216,12 @@ afterAll(async () => {
   await admin.query(
     `BEGIN; SET LOCAL session_replication_role = replica;
      DELETE FROM app.student_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
+  );
+  // The live session of profile.my-data-exports.post recorded a download of its own data; the
+  // table refuses every removal by trigger too.
+  await admin.query(
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM app.my_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
   );
   // The live session of push.preferences.put saved its switches (SRV-PUSH): they refer to
   // user_account, as do a subscription and a queued push, so they go first.

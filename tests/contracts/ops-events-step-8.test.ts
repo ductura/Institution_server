@@ -214,6 +214,7 @@ import {
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
@@ -1018,6 +1019,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createStudentDataExportRoutesFor",
     () => createStudentDataExportRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  ["createMyDataExportRoutesFor", () => createMyDataExportRoutesFor(STAND_IN)],
   ["createStudentDeadlineHistoryRouteFor", () => [createStudentDeadlineHistoryRouteFor(STAND_IN)]],
   [
     "createSubmissionWithdrawalRoutesFor",

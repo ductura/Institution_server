@@ -198,6 +198,7 @@ import {
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createAssignmentCopyRouteFor,
@@ -1093,6 +1094,8 @@ async function main(): Promise<void> {
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),
+      // POST-SRV-MOJI-PODACI: the download of the caller's own data, for every role.
+      ...createMyDataExportRoutesFor(databases.main),
       createStudentDeadlineHistoryRouteFor(databases.main),
       // SRV-1903: withdrawal of a submission, the history and the teacher's switch,
       // signed with the same signer as the submission receipt.

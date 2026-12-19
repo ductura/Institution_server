@@ -50,6 +50,7 @@ export const SAME_IN_BOTH: readonly string[] = [
   "institutionCourses.students.one",
   "accessLog.roles.mentor",
   "accessLog.roleAlone.mentor",
+  "myDataExport.page.roleStudent",
 ];
 
 /** `literal` is masked before the dictionary is matched, in exactly these characters. */
