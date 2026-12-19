@@ -3,10 +3,13 @@
 // (app.read_submission_word_source, 20261224820000) in front of a port that
 // writes the request through app.request_submission. Z1's shared document is
 // a team's: Ana holds its chain, Dora is a current member who is not the
-// holder, Nina has left. A revision below the version's word_min is refused
-// for the holder and for Dora alike (409 requirements_unmet, nothing written);
-// Nina's click reads nothing and is the submission's own refusal. The
-// reconstruction and the signed receipt of submitWork are not under test here.
+// holder, Nina has left. A revision below the version's word_min never stops
+// the submission (Daniel 18. 12. 2026, Ductus#2074 c.7837637082): for the
+// holder and for Dora alike the request is written and the 200 warns with the
+// bound and the count; Nina's click reads nothing, gets no warning and is the
+// submission's own refusal. The reconstruction and the signed receipt of
+// submitWork are not under test here: a written request answers with the
+// receipt of the vector.
 // Only the fixtures of db/main/tests (invented people, documents and texts).
 import { readFileSync } from "node:fs";
 import { connect } from "node:net";
@@ -38,7 +41,13 @@ const VECTOR = (
       new URL("../contracts/vectors/submission.submit-third.post.json", import.meta.url),
       "utf8",
     ),
-  ) as { vectors: { name: string; request: { headers: Record<string, string> } }[] }
+  ) as {
+    vectors: {
+      name: string;
+      request: { headers: Record<string, string> };
+      response: { body: { receipt: unknown } };
+    }[];
+  }
 ).vectors[0]!;
 
 const ORIGIN = "https://ductura.example.invalid";
@@ -166,7 +175,8 @@ const withActor: WithActor = async (token, run) => {
   }
 };
 
-// The click as submitWork makes it; a refused or failed request is 503 request.
+// The click as submitWork makes it: a written request is submitted with the
+// vector's receipt; a refused or failed request is 503 request.
 const requestPort: SubmitWork = async (token, input) => {
   try {
     const outcome = await withActor(token, async (tx) => {
@@ -176,6 +186,8 @@ const requestPort: SubmitWork = async (token, input) => {
       );
       return rows[0]?.outcome;
     });
+    if (outcome === "requested")
+      return { status: "submitted", receipt: VECTOR.response.body.receipt };
     return { status: "unavailable", stage: "request", code: String(outcome) };
   } catch {
     return { status: "unavailable", stage: "request", code: "request_failed" };
@@ -246,28 +258,29 @@ async function requests(): Promise<number> {
   return Number(rows[0]?.n);
 }
 
-const UNMET = {
-  status: 409,
+const WARNED = {
+  status: 200,
   body: {
-    status: "requirements_unmet",
-    unmet: [{ rule: "word_min", required: WORD_MIN, actual: 3 }],
+    status: "submitted",
+    receipt: VECTOR.response.body.receipt,
+    warnings: [{ rule: "word_min", required: WORD_MIN, actual: 3 }],
   },
 };
 
 describe("the word range of a team's shared document", () => {
-  it("refuses a current member who is not the holder, below word_min, and writes nothing", async () => {
+  it("submits for a current member who is not the holder, below word_min, and warns", async () => {
     await start();
-    expect(await post("dora")).toEqual(UNMET);
-    expect(await requests()).toBe(0);
+    expect(await post("dora")).toEqual(WARNED);
+    expect(await requests()).toBe(1);
   });
 
-  it("refuses the holder the same way", async () => {
+  it("submits for the holder the same way", async () => {
     await start();
-    expect(await post("ana")).toEqual(UNMET);
-    expect(await requests()).toBe(0);
+    expect(await post("ana")).toEqual(WARNED);
+    expect(await requests()).toBe(1);
   });
 
-  it("reads nothing for a member who left: the submission refuses the click itself", async () => {
+  it("reads nothing for a member who left: no warning, the submission refuses the click itself", async () => {
     await start();
     expect(await post("nina")).toEqual({
       status: 503,

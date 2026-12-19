@@ -200408,7 +200408,7 @@
     "/api/v1/submission/v3": {
       "post": {
         "operationId": "submission.submit-third.post",
-        "summary": "The third major of submission.submit.post: the same body, guards, answers and receipt as submission.submit-second.post, and one more answer. After the declaration and before anything is requested, the word count of the student's own submitted revision (footnotes not counted) is checked against the word range of the current assignment version: below word_min or above word_max the submission is refused with 409 requirements_unmet listing each bound not met with the bound and the count, and nothing is written. A null bound is none. A retry alone never changes it, so it has no `retry-after`. A range that cannot be read is 503 request.",
+        "summary": "The third major of submission.submit.post: the same body, guards, refusals and receipt as submission.submit-second.post. The word range never refuses a submission. When the word count of the submitted revision (footnotes not counted) is below word_min or above word_max of the current assignment version, the 200 also carries `warnings`, each bound not met with the bound and the count. A null bound is none. Without warnings the field is absent; a range that cannot be read gives none and never stops the submission.",
         "x-access": "student_owner",
         "x-inventory": "app/api/submission/v3/route.ts",
         "requestBody": {
@@ -200723,6 +200723,44 @@
                           }
                         }
                       }
+                    },
+                    "warnings": {
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "rule",
+                          "required",
+                          "actual"
+                        ],
+                        "properties": {
+                          "rule": {
+                            "anyOf": [
+                              {
+                                "const": "word_min",
+                                "type": "string"
+                              },
+                              {
+                                "const": "word_max",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "minimum": 1,
+                            "maximum": 9007199254740991,
+                            "type": "integer"
+                          },
+                          "actual": {
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "type": "integer"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -200830,7 +200868,7 @@
             }
           },
           "409": {
-            "description": "blocked, stale_revision, already_requested, not_acknowledged, not_open, declaration_required, requirements_unmet",
+            "description": "blocked, stale_revision, already_requested, not_acknowledged, not_open, declaration_required",
             "content": {
               "application/json": {
                 "schema": {
@@ -200943,58 +200981,6 @@
                         "status": {
                           "const": "declaration_required",
                           "type": "string"
-                        }
-                      }
-                    },
-                    {
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "status",
-                        "unmet"
-                      ],
-                      "properties": {
-                        "status": {
-                          "const": "requirements_unmet",
-                          "type": "string"
-                        },
-                        "unmet": {
-                          "minItems": 1,
-                          "maxItems": 2,
-                          "type": "array",
-                          "items": {
-                            "additionalProperties": false,
-                            "type": "object",
-                            "required": [
-                              "rule",
-                              "required",
-                              "actual"
-                            ],
-                            "properties": {
-                              "rule": {
-                                "anyOf": [
-                                  {
-                                    "const": "word_min",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "word_max",
-                                    "type": "string"
-                                  }
-                                ]
-                              },
-                              "required": {
-                                "minimum": 1,
-                                "maximum": 9007199254740991,
-                                "type": "integer"
-                              },
-                              "actual": {
-                                "minimum": 0,
-                                "maximum": 9007199254740991,
-                                "type": "integer"
-                              }
-                            }
-                          }
                         }
                       }
                     }
@@ -201221,11 +201207,6 @@
             "status": 409,
             "code": "declaration_required",
             "key": "errors.declaration_required"
-          },
-          {
-            "status": 409,
-            "code": "requirements_unmet",
-            "key": "errors.requirements_unmet"
           }
         ]
       }

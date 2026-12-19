@@ -92,7 +92,6 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["declaration_required", "errors.declarationRequired"],
   ["declaration_required", "errors.declarationRequired"],
   ["form_outdated", "errors.formOutdated"],
-  ["requirements_unmet", "errors.requirementsUnmet"],
   ["incomplete", "errors.incomplete"],
   ["invalid_attachment", "errors.invalidAttachment"],
   ["mandatory_attachment_missing", "errors.mandatoryAttachmentMissing"],

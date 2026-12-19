@@ -4,11 +4,12 @@
 // not confirmed for its current revision with 409 declaration_required, and
 // writes nothing. Otherwise it is the fake's submission.
 //
-// IDE-F3-SRV-PREDAJA-BLOK: the third major is the second plus the word range
-// of the assignment's current version, checked after the declaration on the
-// caller's own work at the submitted revision (as the real server: anything
-// else is left to the submission): outside it 409 requirements_unmet, nothing
-// written. The count is the server's documentWordCount of the work's text.
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026): the third major is the second
+// plus the word range of the assignment's current version as a warning, read
+// on the caller's own work at the submitted revision (as the real server:
+// anything else is no warning). The submission always runs; outside the range
+// its 200 carries `warnings`. A text that cannot be read gives none. The count
+// is the server's documentWordCount of the work's text.
 import {
   documentWordCount,
   unmetWordRange,
@@ -69,12 +70,10 @@ export const DECLARATION_REQUIRED_HANDLERS: Handlers = {
   },
   "submission.submit-third.post": (ctx) => {
     if (declarationMissing(ctx)) return { error: "declaration_required" };
-    const unmet = unmetWordsOf(ctx);
-    if (unmet === "unreadable")
-      return { error: "unavailable", body: { status: "unavailable", stage: "request" } };
-    if (unmet.length > 0)
-      return { error: "requirements_unmet", body: { status: "requirements_unmet", unmet } };
-    return submit(ctx as never) as never;
+    const warnings = unmetWordsOf(ctx);
+    const answer = submit(ctx as never) as { status?: number; body?: object };
+    if (answer.status !== 200 || warnings.length === 0) return answer as never;
+    return { ...answer, body: { ...answer.body, warnings } } as never;
   },
 };
 
@@ -97,8 +96,8 @@ function declarationMissing(ctx: SubmitContext): boolean {
   );
 }
 
-/** The bounds the caller's own work at the submitted revision does not meet; none to check is []. */
-function unmetWordsOf(ctx: SubmitContext): ReturnType<typeof unmetWordRange> | "unreadable" {
+/** The bounds the caller's own work at the submitted revision does not meet; none to check or a text that cannot be read is []. */
+function unmetWordsOf(ctx: SubmitContext): ReturnType<typeof unmetWordRange> {
   const work = ownWorkOf(ctx);
   if (work === undefined || work.revision !== ctx.body.revision) return [];
   const assignment = ctx.state.assignments.find((a) => a.id === work.assignmentId);
@@ -109,9 +108,9 @@ function unmetWordsOf(ctx: SubmitContext): ReturnType<typeof unmetWordRange> | "
   try {
     parsed = JSON.parse(Buffer.from(work.document, "base64").toString("utf8"));
   } catch {
-    return "unreadable";
+    return [];
   }
   const checked = validateVersionedDocument(parsed);
-  if (!checked.ok) return "unreadable";
+  if (!checked.ok) return [];
   return unmetWordRange(documentWordCount(checked.doc), { wordMin, wordMax });
 }

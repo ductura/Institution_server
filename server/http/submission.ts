@@ -29,17 +29,15 @@
 // request. A gate that fails to read is 503 request on both: never a pass
 // (PRODUCT §5 rule 11), and a retry may succeed.
 //
-// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355):
-// the third major (POST /api/v1/submission/v3, submission.submit-third.post)
-// is the second plus the word range of the assignment version: after the
-// declaration gate and before anything is requested, the word count of the
-// caller's own submitted revision (submission-word-range.ts) is checked
-// against word_min and word_max; outside it the answer is 409
-// requirements_unmet with the bounds not met, and nothing is written. Both
-// bounds block, a null bound is none. A document that is not the caller's at
-// that revision is left to the submission, which answers it as on v2 (404
-// not_found for someone else's, never a count). A range that is set but cannot
-// be read or counted is 503 request: never a pass. v1 and v2 are unchanged.
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082; it
+// replaces the decision of 17. 12.): the third major (POST
+// /api/v1/submission/v3, submission.submit-third.post) is the second plus a
+// warning: before the submission, the word count of the submitted revision
+// (submission-word-range.ts) is read against word_min and word_max of the
+// assignment version; the submission then runs as on v2, and its 200 carries
+// `warnings` with each bound not met. The range never refuses a submission
+// (C-42, D-222). A range that cannot be read or counted gives no warning and
+// only a closed code in the log. v1 and v2 are unchanged.
 import { ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
@@ -93,7 +91,12 @@ export type SubmissionStage =
 
 /** The outcome of Ductus submitWork, as the edge reads it. */
 export type SubmissionOutcome =
-  | { readonly status: "submitted"; readonly receipt: unknown }
+  | {
+      readonly status: "submitted";
+      readonly receipt: unknown;
+      /** IDE-F3-SRV-PREDAJA-BLOK: the word range bounds not met; only the third major sends them. */
+      readonly warnings?: readonly UnmetWordRule[];
+    }
   | { readonly status: "blocked"; readonly reason: SubmissionBlockReason }
   | { readonly status: "stale_revision"; readonly currentRevision: number }
   | { readonly status: "already_requested"; readonly revision: number }
@@ -106,7 +109,6 @@ export type SubmissionOutcome =
         | "invalid"
         | "declaration_required";
     }
-  | { readonly status: "requirements_unmet"; readonly unmet: readonly UnmetWordRule[] }
   | { readonly status: "unavailable"; readonly stage: SubmissionStage; readonly code: string };
 
 export type SubmitWork = (
@@ -125,7 +127,7 @@ export type SubmissionRouteOptions = {
   /**
    * The major of the route: 1 is submission.submit.post, 2 is
    * submission.submit-second.post, with 409 declaration_required; 3 is
-   * submission.submit-third.post, which adds 409 requirements_unmet.
+   * submission.submit-third.post, which adds the word range `warnings` to the 200.
    */
   readonly major?: SubmissionMajor;
 };
@@ -176,21 +178,6 @@ export function submissionAnswer(
     case "declaration_required":
       return major >= 2
         ? { status: 409, body: { status: "declaration_required" } }
-        : unavailable("request");
-    // IDE-F3-SRV-PREDAJA-BLOK: only the third major checks the range; never a retry.
-    case "requirements_unmet":
-      return major === 3 && outcome.unmet.length > 0
-        ? {
-            status: 409,
-            body: {
-              status: "requirements_unmet",
-              unmet: outcome.unmet.map(({ rule, required, actual }) => ({
-                rule,
-                required,
-                actual,
-              })),
-            },
-          }
         : unavailable("request");
     case "not_found":
       return { status: 404, body: { status: "not_found" } };
@@ -243,7 +230,12 @@ export function createSubmissionRoute(options: SubmissionRouteOptions): Route {
       const answer = submissionAnswer(outcome, major);
       if (answer !== null) return refuse(answer);
       if (outcome.status === "submitted") {
-        sendJson(response, 200, { status: "submitted", receipt: outcome.receipt });
+        const warnings = major === 3 ? (outcome.warnings ?? []) : [];
+        sendJson(response, 200, {
+          status: "submitted",
+          receipt: outcome.receipt,
+          ...(warnings.length > 0 ? { warnings } : {}),
+        });
         // Only a submission counts, once written; a failure costs only the touch.
         void options.recordActivity(read.token).catch(() => undefined);
       }
@@ -269,30 +261,38 @@ export function gatedSubmit(gate: SubmissionDeclarationGate, submit: SubmitWork)
   };
 }
 
+/** Where a range that cannot be read is told: a closed code, nothing else. */
+export type WordRangeLog = (code: "word_range_failed" | "word_range_unreadable") => void;
+
+const logWordRange: WordRangeLog = (code) => codesLog("submission_word_range", code);
+
 /**
- * IDE-F3-SRV-PREDAJA-BLOK: the submission behind the word range of the
- * assignment version. `submit` runs only when the submitted revision meets
- * every bound set, or when there is nothing here to check (no work the caller
- * acts for at that revision, its own or a current team's, not text, no
- * bound): the submission answers
- * those as on v2. A count outside a bound is requirements_unmet; a range that
- * cannot be read or counted is 503 request, never a pass.
+ * IDE-F3-SRV-PREDAJA-BLOK: the submission with the word range of the
+ * assignment version as a warning. The range is read first, at the revision
+ * submitted; `submit` then always runs, and a submitted outcome carries the
+ * bounds the count does not meet. Nothing to check (no work the caller acts
+ * for at that revision, not text, no bound) is no warning. A range that
+ * cannot be read or counted is no warning and one closed code in the log:
+ * it never stops or delays the submission's answer.
  */
-export function wordRangeSubmit(reader: SubmissionWordRangeReader, submit: SubmitWork): SubmitWork {
+export function wordRangeSubmit(
+  reader: SubmissionWordRangeReader,
+  submit: SubmitWork,
+  log: WordRangeLog = logWordRange,
+): SubmitWork {
   return async (token, input) => {
-    let read: Awaited<ReturnType<SubmissionWordRangeReader>>;
+    let warnings: readonly UnmetWordRule[] = [];
     try {
-      read = await reader(token, input);
+      const read = await reader(token, input);
+      if (read.status === "unreadable") log("word_range_unreadable");
+      else if (read.status === "count") warnings = unmetWordRange(read.words, read.range);
     } catch {
-      return { status: "unavailable", stage: "request", code: "word_range_failed" };
+      log("word_range_failed");
     }
-    if (read.status === "unreadable")
-      return { status: "unavailable", stage: "request", code: "word_range_unreadable" };
-    if (read.status === "count") {
-      const unmet = unmetWordRange(read.words, read.range);
-      if (unmet.length > 0) return { status: "requirements_unmet", unmet };
-    }
-    return submit(token, input);
+    const outcome = await submit(token, input);
+    return outcome.status === "submitted" && warnings.length > 0
+      ? { ...outcome, warnings }
+      : outcome;
   };
 }
 

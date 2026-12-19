@@ -1,6 +1,6 @@
-// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355):
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082):
 // what the word range of the third major of the submission
-// (submission.submit-third.post) needs, read before anything is requested.
+// (submission.submit-third.post) warns with, read before anything is requested.
 // One withActor transaction, nothing written:
 //
 // 1. app.read_submission_word_source (20261224820000): the assignment, the
@@ -25,8 +25,8 @@ import type { WithActor } from "./with-actor.ts";
 /**
  * `none`: nothing to check here (no own document at that revision, not a text
  * work, no bound, no range to read); the submission decides alone.
- * `count`: the word count of the submitted revision and the range it must meet.
- * `unreadable`: a bound is set but the body cannot be counted; never a pass.
+ * `count`: the word count of the submitted revision and the range it is read against.
+ * `unreadable`: a bound is set but the body cannot be counted; no warning, a closed code in the log.
  */
 export type SubmissionWordRangeRead =
   | { readonly status: "none" }

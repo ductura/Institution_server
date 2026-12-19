@@ -25,6 +25,7 @@ import {
   type SubmissionMajor,
   type SubmissionOutcome,
   submissionAnswer,
+  wordRangeSubmit,
   submissionPortFor,
 } from "./submission.ts";
 
@@ -43,7 +44,7 @@ const VECTORS = vectorsOf("submission.submit.post");
 // PIL-K-IZJAVA-SRV: the second major of the route, the same vectors and 409 declaration_required.
 const SECOND = vectorsOf("submission.submit-second.post");
 const SECOND_PATH = "/api/v1/submission/v2";
-// IDE-F3-SRV-PREDAJA-BLOK: the third major, the second's vectors and 409 requirements_unmet.
+// IDE-F3-SRV-PREDAJA-BLOK: the third major, the second's vectors and the word range warnings.
 const THIRD = vectorsOf("submission.submit-third.post");
 const THIRD_PATH = "/api/v1/submission/v3";
 const ORIGIN = "https://ductura.example.invalid";
@@ -180,11 +181,12 @@ function outcomeOf(v: Vector): SubmissionOutcome | undefined {
       return { status: "unavailable", stage: body.stage as "signing", code: "izmisljeno" };
     case "declaration-required":
       return { status: "declaration_required" };
-    case "requirements-unmet-word-min":
-    case "requirements-unmet-word-max":
+    case "submitted-word-min-warning":
+    case "submitted-word-max-warning":
       return {
-        status: "requirements_unmet",
-        unmet: body.unmet as { rule: "word_min"; required: number; actual: number }[],
+        status: "submitted",
+        receipt: body.receipt,
+        warnings: body.warnings as { rule: "word_min"; required: number; actual: number }[],
       };
     default:
       return undefined;
@@ -381,11 +383,12 @@ describe("the declaration gate", () => {
   });
 });
 
-// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355): on
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082): on
 // the third major the word count of the caller's own submitted revision is
-// checked against the word range of the assignment version after the
-// declaration and before the port; outside it the answer is 409
-// requirements_unmet and nothing is requested. The second major never reads it.
+// read against the word range of the assignment version after the declaration
+// and before the port. The range never refuses: the port always runs, and
+// outside the range the 200 carries `warnings`. A range that cannot be read
+// is no warning and a closed code in the log. The second major never reads it.
 describe("the word range of the third major", () => {
   const v = THIRD.find((x) => x.name === "submitted")!;
   const headers = Object.entries(v.request.headers);
@@ -395,45 +398,94 @@ describe("the word range of the third major", () => {
     ({ status: "count", words, range: { wordMin, wordMax } }) as const;
   const post = (path: string) => send(raw(path, headers, JSON.stringify(v.request.body)));
 
-  it("a count inside the range is submitted", async () => {
+  it("a count inside the range is submitted without warnings", async () => {
     major = 3;
     wordRange = count(1500, 1500, 2500);
     outcome = { status: "submitted", receipt: v.response.body.receipt };
     await start();
     const got = await post(THIRD_PATH);
     expect([got.status, JSON.parse(got.body)]).toEqual([200, v.response.body]);
+    expect(JSON.parse(got.body)).not.toHaveProperty("warnings");
     expect(calls).toEqual([[token, sent]]);
     expect(activity).toEqual([token]);
   });
 
-  it("below word_min is 409 requirements_unmet, without retry-after, nothing requested", async () => {
+  it("below word_min is submitted, and the 200 warns with the bound and the count", async () => {
     major = 3;
     wordRange = count(1499, 1500, 2500);
     outcome = { status: "submitted", receipt: v.response.body.receipt };
     await start();
     const got = await post(THIRD_PATH);
     expect([got.status, JSON.parse(got.body)]).toEqual([
-      409,
-      { status: "requirements_unmet", unmet: [{ rule: "word_min", required: 1500, actual: 1499 }] },
+      200,
+      {
+        ...v.response.body,
+        warnings: [{ rule: "word_min", required: 1500, actual: 1499 }],
+      },
     ]);
-    expect(got.head["retry-after"]).toBeUndefined();
-    expect(calls).toEqual([]);
-    expect(activity).toEqual([]);
+    expect(calls).toEqual([[token, sent]]);
+    expect(activity).toEqual([token]);
   });
 
-  it("above word_max is 409 requirements_unmet", async () => {
+  it("above word_max is submitted with the word_max warning", async () => {
     major = 3;
     wordRange = count(2501, null, 2500);
+    outcome = { status: "submitted", receipt: v.response.body.receipt };
+    await start();
+    const got = await post(THIRD_PATH);
+    expect([got.status, JSON.parse(got.body)]).toEqual([
+      200,
+      {
+        ...v.response.body,
+        warnings: [{ rule: "word_max", required: 2500, actual: 2501 }],
+      },
+    ]);
+    expect(calls).toEqual([[token, sent]]);
+  });
+
+  it("a refused submission carries no warning: the submission's own answer stands", async () => {
+    major = 3;
+    wordRange = count(1, 1500, null);
+    outcome = { status: "stale_revision", currentRevision: 9 };
     await start();
     const got = await post(THIRD_PATH);
     expect([got.status, JSON.parse(got.body)]).toEqual([
       409,
-      { status: "requirements_unmet", unmet: [{ rule: "word_max", required: 2500, actual: 2501 }] },
+      { status: "stale_revision", currentRevision: 9 },
     ]);
-    expect(calls).toEqual([]);
+    expect(calls).toEqual([[token, sent]]);
   });
 
-  it("a range that cannot be read or counted is 503 request, never a pass", async () => {
+  it("a range that cannot be read or counted is submitted without a warning and logs a closed code", async () => {
+    for (const [read, code] of [
+      [
+        async (): Promise<SubmissionWordRangeRead> => ({ status: "unreadable" }),
+        "word_range_unreadable",
+      ],
+      [
+        async (): Promise<SubmissionWordRangeRead> => {
+          throw new Error("izmišljeno");
+        },
+        "word_range_failed",
+      ],
+    ] as const) {
+      const logged: string[] = [];
+      const submitted: unknown[] = [];
+      const port = wordRangeSubmit(
+        read,
+        async (t, input) => {
+          submitted.push([t, input]);
+          return { status: "submitted", receipt: v.response.body.receipt };
+        },
+        (c) => logged.push(c),
+      );
+      expect(await port(token, sent)).toEqual({
+        status: "submitted",
+        receipt: v.response.body.receipt,
+      });
+      expect(submitted).toEqual([[token, sent]]);
+      expect(logged).toEqual([code]);
+    }
     for (const read of [
       async (): Promise<SubmissionWordRangeRead> => ({ status: "unreadable" }),
       async (): Promise<SubmissionWordRangeRead> => {
@@ -445,11 +497,9 @@ describe("the word range of the third major", () => {
       outcome = { status: "submitted", receipt: v.response.body.receipt };
       await start();
       const got = await post(THIRD_PATH);
-      expect([got.status, JSON.parse(got.body)]).toEqual([
-        503,
-        { status: "unavailable", stage: "request" },
-      ]);
-      expect(calls).toEqual([]);
+      expect([got.status, JSON.parse(got.body)]).toEqual([200, v.response.body]);
+      expect(calls).toEqual([[token, sent]]);
+      calls.length = 0;
       await server?.close();
       server = undefined;
     }
@@ -498,25 +548,20 @@ describe("the word range of the third major", () => {
     expect(calls).toEqual([[token, sent]]);
   });
 
-  it("the closed mapping: 409 only on the third major, 503 request on the others", () => {
-    const refused = {
-      status: "requirements_unmet",
-      unmet: [{ rule: "word_min", required: 3, actual: 2 }],
-    } as const;
-    expect(submissionAnswer(refused, 3)).toEqual({
-      status: 409,
-      body: { status: "requirements_unmet", unmet: [{ rule: "word_min", required: 3, actual: 2 }] },
-    });
-    for (const other of [1, 2] as const)
-      expect(submissionAnswer(refused, other)).toEqual({
-        status: 503,
-        body: { status: "unavailable", stage: "request" },
-        headers: { "retry-after": "5" },
-      });
-    expect(submissionAnswer({ status: "requirements_unmet", unmet: [] }, 3)).toEqual({
-      status: 503,
-      body: { status: "unavailable", stage: "request" },
-      headers: { "retry-after": "5" },
-    });
+  it("warnings reach the wire only on the third major", async () => {
+    for (const routeMajor of [1, 2] as const) {
+      major = routeMajor;
+      wordRange = count(1, 1500, null);
+      outcome = {
+        status: "submitted",
+        receipt: v.response.body.receipt,
+        warnings: [{ rule: "word_min", required: 1500, actual: 1 }],
+      };
+      await start();
+      const got = await post(routeMajor === 1 ? PATH : SECOND_PATH);
+      expect([got.status, JSON.parse(got.body)]).toEqual([200, v.response.body]);
+      await server?.close();
+      server = undefined;
+    }
   });
 });

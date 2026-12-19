@@ -1,9 +1,9 @@
 /**
- * IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355):
+ * IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082):
  * the word range of an assignment version against the word count of the
  * submitted revision (documentWordCount, the editor's own count; footnotes
- * are not counted). Both bounds block; a null bound is no bound. Only the
- * third major of the submission (submission.submit-third.post) refuses on it;
+ * are not counted). A null bound is no bound. The range never refuses a
+ * submission: the third major (submission.submit-third.post) warns with it;
  * the format rules elsewhere stay a reading aid.
  */
 

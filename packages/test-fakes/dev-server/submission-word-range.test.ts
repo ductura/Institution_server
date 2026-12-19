@@ -1,11 +1,12 @@
-// IDE-F3-SRV-PREDAJA-BLOK: the third major of the submission in the dev fake
-// server refuses a work outside the word range of its assignment with 409
-// requirements_unmet, as the real server; the second major does not check it.
-// Invented text only.
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026): the third major of the
+// submission in the dev fake server submits a work outside the word range of
+// its assignment and warns in its 200 with the bound and the count, as the
+// real server; the second major does not read the range. Invented text only.
 import { describe, expect, it } from "vitest";
 
 import { createState, IDS, type State } from "./index.ts";
-import { contractProblems, send, signIn } from "./testing.ts";
+import { EMPTY_DOCUMENT } from "./state.ts";
+import { contractProblems, evidenceSegment, send, signIn } from "./testing.ts";
 
 const EVIDENCE = { "ductus-protocol": "1" };
 
@@ -24,8 +25,24 @@ const documentOf = (words: string) =>
     "utf8",
   ).toString("base64");
 
-function prepared(words: string, range: { wordMin: number | null; wordMax: number | null }) {
+/**
+ * The demo state with one commit of the student's work (so the submission is
+ * reached), then the work's text set to `words` and the range to `range`.
+ */
+async function prepared(words: string, range: { wordMin: number | null; wordMax: number | null }) {
   const state = createState();
+  const headers = await signIn(state, "student");
+  const committed = await send(state, "/api/v1/evidence/commit", {
+    body: {
+      documentId: IDS.document,
+      clientTransactionId: "izmisljena-transakcija-raspona",
+      baseRevision: 0,
+      segments: [evidenceSegment(state)],
+      document: EMPTY_DOCUMENT,
+    },
+    headers: { ...headers, ...EVIDENCE },
+  });
+  if (committed.status !== 200) throw new Error(`commit ${committed.status}`);
   const work = state.works.find((w) => w.documentId === IDS.document);
   const assignment = state.assignments.find((a) => a.id === work?.assignmentId);
   if (work === undefined || assignment === undefined) throw new Error("demo work missing");
@@ -44,34 +61,35 @@ async function submit(state: State, path: string, revision: number) {
 }
 
 describe("dev fake server: word range of the third major (IDE-F3-SRV-PREDAJA-BLOK)", () => {
-  it("refuses a count below word_min with the bound and the count", async () => {
-    const { state, revision } = prepared("jedan dva", { wordMin: 3, wordMax: 10 });
+  it("submits a count below word_min and warns with the bound and the count", async () => {
+    const { state, revision } = await prepared("jedan dva", { wordMin: 3, wordMax: 10 });
     const answer = await submit(state, "/api/v1/submission/v3", revision);
-    expect(answer.status).toBe(409);
-    expect(answer.json).toEqual({
-      status: "requirements_unmet",
-      unmet: [{ rule: "word_min", required: 3, actual: 2 }],
+    expect(answer.status).toBe(200);
+    expect(answer.json).toMatchObject({
+      status: "submitted",
+      warnings: [{ rule: "word_min", required: 3, actual: 2 }],
     });
-    expect(contractProblems("submission.submit-third.post", answer, "requirements_unmet")).toEqual(
-      [],
-    );
-    expect(state.works.find((w) => w.documentId === IDS.document)?.submittedAt).toBeNull();
+    expect(contractProblems("submission.submit-third.post", answer)).toEqual([]);
+    expect(state.works.find((w) => w.documentId === IDS.document)?.submittedAt).not.toBeNull();
   });
 
-  it("refuses a count above word_max; the second major does not check the range", async () => {
-    const { state, revision } = prepared("jedan dva tri", { wordMin: null, wordMax: 2 });
-    const third = await submit(state, "/api/v1/submission/v3", revision);
-    expect(third.json).toEqual({
-      status: "requirements_unmet",
-      unmet: [{ rule: "word_max", required: 2, actual: 3 }],
+  it("warns above word_max; the second major does not read the range", async () => {
+    const third = await prepared("jedan dva tri", { wordMin: null, wordMax: 2 });
+    const answer = await submit(third.state, "/api/v1/submission/v3", third.revision);
+    expect(answer.status).toBe(200);
+    expect(answer.json).toMatchObject({
+      warnings: [{ rule: "word_max", required: 2, actual: 3 }],
     });
-    const second = await submit(state, "/api/v1/submission/v2", revision);
-    expect((second.json as { status?: unknown }).status).not.toBe("requirements_unmet");
+    const second = await prepared("jedan dva tri", { wordMin: null, wordMax: 2 });
+    const plain = await submit(second.state, "/api/v1/submission/v2", second.revision);
+    expect(plain.status).toBe(200);
+    expect(plain.json).not.toHaveProperty("warnings");
   });
 
-  it("leaves a count on a bound to the submission", async () => {
-    const { state, revision } = prepared("jedan dva tri", { wordMin: 3, wordMax: 3 });
+  it("gives no warning for a count on a bound", async () => {
+    const { state, revision } = await prepared("jedan dva tri", { wordMin: 3, wordMax: 3 });
     const answer = await submit(state, "/api/v1/submission/v3", revision);
-    expect((answer.json as { status?: unknown }).status).not.toBe("requirements_unmet");
+    expect(answer.status).toBe(200);
+    expect(answer.json).not.toHaveProperty("warnings");
   });
 });

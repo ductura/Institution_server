@@ -515,17 +515,19 @@ export const submitV2 = defineRoute({
   errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
 });
 
-// IDE-F3-SRV-PREDAJA-BLOK (Daniel 17. 12. 2026, Ductus#2074 c.7807481355):
-// the third major refuses a submission whose word count (the editor's count of
-// the submitted revision; footnotes are not counted) is outside the word range
-// of the assignment version, word_min and word_max, with 409
-// requirements_unmet: the bounds not met, each with the bound and the count.
-// Both bounds block; a null bound is none. A new answer breaks the clients of
-// the second major (scripts/check-breaking.ts), so it is the next major of the
-// route under its own path; v1 and v2 stay as they were and do not check it.
-// It departs from C-31 (format rules never block a submission) by that owner
-// decision, for the word range of this major only.
-const UnmetWordRule = closed({
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082: "the
+// word range does not block the submission, but shows clearly when there are
+// too few or too many"; it replaces the decision of 17. 12. and keeps C-31,
+// C-42 and D-222): the third major answers a submission as the second and,
+// when the word count of the submitted revision (the editor's count;
+// footnotes are not counted) is outside the word range of the assignment
+// version, adds `warnings` to the 200: each bound not met with the bound and
+// the count. A null bound is none. A range that cannot be read or counted
+// gives no warning and never stops the submission. A new field in the 200
+// breaks the clients of the second major's closed answer
+// (scripts/check-breaking.ts), so it is the next major of the route under its
+// own path; v1 and v2 stay as they were and do not read the range.
+const WordRangeWarning = closed({
   rule: Type.Union([Type.Literal("word_min"), Type.Literal("word_max")]),
   required: Positive,
   actual: Count,
@@ -538,21 +540,25 @@ export const submitV3 = defineRoute({
   inventory: "app/api/submission/v3/route.ts",
   access: "student_owner",
   summary:
-    "The third major of submission.submit.post: the same body, guards, answers and receipt as " +
-    "submission.submit-second.post, and one more answer. After the declaration and before anything " +
-    "is requested, the word count of the student's own submitted revision (footnotes not counted) " +
-    "is checked against the word range of the current assignment version: below word_min or above " +
-    "word_max the submission is refused with 409 requirements_unmet listing each bound not met " +
-    "with the bound and the count, and nothing is written. A null bound is none. A retry alone " +
-    "never changes it, so it has no `retry-after`. A range that cannot be read is 503 request.",
+    "The third major of submission.submit.post: the same body, guards, refusals and receipt as " +
+    "submission.submit-second.post. The word range never refuses a submission. When the word " +
+    "count of the submitted revision (footnotes not counted) is below word_min or above word_max " +
+    "of the current assignment version, the 200 also carries `warnings`, each bound not met with " +
+    "the bound and the count. A null bound is none. Without warnings the field is absent; a range " +
+    "that cannot be read gives none and never stops the submission.",
   ...SUBMIT_SHAPE,
-  errors: [
-    ...SUBMIT_ERRORS,
-    refusal(409, "declaration_required"),
-    refusal(409, "requirements_unmet", {
-      unmet: Type.Array(UnmetWordRule, { minItems: 1, maxItems: 2 }),
-    }),
+  responses: [
+    {
+      status: 200,
+      description: "submitted",
+      body: closed({
+        status: Type.Literal("submitted"),
+        receipt: SignedSubmissionReceipt,
+        warnings: Type.Optional(Type.Array(WordRangeWarning, { minItems: 1, maxItems: 2 })),
+      }),
+    },
   ],
+  errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
 });
 
 // Port of Ductus src/server/evidence/replay-route.ts and
