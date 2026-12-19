@@ -393,8 +393,9 @@ function textDefaults(page: PageSetup): { face: string; style: string } {
   const t = page.text;
   if (t === undefined) return { face: "", style: "" };
   const font = t.font === null ? null : xmlEscape(t.font);
+  // Courier New is always declared (preformatted text); a faculty font of that name reuses it.
   const face =
-    font === null
+    font === null || t.font === "Courier New"
       ? ""
       : `<style:font-face style:name="${font}" svg:font-family="&apos;${font}&apos;"/>`;
   const fontProps =

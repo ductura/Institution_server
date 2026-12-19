@@ -154,6 +154,16 @@ describe("the DOCX and the ODT with the faculty's page", () => {
     );
   });
 
+  it("declares Courier New once when the faculty asks for it", () => {
+    const styles = entries(
+      renderOdt(MODEL, COVER, pageSetupOf(format({ font: "Courier New" }))),
+    ).get("styles.xml")!;
+    expect(styles.split('<style:font-face style:name="Courier New"').length - 1).toBe(1);
+    expect(styles).toContain(
+      'style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;" fo:font-size=',
+    );
+  });
+
   it("escapes a font name in both files", () => {
     const page = pageSetupOf(format({ font: 'A&B "C"' }));
     expect(entries(renderDocx(MODEL, COVER, page)).get("word/styles.xml")).toContain(
