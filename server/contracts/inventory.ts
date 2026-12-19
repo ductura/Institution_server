@@ -1891,6 +1891,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/Institution_server#471",
   },
+  // SLIKA-SVG-SRV (Daniel 18. 12. 2026.): a sanitized SVG image of a work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/svg/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843749752",
+  },
+  "app/api/work-attachments/[attachmentId]/svg/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843749752",
+  },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {
     methods: ["GET", "POST"],

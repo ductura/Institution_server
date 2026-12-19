@@ -889,7 +889,12 @@ export {
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
-export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
+export {
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+} from "./routes/index.ts";
 export {
   researchAttachmentGet,
   researchAttachmentRoutes,
