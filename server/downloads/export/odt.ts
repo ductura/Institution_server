@@ -2,7 +2,7 @@
 // work, as renderDocx does for DOCX. Same input, same bytes (stored ZIP, fixed time, styles
 // numbered by first use). The package is plain ODF XML written here; LibreOffice, Word and
 // Google Docs read it, and no library is added.
-import { A4_PAGE, type ExportCover, type PageSetup } from "./docx.ts";
+import { A4_PAGE, sidesOf, textWidthOf, type ExportCover, type PageSetup } from "./docx.ts";
 import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
 import { verifyImage, type ExportImages } from "./image.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
@@ -377,16 +377,42 @@ function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
   const [w, h] = landscape
     ? [page.heightTwips, page.widthTwips]
     : [page.widthTwips, page.heightTwips];
-  return `<style:page-layout style:name="${name}"><style:page-layout-properties fo:page-width="${inches(w)}" fo:page-height="${inches(h)}" style:print-orientation="${landscape ? "landscape" : "portrait"}" fo:margin-top="${inches(page.marginTwips)}" fo:margin-bottom="${inches(page.marginTwips)}" fo:margin-left="${inches(page.marginTwips)}" fo:margin-right="${inches(page.marginTwips)}"/></style:page-layout>`;
+  const s = sidesOf(page);
+  // As in the DOCX: a landscape page is the portrait page turned.
+  const [top, right, bottom, left] = landscape
+    ? [s.left, s.top, s.right, s.bottom]
+    : [s.top, s.right, s.bottom, s.left];
+  return `<style:page-layout style:name="${name}"><style:page-layout-properties fo:page-width="${inches(w)}" fo:page-height="${inches(h)}" style:print-orientation="${landscape ? "landscape" : "portrait"}" fo:margin-top="${inches(top)}" fo:margin-bottom="${inches(bottom)}" fo:margin-left="${inches(left)}" fo:margin-right="${inches(right)}"/></style:page-layout>`;
+}
+
+/**
+ * ED-PAPIR-WORD-SRV: the faculty's body text as the paragraph default (font, size, proportional
+ * line height, 6 pt after), as w:docDefaults in the DOCX; nothing without it (byte-equal).
+ */
+function textDefaults(page: PageSetup): { face: string; style: string } {
+  const t = page.text;
+  if (t === undefined) return { face: "", style: "" };
+  const font = t.font === null ? null : xmlEscape(t.font);
+  const face =
+    font === null
+      ? ""
+      : `<style:font-face style:name="${font}" svg:font-family="&apos;${font}&apos;"/>`;
+  const fontProps =
+    font === null ? "" : ` style:font-name="${font}" fo:font-family="&apos;${font}&apos;"`;
+  const style = `<style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round((t.line / 240) * 100)}%" fo:margin-bottom="0.0833in"/><style:text-properties${fontProps} fo:font-size="${t.halfPoints / 2}pt"/></style:default-style>`;
+  return { face, style };
 }
 
 function stylesXml(page: PageSetup): string {
+  const defaults = textDefaults(page);
   const heading = (n: number) =>
     `<style:style style:name="Heading_20_${n}" style:display-name="Heading ${n}" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:keep-with-next="always"/><style:text-properties fo:font-size="${(36 - n * 4) / 2}pt" fo:font-weight="bold"/></style:style>`;
   return (
     `${HEAD}<office:document-styles ${NS}>` +
-    '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
-    '<office:styles><style:style style:name="Standard" style:family="paragraph" style:class="text"/>' +
+    '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/>' +
+    defaults.face +
+    "</office:font-face-decls>" +
+    `<office:styles>${defaults.style}<style:style style:name="Standard" style:family="paragraph" style:class="text"/>` +
     '<style:style style:name="Title" style:family="paragraph" style:parent-style-name="Standard"><style:text-properties fo:font-size="20pt" fo:font-weight="bold"/></style:style>' +
     [1, 2, 3].map(heading).join("") +
     '<style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt" fo:font-style="italic"/></style:style>' +
@@ -434,7 +460,7 @@ export function renderOdt(
           : {};
     landscape = isLandscape(b);
     first = false;
-    const width = (landscape ? page.heightTwips : page.widthTwips) - 2 * page.marginTwips;
+    const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
         ? tableXml(ctx, b, width, lead)

@@ -804,7 +804,9 @@ export {
   type WorkVersionsReader,
 } from "./work-versions/index.ts";
 export {
+  createWorkExportFormatReader,
   createWorkExportReader,
+  type WorkExportFormatReader,
   type WorkExportReader,
   type WorkExportSource,
 } from "./work-export/index.ts";
