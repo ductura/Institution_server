@@ -404,7 +404,7 @@ describe("the reconstruction checkpoints of a work of document v2", () => {
     expect(rows).toStrictEqual([]);
   });
 
-  it("replays schema 1 (or none) with v1 steps over v1, schema 2 with v1 steps over v2, 3 and 4 with their own steps, and no other", () => {
+  it("replays schema 1 (or none) with v1 steps over v1, schema 2 with v1 steps over v2, 3 to 5 with their own steps, and no other", () => {
     const v1 =
       '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":1}';
     for (const version of [null, 1, 2]) {
@@ -416,7 +416,8 @@ describe("the reconstruction checkpoints of a work of document v2", () => {
     expect(() => checkpointReplayerFor(1)!.load(JSON.parse(V2_ZERO))).toThrow();
     expect(checkpointReplayerFor(3)?.transactionFormat).toBe("ductus-edit-steps-v3");
     expect(checkpointReplayerFor(4)?.transactionFormat).toBe("ductus-edit-steps-v4");
-    for (const version of [0, 5]) expect(checkpointReplayerFor(version)).toBeNull();
+    expect(checkpointReplayerFor(5)?.transactionFormat).toBe("ductus-edit-steps-v5");
+    for (const version of [0, 6]) expect(checkpointReplayerFor(version)).toBeNull();
   });
 });
 

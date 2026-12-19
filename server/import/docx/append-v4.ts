@@ -5,9 +5,10 @@ import {
   canonicalizeJcs,
   MAX_DOCUMENT_SNAPSHOT_BYTES,
   MAX_EVIDENCE_SEGMENT_BYTES,
-  validateDocumentV4,
+  isRichSchemaVersion,
+  validateRichDocument,
   verifyVersionedDocumentSnapshot,
-  type CanonicalDocumentV4,
+  type RichDocument,
 } from "../../domain/index.ts";
 
 import type { DocxImportPreviewV4 } from "./prepare-v4.ts";
@@ -23,7 +24,7 @@ type DocxV4AppendInput = {
 type DocxV4AppendResult =
   | {
       readonly ok: true;
-      readonly document: CanonicalDocumentV4;
+      readonly document: RichDocument;
       readonly finalDocumentCanonical: string;
       readonly initialDocumentHash: string;
       readonly importedContentHash: string;
@@ -38,7 +39,9 @@ type DocxV4AppendResult =
 const sha256Hex = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
 /**
- * Assemble a V4 snapshot from a prepared DOCX and the exact pinned base.
+ * Assemble a snapshot from a prepared DOCX (always v4) and the exact pinned
+ * base, a work of v4 or of v5 (ED-OGL-POPISI-SRV-2); the snapshot keeps the
+ * base's version, as a v4 fragment is valid v5 (document-schema-v5.md §12).
  * The caller authenticates the pins and uses the initial hash and revision in
  * the commit transaction. This helper does not read or write a work.
  */
@@ -66,7 +69,7 @@ export async function appendDocxV4(input: DocxV4AppendInput): Promise<DocxV4Appe
   if (
     !current.ok ||
     current.text !== base.contentCanonical ||
-    current.document.schemaVersion !== 4
+    !isRichSchemaVersion(current.document.schemaVersion)
   ) {
     return { ok: false, reason: "invalid_base" };
   }
@@ -87,11 +90,15 @@ export async function appendDocxV4(input: DocxV4AppendInput): Promise<DocxV4Appe
   }
 
   // The document validator also checks case-insensitive collisions in boxes
-  // and at the top level. Never rename an ID in a verified import.
-  const combined = validateDocumentV4({
-    ...current.document,
-    nodes: [...current.document.nodes, ...imported.document.nodes],
-  });
+  // and at the top level. Never rename an ID in a verified import. The work's
+  // own version reads the result: a v5 work stays v5, never cut to v4.
+  const combined = validateRichDocument(
+    {
+      ...current.document,
+      nodes: [...current.document.nodes, ...imported.document.nodes],
+    },
+    current.document.schemaVersion,
+  );
   if (!combined.ok) {
     return {
       ok: false,

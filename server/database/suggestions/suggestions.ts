@@ -261,9 +261,7 @@ function toRow(row: Record<string, unknown>): SuggestionRow {
 async function liveDocument(hash: unknown, body: unknown): Promise<VersionedDocument | undefined> {
   if (typeof hash !== "string" || !HASH.test(hash) || typeof body !== "string") return undefined;
   const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(body, "utf8"));
-  if (!snapshot.ok || snapshot.sha256 !== hash) return undefined;
-  // No work is v5 yet (document-schema-v5.md §10): refused as before v5.
-  return snapshot.document.schemaVersion === 5 ? undefined : snapshot.document;
+  return snapshot.ok && snapshot.sha256 === hash ? snapshot.document : undefined;
 }
 
 export function createSuggestions(withActor: WithActor): Suggestions {

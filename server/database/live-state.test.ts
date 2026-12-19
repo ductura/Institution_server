@@ -11,6 +11,7 @@ import {
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_SHA256,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
 } from "../domain/index.ts";
 
 import { createLiveStates } from "./live-state.ts";
@@ -106,6 +107,8 @@ describe("publish: the version of the work", () => {
     2: REVISION_ZERO_V2_SHA256,
     3: REVISION_ZERO_V3_SHA256,
     4: REVISION_ZERO_V4_SHA256,
+    // ED-OGL-POPISI-SRV-2: a v5 work takes v5 only, as a v4 work takes v4.
+    5: REVISION_ZERO_V5_SHA256,
   };
   /** A transaction whose revision 0 has `hash` (or none), and which publishes when asked. */
   function work(revisionZero: unknown[]) {
@@ -123,7 +126,7 @@ describe("publish: the version of the work", () => {
       } as unknown as ActorTransaction)) as WithActor;
     return { states: createLiveStates(withActor), seen };
   }
-  const VERSIONS = [1, 2, 3, 4] as const;
+  const VERSIONS = [1, 2, 3, 4, 5] as const;
 
   it.each(VERSIONS)("a v%i work takes a document of its own version", async (version) => {
     const { states, seen } = work([{ content_hash: ZERO[version] }]);
@@ -138,7 +141,7 @@ describe("publish: the version of the work", () => {
     VERSIONS.flatMap((work) => VERSIONS.filter((doc) => doc !== work).map((doc) => [work, doc])),
   )("a v%i work refuses a v%i document, and nothing is published", async (version, other) => {
     const { states, seen } = work([{ content_hash: ZERO[version] }]);
-    expect(await states.publish(TOKEN, DOC, WRITE, TEXT, other as 1 | 2 | 3 | 4)).toEqual({
+    expect(await states.publish(TOKEN, DOC, WRITE, TEXT, other as 1 | 2 | 3 | 4 | 5)).toEqual({
       status: "invalid_document",
     });
     expect(seen).toEqual([REVISION_ZERO_SQL]);
@@ -153,7 +156,7 @@ describe("publish: the version of the work", () => {
     expect(await v1.states.publish(TOKEN, DOC, null, TEXT, 1)).toMatchObject({
       status: "accepted",
     });
-    for (const version of [2, 3, 4] as const) {
+    for (const version of [2, 3, 4, 5] as const) {
       const later = work(rows);
       expect(await later.states.publish(TOKEN, DOC, null, TEXT, version)).toEqual({
         status: "invalid_document",

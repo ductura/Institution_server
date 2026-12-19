@@ -61,6 +61,7 @@ import {
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
   type DayAddressedObjectStore,
 } from "../external/storage/index.ts";
 import {
@@ -113,6 +114,7 @@ const DOCUMENT_SCHEMA_V1 = 1;
 const DOCUMENT_SCHEMA_V2 = 2;
 const DOCUMENT_SCHEMA_V3 = 3;
 const DOCUMENT_SCHEMA_V4 = 4;
+const DOCUMENT_SCHEMA_V5 = 5;
 /**
  * The origin of the institution's evidence log (Ductus ADR 2026-11-02 §3 t. 3,
  * EVID-DNEVNI-ZIG). Optional: until the operator sets it the daily checkpoint
@@ -169,7 +171,8 @@ const pushConfigProblems = (config: PushConfig): readonly string[] =>
  * document v2, the one step format a work of document v2 records
  * (SRV-33B-POTROSACI; v4 §9 t. 9, SRV-33C); schema 3 with the v3 steps and
  * schema 4 with `ductus-edit-steps-v4`, the version student.work.open gives a
- * new text work (KR-V4-SRV, 20261221230000_open_work_v4.sql). The versions are
+ * new text work (KR-V4-SRV, 20261221230000_open_work_v4.sql); schema 5 with
+ * `ductus-edit-steps-v5` (ED-OGL-POPISI-SRV-2). The versions are
  * those a submission reconstructs (submission-record.ts, textReplayerOf in
  * evidence-deps.ts). The replay compares every segment's
  * recorded format with the replayer's and the first segment's
@@ -183,6 +186,7 @@ export function checkpointReplayerFor(schemaVersion: number | null) {
   if (schemaVersion === DOCUMENT_SCHEMA_V2) return createEditStepsV1OnV2Replayer();
   if (schemaVersion === DOCUMENT_SCHEMA_V3) return createEditStepsV3Replayer();
   if (schemaVersion === DOCUMENT_SCHEMA_V4) return createEditStepsV4Replayer();
+  if (schemaVersion === DOCUMENT_SCHEMA_V5) return createEditStepsV5Replayer();
   return null;
 }
 
@@ -290,6 +294,7 @@ const NIGHTLY_CHAIN_REPLAYERS = chainStepReplayers({
   v1OnV2: createEditStepsV1OnV2Replayer,
   v3: createEditStepsV3Replayer,
   v4: createEditStepsV4Replayer,
+  v5: createEditStepsV5Replayer,
 });
 
 /** The signer, when it can also name its public key (the checkpoint is checked before it is stored). */

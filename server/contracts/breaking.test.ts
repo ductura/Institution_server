@@ -984,3 +984,70 @@ describe("the second-factor refusal on a route that declared no 403", () => {
     expect(breakingChanges(withoutForbiddenBranch(), after).length).toBeGreaterThan(0);
   });
 });
+
+// APPROVED_WIDENINGS (owner's decision (A) of 19 December 2026, Ductus#2074
+// c.7859574659; ED-OGL-POPISI-SRV-2): evidence.open.post may send
+// workSchemaVersion 5, and nothing else about that union or route changes.
+describe("the approved widening of evidence.open.post workSchemaVersion", () => {
+  const OPEN = "/api/v1/evidence/open";
+  const FIVE = { const: 5, type: "number" };
+  const union = (d: Obj, field = "workSchemaVersion") =>
+    node(responses(d, OPEN, "post"), "200", "content", JSON_TYPE, "schema", "properties", field);
+  const is = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  // The published document as it was before the widening: 1 to 4.
+  const before = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    const u = union(doc);
+    u.anyOf = list(u, "anyOf").filter((b) => !is(b, FIVE));
+    return doc;
+  };
+  const after = (edit: (doc: Obj) => void = () => {}): Obj => {
+    const doc = before();
+    node(doc, "info").version = MINOR_UP;
+    edit(doc);
+    return doc;
+  };
+  const where = `POST ${OPEN} ${OK}/properties/workSchemaVersion/anyOf`;
+  const at = `${where}: changed`;
+
+  it("the published union ends in 5", () => {
+    expect(list(union(openapiDocument() as Obj), "anyOf").at(-1)).toEqual(FIVE);
+  });
+
+  it("5 appended to the union is not breaking", () => {
+    expect(
+      breakingChanges(
+        before(),
+        after((d) => list(union(d), "anyOf").push(FIVE)),
+      ),
+    ).toEqual([]);
+  });
+
+  it("another value appended is still breaking", () => {
+    const six = after((d) => list(union(d), "anyOf").push({ const: 6, type: "number" }));
+    expect(breakingChanges(before(), six)).toEqual([at]);
+  });
+
+  it("5 twice, or 5 placed before the old values, is still breaking", () => {
+    const twice = after((d) => list(union(d), "anyOf").push(FIVE, FIVE));
+    const first = after((d) => list(union(d), "anyOf").unshift(FIVE));
+    expect(breakingChanges(before(), twice)).toEqual([at]);
+    expect(breakingChanges(before(), first)).toEqual([at]);
+  });
+
+  it("5 with an old value dropped is still breaking", () => {
+    const dropped = after((d) => {
+      const u = union(d);
+      u.anyOf = [...list(u, "anyOf").slice(1), FIVE];
+    });
+    // Same length, so each changed branch is reported on its own.
+    expect(breakingChanges(before(), dropped)).toContain(`${where}/0/const: changed`);
+  });
+
+  it("the same widening of another field is still breaking", () => {
+    const other = after((d) => list(union(d, "schemaVersion"), "anyOf").push(FIVE));
+    expect(breakingChanges(before(), other)).toEqual([
+      `POST ${OPEN} ${OK}/properties/schemaVersion/anyOf: changed`,
+    ]);
+  });
+});

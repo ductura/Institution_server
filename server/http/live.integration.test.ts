@@ -392,6 +392,28 @@ describe("PUT: the order before the body", () => {
     expect(calls.filter((c) => c[0] === "publish")).toEqual([]);
   });
 
+  // ED-OGL-POPISI-SRV-2: the route no longer refuses v5; the port binds it to
+  // the version of the work (versionAllowed), as it binds v4.
+  it("a v5 document goes to the port with its version", async () => {
+    publishAnswer = { status: "accepted", token: "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8fa" };
+    await start();
+    const v4 = PUTS.find((x) => x.name === "accepted-v4")!;
+    const text = bodyOf(v4).replace('"schemaVersion":4', '"schemaVersion":5');
+    expect(text).toContain('"schemaVersion":5');
+    const response = await send(
+      raw(
+        "PUT",
+        PATH("rad"),
+        headers.filter(([k]) => k !== "content-length"),
+        text,
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(calls.filter((c) => c[0] === "publish")).toEqual([
+      ["publish", tokenOf(v), "rad", v.request.headers["if-match"]!.slice(1, -1), text, 5],
+    ]);
+  });
+
   it("an answer the contract does not declare is 500, never a 409 of another shape", async () => {
     publishAnswer = { status: "conflict", token: "nije-uuid" };
     await start();

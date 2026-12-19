@@ -27,6 +27,7 @@ import {
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
   EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
   findEvidenceStartBreakV2,
   isSignedEvidenceReceiptV2,
   replayEvidenceSegmentsV2,
@@ -35,6 +36,7 @@ import {
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_JCS,
   REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V5_JCS,
   SHEET_STEP_FORMAT_V1,
   sheetRevisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
@@ -231,25 +233,29 @@ export type ChainStepReplayers = {
   readonly v1OnV2: () => Replay;
   readonly v3: () => Replay;
   readonly v4: () => Replay;
+  readonly v5: () => Replay;
 };
 
 /**
  * Binds the server's step replayer factories of external/storage
  * (`createEditStepsV1Replayer`, `createEditStepsV1OnV2Replayer`,
- * `createEditStepsV3Replayer`, `createEditStepsV4Replayer`); each check makes
+ * `createEditStepsV3Replayer`, `createEditStepsV4Replayer`,
+ * `createEditStepsV5Replayer`); each check makes
  * fresh replayers, as the CLI always did.
  */
-export function chainStepReplayers<TV1, TV12, TV3, TV4>(factories: {
+export function chainStepReplayers<TV1, TV12, TV3, TV4, TV5>(factories: {
   readonly v1: () => EvidenceStepReplayerV2<TV1>;
   readonly v1OnV2: () => EvidenceStepReplayerV2<TV12>;
   readonly v3: () => EvidenceStepReplayerV2<TV3>;
   readonly v4: () => EvidenceStepReplayerV2<TV4>;
+  readonly v5: () => EvidenceStepReplayerV2<TV5>;
 }): ChainStepReplayers {
   return Object.freeze({
     v1: () => replayOf(factories.v1(), REVISION_ZERO_JCS),
     v1OnV2: () => replayOf(factories.v1OnV2(), REVISION_ZERO_V2_JCS),
     v3: () => replayOf(factories.v3(), REVISION_ZERO_V3_JCS),
     v4: () => replayOf(factories.v4(), REVISION_ZERO_V4_JCS),
+    v5: () => replayOf(factories.v5(), REVISION_ZERO_V5_JCS),
   });
 }
 
@@ -260,7 +266,8 @@ export function chainStepReplayers<TV1, TV12, TV3, TV4>(factories: {
  * (SRV-33B-POTROSACI, as SRV-33C reads a submission); v1 steps over any other
  * version are read over document v1, as before, and v3 steps over document v3.
  * v4 steps are read over document v4 (KR-V4-SRV: every text work opened since
- * 20261221230000_open_work_v4.sql), with the server's own v4 replayer.
+ * 20261221230000_open_work_v4.sql), with the server's own v4 replayer, and
+ * v5 steps over document v5 (ED-OGL-POPISI-SRV-2) with the v5 replayer.
  * A slides work (`ductus-slide-steps-v1`) and a spreadsheet work
  * (`ductus-sheet-steps-v1`) are read from their own revision 0, whatever the
  * document version, with the replayers the commit check uses.
@@ -274,6 +281,7 @@ function replayerFor(
   if (format === EDIT_STEP_FORMAT_V1) return replayers.v1();
   if (format === EDIT_STEP_FORMAT_V3) return replayers.v3();
   if (format === EDIT_STEP_FORMAT_V4) return replayers.v4();
+  if (format === EDIT_STEP_FORMAT_V5) return replayers.v5();
   if (format === SLIDE_STEP_FORMAT_V1)
     return replayOf(slidesStepReplayer, SLIDES_REVISION_ZERO_JCS);
   if (format === SHEET_STEP_FORMAT_V1) {
