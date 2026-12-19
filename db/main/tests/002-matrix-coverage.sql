@@ -280,6 +280,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'user_pins', '315-me-pins.sql'),
     ('identity', 'user_preference', '128-interface-locale.sql'),
     ('identity', 'user_presence', '334-user-presence.sql'),
+    ('identity', 'user_away', '410-user-away.sql'),
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
     ('institution', 'addin_link', '326-addin-link.sql'),
@@ -315,6 +316,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'conversation_message', '030-institution-access-matrix.sql'),
     ('institution', 'conversation_read', '030-institution-access-matrix.sql'),
     ('institution', 'conversation_member_setting', '403-conversation-mute-archive.sql'),
+    ('institution', 'conversation_away_notice', '410-user-away.sql'),
     ('institution', 'mentorship_transfer', '030-institution-access-matrix.sql'),
     ('institution', 'mentorship_transfer_item', '030-institution-access-matrix.sql'),
     ('institution', 'mentor_substitution', '030-institution-access-matrix.sql'),
@@ -457,7 +459,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 361, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 363, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

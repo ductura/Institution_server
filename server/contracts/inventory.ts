@@ -475,6 +475,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2064",
   },
+  // POST-SRV-ODSUTNOST: the away period of the signed-in person; Ductus has no such route.
+  "app/api/profile/away/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2074 (POST-SRV-ODSUTNOST, Daniel 12 Dec 2026)",
+  },
   // SRV-1403 (M1.3, DAN-304): the caller's own staff affiliation; Ductus has no such route.
   "app/api/me/staff-affiliation/route.ts": {
     methods: ["GET"],
