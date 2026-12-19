@@ -227,7 +227,8 @@ DECLARE
 BEGIN
   SELECT t.* INTO v_credential FROM identity.totp_credential t
    WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-     AND t.revoked_at IS NULL AND (t.confirmed_at IS NULL) = (p_pending IS TRUE);
+     AND t.revoked_at IS NULL AND (t.confirmed_at IS NULL) = (p_pending IS TRUE)
+     AND (t.confirmed_at IS NOT NULL OR t.created_at > pg_catalog.clock_timestamp() - interval '15 minutes');
   IF v_credential.id IS NULL THEN
     RAISE EXCEPTION 'not allowed' USING ERRCODE = 'ZD403';
   END IF;
@@ -263,6 +264,21 @@ BEGIN
   END IF;
   IF v_credential.locked_until > v_now THEN
     RAISE EXCEPTION 'locked' USING ERRCODE = 'ZD429';
+  END IF;
+  -- A pending enrolment lasts fifteen minutes, and its confirmation asks again
+  -- what begin_totp_enrolment asked: once another factor is active, this
+  -- session must have confirmed one. A pending row started before a factor
+  -- existed thus confirms nothing on its own.
+  IF v_credential.confirmed_at IS NULL
+     AND (v_credential.created_at <= v_now - interval '15 minutes'
+          OR ((EXISTS (SELECT 1 FROM identity.totp_credential t
+                        WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
+                          AND t.revoked_at IS NULL AND t.confirmed_at IS NOT NULL)
+               OR EXISTS (SELECT 1 FROM identity.webauthn_credential c
+                           WHERE c.user_id = v_session.user_id AND c.institution_id = v_session.institution_id
+                             AND c.revoked_at IS NULL))
+              AND NOT identity.second_factor_confirmed(v_session, v_now))) THEN
+    RAISE EXCEPTION 'not allowed' USING ERRCODE = 'ZD403';
   END IF;
   IF p_step IS NULL OR p_step < 0
      OR (v_credential.confirmed_at IS NULL) <> (p_recovery_hashes IS NOT NULL)
@@ -413,7 +429,8 @@ BEGIN
     'totp', CASE WHEN v_totp.id IS NOT NULL THEN 'active'
                  WHEN EXISTS (SELECT 1 FROM identity.totp_credential t
                                WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-                                 AND t.confirmed_at IS NULL AND t.revoked_at IS NULL) THEN 'pending'
+                                 AND t.confirmed_at IS NULL AND t.revoked_at IS NULL
+                                 AND t.created_at > v_now - interval '15 minutes') THEN 'pending'
                  ELSE 'none' END,
     'webauthn', EXISTS (SELECT 1 FROM identity.webauthn_credential c
                          WHERE c.user_id = v_session.user_id AND c.institution_id = v_session.institution_id
