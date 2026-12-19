@@ -1131,6 +1131,57 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
   },
+  // STUDIO-13-SRV (Ductura Studio 60 functions 20, 25, 39, 40 and 42 "Mentorstvo", LAB-EDITOR
+  // c.7663626718): preparation for a review, two mentors, reading notes, agreements and guides
+  // for a group; Ductus has no such route.
+  "app/api/works/[documentId]/prep/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/prep/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/works/[documentId]/prep/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/two-mentors/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/works/[documentId]/reading-notes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/reading-notes/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/works/[documentId]/agreements/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/agreements/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/works/[documentId]/agreements/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/assignments/[assignmentId]/group-guides/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/assignments/[assignmentId]/group-guides/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/assignments/[assignmentId]/group-guides/[guideId]/steps/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
   // SRV-PREDANO-5 (LAB-EDITOR c.7667436658, approved by the orchestrator
   // 13. 12. 2026): notes beside a passage of a submitted revision; no Ductus route.
   "app/api/teacher/works/[documentId]/revisions/[revision]/text-notes/route.ts": {

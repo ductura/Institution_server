@@ -240,6 +240,7 @@ import {
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
   createWorkDefenceRoutesFor,
+  createStudioMentoringRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -722,6 +723,8 @@ async function main(): Promise<void> {
       ...createTeacherDefenceQuestionsRoutesFor(databases.main),
       // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
       ...createWorkDefenceRoutesFor(databases.main),
+      // STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+      ...createStudioMentoringRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.

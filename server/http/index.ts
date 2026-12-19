@@ -747,6 +747,10 @@ export {
 } from "./teacher-defence-questions/index.ts";
 export { createWorkDefenceRoutes, createWorkDefenceRoutesFor } from "./work-defence/index.ts";
 export {
+  createStudioMentoringRoutes,
+  createStudioMentoringRoutesFor,
+} from "./studio-mentoring/index.ts";
+export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,
   createWorkMessagesRoutesFor,
