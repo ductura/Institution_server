@@ -8,7 +8,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // snapshot as the DOCX (SRV-1309), written as ODT with the same blocks:
 // headings, lists, footnotes, tables, pictures and formulas. So the same version
 // gives the same X-Export-Snapshot-Sha256 as the same version's DOCX, and the same
-// bytes while the faculty's rules for the work stay the same (ED-PAPIR-WORD-SRV; see description). The version is named by its revision, as work.versions.get
+// bytes and hash while the faculty's rules for the work stay the same (ED-PAPIR-WORD-SRV; see description). The version is named by its revision, as work.versions.get
 // lists it; without versionId the newest saved version is exported. Another's,
 // an unknown or a malformed work, and an unknown version, are the same 404 (C-23).
 // work.export.get is not widened: a new format there would change its contract.
@@ -28,7 +28,7 @@ export const workExportOdtGet = defineRoute({
   summary:
     "Download one saved version of a work as an ODT (OpenDocument Text), rendered from the same frozen export snapshot as work.export.get: the same version gives the same bytes and the same X-Export-Snapshot-Sha256 (the SHA-256 of the snapshot, lowercase hex). versionId is a revision from work.versions.get; without it the newest saved version is exported. A teacher's read writes the access log, as the versions list does. Another's, an unknown or a malformed work, and an unknown version, return 404.",
   description:
-    "ED-PAPIR-WORD-SRV: the page of the file (paper size, orientation, margins, font, size and line spacing) follows the faculty's verified rules for the work: the student's choice of rules (unit, another profile, or none) and the institution's Lekta profile. So the same version gives the same X-Export-Snapshot-Sha256 on every request, and the same bytes only while those rules stay the same; without a rule the page is A4 as before.",
+    "ED-PAPIR-WORD-SRV: the page of the file (paper size, orientation, margins, font, size and line spacing) follows the faculty's verified rules for the work: the student's choice of rules (unit, another profile, or none) and the institution's Lekta profile. The page enters the export snapshot, so the same version gives the same bytes and the same X-Export-Snapshot-Sha256 only while those rules stay the same (a new choice, profile or package version gives new ones); without a rule the bytes and the hash are those of the A4 export as before.",
   request: {
     params: closed({ documentId: WorkId }),
     query: closed({
