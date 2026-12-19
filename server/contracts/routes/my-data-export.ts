@@ -8,7 +8,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // download of "my data" for every role (GDPR art. 15 and 20), after the
 // pattern of the student data export (student-data-export.ts): the signed-in
 // person asks, the server makes a one-time link token, the database keeps
-// only its SHA-256 (migration 20261224830000) and the package is downloaded
+// only its SHA-256 (migration 20261225260000) and the package is downloaded
 // once within 24 hours. Nothing waits for a worker: the package is read from
 // the database when the link is used. It holds the profile, the personal
 // settings, the history of their changes, the metadata of the person's own

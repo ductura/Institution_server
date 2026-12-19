@@ -2013,6 +2013,7 @@ const en = {
     chainConflict:
       "The record of the work on the server differs from the one on this device. Load the work again.",
     challengeInvalid: "The security key request has expired or was already used. Please try again.",
+    codeRefused: "The code was not accepted. Enter a new code from the app and try again.",
     conflict: "The state has changed in the meantime. Load it again.",
     contentLengthInvalid: "The length of the request is not stated correctly.",
     contentLengthMismatch: "The request is not as long as stated.",

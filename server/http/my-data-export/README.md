@@ -1,6 +1,6 @@
 # my-data-export
 
-HTTP sloj preuzimanja mojih podataka (POST-SRV-MOJI-PODACI, odluka Daniel 12. 12. 2026., postavke i zvukovi) za svaku ulogu: `POST /api/v1/profile/my-data-exports` i `GET /api/v1/profile/my-data-export/{token}`. Port je `../../database/my-data-export`, migracija 20261224830000.
+HTTP sloj preuzimanja mojih podataka (POST-SRV-MOJI-PODACI, odluka Daniel 12. 12. 2026., postavke i zvukovi) za svaku ulogu: `POST /api/v1/profile/my-data-exports` i `GET /api/v1/profile/my-data-export/{token}`. Port je `../../database/my-data-export`, migracija 20261225260000.
 
 `POST` (tijelo točno `{}`) traži prijavljena osoba. Poslužitelj stvara jednokratni token poveznice (32 slučajna bajta, base64url), baza čuva samo njegov SHA-256, a token se vraća samo u odgovoru 201 (`no-store`) uz `expiresAt` (24 sata od zahtjeva). Već otvoren izvoz je 409 (`my_data_export_already_open`), četvrti zahtjev u 24 sata 429 (`my_data_export_daily_limit`).
 

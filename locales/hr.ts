@@ -1995,6 +1995,7 @@ export const hr = {
       "Zapis rada na poslužitelju razlikuje se od onoga na ovom uređaju. Učitajte rad ponovno.",
     challengeInvalid:
       "Zahtjev za sigurnosni ključ je istekao ili je već iskorišten. Pokušajte ponovno.",
+    codeRefused: "Kôd nije prihvaćen. Upišite novi kôd iz aplikacije i pokušajte ponovno.",
     conflict: "Stanje se u međuvremenu promijenilo. Učitajte ga ponovno.",
     contentLengthInvalid: "Duljina zahtjeva nije ispravno navedena.",
     contentLengthMismatch: "Zahtjev nije jednake duljine kao što je navedeno.",

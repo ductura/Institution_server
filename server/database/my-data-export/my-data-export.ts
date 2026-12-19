@@ -1,6 +1,6 @@
 // POST-SRV-MOJI-PODACI (Daniel 12. 12. 2026., settings and sounds): the
 // adapter over the download of the caller's own data (migration
-// 20261224830000). The request runs with the caller's session; the link is
+// 20261225260000). The request runs with the caller's session; the link is
 // used without one, since it alone carries the right, and the package is read
 // by the same database call that uses it. Every part of the package is checked
 // before it leaves this folder; an answer is the port's shape or a closed
