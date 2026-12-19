@@ -201,6 +201,6 @@ REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
 -- Forward only, as 20261223330000, which this one builds on and which does not go down either.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'POST-SRV-PORUKE-POSTAVKE (20261225300000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'POST-SRV-PORUKE-POSTAVKE (20261225310000) does not go down; recreate the local database';
 END
 $$;

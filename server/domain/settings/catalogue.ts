@@ -105,7 +105,7 @@ export const SOUND_EVENTS = [
  * start a conversation with a person (messages.allow_from): the whole
  * institution, people of my courses and my mentor or mentee, or staff only.
  * The database applies it when a conversation starts
- * (institution.conversation_opening_allowed, migration 20261225300000), and
+ * (institution.conversation_opening_allowed, migration 20261225310000), and
  * no value closes the mandatory paths: a mentor and the own student, a teacher
  * and a student of the same course, and an official message of the
  * administrator or the registry office.

@@ -220,4 +220,60 @@ describe("conversations", () => {
     expect(next.messages).toHaveLength(1);
     expect(next.nextBefore).toBeNull();
   });
+
+  it("POST-SRV-PORUKE-UTISAJ: a muted member is not told, an archive is the member's own", async () => {
+    const { state, student, teacher, admin } = await setUp();
+    // The demo conversation of the student and the teacher.
+    const base = `${CONVERSATIONS}/00000000-0000-4000-8000-000000001801`;
+    const mute = (headers: Record<string, string>, duration: string | null) =>
+      send(state, `${base}/mute`, { method: "POST", headers, body: { duration } });
+    const archive = (headers: Record<string, string>, archived: boolean) =>
+      send(state, `${base}/archive`, { method: "POST", headers, body: { archived } });
+    const told = async () =>
+      ((await send(state, NOTICES, { headers: student })).json as Notices).notifications.length;
+    const write = (text: string) =>
+      send(state, `${base}/messages`, { method: "POST", headers: teacher, body: { body: text } });
+
+    const muted = await mute(student, "always");
+    expect(muted.status).toBe(200);
+    expect(contractProblems("messages.mute.post", muted)).toEqual([]);
+    expect(muted.json).toMatchObject({ muted: true, mutedUntil: null, archived: false });
+    const before = await told();
+    expect((await write("Utišano.")).status).toBe(201);
+    expect(await told()).toBe(before);
+    const list = (await send(state, CONVERSATIONS, { headers: student })).json as {
+      conversations: (Conversation & { muted: boolean })[];
+    };
+    expect(list.conversations[0]).toMatchObject({ muted: true, unreadCount: 2 });
+
+    const unmuted = await mute(student, null);
+    expect(unmuted.json).toMatchObject({ muted: false, mutedUntil: null });
+    expect((await write("Opet čujno.")).status).toBe(201);
+    expect(await told()).toBe(before + 1);
+    const eight = await mute(student, "eight_hours");
+    expect((eight.json as { mutedUntil: string | null }).mutedUntil).not.toBeNull();
+
+    const archived = await archive(student, true);
+    expect(contractProblems("messages.archive.post", archived)).toEqual([]);
+    expect(archived.json).toMatchObject({ muted: true, archived: true });
+    const teachers = (await send(state, CONVERSATIONS, { headers: teacher })).json as {
+      conversations: (Conversation & { archived: boolean; muted: boolean })[];
+    };
+    expect(teachers.conversations[0]).toMatchObject({ archived: false, muted: false });
+    expect((await archive(student, false)).json).toMatchObject({ archived: false });
+
+    // A non-member and an unknown id: the same 404.
+    expect((await mute(admin, "week")).status).toBe(404);
+    expect((await archive(admin, true)).status).toBe(404);
+    const unknown = await send(
+      state,
+      `${CONVERSATIONS}/00000000-0000-4000-8000-00000000ffff/mute`,
+      {
+        method: "POST",
+        headers: student,
+        body: { duration: "week" },
+      },
+    );
+    expect(unknown.status).toBe(404);
+  });
 });

@@ -30,6 +30,37 @@ function port(answer: unknown, typedBound: TypedBound = null) {
   return { port: createOriginKind(withActor, typedBound), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
+/** The paragraph of the saved bodies: the BLOCK of the ranges below. */
+const PARAGRAPH = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
+/** A saved v1 body with that one paragraph. */
+const bodyOf = (text: string) =>
+  JSON.stringify({
+    nodes: [{ children: [{ marks: [], text, type: "text" }], id: PARAGRAPH, type: "paragraph" }],
+    schemaVersion: 1,
+  });
+/**
+ * Answers per statement (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV): the saved
+ * texts by revision, the Lekta changes recorded with the revision before, and
+ * the record.
+ */
+const saved =
+  (
+    texts: Record<number, string | null>,
+    previous: unknown[] = [],
+    recorded: unknown = [{ recorded: 1 }],
+  ) =>
+  (text: string) => {
+    if (text.includes("app.work_lekta_revision_texts")) {
+      return Object.entries(texts)
+        .sort(([a], [b]) => Number(b) - Number(a))
+        .map(([revision, body]) => ({
+          revision,
+          body: body === null ? "nije-dokument" : bodyOf(body),
+        }));
+    }
+    if (text.includes("app.work_lekta_edits")) return previous;
+    return recorded;
+  };
 type Cell = string | number;
 /** Six rows; characters and changes default to an empty kind (0 and 0). */
 const six = (percents: Cell[], characters: Cell[] = [], changes: Cell[] = []) =>
@@ -238,12 +269,14 @@ describe("origin composition port", () => {
       null,
       "[]",
     ]);
-    // PODRIJETLO-LEKTA-SRV: the Lekta changes go in the same call.
-    const lekta = [{ blockId: BLOCK, start: 4, end: 4, before: "je" }];
-    const withLekta = port([{ recorded: 1 }]);
+    // PODRIJETLO-LEKTA-SRV: the Lekta changes go in the same call, once they
+    // hold against the saved text (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV).
+    const lekta = [{ blockId: BLOCK, start: 4, end: 4, before: " je" }];
+    const withLekta = port(saved({ 7: "Kuća bijela.", 6: "Kuća je bijela." }));
     await withLekta.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments, lekta);
-    expect(withLekta.seen).toHaveLength(1);
-    expect(withLekta.seen[0]!.values![5]).toBe(JSON.stringify(lekta));
+    expect(withLekta.seen).toHaveLength(3);
+    expect(withLekta.seen[2]!.text).toContain("app.work_origin_segments_record_lekta");
+    expect(withLekta.seen[2]!.values![5]).toBe(JSON.stringify(lekta));
     // ED-NEMOGUC-UNOS-SRV: a configured bound goes to the database with the ranges.
     const bounded = port([{ recorded: 1 }], { perSecond: 10, reserve: 50 });
     await bounded.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments);
@@ -264,6 +297,83 @@ describe("origin composition port", () => {
     const refused = port(sqlError("ZD403"));
     expect(await refused.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments)).toEqual({
       status: "not_found",
+    });
+  });
+
+  // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the server checks the Lekta changes
+  // against the saved text before it records anything; it never takes the
+  // client's replaced text or range on trust.
+  describe("the Lekta changes against the saved text", () => {
+    const segments = [{ blockId: BLOCK, start: 0, end: 10, kind: "typed" as const }];
+    const record = (answer: unknown, lekta: unknown[]) => {
+      const it = port(answer);
+      return {
+        seen: it.seen,
+        outcome: it.port.recordSegments(TOKEN, "izmisljeni-rad-0001", 7, segments, lekta as never),
+      };
+    };
+    const kuca = [{ blockId: BLOCK, start: 0, end: 4, before: "Kuca" }];
+
+    it("reads the texts of the revision and the one before, then the changes recorded before, then records", async () => {
+      const { seen, outcome } = record(saved({ 7: "Kuća je bijela.", 6: "Kuca je bijela." }), kuca);
+      expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+      expect(seen.map((query) => query.text.match(/app\.[a-z_]+/)![0])).toEqual([
+        "app.work_lekta_revision_texts",
+        "app.work_lekta_edits",
+        "app.work_origin_segments_record_lekta",
+      ]);
+      expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", "7"]);
+      expect(seen[1]!.values).toEqual(["izmisljeni-rad-0001", "6"]);
+    });
+
+    it.each([
+      [
+        "an invented replaced text",
+        saved({ 7: "Kuća je bijela.", 6: "Kuca je bijela." }),
+        [{ ...kuca[0], before: "Moja kuca" }],
+      ],
+      [
+        "a range away from Lekta's text",
+        saved({ 7: "Kuća je bijela.", 6: "Kuca je bijela." }),
+        [{ ...kuca[0], start: 1, end: 5 }],
+      ],
+      ["a range past the block", saved({ 7: "Kuća.", 6: "Kuca." }), [{ ...kuca[0], end: 40 }]],
+      [
+        "a block the revision does not have",
+        saved({ 7: "Kuća.", 6: "Kuca." }),
+        [{ ...kuca[0], blockId: "2b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a52" }],
+      ],
+      ["no saved text of the revision", saved({ 6: "Kuca." }), kuca],
+      ["no saved text of the revision before", saved({ 7: "Kuća." }), kuca],
+      ["a saved revision that is no text document", saved({ 7: null, 6: "Kuca." }), kuca],
+      ["a change the revision before did not record", saved({ 7: "Kuća.", 6: "Kuća." }, []), kuca],
+    ])("is invalid for %s, and nothing is recorded", async (_name, answer, lekta) => {
+      const { seen, outcome } = record(answer, lekta);
+      expect(await outcome).toEqual({ status: "invalid" });
+      expect(seen.some((query) => query.text.includes("record_lekta"))).toBe(false);
+    });
+
+    it("holds a change carried from the revision before, as recorded there", async () => {
+      const { outcome } = record(
+        saved({ 7: "Kuća.", 6: "Kuća." }, [{ blockId: BLOCK, start: 0, end: 4, before: "Kuca" }]),
+        kuca,
+      );
+      expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+    });
+
+    it("is not_found when another reads the texts, unavailable for a row of another revision", async () => {
+      expect(await record(sqlError("ZD403"), kuca).outcome).toEqual({ status: "not_found" });
+      const other = (text: string) =>
+        text.includes("app.work_lekta_revision_texts")
+          ? [{ revision: "3", body: bodyOf("Kuća.") }]
+          : [];
+      expect(await record(other, kuca).outcome).toEqual({ status: "unavailable" });
+    });
+
+    it("reads no text without Lekta changes", async () => {
+      const { seen, outcome } = record([{ recorded: 1 }], []);
+      expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+      expect(seen).toHaveLength(1);
     });
   });
 });

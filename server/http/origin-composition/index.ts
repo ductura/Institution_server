@@ -51,6 +51,10 @@ const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)
 // well formed or holds a control character other than a line break or tab
 // (a code block has them), or that overlaps another of its
 // block is 422 before the database, which checks all of it again.
+// PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: then, in the transaction of the record
+// (server/database/origin-kind), each change is checked against the saved text
+// of the revision and of the one before it; one that does not hold is 422 and
+// nothing is recorded.
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): GET .../origin-composition/v2, the seven
 // kinds with unknown_input on its own, with the access and the 404 of the six;
 // POST .../origin-changes, the owner records one change (unknown_input too,
