@@ -20,6 +20,7 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   ["closed", "errors.closed"],
   ["cloud_import_disabled", "errors.cloudImportDisabled"],
   ["cloud_not_connected", "errors.cloudNotConnected"],
+  ["code_refused", "errors.codeRefused"],
   ["conflict", "errors.conflict"],
   ["content_length_invalid", "errors.contentLengthInvalid"],
   ["content_length_mismatch", "errors.contentLengthMismatch"],

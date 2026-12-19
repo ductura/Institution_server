@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
 import { ROUTES } from "../contracts/index.ts";
 
 describe("auth route inventory", () => {
-  it("has login, callback, logout, logout-all, back-channel logout and WebAuthn under /api/v1/auth and nothing else", () => {
+  // The TOTP routes are a second factor, not a login: each needs a session that
+  // AAI@EduHr already opened, so D-09 still holds (IDE-2FA-SRV-RUTE).
+  it("has login, callback, logout, logout-all, back-channel logout, WebAuthn and the TOTP second factor under /api/v1/auth and nothing else", () => {
     const ids = ROUTES.filter((r) => r.path.startsWith("/api/v1/auth/"))
       .map((r) => `${r.method} ${r.path}`)
       .sort();
@@ -24,6 +26,12 @@ describe("auth route inventory", () => {
         "POST /api/v1/auth/webauthn/assertion",
         "POST /api/v1/auth/webauthn/challenge",
         "POST /api/v1/auth/webauthn/registration",
+        "GET /api/v1/auth/second-factor",
+        "POST /api/v1/auth/totp/enrolment",
+        "POST /api/v1/auth/totp/enrolment/confirm",
+        "POST /api/v1/auth/totp/verify",
+        "POST /api/v1/auth/totp/recovery",
+        "POST /api/v1/auth/totp/recovery-codes",
       ].sort(),
     );
   });
