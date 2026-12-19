@@ -28,6 +28,7 @@ import {
   type AssignmentRulesReader,
   type AssistantAvailabilityReader,
   type AssistantProviderConfig,
+  type PersonalNamesReader,
 } from "./index.ts";
 import type {
   AssistantMessage,
@@ -333,6 +334,7 @@ type Setup = {
   port?: AssistantPort | null;
   portTimeoutMs?: number;
   availability?: AssistantAvailabilityReader;
+  names?: PersonalNamesReader;
 };
 
 async function start(setup: Setup = {}) {
@@ -354,6 +356,7 @@ async function start(setup: Setup = {}) {
       rules,
       provider: port === null ? null : { config: CONFIG, port },
       availability: setup.availability ?? (async () => ({ status: "read", available: true })),
+      ...(setup.names === undefined ? {} : { names: setup.names }),
       ...(setup.portTimeoutMs === undefined ? {} : { portTimeoutMs: setup.portTimeoutMs }),
     }),
   });
@@ -838,6 +841,66 @@ describe("what reaches the port (S3, G8, G9)", () => {
     expect(attacked!.instructions).toBe(plain!.instructions);
     expect(attacked!.instructions).not.toContain("Zanemari");
     expect(attacked!.data).toEqual([{ kind: "paragraph", text: injected, truncated: false }]);
+  });
+});
+
+describe("pseudonymization before the provider (AI-PSEUDONIMIZACIJA-SRV)", () => {
+  const STUDENT = "Ana Testić";
+  const MENTOR = "Ivo Zamišljeni";
+  const EMAIL = "ana.testic@student.invalid";
+  const JMBAG = "0000000001";
+  const PERSONAL = `Ja, ${STUDENT}, JMBAG ${JMBAG}, ${EMAIL}, pišem kod mentora ${MENTOR}.`;
+
+  it("the provider sees placeholders; the student gets and the database keeps the restored answer", async () => {
+    const port = createSyntheticAssistant({
+      branch: "success",
+      actualMicro: 7n,
+      text: "[OSOBA_2]: zarez iza [EMAIL_1]; [OSOBA_1] će to potvrditi.",
+    });
+    const asked: (string | null)[] = [];
+    const { requests, base } = await start({
+      port,
+      names: async (_token, assignmentId) => {
+        asked.push(assignmentId);
+        return { status: "ok", names: [STUDENT, MENTOR] };
+      },
+    });
+    const body = await answerOf(await post(base, { ...BODY, paragraph: PERSONAL }));
+    const seen = JSON.stringify(port.calls[0]);
+    for (const secret of [STUDENT, "Testić", MENTOR, "Zamišljen", EMAIL, JMBAG]) {
+      expect(seen, secret).not.toContain(secret);
+    }
+    const restored = `${STUDENT}: zarez iza ${EMAIL}; ${MENTOR} će to potvrditi.`;
+    expect(body["response"]).toEqual({ id: expect.any(String), text: restored });
+    expect(requests.rows[0]!.response).toBe(restored);
+    expect(asked).toEqual([ASSIGNMENT]);
+  });
+
+  it("without a names reader the e-mail and the JMBAG are still masked", async () => {
+    const port = createSyntheticAssistant(SUCCESS);
+    const { base } = await start({ port });
+    await answerOf(await post(base, { ...BODY, paragraph: PERSONAL }));
+    const seen = JSON.stringify(port.calls[0]);
+    expect(seen).not.toContain(EMAIL);
+    expect(seen).not.toContain(JMBAG);
+  });
+
+  it("names that cannot be read: 503 before mark_sent and nothing sent", async () => {
+    const { requests, port, base } = await start({
+      names: async () => ({ status: "unavailable" }),
+    });
+    expect((await post(base)).status).toBe(503);
+    expect(names(requests)).toEqual(["begin"]);
+    expect((port as ReturnType<typeof createSyntheticAssistant>).calls).toHaveLength(0);
+  });
+
+  it("a session the names reader refuses is 401 and nothing is sent", async () => {
+    const { requests, port, base } = await start({
+      names: async () => ({ status: "unauthenticated" }),
+    });
+    expect((await post(base)).status).toBe(401);
+    expect(names(requests)).toEqual(["begin"]);
+    expect((port as ReturnType<typeof createSyntheticAssistant>).calls).toHaveLength(0);
   });
 });
 
