@@ -75,13 +75,13 @@ Baze logova i pravnih tekstova (`LOGS_DATABASE_URL`, `LEGAL_DATABASE_URL`) nisu 
 
 Sve je u `.local/` u korijenu repoa, koji je u `.gitignore`. Ništa odavde ne ide u repo.
 
-| Datoteka             | Sadržaj                                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------- |
-| `lokalno-tajne.json` | Lozinke prijava `ductus_app_local` i `ductus_auth_local` i token provisioninga; stvara se jednom, `0600`. |
-| `provisioning-token` | Isti `DUCTURA_PROVISIONING_TOKEN`, jedan redak, za lokalni Aplication_server (Ductus#2028 §2).            |
-| `database-url`       | Neobavezno: `DATABASE_URL` kad nije u okolini.                                                            |
-| `oidc-racuni.json`   | Neobavezno: imenovani računi simulatora (niže).                                                           |
-| `nadzor.json`        | Dok `pnpm lokalno` radi: PID nadzornika, PID servera, naredba i mapa servera; bez okoline i tajni.        |
+| Datoteka             | Sadržaj                                                                                                                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lokalno-tajne.json` | Lozinke prijava `ductus_app_local` i `ductus_auth_local`, token provisioninga i lokalni testni `DUCTURA_TOTP_KEY` (32 slučajna bajta, nikad stvarna tajna; stara datoteka bez ključa ga dobije); stvara se jednom, `0600`. |
+| `provisioning-token` | Isti `DUCTURA_PROVISIONING_TOKEN`, jedan redak, za lokalni Aplication_server (Ductus#2028 §2).                                                                                                                             |
+| `database-url`       | Neobavezno: `DATABASE_URL` kad nije u okolini.                                                                                                                                                                             |
+| `oidc-racuni.json`   | Neobavezno: imenovani računi simulatora (niže).                                                                                                                                                                            |
+| `nadzor.json`        | Dok `pnpm lokalno` radi: PID nadzornika, PID servera, naredba i mapa servera; bez okoline i tajni.                                                                                                                         |
 
 Nove tajne: obriši `lokalno-tajne.json` i pokreni ponovno. Oštećena datoteka zaustavlja pokretanje, nikad se ne zamjenjuje tiho.
 
