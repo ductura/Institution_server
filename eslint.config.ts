@@ -358,6 +358,16 @@ const AWS_KMS_NAMES = [
   "SigningAlgorithm",
   "SigningAlgorithms",
 ];
+// LTI13-SRV: wire names fixed by the IMS LTI 1.3 specifications and RFC 7523
+// (claims, OAuth form fields, NRPS members); they are not ours to rename.
+const LTI13_NAMES = [
+  "accept_types",
+  "client_assertion",
+  "client_assertion_type",
+  "context_memberships_url",
+  "deep_link_return_url",
+  "user_id",
+];
 // S-0.19 (DAN-732): names in server/external/storage, ported from Ductus
 // src/adapters/evidence at d52a92c3 with the same assertions. Only in that
 // folder; a closed list of exact names, only for properties.
@@ -559,6 +569,10 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/naming-convention": namingConvention(DATABASE_NAMES, DATABASE_NAMES),
     },
+  },
+  {
+    files: ["server/external/lti13/**/*.ts"],
+    rules: { "@typescript-eslint/naming-convention": namingConvention(LTI13_NAMES, []) },
   },
   {
     files: ["server/external/storage/**/*.ts"],
