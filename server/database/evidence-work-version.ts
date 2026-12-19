@@ -73,7 +73,7 @@ const VERSION_BY_REVISION_ZERO = new Map<string, DocumentSchemaVersion>([
   // migration 20261220920000. app.open_student_work does not write it yet.
   [REVISION_ZERO_V4_SHA256, 4],
   // ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §10): the v5
-  // revision 0 of migration 20261225400000. app.open_student_work does not write it yet.
+  // revision 0 of migration 20261225440000. app.open_student_work does not write it yet.
   [REVISION_ZERO_V5_SHA256, 5],
 ]);
 

@@ -1,5 +1,5 @@
 -- ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §10; migration
--- 20261225400000): the v5 revision 0 in the database, its bytes and hash, its
+-- 20261225440000): the v5 revision 0 in the database, its bytes and hash, its
 -- owner and rights, and that no work starts from it yet. Nothing here is a
 -- person or a text.
 BEGIN;

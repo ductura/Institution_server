@@ -13,7 +13,7 @@
 -- The same bytes and hash are fixed in server/domain/document/revision-zero.ts
 -- (REVISION_ZERO_V5_JCS, REVISION_ZERO_V5_SHA256); a unit test
 -- (server/database/document-v5-revision-zero-migration.test.ts) ties this
--- file to them and db/main/tests/411-document-v5-revision-zero.sql to the
+-- file to them and db/main/tests/412-document-v5-revision-zero.sql to the
 -- written hex. The server names a work v5 by that hash
 -- (server/database/evidence-work-version.ts).
 --
