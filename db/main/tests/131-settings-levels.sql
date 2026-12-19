@@ -119,10 +119,18 @@ SELECT is_empty(
                 AND p.proacl IS NOT NULL
                 AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                                 WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner))
+       -- POST-SRV-PODSJETNIK-OFFSETS (20261225420000): the push worker's deadline reminders read
+       -- each subscribed account's own notifications.reminder_offsets; only ductus_worker (and
+       -- the owner) may execute it, and it takes no parameter.
+       AND NOT (p.oid = 'app.worker_push_deadline_reminders()'::regprocedure
+                AND p.proacl IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                                WHERE x.privilege_type = 'EXECUTE'
+                                  AND x.grantee NOT IN (p.proowner, 'ductus_worker'::regrole)))
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,
-  'no SECURITY DEFINER function except the writer, three readers and the private package of one''s own data names either settings table');
+  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data and the push worker''s deadline reminders names either settings table');
 SELECT doesnt_imatch((SELECT prosrc FROM pg_proc WHERE oid = 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure),
   '\mEXECUTE\M', 'set_value runs no dynamic SQL');
 
