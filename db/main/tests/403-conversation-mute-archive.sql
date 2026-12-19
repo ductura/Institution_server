@@ -1,6 +1,6 @@
 -- POST-SRV-PORUKE-UTISAJ (Daniel 12 Dec 2026, settings and sounds): a member mutes a conversation
 -- for eight hours, a week or always, and archives it, each for themselves only (migration
--- 20261224870000). A muted conversation makes no notification, but its messages stay and count as
+-- 20261225250000). A muted conversation makes no notification, but its messages stay and count as
 -- unread; an archive hides nothing from anyone. Only a member sets or reads their own state; anyone
 -- else, and an unknown id, reads ZD404. Personas of institution.inc: Iva administrator, Vesna
 -- teacher of K1, Marko teacher of K2 (fak-a), Ana and Dora students in K1; Petra teacher of K3 and

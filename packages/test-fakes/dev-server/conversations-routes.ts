@@ -5,7 +5,7 @@
 // (never the author) gets a notification, listed by notifications.conversation-messages.list.get.
 // The real rules and bounds are in migration 20261223330000. POST-SRV-PORUKE-UTISAJ: a member mutes
 // (eight hours, a week, always; null unmutes) and archives (false takes back) a conversation for
-// themselves; while the mute holds the member is not told of a new message (migration 20261224870000).
+// themselves; while the mute holds the member is not told of a new message (migration 20261225250000).
 import type { Handlers } from "./server.ts";
 import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
 import { IDS, type State } from "./state.ts";
