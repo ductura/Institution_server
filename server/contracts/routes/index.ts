@@ -230,6 +230,9 @@ export {
   messagesConversationsGet,
   messagesConversationsPost,
   messagesReadPost,
+  messagesMutePost,
+  messagesArchivePost,
+  ConversationSetting,
   messagesRoutes,
   notificationsConversationMessagesGet,
 } from "./messages.ts";

@@ -2959,6 +2959,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // POST-SRV-PORUKE-UTISAJ: a live session muting or archiving a conversation it is not in gets 404.
+  "messages.mute.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/mute`,
+    body: () => ({ duration: "week" }),
+    live: 404,
+  },
+  "messages.archive.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/archive`,
+    body: () => ({ archived: true }),
+    live: 404,
+  },
   "notifications.conversation-messages.list.get": {
     method: "GET",
     path: "/api/v1/notifications/conversation-messages",

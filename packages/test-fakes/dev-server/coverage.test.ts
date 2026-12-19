@@ -2488,6 +2488,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  // POST-SRV-PORUKE-UTISAJ: the member's own mute and archive.
+  "messages.mute.post": {
+    request: {
+      path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/mute`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { duration: "eight_hours" },
+    },
+  },
+  "messages.archive.post": {
+    request: {
+      path: `/api/v1/conversations/${DEMO_CONVERSATION_ID}/archive`,
+      method: "POST",
+      as: "student",
+      headers: ORIGIN,
+      body: { archived: true },
+    },
+  },
   "student.course-syllabus.get": {
     request: { path: `/api/v1/student/courses/${IDS.course}/syllabus`, as: "student" },
   },

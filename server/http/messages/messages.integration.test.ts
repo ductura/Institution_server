@@ -1,7 +1,8 @@
 // PORUKE-SRV: the message routes on a real server with the real pipeline, over a fake port: success
 // shapes (200 pages, 201, 204), 401, cross-site GET 403, malformed ids 404, malformed cursor 422,
 // bodies outside the contract 422 before the port, a wrong content type 415, refusals of the port as
-// problems (404, 422, 429), and 503 for an answer outside the contract. All values are invented.
+// problems (404, 422, 429), and 503 for an answer outside the contract; POST-SRV-PORUKE-UTISAJ: mute
+// and archive the same way (200 with the state). All values are invented.
 import { afterEach, describe, expect, it } from "vitest";
 
 import type {
@@ -9,6 +10,7 @@ import type {
   ConversationMessagesResult,
   ConversationReadResult,
   ConversationRow,
+  ConversationSettingResult,
   ConversationsResult,
   ConversationStartResult,
   MessagesPort,
@@ -44,6 +46,15 @@ const CONVERSATION_ROW: ConversationRow = {
   memberIds: [OTHER, ME],
   lastMessage: MESSAGE,
   unreadCount: 0,
+  muted: true,
+  mutedUntil: "2026-12-12T16:00:00.123Z",
+  archived: false,
+};
+const SETTING = {
+  conversationId: CONVERSATION,
+  muted: true,
+  mutedUntil: null,
+  archived: true,
 };
 const NOTICE = {
   id: "00000000-0000-4000-8000-0000003510e1",
@@ -77,6 +88,10 @@ let posted: () => Promise<ConversationMessagePostResult> = async () => ({
   message: MESSAGE,
 });
 let read: () => Promise<ConversationReadResult> = async () => ({ status: "read" });
+let saved: () => Promise<ConversationSettingResult> = async () => ({
+  status: "saved",
+  setting: SETTING,
+});
 let notices: () => Promise<unknown[]> = async () => [NOTICE];
 
 async function start(): Promise<string> {
@@ -86,6 +101,8 @@ async function start(): Promise<string> {
     start: async (...a) => (calls.push(["start", ...a]), started()),
     post: async (...a) => (calls.push(["post", ...a]), posted()),
     markRead: async (...a) => (calls.push(["markRead", ...a]), read()),
+    mute: async (...a) => (calls.push(["mute", ...a]), saved()),
+    archive: async (...a) => (calls.push(["archive", ...a]), saved()),
   };
   running = await startServer({
     host: "127.0.0.1",
@@ -112,6 +129,7 @@ afterEach(async () => {
   started = async () => ({ status: "created", conversation: CONVERSATION_ROW, message: MESSAGE });
   posted = async () => ({ status: "created", message: MESSAGE });
   read = async () => ({ status: "read" });
+  saved = async () => ({ status: "saved", setting: SETTING });
   notices = async () => [NOTICE];
   await running?.close();
   running = undefined;
@@ -281,6 +299,74 @@ describe("writes", () => {
     expect((await post(`${base}/conversations/${CONVERSATION}/read`)).status).toBe(404);
     expect((await post(`${base}/conversations/nope/read`)).status).toBe(404);
     expect((await post(`${base}/conversations/${CONVERSATION}/read`, { x: 1 })).status).toBe(413);
+  });
+});
+
+describe("mute and archive", () => {
+  it("mutes for a duration or unmutes with null: 200 with the member's state", async () => {
+    const base = await start();
+    for (const duration of ["eight_hours", "week", "always", null]) {
+      const response = await post(`${base}/conversations/${CONVERSATION}/mute`, { duration });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(SETTING);
+    }
+    expect(calls).toEqual(
+      ["eight_hours", "week", "always", null].map((d) => [
+        "mute",
+        expect.any(String),
+        CONVERSATION,
+        d,
+      ]),
+    );
+  });
+
+  it("archives or takes back: 200, the id lower-cased", async () => {
+    const base = await start();
+    const path = `${base}/conversations/${CONVERSATION.toUpperCase()}/archive`;
+    expect((await post(path, { archived: true })).status).toBe(200);
+    expect((await post(path, { archived: false })).status).toBe(200);
+    expect(calls).toEqual([
+      ["archive", expect.any(String), CONVERSATION, true],
+      ["archive", expect.any(String), CONVERSATION, false],
+    ]);
+  });
+
+  it("refuses bodies outside the contract, 415, 401 and a malformed id before the port", async () => {
+    const base = await start();
+    const mute = `${base}/conversations/${CONVERSATION}/mute`;
+    const archive = `${base}/conversations/${CONVERSATION}/archive`;
+    for (const body of [{}, { duration: "month" }, { duration: 8 }, { duration: "week", x: 1 }]) {
+      expect((await post(mute, body)).status, JSON.stringify(body)).toBe(422);
+    }
+    for (const body of [{}, { archived: null }, { archived: "true" }]) {
+      expect((await post(archive, body)).status, JSON.stringify(body)).toBe(422);
+    }
+    expect(
+      (await post(mute, { duration: "week" }, { ...WRITE, "content-type": "text/plain" })).status,
+    ).toBe(415);
+    const anonymous = {
+      origin: ORIGIN,
+      "sec-fetch-site": "same-origin",
+      "content-type": "application/json",
+    };
+    expect((await post(archive, { archived: true }, anonymous)).status).toBe(401);
+    expect((await post(`${base}/conversations/nope/mute`, { duration: "week" })).status).toBe(404);
+    expect(calls).toEqual([]);
+  });
+
+  it("maps the port's refusals and checks the answer against the contract", async () => {
+    const base = await start();
+    const mute = `${base}/conversations/${CONVERSATION}/mute`;
+    for (const [status, code] of [
+      ["not_found", 404],
+      ["invalid_input", 422],
+      ["unauthorized", 401],
+    ] as const) {
+      saved = async () => ({ status });
+      expect((await post(mute, { duration: "week" })).status).toBe(code);
+    }
+    saved = async () => ({ status: "saved", setting: { ...SETTING, mutedUntil: "sutra" } });
+    expect((await post(mute, { duration: "week" })).status).toBe(503);
   });
 });
 
