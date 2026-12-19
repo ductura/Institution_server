@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { loadAuthConfig } from "../../server/external/srce-auth/index.ts";
+import { parseTotpKey } from "../../server/session/index.ts";
 import {
   demoAccountClaims,
   parseSimulatedAccountsFile,
@@ -37,6 +38,7 @@ const SECRETS = {
   appPassword: "a".repeat(40),
   authPassword: "b".repeat(40),
   provisioningToken: "c".repeat(43),
+  totpKey: Buffer.alloc(32, 7).toString("base64"),
 };
 
 let dir: string | undefined;
@@ -112,6 +114,7 @@ describe("contract §1: ports, issuer and origin", () => {
       OIDC_ISSUER: "http://localhost:8090",
       OIDC_REDIRECT_URI: "http://localhost:8000/api/v1/auth/callback",
       DUCTURA_PROVISIONING_TOKEN: SECRETS.provisioningToken,
+      DUCTURA_TOTP_KEY: SECRETS.totpKey,
     });
     // The server's own check accepts the configuration.
     expect(loadAuthConfig(server).redirectUri.origin).toBe("http://localhost:8000");
@@ -335,7 +338,9 @@ describe("local secrets and environment", () => {
     const local = tempDir();
     const first = ensureSecrets(local);
     expect(first.provisioningToken.length).toBeGreaterThanOrEqual(32);
-    expect(new Set(Object.values(first)).size).toBe(3);
+    expect(new Set(Object.values(first)).size).toBe(4);
+    // The server's own parser accepts the key (LOK-SRV-TOTP-KLJUC).
+    expect(parseTotpKey(first.totpKey)).toBeInstanceOf(Buffer);
     expect(ensureSecrets(local)).toEqual(first);
     expect(readFileSync(join(local, TOKEN_FILE), "utf8")).toBe(`${first.provisioningToken}\n`);
     if (process.platform !== "win32") {
@@ -343,6 +348,33 @@ describe("local secrets and environment", () => {
     }
     writeFileSync(join(local, "lokalno-tajne.json"), '{"appPassword":"kratka"}');
     expect(() => ensureSecrets(local)).toThrow("damaged");
+  });
+
+  it("a secrets file from before the TOTP key keeps its values and gains a key", () => {
+    const local = tempDir();
+    const old = {
+      appPassword: "a".repeat(40),
+      authPassword: "b".repeat(40),
+      provisioningToken: "c".repeat(43),
+    };
+    writeFileSync(join(local, "lokalno-tajne.json"), JSON.stringify(old));
+    const secrets = ensureSecrets(local);
+    expect(secrets).toMatchObject(old);
+    expect(parseTotpKey(secrets.totpKey)).toBeInstanceOf(Buffer);
+    expect(ensureSecrets(local)).toEqual(secrets);
+  });
+
+  it("a damaged TOTP key stops the start", () => {
+    const local = tempDir();
+    const old = {
+      appPassword: "a".repeat(40),
+      authPassword: "b".repeat(40),
+      provisioningToken: "c".repeat(43),
+    };
+    for (const totpKey of ["kratak", Buffer.alloc(31).toString("base64"), 7]) {
+      writeFileSync(join(local, "lokalno-tajne.json"), JSON.stringify({ ...old, totpKey }));
+      expect(() => ensureSecrets(local)).toThrow("damaged");
+    }
   });
 
   it("children never take the caller's database, login or listener variables", () => {
