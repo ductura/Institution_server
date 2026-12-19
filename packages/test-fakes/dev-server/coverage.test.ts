@@ -865,6 +865,58 @@ const DEFENCE_REPLY_STEP: Step = {
   },
 };
 
+// STUDIO-13-SRV: the first row a fresh state makes has this made-up id.
+const FIRST_ID = "00000000-0000-4000-8000-000000000001";
+const mentoring = (path: string, as: AccountKey, body: object): Step => ({
+  path,
+  as,
+  headers: ORIGIN,
+  body,
+});
+const WORK_PATH = `/api/v1/teacher/works/${IDS.document}`;
+const PREP_PLAN = mentoring(`${WORK_PATH}/prep`, "nastavnik", {
+  action: "plan",
+  round: 1,
+  after: 0,
+  items: ["Izmišljena stavka pripreme"],
+});
+const PREP_REFLECT = mentoring(`/api/v1/student/works/${IDS.document}/prep`, "student", {
+  round: 1,
+  after: 1,
+  reflection: "Izmišljeni osvrt.",
+});
+const TWO_PROPOSE = mentoring(`${WORK_PATH}/two-mentors`, "nastavnik", {
+  action: "propose",
+  proposal: 1,
+  after: 0,
+  text: "Izmišljeni prijedlog.",
+  anchor: DEFENCE_CLAIM,
+});
+const NOTE_ADD = mentoring(`${WORK_PATH}/reading-notes`, "nastavnik", {
+  action: "add",
+  aspect: "argument",
+  visibility: "shared",
+  text: "Izmišljena bilješka.",
+  anchor: DEFENCE_CLAIM,
+});
+const AGREEMENT_CREATE = mentoring(`${WORK_PATH}/agreements`, "nastavnik", {
+  action: "create",
+  text: "Izmišljeni dogovor.",
+  before: DEFENCE_CLAIM,
+  after: null,
+});
+const GUIDE_PUBLISH = mentoring(
+  `/api/v1/teacher/assignments/${IDS.assignment}/group-guides`,
+  "nastavnik",
+  {
+    action: "publish",
+    title: "Izmišljene upute",
+    group: "Izmišljena skupina",
+    intro: "Izmišljeni uvod.",
+    steps: ["Prvi korak", "Drugi korak"],
+  },
+);
+
 const MENTORSHIP_REQUESTS = "/api/v1/mentorship-requests";
 const MENTOR_NOTES = `/api/v1/mentorships/${IDS.mentorship}/notes`;
 const PRACTICE_PLACEMENT = `/api/v1/practice/placements/${FAKE_PLACEMENT_ID}`;
@@ -4559,6 +4611,53 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "teacher.defence.post": { request: DEFENCE_OPEN_STEP },
   "student.defence.post": { before: [DEFENCE_OPEN_STEP], request: DEFENCE_REPLY_STEP },
+  "work.prep.get": {
+    before: [PREP_PLAN, PREP_REFLECT],
+    request: { path: `/api/v1/works/${IDS.document}/prep`, as: "student" },
+  },
+  "teacher.prep.post": { request: PREP_PLAN },
+  "student.prep.post": { before: [PREP_PLAN], request: PREP_REFLECT },
+  "teacher.two-mentors.get": {
+    before: [TWO_PROPOSE],
+    request: { path: `${WORK_PATH}/two-mentors`, as: "nastavnik" },
+  },
+  "teacher.two-mentors.post": { request: TWO_PROPOSE },
+  "work.reading-notes.get": {
+    before: [NOTE_ADD],
+    request: { path: `/api/v1/works/${IDS.document}/reading-notes`, as: "student" },
+  },
+  "teacher.reading-note.post": { request: NOTE_ADD },
+  "work.agreements.get": {
+    before: [AGREEMENT_CREATE],
+    request: { path: `/api/v1/works/${IDS.document}/agreements`, as: "student" },
+  },
+  "teacher.agreement.post": { request: AGREEMENT_CREATE },
+  "student.agreement.post": {
+    before: [AGREEMENT_CREATE],
+    request: mentoring(`/api/v1/student/works/${IDS.document}/agreements`, "student", {
+      id: FIRST_ID,
+      revision: 1,
+    }),
+  },
+  "teacher.group-guides.get": {
+    before: [GUIDE_PUBLISH],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/group-guides`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.group-guides.post": { request: GUIDE_PUBLISH },
+  "student.group-guides.get": {
+    before: [GUIDE_PUBLISH],
+    request: { path: `${STUDENT_ASSIGNMENT}/group-guides`, as: "student" },
+  },
+  "student.group-guide-step.post": {
+    before: [GUIDE_PUBLISH],
+    request: mentoring(`${STUDENT_ASSIGNMENT}/group-guides/${FIRST_ID}/steps`, "student", {
+      step: 1,
+      done: true,
+    }),
+  },
   "teacher.note.delete": {
     before: [NOTE_STEP],
     request: {

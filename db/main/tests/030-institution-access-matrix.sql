@@ -5647,6 +5647,24 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),
   -- STUDIO-15-SRV: every role, relation, turn, input and bound cell is in 384-work-defence.sql.
   ('collaboration.read_work_defence(text)'), ('collaboration.act_in_work_defence(text,integer,integer,text,text,jsonb,text)'),
+  -- STUDIO-13-SRV: every role, relation, turn, input and bound cell is in 403-studio-mentoring.sql.
+  ('collaboration.read_work_prep(text)'),
+  ('collaboration.act_in_work_prep(text,integer,integer,text,jsonb,text)'),
+  ('collaboration.read_two_mentors(text)'),
+  ('collaboration.act_in_two_mentors(text,integer,integer,text,text,jsonb)'),
+  ('collaboration.list_reading_notes(text)'),
+  ('collaboration.add_reading_note(text,text,text,text,jsonb)'),
+  ('collaboration.set_reading_note_visibility(text,uuid,text)'),
+  ('collaboration.withdraw_reading_note(text,uuid)'),
+  ('collaboration.list_work_agreements(text)'),
+  ('collaboration.create_work_agreement(text,text,jsonb,jsonb)'),
+  ('collaboration.update_work_agreement(text,uuid,integer,text,jsonb)'),
+  ('collaboration.complete_work_agreement(text,uuid,integer)'),
+  ('collaboration.list_group_guides_teacher(uuid)'),
+  ('collaboration.publish_group_guide(uuid,text,text,text,jsonb)'),
+  ('collaboration.withdraw_group_guide(uuid,uuid)'),
+  ('collaboration.list_group_guides_student(uuid)'),
+  ('collaboration.mark_group_guide_step(uuid,uuid,integer,boolean)'),
   -- SRV-PREDANO-1: every role, relation, input and bound cell is in 357-teacher-private-note.sql.
   ('collaboration.list_private_notes(text)'), ('collaboration.save_private_note(text,uuid,text)'),
   -- SRV-PREDANO-3: every actor and case is in 356-teacher-reading-progress.sql.
