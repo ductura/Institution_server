@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { messagesEn, messagesHr, textOf, type MessageKey } from "../../locales/index.ts";
 import { openapiDocument, toPosix, v1Key } from "../../scripts/index.ts";
 import {
+  ADMIN_FORBIDDEN,
   ERROR_MESSAGE_KEYS,
   error,
   FALLBACK,
@@ -163,7 +164,14 @@ describe("the problem body under a oneOf", () => {
         const problem = ["code", "error", "messageKey", "requestId", "status"];
         // A refusal may carry the context the client recovers with (declaration-v1 §7.3);
         // that context is always present, so the problem fields stay the only optional ones.
-        const context = Object.keys(props).filter((key) => !problem.includes(key));
+        // IDE-2FA-SRV-PROVEDBA: the administrator's 403 alone adds an optional reason,
+        // set only when the second-factor gate refuses (second-factor-gate.ts).
+        const optional = spec === ADMIN_FORBIDDEN ? ["reason", "reasonKey"] : [];
+        if (spec === ADMIN_FORBIDDEN)
+          expect(Object.keys(props), where).toEqual(expect.arrayContaining(optional));
+        const context = Object.keys(props).filter(
+          (key) => !problem.includes(key) && !optional.includes(key),
+        );
         expect(Object.keys(props), where).toEqual(expect.arrayContaining(problem));
         expect(props["error"], where).toMatchObject({ const: spec.code });
         expect([...((spec.body as TObject).required ?? [])].sort(), where).toEqual(

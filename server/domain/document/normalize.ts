@@ -19,8 +19,8 @@ import {
   DOCUMENT_SCHEMA_VERSION,
   DOCUMENT_SCHEMA_VERSION_V2,
   DOCUMENT_SCHEMA_VERSION_V3,
-  DOCUMENT_SCHEMA_VERSION_V4,
   canonicalMarks,
+  isRichSchemaVersion,
   citationNode,
   newNodeId,
   paragraphNode,
@@ -28,10 +28,12 @@ import {
   type CanonicalDocumentV2,
   type CanonicalDocumentV3,
   type CanonicalDocumentV4,
+  type CanonicalDocumentV5,
   type CitationNodeV3,
   type DocumentNodeV3,
   type InlineNodeV3,
   type Mark,
+  type RichDocument,
   type VersionedDocument,
 } from "./schema.ts";
 import { normalizeDocumentV4 } from "./consumers-v4.ts";
@@ -107,13 +109,17 @@ export function normalizeDocument(
   doc: CanonicalDocumentV4,
   uuidFn?: () => string,
 ): CanonicalDocumentV4;
+export function normalizeDocument(
+  doc: CanonicalDocumentV5,
+  uuidFn?: () => string,
+): CanonicalDocumentV5;
 export function normalizeDocument(doc: VersionedDocument, uuidFn?: () => string): VersionedDocument;
 export function normalizeDocument(
   doc: VersionedDocument,
   uuidFn?: () => string,
 ): VersionedDocument {
-  // A v4 document always holds a block: the validator refuses an empty one.
-  if (doc.schemaVersion === DOCUMENT_SCHEMA_VERSION_V4) return normalizeDocumentV4(doc);
+  // A v4 or v5 document always holds a block: the validator refuses an empty one.
+  if (isRichSchemaVersion(doc.schemaVersion)) return normalizeDocumentV4(doc as RichDocument);
   const normalized = (doc.nodes as readonly DocumentNodeV3[]).map(normalizeNode);
   const nodes = normalized.length === 0 ? [paragraphNode(newNodeId(uuidFn))] : normalized;
 
