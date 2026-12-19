@@ -210,6 +210,7 @@ import {
   appAdminRoutes,
   feedbackSnippetRoutes,
   lektaFacultyRequestRoutes,
+  lektaEditorRepairRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -359,6 +360,17 @@ export {
   LektaFacultyRequestList,
   appAdminLektaFacultyRequestsGet,
   lektaFacultyRequestsPost,
+} from "./routes/index.ts";
+// LM-POPRAVI-SRV: Lekta's repair in the editor, for server/http/lekta-editor-repair.
+export {
+  LEKTA_EDITOR_REPAIR_LIST_MAX,
+  LektaEditorRepairFaculty,
+  LektaEditorRepairInput,
+  LektaEditorRepairList,
+  LektaEditorRepairState,
+  appAdminLektaEditorRepairGet,
+  appAdminLektaEditorRepairPut,
+  lektaEditorRepairGet,
 } from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
@@ -1261,6 +1273,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...appAdminRoutes,
   ...feedbackSnippetRoutes,
   ...lektaFacultyRequestRoutes,
+  ...lektaEditorRepairRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,

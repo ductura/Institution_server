@@ -148,6 +148,7 @@ import {
   createTeacherEditorRoutesFor,
   createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
+  createLektaEditorRepairRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
   createInstitutionUsageRouteFor,
@@ -986,6 +987,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherEditorRoutesFor", () => createTeacherEditorRoutesFor(STAND_IN)],
   ["createRevisionPlanMarksRoutesFor", () => createRevisionPlanMarksRoutesFor(STAND_IN)],
   ["createLektaFacultyRequestRoutesFor", () => createLektaFacultyRequestRoutesFor(STAND_IN)],
+  ["createLektaEditorRepairRoutesFor", () => createLektaEditorRepairRoutesFor(STAND_IN)],
   [
     "createOpsAlarmBoardRoutesFor",
     () => createOpsAlarmBoardRoutesFor(STAND_IN, { trail: STAND_IN }),
