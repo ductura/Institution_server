@@ -3067,6 +3067,13 @@ export type Operations = {
     success: { status: 200; body: { "teachers": ({ "teacherId": string; "teacherName": { "givenName": string; "familyName": string } | null; "criteria": ({ "id": "topic" | "structure" | "sources" | "method" | "language" | "formatting"; "label": string; "assessment": 0 | 1 | 2 | null; "note": string | null })[] })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "submission.submit-fourth.post": {
+    params: undefined;
+    query: undefined;
+    body: { "documentId": string; "revision": number; "message"?: string | null };
+    success: { status: 200; body: { "status": "submitted"; "receipt": { "payload": { "receiptSchema": "ductus-submission-receipt-v2"; "submissionId": string; "evidenceDomainId": string; "principalId": string; "assignmentId": string; "assignmentVersion": number; "documentId": string; "evidencePackageId": string; "revision": number; "artifactSha256": string; "evidenceHeadSegmentHash": string; "evidenceRecord": "continuous" | "with_gaps"; "requestedAt": string; "dueAt": string; "afterDeadline": boolean; "signedAt": string }; "payloadDigestSha256": string; "signature": { "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string }; "hybridSignature"?: { "hybridSchema": "ductura-hybrid-signature-v1"; "algorithm": ("Ed25519" | "ML-DSA-65")[]; "components": ({ "algorithm": "Ed25519"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string } | { "algorithm": "ML-DSA-65"; "keyId": string; "keyVersion": string; "signatureEncoding": "raw"; "signatureBase64Url": string })[] } }; "warnings"?: ({ "rule": "word_min" | "word_max"; "required": number; "actual": number })[]; "message": string | null }; headers: {  } };
+    errorCode: "forbidden" | "upgrade_required" | "unsupported_media_type" | "unauthenticated" | "too_large" | "timeout" | "bad_request" | "invalid" | "not_found" | "blocked" | "stale_revision" | "already_requested" | "not_acknowledged" | "not_open" | "unavailable" | "declaration_required";
+  };
   "submission.submit-second.post": {
     params: undefined;
     query: undefined;

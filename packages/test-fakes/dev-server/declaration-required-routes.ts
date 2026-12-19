@@ -10,11 +10,17 @@
 // anything else is no warning). The submission always runs; outside the range
 // its 200 carries `warnings`. A text that cannot be read gives none. The count
 // is the server's documentWordCount of the work's text.
+//
+// ED-OGL-6-SRV: the fourth major is the third plus the student's message to
+// the mentor, normalized as the real server does (normalizeSubmissionMessage):
+// a text outside the rule is 422 invalid; the first submitted answer of a
+// submission binds its message, and every 200 carries it (null for none).
 import {
   documentWordCount,
   unmetWordRange,
   validateVersionedDocument,
 } from "../../../server/domain/index.ts";
+import { normalizeSubmissionMessage } from "../../../server/evidence/index.ts";
 
 import type { Handlers } from "./server.ts";
 import { EVIDENCE_HANDLERS } from "./evidence-routes.ts";
@@ -23,6 +29,8 @@ import { declarationConfirmedFor } from "./statement-routes.ts";
 
 type Setting = { required: boolean; changedAt: string | null };
 const SETTINGS = new WeakMap<State, Map<string, Setting>>();
+// ED-OGL-6-SRV: the message bound to each submission, by its submission id.
+const MESSAGES = new WeakMap<State, Map<string, string | null>>();
 
 function settingsOf(state: State): Map<string, Setting> {
   let map = SETTINGS.get(state);
@@ -68,14 +76,34 @@ export const DECLARATION_REQUIRED_HANDLERS: Handlers = {
     if (declarationMissing(ctx)) return { error: "declaration_required" };
     return submit(ctx as never) as never;
   },
-  "submission.submit-third.post": (ctx) => {
-    if (declarationMissing(ctx)) return { error: "declaration_required" };
-    const warnings = unmetWordsOf(ctx);
-    const answer = submit(ctx as never) as { status?: number; body?: object };
-    if (answer.status !== 200 || warnings.length === 0) return answer as never;
-    return { ...answer, body: { ...answer.body, warnings } } as never;
+  "submission.submit-third.post": (ctx) => submitThird(ctx) as never,
+  "submission.submit-fourth.post": (ctx) => {
+    const message = normalizeSubmissionMessage((ctx.body as { message?: unknown }).message);
+    if (!message.ok) return { error: "invalid" };
+    const answer = submitThird(ctx) as {
+      status?: number;
+      body?: { receipt?: { payload?: { submissionId?: string } } };
+    };
+    const id = answer.body?.receipt?.payload?.submissionId;
+    if (answer.status !== 200 || id === undefined) return answer as never;
+    let bound = MESSAGES.get(ctx.state);
+    if (bound === undefined) {
+      bound = new Map();
+      MESSAGES.set(ctx.state, bound);
+    }
+    if (!bound.has(id)) bound.set(id, message.message);
+    return { ...answer, body: { ...answer.body, message: bound.get(id) ?? null } } as never;
   },
 };
+
+/** The third major: the declaration gate, the submission, the word range as a warning. */
+function submitThird(ctx: SubmitContext): { status?: number; body?: object } | { error: string } {
+  if (declarationMissing(ctx)) return { error: "declaration_required" };
+  const warnings = unmetWordsOf(ctx);
+  const answer = submit(ctx as never) as { status?: number; body?: object };
+  if (answer.status !== 200 || warnings.length === 0) return answer;
+  return { ...answer, body: { ...answer.body, warnings } };
+}
 
 type SubmitContext = {
   readonly state: State;

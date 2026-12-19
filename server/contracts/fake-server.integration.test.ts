@@ -328,7 +328,8 @@ describe("fake server over HTTP", () => {
     // SRV-STU-PLAN: student.assignment-plan.put five framing vectors.
     // POST-SRV-MOJI-PODACI: profile.my-data-exports.post five.
     // POST-SRV-ODSUTNOST: profile.away.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1838);
+    // ED-OGL-6-SRV: submission.submit-fourth.post two (as submit).
+    expect(VECTORS.length - overHttp.length).toBe(1840);
     expect(
       VECTORS.filter(
         (v) =>

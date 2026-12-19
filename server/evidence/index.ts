@@ -62,7 +62,18 @@ export {
 } from "../domain/index.ts";
 // A student's submission (B-12 step 4b2, SRV-18): the request with the
 // database clock, the reconstruction of that revision and the signed receipt v2.
-export { type SubmissionDependencies, type SubmissionOutcome, submitWork } from "./submission.ts";
+export {
+  type SubmissionDependencies,
+  type SubmissionInput,
+  type SubmissionOutcome,
+  submitWork,
+} from "./submission.ts";
+// ED-OGL-6-SRV: the student's message to the mentor with a submission, normalized once.
+export {
+  normalizeSubmissionMessage,
+  SUBMISSION_MESSAGE_MAX,
+  type SubmissionMessage,
+} from "./submission-message.ts";
 // EVID-ZIG-PREDAJE: the RFC 3161 stamp of each submission receipt, or its gap record.
 export {
   createSubmissionTimeStamping,

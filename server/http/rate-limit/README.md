@@ -19,14 +19,14 @@ IP kvote nadopunjuju se kroz minutu. Minuta za račun počinje prvim zahtjevom u
 
 Adresa je klijentska adresa koju je utvrdio sloj `clientIp` (`server/traffic/client-ip.ts`). Adresa izvan svih raspona ostaje na baznim pragovima iz tablice gore. Za adresu u rasponu vrijede zasebni spremnici (stopa u minuti · početni kapacitet) po unosu:
 
-| Spremnik                                                 | 300          | 1000          | 2000          |
-| -------------------------------------------------------- | ------------ | ------------- | ------------- |
-| Početak AAI prijave                                      | 360 · 60     | 1200 · 200    | 2400 · 400    |
-| Povratak AAI s valjanom oznakom                          | 450 · 90     | 1500 · 300    | 3000 · 600    |
-| Spremanje (potvrđena sesija)                             | 2400 · 600   | 6000 · 2000   | 12000 · 4000  |
-| Ostalo (potvrđena sesija)                                | 12000 · 3000 | 30000 · 10000 | 60000 · 20000 |
-| Predaja (`submission`, `submission/v2`, `submission/v3`) | 450 · 300    | 1500 · 1000   | 3000 · 2000   |
-| Čitanje vlastitog stanja predaje                         | 900 · 300    | 3000 · 1000   | 6000 · 2000   |
+| Spremnik                                                                  | 300          | 1000          | 2000          |
+| ------------------------------------------------------------------------- | ------------ | ------------- | ------------- |
+| Početak AAI prijave                                                       | 360 · 60     | 1200 · 200    | 2400 · 400    |
+| Povratak AAI s valjanom oznakom                                           | 450 · 90     | 1500 · 300    | 3000 · 600    |
+| Spremanje (potvrđena sesija)                                              | 2400 · 600   | 6000 · 2000   | 12000 · 4000  |
+| Ostalo (potvrđena sesija)                                                 | 12000 · 3000 | 30000 · 10000 | 60000 · 20000 |
+| Predaja (`submission`, `submission/v2`, `submission/v3`, `submission/v4`) | 450 · 300    | 1500 · 1000   | 3000 · 2000   |
+| Čitanje vlastitog stanja predaje                                          | 900 · 300    | 3000 · 1000   | 6000 · 2000   |
 
 Ukupne granice po profilu, preko svih njegovih raspona: AAI razmjena (povratak s oznakom) kao spremnik povratka, a ulaz u bazu (povratak s oznakom i svaki zahtjev s kolačićem sesije, prije provjere sesije) kao spremnik „Ostalo”.
 

@@ -26,13 +26,27 @@ import type { SubmissionTimeStamping } from "./submission-timestamp.ts";
  * EVID-ZIG-PREDAJE: once the receipt is signed and bound, the digest of its
  * payload is handed to the time stamping in the background. Its outcome never
  * changes the answer: a missing stamp is a gap record, not a failed submission.
+ *
+ * ED-OGL-6-SRV: an input with `message` (a normalized message or null, see
+ * submission-message.ts) is the click that takes the student's message to the
+ * mentor, app.request_submission(text, bigint, text) (20261225470000): the
+ * message is recorded with the request the click writes, and the submitted
+ * outcome carries the message stored with that request (the first click
+ * binds; null when it has none). An input without `message` is the click of
+ * the earlier majors, unchanged. The message is never in the receipt and
+ * never in a log or an error code.
  */
 
 export type SubmissionStage =
   "request" | "record" | "chain" | "storage" | "verification" | "submission" | "signing";
 
 export type SubmissionOutcome =
-  | { status: "submitted"; receipt: SignedSubmissionReceiptV2 }
+  | {
+      status: "submitted";
+      receipt: SignedSubmissionReceiptV2;
+      /** ED-OGL-6-SRV: present only for an input with `message`; the stored one. */
+      message?: string | null;
+    }
   | { status: "blocked"; reason: SubmissionBlockReason }
   | { status: "stale_revision"; currentRevision: number }
   | { status: "already_requested"; revision: number }
@@ -53,6 +67,9 @@ const US = (column: string) =>
   `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 const REQUEST_SQL = `SELECT outcome, submission_request_id, revision
   FROM app.request_submission($1, $2)`;
+// ED-OGL-6-SRV: the same click with the message, answering the stored message.
+const REQUEST_MESSAGE_SQL = `SELECT outcome, submission_request_id, revision, message
+  FROM app.request_submission($1, $2, $3)`;
 const ACTOR_SQL = "SELECT app.current_user_id() AS user_id";
 const RECORD_SQL = "SELECT outcome, submission_id FROM app.record_submission($1::uuid, $2)";
 const STORED_SQL = `SELECT id::text, assignment_id::text, assignment_version, revision::text, artifact_hash,
@@ -69,27 +86,46 @@ const unavailable = (stage: SubmissionStage, code: string): SubmissionOutcome =>
 const declarationRequired = (error: unknown): boolean =>
   (error as { code?: unknown } | null)?.code === "ZD428";
 
-type RequestRow = { outcome: unknown; submission_request_id: unknown; revision: unknown };
+type RequestRow = {
+  outcome: unknown;
+  submission_request_id: unknown;
+  revision: unknown;
+  message?: unknown;
+};
+
+/** The input of a submission; `message` only on the click that takes it (ED-OGL-6-SRV). */
+export type SubmissionInput = {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly message?: string | null;
+};
 
 /** The click: a session, then `request_submission`. Committed before any reconstruction. */
-async function request(
-  deps: SubmissionDependencies,
-  token: string,
-  documentId: string,
-  revision: number,
-) {
+async function request(deps: SubmissionDependencies, token: string, input: SubmissionInput) {
+  const { documentId, revision } = input;
+  const withMessage = input.message !== undefined;
   return deps.withActor(
     token,
-    async (tx): Promise<SubmissionOutcome | { status: "requested"; id: string }> => {
+    async (
+      tx,
+    ): Promise<
+      SubmissionOutcome | { status: "requested"; id: string; message?: string | null }
+    > => {
       // A missing or ended session is told apart from a refusal (401, not 404).
       const actor = await tx.query<{ user_id: unknown }>(ACTOR_SQL);
       if (typeof actor.rows[0]?.user_id !== "string") return { status: "unauthenticated" };
-      const { rows } = await tx.query<RequestRow>(REQUEST_SQL, [documentId, revision]);
+      const { rows } = withMessage
+        ? await tx.query<RequestRow>(REQUEST_MESSAGE_SQL, [documentId, revision, input.message])
+        : await tx.query<RequestRow>(REQUEST_SQL, [documentId, revision]);
       const row = rows.length === 1 ? rows[0] : undefined;
       switch (row?.outcome) {
         case "requested":
         case "existing": {
           if (typeof row.submission_request_id !== "string")
+            return unavailable("request", "request_malformed");
+          // The message stored with the request: a text, or null for none.
+          const stored = typeof row.message === "string" ? row.message : null;
+          if (withMessage && stored === null && row.message !== null)
             return unavailable("request", "request_malformed");
           // The first click binds (P5, P8); a click naming another revision is told
           // which one was requested, never answered about it (owner, #87 6264259216).
@@ -100,7 +136,13 @@ async function request(
             }
             if (requested !== revision) return { status: "already_requested", revision: requested };
           }
-          return { status: "requested", id: row.submission_request_id };
+          return withMessage
+            ? {
+                status: "requested",
+                id: row.submission_request_id,
+                message: stored,
+              }
+            : { status: "requested", id: row.submission_request_id };
         }
         case "unauthorized":
           return { status: "not_found" };
@@ -138,11 +180,11 @@ type StoredRow = Record<
 export async function submitWork(
   deps: SubmissionDependencies,
   token: string,
-  input: { documentId: string; revision: number },
+  input: SubmissionInput,
 ): Promise<SubmissionOutcome> {
   let requested: Awaited<ReturnType<typeof request>>;
   try {
-    requested = await request(deps, token, input.documentId, input.revision);
+    requested = await request(deps, token, input);
   } catch (error) {
     if (declarationRequired(error)) return { status: "declaration_required" };
     return unavailable("request", "request_failed");
@@ -222,5 +264,7 @@ export async function submitWork(
   } catch {
     // The stamp is evidence next to the receipt; the submission stands without it.
   }
-  return { status: "submitted", receipt: issued.receipt };
+  return requested.message === undefined
+    ? { status: "submitted", receipt: issued.receipt }
+    : { status: "submitted", receipt: issued.receipt, message: requested.message };
 }
