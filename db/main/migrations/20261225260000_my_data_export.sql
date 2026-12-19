@@ -151,7 +151,7 @@ $$;
 -- The package of one person, as one JSON object. A private step of the link;
 -- no grant, so it is reached only through app.consume_my_data_export, which
 -- takes the person from the export row.
-CREATE FUNCTION app.my_data_export_contents(p_user uuid, p_institution uuid) RETURNS jsonb
+CREATE FUNCTION app.my_data_export_contents(p_export uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT pg_catalog.jsonb_build_object(
@@ -164,14 +164,14 @@ AS $$
           SELECT coalesce(pg_catalog.jsonb_agg(r.role ORDER BY r.role), '[]'::jsonb) FROM (
             SELECT CASE ir.role WHEN 'admin' THEN 'institution_admin' ELSE ir.role END AS role
               FROM institution.institution_role ir
-             WHERE ir.user_id = p_user AND ir.institution_id = p_institution AND institution.role_in_force(ir)
+             WHERE ir.user_id = e.user_id AND ir.institution_id = e.institution_id AND institution.role_in_force(ir)
             UNION
             SELECT 'network_engineer' FROM identity.network_engineer_appointment ne
-             WHERE ne.user_id = p_user AND ne.institution_id = p_institution
+             WHERE ne.user_id = e.user_id AND ne.institution_id = e.institution_id
                AND ne.revoked_at IS NULL AND ne.appointed_at <= pg_catalog.now()
             UNION
             SELECT 'student' FROM institution.course_member m
-             WHERE m.user_id = p_user AND m.institution_id = p_institution
+             WHERE m.user_id = e.user_id AND m.institution_id = e.institution_id
                AND m.role = 'student' AND m.member_to IS NULL) r),
         'interfaceLocale', p.interface_locale,
         'accountCreatedAt', u.created_at)
@@ -180,25 +180,25 @@ AS $$
         LEFT JOIN institution.institution_settings s ON s.institution_id = u.institution_id
         LEFT JOIN identity.person_name n ON n.user_id = u.id AND n.institution_id = u.institution_id
         LEFT JOIN identity.user_preference p ON p.user_id = u.id AND p.institution_id = u.institution_id
-       WHERE u.id = p_user AND u.institution_id = p_institution),
+       WHERE u.id = e.user_id AND u.institution_id = e.institution_id),
     'settings', (
       SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'key', v.key, 'value', v.value, 'updatedAt', v.updated_at) ORDER BY v.key), '[]'::jsonb)
         FROM settings.value v
-       WHERE v.level = 'personal' AND v.user_id = p_user AND v.institution_id = p_institution),
+       WHERE v.level = 'personal' AND v.user_id = e.user_id AND v.institution_id = e.institution_id),
     'settingsHistory', (
       SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'key', c.key, 'oldValue', c.old_value, 'newValue', c.new_value, 'byBound', c.cause = 'bound',
-               'changedByMe', c.changed_by = p_user, 'changedAt', c.changed_at)
+               'changedByMe', c.changed_by = e.user_id, 'changedAt', c.changed_at)
              ORDER BY c.changed_at, c.id), '[]'::jsonb)
         FROM settings.change c
-       WHERE c.level = 'personal' AND c.user_id = p_user AND c.institution_id = p_institution),
+       WHERE c.level = 'personal' AND c.user_id = e.user_id AND c.institution_id = e.institution_id),
     'notifications', (
       SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'kind', o.kind, 'createdAt', o.created_at, 'readAt', o.read_at, 'archivedAt', o.archived_at)
              ORDER BY o.created_at, o.id), '[]'::jsonb)
         FROM institution.notification o
-       WHERE o.recipient_id = p_user AND o.institution_id = p_institution),
+       WHERE o.recipient_id = e.user_id AND o.institution_id = e.institution_id),
     'messages', (
       SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'conversationId', m.conversation_id, 'conversationKind', c.kind, 'sentAt', m.created_at,
@@ -206,7 +206,9 @@ AS $$
              ORDER BY m.created_at, m.id), '[]'::jsonb)
         FROM institution.conversation_message m
         JOIN institution.conversation c ON c.id = m.conversation_id AND c.institution_id = m.institution_id
-       WHERE m.sender_id = p_user AND m.institution_id = p_institution))
+       WHERE m.sender_id = e.user_id AND m.institution_id = e.institution_id))
+    FROM app.my_data_export e
+   WHERE e.id = p_export
 $$;
 
 -- The one-time link: the SHA-256 of the token lets an open export through
@@ -232,11 +234,11 @@ BEGIN
   END IF;
   UPDATE app.my_data_export e SET status = 'downloaded', downloaded_at = pg_catalog.now(), token_hash = NULL
    WHERE e.id = v_row.id;
-  RETURN QUERY SELECT v_row.id, v_row.requested_at, app.my_data_export_contents(v_row.user_id, v_row.institution_id);
+  RETURN QUERY SELECT v_row.id, v_row.requested_at, app.my_data_export_contents(v_row.id);
 END
 $$;
 
-REVOKE ALL ON FUNCTION app.request_my_data_export(bytea), app.my_data_export_contents(uuid, uuid),
+REVOKE ALL ON FUNCTION app.request_my_data_export(bytea), app.my_data_export_contents(uuid),
   app.consume_my_data_export(bytea) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.request_my_data_export(bytea), app.consume_my_data_export(bytea) TO ductus_app;
 
@@ -250,7 +252,7 @@ REVOKE CREATE ON SCHEMA settings FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.consume_my_data_export(bytea);
-DROP FUNCTION app.my_data_export_contents(uuid, uuid);
+DROP FUNCTION app.my_data_export_contents(uuid);
 DROP FUNCTION app.request_my_data_export(bytea);
 -- squawk-ignore require-concurrent-index-deletion
 DROP INDEX settings.change_personal_user;

@@ -56,7 +56,7 @@ SELECT is(
     WHERE p.proname IN ('request_my_data_export', 'consume_my_data_export', 'my_data_export_contents')
       AND p.pronamespace = 'app'::regnamespace),
   'app.consume_my_data_export(bytea) ductus_identity true true, '
-  || 'app.my_data_export_contents(uuid,uuid) ductus_identity true true, '
+  || 'app.my_data_export_contents(uuid) ductus_identity true true, '
   || 'app.request_my_data_export(bytea) ductus_identity true true',
   'owned by the owner of their tables, SECURITY DEFINER and an empty search_path');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
@@ -76,10 +76,9 @@ SELECT bag_eq(
         AND has_function_privilege(r, p.oid, 'EXECUTE') $$,
   ARRAY['ductus_app app.request_my_data_export(bytea)', 'ductus_app app.consume_my_data_export(bytea)'],
   'the web role asks and uses the link, nobody else anything');
-SELECT is(pg_temp.ask('ana', format('SELECT app.my_data_export_contents(%L, %L)::text', pg_temp.id('dora'),
-                                    pg_temp.id('fak_a'))),
+SELECT is(pg_temp.ask('ana', format('SELECT app.my_data_export_contents(%L)::text', gen_random_uuid())),
   '42501: permission denied for function my_data_export_contents',
-  'the web role cannot read a person''s package by id');
+  'the web role cannot read the package of an export by id');
 SELECT is(pg_temp.ask_as(r, 'ana', 'SELECT count(*)::text FROM app.my_data_export'),
   '42501: permission denied for table my_data_export', r || ' cannot read the requests')
   FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention']) r;
