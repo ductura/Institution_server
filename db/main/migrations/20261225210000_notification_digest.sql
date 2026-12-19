@@ -137,9 +137,12 @@ $$;
 REVOKE ALL ON FUNCTION institution.notification_kind_group(text) FROM PUBLIC;
 
 -- One digest. The notification is its row in the inbox (kind notification_digest, the target and
--- the key its own id); the counts are the numbers of that moment and never change.
+-- the key its own id); the counts are the numbers of that moment and never change. As for
+-- push_delivery, the notification is named by its id only (033: nothing cascades, and
+-- institution.notification has no key of id and institution to pair with); the one function that
+-- writes here writes both rows in one transaction, and the list reads them joined.
 CREATE TABLE institution.notification_digest (
-  notification_id uuid PRIMARY KEY REFERENCES institution.notification (id) ON DELETE CASCADE,
+  notification_id uuid PRIMARY KEY,
   institution_id uuid NOT NULL,
   recipient_id uuid NOT NULL,
   frequency text NOT NULL CHECK (frequency IN ('daily', 'weekly')),

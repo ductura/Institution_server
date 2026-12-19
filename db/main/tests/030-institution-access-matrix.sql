@@ -656,7 +656,7 @@ SELECT bag_eq(
         'mentorship: mentorship_closes_substitutions 17 O',
         -- NF-A-OBAVIJEST-SRV: an announcement to the institution is append-only.
         'institution_announcement: institution_announcement_append_only 27 O', 'institution_announcement: institution_announcement_no_truncate 34 O',
-        -- POST-SRV-SAZETAK: a digest never changes; it goes only with its notification.
+        -- POST-SRV-SAZETAK: a digest never changes.
         'notification_digest: notification_digest_fixed 19 O', 'notification_digest: notification_digest_no_truncate 34 O',
         -- PRISTUP-ODLAZAK-SRV: an offboarding is append-only.
         'person_offboarding: person_offboarding_append_only 27 O', 'person_offboarding: person_offboarding_no_truncate 34 O',
