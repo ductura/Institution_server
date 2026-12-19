@@ -9,10 +9,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   createActorReader,
+  createSecondFactorStatusReader,
   createSettingsWriter,
   createWebAuthnCredentials,
   createWithActor,
   createWorkOpener,
+  totpAuth,
 } from "../../server/database/index.ts";
 import {
   canonicalizeJcs,
@@ -274,6 +276,8 @@ beforeAll(async () => {
     workOpener: createWorkOpener(withActor),
     settingsWriter: createSettingsWriter(withActor),
     webauthnCredentials: createWebAuthnCredentials(withActor),
+    // IDE-2FA-SRV: the TOTP port is lazy and these routes never call it.
+    totp: { ...totpAuth, status: createSecondFactorStatusReader(withActor) },
   };
   server = await startServer({
     host: "127.0.0.1",

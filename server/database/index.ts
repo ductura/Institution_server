@@ -11,6 +11,7 @@ import {
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import { createTotpAuth, type TotpAuth } from "./totp.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
@@ -906,6 +907,15 @@ export {
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createConfirmWebAuthnSession, createOperatorSessionReader } from "./operator-session.ts";
 export type { ConfirmWebAuthnSession, OperatorSessionState } from "./operator-session.ts";
+export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp.ts";
+export type {
+  SecondFactorStatus,
+  SecondFactorStatusReader,
+  TotpUnavailableReason,
+  TotpAuth,
+  TotpRefusal,
+  TotpSecretRow,
+} from "./totp.ts";
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
@@ -1321,6 +1331,7 @@ export { createRegistry, POOLS, type Registry } from "./registry.ts";
 let appWithActor: WithActor | undefined;
 let authOpenSession: OpenSession | undefined;
 let authConfirmWebAuthnSession: ConfirmWebAuthnSession | undefined;
+let authTotp: TotpAuth | undefined;
 let authBackchannelLogout: BackchannelLogout | undefined;
 let authRecordStudyStatus: RecordLoginStudyStatus | undefined;
 let authInstitutionProvisioning: InstitutionProvisioning | undefined;
@@ -1449,6 +1460,22 @@ export const confirmWebAuthnSession: ConfirmWebAuthnSession = async (...input) =
   const pool = registry.pool("auth");
   authConfirmWebAuthnSession ??= createConfirmWebAuthnSession(pool);
   return authConfirmWebAuthnSession(...input);
+};
+
+/** TOTP writes of IDE-2FA-SRV; the ordinary app role cannot confirm a factor. */
+function totpPort(): TotpAuth {
+  // Asked on every call, so that after closePools nothing reaches the pool.
+  const pool = registry.pool("auth");
+  authTotp ??= createTotpAuth(pool);
+  return authTotp;
+}
+export const totpAuth: TotpAuth = {
+  begin: async (...input) => totpPort().begin(...input),
+  secret: async (...input) => totpPort().secret(...input),
+  confirm: async (...input) => totpPort().confirm(...input),
+  fail: async (...input) => totpPort().fail(...input),
+  recover: async (...input) => totpPort().recover(...input),
+  replaceCodes: async (...input) => totpPort().replaceCodes(...input),
 };
 
 /**

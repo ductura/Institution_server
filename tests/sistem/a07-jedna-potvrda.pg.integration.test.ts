@@ -19,9 +19,11 @@ import {
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
   createPendingReceiptStore,
+  createSecondFactorStatusReader,
   createSettingsWriter,
   createWebAuthnCredentials,
   createWorkOpener,
+  totpAuth,
   type WithActor,
 } from "../../server/database/index.ts";
 import {
@@ -124,6 +126,8 @@ function mainOver(withActor: WithActor) {
     workOpener: createWorkOpener(withActor),
     settingsWriter: createSettingsWriter(withActor),
     webauthnCredentials: createWebAuthnCredentials(withActor),
+    // IDE-2FA-SRV: the TOTP port is lazy and these routes never call it.
+    totp: { ...totpAuth, status: createSecondFactorStatusReader(withActor) },
   };
 }
 

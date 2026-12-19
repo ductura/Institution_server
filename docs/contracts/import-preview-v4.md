@@ -26,17 +26,17 @@ Tijelo zahtjeva je isto kao za `work.imports.post`. Prima samo DOCX.
 
 Vrste u `omitted` (WEB ih prikazuje svojim tekstom iz kataloga poruka):
 
-| `omittedKind`  | Značenje za prikaz                                                                |
-| -------------- | --------------------------------------------------------------------------------- |
-| `comment`      | komentari                                                                         |
-| `endnote`      | endnote                                                                           |
-| `equation`     | jednadžbe                                                                         |
-| `field`        | polja (ostaje samo njihov prikazani tekst)                                        |
-| `footnote`     | fusnote koje nisu mogle ostati (u naslovu ili ćeliji tablice, prazne ili preduge) |
-| `headerFooter` | zaglavlja i podnožja                                                              |
-| `image`        | slike i crteži                                                                    |
-| `table`        | tablice prenesene kao odlomci ili ugniježđene tablice spojene u ćeliju            |
-| `textBox`      | okviri teksta                                                                     |
+| `omittedKind`  | Značenje za prikaz                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `comment`      | komentari                                                                                                     |
+| `endnote`      | endnote                                                                                                       |
+| `equation`     | jednadžbe koje nisu postale formule (prazne, prevelike ili samo kao tekst LaTeX-a u naslovu, ćeliji, fusnoti) |
+| `field`        | polja (ostaje samo njihov prikazani tekst)                                                                    |
+| `footnote`     | fusnote koje nisu mogle ostati (u naslovu ili ćeliji tablice, prazne ili preduge)                             |
+| `headerFooter` | zaglavlja i podnožja                                                                                          |
+| `image`        | slike i crteži                                                                                                |
+| `table`        | tablice prenesene kao odlomci ili ugniježđene tablice spojene u ćeliju                                        |
+| `textBox`      | okviri teksta                                                                                                 |
 
 Tablica v4: `rows` je niz redaka jednake širine s čistim tekstom ćelija (prazna ćelija je `""`), `header` je `true` kad je prvi redak u Wordu označen kao zaglavlje, a `merges` (ako postoji) navodi spojene ćelije `{row, column, rowSpan, columnSpan}`.
 
