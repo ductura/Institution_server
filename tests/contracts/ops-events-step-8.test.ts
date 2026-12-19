@@ -208,6 +208,7 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -262,6 +263,7 @@ import {
   createThesisTopicRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
+  createTotpRoutesFor,
   createWebAuthnRoutesFor,
   createWorkAccessRouteFor,
   createWorkCompareRouteFor,
@@ -678,6 +680,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createStudentArchiveRouteFor", () => [createStudentArchiveRouteFor(STAND_IN)]],
   ["createWritingPaceRouteFor", () => [createWritingPaceRouteFor(STAND_IN)]],
+  ["createStudentTaskPlanRoutesFor", () => createStudentTaskPlanRoutesFor(STAND_IN)],
   ["createStudentEnrollmentsRouteFor", () => [createStudentEnrollmentsRouteFor(STAND_IN)]],
   ["createStudentMaterialsRouteFor", () => [createStudentMaterialsRouteFor(STAND_IN)]],
   ["createStudentNotesRoutesFor", () => createStudentNotesRoutesFor(STAND_IN)],
@@ -820,6 +823,10 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   [
     "createWebAuthnRoutesFor",
     () => createWebAuthnRoutesFor({ withActor: STAND_IN, webauthnCredentials: STAND_IN }, null),
+  ],
+  [
+    "createTotpRoutesFor",
+    () => createTotpRoutesFor({ withActor: STAND_IN, totp: STAND_IN }, { key: null }),
   ],
   ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN)]],
   // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.

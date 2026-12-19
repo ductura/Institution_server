@@ -22,6 +22,7 @@
     "lokalno:predaje": "node scripts/lokalno/seed-predaja.ts",
     "demo:ispitni-rokovi": "node scripts/demo/ispitni-rokovi.ts",
     "dev:lazni-server": "node packages/test-fakes/dev-server/main.ts",
+    "traffic:cloudflare": "node scripts/traffic/cloudflare-refresh.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ductus-tests.json",
     "typecheck:prepush": "tsc --noEmit --incremental --tsBuildInfoFile .local/tsbuildinfo/main.tsbuildinfo && tsc --noEmit -p tsconfig.ductus-tests.json --incremental --tsBuildInfoFile .local/tsbuildinfo/tests.tsbuildinfo",
     "backup:create": "node scripts/operations/backup/backup.ts",

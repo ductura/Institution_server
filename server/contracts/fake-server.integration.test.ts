@@ -322,7 +322,9 @@ describe("fake server over HTTP", () => {
     // STUDIO-13-SRV: eight POST routes (teacher.prep, student.prep, teacher.two-mentors,
     // teacher.reading-note, teacher.agreement, student.agreement, teacher.group-guides and
     // student.group-guide-step) five framing vectors each.
-    expect(VECTORS.length - overHttp.length).toBe(1778);
+    // IDE-2FA-SRV: the five TOTP POST routes five each.
+    // SRV-STU-PLAN: student.assignment-plan.put five framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(1808);
     expect(
       VECTORS.filter(
         (v) =>

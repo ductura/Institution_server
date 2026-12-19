@@ -49,6 +49,7 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -273,6 +274,7 @@ import {
   createReturnForRevisionRoutesFor,
   createAcknowledgmentRouteFor,
   createWebAuthnRoutesFor,
+  createTotpRoutesFor,
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
   createSubmissionRouteFor,
@@ -299,6 +301,7 @@ import {
   createLayers,
   createOperatorPolicyFor,
   operatorNetworkProblems,
+  cloudflareOperatorProblems,
   createMetricsSampling,
   createShutdownCoordinator,
   createHealthRoute,
@@ -320,6 +323,8 @@ import {
   createWorkAccommodationRoutesFor,
   actionRecorderFor,
   teachingRecordFor,
+  parseTotpKey,
+  totpKeyProblems,
 } from "./http/index.ts";
 import {
   deploymentProblems,
@@ -370,9 +375,14 @@ installUncaughtCapture(
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
 //    DUCTURA_EDGE_IP_KEY (one or two keys of at least 32 UTF-8 bytes) is
 //    optional; unset, the web server's signed client address is never read
-//    (SRV-IP-LANAC).
+//    (SRV-IP-LANAC). TRUSTED_PROXIES with cloudflare and a non-empty
+//    OPERATOR_ALLOWED_NETWORKS start only with DUCTURA_EDGE_IP_KEY
+//    (POGON-CLOUDFLARE-PROXY-SRV).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
+// IDE-2FA-SRV: parsed once; a malformed key is a startup problem (below),
+// a missing one answers 503 on the TOTP routes that need it.
+const TOTP_KEY = parseTotpKey(process.env.DUCTURA_TOTP_KEY);
 const rateLimitConfig = readRateLimitConfig(process.env);
 // SRV-NAT-POLITIKA: one policy for the early check and the route check; no
 // DUCTURA_RATE_LIMIT_EGRESS_POLICY is the base limiter alone.
@@ -383,6 +393,11 @@ const problems = [
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
   ...operatorNetworkProblems(process.env),
+  ...cloudflareOperatorProblems({
+    trustedProxies: process.env.TRUSTED_PROXIES,
+    operatorNetworks: process.env.OPERATOR_ALLOWED_NETWORKS,
+    edgeIpKey: process.env.DUCTURA_EDGE_IP_KEY,
+  }),
   ...cloudImportProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
@@ -404,6 +419,7 @@ const problems = [
   ...(EDGE_IP_KEYS === null
     ? ["DUCTURA_EDGE_IP_KEY is not one or two keys of at least 32 bytes"]
     : []),
+  ...totpKeyProblems(process.env),
 ];
 
 // 2. Databases. Building the registry opens nothing: server/database connects
@@ -502,6 +518,11 @@ async function main(): Promise<void> {
   // SIG-OPERATER-TRAG: the audit trail of the operator paths and of the
   // settings of institution, network security and system, one trail for every route that needs it.
   const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
+  // IDE-2FA-SRV: the TOTP routes; a missing key answers 503 where it is needed.
+  const totpOptions = {
+    key: TOTP_KEY instanceof Buffer ? TOTP_KEY : null,
+    ...(consoleLog.log === undefined ? {} : { log: consoleLog.log }),
+  };
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
   const recordTeaching = teachingRecordFor(
     databases.main.actorReader,
@@ -592,6 +613,7 @@ async function main(): Promise<void> {
       createStudentArchiveRouteFor(databases.main),
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
+      ...createStudentTaskPlanRoutesFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
@@ -777,6 +799,7 @@ async function main(): Promise<void> {
       createAcknowledgmentRouteFor(databases.main),
       // WebAuthn as the second factor of operators, never a way to sign in (S-1E-g, DAN-840; D-09).
       ...createWebAuthnRoutesFor(databases.main, APP_ORIGIN),
+      ...createTotpRoutesFor(databases.main, totpOptions),
       // B-8: the development signer only under NODE_ENV development or test;
       // storage only from EVIDENCE_STORAGE_DOMAINS (503 otherwise); protocol 2
       // only under DUCTUS_EVIDENCE_ASYNC_SIGNING=1 (DAN-821-3).

@@ -74,6 +74,7 @@ export {
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createStudentTaskPlanRoutesFor } from "./student-task-plan/index.ts";
 export { createWritingPaceRouteFor } from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesRoutes,
@@ -574,6 +575,7 @@ export {
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
 export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
+export { cloudflareOperatorProblems } from "../traffic/index.ts";
 export {
   createDeviceLabelReader,
   createIdleMinutesFor,
@@ -837,6 +839,14 @@ export {
   type ProblemReportRouteOptions,
 } from "./support-problem-report.ts";
 export { createProblemReportsRouteFor } from "./problem-report/index.ts";
+export {
+  createTotpRoutes,
+  createTotpRoutesFor,
+  parseTotpKey,
+  totpKeyProblems,
+  type TotpFault,
+  type TotpRouteOptions,
+} from "./totp.ts";
 export {
   createWebAuthnRoutes,
   createWebAuthnRoutesFor,

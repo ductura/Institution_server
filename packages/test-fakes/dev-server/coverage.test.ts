@@ -1628,6 +1628,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "auth.second-factor.get": { request: { path: "/api/v1/auth/second-factor", as: "student" } },
+  "auth.totp-enrolment.post": {
+    request: { path: "/api/v1/auth/totp/enrolment", as: "nastavnik", body: {} },
+  },
+  "auth.totp-enrolment-confirm.post": {
+    request: {
+      path: "/api/v1/auth/totp/enrolment/confirm",
+      as: "nastavnik",
+      body: { code: "123456" },
+    },
+  },
+  "auth.totp-verify.post": {
+    request: { path: "/api/v1/auth/totp/verify", as: "nastavnik", body: { code: "123456" } },
+  },
+  "auth.totp-recovery.post": {
+    request: {
+      path: "/api/v1/auth/totp/recovery",
+      as: "nastavnik",
+      body: { code: "ABCD-EFGH-IJKL-MNOP" },
+    },
+  },
+  "auth.totp-recovery-codes.post": {
+    request: { path: "/api/v1/auth/totp/recovery-codes", as: "nastavnik", body: {} },
+  },
   "auth.webauthn-challenge.post": {
     request: {
       path: "/api/v1/auth/webauthn/challenge",
@@ -3334,6 +3358,24 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-writing-pace.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
+  },
+  "student.assignment-plan.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/plan`, as: "student" },
+  },
+  "student.assignment-plan.put": {
+    request: {
+      method: "PUT",
+      path: `${STUDENT_ASSIGNMENT}/plan`,
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        expectedStateVersion: "0",
+        steps: [{ id: "s1", text: "Izmišljeni korak", done: false, day: "2027-01-05" }],
+      },
+    },
+  },
+  "student.assignment-plan-suggestion.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/plan/suggestion?wordGoal=3000`, as: "student" },
   },
   "teacher.assignment-code-tests.get": {
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/code-tests`, as: "nastavnik" },

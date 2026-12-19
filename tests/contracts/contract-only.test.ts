@@ -12,6 +12,7 @@ import { CONTRACT_ONLY, ROUTES } from "../../server/contracts/index.ts";
 import type {
   ActorReader,
   SettingsWriter,
+  TotpAuth,
   WebAuthnCredentials,
 } from "../../server/database/index.ts";
 import {
@@ -152,6 +153,7 @@ import {
   createStudentAssignmentWorkRouteFor,
   createStudentMyAssignmentsRouteFor,
   createStudentAssignmentsProgressRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -171,6 +173,7 @@ import {
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
   createTeacherFastPathRouteFor,
+  createTotpRoutesFor,
   createWebAuthnRoutesFor,
   REFUSING_SIGNER,
   routesOf,
@@ -478,6 +481,7 @@ const NO_MAIN = { ...NO_ACTOR, settingsWriter: NO_WRITER };
 const NO_OPERATOR_LOG = { operatorLog: () => Promise.reject(new Error("no database")) };
 const NO_READER = {} as ActorReader;
 const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredentials };
+const NO_TOTP = { ...NO_ACTOR, totp: {} as TotpAuth & { status: never } };
 const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => string[] }[] = [
   {
     call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
@@ -504,6 +508,15 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createStudentAssignmentsProgressRouteFor(databases.main)",
     ids: ["student.assignment-progress.get"],
     routes: () => [createStudentAssignmentsProgressRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    call: "...createStudentTaskPlanRoutesFor(databases.main)",
+    ids: [
+      "student.assignment-plan.get",
+      "student.assignment-plan.put",
+      "student.assignment-plan-suggestion.get",
+    ],
+    routes: () => createStudentTaskPlanRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "createWritingPaceRouteFor(databases.main)",
@@ -1577,6 +1590,19 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createWebAuthnRoutesFor(NO_WEBAUTHN, null).map((route) => route.contract.id),
   },
   {
+    // IDE-2FA-SRV: TOTP over the auth port, the key parsed once in the entry.
+    call: "createTotpRoutesFor(databases.main, totpOptions)",
+    ids: [
+      "auth.second-factor.get",
+      "auth.totp-enrolment.post",
+      "auth.totp-enrolment-confirm.post",
+      "auth.totp-verify.post",
+      "auth.totp-recovery.post",
+      "auth.totp-recovery-codes.post",
+    ],
+    routes: () => createTotpRoutesFor(NO_TOTP, { key: null }).map((route) => route.contract.id),
+  },
+  {
     // SRV-8E: the teacher's fast path, mounted with SRV-8E and left on the list.
     call: "createTeacherFastPathRouteFor(databases.main, evidenceDeps, process.env)",
     ids: ["teacher.fast-path.post"],
@@ -1787,6 +1813,9 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-work.get",
       "student.my-assignments.get",
       "student.assignment-progress.get",
+      "student.assignment-plan.get",
+      "student.assignment-plan.put",
+      "student.assignment-plan-suggestion.get",
       "student.assignment-writing-pace.get",
       "student.enrollments.get",
       "student.materials.list.get",
@@ -2138,6 +2167,12 @@ describe("routes the entry point mounts itself", () => {
       "auth.webauthn-challenge.post",
       "auth.webauthn-registration.post",
       "auth.webauthn-assertion.post",
+      "auth.second-factor.get",
+      "auth.totp-enrolment.post",
+      "auth.totp-enrolment-confirm.post",
+      "auth.totp-verify.post",
+      "auth.totp-recovery.post",
+      "auth.totp-recovery-codes.post",
       "teacher.fast-path.post",
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
