@@ -3690,6 +3690,66 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
+  "student.assignment-plan-suggestion.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "student.assignment-plan-suggestion.get:query": (() => {
+  const local0 = /^[1-9][0-9]{0,6}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['wordGoal'] !== undefined ? ((typeof value['wordGoal'] === 'string') && local0.test(value['wordGoal'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['wordGoal'].includes(key))
+    )
+  }
+  })(),
+  "student.assignment-plan.get:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "student.assignment-plan.put:params": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "student.assignment-plan.put:body": (() => {
+  const local0 = /^(0|[1-9][0-9]{0,18})$/;
+  const local1 = /^[A-Za-z0-9_-]{1,32}$/;
+  const local2 = /^(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF])){1,120}(?![\s\S])/;
+  const local3 = /^\d{4}-\d{2}-\d{2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['expectedStateVersion'] === 'string') &&
+      local0.test(value['expectedStateVersion']) &&
+      Array.isArray(value['steps']) &&
+      value['steps'].length <= 20 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['id'] === 'string') && local1.test(value['id']) && (typeof value['text'] === 'string') && local2.test(value['text']) && (typeof value['done'] === 'boolean') && (value['day'] !== undefined ? ((typeof value['day'] === 'string') && local3.test(value['day'])) : true) && Object.getOwnPropertyNames(value).every(key => ['id', 'text', 'done', 'day'].includes(key))))) { return false }; return true; })(value['steps']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "student.assignment-profile-tools.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

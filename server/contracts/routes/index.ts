@@ -575,6 +575,19 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
 export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
+} from "./student-task-plan.ts";
+export {
   studentAssignmentWritingPaceGet,
   WRITING_PACE_HISTORY_DAYS,
   WritingPace,
