@@ -142,6 +142,9 @@ SELECT bag_eq(
             ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
             -- F4-PRE-R02-SRV2: the declaration save with the explanation of a mismatch.
             ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)'),
+            -- AI-IZJAVA-UVIJEK-SRV: the save with the reflection and the gate with the form.
+            ('declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)'),
+            ('declaration.submission_gate_for_form(text,bigint,boolean)'),
             -- SRV-F4-EDI-R07: the student's own conversations a declaration can attach.
             ('declaration.list_conversations(uuid)'),
             -- SRV-1503: the owning student's read of the own reconstruction checkpoint.
