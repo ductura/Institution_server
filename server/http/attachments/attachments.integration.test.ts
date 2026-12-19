@@ -49,7 +49,27 @@ afterEach(async () => {
 
 type AttachmentRow = { id: string; storageRef: string; sha256: string };
 
-async function fixture() {
+type Sizes = NonNullable<Parameters<typeof createAttachmentRoutes>[2]>;
+
+/** A faculty image limit of `maxBytes` for every work, or a reader that cannot tell. */
+const imageLimit = (maxBytes: number | "unavailable"): Sizes => ({
+  forDocument: () => Promise.resolve("unavailable"),
+  forImage: () =>
+    Promise.resolve(
+      maxBytes === "unavailable"
+        ? "unavailable"
+        : {
+            kind: "image",
+            maxBytes,
+            ceilingBytes: 5 * 1024 * 1024,
+            configuredBytes: maxBytes,
+            source: "work_type",
+            capped: false,
+          },
+    ),
+});
+
+async function fixture(sizes?: Sizes) {
   const root = await mkdtemp(join(tmpdir(), "ductura-attachments-"));
   directory = root;
   const env: NodeJS.ProcessEnv = {};
@@ -104,13 +124,17 @@ async function fixture() {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createAttachmentRoutes(createAttachments(withActor, { put, read }), {
-      currentActor,
-      currentActorWithInstitution: async (token) => ({
-        ...(await currentActor(token)),
-        institutionSlug: null,
-      }),
-    }),
+    routes: createAttachmentRoutes(
+      createAttachments(withActor, { put, read }),
+      {
+        currentActor,
+        currentActorWithInstitution: async (token) => ({
+          ...(await currentActor(token)),
+          institutionSlug: null,
+        }),
+      },
+      sizes,
+    ),
   });
   const api = `http://127.0.0.1:${running.port}/api/v1`;
   return {
@@ -318,5 +342,31 @@ it("refuses an SVG that cannot be read whole, a DTD, a PNG and more than 512 KiB
   expect((await uploadSvg(Buffer.alloc(512 * 1024 + 1, 0x20))).status).toBe(413);
   expect((await uploadSvg(CLEAN_SVG, READER)).status).toBe(404);
   expect((await uploadSvg(CLEAN_SVG, ENDED)).status).toBe(401);
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("refuses with 413 an SVG whose sanitized bytes are one over the faculty's image limit", async () => {
+  const clean = Buffer.from(CLEAN_SVG);
+  const { uploadSvg, put } = await fixture(imageLimit(clean.length - 1));
+  expect((await uploadSvg(HOSTILE_SVG)).status).toBe(413);
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("stores an SVG whose sanitized bytes are exactly the faculty's limit, though more was sent", async () => {
+  const clean = Buffer.from(CLEAN_SVG);
+  expect(Buffer.byteLength(HOSTILE_SVG)).toBeGreaterThan(clean.length);
+  const { uploadSvg, put } = await fixture(imageLimit(clean.length));
+  expect((await uploadSvg(HOSTILE_SVG)).status).toBe(200);
+  expect(put.mock.calls[0]![1].equals(clean)).toBe(true);
+});
+
+it("keeps 512 KiB as the SVG bound when the faculty allows more", async () => {
+  const { uploadSvg } = await fixture(imageLimit(5 * 1024 * 1024));
+  expect((await uploadSvg(Buffer.alloc(512 * 1024 + 1, 0x20))).status).toBe(413);
+});
+
+it("answers 503 and stores nothing when the faculty's limit cannot be read", async () => {
+  const { uploadSvg, put } = await fixture(imageLimit("unavailable"));
+  expect((await uploadSvg(CLEAN_SVG)).status).toBe(503);
   expect(put).not.toHaveBeenCalled();
 });

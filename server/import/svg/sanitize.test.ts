@@ -260,10 +260,79 @@ describe("cost", () => {
   });
 
   it("checks many uses of a large group without walking it again for each", () => {
-    const input = `<svg ${NS_ATTR}><g id="g">${"<circle/>".repeat(4000)}</g>${'<use href="#g"/>'.repeat(5000)}</svg>`;
+    const input = `<svg ${NS_ATTR}><g id="g">${"<circle/>".repeat(300)}</g>${'<use href="#g"/>'.repeat(5000)}</svg>`;
     const started = performance.now();
     const result = clean(bytes(input));
     expect(performance.now() - started).toBeLessThan(1000);
     expect(result.text.match(/<use /gu)).toHaveLength(SVG_MAX_USES);
+  });
+});
+
+describe("drawing amplification through references", () => {
+  const circles = (n: number) => '<circle r="1"/>'.repeat(n);
+
+  it("refuses a use that reaches a large group through a mask, where no use names a use", () => {
+    const input = svg(
+      `<g id="big">${circles(2000)}</g><mask id="m"><use href="#big"/></mask>` +
+        `<g id="t"><rect width="1" height="1" mask="url(#m)"/></g>` +
+        '<use href="#t"/>'.repeat(SVG_MAX_USES),
+    );
+    expect(sanitizeSvg(input)).toBeUndefined();
+  });
+
+  it("refuses masks nested inside one another, which double what is drawn at each step", () => {
+    let defs = '<mask id="m0"><rect width="1" height="1"/></mask>';
+    for (let i = 1; i <= 30; i++) {
+      defs += `<mask id="m${i}"><rect mask="url(#m${i - 1})"/><rect style="mask:url(#m${i - 1})"/></mask>`;
+    }
+    expect(sanitizeSvg(svg(`<defs>${defs}</defs><rect mask="url(#m30)"/>`))).toBeUndefined();
+  });
+
+  it("refuses a marker drawn on every vertex of a long path", () => {
+    const d = "M0 0" + " L1 1".repeat(2000);
+    const input = svg(
+      `<marker id="k">${circles(200)}</marker><path d="${d}" marker-mid="url(#k)"/>`,
+    );
+    expect(sanitizeSvg(input)).toBeUndefined();
+  });
+
+  it.each([
+    [
+      "masks",
+      '<mask id="a"><rect mask="url(#b)"/></mask><mask id="b"><rect mask="url(#a)"/></mask><rect mask="url(#a)"/>',
+    ],
+    [
+      "gradients",
+      '<linearGradient id="a" href="#b"/><linearGradient id="b" href="#a"/><rect fill="url(#a)"/>',
+    ],
+    ["a clip path naming itself", '<clipPath id="c"><rect clip-path="url(#c)"/></clipPath>'],
+  ])("refuses a reference cycle through %s", (_name, inner) => {
+    expect(sanitizeSvg(svg(inner))).toBeUndefined();
+  });
+
+  it("leaves out pattern, whose tiles a reader repeats by geometry", () => {
+    const result = clean(
+      svg(
+        '<pattern id="p" width="0.001" height="0.001"><circle r="1"/></pattern><rect fill="url(#p)"/>',
+      ),
+    );
+    expect(result.text).not.toContain("<pattern");
+    expect(result.removedParts).toBe(1);
+  });
+
+  it("keeps ordinary arrowheads, clip paths and gradient chains", () => {
+    const result = clean(
+      svg(
+        '<defs><marker id="arrow" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L4 2L0 4z"/></marker>' +
+          '<clipPath id="c"><rect width="50" height="50"/></clipPath>' +
+          '<linearGradient id="base"><stop offset="0" stop-color="#000"/></linearGradient>' +
+          '<linearGradient id="g" href="#base"/></defs>' +
+          '<path d="M0 0L10 10L20 0" marker-end="url(#arrow)" stroke="url(#g)"/>' +
+          '<g clip-path="url(#c)">' +
+          circles(100) +
+          "</g>",
+      ),
+    );
+    expect(result.removedParts).toBe(0);
   });
 });

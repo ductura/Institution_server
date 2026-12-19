@@ -3,7 +3,7 @@
 // bounded depth and attributes, strict UTF-8) and written again from an
 // allow-list: only drawing elements and presentation attributes survive, so
 // nothing in the stored file can run or fetch. Gone are script, foreignObject,
-// image, style sheets, animation (which can rewrite a link), event attributes
+// image, pattern, style sheets, animation (which can rewrite a link), event attributes
 // (on*), every link that is not to an element of the same file (#id), every
 // CSS url() that is not url(#id), CSS escapes, comments, processing
 // instructions, metadata and elements of other namespaces (editor data such
@@ -14,7 +14,11 @@
 // is refused, except the bare public SVG 1.0/1.1 DOCTYPE without an internal
 // subset, which editors write and which is dropped. A `use` may only point to
 // an element without a `use` of its own and there are at most SVG_MAX_USES of
-// them, so one small file cannot ask a reader to draw millions of copies.
+// them. Every other way to draw one element many times is bounded too: pattern
+// (whose tiles depend on geometry) is left out, and what a reader would draw,
+// counting each reference (use, url(#id) in fill, stroke, clip-path, mask or a
+// marker per vertex, a gradient's href) at the cost of what it names, is at
+// most SVG_MAX_DRAWN; a reference cycle refuses the file.
 // Refusals carry no part of the input. Sanitizing the output again gives the
 // same bytes and removes nothing.
 import { decodeStrictUtf8 } from "../../domain/index.ts";
@@ -26,6 +30,14 @@ export const SVG_MAX_BYTES = 512 * 1024;
 export const SVG_MAX_ELEMENTS = 10_000;
 /** `use` elements kept in the output. */
 export const SVG_MAX_USES = 256;
+/**
+ * Elements a reader may have to draw, with every reference (use, url(#id) in a fill,
+ * stroke, clip-path, mask or marker, a gradient's href) counted at the cost of what it
+ * names, and a marker once per vertex of the shape that carries it.
+ */
+export const SVG_MAX_DRAWN = 100_000;
+/** References followed inside one another before the file is refused. */
+const MAX_REFERENCE_DEPTH = 256;
 /** The longest side, in user units rounded up, recorded as the natural size. */
 const MAX_SIDE = 20_000;
 const LIMITS = { maxDepth: 64, maxAttributes: 64 } as const;
@@ -67,7 +79,6 @@ const ELEMENTS = new Set([
   "stop",
   "clipPath",
   "mask",
-  "pattern",
   "marker",
 ]);
 /** Elements whose text is drawn or read; text elsewhere is only layout space. */
@@ -75,7 +86,7 @@ const TEXT_ELEMENTS = new Set(["text", "tspan", "textPath", "title", "desc"]);
 /** A link is dropped, its drawing kept. */
 const UNWRAPPED = new Set(["a"]);
 /** Elements that may point to another element of the same file. */
-const HREF_ELEMENTS = new Set(["use", "linearGradient", "radialGradient", "pattern", "textPath"]);
+const HREF_ELEMENTS = new Set(["use", "linearGradient", "radialGradient", "textPath"]);
 
 /** Presentation properties, allowed as attributes and as declarations in style. */
 const PRESENTATION = new Set([
@@ -149,9 +160,6 @@ const GEOMETRY = new Set([
   "gradientUnits",
   "gradientTransform",
   "spreadMethod",
-  "patternUnits",
-  "patternContentUnits",
-  "patternTransform",
   "clipPathUnits",
   "maskUnits",
   "maskContentUnits",
@@ -212,6 +220,38 @@ type Out = {
 };
 
 class TooLarge extends Error {}
+
+const MARKER_PROPERTIES = new Set(["marker-start", "marker-mid", "marker-end"]);
+/** The shapes a marker is drawn on, once per vertex. */
+const MARKED = new Set(["path", "line", "polyline", "polygon"]);
+const URL_ID = /url\(\s*["']?#([A-Za-z_][A-Za-z0-9_.:-]{0,255})/gu;
+const NUMBER_TOKEN = /[0-9]+(?:\.[0-9]*)?|\.[0-9]+/gu;
+
+/** The ids a node names, each with whether it names a marker. */
+function referencesOf(node: Out): { id: string; marker: boolean }[] {
+  const found: { id: string; marker: boolean }[] = [];
+  const urls = (value: string, marker: boolean) => {
+    for (const match of value.matchAll(URL_ID)) found.push({ id: match[1]!, marker });
+  };
+  for (const [name, value] of node.attributes) {
+    if (name === "href") found.push({ id: value.slice(1), marker: false });
+    else if (name === "style") {
+      for (const declaration of value.split(";")) {
+        const colon = declaration.indexOf(":");
+        urls(declaration.slice(colon + 1), MARKER_PROPERTIES.has(declaration.slice(0, colon)));
+      }
+    } else urls(value, MARKER_PROPERTIES.has(name));
+  }
+  return found;
+}
+
+/** An upper bound on the vertices of a shape: one per two numbers of its geometry. */
+function verticesOf(node: Out): number {
+  if (!MARKED.has(node.name)) return 0;
+  if (node.name === "line") return 2;
+  const geometry = node.attributes.find(([name]) => name === "d" || name === "points")?.[1];
+  return Math.ceil((geometry?.match(NUMBER_TOKEN)?.length ?? 0) / 2) + 1;
+}
 
 const safeValue = (value: string): boolean => !UNSAFE_VALUE.test(value.replace(LOCAL_URL, ""));
 
@@ -408,6 +448,42 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
       (child) => typeof child === "string" || !dropped.has(child),
     );
     parent.children.splice(0, parent.children.length, ...kept);
+  }
+
+  // What a reader would draw: each element once, plus, for every reference, the cost of
+  // what it names (a marker once per vertex). Worked out once per element, so linear in
+  // elements and references. A reference that leads back to where it started is a
+  // cycle; it, a chain deeper than MAX_REFERENCE_DEPTH or more than SVG_MAX_DRAWN in
+  // all refuse the file. Nested paint servers, masks, clip paths and markers can then
+  // not multiply a small file into millions of drawn elements.
+  const drawn = new Map<Out, number>();
+  const open = new Set<Out>();
+  const costOf = (node: Out): number => {
+    const known = drawn.get(node);
+    if (known !== undefined) return known;
+    if (open.has(node) || open.size >= MAX_REFERENCE_DEPTH) throw new TooLarge();
+    open.add(node);
+    let total = 1;
+    for (const child of node.children) {
+      if (typeof child !== "string") total += costOf(child);
+      if (total > SVG_MAX_DRAWN) throw new TooLarge();
+    }
+    const vertices = verticesOf(node);
+    for (const { id, marker } of referencesOf(node)) {
+      const named = ids.get(id);
+      if (named === undefined) continue;
+      total += costOf(named) * (marker ? vertices : 1);
+      if (total > SVG_MAX_DRAWN) throw new TooLarge();
+    }
+    open.delete(node);
+    drawn.set(node, total);
+    return total;
+  };
+  try {
+    costOf(root);
+  } catch (error) {
+    if (error instanceof TooLarge) return undefined;
+    throw error;
   }
 
   const bytes = Buffer.from(serialize(root, true), "utf8");

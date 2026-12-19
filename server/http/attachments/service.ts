@@ -119,7 +119,13 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
      * SLIKA-SVG-SRV: only the sanitized file is stored, hashed and answered, never the
      * bytes received. A file that is not one whole SVG within the bounds is invalid_input.
      */
-    async uploadSvg(token: string, assignmentId: string, svgBase64: string) {
+    async uploadSvg(
+      token: string,
+      assignmentId: string,
+      svgBase64: string,
+      /** The faculty's image limit; the stored (sanitized) bytes fit min(this, 512 KiB). */
+      maxBytes: number = WORK_ATTACHMENT_SVG_MAX_BYTES,
+    ) {
       const received = Buffer.from(svgBase64, "base64");
       if (received.length > WORK_ATTACHMENT_SVG_MAX_BYTES) {
         return { status: "body_too_large" } as const;
@@ -127,6 +133,9 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       if (received.toString("base64") !== svgBase64) return { status: "invalid_input" } as const;
       const svg = sanitizeSvg(received);
       if (svg === undefined) return { status: "invalid_input" } as const;
+      if (svg.bytes.length > Math.min(maxBytes, WORK_ATTACHMENT_SVG_MAX_BYTES)) {
+        return { status: "body_too_large" } as const;
+      }
       const stored = await store(token, assignmentId, svg.bytes, {
         mediaType: SVG,
         pixelWidth: svg.pixelWidth,

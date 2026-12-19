@@ -45,6 +45,7 @@ const REFUSALS = new Map<string, number>([
   ["not_found", 404],
   ["invalid_input", 422],
   ["body_too_large", 413],
+  ["unavailable", 503],
 ]);
 
 type Attachments = ReturnType<typeof createAttachments>;
@@ -170,10 +171,14 @@ export function createAttachmentRoutes(
       },
     ),
     readRoute(workAttachmentGet, attachments, (a, token, id) => a.read(token, id)),
-    // SLIKA-SVG-SRV: an SVG is sanitized before it is stored; its own two routes.
-    uploadRoute(workAttachmentSvgPost, attachments, actors, (a, token, work, body) =>
-      a.uploadSvg(token, work, (body as { svgBase64: string }).svgBase64),
-    ),
+    // SLIKA-SVG-SRV: an SVG is sanitized before it is stored; its own two routes. The
+    // faculty's image limit for the work type holds for it too, on the sanitized bytes
+    // (what is stored), and never above the SVG bound of 512 KiB.
+    uploadRoute(workAttachmentSvgPost, attachments, actors, async (a, token, work, body) => {
+      const limit = await sizes.forImage(token, work);
+      if (limit === "unavailable") return { status: "unavailable" };
+      return a.uploadSvg(token, work, (body as { svgBase64: string }).svgBase64, limit.maxBytes);
+    }),
     readRoute(workAttachmentSvgGet, attachments, (a, token, id) => a.readSvg(token, id)),
   ];
 }
