@@ -471,6 +471,8 @@ describe("textReplayerOf: the commit's step check (F4S-08)", () => {
     expect(textReplayerOf(3)?.transactionFormat).toBe("ductus-edit-steps-v3");
     // KR-V4-SRV: a v4 work's steps are checked at the commit too.
     expect(textReplayerOf(4)?.transactionFormat).toBe("ductus-edit-steps-v4");
-    for (const version of [0, 5, 1.5, Number.NaN]) expect(textReplayerOf(version)).toBeNull();
+    // ED-OGL-POPISI-SRV-2: a v5 work reads ductus-edit-steps-v5.
+    expect(textReplayerOf(5)?.transactionFormat).toBe("ductus-edit-steps-v5");
+    for (const version of [0, 6, 1.5, Number.NaN]) expect(textReplayerOf(version)).toBeNull();
   });
 });

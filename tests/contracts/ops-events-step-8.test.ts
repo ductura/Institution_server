@@ -654,7 +654,7 @@ const CONTRACT_PATHS: ReadonlySet<string> = new Set(ROUTES.map((r) => r.path));
  */
 const STAND_IN = {} as never;
 // An ordered list, not a record: the entry point calls one factory twice
-// (createSubmissionRouteFor, protocol 1, 2 and 3). F4-SYNC-SRV: the table of the
+// (createSubmissionRouteFor, protocol 1, 2, 3 and 4). F4-SYNC-SRV: the table of the
 // migration base, where many more areas are mounted than on main.
 const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createHealthRoute", () => [createHealthRoute({ health: STAND_IN, serverVersion: "0.0.0" })]],
@@ -884,6 +884,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 3)]],
+  ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 4)]],
   ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],
   ["createProfileToolsRoutesFor", () => createProfileToolsRoutesFor(STAND_IN)],
   ["createDeclarationQuestionRoutesFor", () => createDeclarationQuestionRoutesFor(STAND_IN)],

@@ -89,10 +89,16 @@ export type EvidenceEventV2 = {
 export const EVIDENCE_TRANSACTION_FORMAT_V4 = "ductus-edit-steps-v4" as const;
 
 /**
+ * The step format of a work of document v5 (docs/contracts/document-schema-v5.md
+ * §9, ED-OGL-POPISI-SRV-2), read by the document's own `parseEditSteps`.
+ */
+export const EVIDENCE_TRANSACTION_FORMAT_V5 = "ductus-edit-steps-v5" as const;
+
+/**
  * The step formats a segment may name (SRV-7F, SRV-10E): `ductus-edit-steps-v1`,
  * `ductus-edit-steps-v3` of a work of document v3 (docs/contracts/
- * document-schema-v3.md §5 t. 7, §7) and `ductus-edit-steps-v4` of a work of
- * document v4. Which of them a work takes is the server's acceptance's to
+ * document-schema-v3.md §5 t. 7, §7), `ductus-edit-steps-v4` of a work of
+ * document v4 and `ductus-edit-steps-v5` of a work of document v5. Which of them a work takes is the server's acceptance's to
  * decide against the version of the work's revision 0, with
  * `evidenceTransactionFormatOfWork`, never this check's.
  * `ductus-edit-steps-v2` is not taken here yet.
@@ -101,6 +107,7 @@ export const EVIDENCE_TRANSACTION_FORMATS = [
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
   EVIDENCE_TRANSACTION_FORMAT_V4,
+  EVIDENCE_TRANSACTION_FORMAT_V5,
 ] as const;
 
 export type EvidenceTransactionFormat = (typeof EVIDENCE_TRANSACTION_FORMATS)[number];
@@ -144,12 +151,13 @@ const FORMAT_OF_WORK: ReadonlyMap<unknown, EvidenceTransactionFormat> = new Map<
   [2, EDIT_STEP_FORMAT_V1],
   [3, EDIT_STEP_FORMAT_V3],
   [4, EVIDENCE_TRANSACTION_FORMAT_V4],
+  [5, EVIDENCE_TRANSACTION_FORMAT_V5],
 ]);
 
 /**
  * The step format a work takes, by the document version of its revision 0:
- * `ductus-edit-steps-v1` for v1 and v2, `-v3` for v3 and `-v4` for v4. Any
- * other version takes none (`null`), so a segment of it is refused.
+ * `ductus-edit-steps-v1` for v1 and v2, `-v3` for v3, `-v4` for v4 and `-v5`
+ * for v5. Any other version takes none (`null`), so a segment of it is refused.
  */
 export function evidenceTransactionFormatOfWork(
   schemaVersion: unknown,

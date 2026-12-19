@@ -32,6 +32,7 @@ import {
   REVISION_ZERO_V2_JCS,
   REVISION_ZERO_V3_JCS,
   REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V5_JCS,
   sheetRevisionZeroDocument,
   SLIDES_REVISION_ZERO_JCS,
   verifyCanonicalEvidencePayloadV2,
@@ -204,6 +205,8 @@ function revisionZeroOf(kind: "text" | "slides" | "spreadsheet", version: number
   if (version === 3) return REVISION_ZERO_V3_JCS;
   // KR-V4-SRV: a work opened at the v4 revision 0 is checked from it too.
   if (version === 4) return REVISION_ZERO_V4_JCS;
+  // ED-OGL-POPISI-SRV-2: and a work at the v5 revision 0 from that one.
+  if (version === 5) return REVISION_ZERO_V5_JCS;
   return null;
 }
 
@@ -321,14 +324,15 @@ async function prepareAndCommit(
   } else {
     // SRV-7F, SRV-10E (contract v3 §5 t. 7, §7; v4 §9 t. 9): the step format is
     // the work's, judged against its revision 0: ductus-edit-steps-v1 on a v1 or
-    // v2 work, -v3 only on a v3 work and -v4 only on a v4 work; none takes another.
+    // v2 work, -v3 only on a v3 work, -v4 only on a v4 work and -v5 only on a v5
+    // work (ED-OGL-POPISI-SRV-2); none takes another.
     const stepFormat = evidenceTransactionFormatOfWork(context.documentSchemaVersion);
     if (stepFormat === null || s.captureContext.transactionFormat !== stepFormat) {
       return { status: "invalid" };
     }
 
     // t. 3.4: the snapshot is the document the segment ends in, of schema 1 to
-    // 4, and of the work's own version (SRV-7F, SRV-10E): refused here, before
+    // 5, and of the work's own version (SRV-7F, SRV-10E): refused here, before
     // storage, as the database would refuse it at the end (document v2 §7 t. 4).
     const snapshot = await verifyVersionedDocumentSnapshot(document);
     if (!snapshot.ok) return { status: snapshot.reason };

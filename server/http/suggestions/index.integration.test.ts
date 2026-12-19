@@ -328,16 +328,22 @@ describe("versioned suggestions through their HTTP routes", () => {
   // Property order is JCS, including mark attributes and atom fields.
   const document = (version: number, replacement: string) =>
     JSON.stringify({
-      ...(version === 4 ? { cover: { place: "Izmišljeni grad" } } : {}),
+      ...(version >= 4 ? { cover: { place: "Izmišljeni grad" } } : {}),
       nodes: [
         {
+          // ED-OGL-POPISI-SRV-2: v5 adds an aligned paragraph and a strike mark.
+          ...(version === 5 ? { align: "justify" } : {}),
           children: [
             { marks: [], text: "Izmišljeni grad ima ", type: "text" },
             ...(version >= 3 ? [{ text: "Izmišljena bilješka.", type: "footnote" }] : []),
             {
               marks:
-                version === 4
-                  ? ["underline", { href: "https://izmisljeno.invalid/izvor", type: "link" }]
+                version >= 4
+                  ? [
+                      "underline",
+                      ...(version === 5 ? ["strike"] : []),
+                      { href: "https://izmisljeno.invalid/izvor", type: "link" },
+                    ]
                   : ["bold"],
               text: replacement,
               type: "text",
@@ -353,7 +359,7 @@ describe("versioned suggestions through their HTTP routes", () => {
     });
   const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
-  it.each([2, 3, 4])(
+  it.each([2, 3, 4, 5])(
     "creates and accepts v%i, recording the exact canonical before/after hashes",
     async (version) => {
       const before = document(version, "tri trga");
@@ -397,13 +403,14 @@ describe("versioned suggestions through their HTTP routes", () => {
     },
   );
 
+  // v5 is known since ED-OGL-POPISI-SRV-2, so the unknown version is 6.
   it.each(["wrong hash", "noncanonical", "unknown version", "crossed atom"])(
     "rolls back a v4 create and accept with %s",
     async (failure) => {
       let before = document(4, "tri trga");
       if (failure === "noncanonical") before = ` ${before}`;
       if (failure === "unknown version")
-        before = before.replace('"schemaVersion":4', '"schemaVersion":5');
+        before = before.replace('"schemaVersion":4', '"schemaVersion":6');
       if (failure === "crossed atom") {
         const doc = JSON.parse(before) as { nodes: { children: unknown[] }[] };
         doc.nodes[0]!.children.splice(

@@ -103,6 +103,33 @@ describe("appendDocxV4", () => {
     });
   });
 
+  // ED-OGL-POPISI-SRV-2: a v5 work takes the v4 fragment and stays v5; a v3
+  // work and a v5 fragment are refused (the import still builds v4 only).
+  it("appends the V4 fragment to a v5 work, which stays v5", async () => {
+    const base = {
+      ...baseDocument,
+      schemaVersion: 5,
+      nodes: [{ ...baseParagraph, align: "center", indent: 1 }],
+    };
+    const result = await appendDocxV4(pinned(base));
+    expect(result.ok && result.document).toEqual({
+      ...base,
+      nodes: [...base.nodes, importedParagraph, importedTable],
+    });
+    expect(result.ok && JSON.parse(result.finalDocumentCanonical).schemaVersion).toBe(5);
+  });
+
+  it("refuses a v3 base and a v5 fragment", async () => {
+    const v3 = { schemaVersion: 3, nodes: [baseParagraph], sources: [] };
+    expect(await appendDocxV4(pinned(v3))).toEqual({ ok: false, reason: "invalid_base" });
+    const v5Base = { ...baseDocument, schemaVersion: 5 };
+    const v5Fragment = { ...importedDocument, schemaVersion: 5 };
+    expect(await appendDocxV4(pinned(v5Base, v5Fragment))).toEqual({
+      ok: false,
+      reason: "invalid_artifact",
+    });
+  });
+
   it("rejects a stale base hash and refuses a noncanonical base with a matching hash", async () => {
     const input = pinned();
     expect(
