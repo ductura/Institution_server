@@ -26,6 +26,9 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const files = walk(ROOT).filter((file) => file !== SELF);
+// Searches over the whole tree read and parse many files; a slow CI shard
+// exceeded the default 5 s timeout, so they state their own.
+const TREE_SEARCH_TIMEOUT_MS = 30_000;
 const own = files.filter((f) => f.startsWith("server/external/isvu/") && !f.endsWith(".test.ts"));
 
 const NETWORK_MODULE = /node:(?:https?|http2|net|tls|dgram|dns|worker_threads|child_process)\b/u;
@@ -69,15 +72,23 @@ describe("no real ISVU in this repo", () => {
     expect(found).toEqual([]);
   });
 
-  it("no source file names an ISVU or Studomat address", () => {
-    const found = files.filter((file) => ISVU_HOST.test(readFileSync(join(ROOT, file), "utf8")));
-    expect(found).toEqual([]);
-  });
+  it(
+    "no source file names an ISVU or Studomat address",
+    () => {
+      const found = files.filter((file) => ISVU_HOST.test(readFileSync(join(ROOT, file), "utf8")));
+      expect(found).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
-  it("no package.json depends on an ISVU or Studomat package", () => {
-    const found = files
-      .filter((file) => file.endsWith("package.json"))
-      .filter((file) => ISVU_PACKAGE.test(readFileSync(join(ROOT, file), "utf8")));
-    expect(found).toEqual([]);
-  });
+  it(
+    "no package.json depends on an ISVU or Studomat package",
+    () => {
+      const found = files
+        .filter((file) => file.endsWith("package.json"))
+        .filter((file) => ISVU_PACKAGE.test(readFileSync(join(ROOT, file), "utf8")));
+      expect(found).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 });
