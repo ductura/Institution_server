@@ -1,0 +1,17 @@
+# studio-mentoring
+
+HTTP edge of five small channels of mentoring (STUDIO-13-SRV, "Ductura Studio 60" functions 20, 25, 39, 40 and 42), over the port `createStudioMentoring` (`server/database/studio-mentoring`):
+
+| Function                    | Routes                                                                                                                                                                                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 20 preparation for a review | `work.prep.get` `/api/v1/works/{documentId}/prep`, `teacher.prep.post` `/api/v1/teacher/works/{documentId}/prep`, `student.prep.post` `/api/v1/student/works/{documentId}/prep`                                                                                             |
+| 25 two mentors              | `teacher.two-mentors.get`, `teacher.two-mentors.post` `/api/v1/teacher/works/{documentId}/two-mentors`                                                                                                                                                                      |
+| 40 reading perspectives     | `work.reading-notes.get` `/api/v1/works/{documentId}/reading-notes`, `teacher.reading-note.post` `/api/v1/teacher/works/{documentId}/reading-notes`                                                                                                                         |
+| 42 follow-up of agreements  | `work.agreements.get`, `teacher.agreement.post`, `student.agreement.post` on `.../works/{documentId}/agreements`                                                                                                                                                            |
+| 39 guide for a group        | `teacher.group-guides.get`, `teacher.group-guides.post` `/api/v1/teacher/assignments/{assignmentId}/group-guides`, `student.group-guides.get` `/api/v1/student/assignments/{assignmentId}/group-guides`, `student.group-guide-step.post` `.../group-guides/{guideId}/steps` |
+
+- The edge checks only the session cookie (401), the ids of the path (one that is not an id is 404), and for a POST the media type (415), the bounded body (400) and its shape and text rule (422: NFC, no control character but newline and tab, no bidi control, no U+0000). Then it calls the port.
+- Who may, whose turn it is and which revision was seen are decided by the database alone (pgTAP `db/main/tests/403-studio-mentoring.sql`). Everyone without the relation gets the same 404 as for a work or assignment that is not there (C-23): the student on the two mentors, a teacher on the marks of a guide, a stranger everywhere. A step out of turn or from a stale tab is 409.
+- The reads group the rows (rounds, proposals) and name each state from the last step; no name and no time is ever sent. A reading the contract does not allow is 503, never sent half-checked. A throw from the port is 503 and is reported.
+
+Tests: `index.integration.test.ts` checks the edge over a fake port against the contract vectors. `studio-mentoring.pg.integration.test.ts` runs the routes, the port and the RPCs together on PostgreSQL.
