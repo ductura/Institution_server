@@ -11,7 +11,7 @@
  * src/domain/notice/fingerprint.ts), held equal to it by
  * acknowledgment-body.test.ts until that copied file loads here.
  */
-export const NOTICE_TEMPLATE_VERSION = 1;
+export const NOTICE_TEMPLATE_VERSION = 2;
 
 export type AcknowledgmentBody = { versionNo: number; fingerprint: string };
 
