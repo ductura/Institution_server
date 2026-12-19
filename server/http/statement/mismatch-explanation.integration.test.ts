@@ -82,6 +82,7 @@ it.each(["declaration-v2", "declaration-v3"])(
       body: BODY,
       answer: null,
       explanation: EXPLANATION,
+      reflection: null,
     });
   },
 );
@@ -97,6 +98,7 @@ it.each([
     body: BODY,
     answer: null,
     explanation: null,
+    reflection: null,
   });
 });
 

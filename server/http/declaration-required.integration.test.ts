@@ -51,17 +51,18 @@ let running: Running | undefined;
 const calls: unknown[][] = [];
 let reply: () => Promise<unknown> = async () => ({ status: "not_found" });
 
-async function start(): Promise<string> {
+async function start(form = false): Promise<string> {
   const port = {
     read: (...args: unknown[]) => (calls.push(["read", ...args]), reply()),
     set: (...args: unknown[]) => (calls.push(["set", ...args]), reply()),
+    requireForForm: async (...args: unknown[]) => (calls.push(["requireForForm", ...args]), true),
   } as unknown as DeclarationRequiredSwitch;
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createDeclarationRequiredRoutes(port),
+    routes: createDeclarationRequiredRoutes(port, async () => form),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
@@ -150,5 +151,52 @@ describe("the teacher's switch", () => {
       headers: teacher,
     });
     expect(got.status).toBe(503);
+  });
+
+  // AI-IZJAVA-UVIJEK-SRV: an institution that publishes a declaration form.
+  const TOKEN = "izmisljeni-token-nastavnika-000000000000001";
+  it("with a form, GET makes the declaration required first", async () => {
+    reply = async () => ({ status: "read", required: true, changedAt: null });
+    const base = await start(true);
+    const got = await fetch(`${base}/teacher/assignments/${ID}/declaration-required`, {
+      headers: teacher,
+    });
+    expect(await got.json()).toEqual({ required: true, changedAt: null });
+    expect(calls).toEqual([
+      ["requireForForm", TOKEN, ID],
+      ["read", TOKEN, ID],
+    ]);
+  });
+
+  it("with a form, the teacher cannot turn it off: 422 and nothing set", async () => {
+    reply = async () => ({ status: "read", required: true, changedAt: null });
+    const base = await start(true);
+    const got = await put(base, ID, '{"required":false}');
+    expect(got.status).toBe(422);
+    expect(calls).toEqual([["read", TOKEN, ID]]);
+  });
+
+  it("with a form, anyone but the teacher still reads 404 for false", async () => {
+    reply = async () => ({ status: "not_found" });
+    const base = await start(true);
+    expect((await put(base, ID, '{"required":false}')).status).toBe(404);
+    expect(calls).toEqual([["read", TOKEN, ID]]);
+  });
+
+  it("with a form, true makes it required and is set as before", async () => {
+    reply = async () => ({ status: "read", required: true, changedAt: null });
+    const base = await start(true);
+    expect((await put(base, ID, '{"required":true}')).status).toBe(200);
+    expect(calls).toEqual([
+      ["requireForForm", TOKEN, ID],
+      ["set", TOKEN, ID, true],
+    ]);
+  });
+
+  it("without a form, false is set as before", async () => {
+    reply = async () => ({ status: "read", required: false, changedAt: null });
+    const base = await start();
+    expect((await put(base, ID, '{"required":false}')).status).toBe(200);
+    expect(calls).toEqual([["set", TOKEN, ID, false]]);
   });
 });

@@ -195,6 +195,15 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // up to its throughSeq; the read writes the 'declaration' access-log row.
     callers: ["server/database/teacher-declaration/conversation.ts"],
   },
+  {
+    fn: "app.teacher_declaration_reflection",
+    returns: "content",
+    surfaces: ["declaration"],
+    proof: "db/main/tests/413-declaration-always-reflection.sql",
+    // AI-IZJAVA-UVIJEK-SRV: the student's optional reflection bound with the declaration, read in
+    // the same transaction as app.teacher_declaration; the read writes the 'declaration' row.
+    callers: ["server/database/teacher-declaration/index.ts"],
+  },
 ];
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
@@ -231,7 +240,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "declaration.submission_gate",
     why: "owner_only",
-    note: "PIL-K-IZJAVA-SRV: whether the owner's own declaration is confirmed for the revision they submit; one word, never text",
+    note: "PIL-K-IZJAVA-SRV: whether the owner's own declaration is confirmed for the revision they submit; one word, never text; since AI-IZJAVA-UVIJEK-SRV only through submission_gate_for_form",
+    callers: [],
+  },
+  {
+    fn: "declaration.submission_gate_for_form",
+    why: "owner_only",
+    note: "AI-IZJAVA-UVIJEK-SRV: submission_gate, after marking the declaration required where the institution has a published form; one word, never text",
     callers: ["server/database/declaration/index.ts"],
   },
   {
@@ -288,7 +303,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "declaration.save_statement_explained",
     why: "write",
-    note: "the student saves their own declaration, answer and explanation of a mismatch with the record",
+    note: "the student saves their own declaration, answer and explanation of a mismatch with the record; since AI-IZJAVA-UVIJEK-SRV only through save_statement_reflected",
+    callers: [],
+  },
+  {
+    fn: "declaration.save_statement_reflected",
+    why: "write",
+    note: "AI-IZJAVA-UVIJEK-SRV: the student saves their own declaration, answer, explanation and optional reflection",
     callers: ["server/database/statement/index.ts"],
   },
   // NF-S-TIM-DOK-SRV-2: the record of a team's shared document (20261223380000).

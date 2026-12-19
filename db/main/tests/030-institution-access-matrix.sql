@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10962);
+SELECT plan(10965);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -50,6 +50,8 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_ev
                ('declaration.question_answer', 'question_answer_owner'),
                -- F4-PRE-R02-SRV2: the student's explanation of a mismatch with the record.
                ('declaration.mismatch_explanation', 'mismatch_explanation_owner'),
+               -- AI-IZJAVA-UVIJEK-SRV: the student's reflection on the use of AI.
+               ('declaration.reflection', 'reflection_owner'),
                -- F4-PRE-R02-SRV2: the switch of the mandatory conversations, owner's SQL only.
                ('declaration.mandatory_attachment_setting', 'mandatory_attachment_setting_owner')) t(relation, policy)
   LEFT JOIN pg_class c ON c.oid = to_regclass(t.relation);
@@ -62,7 +64,10 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig)
                ('declaration.upload_attachment(uuid,text,bytea)'),
                ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
                ('declaration.list_conversations(uuid)'),
-               ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)')) f(signature)
+               ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)'),
+               -- AI-IZJAVA-UVIJEK-SRV: the save with the reflection and the gate with the form.
+               ('declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)'),
+               ('declaration.submission_gate_for_form(text,bigint,boolean)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok(NOT p.prosecdef AND 'search_path=""' = ANY(p.proconfig)
     AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
@@ -137,7 +142,7 @@ SELECT bag_eq(
   $$ SELECT c.relname::text FROM pg_class c
      WHERE c.relnamespace = 'declaration'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f') $$,
   ARRAY['statement', 'external_attachment', 'conversation_attachment', 'question_answer',
-        'mismatch_explanation', 'mandatory_attachment_setting'],
+        'mismatch_explanation', 'mandatory_attachment_setting', 'reflection'],
   'the declaration schema holds exactly its three tables'
 );
 SELECT bag_eq(
@@ -162,6 +167,10 @@ SELECT bag_eq(
         'declaration.recorded_transfers(uuid,uuid,text,bigint)',
         'declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)',
         'declaration.delete_draft_explanation()',
+        -- AI-IZJAVA-UVIJEK-SRV (413).
+        'declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)',
+        'declaration.submission_gate_for_form(text,bigint,boolean)',
+        'declaration.delete_draft_reflection()', 'declaration.bound_reflection_of(uuid,uuid,uuid)',
         -- SRV-IZJAVA-AI-UNBOUND: the bound transfer records for the teacher's read (291).
         'declaration.bound_ai_transfer_ids(uuid,uuid,text,bigint)'],
   'the declaration schema holds exactly these functions'
@@ -179,6 +188,9 @@ SELECT bag_eq(
         'ductus_app declaration.save_statement_answer(uuid,jsonb,text,jsonb)',
         'ductus_app declaration.list_conversations(uuid)',
         'ductus_app declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)',
+        'ductus_app declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)',
+        'ductus_app declaration.submission_gate_for_form(text,bigint,boolean)',
+        'ductus_identity declaration.bound_reflection_of(uuid,uuid,uuid)',
         'ductus_identity declaration.bound_declaration_of(uuid,uuid,uuid)',
         'ductus_identity declaration.bound_answer_of(uuid,uuid,uuid)',
         'ductus_identity declaration.bound_ai_transfer_ids(uuid,uuid,text,bigint)'],
@@ -211,7 +223,10 @@ SELECT bag_eq(
         'declaration.question_answer question_answer_no_truncate',
         'declaration.statement statement_draft_explanation',
         'declaration.mismatch_explanation mismatch_explanation_immutable',
-        'declaration.mismatch_explanation mismatch_explanation_no_truncate'],
+        'declaration.mismatch_explanation mismatch_explanation_no_truncate',
+        'declaration.statement statement_draft_reflection',
+        'declaration.reflection reflection_immutable',
+        'declaration.reflection reflection_no_truncate'],
   'the declaration tables carry exactly their immutability and payload triggers'
 );
 SELECT ok(NOT has_schema_privilege('ductus_worker', 'declaration', 'USAGE')
@@ -5758,6 +5773,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.student_proof_requests(uuid)'), ('app.student_questionnaire(uuid)'), ('app.student_withdrawal_terms(uuid)'),
   ('app.student_workspace()'), ('app.submit_questionnaire_response(uuid,jsonb)'),
   ('app.submit_work_milestone(text,uuid)'), ('app.teacher_assignment_names(uuid)'),
+  -- AI-IZJAVA-UVIJEK-SRV: every actor and case is in 413-declaration-always-reflection.sql.
+  ('app.require_declaration_for_form(uuid)'), ('app.teacher_declaration_reflection(uuid,uuid)'),
+  ('declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)'),
+  ('declaration.submission_gate_for_form(text,bigint,boolean)'),
   ('app.teacher_create_team(uuid)'), ('app.teacher_declaration(uuid,uuid)'),
   ('app.teacher_declaration_conversation(uuid,uuid,uuid)'), ('app.teacher_literature_seen_put(text)'),
   ('app.teacher_proof_request_close(text,uuid)'),

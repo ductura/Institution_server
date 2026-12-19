@@ -1115,6 +1115,7 @@ export {
   createSubmissionDeclarationGate,
   type DeclarationQuestionPort,
   type DeclarationQuestionSetting,
+  type DeclarationFormPublished,
   type DeclarationRequiredSetting,
   type DeclarationRequiredSwitch,
   type SubmissionDeclarationGate,
