@@ -834,6 +834,16 @@ export {
   type RubricCriterion,
 } from "./assignment-rubric/index.ts";
 export {
+  createStudentTaskPlanPort,
+  type StudentTaskPlanPort,
+  type TaskPlan,
+  type TaskPlanRead,
+  type TaskPlanStep,
+  type TaskPlanSuggestion,
+  type TaskPlanSuggestionRead,
+  type TaskPlanWrite,
+} from "./student-task-plan/index.ts";
+export {
   createWritingPaceReader,
   type WritingPace,
   type WritingPacePlan,

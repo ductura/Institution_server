@@ -1,17 +1,23 @@
 // Client IP (S-1C.1, DAN-790; contract Ductus#1836 c.6900102277). Only
 // documentation addresses: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 and
-// 2001:db8::/32.
+// 2001:db8::/32; a Cloudflare edge hop is an address from Cloudflare's own
+// published ranges (cloudflare-ranges.ts).
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 
 import { describe, expect, it } from "vitest";
 
+import { EDGE_IP_HEADERS, edgeIpMessage, parseEdgeIpKeys, signEdgeIp } from "./edge-ip.ts";
+
 import {
+  CLOUDFLARE_ENTRY,
   clientIpLayer,
   clientIpOf,
   MAX_FORWARDED_HOPS,
   MAX_TRUSTED_PROXIES,
   NO_TRUSTED_PROXIES,
+  operatorIpOf,
+  operatorTrusted,
   parseTrustedProxies,
   resolveClientIp,
   type TrustedProxies,
@@ -78,6 +84,43 @@ describe("parseTrustedProxies", () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => `192.0.2.${i}`).join(",");
     expect(parseTrustedProxies(many(MAX_TRUSTED_PROXIES))).toHaveLength(MAX_TRUSTED_PROXIES);
     expect(parseTrustedProxies(many(MAX_TRUSTED_PROXIES + 1))).toBeNull();
+  });
+});
+
+describe("parseTrustedProxies with the Cloudflare entry", () => {
+  const CLOUDFLARE_EDGE = "172.70.1.2";
+
+  it("stands for every published Cloudflare range, next to other entries", () => {
+    const list = trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`);
+    expect(list.length).toBeGreaterThan(2);
+    expect(resolveClientIp("10.1.2.3", `${CLIENT}, ${CLOUDFLARE_EDGE}`, list)).toBe(CLIENT);
+    expect(resolveClientIp("10.1.2.3", `${CLIENT}, 2606:4700:10::1`, list)).toBe(CLIENT);
+  });
+
+  it("is not trusted unless listed", () => {
+    const list = trust("10.0.0.0/8");
+    expect(resolveClientIp("10.1.2.3", `${CLIENT}, ${CLOUDFLARE_EDGE}`, list)).toBe(
+      CLOUDFLARE_EDGE,
+    );
+  });
+
+  it.each([
+    ["twice", `${CLOUDFLARE_ENTRY},${CLOUDFLARE_ENTRY}`],
+    ["in another case", "Cloudflare"],
+    ["with a prefix", `${CLOUDFLARE_ENTRY}/24`],
+    ["as part of a word", `${CLOUDFLARE_ENTRY}s`],
+  ])("refuses the entry %s", (_name, text) => {
+    expect(parseTrustedProxies(text)).toBeNull();
+  });
+
+  it(`counts its ranges against ${MAX_TRUSTED_PROXIES}`, () => {
+    const cloudflare = trust(CLOUDFLARE_ENTRY).length;
+    const own = (n: number) => Array.from({ length: n }, (_, i) => `192.0.2.${i}`).join(",");
+    const fits = MAX_TRUSTED_PROXIES - cloudflare;
+    expect(parseTrustedProxies(`${own(fits)},${CLOUDFLARE_ENTRY}`)).toHaveLength(
+      MAX_TRUSTED_PROXIES,
+    );
+    expect(parseTrustedProxies(`${own(fits + 1)},${CLOUDFLARE_ENTRY}`)).toBeNull();
   });
 });
 
@@ -299,5 +342,98 @@ describe("clientIpLayer", () => {
     });
     await expect(clientIpLayer(PROXIES)(broken)).resolves.toBe("next");
     expect(clientIpOf(broken)).toBeNull();
+  });
+});
+
+describe("operatorIpOf (POGON-CLOUDFLARE-PROXY-SRV)", () => {
+  const BALANCER = "10.1.2.3";
+  const EDGE = "172.70.1.2";
+  const OPERATOR = "192.0.2.44";
+  const KEY = Buffer.alloc(32, 0x01);
+  const KEYS = parseEdgeIpKeys(KEY.toString("utf8"));
+  if (KEYS === null) throw new Error("bad test key");
+  const NOW_S = 1_700_000_000;
+  const PATH = "/api/v1/ops/traffic";
+
+  function request(remote: string, headers: Record<string, string>): IncomingMessage {
+    const socket = new Socket();
+    Object.defineProperty(socket, "remoteAddress", { value: remote });
+    const message = new IncomingMessage(socket);
+    message.method = "GET";
+    message.url = PATH;
+    message.headers = headers;
+    return message;
+  }
+
+  const signedBy = (address: string): Record<string, string> => {
+    const ts = String(NOW_S);
+    return {
+      [EDGE_IP_HEADERS.address]: address,
+      [EDGE_IP_HEADERS.timestamp]: ts,
+      [EDGE_IP_HEADERS.signature]: signEdgeIp(KEY, edgeIpMessage(address, ts, "GET", PATH)),
+    };
+  };
+
+  const layer = (list: TrustedProxies) => clientIpLayer(list, KEYS, () => NOW_S * 1000);
+
+  it("drops every range that overlaps a Cloudflare range, from the entry or by hand", () => {
+    const own = trust("10.0.0.0/8, 2001:db8:1::/48");
+    expect(operatorTrusted(own)).toBe(own);
+    expect(operatorTrusted(trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`))).toEqual(trust("10.0.0.0/8"));
+    expect(operatorTrusted(trust("10.0.0.0/8, 172.64.0.0/13, 104.0.0.0/8"))).toEqual(
+      trust("10.0.0.0/8"),
+    );
+    expect(operatorTrusted(trust("2606:4700:10::/48"))).toEqual([]);
+  });
+
+  it("behind Cloudflare an unsigned forwarded address never becomes the operator IP", async () => {
+    const message = request(BALANCER, { "x-forwarded-for": `${OPERATOR}, ${EDGE}` });
+    await layer(trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`))(message);
+    // The rate limit and the logs still see the client Cloudflare reported ...
+    expect(clientIpOf(message)).toBe(OPERATOR);
+    // ... the operator networks see only the Cloudflare edge.
+    expect(operatorIpOf(message)).toBe(EDGE);
+  });
+
+  it("the same with a key set but no signature, and with a broken signature", async () => {
+    const list = trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`);
+    const bare = request(BALANCER, { "x-forwarded-for": `${OPERATOR}, ${EDGE}` });
+    await layer(list)(bare);
+    expect(operatorIpOf(bare)).toBe(EDGE);
+    const forged = request(BALANCER, {
+      ...signedBy(OPERATOR),
+      [EDGE_IP_HEADERS.signature]: signEdgeIp(Buffer.alloc(32, 0x02), "v1|x"),
+      "x-forwarded-for": `${OPERATOR}, ${EDGE}`,
+    });
+    await layer(list)(forged);
+    expect(operatorIpOf(forged)).toBe(EDGE);
+  });
+
+  it("a valid signed address is the operator IP, also behind Cloudflare", async () => {
+    const message = request(BALANCER, { ...signedBy(OPERATOR), "x-forwarded-for": EDGE });
+    await layer(trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`))(message);
+    expect(operatorIpOf(message)).toBe(OPERATOR);
+    expect(clientIpOf(message)).toBe(OPERATOR);
+  });
+
+  it("without Cloudflare ranges it is the client IP, and Render reached directly still works", async () => {
+    const plain = request(BALANCER, { "x-forwarded-for": OPERATOR });
+    await layer(trust("10.0.0.0/8"))(plain);
+    expect(operatorIpOf(plain)).toBe(OPERATOR);
+    const direct = request(BALANCER, { "x-forwarded-for": `198.51.100.9, ${OPERATOR}` });
+    await layer(trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`))(direct);
+    expect(operatorIpOf(direct)).toBe(OPERATOR);
+  });
+
+  it("is null before the layer ran and when the headers throw", async () => {
+    const message = request(BALANCER, {});
+    expect(operatorIpOf(message)).toBeNull();
+    Object.defineProperty(message, "headers", {
+      get: () => {
+        throw new Error("boom");
+      },
+    });
+    await layer(trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`))(message);
+    expect(operatorIpOf(message)).toBeNull();
   });
 });
