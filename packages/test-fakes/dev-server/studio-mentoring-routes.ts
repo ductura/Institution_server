@@ -1,5 +1,5 @@
 // The five channels of mentoring on the dev fake server (STUDIO-13-SRV). The
-// real rules, bounds and refusals are the RPCs in PostgreSQL (20261224850000).
+// real rules, bounds and refusals are the RPCs in PostgreSQL (20261225200000).
 // This fake keeps the same channels: preparation for a review, two mentors
 // (teachers of the work only), reading notes by aspect (private ones for their
 // author alone), agreements with a revision, and guides for a group (the marks

@@ -1330,6 +1330,6 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 -- local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'STUDIO-13-SRV (20261224850000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'STUDIO-13-SRV (20261225200000) does not go down; recreate the local database';
 END
 $$;

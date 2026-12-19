@@ -1,5 +1,5 @@
 -- STUDIO-13-SRV ("Ductura Studio 60" functions 20, 25, 39, 40 and 42
--- "Mentorstvo", 20261224850000): the access matrix of the six tables and the
+-- "Mentorstvo", 20261225200000): the access matrix of the six tables and the
 -- rules of the five channels. 20 preparation for a review (a teacher of the
 -- work plans, its student reflects, a teacher asks for more practice or
 -- confirms); 25 two mentors (teachers of the work only, the second one returns

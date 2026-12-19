@@ -7,7 +7,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 
 // STUDIO-13-SRV (package "Ductura Studio 60", functions 20, 25, 39, 40 and 42
 // "Mentorstvo"): five small channels of mentoring over the RPCs of
-// 20261224850000 (server/database/studio-mentoring). Work routes decide through
+// 20261225200000 (server/database/studio-mentoring). Work routes decide through
 // the relation of the caller to the work (collaboration.actor_role), assignment
 // routes through the relation to the assignment; identity, institution and role
 // are never in a body. Every caller without the relation, a work or assignment

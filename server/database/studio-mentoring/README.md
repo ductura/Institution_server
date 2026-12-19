@@ -1,6 +1,6 @@
 # server/database/studio-mentoring
 
-Priključak baze za mentorstvo (STUDIO-13-SRV, paket „Ductura Studio 60”, funkcije 20, 25, 39, 40 i 42). Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (migracija `20261224850000`).
+Priključak baze za mentorstvo (STUDIO-13-SRV, paket „Ductura Studio 60”, funkcije 20, 25, 39, 40 i 42). Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (migracija `20261225200000`).
 
 - **20 Priprema za pregled** (`read_work_prep`, `act_in_work_prep`): nastavnik rada planira (do 10 stavki), traži dodatnu vježbu ili potvrđuje spremnost; student rada može odgovoriti osvrtom. Krugovi kao kod obrane uživo (10 krugova, 30 koraka; zadnji korak samo za potvrdu).
 - **25 Dva mentora** (`read_two_mentors`, `act_in_two_mentors`): samo nastavnici rada, student nema pristup. Jedan nastavnik predlaže (tekst i neobvezno tekstno sidro), DRUGI vraća s napomenom ili potvrđuje dogovor, predlagatelj dorađuje nakon vraćanja. Do 20 prijedloga rada i 50 vraćanja prijedloga. Čitanje daje samo `own` i redni broj mentora, nikad ime ni vrijeme. Završna uputa studentu ide kroz komentare.

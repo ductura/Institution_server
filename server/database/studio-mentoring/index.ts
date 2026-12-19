@@ -1,6 +1,6 @@
 // STUDIO-13-SRV ("Ductura Studio 60" functions 20, 25, 39, 40 and 42
 // "Mentorstvo"): the database port of five small channels of mentoring
-// (20261224850000). Each call is one withActor transaction over one RPC of
+// (20261225200000). Each call is one withActor transaction over one RPC of
 // schema collaboration; the RPCs decide who may (the relation to the work or to
 // the assignment, never the role alone, C-23) and whose turn it is. Nothing here
 // reads or writes the document. The answer is a closed status, never a database
