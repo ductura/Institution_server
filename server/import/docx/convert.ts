@@ -32,7 +32,12 @@ export type BlockKind =
 export type TextRun = { text: string; marks: Mark[]; underline?: boolean };
 /** A footnote reference in the text; only the v4 reader (convert-v4.ts) makes one. */
 export type FootnoteRun = { footnote: string };
-export type Run = TextRun | FootnoteRun;
+/**
+ * A Word equation turned into LaTeX; only the v4 reader makes one. `display` is an equation
+ * paragraph (`m:oMathPara`), otherwise it stands in the line.
+ */
+export type FormulaRun = { formula: string; display: boolean };
+export type Run = TextRun | FootnoteRun | FormulaRun;
 type StyleInfo = {
   name: string;
   basedOn: string | undefined;
@@ -133,7 +138,7 @@ export type V4Sink = {
   /** Counts one thing the content leaves out (a field code, an endnote). */
   omit(kind: "endnote" | "field"): void;
   /** An element outside WordprocessingML, or a drawing, picture or object: counted by kind. */
-  other(element: XmlElement): void;
+  other(element: XmlElement, runs?: Run[]): void;
   /** A paragraph read, in place of the v2 block. */
   paragraph(kind: BlockKind, runs: readonly Run[]): void;
   /** A table, in place of reading its cells as paragraphs. */
@@ -153,7 +158,7 @@ export type Context = {
 export function collectRuns(element: XmlElement, context: Context, runs: Run[]): void {
   for (const child of elementsOf(element)) {
     if (child.ns !== W_NS) {
-      context.v4?.other(child);
+      context.v4?.other(child, runs);
       continue;
     }
     switch (child.local) {
