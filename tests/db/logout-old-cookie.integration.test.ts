@@ -1139,6 +1139,12 @@ const SESSION_ROUTES = {
     body: () => ({ documentId: randomUUID(), revision: 1 }),
     live: 404,
   },
+  // IDE-F3-SRV-PREDAJA-BLOK: the third major, the same 404 for a work the session does not own.
+  "submission.submit-third.post": {
+    path: "/api/v1/submission/v3",
+    body: () => ({ documentId: randomUUID(), revision: 1 }),
+    live: 404,
+  },
   // SRV-23: a live session naming a work it may not read gets 404 and logs nothing.
   "projection.process-summary.post": {
     path: "/api/v1/process-summary",
@@ -5412,6 +5418,7 @@ const FACTORIES = [
   "createPushRoutesFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
+  "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
   "createProfileToolsRoutesFor",
   "createDeclarationQuestionRoutesFor",
@@ -5691,6 +5698,7 @@ const MOUNTED = [
   ...createPushRoutesFor(databases.main, ENV),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
+  createSubmissionRouteFor(databases.main, evidenceDeps, 3),
   ...createDeclarationRequiredRoutesFor(databases.main),
   ...createProfileToolsRoutesFor(databases.main),
   ...createDeclarationQuestionRoutesFor(databases.main),
