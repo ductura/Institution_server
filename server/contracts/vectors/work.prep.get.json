@@ -1,0 +1,176 @@
+{
+  "route": "work.prep.get",
+  "vectors": [
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "revision": 0,
+          "rounds": []
+        }
+      }
+    },
+    {
+      "name": "rounds",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "revision": 6,
+          "rounds": [
+            {
+              "round": 1,
+              "state": "confirmed",
+              "steps": [
+                {
+                  "step": 1,
+                  "kind": "plan",
+                  "items": ["Ponoviti metodu", "Pripremiti odgovor o uzorku"],
+                  "text": null,
+                  "own": false
+                },
+                {
+                  "step": 2,
+                  "kind": "reflect",
+                  "items": null,
+                  "text": "Primjerni osvrt na pripremu.",
+                  "own": true
+                },
+                {
+                  "step": 3,
+                  "kind": "extra",
+                  "items": null,
+                  "text": "Napišite odlomak o ograničenjima.",
+                  "own": false
+                },
+                {
+                  "step": 4,
+                  "kind": "reflect",
+                  "items": null,
+                  "text": "Odlomak je napisan.",
+                  "own": true
+                },
+                {
+                  "step": 5,
+                  "kind": "confirm",
+                  "items": null,
+                  "text": "Spremno za pregled.",
+                  "own": false
+                }
+              ]
+            },
+            {
+              "round": 2,
+              "state": "open",
+              "steps": [
+                {
+                  "step": 1,
+                  "kind": "plan",
+                  "items": ["Drugi krug"],
+                  "text": null,
+                  "own": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {},
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-002074101001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-002074101002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-002074101003"
+        }
+      }
+    }
+  ]
+}
