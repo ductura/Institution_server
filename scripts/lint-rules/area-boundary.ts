@@ -194,6 +194,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../locales/index.ts",
     name: "messagesHr",
   }),
+  // POST-SRV-MOJI-PODACI: the labels of the readable page in the package of the caller's own data.
+  "server/http/my-data-export/package.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "messagesHr",
+  }),
   // The teacher's fast path also renders citations in excerpts of the saved work.
   "server/teacher/fast-path.ts": Object.freeze({
     specifier: "../../locales/index.ts",

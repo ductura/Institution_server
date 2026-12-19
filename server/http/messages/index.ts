@@ -16,7 +16,7 @@
 // writes pass the router's mutation guard first. A cross-site GET of a conversation is 403 before
 // anything is read. Every JSON answer is checked against its contract before it leaves; one
 // outside it is 503 and reported. Mute and archive (POST-SRV-PORUKE-UTISAJ, migration
-// 20261225250000) are the member's own state only; a non-member reads the same 404 as an unknown id.
+// 20261225290000) are the member's own state only; a non-member reads the same 404 as an unknown id.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import type { TSchema } from "@sinclair/typebox";

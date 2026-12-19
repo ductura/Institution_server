@@ -112,10 +112,17 @@ SELECT is_empty(
        AND p.oid <> 'settings.read_values(text,uuid)'::regprocedure
        AND p.oid <> 'settings.read_institution_values()'::regprocedure
        AND p.oid <> 'settings.session_idle_minutes()'::regprocedure
+       -- POST-SRV-MOJI-PODACI: the private package of a person's own data reads (STABLE, so
+       -- it cannot write) the person's own rows; no role but its owner may execute it, and
+       -- app.consume_my_data_export takes the person from the export row.
+       AND NOT (p.oid = 'app.my_data_export_contents(uuid)'::regprocedure AND p.provolatile = 's'
+                AND p.proacl IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                                WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner))
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,
-  'no SECURITY DEFINER function except the writer and three readers names either settings table');
+  'no SECURITY DEFINER function except the writer, three readers and the private package of one''s own data names either settings table');
 SELECT doesnt_imatch((SELECT prosrc FROM pg_proc WHERE oid = 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure),
   '\mEXECUTE\M', 'set_value runs no dynamic SQL');
 

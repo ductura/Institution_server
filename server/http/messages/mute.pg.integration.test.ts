@@ -9,7 +9,7 @@ import { createDatabases, createLayers, startServer } from "../index.ts";
 
 import { createMessagesRoutesFor } from "./index.ts";
 
-// POST-SRV-PORUKE-UTISAJ over the live database roles (migration 20261225250000): a member mutes a
+// POST-SRV-PORUKE-UTISAJ over the live database roles (migration 20261225290000): a member mutes a
 // conversation and is then not told of a new message, though the message stays and is unread;
 // unmuting tells again; an archive is the member's own; a non-member and an unknown id read the
 // same 404. Fixture tokens of institution.inc: B Marko (teacher of K2), D Ana and E Dora (students

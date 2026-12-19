@@ -60,6 +60,7 @@ export {
   type ImportImageStore,
 } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
+export { createWorkDrawingRoutesFor } from "./work-drawings/index.ts";
 export {
   createPushRoutes,
   createPushRoutesFor,
@@ -71,6 +72,7 @@ export {
   createStudentDataExportRoutesFor,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
+export { createMyDataExportRoutes, createMyDataExportRoutesFor } from "./my-data-export/index.ts";
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";

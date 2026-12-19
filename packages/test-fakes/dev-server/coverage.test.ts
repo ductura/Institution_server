@@ -40,6 +40,7 @@ import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-route
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
 import { FAKE_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
 import { studentDataExportTokenHashOf } from "./student-data-export-routes.ts";
+import { myDataExportTokenHashOf } from "./my-data-export-routes.ts";
 import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { fakeGradeExportId } from "./isvu-source-routes.ts";
@@ -709,6 +710,22 @@ const ADD_RESEARCH_ATTACHMENT: Step = {
   },
 };
 const RESEARCH_ATTACHMENT = "/api/v1/research-attachments/00000000-0000-4000-8000-b00000000001";
+
+// PRILOG-CRTEZ-VERZIJE-SRV: an invented PDF drawing; the fake numbers what it stores
+// in order, so the drawing is ...d00000000001 and its first version ...d00000000002.
+const ADD_WORK_DRAWING: Step = {
+  path: `${STUDENT_ASSIGNMENT}/drawings`,
+  as: "student",
+  headers: ORIGIN,
+  body: {
+    title: "Tlocrt",
+    summary: null,
+    fileName: "tlocrt.pdf",
+    contentBase64: Buffer.from("%PDF-1.7\nizmisljeni crtez\n").toString("base64"),
+    previewBase64: null,
+  },
+};
+const WORK_DRAWING_VERSION = "/api/v1/work-drawing-versions/00000000-0000-4000-8000-d00000000002";
 
 const SUBMIT: Step = {
   path: "/api/v1/submission",
@@ -2784,6 +2801,42 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work.
+  "student.work-drawings.post": { request: ADD_WORK_DRAWING },
+  "student.work-drawing-versions.post": {
+    before: [ADD_WORK_DRAWING],
+    request: {
+      path: "/api/v1/student/drawings/00000000-0000-4000-8000-d00000000001/versions",
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 1,
+        summary: "Izmjena.",
+        fileName: "tlocrt.pdf",
+        contentBase64: Buffer.from("%PDF-1.7\nizmisljeni crtez 2\n").toString("base64"),
+        previewBase64: null,
+      },
+    },
+  },
+  "student.work-drawings.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `${STUDENT_ASSIGNMENT}/drawings`, as: "student" },
+  },
+  "teacher.work-drawings.get": {
+    before: [ADD_WORK_DRAWING],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/drawings`,
+      as: "nastavnik",
+    },
+  },
+  "work.work-drawing-preview.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `${WORK_DRAWING_VERSION}/preview`, as: "student" },
+  },
+  "work.work-drawing-file.get": {
+    before: [ADD_WORK_DRAWING],
+    request: { path: `${WORK_DRAWING_VERSION}/file`, as: "student" },
+  },
   "work.attachments.get": {
     before: [ADD_ATTACHMENT],
     request: {
@@ -4344,6 +4397,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { audience: "students", title: "Upisi", body: "Upisi počinju u ponedjeljak." },
     },
   },
+  // POST-SRV-SAZETAK: the fake makes no digest; the empty page is the whole answer.
+  "notifications.digest.list.get": {
+    request: { path: "/api/v1/notifications/digest", as: "student" },
+  },
   "notifications.institution-announcements.list.get": {
     before: [
       {
@@ -5580,6 +5637,23 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.data-exports.post": {
     request: { path: "/api/v1/student/data-exports", as: "student", body: {} },
+  },
+  // POST-SRV-MOJI-PODACI: any role asks for its own data; a ready link downloads it once.
+  "profile.my-data-exports.post": {
+    request: { path: "/api/v1/profile/my-data-exports", as: "nastavnik", body: {} },
+  },
+  "profile.my-data-export.get": {
+    prepare: (state) => {
+      state.myDataExports.push({
+        exportId: EXPORT_ID,
+        userId: IDS.student,
+        state: "ready",
+        requestedAt: "2026-11-21T09:15:00.000Z",
+        expiresAt: "2999-01-01T00:00:00.000Z",
+        tokenHash: myDataExportTokenHashOf(EXPORT_LINK),
+      });
+    },
+    request: { path: `/api/v1/profile/my-data-export/${EXPORT_LINK}` },
   },
   "institution.student-data-exports-approve.post": {
     // A request the clerk made: the administrator, who did not request it, approves.

@@ -69,6 +69,7 @@ export const SOURCE_ADDITIONS: readonly string[] = [
   "statusExport",
   "evidenceExport",
   "ownWorksExport",
+  "myDataExport",
   "calendarFeed",
   "alarmNotice",
 ];
