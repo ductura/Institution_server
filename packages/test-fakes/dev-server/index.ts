@@ -117,6 +117,7 @@ import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
 import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
+import { LEKTA_EDITOR_REPAIR_HANDLERS } from "./lekta-editor-repair-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
 import { STUDIO_ASSESSMENT_HANDLERS } from "./studio-assessment-routes.ts";
@@ -340,6 +341,7 @@ export const DEV_HANDLERS: Handlers = {
   ...FEEDBACK_SNIPPET_HANDLERS,
   ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
+  ...LEKTA_EDITOR_REPAIR_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
   ...STUDIO_EXCHANGE_HANDLERS,
   ...STUDIO_ASSESSMENT_HANDLERS,

@@ -163,6 +163,15 @@ export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
     "app-admin.lekta-faculty-requests.get",
     "the application administrator, an account outside the institution",
   ],
+  [
+    "app-admin.lekta-editor-repair.get",
+    "the application administrator, an account outside the institution",
+  ],
+  [
+    "app-admin.lekta-editor-repair.put",
+    "the application administrator, an account outside the institution",
+  ],
+  ["lekta.editor-repair.get", "one switch of the caller's own faculty, read by any account"],
 ]);
 
 /** Whether the second-factor gate covers a route of this access and id. */

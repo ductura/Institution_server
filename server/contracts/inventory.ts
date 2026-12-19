@@ -1432,6 +1432,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // LM-POPRAVI-SRV: Lekta's repair in the editor, per faculty; Ductus has no such route.
+  "app/api/app-admin/lekta-editor-repair/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/app-admin/lekta-editor-repair/[slug]/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/lekta/editor-repair/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   "app/api/institution/access-list/export/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
