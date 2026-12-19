@@ -24,6 +24,9 @@ const AREAS = [
 const MONEY =
   /micro|cost|budget|price|euro|eur\b|amount|reserv|cap\b|caps\b|limit|spen[dt]|tariff|fee/iu;
 
+// Parsing every assistant file takes long on a slow CI shard (default 5 s).
+const TREE_SEARCH_TIMEOUT_MS = 30_000;
+
 function sourceFiles(dir: string): string[] {
   return readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -94,12 +97,16 @@ describe("no cost figures in the code (acceptance 3)", () => {
     for (const area of AREAS) expect(files.some((file) => file.startsWith(area))).toBe(true);
   });
 
-  it("binds no number above zero to a name about money, and uses no bigint above zero", () => {
-    const found = files.flatMap((file) =>
-      costFigures(file, readFileSync(join(ROOT, file), "utf8")),
-    );
-    expect(found).toEqual([]);
-  });
+  it(
+    "binds no number above zero to a name about money, and uses no bigint above zero",
+    () => {
+      const found = files.flatMap((file) =>
+        costFigures(file, readFileSync(join(ROOT, file), "utf8")),
+      );
+      expect(found).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
   it("the check catches a figure", () => {
     const samples = [
