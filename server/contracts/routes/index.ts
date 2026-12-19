@@ -400,6 +400,7 @@ export {
 } from "./ops.ts";
 export { opsBackupsGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
+export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";
 export { eventDisputesRoutes } from "./event-disputes.ts";

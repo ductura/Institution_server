@@ -53,10 +53,12 @@ import {
 } from "../index.ts";
 
 import {
+  personalNamesFrom,
   PRODUCTION_ASSISTANT_PROVIDER,
   runAssistantRequest,
   type AssistantProvider,
   type InstructionsComposer,
+  type PersonalNamesReader,
 } from "./index.ts";
 import { createPracticeFeedbackSwitchRoutesFor } from "./practice-feedback-switch.ts";
 import { practiceNoticeFrom, type PracticeNoticeReader } from "./practice-notice.ts";
@@ -71,6 +73,8 @@ export type PracticeFeedbackRouteDeps = {
   readonly practice: PracticeFeedbackPort;
   readonly notice: PracticeNoticeReader;
   readonly provider: AssistantProvider | null;
+  /** The names masked before the provider (AI-PSEUDONIMIZACIJA-SRV); absent: none known. */
+  readonly names?: PersonalNamesReader;
   readonly portTimeoutMs?: number;
 };
 
@@ -140,6 +144,7 @@ export function createPracticeFeedbackRoutes(deps: PracticeFeedbackRouteDeps): R
                 provider: deps.provider,
                 availability: async () => ({ status: "read", available: true }),
                 tools: null,
+                ...(deps.names === undefined ? {} : { names: deps.names }),
                 ...(deps.portTimeoutMs === undefined ? {} : { portTimeoutMs: deps.portTimeoutMs }),
               },
               deps.provider,
@@ -199,6 +204,7 @@ export function createPracticeFeedbackRoutesFor(
       requests: createAssistantRequests(main.withActor),
       practice: createPracticeFeedbackPort(main.withActor),
       notice: practiceNoticeFrom(main.withActor),
+      names: personalNamesFrom(main.withActor),
       provider,
     }),
     // FUN-ASISTENT-POVRATNA-SRV2: the teacher's switch of the same feedback.

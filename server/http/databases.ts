@@ -9,6 +9,7 @@ import {
   type ActorReader,
   closePools,
   confirmWebAuthnSession,
+  createSecondFactorStatusReader,
   createSettingsWriter,
   createWebAuthnCredentials,
   databaseHealth,
@@ -16,7 +17,10 @@ import {
   metricSampleStore,
   operatorLogReader,
   type OperatorLogReader,
+  type SecondFactorStatusReader,
   type SettingsWriter,
+  totpAuth,
+  type TotpAuth,
   type WebAuthnCredentials,
   withActor,
   type WithActor,
@@ -34,6 +38,8 @@ export type Databases = {
     readonly settingsWriter: SettingsWriter;
     /** Reads/registration use withActor; verified assertion completion uses the separate auth login. */
     readonly webauthnCredentials: WebAuthnCredentials;
+    /** IDE-2FA-SRV: TOTP writes over the auth login, the caller's own status over withActor. */
+    readonly totp: TotpAuth & { readonly status: SecondFactorStatusReader };
   };
   /** The state of main, logs and legal, each apart; the input of readiness (S-1M-a). */
   health(): Promise<HealthReport>;
@@ -64,6 +70,7 @@ export function createDatabases(): Databases {
         ...createWebAuthnCredentials(withActor),
         use: confirmWebAuthnSession,
       },
+      totp: { ...totpAuth, status: createSecondFactorStatusReader(withActor) },
     },
     health: databaseHealth,
     metricSamples: metricSampleStore,
