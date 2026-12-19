@@ -1982,6 +1982,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7628436781",
   },
+  // SRV-STU-PLAN (stu-plan-srv): the caller's own plan of steps for an assignment and an automatic plan
+  // worked backwards from the deadline; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/plan/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7859272411",
+  },
+  "app/api/student/assignments/[assignmentId]/plan/suggestion/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7859272411",
+  },
   // FUN-PLANER-SRV (Ductus#2063): the milestones of a course assignment; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/milestones/route.ts": {
     methods: ["GET", "PUT"],

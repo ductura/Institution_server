@@ -1,0 +1,79 @@
+// ED-OGL-POPISI-SRV: the constants of document v5 that @ductura/contracts
+// publishes as document/format-v5.json, read strictly.
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { CONTRACTS as MANIFEST_CONTRACTS } from "../../scripts/release/index.ts";
+import { DOCUMENT_FORMAT_V5, readDocumentFormatV5 } from "./routes/index.ts";
+
+const FILE = new URL("./routes/document-format-v5.json", import.meta.url);
+const raw = (): Record<string, unknown> =>
+  JSON.parse(readFileSync(FILE, "utf8")) as Record<string, unknown>;
+
+describe("document/format-v5.json", () => {
+  it("is the version, the step format and the constants of v5", () => {
+    expect(DOCUMENT_FORMAT_V5).toEqual({
+      schemaVersion: 5,
+      stepFormat: "ductus-edit-steps-v5",
+      paragraphAlignments: ["left", "center", "right", "justify"],
+      maxParagraphIndent: 5,
+      listLevels: 9,
+      markOrder: [
+        "bold",
+        "italic",
+        "underline",
+        "strike",
+        "sup",
+        "sub",
+        "highlight",
+        "lang",
+        "link",
+        "paste",
+        "imported",
+      ],
+    });
+    expect(readDocumentFormatV5(raw())).toEqual(DOCUMENT_FORMAT_V5);
+    expect(Object.isFrozen(DOCUMENT_FORMAT_V5)).toBe(true);
+    expect(Object.isFrozen(DOCUMENT_FORMAT_V5.markOrder)).toBe(true);
+  });
+
+  it.each<[string, (data: Record<string, unknown>) => void]>([
+    ["a stray key", (d) => (d.extra = 1)],
+    ["a missing key", (d) => delete d.listLevels],
+    ["another format", (d) => (d.format = "ductura-document-format-v4")],
+    ["another schema version", (d) => (d.schemaVersion = 4)],
+    ["the version as text", (d) => (d.schemaVersion = "5")],
+    ["another step format", (d) => (d.stepFormat = "ductus-edit-steps-v4")],
+    ["an alignment twice", (d) => (d.paragraphAlignments = ["left", "left"])],
+    ["no alignment", (d) => (d.paragraphAlignments = [])],
+    ["an alignment that is not a word", (d) => (d.paragraphAlignments = ["Left"])],
+    ["alignments that are not a list", (d) => (d.paragraphAlignments = "left")],
+    ["a negative indent", (d) => (d.maxParagraphIndent = -1)],
+    ["an indent that is not whole", (d) => (d.maxParagraphIndent = 1.5)],
+    ["no list level", (d) => (d.listLevels = 0)],
+    ["list levels as text", (d) => (d.listLevels = "9")],
+    ["a mark twice", (d) => (d.markOrder = ["bold", "bold"])],
+    ["a mark that is not text", (d) => (d.markOrder = ["bold", 1])],
+  ])("refuses %s", (_name, edit) => {
+    const data = raw();
+    edit(data);
+    expect(() => readDocumentFormatV5(data)).toThrow(/^document-format-v5\.json: /u);
+  });
+
+  it("refuses what is not an object", () => {
+    for (const value of [null, [], "x", 1]) {
+      expect(() => readDocumentFormatV5(value)).toThrow(/^document-format-v5\.json: /u);
+    }
+  });
+
+  it("is published with @ductura/contracts", () => {
+    expect(MANIFEST_CONTRACTS.dataExports["./document/format-v5.json"]).toBe(
+      "./document/format-v5.json",
+    );
+    expect(MANIFEST_CONTRACTS.data["document/format-v5.json"]).toBe(
+      "server/contracts/routes/document-format-v5.json",
+    );
+    expect(MANIFEST_CONTRACTS.files).toContain("document/format-v5.json");
+  });
+});

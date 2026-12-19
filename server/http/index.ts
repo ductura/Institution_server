@@ -74,6 +74,7 @@ export {
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createStudentTaskPlanRoutesFor } from "./student-task-plan/index.ts";
 export { createWritingPaceRouteFor } from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesRoutes,
@@ -522,6 +523,11 @@ export {
   type TrailRefusal,
 } from "./operator-trail.ts";
 export { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
+export {
+  needsSecondFactor,
+  secondFactorReason,
+  withSecondFactorGate,
+} from "./second-factor-gate.ts";
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
@@ -574,6 +580,7 @@ export {
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
 export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
+export { cloudflareOperatorProblems } from "../traffic/index.ts";
 export {
   createDeviceLabelReader,
   createIdleMinutesFor,

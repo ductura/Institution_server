@@ -49,6 +49,7 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -295,10 +296,12 @@ import {
   createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
+  withSecondFactorGate,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
   operatorNetworkProblems,
+  cloudflareOperatorProblems,
   createMetricsSampling,
   createShutdownCoordinator,
   createHealthRoute,
@@ -372,7 +375,9 @@ installUncaughtCapture(
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
 //    DUCTURA_EDGE_IP_KEY (one or two keys of at least 32 UTF-8 bytes) is
 //    optional; unset, the web server's signed client address is never read
-//    (SRV-IP-LANAC).
+//    (SRV-IP-LANAC). TRUSTED_PROXIES with cloudflare and a non-empty
+//    OPERATOR_ALLOWED_NETWORKS start only with DUCTURA_EDGE_IP_KEY
+//    (POGON-CLOUDFLARE-PROXY-SRV).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
 // IDE-2FA-SRV: parsed once; a malformed key is a startup problem (below),
@@ -388,6 +393,11 @@ const problems = [
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
   ...operatorNetworkProblems(process.env),
+  ...cloudflareOperatorProblems({
+    trustedProxies: process.env.TRUSTED_PROXIES,
+    operatorNetworks: process.env.OPERATOR_ALLOWED_NETWORKS,
+    edgeIpKey: process.env.DUCTURA_EDGE_IP_KEY,
+  }),
   ...cloudImportProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
@@ -603,6 +613,7 @@ async function main(): Promise<void> {
       createStudentArchiveRouteFor(databases.main),
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
+      ...createStudentTaskPlanRoutesFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
@@ -1122,7 +1133,13 @@ async function main(): Promise<void> {
   const running = await startServer({
     ...options,
     // SIG-ADMIN-TRAG: every route of an institution's administrator runs through the trail.
-    routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),
+    // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
+    routes: limitAccount(
+      withSecondFactorGate(
+        withAdminTrail(options.routes, operatorTrail),
+        databases.main.totp.status,
+      ),
+    ),
     idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a

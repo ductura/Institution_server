@@ -11,15 +11,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AppAdminReader,
+  SecondFactorStatus,
+  SecondFactorStatusReader,
   SettingsWriteOutcome,
   SettingsWriter,
   SettingWriteInput,
   TeacherAccessReader,
 } from "../database/index.ts";
 
+import { sessionTag } from "../session/index.ts";
+
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { createOperatorTrail, type OperatorTrail } from "./operator-trail.ts";
+import { withSecondFactorGate } from "./second-factor-gate.ts";
 import { createSettingsValuesPutRoute } from "./settings-values.ts";
 import { type Running, startServer } from "./start.ts";
 
@@ -64,6 +69,23 @@ const teacherRole =
     institutionId: "40516273-8d9e-4fa0-b1c2-d3e4f5061728",
   });
 
+/** The second-factor state server.ts's gate reads (IDE-2FA-SRV-PROVEDBA). */
+const factor =
+  (required: boolean): SecondFactorStatusReader =>
+  async () => ({
+    status: "read",
+    value: {
+      required,
+      totp: "none",
+      webauthn: false,
+      confirmed: false,
+      recoveryCodesLeft: 0,
+      locked: false,
+    } satisfies SecondFactorStatus,
+  });
+/** By default no second factor is asked of the caller, so the handler decides. */
+const NO_FACTOR_ASKED = factor(false);
+
 let server: Running | undefined;
 const calls: { token: string; write: SettingWriteInput }[] = [];
 let answer: (write: SettingWriteInput) => Promise<SettingsWriteOutcome>;
@@ -73,6 +95,7 @@ async function start(
   trail: OperatorTrail = PASS,
   appAdmin: AppAdminReader = NOT_APP_ADMIN,
   teacherAccess: TeacherAccessReader = teacherRole("denied"),
+  secondFactor: SecondFactorStatusReader = NO_FACTOR_ASKED,
 ) {
   answer = async () => outcome();
   const writer: SettingsWriter = {
@@ -86,9 +109,11 @@ async function start(
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [
-      createSettingsValuesPutRoute({ writer, trail, appAdmin, teacherAccess, timeoutMs: 300 }),
-    ],
+    // As server.ts mounts it: behind the second-factor gate.
+    routes: withSecondFactorGate(
+      [createSettingsValuesPutRoute({ writer, trail, appAdmin, teacherAccess, timeoutMs: 300 })],
+      secondFactor,
+    ),
   });
 }
 afterEach(async () => {
@@ -146,7 +171,14 @@ describe("every vector of settings.values.put a socket can reach", () => {
   it.each(vectors.filter((v) => !SOCKET_UNREACHABLE.has(v.name)).map((v) => [v.name, v] as const))(
     "%s",
     async (_name, v) => {
-      await start(() => outcomeOf(v));
+      // "forbidden" is the gate's: an administrator without a confirmed second factor.
+      await start(
+        () => outcomeOf(v),
+        PASS,
+        NOT_APP_ADMIN,
+        teacherRole("denied"),
+        factor(v.name === "forbidden"),
+      );
       const headers = v.request.headers;
       const got = await send(request(headers, v.request.rawBody ?? JSON.stringify(v.request.body)));
       expect(got.status).toBe(v.response.status);
@@ -196,6 +228,22 @@ describe("refusals before the port leave it uncalled", () => {
     const got = await put(JSON.stringify(BODY), { cookie });
     expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
   });
+
+  it.each([
+    ["its own mark", (tag: string) => `ductus-ended-${tag}=1`],
+    ["the older shared mark", (tag: string) => `ductus-ended=${tag}`],
+  ])(
+    "an administrator's session cookie with %s of an ended session is 401 at the gate",
+    async (_name, mark) => {
+      // An administrator without a confirmed second factor (private finding 132).
+      await start(saved, PASS, NOT_APP_ADMIN, teacherRole("denied"), factor(true));
+      const institution = { ...BODY, level: "institution", key: "citation.style", value: "apa" };
+      const got = await put(JSON.stringify(institution), {
+        cookie: `${COOKIE}; ${mark(sessionTag(TOKEN)!)}`,
+      });
+      expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
+    },
+  );
 
   it.each([
     ["invalid UTF-8", Buffer.from([0x7b, 0xff, 0x7d])],

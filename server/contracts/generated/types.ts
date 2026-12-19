@@ -1014,7 +1014,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "forms": ({ "code": string; "version": number; "title": string; "workTypes": ("bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis")[]; "active": boolean; "publishedAt": string })[] }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "unavailable";
+    errorCode: "unauthorized" | "unavailable" | "forbidden";
   };
   "institution.thesis-forms.post": {
     params: undefined;
@@ -1301,7 +1301,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "substitutionId": string; "status": "ended" }; headers: { "cache-control"?: string } };
-    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable";
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };
   "mentorship.substitution.post": {
     params: { "mentorshipId": string };
@@ -1315,7 +1315,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "substitutions": ({ "substitutionId": string; "part": "mentor" | "substitute" | "student" | "admin"; "mentorshipId": string; "assignmentId": string | null; "studentId": string | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "mentorId": string; "mentorName": { "givenName": string; "familyName": string } | null; "substituteId": string; "substituteName": { "givenName": string; "familyName": string } | null; "startsAt": string; "endsAt": string; "status": "pending" | "scheduled" | "active" | "expired" | "declined" | "ended"; "proposedAt": string; "decidedAt": string | null; "endedAt": string | null })[] }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "unavailable";
+    errorCode: "unauthorized" | "unavailable" | "forbidden";
   };
   "mentorship.transfer-preview.get": {
     params: { "teacherId": string };
@@ -2036,14 +2036,14 @@ export type Operations = {
     query: { "level": "personal" | "course" | "institution" | "system" | "network_security"; "course"?: string };
     body: undefined;
     success: { status: 200; body: { "level": "personal" | "course" | "institution" | "system" | "network_security"; "course": string | null; "values": ({ "key": string; "value": boolean | number | string | null; "bound": { "locked": true } | { "min"?: number; "max"?: number } | null; "updatedAt": string })[]; "inherited": ({ "key": string; "value": boolean | number | string; "source": "personal" | "course" | "institution" | "system" | "network_security" | "default"; "bound": { "locked": true } | { "min"?: number; "max"?: number } | null })[] }; headers: {  } };
-    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "settings.values.put": {
     params: undefined;
     query: undefined;
     body: { "level": "personal" | "course" | "institution" | "system" | "network_security"; "course": string | null; "key": string; "value": boolean | number | string | null; "locked": boolean; "min": number | null; "max": number | null };
     success: { status: 200; body: { "key": string; "value": boolean | number | string | null; "bound": { "locked": true } | { "min"?: number; "max"?: number } | null; "changed": boolean }; headers: {  } };
-    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "unsupported_media_type" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unauthorized" | "not_found" | "bound_crossed" | "invalid_input" | "unavailable";
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "unsupported_media_type" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unauthorized" | "not_found" | "bound_crossed" | "invalid_input" | "unavailable" | "forbidden";
   };
   "sources.lookup.post": {
     params: undefined;
@@ -2198,6 +2198,27 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "lateSubmissionAllowed": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.assignment-plan-suggestion.get": {
+    params: { "assignmentId": string };
+    query: { "wordGoal"?: string };
+    body: undefined;
+    success: { status: 200; body: { "status": "planned"; "wordGoal": number; "today": string; "deadlineDay": string; "steps": ({ "day": string; "words": number })[] } | { "status": "deadline_passed"; "today": string; "deadlineDay": string } | { "status": "no_goal"; "today": string; "deadlineDay": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "student.assignment-plan.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "steps": ({ "id": string; "text": string; "done": boolean; "day"?: string })[]; "stateVersion": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "student.assignment-plan.put": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "expectedStateVersion": string; "steps": ({ "id": string; "text": string; "done": boolean; "day"?: string })[] };
+    success: { status: 200; body: { "steps": ({ "id": string; "text": string; "done": boolean; "day"?: string })[]; "stateVersion": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "student.assignment-profile-tools.get": {
     params: { "assignmentId": string };

@@ -1,5 +1,10 @@
 export { authRoutes, readSignInFailure, SIGN_IN_FAILURE, type SignInFailureCode } from "./auth.ts";
 export {
+  DOCUMENT_FORMAT_V5,
+  readDocumentFormatV5,
+  type DocumentFormatV5,
+} from "./document-format.ts";
+export {
   attachmentRoutes,
   workAttachmentGet,
   workAttachmentPost,
@@ -575,6 +580,19 @@ export {
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
+} from "./student-task-plan.ts";
 export {
   studentAssignmentWritingPaceGet,
   WRITING_PACE_HISTORY_DAYS,

@@ -6,7 +6,8 @@ import type {
   CanonicalDocumentV2,
   CanonicalDocumentV3,
   CanonicalDocumentV4,
-  InlineNodeV4,
+  CanonicalDocumentV5,
+  InlineNodeV5,
 } from "./schema.ts";
 
 /**
@@ -44,7 +45,8 @@ export type CitationRenderingV3 = CitationRendering & { viaJoiner: string };
  * text (contract v3 §8): their number and text are the interface's to show.
  * In v4 the paragraphs of a box come in place and a code block is a block
  * with its text; an inline formula adds no characters, and a table, image,
- * formula or page break is no text block (contract v4 §11).
+ * formula or page break is no text block (contract v4 §11). v5 is read as
+ * v4: `align`, `indent` and `strike` add no characters (contract v5 §8).
  */
 export function textBlocksOf(document: CanonicalDocument): TextBlock[];
 export function textBlocksOf(
@@ -60,16 +62,26 @@ export function textBlocksOf(
   rendering: CitationRenderingV3,
 ): TextBlock[];
 export function textBlocksOf(
-  document: CanonicalDocument | CanonicalDocumentV2 | CanonicalDocumentV3 | CanonicalDocumentV4,
+  document: CanonicalDocumentV5,
+  rendering: CitationRenderingV3,
+): TextBlock[];
+export function textBlocksOf(
+  document:
+    | CanonicalDocument
+    | CanonicalDocumentV2
+    | CanonicalDocumentV3
+    | CanonicalDocumentV4
+    | CanonicalDocumentV5,
   rendering?: CitationRendering | CitationRenderingV3,
 ): TextBlock[] {
-  let text: (child: InlineNodeV4) => string = (child) => (child.type === "text" ? child.text : "");
+  const rich = document.schemaVersion === 4 || document.schemaVersion === 5;
+  let text: (child: InlineNodeV5) => string = (child) => (child.type === "text" ? child.text : "");
   if (document.schemaVersion !== 1 && rendering !== undefined) {
     const { style, orphanMark } = rendering;
     // Citations stand only in text blocks, so in v4 the bibliography is read
     // over those, with the paragraphs of a box in place (contract v4 §11).
     const bibliography = deriveBibliography(
-      document.schemaVersion === 4
+      rich
         ? ({ ...document, schemaVersion: 3, nodes: textBlockNodesV4(document) } as never)
         : document,
       style,
@@ -86,8 +98,8 @@ export function textBlocksOf(
         : `${child.via}${joiner}${shown}`;
     };
   }
-  const nodes = document.schemaVersion === 4 ? textBlockNodesV4(document) : document.nodes;
-  return (nodes as readonly { type: string; children: readonly InlineNodeV4[] }[]).map((node) => ({
+  const nodes = rich ? textBlockNodesV4(document) : document.nodes;
+  return (nodes as readonly { type: string; children: readonly InlineNodeV5[] }[]).map((node) => ({
     kind: node.type === "heading" ? "heading" : "paragraph",
     text: node.children.map(text).join(""),
   }));

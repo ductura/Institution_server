@@ -114,8 +114,87 @@ export type RouteContract = {
   readonly errors: readonly ErrorSpec[];
 };
 
+/**
+ * Routes declared signed_in that give a confirmed administrator of the
+ * institution what no other account of it gets: the institution's action
+ * record and its CSV extract, the data exports of students, the inbox of
+ * problem reports, the network tools, the infrastructure views, the
+ * institution's settings, mentor substitutions and thesis forms. The
+ * second-factor gate covers them as it covers the institution_admin routes; it asks for the factor only of an account that
+ * must hold one, so a clerk, a network engineer or a student is answered as
+ * before. Every other signed_in route that names an administrator is in
+ * SIGNED_IN_ADMIN_EXEMPT with its reason (second-factor-gate.test.ts).
+ */
+export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "institution.action-log.get",
+  "institution.action-log-export.get",
+  "institution.student-data-exports.get",
+  "institution.student-data-export-students.get",
+  "support.problem-reports.get",
+  "support.problem-report-status.post",
+  "support.network-tools.get",
+  "support.network-tool-runs.post",
+  "infrastructure.metrics.get",
+  "infrastructure.permission.get",
+  // These declared no 403: the gate adds its refusal, the one 403 the contract
+  // guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts).
+  "settings.values.get",
+  "settings.values.put",
+  "mentorship.substitution-end.post",
+  "mentorship.substitutions.get",
+  "institution.thesis-forms.get",
+]);
+
+/**
+ * signed_in routes whose contract names an administrator and that the gate
+ * leaves open, each with why. A new such route must join one of the two lists.
+ */
+export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
+  ["auth.totp-enrolment.post", "enrolling the factor itself"],
+  ["institution.student-data-exports.post", "a clerk only; the contract refuses an administrator"],
+  ["mentorship.mentor-changes.list.get", "the student's own notifications"],
+  ["mentorship.substitute-notices.list.get", "the student's own notifications"],
+  ["notifications.institution-announcements.list.get", "the caller's own notifications"],
+  ["messages.conversation-messages.get", "a member's own conversation"],
+  ["messages.mute.post", "a member's own mute of their own conversation"],
+  ["app-admin.me.get", "the application administrator, an account outside the institution"],
+  [
+    "app-admin.lekta-faculty-requests.get",
+    "the application administrator, an account outside the institution",
+  ],
+]);
+
+/** Whether the second-factor gate covers a route of this access and id. */
+export function needsSecondFactorRoute(route: Pick<RouteContract, "access" | "id">): boolean {
+  return (
+    route.access === "institution_admin" ||
+    (route.access === "signed_in" && SIGNED_IN_ADMIN_ROUTE_IDS.has(route.id))
+  );
+}
+
+/**
+ * A route contract as written. A route the second-factor gate covers (an
+ * institution administrator's route, or one of SIGNED_IN_ADMIN_ROUTE_IDS) gets
+ * ADMIN_FORBIDDEN in place of its plain 403 forbidden, so every such route
+ * declares the second-factor reason its gate may answer (server/http/second-factor-gate.ts).
+ */
 export function defineRoute<const R extends RouteContract>(route: R): R {
-  return route;
+  if (!needsSecondFactorRoute(route)) return route;
+  const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
+  // A route that declared no 403 forbidden gains ADMIN_FORBIDDEN: the one 403
+  // the contract guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts,
+  // the owner's decision of 18 December 2026).
+  if (forbidden.length === 0) return { ...route, errors: [...route.errors, ADMIN_FORBIDDEN] };
+  if (
+    forbidden.length !== 1 ||
+    JSON.stringify(forbidden[0]?.body) !== JSON.stringify(errorBody("forbidden", 403))
+  )
+    throw new Error(`${route.id}: no single plain 403 forbidden`);
+  return {
+    ...route,
+    errors: route.errors.map((e) => (e === forbidden[0] ? ADMIN_FORBIDDEN : e)),
+  };
 }
 
 export function error(status: number, code: string, body?: ErrorSpec["body"]): ErrorSpec {
@@ -160,3 +239,54 @@ export function errorBody(code: string, status: number): TObject {
 export function closed<P extends Parameters<typeof Type.Object>[0]>(properties: P) {
   return Type.Object(properties, { additionalProperties: false });
 }
+
+/**
+ * IDE-2FA-SRV-PROVEDBA: why a route of an institution's administrator refused
+ * an administrator whose session has no confirmed second factor. The 403
+ * stays `forbidden` (a new code on an existing route would break v1 clients);
+ * the reason says which step the client asks for, and reasonKey names its
+ * text in the server's catalogue (locales, adminSettings).
+ */
+// Pairs, not object keys, so the snake_case reasons stay values (naming-convention).
+export const SECOND_FACTOR_REASONS = [
+  // A factor exists: confirm it in this session (TOTP code or security key).
+  ["second_factor_required", "adminSettings.secondFactorRequired"],
+  // No factor yet: enrol one (TOTP or a security key) first.
+  ["second_factor_enrolment_required", "adminSettings.secondFactorEnrolmentRequired"],
+] as const;
+export type SecondFactorReason = (typeof SECOND_FACTOR_REASONS)[number][0];
+export type SecondFactorReasonKey = (typeof SECOND_FACTOR_REASONS)[number][1];
+
+/** The catalogue key of a reason's text. */
+export function secondFactorReasonKey(reason: SecondFactorReason): SecondFactorReasonKey {
+  return SECOND_FACTOR_REASONS.find(([code]) => code === reason)![1];
+}
+
+/** The 403 forbidden of an administrator's route, with the optional second-factor reason. */
+export const ADMIN_FORBIDDEN: ErrorSpec = {
+  status: 403,
+  code: "forbidden",
+  key: messageKeyOf("forbidden"),
+  body: Type.Object(
+    {
+      error: Type.Literal("forbidden"),
+      ...problemFields("forbidden", 403),
+      reason: Type.Optional(
+        Type.Union(
+          SECOND_FACTOR_REASONS.map(([reason]) => Type.Literal(reason)),
+          {
+            description:
+              "Only for an administrator whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+          },
+        ),
+      ),
+      reasonKey: Type.Optional(
+        Type.Union(
+          SECOND_FACTOR_REASONS.map(([, key]) => Type.Literal(key)),
+          { description: "The key of the reason's text in the server's catalogue (locales)." },
+        ),
+      ),
+    },
+    { additionalProperties: false },
+  ),
+};

@@ -9,10 +9,17 @@ import {
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V2_JCS,
   REVISION_ZERO_V2_SHA256,
+  REVISION_ZERO_V3_SHA256,
+  REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_JCS,
+  REVISION_ZERO_V5_SHA256,
   revisionZeroDocument,
   revisionZeroDocumentV2,
+  revisionZeroDocumentV5,
 } from "./revision-zero.ts";
 import { validateDocument, validateVersionedDocument } from "./validate.ts";
+import { validateDocumentV4 } from "./validate-v4.ts";
 
 // Known answer for revision 0 (docs/BACKEND.md 4.10 t. 3). The literals are
 // written out here on purpose: a change to the document model that changes
@@ -94,5 +101,55 @@ describe("revision 0 of document v2", () => {
         { path: "$.schemaVersion", code: "SCHEMA_VERSION_INVALID" },
       ],
     });
+  });
+});
+
+// v5 revision 0 (docs/contracts/document-schema-v5.md §10, ED-OGL-POPISI-SRV).
+// The hex was computed outside this code (sha256sum) and is compared as
+// written, never recomputed into the expected value.
+describe("revision 0 of document v5", () => {
+  const text =
+    '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":5,"sources":[]}';
+  const sha256 = "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba";
+
+  it("is the v4 empty paragraph with schemaVersion 5, no sources and no cover", () => {
+    expect(revisionZeroDocumentV5()).toEqual({
+      schemaVersion: 5,
+      nodes: [{ type: "paragraph", id: "00000000-0000-4000-8000-000000000000", children: [] }],
+      sources: [],
+    });
+  });
+
+  it("has these exact JCS bytes and this SHA-256, and every earlier version keeps its own", () => {
+    expect(canonicalizeJcs(revisionZeroDocumentV5())).toBe(text);
+    expect(REVISION_ZERO_V5_JCS).toBe(text);
+    const bytes = jcsUtf8Bytes(revisionZeroDocumentV5());
+    expect(bytes.byteLength).toBe(121);
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(sha256);
+    expect(REVISION_ZERO_V5_SHA256).toBe(sha256);
+    // The v4 hash is computed the same way here, so the two differ only by the version.
+    expect(createHash("sha256").update(REVISION_ZERO_V4_JCS, "utf8").digest("hex")).toBe(
+      REVISION_ZERO_V4_SHA256,
+    );
+    expect(
+      new Set([
+        REVISION_ZERO_SHA256,
+        REVISION_ZERO_V2_SHA256,
+        REVISION_ZERO_V3_SHA256,
+        REVISION_ZERO_V4_SHA256,
+        REVISION_ZERO_V5_SHA256,
+      ]).size,
+    ).toBe(5);
+  });
+
+  it("is valid as v5 only: the versioned validator returns it unchanged, v4 and v1 refuse it", () => {
+    const outcome = validateVersionedDocument(JSON.parse(REVISION_ZERO_V5_JCS));
+    expect(outcome).toEqual({ ok: true, doc: revisionZeroDocumentV5() });
+    if (outcome.ok) expect(canonicalizeJcs(outcome.doc)).toBe(REVISION_ZERO_V5_JCS);
+    expect(validateDocumentV4(JSON.parse(REVISION_ZERO_V5_JCS))).toEqual({
+      ok: false,
+      errors: [{ path: "$.schemaVersion", code: "SCHEMA_VERSION_INVALID" }],
+    });
+    expect(validateDocument(JSON.parse(REVISION_ZERO_V5_JCS)).ok).toBe(false);
   });
 });
