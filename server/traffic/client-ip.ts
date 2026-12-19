@@ -15,6 +15,7 @@
 import type { IncomingMessage } from "node:http";
 import { isIPv6 } from "node:net";
 
+import { CLOUDFLARE_IPV4_RANGES, CLOUDFLARE_IPV6_RANGES } from "./cloudflare-ranges.ts";
 import {
   EDGE_IP_HEADERS,
   EDGE_IP_MAX_SKEW_SECONDS,
@@ -174,18 +175,30 @@ export function parseRange(entry: string): Range | null {
 }
 
 /**
- * TRUSTED_PROXIES: addresses and CIDR ranges separated by commas. Unset or
- * blank is the empty list; null means the value is unusable (the server
- * refuses to start): a bad entry, an empty entry, a range broader than /8
- * (IPv4) or /16 (IPv6), host bits set, or more than MAX_TRUSTED_PROXIES
- * entries.
+ * The entry of TRUSTED_PROXIES that stands for every published Cloudflare
+ * range (POGON-CLOUDFLARE-PROXY-SRV): the snapshot in cloudflare-ranges.ts,
+ * refreshed by cloudflare-refresh.ts. Exact and lower case; at most once.
+ */
+export const CLOUDFLARE_ENTRY = "cloudflare";
+
+/**
+ * TRUSTED_PROXIES: addresses, CIDR ranges and CLOUDFLARE_ENTRY separated by
+ * commas. Unset or blank is the empty list; null means the value is unusable
+ * (the server refuses to start): a bad entry, an empty entry, a range broader
+ * than /8 (IPv4) or /16 (IPv6), host bits set, CLOUDFLARE_ENTRY twice, or
+ * more than MAX_TRUSTED_PROXIES ranges once CLOUDFLARE_ENTRY is expanded.
  */
 export function parseTrustedProxies(text: string | undefined): TrustedProxies | null {
   if (text === undefined || text.trim() === "") return NO_TRUSTED_PROXIES;
   const entries = text.split(",").map((entry) => entry.trim());
   if (entries.length > MAX_TRUSTED_PROXIES) return null;
+  if (entries.filter((entry) => entry === CLOUDFLARE_ENTRY).length > 1) return null;
+  const expanded = entries.flatMap((entry) =>
+    entry === CLOUDFLARE_ENTRY ? [...CLOUDFLARE_IPV4_RANGES, ...CLOUDFLARE_IPV6_RANGES] : [entry],
+  );
+  if (expanded.length > MAX_TRUSTED_PROXIES) return null;
   const ranges: Range[] = [];
-  for (const entry of entries) {
+  for (const entry of expanded) {
     const range = parseRange(entry);
     if (range === null) return null;
     ranges.push(range);

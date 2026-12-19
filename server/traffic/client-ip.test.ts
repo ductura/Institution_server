@@ -1,12 +1,14 @@
 // Client IP (S-1C.1, DAN-790; contract Ductus#1836 c.6900102277). Only
 // documentation addresses: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 and
-// 2001:db8::/32.
+// 2001:db8::/32; a Cloudflare edge hop is an address from Cloudflare's own
+// published ranges (cloudflare-ranges.ts).
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 
 import { describe, expect, it } from "vitest";
 
 import {
+  CLOUDFLARE_ENTRY,
   clientIpLayer,
   clientIpOf,
   MAX_FORWARDED_HOPS,
@@ -78,6 +80,43 @@ describe("parseTrustedProxies", () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => `192.0.2.${i}`).join(",");
     expect(parseTrustedProxies(many(MAX_TRUSTED_PROXIES))).toHaveLength(MAX_TRUSTED_PROXIES);
     expect(parseTrustedProxies(many(MAX_TRUSTED_PROXIES + 1))).toBeNull();
+  });
+});
+
+describe("parseTrustedProxies with the Cloudflare entry", () => {
+  const CLOUDFLARE_EDGE = "172.70.1.2";
+
+  it("stands for every published Cloudflare range, next to other entries", () => {
+    const list = trust(`10.0.0.0/8, ${CLOUDFLARE_ENTRY}`);
+    expect(list.length).toBeGreaterThan(2);
+    expect(resolveClientIp("10.1.2.3", `${CLIENT}, ${CLOUDFLARE_EDGE}`, list)).toBe(CLIENT);
+    expect(resolveClientIp("10.1.2.3", `${CLIENT}, 2606:4700:10::1`, list)).toBe(CLIENT);
+  });
+
+  it("is not trusted unless listed", () => {
+    const list = trust("10.0.0.0/8");
+    expect(resolveClientIp("10.1.2.3", `${CLIENT}, ${CLOUDFLARE_EDGE}`, list)).toBe(
+      CLOUDFLARE_EDGE,
+    );
+  });
+
+  it.each([
+    ["twice", `${CLOUDFLARE_ENTRY},${CLOUDFLARE_ENTRY}`],
+    ["in another case", "Cloudflare"],
+    ["with a prefix", `${CLOUDFLARE_ENTRY}/24`],
+    ["as part of a word", `${CLOUDFLARE_ENTRY}s`],
+  ])("refuses the entry %s", (_name, text) => {
+    expect(parseTrustedProxies(text)).toBeNull();
+  });
+
+  it(`counts its ranges against ${MAX_TRUSTED_PROXIES}`, () => {
+    const cloudflare = trust(CLOUDFLARE_ENTRY).length;
+    const own = (n: number) => Array.from({ length: n }, (_, i) => `192.0.2.${i}`).join(",");
+    const fits = MAX_TRUSTED_PROXIES - cloudflare;
+    expect(parseTrustedProxies(`${own(fits)},${CLOUDFLARE_ENTRY}`)).toHaveLength(
+      MAX_TRUSTED_PROXIES,
+    );
+    expect(parseTrustedProxies(`${own(fits + 1)},${CLOUDFLARE_ENTRY}`)).toBeNull();
   });
 });
 

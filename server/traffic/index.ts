@@ -3,12 +3,18 @@ export { TRAFFIC_ROUTES } from "./routes.ts";
 export { TRAFFIC_SCHEMAS } from "./schemas.ts";
 export type { TrafficService } from "./service.ts";
 export {
+  CLOUDFLARE_ENTRY,
   clientIpLayer,
   clientIpOf,
   NO_TRUSTED_PROXIES,
   parseTrustedProxies,
   type TrustedProxies,
 } from "./client-ip.ts";
+export {
+  CLOUDFLARE_IPS_URL,
+  runCloudflareRefresh,
+  type RefreshDeps,
+} from "./cloudflare-refresh.ts";
 export { type EdgeIpKeys, NO_EDGE_IP_KEYS, parseEdgeIpKeys } from "./edge-ip.ts";
 export {
   checkRateLimits,
