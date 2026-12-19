@@ -1,7 +1,12 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { EDIT_STEP_FORMAT_V1, EDIT_STEP_FORMAT_V3, parseEditSteps } from "../document/index.ts";
+import {
+  EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V3,
+  EDIT_STEP_FORMAT_V5,
+  parseEditSteps,
+} from "../document/index.ts";
 
 import {
   EVIDENCE_CANONICALIZATION_V2,
@@ -10,6 +15,7 @@ import {
   EVIDENCE_SEGMENT_SCHEMA_V3,
   EVIDENCE_SEGMENT_SCHEMA_V4,
   EVIDENCE_TRANSACTION_FORMAT_V4,
+  EVIDENCE_TRANSACTION_FORMAT_V5,
   EVIDENCE_TRANSACTION_FORMATS,
   evidenceTransactionFormatOfWork,
   isEvidenceSegment,
@@ -88,9 +94,26 @@ const CANDIDATES: [string, JcsJsonValue][] = [
 ];
 
 describe("segment step format v4 (SRV-10E)", () => {
-  it("names v4 after v1 and v3", () => {
-    expect(EVIDENCE_TRANSACTION_FORMATS).toEqual([EDIT_STEP_FORMAT_V1, EDIT_STEP_FORMAT_V3, V4]);
+  it("names v4 after v1 and v3, and v5 after v4", () => {
+    expect(EVIDENCE_TRANSACTION_FORMATS).toEqual([
+      EDIT_STEP_FORMAT_V1,
+      EDIT_STEP_FORMAT_V3,
+      V4,
+      EVIDENCE_TRANSACTION_FORMAT_V5,
+    ]);
     expect(V4).toBe("ductus-edit-steps-v4");
+    // Written out in forensics, as v4; tied to the document's own constant.
+    expect(EVIDENCE_TRANSACTION_FORMAT_V5).toBe(EDIT_STEP_FORMAT_V5);
+  });
+
+  // ED-OGL-POPISI-SRV-2: a segment under v5 is read by the document's v5 parser.
+  it.each([
+    ["text", [replace([{ type: "text", text: "A" }])], true],
+    ["a strike mark", [{ stepType: "addMark", from: 1, to: 2, mark: { type: "strike" } }], true],
+    ["no step", [], false],
+  ])("takes %s under v5 exactly when the v5 parser takes it", (_, steps, taken) => {
+    expect(parseEditSteps(EVIDENCE_TRANSACTION_FORMAT_V5, steps).ok).toBe(taken);
+    expect(isEvidenceSegment(segment(EVIDENCE_TRANSACTION_FORMAT_V5, steps))).toBe(taken);
   });
 
   it.each(CANDIDATES)(
@@ -123,7 +146,7 @@ describe("segment step format v4 (SRV-10E)", () => {
 
   it.each([
     ["the format in capitals", V4.toUpperCase()],
-    ["format v5", "ductus-edit-steps-v5"],
+    ["format v6", "ductus-edit-steps-v6"],
     ["the format with a space", `${V4} `],
   ])("refuses text under %s", (_, format) => {
     expect(isEvidenceSegment(segment(format, [replace([{ type: "text", text: "A" }])]))).toBe(
@@ -138,11 +161,13 @@ describe("evidenceTransactionFormatOfWork (SRV-10E, v4 §9 t. 9)", () => {
     [2, EDIT_STEP_FORMAT_V1],
     [3, EDIT_STEP_FORMAT_V3],
     [4, V4],
+    // ED-OGL-POPISI-SRV-2 (document-schema-v5.md §9).
+    [5, EVIDENCE_TRANSACTION_FORMAT_V5],
   ])("gives a work of document v%s its one format", (version, format) => {
     expect(evidenceTransactionFormatOfWork(version)).toBe(format);
   });
 
-  it.each([0, 5, -1, 3.5, Number.NaN, "4", "3", 4n, null, undefined, {}, [4]])(
+  it.each([0, 6, -1, 3.5, Number.NaN, "4", "5", "3", 4n, 5n, null, undefined, {}, [4]])(
     "gives no format to %o",
     (version) => {
       expect(evidenceTransactionFormatOfWork(version)).toBeNull();

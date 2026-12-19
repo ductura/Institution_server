@@ -23,6 +23,7 @@ import {
 import {
   createEditStepsV1Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../server/external/storage/index.ts";
 import { INSTITUTION_SLUG } from "./evidence.ts";
 import {
@@ -160,9 +161,14 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
   ) as JcsJsonValue & { nodes: { id: string }[] };
   const event = { ...template.events[0], touchedNodeIds: [start.nodes[0]!.id] };
   // KR-V4-SRV: a new text work is v4 (workSchemaVersion 4) and records
-  // ductus-edit-steps-v4; a v1 work keeps ductus-edit-steps-v1.
+  // ductus-edit-steps-v4; a v1 work keeps ductus-edit-steps-v1. ED-OGL-POPISI-SRV-2:
+  // a v5 work records ductus-edit-steps-v5.
   const replayer: EvidenceStepReplayerV2<unknown> =
-    opened.workSchemaVersion === 4 ? createEditStepsV4Replayer() : createEditStepsV1Replayer();
+    opened.workSchemaVersion === 5
+      ? createEditStepsV5Replayer()
+      : opened.workSchemaVersion === 4
+        ? createEditStepsV4Replayer()
+        : createEditStepsV1Replayer();
   const document = canonicalizeJcs(
     replayer.toCanonical(replayer.apply(replayer.load(start), event as never)),
   );

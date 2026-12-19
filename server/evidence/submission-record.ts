@@ -3,7 +3,10 @@ import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV3Replayer,
 } from "../external/storage/edit-steps-v2-replayer.ts";
-import { createEditStepsV4Replayer } from "../external/storage/edit-steps-v4-replayer.ts";
+import {
+  createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
+} from "../external/storage/edit-steps-v4-replayer.ts";
 import type { EvidenceReconstructionOutcome } from "./evidence-reconstruction.ts";
 import {
   reconstructSheetSubmission,
@@ -252,6 +255,7 @@ export async function reconstructRecordedSubmission(
         v2: createEditStepsV1OnV2Replayer(),
         v3: createEditStepsV3Replayer(),
         v4: createEditStepsV4Replayer(),
+        v5: createEditStepsV5Replayer(),
       },
       keys: dependencies.keys,
     },

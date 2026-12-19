@@ -21,6 +21,7 @@ import {
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
   type EvidencePayloadLocator,
   type EvidencePayloadPresence,
   type EvidencePayloadStore,
@@ -183,6 +184,8 @@ export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplaye
   if (documentSchemaVersion === 2) return createEditStepsV1OnV2Replayer();
   if (documentSchemaVersion === 3) return createEditStepsV3Replayer();
   if (documentSchemaVersion === 4) return createEditStepsV4Replayer();
+  // ED-OGL-POPISI-SRV-2: v5 reads `ductus-edit-steps-v5`.
+  if (documentSchemaVersion === 5) return createEditStepsV5Replayer();
   return null;
 };
 

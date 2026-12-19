@@ -20,12 +20,14 @@ import {
   REVISION_ZERO_NODE_ID,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
   type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
 import {
   createEditStepsV1Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../server/external/storage/index.ts";
 import { SESSION_COOKIE_NAME, sessionTokenFromCookie } from "../../server/session/index.ts";
 
@@ -207,12 +209,19 @@ export function initialCommit(work: Work, text: string, now: string) {
   const initial = Buffer.from(work.document, "base64").toString("utf8");
   // KR-V4-SRV: a new text work starts at the v4 revision 0 and records
   // ductus-edit-steps-v4; one opened before, at v1, keeps ductus-edit-steps-v1.
+  // ED-OGL-POPISI-SRV-2: one at the v5 revision 0 records ductus-edit-steps-v5.
   const v4 = work.documentHash === REVISION_ZERO_V4_SHA256;
-  if (hash(initial) !== work.documentHash || !(v4 || work.documentHash === REVISION_ZERO_SHA256))
+  const v5 = work.documentHash === REVISION_ZERO_V5_SHA256;
+  if (
+    hash(initial) !== work.documentHash ||
+    !(v4 || v5 || work.documentHash === REVISION_ZERO_SHA256)
+  )
     throw new Error("Neočekivan sadržaj početne revizije.");
-  const replayer: EvidenceStepReplayerV2<unknown> = v4
-    ? createEditStepsV4Replayer()
-    : createEditStepsV1Replayer();
+  const replayer: EvidenceStepReplayerV2<unknown> = v5
+    ? createEditStepsV5Replayer()
+    : v4
+      ? createEditStepsV4Replayer()
+      : createEditStepsV1Replayer();
   const event: EvidenceEventV2 = {
     sequence: 1,
     source: "editor",

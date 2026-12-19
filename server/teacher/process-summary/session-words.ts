@@ -11,12 +11,15 @@ import {
   REVISION_ZERO_V3_SHA256,
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_JCS,
+  REVISION_ZERO_V5_SHA256,
 } from "../../domain/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../external/storage/index.ts";
 
 /**
@@ -176,6 +179,7 @@ const STARTS: ReadonlyMap<string, Start> = new Map<string, Start>([
   [REVISION_ZERO_V2_SHA256, { jcs: REVISION_ZERO_V2_JCS, replayer: createEditStepsV1OnV2Replayer }],
   [REVISION_ZERO_V3_SHA256, { jcs: REVISION_ZERO_V3_JCS, replayer: createEditStepsV3Replayer }],
   [REVISION_ZERO_V4_SHA256, { jcs: REVISION_ZERO_V4_JCS, replayer: createEditStepsV4Replayer }],
+  [REVISION_ZERO_V5_SHA256, { jcs: REVISION_ZERO_V5_JCS, replayer: createEditStepsV5Replayer }],
 ] as [string, Start][]);
 
 /** The session that holds a segment: sessions are unions of segment spans. */

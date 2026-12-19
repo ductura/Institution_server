@@ -114,9 +114,7 @@ export function compareStudents(a: FastPathStudent, b: FastPathStudent): number 
   return compareHr(a.surname, b.surname) || compareHr(a.givenName!, b.givenName!) || byId;
 }
 
-function fastPathTextBlocks(
-  document: Exclude<VersionedDocument, { schemaVersion: 5 }>,
-): TextBlock[] {
+function fastPathTextBlocks(document: VersionedDocument): TextBlock[] {
   switch (document.schemaVersion) {
     case 1:
       return textBlocksOf(document);
@@ -125,6 +123,9 @@ function fastPathTextBlocks(
     case 3:
       return textBlocksOf(document, CITATION_RENDERING);
     case 4:
+      return textBlocksOf(document, CITATION_RENDERING);
+    // ED-OGL-POPISI-SRV-2: v5 is read as v4 (document-schema-v5.md §8).
+    case 5:
       return textBlocksOf(document, CITATION_RENDERING);
   }
 }
@@ -190,10 +191,7 @@ async function studentOf(
   if ((segmentHashes.at(-1) ?? null) !== head) return { status: "retry" };
 
   const text = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(row.body));
-  // No work is v5 yet (document-schema-v5.md §10): the fast path refuses it as before v5.
-  if (!text.ok || text.document.schemaVersion === 5) {
-    return { status: "failed", code: "text_malformed" };
-  }
+  if (!text.ok) return { status: "failed", code: "text_malformed" };
 
   const read = await readProcessSummary(
     {

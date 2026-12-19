@@ -29,6 +29,7 @@ import {
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../server/external/storage/index.ts";
 
 import type { JoinPath } from "./portable-record.ts";
@@ -40,6 +41,7 @@ export const SERVER_CHAIN_REPLAYERS = chainStepReplayers({
   v1OnV2: createEditStepsV1OnV2Replayer,
   v3: createEditStepsV3Replayer,
   v4: createEditStepsV4Replayer,
+  v5: createEditStepsV5Replayer,
 });
 
 export const CHAIN_USAGE =

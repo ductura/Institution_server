@@ -179,11 +179,16 @@ describe("the repo's own versions", () => {
   // by the #92 rule, approved by the owner; 5.0.0 was the floor.
   // 6. 12.: release.yml stopped on test-fakes:major after test-fakes-v5.0.1
   // (run 47579520392); the owner approved the major, so 6.0.0 was the floor.
-  it("keeps contracts tags on the 5.x line", () => {
+  // 19. 12.: ED-OGL-POPISI-SRV-2 widens evidence.open.post workSchemaVersion to 5;
+  // the owner approved contracts:major and 6.0.0 (Ductus#2074 c.7859574659), so
+  // 6.0.0 is the floor. 5.0.0 was never tagged.
+  it("keeps contracts tags on the 6.x line", () => {
     expect(() => checkTag(input("contracts-v4.1.0", real))).toThrow(/version/);
-    expect(checkTag(input("contracts-v5.0.0", real))).toBe("contracts");
-    expect(checkTag(input("contracts-v5.1.0", real))).toBe("contracts");
-    expect(() => checkTag(input("contracts-v6.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v5.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v5.1.0", real))).toThrow(/version/);
+    expect(checkTag(input("contracts-v6.0.0", real))).toBe("contracts");
+    expect(checkTag(input("contracts-v6.1.0", real))).toBe("contracts");
+    expect(() => checkTag(input("contracts-v7.0.0", real))).toThrow(/version/);
   });
 
   it("takes test-fakes-v7.0.0 and refuses the 6.x and older lines", () => {

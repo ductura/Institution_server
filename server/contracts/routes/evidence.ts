@@ -226,8 +226,17 @@ export const open = defineRoute({
         // for a text work, beside schemaVersion for 1 to 3; for a v4 work schemaVersion is
         // absent. The rule for a client: version = workSchemaVersion ?? schemaVersion; a
         // client without this field sees a v4 work as unconfirmed.
+        // ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §11): 5 is a v5 work,
+        // sent like 4 (schemaVersion absent). Widening this union is the owner's
+        // contracts:major (@ductura/contracts 6.0.0, Ductus#2074 c.7859574659).
         workSchemaVersion: Type.Optional(
-          Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3), Type.Literal(4)]),
+          Type.Union([
+            Type.Literal(1),
+            Type.Literal(2),
+            Type.Literal(3),
+            Type.Literal(4),
+            Type.Literal(5),
+          ]),
         ),
         revisionZeroHash: Type.Optional(Sha256),
         // SRV-V13-UGOVOR-VRSTA: the kind of the work, fixed at its start; the server always

@@ -28,6 +28,15 @@ pnpm add https://github.com/ductura/Institution_server/releases/download/contrac
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
 
+## Izdanje 6.0.0
+
+Glavno izdanje za rad v5 (ED-OGL-POPISI-SRV-2; vlasnikova odluka (A), Ductus#2074 c.7859574659). API ostaje v1 (`API_VERSION` 1.386.0, rute `/api/v1`).
+
+- `version` u `package.json` je `6.0.0` (dno majora). Izdanje 5.0.0 nije označeno, pa linija 5.x izostaje.
+- Prijelomna promjena: `evidence.open.post`, odgovor 200, `workSchemaVersion` je `1 | 2 | 3 | 4 | 5`. Rad v5 šalje `5` kao što rad v4 šalje `4`, bez `schemaVersion`. Iscrpan `switch` nad tim poljem treba novu granu.
+- `pnpm contracts:breaking` to proširenje propušta samo kao zapisanu iznimku (`APPROVED_WIDENINGS` u `server/contracts/breaking.ts`): točno ta grana dodana na kraj te unije te rute. Svaka druga promjena tog polja i dalje je lomljiva.
+- „Automatsko izdanje” (`release.yml`) na `main`-u staje s `contracts:major`; oznaku `contracts-v6.0.0` stvara samo vlasnik.
+
 ## Izdanje 3.0.0
 
 Glavno izdanje nakon `contracts-v2.11.0` (OpenAPI 1.24.0 → 1.195.0). API ostaje v1: rute su i dalje pod `/api/v1`, nijedna operacija nije uklonjena ni premještena, a postojećim operacijama nisu promijenjeni statusi ni kodovi grešaka (`x-errors`).
