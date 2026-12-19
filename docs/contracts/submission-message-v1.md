@@ -17,7 +17,7 @@ ED-OGL-6-SRV (Ductus#2074 c.7825274188, LAB-EDITOR BLOK). API 1.386.0, aditivno 
 
 ## Evidencija
 
-- Migracija `20261225440000_submission_message.sql`: tablica `evidence.submission_request_message` (jedan redak po zahtjevu predaje, samo dodavanje, RLS uključen i prisilan, bez prava uloga izvođenja) i preopterećenje `app.request_submission(text, bigint, text)` (SECURITY DEFINER, poziva ga samo `ductus_app`).
+- Migracija `20261225470000_submission_message.sql`: tablica `evidence.submission_request_message` (jedan redak po zahtjevu predaje, samo dodavanje, RLS uključen i prisilan, bez prava uloga izvođenja) i preopterećenje `app.request_submission(text, bigint, text)` (SECURITY DEFINER, poziva ga samo `ductus_app`).
 - Preopterećenje poziva nepromijenjeni klik `app.request_submission(text, bigint)` i u istoj transakciji uz novi zahtjev zapisuje poruku. Prvi klik veže: ponovljeni klik (`existing`) vraća poruku prvog klika i ne piše novu. Odbijen klik ne piše ništa.
 - Ishod predaje (potvrda) nosi spremljenu poruku; potpisana potvrda (`receipt`) se ne mijenja.
 
