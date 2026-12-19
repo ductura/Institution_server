@@ -143,6 +143,9 @@ export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   "mentorship.substitution-end.post",
   "mentorship.substitutions.get",
   "institution.thesis-forms.get",
+  // LM-POPRAVI-SRV (private finding 137): the application administrator changes a faculty's
+  // setting; app.my_second_factor() counts that account in admin_required.
+  "app-admin.lekta-editor-repair.put",
 ]);
 
 /**
@@ -165,10 +168,6 @@ export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
   ],
   [
     "app-admin.lekta-editor-repair.get",
-    "the application administrator, an account outside the institution",
-  ],
-  [
-    "app-admin.lekta-editor-repair.put",
     "the application administrator, an account outside the institution",
   ],
   ["lekta.editor-repair.get", "one switch of the caller's own faculty, read by any account"],
@@ -279,6 +278,10 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
     "a clerk or an administrator, else the caller's own; the administrator's gate covers it",
   ],
   ["institution.thesis-forms.get", "the faculty's published forms, the same for every account"],
+  [
+    "app-admin.lekta-editor-repair.put",
+    "the application administrator's change; the administrator's gate covers it",
+  ],
   ["support.network-tools.get", "a network engineer or an administrator, not a teacher"],
   ["support.network-tool-runs.post", "a network engineer or an administrator, not a teacher"],
   ["infrastructure.metrics.get", "a network engineer or an administrator, not a teacher"],

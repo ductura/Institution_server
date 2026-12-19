@@ -7,7 +7,7 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
-SELECT plan(37);
+SELECT plan(41);
 
 CREATE FUNCTION pg_temp.set(p_actor text, p_institution text, p_enabled text) RETURNS text
 LANGUAGE sql AS $$
@@ -49,7 +49,16 @@ FROM (VALUES ('iva', 'ZD403: forbidden', 'the institution administrator cannot r
 SELECT is((SELECT count(*)::int FROM institution.lekta_editor_repair), 0, 'nothing was written');
 
 -- 3. The application administrator turns it on for one faculty only.
+SELECT is(pg_temp.ask('nina', $$ SELECT (app.my_second_factor() ->> 'admin_required') $$), 'false',
+  'before the row, Nina needs no second factor as an administrator');
 INSERT INTO identity.app_admin (user_id, institution_id) VALUES (pg_temp.id('nina'), pg_temp.id('fak_a'));
+-- Private finding 137: the change is a route of the second-factor gate, and the gate asks the
+-- factor of the application administrator.
+SELECT is(pg_temp.ask('nina', $$ SELECT (app.my_second_factor() ->> 'admin_required') || '|'
+                                         || (app.my_second_factor() ->> 'required') $$), 'true|true',
+  'the application administrator must hold a second factor');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_second_factor() ->> 'admin_required' $$), 'false',
+  'a student still needs none');
 SELECT is(pg_temp.list('nina'), 'Fakultet A (test)|false|false,Fakultet B (test)|false|false',
   'the application administrator reads every faculty, off by default');
 SELECT is(pg_temp.set('nina', quote_literal('fak-b'), 'true'), 'set',
@@ -81,6 +90,8 @@ SELECT is(pg_temp.set('nina', quote_literal('nema-fakulteta'), 'true'),
 
 -- 6. A revoked application administrator is refused.
 UPDATE identity.app_admin SET revoked_at = now() WHERE user_id = pg_temp.id('nina');
+SELECT is(pg_temp.ask('nina', $$ SELECT app.my_second_factor() ->> 'admin_required' $$), 'false',
+  'a revoked application administrator needs no second factor as one');
 SELECT is(pg_temp.set('nina', quote_literal('fak-b'), 'true'), 'ZD403: forbidden',
   'a revoked application administrator cannot change it');
 SELECT is(pg_temp.list('nina'), 'ZD403: forbidden', 'a revoked application administrator cannot read the list');
