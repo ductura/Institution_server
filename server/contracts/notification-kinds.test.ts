@@ -76,6 +76,8 @@ const LISTS: readonly (readonly [string, string | null])[] = [
   ["notifications.deadline-requests.list.get", null],
   // NF-A-OBAVIJEST-SRV: an administrator's announcement to the institution.
   ["notifications.institution-announcements.list.get", null],
+  // POST-SRV-SAZETAK: the digest of the caller's notifications.
+  ["notifications.digest.list.get", null],
 ];
 // NF-N-OBJAVA-SRV: the kind of notifications.course-announcements.list.get is in neither
 // NOTIFICATION_KINDS nor NOTIFICATION_KINDS_ALL (a wider enum in notifications.muted-kinds-*
@@ -87,6 +89,7 @@ const LISTS: readonly (readonly [string, string | null])[] = [
 // NF-S-PRODULJ-OBAV: deadline_request_new and deadline_request_decided likewise
 // (notifications.deadline-requests.list.get).
 // NF-A-OBAVIJEST-SRV: institution_announcement likewise (notifications.institution-announcements.list.get).
+// POST-SRV-SAZETAK: notification_digest likewise (notifications.digest.list.get).
 const UNMUTABLE_KINDS = [
   "course_announcement",
   "mentor_changed",
@@ -97,6 +100,7 @@ const UNMUTABLE_KINDS = [
   "deadline_request_new",
   "deadline_request_decided",
   "institution_announcement",
+  "notification_digest",
 ] as const;
 
 describe("the kinds that keep an archive and a snooze", () => {
@@ -105,7 +109,7 @@ describe("the kinds that keep an archive and a snooze", () => {
     expect(allowedKinds()).toContain("mentorship_opened");
   });
 
-  it("are exactly the kinds the fourteen lists give, each list with archivedAt and snoozedUntil", () => {
+  it("are exactly the kinds the fifteen lists give, each list with archivedAt and snoozedUntil", () => {
     const given = LISTS.flatMap(([id, only]) => {
       const item = itemOf(id);
       expect(Object.keys(item.properties ?? {}), id).toEqual(

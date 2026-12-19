@@ -1415,6 +1415,13 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "deadline_request_new" | "deadline_request_decided"; "targetId": string; "requestId": string; "requestKind": "extension" | "late_exception"; "state": "pending" | "approved" | "declined" | "withdrawn"; "proposedAt": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "notifications.digest.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "notification_digest"; "frequency": "daily" | "weekly"; "periodStart": string; "unread": { "rokovi": number; "komentari": number; "predaje": number; "poruke": number; "mentorstvo": number; "ustanova": number; "sustav": number }; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.institution-announcements.list.get": {
     params: undefined;
     query: { "before"?: string };

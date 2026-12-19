@@ -155,6 +155,8 @@ export {
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,

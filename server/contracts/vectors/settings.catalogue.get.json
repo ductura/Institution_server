@@ -160,6 +160,23 @@
               "group": "notifications"
             },
             {
+              "key": "notifications.digest",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "off",
+              "values": ["off", "daily", "weekly"],
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.digest_hour",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 8,
+              "min": 0,
+              "max": 23,
+              "group": "notifications"
+            },
+            {
               "key": "display.reduced_motion",
               "levels": ["personal"],
               "kind": "boolean",

@@ -572,6 +572,7 @@ describe("route inventory", () => {
       "notifications.deadline-requests.list.get: app/api/notifications/deadline-requests/route.ts is not in the inventory",
       "notifications.institution-announcements.list.get: app/api/notifications/institution-announcements/route.ts is not in the inventory",
       "notifications.institution-announcements.post: app/api/institution/admin/announcements/route.ts is not in the inventory",
+      "notifications.digest.list.get: app/api/notifications/digest/route.ts is not in the inventory",
       "work.comment-drafts.get: app/api/works/[documentId]/comment-drafts/route.ts is not in the inventory",
       "work.comment-drafts.post: app/api/works/[documentId]/comment-drafts/route.ts is not in the inventory",
       "work.comment-drafts-second.post: app/api/works/[documentId]/comment-drafts/v2/route.ts is not in the inventory",
