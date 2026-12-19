@@ -157,6 +157,7 @@ export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["mentorship.substitute-notices.list.get", "the student's own notifications"],
   ["notifications.institution-announcements.list.get", "the caller's own notifications"],
   ["messages.conversation-messages.get", "a member's own conversation"],
+  ["messages.mute.post", "a member's own mute of their own conversation"],
   ["app-admin.me.get", "the application administrator, an account outside the institution"],
   [
     "app-admin.lekta-faculty-requests.get",

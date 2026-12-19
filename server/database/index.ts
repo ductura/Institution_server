@@ -1157,11 +1157,14 @@ export {
   type ConversationMessagesResult,
   type ConversationReadResult,
   type ConversationRow,
+  type ConversationSetting,
+  type ConversationSettingResult,
   type ConversationsPageRead,
   type ConversationsResult,
   type ConversationStartResult,
   type MessagesPort,
   type MessagesRefusal,
+  type MuteDuration,
   createMessagesPort,
 } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
