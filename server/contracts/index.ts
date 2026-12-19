@@ -111,6 +111,7 @@ import {
   studioExchangeRoutes,
   studioAssessmentRoutes,
   workDefenceRoutes,
+  studioMentoringRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   teacherSubmissionVersionRoutes,
@@ -288,6 +289,36 @@ export {
   studentDefencePost,
   teacherDefencePost,
   workDefenceGet,
+} from "./routes/index.ts";
+// STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+export {
+  PREP_ROUNDS_MAX,
+  PREP_STEPS_MAX,
+  PREP_ITEMS_MAX,
+  PREP_ITEM_MAX,
+  TWO_MENTORS_PROPOSALS_MAX,
+  TWO_MENTORS_RETURNS_MAX,
+  READING_NOTES_MAX,
+  AGREEMENTS_MAX,
+  GROUP_GUIDES_MAX,
+  GROUP_GUIDE_STEPS_MAX,
+  GROUP_GUIDE_STEP_MAX,
+  GROUP_GUIDE_TITLE_MAX,
+  GROUP_GUIDE_GROUP_MAX,
+  workPrepGet,
+  teacherPrepPost,
+  studentPrepPost,
+  teacherTwoMentorsGet,
+  teacherTwoMentorsPost,
+  workReadingNotesGet,
+  teacherReadingNotePost,
+  workAgreementsGet,
+  teacherAgreementPost,
+  studentAgreementPost,
+  teacherGroupGuidesGet,
+  teacherGroupGuidesPost,
+  studentGroupGuidesGet,
+  studentGroupGuideStepPost,
 } from "./routes/index.ts";
 export { isClip } from "./studio-audio.ts";
 // SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
@@ -861,6 +892,7 @@ export {
   mentorNotesPost,
 } from "./routes/index.ts";
 export { SIGN_IN_FAILURE, type SignInFailureCode } from "./routes/index.ts";
+export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export {
@@ -1047,6 +1079,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...studioExchangeRoutes,
   ...studioAssessmentRoutes,
   ...workDefenceRoutes,
+  ...studioMentoringRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
   ...studentTaskPlanRoutes,

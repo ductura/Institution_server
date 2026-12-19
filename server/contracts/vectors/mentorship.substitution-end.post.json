@@ -129,6 +129,34 @@
       }
     },
     {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zamjena-00001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin"
+        },
+        "params": {
+          "substitutionId": "00000000-0000-4000-8000-0000023047b1"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "reason": "second_factor_enrolment_required",
+          "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+          "requestId": "00000000-0000-4000-8000-0000009f2a03"
+        }
+      }
+    },
+    {
       "name": "body-too-large",
       "kind": "error",
       "code": "body_too_large",

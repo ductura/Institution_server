@@ -3,12 +3,14 @@ import {
   DOCUMENT_SCHEMA_VERSION_V2,
   DOCUMENT_SCHEMA_VERSION_V3,
   DOCUMENT_SCHEMA_VERSION_V4,
+  DOCUMENT_SCHEMA_VERSION_V5,
   newNodeId,
   paragraphNode,
   type CanonicalDocument,
   type CanonicalDocumentV2,
   type CanonicalDocumentV3,
   type CanonicalDocumentV4,
+  type CanonicalDocumentV5,
   type NodeId,
 } from "./schema.ts";
 
@@ -110,3 +112,27 @@ export const REVISION_ZERO_V4_JCS =
  */
 export const REVISION_ZERO_V4_SHA256 =
   "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5";
+
+/**
+ * Revision 0 of a work of document v5 (docs/contracts/document-schema-v5.md
+ * §10): the v4 revision 0 with `schemaVersion: 5`. No work is opened with it
+ * yet; a v4 work stays v4.
+ */
+export function revisionZeroDocumentV5(): CanonicalDocumentV5 {
+  return {
+    schemaVersion: DOCUMENT_SCHEMA_VERSION_V5,
+    nodes: [{ type: "paragraph", id: REVISION_ZERO_NODE_ID, children: [] }],
+    sources: [],
+  };
+}
+
+/** Exact JCS text (RFC 8785) of the v5 revision 0. */
+export const REVISION_ZERO_V5_JCS =
+  '{"nodes":[{"children":[],"id":"00000000-0000-4000-8000-000000000000","type":"paragraph"}],"schemaVersion":5,"sources":[]}';
+
+/**
+ * SHA-256 of the UTF-8 bytes of `REVISION_ZERO_V5_JCS`, lowercase hex, as the
+ * contract writes it (computed with `sha256sum`), never recomputed here.
+ */
+export const REVISION_ZERO_V5_SHA256 =
+  "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba";
