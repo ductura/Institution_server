@@ -1,6 +1,6 @@
 # Ugovor: plan koraka zadatka (student-task-plan-v1)
 
-SRV-STU-PLAN (stu-plan-srv; nalog orkestratora Ductus#2074, c.7859272411). Plan koraka koji student sam vodi za jedan zadatak prelazi iz localStorage-a preglednika na poslužitelj (TasksDesk, WeekDesk), uz automatski plan unatrag od roka i cilja riječi. API 1.377.0, aditivno uz `openapi/v1.json`.
+SRV-STU-PLAN (stu-plan-srv; nalog orkestratora Ductus#2074, c.7859272411). Plan koraka koji student sam vodi za jedan zadatak prelazi iz localStorage-a preglednika na poslužitelj (TasksDesk, WeekDesk), uz automatski plan unatrag od roka i cilja riječi. API 1.378.0, aditivno uz `openapi/v1.json`.
 
 ## Rute
 
