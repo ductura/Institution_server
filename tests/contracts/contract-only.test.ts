@@ -69,6 +69,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
   createInstitutionConfigRoutesFor,
@@ -747,6 +748,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "...createProfilePresenceRoutesFor(databases.main)",
     ids: ["profile.presence.get", "profile.presence.put"],
     routes: () => createProfilePresenceRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    // POST-SRV-ODSUTNOST: the away period of the signed-in person.
+    call: "...createProfileAwayRoutesFor(databases.main)",
+    ids: ["profile.away.get", "profile.away.put"],
+    routes: () => createProfileAwayRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     // PROC-DODATAK-SRV: the add-in for Word and LibreOffice (off in production).
@@ -1897,6 +1904,8 @@ describe("routes the entry point mounts itself", () => {
       "me.profile-photo.delete",
       "profile.presence.get",
       "profile.presence.put",
+      "profile.away.get",
+      "profile.away.put",
       "student.addin-link.post",
       "student.addin-link.get",
       "student.addin-link.delete",
