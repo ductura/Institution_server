@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
+import { A4_PAGE, sidesOf, textWidthOf, type ExportCover } from "./docx.ts";
+import { pageSetupOf } from "./faculty-page.ts";
+import { renderDocx, renderOdt, type ExportModel } from "./index.ts";
+
+// ED-PAPIR-WORD-SRV: the page of the faculty's rules in the DOCX and the ODT. Every profile,
+// rule and text below is invented.
+const COVER: ExportCover = {
+  institution: "Izmisljeno sveuciliste",
+  unit: "Izmisljeni fakultet",
+  workType: "Seminarski rad",
+  student: "Demo Student",
+  mentor: "Demo Mentor",
+};
+const MODEL: ExportModel = {
+  title: "Naslov",
+  blocks: [
+    {
+      kind: "paragraph",
+      runs: [
+        { text: "Odlomak.", bold: false, italic: false, superscript: false, subscript: false },
+      ],
+    },
+  ],
+};
+
+const rule = (
+  name: string,
+  value: FacultyRule["value"],
+  status: FacultyRule["status"] = "verified",
+) =>
+  ({
+    ruleId: `demo-profil--${name}`,
+    label: name,
+    category: "format",
+    value,
+    status,
+  }) as FacultyRule;
+
+function format(overrides: Partial<FacultyFormat> = {}): FacultyFormat {
+  return {
+    profileId: "demo-profil",
+    packageVersion: "1",
+    font: "Arial",
+    size: 11,
+    spacing: 1.5,
+    citationStyle: null,
+    titlePageTemplateId: null,
+    declarationId: null,
+    rules: [rule("margins", { top: 2.5, right: 2, bottom: 2.5, left: 3.5 })],
+    ...overrides,
+  };
+}
+
+/** The stored (uncompressed) entries of a ZIP written by writeZip. */
+function entries(zip: Uint8Array): Map<string, string> {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const out = new Map<string, string>();
+  let at = 0;
+  while (view.getUint32(at, true) === 0x04034b50) {
+    const size = view.getUint32(at + 22, true);
+    const nameLen = view.getUint16(at + 26, true);
+    const name = new TextDecoder().decode(zip.subarray(at + 30, at + 30 + nameLen));
+    out.set(
+      name,
+      new TextDecoder().decode(zip.subarray(at + 30 + nameLen, at + 30 + nameLen + size)),
+    );
+    at += 30 + nameLen + size;
+  }
+  return out;
+}
+
+describe("pageSetupOf", () => {
+  it("is A4_PAGE itself without the faculty's rules", () => {
+    expect(pageSetupOf(null)).toBe(A4_PAGE);
+  });
+
+  it("takes each margin in cm as twips, the font, the size in half points and the line", () => {
+    expect(pageSetupOf(format())).toEqual({
+      ...A4_PAGE,
+      margins: { top: 1417, right: 1134, bottom: 1417, left: 1984 },
+      text: { font: "Arial", halfPoints: 22, line: 360 },
+    });
+  });
+
+  it("falls back to Times New Roman, 12 pt and 1.5 where the package states none", () => {
+    expect(pageSetupOf(format({ font: null, size: null, spacing: null })).text).toEqual({
+      font: "Times New Roman",
+      halfPoints: 24,
+      line: 360,
+    });
+  });
+
+  it.each([
+    [
+      "an unverified rule",
+      [rule("margins", { top: 2, right: 2, bottom: 2, left: 2 }, "unverified")],
+    ],
+    ["a side below 1 cm", [rule("margins", { top: 0.5, right: 2, bottom: 2, left: 2 })]],
+    ["a side above 5 cm", [rule("margins", { top: 6, right: 2, bottom: 2, left: 2 })]],
+    ["a side missing", [rule("margins", { top: 2, right: 2, bottom: 2 })]],
+    ["a list", [rule("margins", [2, 2, 2, 2])]],
+    [
+      "another profile's rule",
+      [{ ...rule("margins", { top: 2, right: 2, bottom: 2, left: 2 }), ruleId: "drugi--margins" }],
+    ],
+  ])("keeps the A4 margin for %s", (_, rules) => {
+    const page = pageSetupOf(format({ rules }));
+    expect(page.margins).toBeUndefined();
+    expect(sidesOf(page)).toEqual({ top: 1418, right: 1418, bottom: 1418, left: 1418 });
+  });
+
+  it("turns the margins with a landscape page", () => {
+    const page = pageSetupOf(format());
+    expect(textWidthOf(page, false)).toBe(11906 - 1984 - 1134);
+    expect(textWidthOf(page, true)).toBe(16838 - 1417 - 1417);
+    expect(textWidthOf(A4_PAGE, false)).toBe(11906 - 2 * 1418);
+  });
+});
+
+describe("the DOCX and the ODT with the faculty's page", () => {
+  it("stay byte-equal without it: no setup, A4_PAGE and pageSetupOf(null) give the same bytes", () => {
+    const none = renderDocx(MODEL, COVER);
+    expect(renderDocx(MODEL, COVER, A4_PAGE)).toEqual(none);
+    expect(renderDocx(MODEL, COVER, pageSetupOf(null))).toEqual(none);
+    const odt = renderOdt(MODEL, COVER);
+    expect(renderOdt(MODEL, COVER, pageSetupOf(null))).toEqual(odt);
+    const styles = entries(none).get("word/styles.xml") ?? "";
+    expect(styles).not.toContain("w:docDefaults");
+    expect(entries(odt).get("styles.xml")).not.toContain("style:default-style");
+  });
+
+  it("writes each margin and the body text defaults in the DOCX", () => {
+    const files = entries(renderDocx(MODEL, COVER, pageSetupOf(format())));
+    expect(files.get("word/document.xml")).toContain(
+      '<w:pgMar w:top="1417" w:right="1134" w:bottom="1417" w:left="1984"',
+    );
+    expect(files.get("word/styles.xml")).toContain(
+      '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>',
+    );
+  });
+
+  it("writes each margin and the paragraph default in the ODT", () => {
+    const styles = entries(renderOdt(MODEL, COVER, pageSetupOf(format()))).get("styles.xml") ?? "";
+    expect(styles).toContain(
+      'fo:margin-top="0.9840in" fo:margin-bottom="0.9840in" fo:margin-left="1.3778in" fo:margin-right="0.7875in"',
+    );
+    expect(styles).toContain(
+      '<style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="150%" fo:margin-bottom="0.0833in"/><style:text-properties style:font-name="Arial" fo:font-family="&apos;Arial&apos;" fo:font-size="11pt"/></style:default-style>',
+    );
+    expect(styles).toContain(
+      '<style:font-face style:name="Arial" svg:font-family="&apos;Arial&apos;"/>',
+    );
+  });
+
+  it("declares Courier New once when the faculty asks for it", () => {
+    const styles = entries(
+      renderOdt(MODEL, COVER, pageSetupOf(format({ font: "Courier New" }))),
+    ).get("styles.xml")!;
+    expect(styles.split('<style:font-face style:name="Courier New"').length - 1).toBe(1);
+    expect(styles).toContain(
+      'style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;" fo:font-size=',
+    );
+  });
+
+  it("escapes a font name in both files", () => {
+    const page = pageSetupOf(format({ font: 'A&B "C"' }));
+    expect(entries(renderDocx(MODEL, COVER, page)).get("word/styles.xml")).toContain(
+      'w:ascii="A&amp;B &quot;C&quot;"',
+    );
+    expect(entries(renderOdt(MODEL, COVER, page)).get("styles.xml")).toContain(
+      'style:name="A&amp;B &quot;C&quot;"',
+    );
+  });
+});

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.389.0",
+    "version": "1.389.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -336508,6 +336508,7 @@
       "get": {
         "operationId": "work.export-odt.get",
         "summary": "Download one saved version of a work as an ODT (OpenDocument Text), rendered from the same frozen export snapshot as work.export.get: the same version gives the same bytes and the same X-Export-Snapshot-Sha256 (the SHA-256 of the snapshot, lowercase hex). versionId is a revision from work.versions.get; without it the newest saved version is exported. A teacher's read writes the access log, as the versions list does. Another's, an unknown or a malformed work, and an unknown version, return 404.",
+        "description": "ED-PAPIR-WORD-SRV: the page of the file (paper size, orientation, margins, font, size and line spacing) follows the faculty's verified rules for the work: the student's choice of rules (unit, another profile, or none) and the institution's Lekta profile. The page enters the export snapshot, so the same version gives the same bytes and the same X-Export-Snapshot-Sha256 only while those rules stay the same (a new choice, profile or package version gives new ones); without a rule the bytes and the hash are those of the A4 export as before.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/export/odt/route.ts",
         "parameters": [
@@ -337687,6 +337688,7 @@
       "get": {
         "operationId": "work.export.get",
         "summary": "Download one saved version of a work as a DOCX, rendered from its frozen export snapshot: the same version gives the same bytes and the same X-Export-Snapshot-Sha256 (the SHA-256 of the snapshot, lowercase hex). format is docx; pdf is not ready and returns 422. versionId is a revision from work.versions.get; without it the newest saved version is exported. A teacher's read writes the access log, as the versions list does. Another's, an unknown or a malformed work, and an unknown version, return 404.",
+        "description": "ED-PAPIR-WORD-SRV: the page of the file (paper size, orientation, margins, font, size and line spacing) follows the faculty's verified rules for the work: the student's choice of rules (unit, another profile, or none) and the institution's Lekta profile. The page enters the export snapshot, so the same version gives the same bytes and the same X-Export-Snapshot-Sha256 only while those rules stay the same (a new choice, profile or package version gives new ones); without a rule the bytes and the hash are those of the A4 export as before.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/export/route.ts",
         "parameters": [

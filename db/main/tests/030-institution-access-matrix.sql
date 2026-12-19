@@ -6087,7 +6087,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- TIM-ROK-IZNIMKA-SRV: every role, relation, team, input and institution cell is in 356-team-deadline-grant.sql.
   ('institution.grant_team_deadline(uuid,uuid,text,timestamp with time zone,text)'), ('institution.team_deadline_grants(uuid)'),
   -- NTE-KLG-1-SRV: the course teacher, the owner, a classmate, another institution and no session in 415-teacher-course-work-activity.sql.
-  ('app.assignment_work_activity(uuid)');
+  ('app.assignment_work_activity(uuid)'),
+  -- ED-PAPIR-WORD-SRV: the student, the teacher, a classmate, another institution, bad ids and no session in 416-work-export-format.sql.
+  ('app.work_export_format(text)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS
