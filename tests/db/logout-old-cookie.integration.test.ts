@@ -70,6 +70,7 @@ import {
   createWorkRubricRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
+  createAssignmentTitlePageRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
@@ -2429,6 +2430,13 @@ const SESSION_ROUTES = {
   "student.assignment-template.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/template`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-POCETNI-PAPIR-SRV: a live session that is no student of the assignment gets 404.
+  "student.assignment-title-page.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/title-page`,
     body: () => undefined,
     live: 404,
   },
@@ -5613,6 +5621,7 @@ const FACTORIES = [
   "createWorkRubricRoutesFor",
   "createWorkTemplateRoutesFor",
   "createAssignmentTemplateRoutesFor",
+  "createAssignmentTitlePageRoutesFor",
   "createFormatRulesRoutesFor",
   "createWorkRulesRoutesFor",
   "createReturnForRevisionRoutesFor",
@@ -5901,6 +5910,7 @@ const MOUNTED = [
   ...createWorkRubricRoutesFor(databases.main),
   ...createWorkTemplateRoutesFor(databases.main),
   ...createAssignmentTemplateRoutesFor(databases.main),
+  ...createAssignmentTitlePageRoutesFor(databases.main),
   ...createFormatRulesRoutesFor(databases.main),
   ...createWorkRulesRoutesFor(databases.main),
   ...createReturnForRevisionRoutesFor(databases.main),
