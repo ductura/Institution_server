@@ -1,4 +1,4 @@
-import { isRevisionText, REVISION_TEXT_MAX } from "../domain/collaboration/index.ts";
+import { isRevisionText, REVISION_TEXT_MAX } from "../domain/index.ts";
 
 /**
  * ED-OGL-6-SRV (Ductus#2074 c.7825274188): the student's message to the
