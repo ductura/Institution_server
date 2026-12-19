@@ -298,6 +298,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
     callers: ["server/database/work-team/index.ts"],
   },
+  // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the saved text the Lekta changes are checked against (20261225290000).
+  {
+    fn: "app.work_lekta_revision_texts",
+    why: "owner_only",
+    note: "only the student owner of the work (app.origin_work_access owner only, ZD403 for the teacher and everyone else) reads the text of their own revision and the one before, for the server's check of their Lekta changes; the text never leaves the server",
+    callers: ["server/database/origin-kind/index.ts"],
+  },
   {
     fn: "collaboration.publish_teacher_direct_edit",
     why: "no_content",
