@@ -4231,6 +4231,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { audience: "students", title: "Upisi", body: "Upisi počinju u ponedjeljak." },
     },
   },
+  // POST-SRV-SAZETAK: the fake makes no digest; the empty page is the whole answer.
+  "notifications.digest.list.get": {
+    request: { path: "/api/v1/notifications/digest", as: "student" },
+  },
   "notifications.institution-announcements.list.get": {
     before: [
       {

@@ -183,6 +183,8 @@ const CHANNELS = [
   "notifications.quiet.start_minute=1320 default",
   "notifications.quiet.end_minute=420 default",
   "notifications.quiet.weekend=false default",
+  "notifications.digest=off default",
+  "notifications.digest_hour=8 default",
 ];
 // The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
 const REGION = [

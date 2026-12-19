@@ -4572,6 +4572,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // POST-SRV-SAZETAK: the account chose no digest, so its digests are an empty page.
+  "notifications.digest.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/digest",
+    body: () => undefined,
+    live: 200,
+  },
   "notifications.institution-announcements.post": {
     path: "/api/v1/institution/admin/announcements",
     body: () => ({ audience: "students", title: "Obavijest", body: "Tekst obavijesti." }),
