@@ -1,0 +1,21 @@
+{
+  "format": "ductura-document-format-v5",
+  "schemaVersion": 5,
+  "stepFormat": "ductus-edit-steps-v5",
+  "paragraphAlignments": ["left", "center", "right", "justify"],
+  "maxParagraphIndent": 5,
+  "listLevels": 9,
+  "markOrder": [
+    "bold",
+    "italic",
+    "underline",
+    "strike",
+    "sup",
+    "sub",
+    "highlight",
+    "lang",
+    "link",
+    "paste",
+    "imported"
+  ]
+}

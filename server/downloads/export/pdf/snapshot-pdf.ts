@@ -39,12 +39,14 @@ export async function freezePdfSource(source: {
       return null;
     }
     const checked = validateVersionedDocument(stored);
-    if (!checked.ok) return null;
+    // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
+    if (!checked.ok || checked.doc.schemaVersion === 5) return null;
     document = checked.doc as CanonicalDocumentV4;
     versionId = sha256(source.body);
   } else {
     const verified = await verifyVersionedDocumentSnapshot(Buffer.from(source.body, "utf8"));
     if (!verified.ok || verified.sha256 !== source.hash) return null;
+    if (verified.document.schemaVersion === 5) return null;
     // Older work has the same exportable blocks (as in the Merlin writer).
     document = verified.document as CanonicalDocumentV4;
     versionId = source.hash;

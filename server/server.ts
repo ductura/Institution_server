@@ -241,6 +241,7 @@ import {
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
   createWorkDefenceRoutesFor,
+  createStudioMentoringRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -296,6 +297,7 @@ import {
   createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
+  withSecondFactorGate,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
@@ -744,6 +746,8 @@ async function main(): Promise<void> {
       ...createTeacherDefenceQuestionsRoutesFor(databases.main),
       // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
       ...createWorkDefenceRoutesFor(databases.main),
+      // STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+      ...createStudioMentoringRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
@@ -1132,7 +1136,13 @@ async function main(): Promise<void> {
   const running = await startServer({
     ...options,
     // SIG-ADMIN-TRAG: every route of an institution's administrator runs through the trail.
-    routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),
+    // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
+    routes: limitAccount(
+      withSecondFactorGate(
+        withAdminTrail(options.routes, operatorTrail),
+        databases.main.totp.status,
+      ),
+    ),
     idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a
