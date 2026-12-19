@@ -5,7 +5,9 @@
 // nothing in the stored file can run or fetch. Gone are script, foreignObject,
 // image, pattern, style sheets, animation (which can rewrite a link), event attributes
 // (on*), every link that is not to an element of the same file (#id), every
-// CSS url() that is not url(#id), CSS escapes, comments, processing
+// CSS url() that is not url(#id), every function but colours and transforms
+// (image-set() and the like carry addresses in strings), quoted strings outside
+// font-family, CSS escapes, comments, processing
 // instructions, metadata and elements of other namespaces (editor data such
 // as Inkscape's, which may name the author). Text is written escaped, so no
 // markup of the input reaches the output.
@@ -253,7 +255,51 @@ function verticesOf(node: Out): number {
   return Math.ceil((geometry?.match(NUMBER_TOKEN)?.length ?? 0) / 2) + 1;
 }
 
-const safeValue = (value: string): boolean => !UNSAFE_VALUE.test(value.replace(LOCAL_URL, ""));
+/**
+ * The only CSS or SVG functions a kept value may call once its url(#id) are taken out:
+ * colours and transforms. Everything else is refused by name, not by a list of what is
+ * known to fetch, so image(), image-set(), cross-fade(), src() and whatever a reader
+ * adds later never carry an address out of the file.
+ */
+const SAFE_FUNCTIONS = new Set([
+  "rgb",
+  "rgba",
+  "hsl",
+  "hsla",
+  "matrix",
+  "translate",
+  "scale",
+  "rotate",
+  "skewx",
+  "skewy",
+]);
+const FUNCTION_NAME_CHAR = /[A-Za-z-]/u;
+/** Only font-family names may be quoted; a quoted string elsewhere can be an address. */
+const QUOTED_PROPERTIES = new Set(["font-family"]);
+
+/** Every "(" opens a function from SAFE_FUNCTIONS; each character is looked at at most twice. */
+function callsOnlySafeFunctions(value: string): boolean {
+  let from = 0;
+  for (let at = value.indexOf("("); at !== -1; at = value.indexOf("(", at + 1)) {
+    let end = at;
+    while (end > from && XML_SPACE.has(value[end - 1]!)) end -= 1;
+    let start = end;
+    while (start > from && FUNCTION_NAME_CHAR.test(value[start - 1]!)) start -= 1;
+    if (!SAFE_FUNCTIONS.has(value.slice(start, end).toLowerCase())) return false;
+    from = at + 1;
+  }
+  return true;
+}
+
+/** A value of `property` that names nothing outside the file and calls nothing else. */
+function safeValue(value: string, property: string): boolean {
+  const rest = value.replace(LOCAL_URL, "");
+  return (
+    !UNSAFE_VALUE.test(rest) &&
+    callsOnlySafeFunctions(rest) &&
+    (QUOTED_PROPERTIES.has(property) || !/["']/u.test(rest))
+  );
+}
 
 /** The kept declarations of a style attribute, and how many were dropped. */
 function cleanStyle(value: string): { kept: string; removed: number } {
@@ -264,7 +310,7 @@ function cleanStyle(value: string): { kept: string; removed: number } {
     const colon = declaration.indexOf(":");
     const property = colon === -1 ? "" : declaration.slice(0, colon).trim().toLowerCase();
     const propertyValue = colon === -1 ? "" : declaration.slice(colon + 1).trim();
-    if (PRESENTATION.has(property) && propertyValue !== "" && safeValue(propertyValue)) {
+    if (PRESENTATION.has(property) && propertyValue !== "" && safeValue(propertyValue, property)) {
       kept.push(`${property}:${propertyValue}`);
     } else removed += 1;
   }
@@ -365,7 +411,7 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
       } else if (
         ns === "" &&
         (PRESENTATION.has(local) || GEOMETRY.has(local)) &&
-        safeValue(value)
+        safeValue(value, local)
       ) {
         kept.push([local, value]);
       } else removedParts += 1;

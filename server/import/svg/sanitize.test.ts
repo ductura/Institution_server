@@ -336,3 +336,46 @@ describe("drawing amplification through references", () => {
     expect(result.removedParts).toBe(0);
   });
 });
+
+describe("functions and strings in values", () => {
+  it.each([
+    ["image-set in mask", `<rect mask="image-set('https://evil.invalid/x.png' 1x)"/>`],
+    [
+      "prefixed image-set in style",
+      `<rect style="mask:-webkit-image-set('https://evil.invalid/x.png' 1x)"/>`,
+    ],
+    ["image()", `<rect mask="image('https://evil.invalid/x.png')"/>`],
+    ["src()", `<rect mask="src('https://evil.invalid/x.png')"/>`],
+    ["cross-fade()", `<rect style="mask:cross-fade('https://evil.invalid/a.png', red 50%)"/>`],
+    ["element()", `<rect fill="element(#a)"/>`],
+    ["var() and env()", `<rect fill="var(--x)" stroke="env(x)"/>`],
+    ["a bare quoted address", `<rect mask="'https://evil.invalid/x.png'"/>`],
+    [
+      "a function with spaces before (",
+      `<rect style="mask:image-set ('//evil.invalid/x.png' 1x)"/>`,
+    ],
+  ])("drops %s", (_name, inner) => {
+    const result = clean(svg(inner));
+    expect(result.text).toBe(`<svg ${NS} viewBox="0 0 100 50"><rect/></svg>`);
+    expect(result.removedParts).toBeGreaterThan(0);
+  });
+
+  it("keeps colours, transforms, a local paint with fallback and quoted font names", () => {
+    const inner =
+      '<g transform="rotate (45) translate(1 2) scale(2) matrix(1,0,0,1,0,0) skewX(3)">' +
+      '<rect fill="rgb(1,2,3)" stroke="hsla(1,50%,50%,0.5)" style="fill:url(#g) red;stroke:rgba(0,0,0,0.5)"/>' +
+      `<text font-family="'Times New Roman', serif" style="font-family:&quot;Noto Sans&quot;">a</text></g>`;
+    const result = clean(svg(inner));
+    expect(result.removedParts).toBe(0);
+    expect(result.text).toContain("rotate (45) translate(1 2)");
+    expect(result.text).toContain("font-family=\"'Times New Roman', serif\"");
+  });
+
+  it("checks a long value with many parentheses in linear time", () => {
+    const value = "rgb(1,2,3) ".repeat(40_000);
+    const started = performance.now();
+    const result = clean(svg(`<rect fill="${value}"/>`));
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(result.removedParts).toBe(0);
+  });
+});

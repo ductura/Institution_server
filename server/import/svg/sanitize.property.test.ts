@@ -24,6 +24,7 @@ const PARTS = [
   '<rect fill="url(https://evil.invalid/p#g)" style="fill:u\\72l(//evil.invalid)"/>',
   '<animate attributeName="href" to="javascript:alert(1)"/>',
   '<use href="data:image/svg+xml;base64,AAAA#a"/>',
+  `<rect mask="image-set('https://evil.invalid/x.png' 1x)" style="mask:src('//evil.invalid/y')"/>`,
   "<!-- comment -->",
   '<m:x xmlns:m="https://other.invalid/ns">author</m:x>',
   "<g>",
@@ -44,6 +45,7 @@ test.prop([fc.array(fc.constantFrom(...PARTS), { maxLength: 40 })], { numRuns: 3
     const text = first.bytes.toString("utf8").replace('xmlns="http://www.w3.org/2000/svg"', "");
     expect(text).not.toMatch(/<script|foreignObject|<image|<style|<animate|<a[\s>]|<m:/iu);
     expect(text).not.toMatch(/\son[a-z]+=|javascript|data:|https?:|\/\/evil|url\((?!#)|\\/iu);
+    expect(text).not.toMatch(/image-set|src\(|evil\.invalid/iu);
     const again = sanitizeSvg(first.bytes);
     expect(again?.bytes.equals(first.bytes)).toBe(true);
     expect(again?.removedParts).toBe(0);
