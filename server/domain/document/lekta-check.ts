@@ -38,7 +38,7 @@ type Block = { readonly id: string; readonly children: readonly Inline[] };
  * The text of each text block of a document by its node id: its text nodes
  * joined, an inline atom (citation, footnote, cross reference, formula) with
  * no characters, the paragraphs of a v4 box in place. The unit of the ranges
- * of origin (docs/contracts/origin-segments-v1.md).
+ * of origin (work.origin-segments).
  */
 export function blockTextsById(document: VersionedDocument): Map<string, string> {
   const nodes = isRichSchemaVersion(document.schemaVersion)

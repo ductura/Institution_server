@@ -54,7 +54,7 @@ const RECORD_BODY = RECORD.responses.find((response) => response.status === 201)
 // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: then, in the transaction of the record
 // (server/database/origin-kind), each change is checked against the saved text
 // of the revision and of the one before it; one that does not hold is 422 and
-// nothing is recorded (docs/contracts/origin-segments-v1.md).
+// nothing is recorded.
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): GET .../origin-composition/v2, the seven
 // kinds with unknown_input on its own, with the access and the 404 of the six;
 // POST .../origin-changes, the owner records one change (unknown_input too,
