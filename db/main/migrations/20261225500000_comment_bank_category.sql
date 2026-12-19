@@ -65,6 +65,9 @@ END
 $$;
 
 -- The caller's own entries, oldest first, then by id; now with the category.
+-- Recreated at once below with one more column and the same grant; a return
+-- type cannot change in place. The web reads it through server/database alone.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION collaboration.list_comment_templates();
 CREATE FUNCTION collaboration.list_comment_templates()
 RETURNS TABLE (template_id uuid, kind text, body text, created_at timestamptz, label text, category text)
