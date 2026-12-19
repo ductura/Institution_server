@@ -268,6 +268,7 @@ import {
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
+  createTeacherSecondFactorRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
@@ -5329,6 +5330,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // IDE-2FA-SRV-NASTAVNIK: the teacher two-step setting; not an administrator, so 403.
+  "institution.teacher-second-factor.get": {
+    method: "GET",
+    path: "/api/v1/institution/teacher-two-step",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.teacher-second-factor.put": {
+    method: "PUT",
+    path: "/api/v1/institution/teacher-two-step",
+    body: () => ({ required: true }),
+    live: 403,
+  },
   "institution.faculty-rules.post": {
     path: "/api/v1/institution/faculty-rules",
     body: () => ({
@@ -5519,6 +5533,7 @@ const FACTORIES = [
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
+  "createTeacherSecondFactorRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
@@ -5798,6 +5813,7 @@ const MOUNTED = [
   createAutotyperFlagRouteFor(databases.main),
   createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
+  ...createTeacherSecondFactorRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
