@@ -2185,6 +2185,27 @@ export type Operations = {
     success: { status: 200; body: { "lateSubmissionAllowed": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
+  "student.assignment-plan-suggestion.get": {
+    params: { "assignmentId": string };
+    query: { "wordGoal"?: string };
+    body: undefined;
+    success: { status: 200; body: { "status": "planned"; "wordGoal": number; "today": string; "deadlineDay": string; "steps": ({ "day": string; "words": number })[] } | { "status": "deadline_passed"; "today": string; "deadlineDay": string } | { "status": "no_goal"; "today": string; "deadlineDay": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
+  "student.assignment-plan.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "steps": ({ "id": string; "text": string; "done": boolean; "day"?: string })[]; "stateVersion": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "student.assignment-plan.put": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "expectedStateVersion": string; "steps": ({ "id": string; "text": string; "done": boolean; "day"?: string })[] };
+    success: { status: 200; body: { "steps": ({ "id": string; "text": string; "done": boolean; "day"?: string })[]; "stateVersion": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "student.assignment-profile-tools.get": {
     params: { "assignmentId": string };
     query: undefined;
