@@ -911,6 +911,7 @@ export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp
 export type {
   SecondFactorStatus,
   SecondFactorStatusReader,
+  TotpUnavailableReason,
   TotpAuth,
   TotpRefusal,
   TotpSecretRow,
