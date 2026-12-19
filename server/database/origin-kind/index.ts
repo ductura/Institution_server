@@ -16,7 +16,8 @@
 // (20261223380000, app.work_origin_composition_v2), unknown_input last; the
 // six-kind composition counts unknown_input as pasted_unknown. A change may be
 // recorded as unknown_input.
-import type { WithActor } from "../index.ts";
+import { blockTextsById, lektaChangesHold, validateVersionedDocument } from "../../domain/index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
 
 export const ORIGIN_KINDS = [
   "typed",
@@ -127,7 +128,10 @@ export type OriginKind = {
   /**
    * The student owner records the ranges of a saved revision and the Lekta
    * changes standing in it, once, in one call. The database checks the ranges
-   * declared typed against the bound (ED-NEMOGUC-UNOS-SRV) and every change.
+   * declared typed against the bound (ED-NEMOGUC-UNOS-SRV) and every change;
+   * first each Lekta change is checked against the saved text of the revision
+   * and of the one before (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV), invalid when
+   * it does not hold.
    */
   recordSegments(
     token: string,
@@ -143,6 +147,8 @@ const BLOCK_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 const SEGMENT_REF = /^[^\u0000-\u001f\u007f-\u009f]{1,128}$/u;
 
 class Malformed extends Error {}
+/** A Lekta change that does not hold against the saved text: 422, as the database's ZD422. */
+class LektaMismatch extends Error {}
 
 function codeOf(thrown: unknown): unknown {
   try {
@@ -154,6 +160,7 @@ function codeOf(thrown: unknown): unknown {
 
 function failureOf(thrown: unknown): Failure {
   if (thrown instanceof Malformed) return { status: "unavailable" };
+  if (thrown instanceof LektaMismatch) return { status: "invalid" };
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
@@ -261,6 +268,64 @@ function toLektaEdits(rows: readonly Record<string, unknown>[]): LektaEdit[] {
   });
 }
 
+/** The text blocks of a saved body by node id; null when the body is no text document. */
+function blocksOfBody(body: unknown): Map<string, string> | null {
+  if (typeof body !== "string") throw new Malformed();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  const outcome = validateVersionedDocument(parsed);
+  return outcome.ok ? blockTextsById(outcome.doc) : null;
+}
+
+/**
+ * PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the Lekta changes checked against the
+ * saved text, in the transaction of the record and before it. The owner's
+ * read of the text of the revision and of the one before
+ * (app.work_lekta_revision_texts, ZD403 for anyone else) and the changes
+ * recorded with the one before; a change that does not hold is LektaMismatch.
+ */
+async function checkLektaEdits(
+  tx: ActorTransaction,
+  documentId: string,
+  revision: number,
+  lektaEdits: readonly LektaEdit[],
+): Promise<void> {
+  const rows = (
+    await tx.query<Record<string, unknown>>(
+      "SELECT revision, body FROM app.work_lekta_revision_texts($1, $2::bigint)",
+      [documentId, String(revision)],
+    )
+  ).rows;
+  let current: Map<string, string> | null = null;
+  let previous: Map<string, string> | null = null;
+  for (const row of rows) {
+    const at = wholeOf(row.revision);
+    if (at === revision && current === null) current = blocksOfBody(row.body);
+    else if (at === revision - 1 && previous === null) previous = blocksOfBody(row.body);
+    else throw new Malformed();
+  }
+  // No text of the revision: nothing can stand in it.
+  if (current === null) throw new LektaMismatch();
+  const previousChanges =
+    previous === null
+      ? []
+      : toLektaEdits(
+          (
+            await tx.query<Record<string, unknown>>(
+              'SELECT block_id AS "blockId", start_at AS "start", end_at AS "end", before_text AS "before" FROM app.work_lekta_edits($1, $2::bigint)',
+              [documentId, String(revision - 1)],
+            )
+          ).rows,
+        );
+  if (!lektaChangesHold(lektaEdits, { current, previous, previousChanges })) {
+    throw new LektaMismatch();
+  }
+}
+
 /** The bound of typed ranges (server/settings/origin-typed-bound.ts); null when the check is off. */
 export type TypedBound = { readonly perSecond: number; readonly reserve: number } | null;
 
@@ -363,6 +428,7 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
     async recordSegments(token, documentId, revision, segments, lektaEdits = []) {
       try {
         return await withActor(token, async (tx): Promise<OriginSegmentsRecordOutcome> => {
+          if (lektaEdits.length > 0) await checkLektaEdits(tx, documentId, revision, lektaEdits);
           const rows = (
             await tx.query<Record<string, unknown>>(
               "SELECT app.work_origin_segments_record_lekta($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb) AS recorded",

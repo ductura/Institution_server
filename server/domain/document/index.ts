@@ -8,6 +8,7 @@ export * from "./schema.ts";
 export * from "./snapshot.ts";
 // SRV-1512: the API text projection, read by the display-equality test (server/tests).
 export { textBlocksOf, type TextBlock } from "./text-blocks.ts";
+export * from "./lekta-check.ts";
 export * from "./transaction.ts";
 export * from "./validate-sources.ts";
 export * from "./validate.ts";
