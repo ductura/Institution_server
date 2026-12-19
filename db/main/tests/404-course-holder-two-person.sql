@@ -2,15 +2,16 @@
 -- someone other than the creating administrator (two-person rule). Iva is an
 -- administrator of fak-a and here also a confirmed teacher; Boris becomes a
 -- second administrator of fak-a. Iva cannot name herself; Boris can name Iva;
--- Iva still names Marko; nothing else changed. A course Iva opens as a
--- teacher (migration 20261224830100) is kept or merged by Boris, never by her.
+-- Iva still names Marko; nothing else changed. Iva opens no course as a
+-- teacher (migration 20261224850000); a course Marko opened before he became
+-- an administrator is kept or merged by Boris, never by him (20261224830100).
 -- The teacher's first call (create_course, migration 20261224840000) does not
 -- make Iva a course's teacher alone; Vesna, a teacher only, still may.
 -- Every person and course below is invented (fixtures/institution.inc).
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(23);
+SELECT plan(27);
 
 CREATE FUNCTION pg_temp.create(p_actor text, p_args text) RETURNS text
 LANGUAGE sql AS $$
@@ -76,30 +77,49 @@ SELECT is(pg_temp.create('lea', $$ 'Seminar', '2026/2027', 'encouraged', {lea} $
           'the administrator of fak-b naming herself, no teacher, is still ZD422');
 SELECT is(pg_temp.courses(), 5::bigint, 'two courses were created by administrators');
 
--- 5. The teacher's path: Iva opens a course as a teacher, as every teacher may;
--- she does not confirm it as administrator, Boris does.
-CREATE TEMP TABLE opened_by_iva AS
-SELECT pg_temp.ask('iva', $$ SELECT course_id::text FROM institution.teacher_open_course(
-  'Izmišljena radionica Ive', '2026/2027', 'encouraged') $$) AS id;
-SELECT matches((SELECT id FROM opened_by_iva), '^[0-9a-f-]{36}$', 'Iva opens a course as a teacher');
-SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
-                                    (SELECT id FROM opened_by_iva))),
+-- 5. The teacher's path (migrations 20261224850000 and 20261224830100): Iva,
+-- an administrator in force, does not open a course as a teacher, where the
+-- opener becomes its teacher and holder at once. Marko opens two as a plain
+-- teacher and is their teacher and holder before anyone resolves them; once
+-- he is an administrator himself he resolves neither, Boris does.
+SELECT is(pg_temp.ask('iva', $$ SELECT course_id::text FROM institution.teacher_open_course(
+  'Izmišljena radionica Ive', '2026/2027', 'encouraged') $$),
+          'ZD403: forbidden', 'an administrator in force does not open a course as a teacher');
+SELECT is((SELECT count(*) FROM institution.course WHERE name = 'Izmišljena radionica Ive'), 0::bigint,
+          'no course, membership or holder was made for her');
+CREATE TEMP TABLE opened_by_marko AS
+SELECT pg_temp.ask('marko', $$ SELECT course_id::text FROM institution.teacher_open_course(
+  'Izmišljena radionica Marka', '2026/2027', 'encouraged') $$) AS id;
+CREATE TEMP TABLE second_by_marko AS
+SELECT pg_temp.ask('marko', $$ SELECT course_id::text FROM institution.teacher_open_course(
+  'Druga izmišljena radionica Marka', '2026/2027', 'encouraged') $$) AS id;
+SELECT matches((SELECT id FROM opened_by_marko) || ' ' || (SELECT id FROM second_by_marko),
+               '^[0-9a-f-]{36} [0-9a-f-]{36}$', 'Marko, a teacher only, opens two courses');
+SELECT is(pg_temp.holder((SELECT id FROM opened_by_marko)) || ' / ' || pg_temp.members((SELECT id FROM opened_by_marko)),
+          'marko by marko / marko:teacher', 'before any resolution he is its teacher and holder, as every opener');
+DO $$
+BEGIN
+  PERFORM institution.appoint_institution_admin(pg_temp.id('marko'), 'Zahtjev marko/2026');
+END
+$$;
+SELECT is(pg_temp.ask('marko', $$ SELECT course_id::text FROM institution.teacher_open_course(
+  'Treća izmišljena radionica Marka', '2026/2027', 'encouraged') $$),
+          'ZD403: forbidden', 'as an administrator Marko opens no further course');
+SELECT is(pg_temp.ask('marko', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
+                                      (SELECT id FROM opened_by_marko))),
           'ZD403: forbidden', 'the administrator who opened the course cannot keep it');
 SELECT is(pg_temp.ask('boris', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
-                                      (SELECT id FROM opened_by_iva))),
+                                      (SELECT id FROM opened_by_marko))),
           'kept', 'another administrator keeps it');
-SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
-                                    (SELECT id FROM opened_by_iva))),
+SELECT is(pg_temp.ask('marko', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
+                                      (SELECT id FROM opened_by_marko))),
           'ZD403: forbidden', 'the opener is refused on a replay too');
--- Merging is the path by which she would become a teacher of an existing
--- course (Marko's, by_iva); it is refused the same way and moves no one.
-CREATE TEMP TABLE second_by_iva AS
-SELECT pg_temp.ask('iva', $$ SELECT course_id::text FROM institution.teacher_open_course(
-  'Druga izmišljena radionica Ive', '2026/2027', 'encouraged') $$) AS id;
-SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''merged'', %L)',
-                                    (SELECT id FROM second_by_iva), (SELECT id FROM by_iva))),
+-- Merging is the path by which he would become a teacher of an existing
+-- course (Iva's, by_boris); it is refused the same way and moves no one.
+SELECT is(pg_temp.ask('marko', format('SELECT institution.admin_resolve_teacher_course(%L, ''merged'', %L)',
+                                      (SELECT id FROM second_by_marko), (SELECT id FROM by_boris))),
           'ZD403: forbidden', 'the administrator who opened the course cannot merge it either');
-SELECT is(pg_temp.members((SELECT id FROM by_iva)), 'marko:teacher', 'and Marko''s course keeps only Marko');
+SELECT is(pg_temp.members((SELECT id FROM by_boris)), 'iva:teacher', 'and Iva''s course keeps only Iva');
 
 -- 6. The teacher's first call: an administrator in force is refused, a teacher
 -- who is no administrator is not.

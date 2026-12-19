@@ -4,12 +4,11 @@
 -- institution.courses.post) makes its caller the course's teacher at once,
 -- with no administrator involved. A confirmed teacher who is also an
 -- administrator in force at the institution is refused there with ZD403, the
--- answer a caller who is not a teacher already gets; such a person opens a
--- course through institution.teacher_open_course, and another administrator
--- resolves it (20261224830100). Together with admin_create_course
--- (20261224830000) and hand_over_course (which already refuses the
--- administrator as the new holder), no path makes an administrator the
--- teacher or holder of a course without a second administrator.
+-- answer a caller who is not a teacher already gets. Together with
+-- admin_create_course (20261224830000), teacher_open_course (20261224850000)
+-- and hand_over_course (which already refuses the administrator as the new
+-- holder), no path makes an administrator in force the teacher or holder of
+-- a course without a second administrator.
 --
 -- Redeclared from its only definition (20261010180000). The only change is
 -- the role check; input, return, the other answers and the privileges stay
