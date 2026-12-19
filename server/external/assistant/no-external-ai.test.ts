@@ -49,6 +49,9 @@ const AI_HOST =
   /\b(?:api\.openai\.com|[a-z0-9-]+\.openai\.azure\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|[a-z0-9-]*aiplatform\.googleapis\.com|api\.mistral\.ai|api\.cohere\.(?:ai|com)|api\.deepseek\.com|api\.groq\.com|api-inference\.huggingface\.co|bedrock-runtime\.[a-z0-9-]+\.amazonaws\.com|api\.together\.xyz|api\.perplexity\.ai|api\.replicate\.com|(?:localhost|127\.0\.0\.1):11434)\b/iu;
 
 const files = walk(ROOT).filter((file) => file !== SELF);
+// Searches over the whole tree read and parse many files; a slow CI shard
+// exceeded the default 5 s timeout, so they state their own.
+const TREE_SEARCH_TIMEOUT_MS = 30_000;
 
 // F4-PM2-R11 (D-316): the one file that may name the provider's API host is
 // the OpenAI adapter; it opens no connection itself (the transport is handed in).
@@ -89,21 +92,29 @@ describe("no external AI in this repo (acceptance 2)", () => {
     expect([...names].filter((name) => name !== undefined && AI_PACKAGE.test(name))).toEqual([]);
   });
 
-  it("no source file imports an AI SDK", () => {
-    const found: string[] = [];
-    for (const file of files.filter((f) => /\.(?:ts|mts|cts|js|mjs|cjs)$/u.test(f))) {
-      const text = readFileSync(join(ROOT, file), "utf8");
-      for (const ref of ts.preProcessFile(text, true, true).importedFiles) {
-        if (AI_PACKAGE.test(ref.fileName)) found.push(`${file}: ${ref.fileName}`);
+  it(
+    "no source file imports an AI SDK",
+    () => {
+      const found: string[] = [];
+      for (const file of files.filter((f) => /\.(?:ts|mts|cts|js|mjs|cjs)$/u.test(f))) {
+        const text = readFileSync(join(ROOT, file), "utf8");
+        for (const ref of ts.preProcessFile(text, true, true).importedFiles) {
+          if (AI_PACKAGE.test(ref.fileName)) found.push(`${file}: ${ref.fileName}`);
+        }
       }
-    }
-    expect(found).toEqual([]);
-  });
+      expect(found).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
-  it("no file names the API host of an AI provider", () => {
-    const found = files.filter((file) => AI_HOST.test(readFileSync(join(ROOT, file), "utf8")));
-    expect(found).toEqual(HOST_ALLOWED);
-  });
+  it(
+    "no file names the API host of an AI provider",
+    () => {
+      const found = files.filter((file) => AI_HOST.test(readFileSync(join(ROOT, file), "utf8")));
+      expect(found).toEqual(HOST_ALLOWED);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
   it("the patterns do catch what they are for", () => {
     for (const name of [

@@ -109,7 +109,15 @@ function guardedImports(file: string, text: string): string[] {
   return found;
 }
 
+// The tree is listed, read and parsed once per run, and a slow CI shard needs
+// more than the default 5 s for it, so the test states its own timeout.
+const TREE_SEARCH_TIMEOUT_MS = 30_000;
+let scanned: Map<string, string[]> | undefined;
 function scan(): Map<string, string[]> {
+  scanned ??= scanTree();
+  return scanned;
+}
+function scanTree(): Map<string, string[]> {
   const result = new Map<string, string[]>();
   const all = [...files(REPO, false), ...files(join(REPO, "server"), true)];
   for (const file of all) {
@@ -120,9 +128,13 @@ function scan(): Map<string, string[]> {
 }
 
 describe("openSession import boundary", () => {
-  it("is crossed by no module outside the login path", () => {
-    expect(Object.fromEntries(scan())).toEqual({});
-  });
+  it(
+    "is crossed by no module outside the login path",
+    () => {
+      expect(Object.fromEntries(scan())).toEqual({});
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
   it("parses the real login path and allows exactly it", () => {
     const deps = join(REPO, "server", "http", "auth.ts");
