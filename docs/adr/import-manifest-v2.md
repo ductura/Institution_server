@@ -84,17 +84,17 @@ Zadatak UVOZ-DOCX-FUSNOTE-SRV. Vlasnik je odobrio: (a) novu aditivnu rutu uvoza 
 
 ### 5.2 Što se broji kao izostavljeno (DOCX)
 
-| Vrsta          | Što                                                                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `comment`      | komentar iz dijela komentara (isti broj kao trag `comment`)                                                                               |
-| `endnote`      | referenca na endnotu; endnote se ne prenose                                                                                               |
-| `equation`     | jednadžba (`m:oMath`, `m:oMathPara`)                                                                                                      |
-| `field`        | polje (`w:fldSimple`, složeno polje); kod polja se izostavlja, spremljeni rezultat ostaje kao tekst                                       |
-| `footnote`     | fusnota koja ne stane u dokument v4: u naslovu ili ćeliji tablice, prazna, dulja od 2000 točaka ili bez teksta u dijelu fusnota           |
-| `headerFooter` | dio zaglavlja ili podnožja koji glavni dokument imenuje; ne čita se                                                                       |
-| `image`        | crtež, slika, objekt ili zamjenski sadržaj bez okvira teksta                                                                              |
-| `table`        | tablica pročitana kao odlomci jer je v4 ne može prikazati (npr. ćelija dulja od 1000 točaka), ili ugniježđena tablica spljoštena u ćeliju |
-| `textBox`      | okvir teksta (`w:txbxContent`, `wps:txbx`, `v:textbox`)                                                                                   |
+| Vrsta          | Što                                                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comment`      | komentar iz dijela komentara (isti broj kao trag `comment`)                                                                                                                                        |
+| `endnote`      | referenca na endnotu; endnote se ne prenose                                                                                                                                                        |
+| `equation`     | jednadžba (`m:oMath`, `m:oMathPara`) koja nije postala čvor formule: prazna, veća od granice pretvorbe ili u naslovu, ćeliji tablice, fusnoti ili predugačka za čvor (tada ostaje LaTeX kao tekst) |
+| `field`        | polje (`w:fldSimple`, složeno polje); kod polja se izostavlja, spremljeni rezultat ostaje kao tekst                                                                                                |
+| `footnote`     | fusnota koja ne stane u dokument v4: u naslovu ili ćeliji tablice, prazna, dulja od 2000 točaka ili bez teksta u dijelu fusnota                                                                    |
+| `headerFooter` | dio zaglavlja ili podnožja koji glavni dokument imenuje; ne čita se                                                                                                                                |
+| `image`        | crtež, slika, objekt ili zamjenski sadržaj bez okvira teksta                                                                                                                                       |
+| `table`        | tablica pročitana kao odlomci jer je v4 ne može prikazati (npr. ćelija dulja od 1000 točaka), ili ugniježđena tablica spljoštena u ćeliju                                                          |
+| `textBox`      | okvir teksta (`w:txbxContent`, `wps:txbx`, `v:textbox`)                                                                                                                                            |
 
 ### 5.3 Čitač i ruta
 
