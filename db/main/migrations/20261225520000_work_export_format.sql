@@ -51,8 +51,14 @@ BEGIN
      AND c.student_id = v_scope.principal_id;
   v_mode := coalesce(v_mode, 'unit');
   IF v_mode = 'unit' THEN
-    SELECT v.value INTO v_setting FROM settings.value v
-     WHERE v.level = 'institution' AND v.institution_id = v_scope.institution_id AND v.key = 'lekta.profile';
+    -- Through the sanctioned reader (131-settings-levels): it takes the institution from the
+    -- session, which actor_role above already tied to the work's. A caller it refuses gets
+    -- no profile, so the page stays A4.
+    BEGIN
+      SELECT r.value INTO v_setting FROM settings.read_institution_values() r WHERE r.key = 'lekta.profile';
+    EXCEPTION WHEN SQLSTATE 'ZD403' THEN
+      v_setting := NULL;
+    END;
     v_profile := CASE WHEN jsonb_typeof(v_setting) = 'string' THEN v_setting #>> '{}' END;
   ELSIF v_mode = 'free' THEN
     v_profile := NULL;
