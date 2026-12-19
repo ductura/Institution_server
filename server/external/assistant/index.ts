@@ -39,12 +39,14 @@ export {
   checkResponse,
   composeInstructions,
   composePracticeFeedbackInstructions,
+  INTERVIEW_QUESTION_MAX_CODE_POINTS,
   interviewQuestionsPortInput,
   parseAssistantRequest,
   parseInterviewQuestions,
   parsePracticeFeedbackBody,
   parseProviderEntry,
   PRACTICE_FEEDBACK_PURPOSE,
+  personalNamesOf,
   PURPOSE_CATALOG_VERSIONS,
   workTextOf,
   type AiPolicy,
@@ -56,7 +58,11 @@ export {
   type ProviderEntry,
   type ProviderEntryRule,
   type PurposeCatalogVersion,
+  type Pseudonymizer,
 } from "../../domain/index.ts";
+// Personal data masked before the provider and restored in the answer
+// (AI-PSEUDONIMIZACIJA-SRV).
+export { pseudonymizingPort, type PseudonymizingPort } from "./pseudonymizing-port.ts";
 // The OpenAI adapter (F4-PM2-R11, D-316): composed only with a key, a model
 // and prices from the environment; without them the port stays ai_disabled.
 export {
