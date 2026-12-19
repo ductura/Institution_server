@@ -22,6 +22,10 @@ const GOOD = {
   [WORKER_EVIDENCE_DOMAIN_VARIABLE]: "00000000-0000-4000-8000-0000000000d1",
 };
 
+// Each case starts a real Node process; a slow CI shard needs more than the
+// default 5 s for the start alone.
+const PROCESS_TIMEOUT_MS = 30_000;
+
 function run(env: Record<string, string>) {
   const child = spawn(process.execPath, [...SERVER_NODE_FLAGS, ENTRY], {
     cwd: ROOT,
@@ -36,30 +40,42 @@ function run(env: Record<string, string>) {
 }
 
 describe("server/worker-main.ts", () => {
-  it("without a configuration exits EX_CONFIG, names each variable and leaks no value", async () => {
-    const { exit, output } = run({
-      NODE_ENV: "test",
-      WORKER_DATABASE_URL: `postgres://worker:${CANARY}@127.0.0.1:1/ductura`,
-    });
-    expect(await exit).toBe(EXIT_CONFIGURATION);
-    expect(output()).toContain("WORKER_EVIDENCE_DOMAIN_ID is not a uuid");
-    expect(output()).not.toContain(CANARY);
-  });
+  it(
+    "without a configuration exits EX_CONFIG, names each variable and leaks no value",
+    async () => {
+      const { exit, output } = run({
+        NODE_ENV: "test",
+        WORKER_DATABASE_URL: `postgres://worker:${CANARY}@127.0.0.1:1/ductura`,
+      });
+      expect(await exit).toBe(EXIT_CONFIGURATION);
+      expect(output()).toContain("WORKER_EVIDENCE_DOMAIN_ID is not a uuid");
+      expect(output()).not.toContain(CANARY);
+    },
+    PROCESS_TIMEOUT_MS,
+  );
 
-  it("a configuration with no database names that variable and starts nothing", async () => {
-    const { exit, output } = run({ NODE_ENV: "test" });
-    expect(await exit).toBe(EXIT_CONFIGURATION);
-    expect(output()).toContain("WORKER_DATABASE_URL is not set");
-    expect(output()).not.toContain("worker.started");
-  });
+  it(
+    "a configuration with no database names that variable and starts nothing",
+    async () => {
+      const { exit, output } = run({ NODE_ENV: "test" });
+      expect(await exit).toBe(EXIT_CONFIGURATION);
+      expect(output()).toContain("WORKER_DATABASE_URL is not set");
+      expect(output()).not.toContain("worker.started");
+    },
+    PROCESS_TIMEOUT_MS,
+  );
 
-  it("an incomplete KMS setting stops the start and names no value", async () => {
-    const { exit, output } = run({ ...GOOD, DUCTUS_KMS_KEY_ID: CANARY });
-    expect(await exit).toBe(EXIT_CONFIGURATION);
-    expect(output()).toContain("startup.refused");
-    expect(output()).not.toContain("worker.started");
-    expect(output()).not.toContain(CANARY);
-  });
+  it(
+    "an incomplete KMS setting stops the start and names no value",
+    async () => {
+      const { exit, output } = run({ ...GOOD, DUCTUS_KMS_KEY_ID: CANARY });
+      expect(await exit).toBe(EXIT_CONFIGURATION);
+      expect(output()).toContain("startup.refused");
+      expect(output()).not.toContain("worker.started");
+      expect(output()).not.toContain(CANARY);
+    },
+    PROCESS_TIMEOUT_MS,
+  );
 
   it("runs the first pass of all three workers and ends on SIGTERM with exit 0", async () => {
     const { child, exit, output } = run(GOOD);
