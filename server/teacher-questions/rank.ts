@@ -13,6 +13,9 @@ export const DEFAULT_LIMIT = 10;
 export const DEFAULT_PER_KIND = 3;
 
 const count = (n: number): number => (Number.isSafeInteger(n) && n > 0 ? n : 0);
+/** A bound that is not an integer (NaN, a fraction, Infinity) is its default, so it never lifts the cap; below 0 is 0. */
+const bound = (n: number, fallback: number): number =>
+  Number.isSafeInteger(n) ? Math.max(0, n) : fallback;
 
 /**
  * The share of accepted suggestions of a kind with one accepted and one rejected added
@@ -37,6 +40,7 @@ export function recordChoice(feedback: Feedback, kind: QuestionKind, accepted: b
 /**
  * The candidates to show, best first: by acceptance of their kind, then by the kind's
  * precedence, then by place in the work. The same input always gives the same order.
+ * A `limit` or `perKind` that is not an integer is taken as its default; one below 0 as 0.
  */
 export function rankCandidates(
   candidates: readonly QuestionCandidate[],
@@ -52,12 +56,14 @@ export function rankCandidates(
       a.anchor.block - b.anchor.block ||
       a.anchor.start - b.anchor.start,
   );
+  const most = bound(limit, DEFAULT_LIMIT);
+  const mostOfKind = bound(perKind, DEFAULT_PER_KIND);
   const used = new Map<QuestionKind, number>();
   const out: QuestionCandidate[] = [];
   for (const c of sorted) {
-    if (out.length >= Math.max(0, limit)) break;
+    if (out.length >= most) break;
     const n = used.get(c.kind) ?? 0;
-    if (n >= perKind) continue;
+    if (n >= mostOfKind) continue;
     used.set(c.kind, n + 1);
     out.push(c);
   }

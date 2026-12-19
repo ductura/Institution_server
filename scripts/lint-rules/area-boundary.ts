@@ -52,7 +52,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   "source-lookup": [],
   // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
   "review-flags": [],
-  "teacher-questions": [],
+  // Tests read works with the real text-analysis tools; the code takes the tools as a parameter.
+  "teacher-questions": ["text-analysis"],
   // RAZ-2-RECENICE-SRV: sentences and a Croatian stemmer, pure; no caller until RAZ-4 (http).
   "text-analysis": [],
   "public-verification": ["domain", "database"],

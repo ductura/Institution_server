@@ -8,7 +8,7 @@ Prijedlozi pitanja koja nastavnik može postaviti studentu o radu, bez vanjskog 
 
 Rangiranje (`rankCandidates`) uči samo iz broja prihvaćenih i odbijenih prijedloga po vrsti pitanja (Laplaceovo izglađivanje). Tekst rada čita se samo dok se prijedlozi slažu i nigdje se ne čuva. Učenje na stvarnim radovima je RAZ-8 i drži se do pravne osnove.
 
-Dijeljenje na rečenice, svođenje (`foldHr`), riječi i hrvatski korijen dolaze iz `server/text-analysis` (RAZ-2, #1736); pozivatelj ih predaje kao `TextTools` (`splitSentences`, `fold`, `words`, `stem`), pa ovo područje ništa od toga ne duplicira. Pravila čitaju svedeni oblik, pa rad napisan bez dijakritika dobiva ista pitanja. Hrvatske riječi koje pravila traže su podaci u `lexicon-hr.json` (kod poslužitelja ne smije sadržavati slova izvan ASCII-ja). Mjesta pitanja broje kodne točke bloka, kao `origin_segment`.
+Dijeljenje na rečenice, svođenje (`foldHr`), riječi i hrvatski korijen dolaze iz `server/text-analysis` (RAZ-2, #1736); pozivatelj ih predaje kao `TextTools` (`splitSentences`, `fold`, `words`, `stem`), pa ovo područje ništa od toga ne duplicira. Pravila čitaju svedeni oblik, pa rad napisan bez dijakritika dobiva ista pitanja. Hrvatske riječi koje pravila traže su podaci u `lexicon-hr.json` (kod poslužitelja ne smije sadržavati slova izvan ASCII-ja). Mjesta pitanja broje kodne točke bloka, kao `origin_segment`. Zapisani oblik pojma uparuje se sa svedenom riječi po zapisanim riječima (slova, brojke i kombinirajući znakovi), pa i tekst u obliku NFD zadržava pojam cijelim; `text-analysis.test.ts` to provjerava sa stvarnim alatima. Granica `limit` ili `perKind` koja nije cijeli broj (NaN, razlomak, beskonačno) uzima se kao zadana, nikad kao neograničena.
 
 ## Tko ga zove
 

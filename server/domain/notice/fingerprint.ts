@@ -20,7 +20,9 @@ export const NOTICE_FINGERPRINT_FORMAT_V1 = "ductus-notice-fingerprint-v1" as co
  * in tests/unit/notice-template-pin.test.ts fails until this number and the
  * pinned digest change together.
  */
-export const NOTICE_TEMPLATE_VERSION = 1 as const;
+// Template 2 describes rubric drafts and published working grades. Ship with
+// the web notice template of the same version; earlier acknowledgments stay immutable.
+export const NOTICE_TEMPLATE_VERSION = 2 as const;
 
 /** What the notice shows of an assignment version, and nothing else. */
 export type NoticeFingerprintInput = {
