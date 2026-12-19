@@ -17,7 +17,8 @@
 --     still holds for those who write to them.
 --
 --   institution.conversation_opening_allowed  may the sender start a conversation with the
---                                             recipient (helper; no grant)
+--                                             recipient of the sender's own institution
+--                                             (helper; no grant)
 --   institution.start_conversation            as 20261223330000, the check of the accounts named
 --                                             now also asks the recipient's messages.allow_from
 --
@@ -44,16 +45,17 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
--- May p_sender start a conversation with p_recipient, both of p_institution? False for an account
--- that is not of the institution. Every relation is read for every call, whatever the setting, so
--- the work does not depend on who the recipient is. Not callable by the application: the definer
--- start_conversation passes the session's own account and institution.
-CREATE FUNCTION institution.conversation_opening_allowed(p_sender uuid, p_recipient uuid,
-                                                         p_institution uuid)
+-- May p_sender start a conversation with p_recipient? The institution is the sender's own, read
+-- from the sender's account, never a parameter (033, U1); an account of another institution is
+-- false. Every relation is read for every call, whatever the setting, so the work does not depend
+-- on who the recipient is. Not callable by the application: the definer start_conversation passes
+-- the session's own account.
+CREATE FUNCTION institution.conversation_opening_allowed(p_sender uuid, p_recipient uuid)
 RETURNS boolean
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 DECLARE
+  v_institution uuid;
   v_known boolean;
   v_setting text;
   v_mentor boolean;
@@ -62,24 +64,25 @@ DECLARE
   v_course boolean;
   v_staff boolean;
 BEGIN
+  SELECT a.institution_id INTO v_institution FROM identity.user_account a WHERE a.id = p_sender;
   v_known := EXISTS (SELECT 1 FROM identity.user_account a
-                      WHERE a.id = p_recipient AND a.institution_id = p_institution);
+                      WHERE a.id = p_recipient AND a.institution_id = v_institution);
   -- The recipient's own value, or the default when there is none or it is not one of the three.
   SELECT CASE WHEN v.value #>> '{}' IN ('institution', 'courses_and_mentors', 'staff')
                    AND jsonb_typeof(v.value) = 'string'
               THEN v.value #>> '{}' END
     INTO v_setting FROM settings.value v
-   WHERE v.level = 'personal' AND v.user_id = p_recipient AND v.institution_id = p_institution
+   WHERE v.level = 'personal' AND v.user_id = p_recipient AND v.institution_id = v_institution
      AND v.key = 'messages.allow_from';
   v_setting := coalesce(v_setting, 'institution');
   -- A mentor and the mentor's own student, either way.
   v_mentor := EXISTS (SELECT 1 FROM institution.mentorship m
-                       WHERE m.institution_id = p_institution AND m.ended_at IS NULL
+                       WHERE m.institution_id = v_institution AND m.ended_at IS NULL
                          AND ((m.mentor_id = p_sender AND m.student_id = p_recipient)
                               OR (m.mentor_id = p_recipient AND m.student_id = p_sender)));
   -- A teacher of a course and a student of the same course, either way.
   v_teaching := EXISTS (SELECT 1 FROM institution.course_member s
-                         WHERE s.institution_id = p_institution AND s.role = 'student'
+                         WHERE s.institution_id = v_institution AND s.role = 'student'
                            AND s.member_to IS NULL
                            AND ((s.user_id = p_recipient
                                  AND institution.is_course_team_member(p_sender, s.course_id))
@@ -87,21 +90,21 @@ BEGIN
                                     AND institution.is_course_team_member(p_recipient, s.course_id))));
   -- An official message: an administrator in force or a clerk of the registry office writes.
   v_official := EXISTS (SELECT 1 FROM institution.institution_role r
-                         WHERE r.institution_id = p_institution AND r.user_id = p_sender
+                         WHERE r.institution_id = v_institution AND r.user_id = p_sender
                            AND r.role = 'admin' AND institution.role_in_force(r))
              OR EXISTS (SELECT 1 FROM app.registry_clerk c
-                         WHERE c.institution_id = p_institution AND c.user_id = p_sender
+                         WHERE c.institution_id = v_institution AND c.user_id = p_sender
                            AND c.revoked_at IS NULL);
   -- Both have an open membership of the same course, whatever their roles in it.
   v_course := EXISTS (SELECT 1 FROM institution.course_member a
                         JOIN institution.course_member b ON b.course_id = a.course_id
-                       WHERE a.institution_id = p_institution AND a.user_id = p_sender
+                       WHERE a.institution_id = v_institution AND a.user_id = p_sender
                          AND a.member_to IS NULL
-                         AND b.institution_id = p_institution AND b.user_id = p_recipient
+                         AND b.institution_id = v_institution AND b.user_id = p_recipient
                          AND b.member_to IS NULL);
   -- Staff: a teacher or administrator role in force.
   v_staff := EXISTS (SELECT 1 FROM institution.institution_role r
-                      WHERE r.institution_id = p_institution AND r.user_id = p_sender
+                      WHERE r.institution_id = v_institution AND r.user_id = p_sender
                         AND r.role IN ('teacher', 'admin') AND institution.role_in_force(r));
   RETURN v_known AND (v_mentor OR v_teaching OR v_official
                       OR v_setting = 'institution'
@@ -109,7 +112,7 @@ BEGIN
                       OR (v_setting = 'staff' AND v_staff));
 END
 $$;
-REVOKE ALL ON FUNCTION institution.conversation_opening_allowed(uuid, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.conversation_opening_allowed(uuid, uuid) FROM PUBLIC;
 
 -- As 20261223330000, but an account named is unknown (ZD404) also when its messages.allow_from
 -- refuses the caller, unless the two already have the direct conversation that takes the message.
@@ -146,7 +149,7 @@ BEGIN
   SELECT count(*) INTO v_known FROM identity.user_account a
    WHERE a.id = ANY (v_others) AND a.institution_id = v_institution;
   SELECT count(*) INTO v_allowed FROM unnest(v_others) o (id)
-   WHERE institution.conversation_opening_allowed(v_user, o.id, v_institution);
+   WHERE institution.conversation_opening_allowed(v_user, o.id);
   IF cardinality(v_others) = 1 AND p_title IS NULL THEN
     v_existing := EXISTS (SELECT 1 FROM institution.conversation c
                            WHERE c.institution_id = v_institution AND c.kind = 'direct'

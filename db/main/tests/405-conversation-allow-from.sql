@@ -64,12 +64,12 @@ CREATE FUNCTION pg_temp.counts() RETURNS text LANGUAGE sql AS $$
 $$;
 
 -- 0. The helper is the owner's alone and pins its search_path; start_conversation keeps its grant.
-SELECT ok(NOT has_function_privilege('ductus_app', 'institution.conversation_opening_allowed(uuid,uuid,uuid)', 'EXECUTE')
-          AND NOT has_function_privilege('public', 'institution.conversation_opening_allowed(uuid,uuid,uuid)', 'EXECUTE'),
+SELECT ok(NOT has_function_privilege('ductus_app', 'institution.conversation_opening_allowed(uuid,uuid)', 'EXECUTE')
+          AND NOT has_function_privilege('public', 'institution.conversation_opening_allowed(uuid,uuid)', 'EXECUTE'),
   'the web role cannot ask the helper itself');
 SELECT ok(has_function_privilege('ductus_app', 'institution.start_conversation(uuid[],text,text)', 'EXECUTE'),
   'the web role still starts a conversation');
-SELECT is(pg_temp.code(pg_temp.ask('ana', $$ SELECT institution.conversation_opening_allowed({ana}, {dora}, {fak_a})::text $$)),
+SELECT is(pg_temp.code(pg_temp.ask('ana', $$ SELECT institution.conversation_opening_allowed({ana}, {dora})::text $$)),
   '42501', 'calling the helper as the web role is refused');
 
 -- 1. With no row the default holds: the whole institution, PORUKE-SRV as it was.

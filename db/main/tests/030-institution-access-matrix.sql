@@ -1203,7 +1203,7 @@ SELECT bag_eq(
     'read_conversation(p_conversation_id uuid) definer app',
     'list_conversation_notifications(p_before uuid) definer app',
     -- POST-SRV-PORUKE-POSTAVKE: who may start a conversation, by messages.allow_from (405-conversation-allow-from.sql).
-    'conversation_opening_allowed(p_sender uuid, p_recipient uuid, p_institution uuid)',
+    'conversation_opening_allowed(p_sender uuid, p_recipient uuid)',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
     'list_retention_warning_notifications(p_before uuid) definer app',
     -- SRV-PUSH: the Web Push subscriptions, switches and queue (358-web-push.sql).
