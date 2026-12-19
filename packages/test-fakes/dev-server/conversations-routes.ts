@@ -3,7 +3,9 @@
 // same as an unknown id. A direct conversation is one per pair (a second start reuses it), a group
 // has a title or three and more members. Messages are text only and append-only; every other member
 // (never the author) gets a notification, listed by notifications.conversation-messages.list.get.
-// The real rules and bounds are in migration 20261223330000.
+// The real rules and bounds are in migration 20261223330000. POST-SRV-PORUKE-UTISAJ: a member mutes
+// (eight hours, a week, always; null unmutes) and archives (false takes back) a conversation for
+// themselves; while the mute holds the member is not told of a new message (migration 20261224870000).
 import type { Handlers } from "./server.ts";
 import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
 import { IDS, type State } from "./state.ts";
@@ -33,6 +35,9 @@ type Conversation = {
   messages: Message[];
   /** How many messages each member has read (the oldest first). */
   readCount: Map<string, number>;
+  /** Each member's own mute end (Infinity for always) and archive time. */
+  mutedUntil: Map<string, number>;
+  archivedAt: Map<string, string>;
   seq: number;
 };
 type Notice = {
@@ -78,6 +83,8 @@ function storeOf(state: State): Store {
         },
       ],
       readCount: new Map([[IDS.teacher, 1]]),
+      mutedUntil: new Map(),
+      archivedAt: new Map(),
       seq: 0,
     });
     store.notices.push({
@@ -101,7 +108,22 @@ const unreadOf = (c: Conversation, accountId: string) =>
 
 const activityOf = (c: Conversation) => c.messages.at(-1)?.createdAt ?? c.createdAt;
 
-const view = (c: Conversation, accountId: string) => ({
+const HOUR = 60 * MINUTE;
+const muteFor = (duration: "eight_hours" | "week" | "always"): number =>
+  duration === "eight_hours" ? 8 * HOUR : duration === "week" ? 7 * DAY : Infinity;
+
+/** The member's own state now: muted while the end is ahead, its end null when it is always. */
+function settingOf(c: Conversation, accountId: string, now: Date) {
+  const until = c.mutedUntil.get(accountId) ?? 0;
+  const muted = until > now.getTime();
+  return {
+    muted,
+    mutedUntil: muted && Number.isFinite(until) ? new Date(until).toISOString() : null,
+    archived: c.archivedAt.has(accountId),
+  };
+}
+
+const view = (c: Conversation, accountId: string, now: Date) => ({
   conversationId: c.conversationId,
   kind: c.kind,
   title: c.title,
@@ -110,6 +132,7 @@ const view = (c: Conversation, accountId: string) => ({
   memberIds: c.memberIds,
   lastMessage: c.messages.at(-1) ?? null,
   unreadCount: unreadOf(c, accountId),
+  ...settingOf(c, accountId, now),
 });
 
 function markRead(state: State, c: Conversation, accountId: string, now: Date): void {
@@ -132,7 +155,7 @@ function write(state: State, c: Conversation, accountId: string, body: string, n
   c.messages.push(message);
   c.readCount.set(accountId, c.messages.length);
   for (const memberId of c.memberIds)
-    if (memberId !== accountId)
+    if (memberId !== accountId && !((c.mutedUntil.get(memberId) ?? 0) > now.getTime()))
       store.notices.push({
         id: hex("c9200000", ++store.counter),
         recipientId: memberId,
@@ -190,7 +213,7 @@ export function readConversationNotice(
 }
 
 export const CONVERSATION_HANDLERS: Handlers = {
-  "messages.conversations.get": ({ state, account, query }) => {
+  "messages.conversations.get": ({ state, account, query, now }) => {
     if (account === null) return { error: "unauthorized" };
     const mine = storeOf(state)
       .conversations.filter((c) => isMember(c, account.id))
@@ -200,7 +223,7 @@ export const CONVERSATION_HANDLERS: Handlers = {
     return {
       status: 200,
       body: {
-        conversations: found.page.map((c) => view(c, account.id)),
+        conversations: found.page.map((c) => view(c, account.id, now)),
         nextBefore: found.nextBefore,
       },
     };
@@ -242,13 +265,15 @@ export const CONVERSATION_HANDLERS: Handlers = {
       memberIds,
       messages: [],
       readCount: new Map(),
+      mutedUntil: new Map(),
+      archivedAt: new Map(),
       seq: store.counter,
     };
     if (existing === undefined) store.conversations.push(conversation);
     const message = write(state, conversation, account.id, body.body, now);
     return {
       status: 201,
-      body: { conversation: view(conversation, account.id), message },
+      body: { conversation: view(conversation, account.id, now), message },
     };
   },
   "messages.conversation-messages.get": ({ state, account, params, query }) => {
@@ -282,6 +307,35 @@ export const CONVERSATION_HANDLERS: Handlers = {
     if (conversation === undefined) return { error: "not_found" };
     markRead(state, conversation, account.id, now);
     return { status: 204 };
+  },
+  "messages.mute.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const conversation = ownConversation(state, account.id, params.conversationId);
+    if (conversation === undefined) return { error: "not_found" };
+    if (body.duration === null) conversation.mutedUntil.delete(account.id);
+    else conversation.mutedUntil.set(account.id, now.getTime() + muteFor(body.duration));
+    return {
+      status: 200,
+      body: {
+        conversationId: conversation.conversationId,
+        ...settingOf(conversation, account.id, now),
+      },
+    };
+  },
+  "messages.archive.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const conversation = ownConversation(state, account.id, params.conversationId);
+    if (conversation === undefined) return { error: "not_found" };
+    if (!body.archived) conversation.archivedAt.delete(account.id);
+    else if (!conversation.archivedAt.has(account.id))
+      conversation.archivedAt.set(account.id, now.toISOString());
+    return {
+      status: 200,
+      body: {
+        conversationId: conversation.conversationId,
+        ...settingOf(conversation, account.id, now),
+      },
+    };
   },
   "notifications.conversation-messages.list.get": ({ state, account, query, now }) => {
     if (account === null) return { error: "unauthorized" };

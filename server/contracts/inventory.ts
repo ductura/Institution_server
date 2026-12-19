@@ -1724,6 +1724,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
   },
+  // POST-SRV-PORUKE-UTISAJ: a member's own mute and archive of a conversation; Ductus has no such routes.
+  "app/api/conversations/[conversationId]/mute/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071 (POST-SRV-PORUKE-UTISAJ, Daniel 12 Dec 2026)",
+  },
+  "app/api/conversations/[conversationId]/archive/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071 (POST-SRV-PORUKE-UTISAJ, Daniel 12 Dec 2026)",
+  },
   "app/api/notifications/conversation-messages/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",

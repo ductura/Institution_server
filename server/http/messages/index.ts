@@ -7,13 +7,16 @@
 //   POST /api/v1/conversations/{conversationId}/messages    messages.conversation-messages.post
 //   POST /api/v1/conversations/{conversationId}/read        messages.read.post
 //   GET  /api/v1/notifications/conversation-messages        notifications.conversation-messages.list.get
+//   POST /api/v1/conversations/{conversationId}/mute        messages.mute.post
+//   POST /api/v1/conversations/{conversationId}/archive     messages.archive.post
 //
 // The session decides who asks; the database decides the relation (C-23): only a member reads or
 // writes, anyone else reads the same 404 as an unknown id, and an account of another institution
 // is the same as none. A body outside the contract is 422 before anything is read or written; the
 // writes pass the router's mutation guard first. A cross-site GET of a conversation is 403 before
 // anything is read. Every JSON answer is checked against its contract before it leaves; one
-// outside it is 503 and reported.
+// outside it is 503 and reported. Mute and archive (POST-SRV-PORUKE-UTISAJ, migration
+// 20261224870000) are the member's own state only; a non-member reads the same 404 as an unknown id.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import type { TSchema } from "@sinclair/typebox";
@@ -21,19 +24,24 @@ import { Value } from "@sinclair/typebox/value";
 
 import {
   ConversationMessageNotificationsPage,
+  ConversationSetting,
   MESSAGES_PAGE_SIZE,
+  messagesArchivePost,
   messagesConversationMessagesGet,
   messagesConversationMessagesPost,
   messagesConversationsGet,
   messagesConversationsPost,
+  messagesMutePost,
   messagesReadPost,
   notificationsConversationMessagesGet,
 } from "../../contracts/index.ts";
 import {
   createMessagesPort,
   createNotifications,
+  type ConversationSettingResult,
   type MessagesPort,
   type MessagesRefusal,
+  type MuteDuration,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -122,7 +130,11 @@ async function guarded(response: ServerResponse, id: string, run: () => Promise<
 async function jsonBody(
   request: IncomingMessage,
   response: ServerResponse,
-  contract: typeof messagesConversationsPost | typeof messagesConversationMessagesPost,
+  contract:
+    | typeof messagesConversationsPost
+    | typeof messagesConversationMessagesPost
+    | typeof messagesMutePost
+    | typeof messagesArchivePost,
 ): Promise<unknown> {
   const types = request.headersDistinct["content-type"];
   if (types?.length !== 1 || types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
@@ -284,7 +296,41 @@ export function createMessagesRoutes(
     },
   };
 
-  return [listConversations, start, listMessages, post, markRead, listNotifications];
+  /** A route that sets the member's own state of a conversation from a JSON body. */
+  const setting = (
+    contract: typeof messagesMutePost | typeof messagesArchivePost,
+    save: (
+      token: string,
+      conversationId: string,
+      value: unknown,
+    ) => Promise<ConversationSettingResult>,
+  ): Route => ({
+    contract,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return refuse(response, 401, "unauthorized");
+      const value = await jsonBody(request, response, contract);
+      if (value === undefined) return;
+      const conversationId = idOf(params?.conversationId);
+      if (conversationId === null) return sendProblem(response, 404, "not_found");
+      await guarded(response, contract.id, async () => {
+        const result = await save(token, conversationId, value);
+        if (refusalSent(response, result) || result.status !== "saved") return;
+        if (Value.Check(ConversationSetting, result.setting)) {
+          return sendJson(response, 200, result.setting);
+        }
+        outside(response, contract.id);
+      });
+    },
+  });
+  const mute = setting(messagesMutePost, (token, id, value) =>
+    port.mute(token, id, (value as { duration: MuteDuration | null }).duration),
+  );
+  const archive = setting(messagesArchivePost, (token, id, value) =>
+    port.archive(token, id, (value as { archived: boolean }).archived),
+  );
+
+  return [listConversations, start, listMessages, post, markRead, listNotifications, mute, archive];
 }
 
 /** The routes over main's application withActor. */

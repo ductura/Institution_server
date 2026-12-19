@@ -8,3 +8,4 @@ Port `createMessagesPort` nad funkcijama migracije 20261223330000 (PORUKE-SRV, D
 - Poruke se ne mijenjaju i ne brišu; čuvaju se trajno. Nakon upisa port u istoj transakciji čita upisani redak natrag.
 - Stranica ima 50 redaka; baza daje najviše 51, a 51. samo javlja da ih ima još (`nextBefore` je id 50.).
 - Obavijesti ostalim članovima čita `listConversationMessages` u `../notifications`.
+- Utišavanje i arhiviranje (POST-SRV-PORUKE-UTISAJ, migracija 20261224870000): `mute` i `archive` nad `institution.mute_conversation` i `archive_conversation`, stanje je samo člana koji ga postavlja. Popis razgovora uz svaku stranicu jednim pozivom `institution.my_conversation_settings` dodaje `muted`, `mutedUntil` i `archived`; razgovor bez retka nije utišan ni arhiviran. Utišan razgovor ne stvara obavijest (dok utišavanje traje), a poruke ostaju i broje se kao nepročitane.

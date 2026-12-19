@@ -8,6 +8,10 @@
 // ZD429 too_many_attempts. Any other error, and an answer that is not what the database promises,
 // is thrown. A page is 50 rows: the database gives at most 51, the 51st only tells there is more
 // (nextBefore is the id of the 50th).
+//
+// POST-SRV-PORUKE-UTISAJ: migration 20261224870000. A member's own mute and archive of a
+// conversation (institution.mute_conversation, archive_conversation), and their state beside every
+// listed conversation (institution.my_conversation_settings, one call per page).
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export const MESSAGES_PAGE = 50;
@@ -29,7 +33,23 @@ export type ConversationRow = {
   readonly memberIds: readonly string[];
   readonly lastMessage: ConversationMessageRow | null;
   readonly unreadCount: number;
+  /** The caller's own mute holds now. */
+  readonly muted: boolean;
+  /** When the caller's mute ends; null when not muted or muted always. */
+  readonly mutedUntil: string | null;
+  /** The caller archived it (for the caller only). */
+  readonly archived: boolean;
 };
+
+/** The caller's own state of one conversation. */
+export type ConversationSetting = {
+  readonly conversationId: string;
+  readonly muted: boolean;
+  readonly mutedUntil: string | null;
+  readonly archived: boolean;
+};
+
+export type MuteDuration = "eight_hours" | "week" | "always";
 
 export type ConversationsPageRead = {
   readonly conversations: readonly ConversationRow[];
@@ -65,6 +85,8 @@ export type ConversationStartResult =
 export type ConversationMessagePostResult =
   { readonly status: "created"; readonly message: ConversationMessageRow } | MessagesRefusal;
 export type ConversationReadResult = { readonly status: "read" } | MessagesRefusal;
+export type ConversationSettingResult =
+  { readonly status: "saved"; readonly setting: ConversationSetting } | MessagesRefusal;
 
 export type MessagesPort = {
   /** The caller's own conversations, latest activity first. */
@@ -81,6 +103,18 @@ export type MessagesPort = {
   post(token: string, conversationId: string, body: string): Promise<ConversationMessagePostResult>;
   /** A member has read the conversation up to its newest message. */
   markRead(token: string, conversationId: string): Promise<ConversationReadResult>;
+  /** A member mutes the conversation for themselves (null unmutes it). */
+  mute(
+    token: string,
+    conversationId: string,
+    duration: MuteDuration | null,
+  ): Promise<ConversationSettingResult>;
+  /** A member archives the conversation for themselves (false takes it back). */
+  archive(
+    token: string,
+    conversationId: string,
+    archived: boolean,
+  ): Promise<ConversationSettingResult>;
 };
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -94,6 +128,12 @@ const START_SQL = `SELECT conversation_id AS "conversationId", message_id AS "me
   FROM institution.start_conversation($1::uuid[], $2::text, $3::text)`;
 const POST_SQL = "SELECT institution.post_conversation_message($1::uuid, $2::text) AS id";
 const READ_SQL = "SELECT institution.read_conversation($1::uuid)";
+const SETTINGS_SQL = `SELECT conversation_id AS "conversationId", muted, muted_until AS "mutedUntil",
+  archived FROM institution.my_conversation_settings($1::uuid[])`;
+const MUTE_SQL = `SELECT muted, muted_until AS "mutedUntil", archived
+  FROM institution.mute_conversation($1::uuid, $2::text)`;
+const ARCHIVE_SQL = `SELECT muted, muted_until AS "mutedUntil", archived
+  FROM institution.archive_conversation($1::uuid, $2::boolean)`;
 
 type Row = Readonly<Record<string, unknown>>;
 type Tx = ActorTransaction;
@@ -138,7 +178,26 @@ function messageOf(conversationId: string, row: Row): ConversationMessageRow {
   };
 }
 
-function conversationOf(row: Row): ConversationRow {
+/** The state of a conversation the caller has no row for. */
+const NO_SETTING = { muted: false, mutedUntil: null, archived: false } as const;
+
+function settingOf(conversationId: string, row: Row): ConversationSetting {
+  if (
+    typeof row.muted !== "boolean" ||
+    typeof row.archived !== "boolean" ||
+    (row.mutedUntil !== null && !row.muted)
+  ) {
+    throw invalid();
+  }
+  return {
+    conversationId,
+    muted: row.muted,
+    mutedUntil: row.mutedUntil === null ? null : instantOf(row.mutedUntil),
+    archived: row.archived,
+  };
+}
+
+function conversationOf(row: Row): Omit<ConversationRow, keyof typeof NO_SETTING> {
   const conversationId = idOf(row.id);
   if (
     (row.kind !== "direct" && row.kind !== "group") ||
@@ -182,7 +241,35 @@ function paged<T>(rows: readonly T[], idOfRow: (row: T) => string) {
 async function conversationsOf(tx: Tx, before: string | null): Promise<ConversationsPageRead> {
   const { rows } = await tx.query<Row>(CONVERSATIONS_SQL, [before]);
   const { page, nextBefore } = paged(rows.map(conversationOf), (c) => c.conversationId);
-  return { conversations: page, nextBefore };
+  const ids = page.map((c) => c.conversationId);
+  const settings = new Map<string, ConversationSetting>();
+  if (ids.length > 0) {
+    const read = await tx.query<Row>(SETTINGS_SQL, [ids]);
+    for (const row of read.rows) {
+      const id = idOf(row.conversationId);
+      // Only the conversations asked for, each once.
+      if (!ids.includes(id) || settings.has(id)) throw invalid();
+      settings.set(id, settingOf(id, row));
+    }
+  }
+  const conversations = page.map((c) => {
+    const { muted, mutedUntil, archived } = settings.get(c.conversationId) ?? NO_SETTING;
+    return { ...c, muted, mutedUntil, archived };
+  });
+  return { conversations, nextBefore };
+}
+
+/** Runs one setting call and maps its single row. */
+async function settingFrom(
+  tx: Tx,
+  sql: string,
+  conversationId: string,
+  value: unknown,
+): Promise<ConversationSetting> {
+  const { rows } = await tx.query<Row>(sql, [conversationId, value]);
+  const row = rows.length === 1 ? rows[0] : undefined;
+  if (row === undefined) throw invalid();
+  return settingOf(conversationId, row);
 }
 
 async function messagesOf(
@@ -291,6 +378,24 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
         await withActor(token, (tx) => tx.query(READ_SQL, [conversationId]));
         return { status: "read" as const };
       });
+    },
+    async mute(token, conversationId, duration) {
+      if (!LOWER_UUID.test(conversationId)) return { status: "not_found" };
+      return guarded(false, async () => ({
+        status: "saved" as const,
+        setting: await withActor(token, (tx) =>
+          settingFrom(tx, MUTE_SQL, conversationId, duration),
+        ),
+      }));
+    },
+    async archive(token, conversationId, archived) {
+      if (!LOWER_UUID.test(conversationId)) return { status: "not_found" };
+      return guarded(false, async () => ({
+        status: "saved" as const,
+        setting: await withActor(token, (tx) =>
+          settingFrom(tx, ARCHIVE_SQL, conversationId, archived),
+        ),
+      }));
     },
   };
 }
