@@ -5696,6 +5696,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
   ('app.read_submission_word_source(text,bigint)'),
+  -- ED-OGL-6-SRV: every actor and case of the click with a message is in 411-submission-message.sql.
+  ('app.request_submission(text,bigint,text)'),
   ('app.set_assignment_code_tests(uuid,text,jsonb)'), ('app.set_assignment_template(uuid,boolean)'),
   -- NF-N-ISVU-OCJ-SRV: every actor and case is in 345-isvu-grade-export.sql.
   ('app.isvu_grade_export_preview(uuid,uuid,uuid[])'), ('app.isvu_grade_export_confirm(uuid,uuid,uuid,integer)'),
