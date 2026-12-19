@@ -2257,6 +2257,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { status: "busy" },
     },
   },
+  // POST-SRV-ODSUTNOST: the away period of the signed-in person.
+  "profile.away.get": { request: { path: "/api/v1/profile/away", as: "student" } },
+  "profile.away.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/profile/away",
+      as: "student",
+      headers: ORIGIN,
+      body: { away: null },
+    },
+  },
   "profile.isvu-sync.get": { request: { path: "/api/v1/me/isvu-sync", as: "student" } },
   "profile.me.get": { request: { path: "/api/v1/me", as: "administrator" } },
   "profile.staff-affiliation.get": {

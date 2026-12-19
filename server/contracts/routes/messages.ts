@@ -26,6 +26,12 @@ import { CODE_POINT, END } from "./teacher.ts";
 // and count as unread; an archived one stays in the list with archived true, and no message is hidden
 // from anyone. The same two routes undo them (null, false): a mute "always" that could not be undone
 // would leave the feature unusable.
+//
+// POST-SRV-ODSUTNOST (Daniel 12 Dec 2026, settings and sounds; migration 20261225330000): a member
+// who set an away period (profile.away.put) is listed in awayMemberIds of the conversation for the
+// other members while it holds (a state; the words belong to the front), and the first message of
+// a day to them shows their note after it, in awayNotices of the messages page: at most once a day
+// per away member and conversation, never to the away person themselves. Both are optional fields.
 
 export const MESSAGE_BODY_MAX = 4000;
 export const CONVERSATION_TITLE_MAX = 120;
@@ -80,6 +86,21 @@ export const Conversation = closed({
   mutedUntil: Type.Optional(nullable(Instant)),
   /** The caller archived it, for the caller only (messages.archive.post). */
   archived: Type.Optional(Type.Boolean()),
+  /** The other members whose away period holds now (profile.away.put); never the caller. */
+  awayMemberIds: Type.Optional(Type.Array(LowerUuid, { maxItems: CONVERSATION_MEMBERS_MAX - 1 })),
+});
+
+/** The note of an away member, shown after the message that brought it (once a day). */
+export const ConversationAwayNotice = closed({
+  /** The message it follows, one of the page. */
+  messageId: LowerUuid,
+  /** The member who is away; never the reader. */
+  userId: LowerUuid,
+  /** The member's own plain text as it was when shown (never markup to render). */
+  note: Type.String({ minLength: 1, maxLength: 500 }),
+  /** When the member's period ends, as it was when shown. */
+  endsAt: Instant,
+  createdAt: Instant,
 });
 
 /** The caller's own state of one conversation. */
@@ -111,6 +132,15 @@ export const ConversationMessagesPage = closed({
   conversationId: LowerUuid,
   messages: Type.Array(ConversationMessage, { maxItems: MESSAGES_PAGE_SIZE }),
   nextBefore: nullable(LowerUuid),
+  /**
+   * The away notes shown after the messages of this page, newest first; none about the caller. A
+   * message brings at most one per other member.
+   */
+  awayNotices: Type.Optional(
+    Type.Array(ConversationAwayNotice, {
+      maxItems: MESSAGES_PAGE_SIZE * (CONVERSATION_MEMBERS_MAX - 1),
+    }),
+  ),
 });
 
 const MessageBody = Type.String({ minLength: 1, maxLength: MESSAGE_BODY_MAX, pattern: PLAIN_TEXT });

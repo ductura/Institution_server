@@ -3236,6 +3236,19 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "profile.away.put:body": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedAway = (typeof value === 'object' && value !== null ? value['away'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['away'] === 'object' && value['away'] !== null && !Array.isArray(value['away'])) && (typeof nestedAway['startsAt'] === 'string') && local0.test(nestedAway['startsAt']) && (typeof nestedAway['endsAt'] === 'string') && local1.test(nestedAway['endsAt']) && (typeof nestedAway['note'] === 'string') && nestedAway['note'].length <= 500 && nestedAway['note'].length >= 1 && local2.test(nestedAway['note']) && Object.getOwnPropertyNames(value['away']).length === 3) || ((value['away'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "profile.interface-locale.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

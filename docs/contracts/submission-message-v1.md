@@ -1,6 +1,6 @@
 # Ugovor: poruka mentoru uz predaju (submission-message-v1)
 
-ED-OGL-6-SRV (Ductus#2074 c.7825274188, LAB-EDITOR BLOK). API 1.385.0, aditivno uz `openapi/v1.json`; nova major ruta predaje uz postojeće v1 do v3, koje se ne mijenjaju.
+ED-OGL-6-SRV (Ductus#2074 c.7825274188, LAB-EDITOR BLOK). API 1.386.0, aditivno uz `openapi/v1.json`; nova major ruta predaje uz postojeće v1 do v3, koje se ne mijenjaju.
 
 ## Ruta
 

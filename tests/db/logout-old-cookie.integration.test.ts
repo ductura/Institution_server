@@ -213,6 +213,7 @@ import {
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   ADDIN_ROUTES,
   createAssistantSettingRouteFor,
@@ -4045,6 +4046,19 @@ const SESSION_ROUTES = {
     body: () => ({ status: "busy" }),
     live: 200,
   },
+  // POST-SRV-ODSUTNOST: the away period of the signed-in person, the account's own.
+  "profile.away.get": {
+    method: "GET",
+    path: "/api/v1/profile/away",
+    body: () => undefined,
+    live: 200,
+  },
+  "profile.away.put": {
+    method: "PUT",
+    path: "/api/v1/profile/away",
+    body: () => ({ away: null }),
+    live: 200,
+  },
   // Ductus#2028 c.6993786629 §3.3: the signed-in account; it only reads.
   "profile.me.get": {
     method: "GET",
@@ -5709,6 +5723,7 @@ const FACTORIES = [
   "createMePinsRoutesFor",
   "createProfilePhotoRoutesFor",
   "createProfilePresenceRoutesFor",
+  "createProfileAwayRoutesFor",
   "createAddinLinkRoutesFor",
   "createAssistantSettingRouteFor",
   "createInstitutionConfigRoutesFor",
@@ -6029,6 +6044,7 @@ const MOUNTED = [
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
+  ...createProfileAwayRoutesFor(databases.main),
   // PROC-DODATAK-SRV: on, as in local, CI and staging builds.
   ...createAddinLinkRoutesFor(databases.main, { enabled: true }),
   createAssistantSettingRouteFor(databases.main),
@@ -6254,6 +6270,7 @@ afterAll(async () => {
     "user_preference",
     "user_pins",
     "user_presence",
+    "user_away",
     "problem_report",
     "person_name",
     "teacher_eligibility",
@@ -6377,6 +6394,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id.startsWith("me.pins.") ||
         id.startsWith("me.profile-photo") ||
         id.startsWith("profile.presence.") ||
+        id.startsWith("profile.away.") ||
         // NF-KOL-TJEDNI-SRV: the download of a weekly plan file answers the problem body.
         id.startsWith("course.") ||
         // EVID-KLIJENT-PROVJERA-SRV: the log routes answer the problem body, not the

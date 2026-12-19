@@ -202,6 +202,7 @@ export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-prop
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
 export { createProfilePhotoRoutesFor } from "./profile-photo/index.ts";
 export { createProfilePresenceRoutesFor } from "./profile-presence/index.ts";
+export { createProfileAwayRoutesFor } from "./profile-away/index.ts";
 export { addinReceptionMounted, createAddinLinkRoutesFor } from "./addin-link/index.ts";
 export { createAssistantSettingRouteFor } from "./assistant-setting/index.ts";
 export { createInstitutionConfigRoutesFor } from "./institution-config/index.ts";
