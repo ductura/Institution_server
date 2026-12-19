@@ -35,6 +35,7 @@ const SECRETS = {
   appPassword: "a".repeat(40),
   authPassword: "b".repeat(40),
   provisioningToken: "c".repeat(43),
+  totpKey: Buffer.alloc(32, 7).toString("base64"),
 };
 
 let provider: ChildProcess | undefined;
