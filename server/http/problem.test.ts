@@ -89,6 +89,8 @@ const CODE_IN_STATUS = new Set([
   "submission.submit.post",
   // PIL-K-IZJAVA-SRV: the second major of the submission answers as the first.
   "submission.submit-second.post",
+  // IDE-F3-SRV-PREDAJA-BLOK: the third major answers as the second.
+  "submission.submit-third.post",
   "evidence.replay.post",
 ]);
 

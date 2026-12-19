@@ -79,6 +79,7 @@ export const ACCOUNT_SUBMISSION_LIMITS = Object.freeze({ submit: 6, status: 12 }
 const SUBMIT_ROUTE_IDS: ReadonlySet<string> = new Set([
   "submission.submit.post",
   "submission.submit-second.post",
+  "submission.submit-third.post",
 ]);
 const STATUS_ROUTE_IDS: ReadonlySet<string> = new Set(["student.submission.get"]);
 

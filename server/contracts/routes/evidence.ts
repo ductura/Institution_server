@@ -420,7 +420,7 @@ export const SignedSubmissionReceipt = closed({
   hybridSignature: Type.Optional(HybridSignature),
 });
 
-/** The request and the answers of a submission, the same in both majors of the route. */
+/** The request and the answers of a submission, the same in every major of the route. */
 const SUBMIT_SHAPE = {
   request: {
     contentType: "application/json" as const,
@@ -512,6 +512,52 @@ export const submitV2 = defineRoute({
     "declaration and submits again. A retry alone never changes it, so it has no `retry-after`. " +
     "submission.submit.post answers the same case with 503 request.",
   ...SUBMIT_SHAPE,
+  errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
+});
+
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082: "the
+// word range does not block the submission, but shows clearly when there are
+// too few or too many"; it replaces the decision of 17. 12. and keeps C-31,
+// C-42 and D-222): the third major answers a submission as the second and,
+// when the word count of the submitted revision (the editor's count;
+// footnotes are not counted) is outside the word range of the assignment
+// version, adds `warnings` to the 200: each bound not met with the bound and
+// the count. A null bound is none. A range that cannot be read or counted
+// gives no warning and never stops the submission. A new field in the 200
+// breaks the clients of the second major's closed answer
+// (scripts/check-breaking.ts), so it is the next major of the route under its
+// own path; v1 and v2 stay as they were and do not read the range.
+const WordRangeWarning = closed({
+  rule: Type.Union([Type.Literal("word_min"), Type.Literal("word_max")]),
+  required: Positive,
+  actual: Count,
+});
+
+export const submitV3 = defineRoute({
+  id: "submission.submit-third.post",
+  method: "POST",
+  path: "/api/v1/submission/v3",
+  inventory: "app/api/submission/v3/route.ts",
+  access: "student_owner",
+  summary:
+    "The third major of submission.submit.post: the same body, guards, refusals and receipt as " +
+    "submission.submit-second.post. The word range never refuses a submission. When the word " +
+    "count of the submitted revision (footnotes not counted) is below word_min or above word_max " +
+    "of the current assignment version, the 200 also carries `warnings`, each bound not met with " +
+    "the bound and the count. A null bound is none. Without warnings the field is absent; a range " +
+    "that cannot be read gives none and never stops the submission.",
+  ...SUBMIT_SHAPE,
+  responses: [
+    {
+      status: 200,
+      description: "submitted",
+      body: closed({
+        status: Type.Literal("submitted"),
+        receipt: SignedSubmissionReceipt,
+        warnings: Type.Optional(Type.Array(WordRangeWarning, { minItems: 1, maxItems: 2 })),
+      }),
+    },
+  ],
   errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
 });
 
@@ -687,4 +733,4 @@ export const replay = defineRoute({
   ],
 });
 
-export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, replay] as const;
+export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, submitV3, replay] as const;

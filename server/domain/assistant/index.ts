@@ -10,3 +10,4 @@ export * from "./tools.ts";
 export * from "./faculty-ai-config.ts";
 export * from "./tool-step.ts";
 export * from "./interview-questions.ts";
+export * from "./pseudonymization.ts";

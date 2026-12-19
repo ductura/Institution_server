@@ -86,6 +86,20 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
     max,
   });
 
+/** The sound sets of POST-SRV-ZVUK-KLJUCEVI: soft and clear. */
+export const SOUND_SETS = ["meko", "jasno"] as const;
+
+/** The events that can have a sound, one key sound.event.<event> each. */
+export const SOUND_EVENTS = [
+  "message",
+  "notification",
+  "mention",
+  "submit_success",
+  "error",
+  "deadline_reminder",
+  "operator_alarm",
+] as const;
+
 /**
  * POST-SRV-OBAVIJESTI-KANALI (Daniel 12. 12. 2026., settings and sounds): the
  * groups of notification kinds a person sets a channel for. Closed list; the
@@ -473,6 +487,57 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["0.75", "1", "1.25", "1.5"],
     group: "editor",
   }),
+  // POST-SRV-ZVUK-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of sound. This only puts the keys in the catalogue; playing
+  // a sound is the interface's. enabled is off until Daniel decides otherwise.
+  // volume is 0 to 100. set is the sound set ("meko" soft, "jasno" clear).
+  // respect_quiet keeps the sound off in the quiet hours of the person
+  // (./quiet-hours.ts). The sound.event.* keys switch a single event on or off
+  // and apply only while enabled is on.
+  // Open: the institution level, so that an institution can lock sound off, is
+  // not here. A key with a second level makes settings.personal.get and
+  // settings.values.get refuse until they read the higher levels first (see
+  // personalSettingsOf), and that read is a new right that Daniel decides.
+  define({
+    key: "sound.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "sound",
+  }),
+  define({
+    key: "sound.volume",
+    levels: ["personal"],
+    kind: "integer",
+    default: 60,
+    min: 0,
+    max: 100,
+    group: "sound",
+  }),
+  define({
+    key: "sound.set",
+    levels: ["personal"],
+    kind: "enum",
+    default: "meko",
+    values: SOUND_SETS,
+    group: "sound",
+  }),
+  define({
+    key: "sound.respect_quiet",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "sound",
+  }),
+  ...SOUND_EVENTS.map((event) =>
+    define({
+      key: `sound.event.${event}`,
+      levels: ["personal"],
+      kind: "boolean",
+      default: true,
+      group: "sound",
+    }),
+  ),
   // POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026., settings and sounds): a
   // teacher's own defaults, which a new assignment and the review start from.
   // They are keys of the teacher.* prefix, and only a caller with the confirmed
