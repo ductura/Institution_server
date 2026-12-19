@@ -456,9 +456,9 @@
       ]
     },
     {
-      "name": "v5-not-a-version",
+      "name": "v6-not-a-version",
       "value": {
-        "schemaVersion": 5,
+        "schemaVersion": 6,
         "sources": [],
         "nodes": [
           {

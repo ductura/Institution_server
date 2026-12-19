@@ -41,7 +41,10 @@ export function freezeWorkSnapshot(
     return { status: "unreadable", reason: "body_not_json" };
   }
   const checked = validateVersionedDocument(stored);
-  if (!checked.ok) return { status: "unreadable", reason: "body_invalid" };
+  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
+  if (!checked.ok || checked.doc.schemaVersion === 5) {
+    return { status: "unreadable", reason: "body_invalid" };
+  }
   const snapshot = freezeExportSnapshot({
     // A v1 to v3 document has only the blocks of v4 that the export reads (as the Merlin files).
     document: checked.doc as CanonicalDocumentV4,

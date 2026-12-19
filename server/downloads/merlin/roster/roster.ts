@@ -69,7 +69,10 @@ async function filesOf(
     throw new Error("submitted revision not readable");
   }
   const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
-  if (!verified.ok) throw new Error("submitted document invalid");
+  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
+  if (!verified.ok || verified.document.schemaVersion === 5) {
+    throw new Error("submitted document invalid");
+  }
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
   return renderWorkFiles({ document: verified.document, student: cover, labels });
