@@ -1,5 +1,7 @@
 // S-1J-f (DAN-806): the settings catalogue and its write check (PLAN, table of
 // tests, "Pomoćne funkcije": katalog postavki).
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -13,6 +15,8 @@ import {
   isTeacherSettingKey,
   isReminderDue,
   MANDATORY_NOTIFICATION_KINDS,
+  MESSAGE_ALLOW_FROM,
+  MESSAGE_NOTIFY,
   NOTIFICATION_GROUPS,
   NOTIFICATION_KIND_GROUPS,
   SOUND_EVENTS,
@@ -570,6 +574,10 @@ const PRIVACY_DEFAULTS = [
   ["sound.set", "meko"],
   ["sound.respect_quiet", true],
   ...SOUND_EVENTS.map((event) => [`sound.event.${event}`, true] as const),
+  ["messages.allow_from", "institution"],
+  ["messages.read_receipts", false],
+  ["messages.notify", "svaka"],
+  ["messages.enter_sends", true],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
@@ -626,6 +634,10 @@ describe("personal settings", () => {
       "sound.set",
       "sound.respect_quiet",
       ...SOUND_EVENTS.map((event) => `sound.event.${event}`),
+      "messages.allow_from",
+      "messages.read_receipts",
+      "messages.notify",
+      "messages.enter_sends",
       ...TEACHER_KEYS,
     ]);
   });
@@ -1150,5 +1162,81 @@ describe("sound keys", () => {
   it("refuses an event outside the list", () => {
     for (const key of ["sound.event.other", "sound.event.", "sound.volume.message", "sound"])
       expect(personal(key, true), key).toBe("SETTING_UNKNOWN_KEY");
+  });
+});
+
+// POST-SRV-PORUKE-POSTAVKE: the personal keys of messages.
+describe("message keys", () => {
+  const write = (key: string, value: unknown) => {
+    const result = checkPersonalWrites([{ key, value } as never]);
+    return result.ok ? null : result.error.code;
+  };
+
+  it("names the three circles and the three ways of being told decided on 12 December 2026", () => {
+    expect([...MESSAGE_ALLOW_FROM]).toEqual(["institution", "courses_and_mentors", "staff"]);
+    expect([...MESSAGE_NOTIFY]).toEqual(["svaka", "sazetak", "bez"]);
+  });
+
+  it("keeps PORUKE-SRV as it was by default", () => {
+    expect(defaultOf("messages.allow_from")).toBe("institution");
+    expect(defaultOf("messages.notify")).toBe("svaka");
+    expect(defaultOf("messages.read_receipts")).toBe(false);
+    expect(defaultOf("messages.enter_sends")).toBe(true);
+  });
+
+  it("takes only the values of its list for allow_from and notify", () => {
+    for (const value of MESSAGE_ALLOW_FROM) expect(write("messages.allow_from", value)).toBeNull();
+    for (const value of MESSAGE_NOTIFY) expect(write("messages.notify", value)).toBeNull();
+    for (const value of ["", "Staff", "everyone", "nobody", 0, true, [], {}]) {
+      expect(write("messages.allow_from", value), String(value)).toBe("SETTING_INVALID_VALUE");
+      expect(write("messages.notify", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    }
+    expect(write("messages.allow_from", null)).toBeNull();
+  });
+
+  it.each(["messages.read_receipts", "messages.enter_sends"])(
+    "takes both booleans for %s and nothing else",
+    (key) => {
+      expect(write(key, true)).toBeNull();
+      expect(write(key, false)).toBeNull();
+      for (const value of ["true", 1, 0, [], {}])
+        expect(write(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+    },
+  );
+
+  it("is in the section messages, at the personal level alone, and takes no bound", () => {
+    const keys = SETTINGS_CATALOGUE.filter((definition) => definition.key.startsWith("messages."));
+    expect(keys.map((definition) => definition.key)).toEqual([
+      "messages.allow_from",
+      "messages.read_receipts",
+      "messages.notify",
+      "messages.enter_sends",
+    ]);
+    for (const definition of keys) {
+      expect(definition.group, definition.key).toBe("messages");
+      expect(definition.levels, definition.key).toEqual(["personal"]);
+      for (const level of ["course", "institution", "system", "network_security"])
+        expect(
+          codeOf({ level, key: definition.key, value: definition.default, bound: null }),
+          `${level} ${definition.key}`,
+        ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    }
+  });
+
+  it("names the same values as the database, which treats any other as the default", () => {
+    const migration = readFileSync(
+      new URL(
+        "../../../db/main/migrations/20261225270000_conversation_allow_from.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const read = /v\.value #>> '\{\}' IN \(([^)]*)\)/u.exec(migration)?.[1];
+    expect(read?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
+      ...MESSAGE_ALLOW_FROM,
+    ]);
+    expect(migration).toContain(
+      `v_setting := coalesce(v_setting, '${defaultOf("messages.allow_from")}')`,
+    );
   });
 });

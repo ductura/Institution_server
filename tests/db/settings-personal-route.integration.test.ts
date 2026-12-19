@@ -211,6 +211,11 @@ const PRIVACY = [
   "sound.event.error=true default",
   "sound.event.deadline_reminder=true default",
   "sound.event.operator_alarm=true default",
+  // POST-SRV-PORUKE-POSTAVKE: the personal keys of messages.
+  "messages.allow_from=institution default",
+  "messages.read_receipts=false default",
+  "messages.notify=svaka default",
+  "messages.enter_sends=true default",
   // POST-SRV-NASTAVNIK-ZADANO: the teacher's defaults come last.
   "teacher.default_deadline_days=7 default",
   "teacher.default_deadline_hour=23 default",

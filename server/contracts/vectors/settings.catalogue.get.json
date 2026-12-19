@@ -493,6 +493,36 @@
               "group": "sound"
             },
             {
+              "key": "messages.allow_from",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "institution",
+              "values": ["institution", "courses_and_mentors", "staff"],
+              "group": "messages"
+            },
+            {
+              "key": "messages.read_receipts",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "messages"
+            },
+            {
+              "key": "messages.notify",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "svaka",
+              "values": ["svaka", "sazetak", "bez"],
+              "group": "messages"
+            },
+            {
+              "key": "messages.enter_sends",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "messages"
+            },
+            {
               "key": "teacher.default_deadline_days",
               "levels": ["personal"],
               "kind": "integer",

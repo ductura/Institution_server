@@ -101,6 +101,21 @@ export const SOUND_EVENTS = [
 ] as const;
 
 /**
+ * POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): who may
+ * start a conversation with a person (messages.allow_from): the whole
+ * institution, people of my courses and my mentor or mentee, or staff only.
+ * The database applies it when a conversation starts
+ * (institution.conversation_opening_allowed, migration 20261225270000), and
+ * no value closes the mandatory paths: a mentor and the own student, a teacher
+ * and a student of the same course, and an official message of the
+ * administrator or the registry office.
+ */
+export const MESSAGE_ALLOW_FROM = ["institution", "courses_and_mentors", "staff"] as const;
+
+/** How a person is told of a new message: each, in the digest, or not at all. */
+export const MESSAGE_NOTIFY = ["svaka", "sazetak", "bez"] as const;
+
+/**
  * POST-SRV-OBAVIJESTI-KANALI (Daniel 12. 12. 2026., settings and sounds): the
  * groups of notification kinds a person sets a channel for. Closed list; the
  * keys notifications.email.<group> and notifications.push.<group> are made
@@ -538,6 +553,44 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
       group: "sound",
     }),
   ),
+  // POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of messages, inside what PORUKE-SRV allows. allow_from is
+  // applied by the database when a conversation starts (see MESSAGE_ALLOW_FROM);
+  // its default keeps PORUKE-SRV as it was. notify is stored only until the
+  // message notification reads it: "bez" needs POST-SRV-PORUKE-UTISAJ (it
+  // changes the writer of the message's notification) and "sazetak" the digest
+  // of POST-SRV-SAZETAK. read_receipts is stored only: nothing shows another
+  // member's read mark yet, and off keeps that. enter_sends is the interface's.
+  define({
+    key: "messages.allow_from",
+    levels: ["personal"],
+    kind: "enum",
+    default: "institution",
+    values: MESSAGE_ALLOW_FROM,
+    group: "messages",
+  }),
+  define({
+    key: "messages.read_receipts",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "messages",
+  }),
+  define({
+    key: "messages.notify",
+    levels: ["personal"],
+    kind: "enum",
+    default: "svaka",
+    values: MESSAGE_NOTIFY,
+    group: "messages",
+  }),
+  define({
+    key: "messages.enter_sends",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "messages",
+  }),
   // POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026., settings and sounds): a
   // teacher's own defaults, which a new assignment and the review start from.
   // They are keys of the teacher.* prefix, and only a caller with the confirmed
