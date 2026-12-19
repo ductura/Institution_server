@@ -153,4 +153,55 @@ export const SUPPORT_INBOX_HANDLERS: Handlers = {
     const page = Number(query.page ?? "1");
     return { status: 200, body: { entries: [], page, pageSize: 50, nextPage: null } };
   },
+  // PRISTUP-POPIS-SRV: the monthly access list. The fake knows one holder of a
+  // role it can vouch for, the administrator who asks (the first administrator,
+  // so nobody granted it), and the same row is the file.
+  "institution.access-list.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (Object.keys(query).length > 0) return { error: "invalid_input" };
+    return { status: 200, body: { entries: [accessListEntry(account)] } };
+  },
+  "institution.access-list-export.get": ({ account, header }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthorized" };
+    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const entry = accessListEntry(account);
+    const line = [
+      entry.personId,
+      entry.name.givenName,
+      entry.name.familyName,
+      entry.role,
+      entry.grantedAt,
+      "",
+      "",
+      "",
+    ].join(";");
+    const text = `\uFEFF${ACCESS_LIST_EXPORT_HEADER}\r\n${line}\r\n`;
+    return {
+      status: 200,
+      headers: {
+        "cache-control": "private, no-store",
+        "content-disposition": 'attachment; filename="popis-pristupa-2026-12-18.csv"',
+      },
+      body: new Blob([new TextEncoder().encode(text)], { type: "text/csv" }),
+    };
+  },
 };
+
+/** The header row of the access list extract (ACCESS_LIST_EXPORT_COLUMNS of the contract). */
+const ACCESS_LIST_EXPORT_HEADER =
+  "personId;givenName;familyName;role;grantedAt;grantedById;grantedByGivenName;grantedByFamilyName";
+
+function accessListEntry(account: Account) {
+  return {
+    personId: account.id,
+    name: { givenName: account.givenName, familyName: account.familyName },
+    role: "admin" as const,
+    grantedAt: "2026-09-01T08:00:00.000Z",
+    grantedBy: null,
+  };
+}

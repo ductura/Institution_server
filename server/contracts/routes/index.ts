@@ -80,6 +80,7 @@ export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
+export { workExportOdtRoutes } from "./work-export-odt.ts";
 export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
 export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
 export { workExportSlidesRoutes } from "./work-export-slides.ts";
@@ -675,6 +676,13 @@ export {
   studentActionLogGet,
   teacherCourseActionLogGet,
 } from "./action-log.ts";
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  accessListRoutes,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
+} from "./access-list.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
@@ -764,6 +772,10 @@ export {
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,

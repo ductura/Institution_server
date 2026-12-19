@@ -1,0 +1,478 @@
+// ODT (OpenDocument Text 1.2) writer for an export model: cover page, then the blocks of the
+// work, as renderDocx does for DOCX. Same input, same bytes (stored ZIP, fixed time, styles
+// numbered by first use). The package is plain ODF XML written here; LibreOffice, Word and
+// Google Docs read it, and no library is added.
+import { A4_PAGE, type ExportCover, type PageSetup } from "./docx.ts";
+import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
+import { verifyImage, type ExportImages } from "./image.ts";
+import { writeZip, type ZipEntry } from "./zip.ts";
+import { xmlEscape } from "./xml.ts";
+
+export const ODT_TYPE = "application/vnd.oasis.opendocument.text";
+
+type TableBlock = Extract<ExportBlock, { kind: "table" }>;
+type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
+
+const NS =
+  'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.2"';
+const HEAD = '<?xml version="1.0" encoding="UTF-8"?>';
+const STRIPE_FILL = "#f2f2f2";
+const TWIPS_PER_INCH = 1440;
+const PIXELS_PER_INCH = 96;
+
+/** Twips as an ODF length in inches, four decimals so the same twips give the same text. */
+const inches = (twips: number): string => `${(twips / TWIPS_PER_INCH).toFixed(4)}in`;
+
+/** Characters outside the ODF text model: a run of spaces, a tab and a line feed have elements. */
+function textParts(text: string): string {
+  return xmlEscape(text)
+    .split(/(\n|\t| {2,})/)
+    .map((part) =>
+      part === "\n"
+        ? "<text:line-break/>"
+        : part === "\t"
+          ? "<text:tab/>"
+          : / {2,}/.test(part)
+            ? `<text:s text:c="${part.length}"/>`
+            : part,
+    )
+    .join("");
+}
+
+/** Automatic styles are numbered by first use, so equal input names them equally. */
+class StyleBook {
+  private readonly styles = new Map<string, { name: string; xml: string }>();
+  private readonly prefix: string;
+  constructor(prefix: string) {
+    this.prefix = prefix;
+  }
+  get(key: string, build: (name: string) => string): string {
+    const known = this.styles.get(key);
+    if (known !== undefined) return known.name;
+    const name = `${this.prefix}${this.styles.size + 1}`;
+    this.styles.set(key, { name, xml: build(name) });
+    return name;
+  }
+  xml(): string {
+    return [...this.styles.values()].map((s) => s.xml).join("");
+  }
+}
+
+type Context = {
+  readonly text: StyleBook;
+  readonly paragraphs: StyleBook;
+  readonly cells: StyleBook;
+  readonly tables: StyleBook;
+  readonly columns: StyleBook;
+  readonly frames: StyleBook;
+  readonly images: { name: string; bytes: Uint8Array; type: "png" | "jpeg" }[];
+  tableCount: number;
+  imageCount: number;
+};
+
+function runStyle(ctx: Context, r: ExportRun): string | undefined {
+  const lang = r.language?.split("-") ?? [];
+  const props =
+    (r.bold ? ' fo:font-weight="bold" style:font-weight-asian="bold"' : "") +
+    (r.italic ? ' fo:font-style="italic" style:font-style-asian="italic"' : "") +
+    (r.superscript ? ' style:text-position="super 58%"' : "") +
+    (r.subscript ? ' style:text-position="sub 58%"' : "") +
+    (r.highlight ? ` fo:background-color="${xmlEscape(r.highlight)}"` : "") +
+    (lang[0]
+      ? ` fo:language="${xmlEscape(lang[0])}"${lang[1] ? ` fo:country="${xmlEscape(lang[1])}"` : ""}`
+      : "") +
+    (r.underline || r.href !== undefined
+      ? ' style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"'
+      : "");
+  if (props === "") return undefined;
+  return ctx.text.get(
+    props,
+    (name) =>
+      `<style:style style:name="${name}" style:family="text"><style:text-properties${props}/></style:style>`,
+  );
+}
+
+function span(ctx: Context, r: ExportRun): string {
+  const style = runStyle(ctx, r);
+  const body = textParts(r.text);
+  return style === undefined ? body : `<text:span text:style-name="${style}">${body}</text:span>`;
+}
+
+function runs(ctx: Context, items: readonly ExportRun[], inNote = false): string {
+  return items
+    .map((r) => {
+      if (r.footnote !== undefined && !inNote) return note(ctx, r.footnote);
+      const inner = span(ctx, r);
+      return r.href === undefined
+        ? inner
+        : `<text:a xlink:type="simple" xlink:href="${xmlEscape(r.href)}">${inner}</text:a>`;
+    })
+    .join("");
+}
+
+/** A footnote (document v4 §3.3) as an ODF note: the reference in the text, the note in its body. */
+function note(ctx: Context, footnote: NonNullable<ExportRun["footnote"]>): string {
+  return (
+    `<text:note text:id="ftn${footnote.number}" text:note-class="footnote">` +
+    `<text:note-citation>${footnote.number}</text:note-citation><text:note-body>` +
+    `<text:p text:style-name="Footnote">${runs(ctx, footnote.runs, true)}</text:p>` +
+    "</text:note-body></text:note>"
+  );
+}
+
+type ParagraphOptions = {
+  /** The page style this paragraph starts, so a change of orientation starts a page. */
+  readonly master?: string;
+  readonly breakBefore?: boolean;
+  readonly props?: string;
+  readonly parent?: string;
+};
+
+function paragraphStyle(ctx: Context, o: ParagraphOptions): string | undefined {
+  const { master, breakBefore, props, parent } = o;
+  if (master === undefined && !breakBefore && props === undefined) return parent;
+  const key = JSON.stringify([parent ?? "", master ?? "", breakBefore ?? false, props ?? ""]);
+  return ctx.paragraphs.get(
+    key,
+    (name) =>
+      `<style:style style:name="${name}" style:family="paragraph"${parent ? ` style:parent-style-name="${parent}"` : ""}${master ? ` style:master-page-name="${master}"` : ""}>` +
+      `<style:paragraph-properties${breakBefore ? ' fo:break-before="page"' : ""}${props ?? ""}/></style:style>`,
+  );
+}
+
+function para(ctx: Context, inner: string, o: ParagraphOptions = {}): string {
+  const style = paragraphStyle(ctx, o);
+  return `<text:p${style ? ` text:style-name="${style}"` : ""}>${inner}</text:p>`;
+}
+
+/** A heading is a `text:h` with its outline level, so readers and tables of contents find it. */
+function heading(ctx: Context, inner: string, level: number, lead: Lead): string {
+  const style = paragraphStyle(ctx, { ...lead, parent: `Heading_20_${level}` });
+  return `<text:h text:style-name="${style}" text:outline-level="${level}">${inner}</text:h>`;
+}
+
+const plainRun = (text: string, bold = false): ExportRun => ({
+  text,
+  bold,
+  italic: false,
+  superscript: false,
+  subscript: false,
+});
+
+/** The first paragraph of a block carries the page style or the page break it needs. */
+type Lead = { master?: string; breakBefore?: boolean };
+
+function tableCell(
+  ctx: Context,
+  b: TableBlock,
+  r: number,
+  c: number,
+  inHeader: boolean,
+  bodyIndex: number,
+  fills: ReadonlyMap<string, string>,
+): string {
+  const merge = b.merges.find(
+    (m) => r >= m.row && r < m.row + m.rowSpan && c >= m.column && c < m.column + m.columnSpan,
+  );
+  if (merge !== undefined && (r !== merge.row || c !== merge.column)) {
+    return "<table:covered-table-cell/>";
+  }
+  const fill =
+    fills.get(`${r},${c}`) ??
+    (inHeader ? b.headerFill : undefined) ??
+    (b.stripes && !inHeader && bodyIndex % 2 === 1 ? STRIPE_FILL : undefined);
+  const style = ctx.cells.get(
+    fill ?? "",
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" fo:border="0.5pt solid #808080"${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
+  );
+  const spans =
+    merge === undefined
+      ? ""
+      : (merge.columnSpan > 1 ? ` table:number-columns-spanned="${merge.columnSpan}"` : "") +
+        (merge.rowSpan > 1 ? ` table:number-rows-spanned="${merge.rowSpan}"` : "");
+  const text = b.rows[r]?.[c] ?? "";
+  const inner = para(ctx, span(ctx, plainRun(text, inHeader)));
+  return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
+}
+
+/** Table: caption above, grid of equal columns, merged areas, fills and stripes, source below. */
+function tableXml(ctx: Context, b: TableBlock, widthTwips: number, lead: Lead): string {
+  const columns = b.rows[0]?.length ?? 1;
+  const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
+  ctx.tableCount += 1;
+  const column = Math.floor(widthTwips / columns);
+  const colStyle = ctx.columns.get(
+    String(column),
+    (name) =>
+      `<style:style style:name="${name}" style:family="table-column"><style:table-column-properties style:column-width="${inches(column)}"/></style:style>`,
+  );
+  const tableStyle = ctx.tables.get(
+    String(column * columns),
+    (name) =>
+      `<style:style style:name="${name}" style:family="table"><style:table-properties style:width="${inches(column * columns)}" table:align="left"/></style:style>`,
+  );
+  const rows = b.rows
+    .map((_row, r) => {
+      const inHeader = b.header && r === 0;
+      const bodyIndex = r - (b.header ? 1 : 0);
+      const cells = Array.from({ length: columns }, (_, c) =>
+        tableCell(ctx, b, r, c, inHeader, bodyIndex, fills),
+      ).join("");
+      return { inHeader, xml: `<table:table-row>${cells}</table:table-row>` };
+    })
+    .reduce(
+      (acc, row) =>
+        row.inHeader ? { ...acc, head: acc.head + row.xml } : { ...acc, body: acc.body + row.xml },
+      { head: "", body: "" },
+    );
+  return (
+    para(ctx, span(ctx, plainRun(b.caption)), {
+      ...lead,
+      parent: "Caption",
+      props: ' fo:keep-with-next="always"',
+    }) +
+    `<table:table table:name="Table${ctx.tableCount}" table:style-name="${tableStyle}">` +
+    `<table:table-column table:style-name="${colStyle}" table:number-columns-repeated="${columns}"/>` +
+    (rows.head === "" ? "" : `<table:table-header-rows>${rows.head}</table:table-header-rows>`) +
+    rows.body +
+    "</table:table>" +
+    (b.source ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" }) : para(ctx, ""))
+  );
+}
+
+/**
+ * Image: caption above, the picture cropped and sized as a share of the text width, source
+ * below. A missing or mismatching attachment prints the "unavailable" line instead.
+ */
+function imageXml(
+  ctx: Context,
+  b: ImageBlock,
+  images: ExportImages | undefined,
+  widthTwips: number,
+  lead: Lead,
+): string {
+  const head = para(ctx, span(ctx, plainRun(b.caption)), {
+    ...lead,
+    parent: "Caption",
+    props: ' fo:keep-with-next="always"',
+  });
+  const tail = b.source ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" }) : "";
+  const image = verifyImage(images, b.attachmentId, b.attachmentSha256);
+  if (image === null) {
+    return head + para(ctx, span(ctx, plainRun(b.unavailable)), { parent: "Caption" }) + tail;
+  }
+  const crop = b.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
+  const shownW = image.width * (1 - (crop.left + crop.right) / 100);
+  const shownH = image.height * (1 - (crop.top + crop.bottom) / 100);
+  const cx = Math.round((widthTwips * b.widthPercent) / 100);
+  const cy = Math.max(1, Math.round((cx * shownH) / shownW));
+  ctx.imageCount += 1;
+  const n = ctx.imageCount;
+  const file = `image${n}.${image.type === "png" ? "png" : "jpg"}`;
+  ctx.images.push({ name: file, bytes: image.bytes, type: image.type });
+  // Crop is measured on the picture at its own size, taken as 96 pixels to the inch (open item).
+  const inch = (pixels: number, percent: number) =>
+    `${((pixels * percent) / 100 / PIXELS_PER_INCH).toFixed(4)}in`;
+  const clip =
+    crop.left + crop.right + crop.top + crop.bottom === 0
+      ? ""
+      : ` fo:clip="rect(${inch(image.height, crop.top)}, ${inch(image.width, crop.right)}, ${inch(image.height, crop.bottom)}, ${inch(image.width, crop.left)})"`;
+  const frameStyle = ctx.frames.get(
+    clip,
+    (name) =>
+      `<style:style style:name="${name}" style:family="graphic"><style:graphic-properties style:wrap="none" style:vertical-pos="top" style:vertical-rel="baseline" fo:margin="0in" fo:border="none" style:mirror="none"${clip}/></style:style>`,
+  );
+  const align = b.align === "center" ? "center" : b.align === "right" ? "end" : "start";
+  const frame =
+    `<draw:frame draw:style-name="${frameStyle}" draw:name="Image ${n}" text:anchor-type="as-char" svg:width="${inches(cx)}" svg:height="${inches(cy)}">` +
+    `<draw:image xlink:href="Pictures/${file}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>` +
+    `<svg:title>${xmlEscape(b.caption)}</svg:title></draw:frame>`;
+  return (
+    head +
+    para(ctx, frame, { props: ` fo:text-align="${align}" fo:keep-with-next="always"` }) +
+    tail
+  );
+}
+
+function block(ctx: Context, b: ExportBlock, lead: Lead): string {
+  switch (b.kind) {
+    case "heading":
+      return heading(ctx, span(ctx, plainRun(`${b.number} `)) + runs(ctx, b.runs), b.level, lead);
+    case "paragraph":
+      return para(ctx, runs(ctx, b.runs), lead);
+    case "bullet":
+    case "ordered":
+      // Each level (v4 §2.3) indents one more step of 360 twips, as Word's lists.
+      return para(ctx, span(ctx, plainRun(`${b.marker} `)) + runs(ctx, b.runs), {
+        ...lead,
+        props: ` fo:margin-left="${inches(567 + 360 * b.level)}" fo:text-indent="-${inches(283)}"`,
+      });
+    case "quote":
+      return para(ctx, runs(ctx, b.runs), {
+        ...lead,
+        props: ` fo:margin-left="${inches(709)}" fo:margin-right="${inches(709)}"`,
+      });
+    case "code":
+      return (
+        b.lines
+          .map((line, i) =>
+            para(ctx, textParts(line), {
+              ...(i === 0 ? lead : {}),
+              parent: "Preformatted_20_Text",
+            }),
+          )
+          .join("") + para(ctx, span(ctx, plainRun(b.caption)), { parent: "Caption" })
+      );
+    case "box":
+      return (
+        para(ctx, span(ctx, plainRun(b.label, true)), {
+          ...lead,
+          props: ' fo:border-top="0.5pt solid #808080" fo:padding-top="0.04in"',
+        }) + b.paragraphs.map((p) => para(ctx, runs(ctx, p))).join("")
+      );
+    case "formula":
+      // The TeX is printed as text with its number, as the DOCX does (open item: typeset formula).
+      return para(ctx, `${textParts(b.tex)}<text:tab/>${textParts(`(${b.number})`)}`, {
+        ...lead,
+        props: ' fo:text-align="center"',
+      });
+    case "pageBreak":
+      return para(ctx, "", { breakBefore: true });
+    case "table":
+    case "image":
+      // Written by renderOdt, which knows the text width and the attachments.
+      return "";
+  }
+}
+
+function coverXml(ctx: Context, cover: ExportCover, title: string): string {
+  const lines = [
+    cover.institution,
+    cover.unit,
+    cover.study ?? "",
+    "",
+    title,
+    cover.workType,
+    "",
+    cover.student,
+    cover.mentor,
+    "",
+    [cover.place, cover.date].filter(Boolean).join(", "),
+  ];
+  return lines
+    .map((line, i) =>
+      para(ctx, span(ctx, plainRun(line)), {
+        ...(i === 4 ? { parent: "Title" } : {}),
+        props: ' fo:text-align="center"',
+      }),
+    )
+    .join("");
+}
+
+const isLandscape = (b: ExportBlock): boolean =>
+  (b.kind === "table" || b.kind === "image") && b.landscape;
+
+function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
+  const [w, h] = landscape
+    ? [page.heightTwips, page.widthTwips]
+    : [page.widthTwips, page.heightTwips];
+  return `<style:page-layout style:name="${name}"><style:page-layout-properties fo:page-width="${inches(w)}" fo:page-height="${inches(h)}" style:print-orientation="${landscape ? "landscape" : "portrait"}" fo:margin-top="${inches(page.marginTwips)}" fo:margin-bottom="${inches(page.marginTwips)}" fo:margin-left="${inches(page.marginTwips)}" fo:margin-right="${inches(page.marginTwips)}"/></style:page-layout>`;
+}
+
+function stylesXml(page: PageSetup): string {
+  const heading = (n: number) =>
+    `<style:style style:name="Heading_20_${n}" style:display-name="Heading ${n}" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:keep-with-next="always"/><style:text-properties fo:font-size="${(36 - n * 4) / 2}pt" fo:font-weight="bold"/></style:style>`;
+  return (
+    `${HEAD}<office:document-styles ${NS}>` +
+    '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
+    '<office:styles><style:style style:name="Standard" style:family="paragraph" style:class="text"/>' +
+    '<style:style style:name="Title" style:family="paragraph" style:parent-style-name="Standard"><style:text-properties fo:font-size="20pt" fo:font-weight="bold"/></style:style>' +
+    [1, 2, 3].map(heading).join("") +
+    '<style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt" fo:font-style="italic"/></style:style>' +
+    '<style:style style:name="Footnote" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:text-properties fo:font-size="10pt"/></style:style>' +
+    '<style:style style:name="Preformatted_20_Text" style:display-name="Preformatted Text" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:background-color="#f2f2f2"/><style:text-properties style:font-name="Courier New" fo:font-family="&apos;Courier New&apos;"/></style:style>' +
+    "</office:styles>" +
+    `<office:automatic-styles>${pageLayout("pmPortrait", page, false)}${pageLayout("pmLandscape", page, true)}</office:automatic-styles>` +
+    '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmPortrait"/><style:master-page style:name="Landscape" style:page-layout-name="pmLandscape"/></office:master-styles>' +
+    "</office:document-styles>"
+  );
+}
+
+/**
+ * `images` holds the stored bytes of the attachments of this work. An image is printed only
+ * when its bytes match the hash in the document; otherwise its place says it is unavailable.
+ */
+export function renderOdt(
+  model: ExportModel,
+  cover: ExportCover,
+  page: PageSetup = A4_PAGE,
+  images?: ExportImages,
+): Uint8Array {
+  const ctx: Context = {
+    text: new StyleBook("T"),
+    paragraphs: new StyleBook("P"),
+    cells: new StyleBook("C"),
+    tables: new StyleBook("Tbl"),
+    columns: new StyleBook("Col"),
+    frames: new StyleBook("Fr"),
+    images: [],
+    tableCount: 0,
+    imageCount: 0,
+  };
+  const body: string[] = [coverXml(ctx, cover, model.title)];
+  let landscape = false;
+  let first = true;
+  for (const b of model.blocks) {
+    // A change of orientation starts a page in the page style of the new orientation;
+    // otherwise the first block after the cover starts on its own page.
+    const lead: Lead =
+      isLandscape(b) !== landscape
+        ? { master: isLandscape(b) ? "Landscape" : "Standard" }
+        : first
+          ? { breakBefore: true }
+          : {};
+    landscape = isLandscape(b);
+    first = false;
+    const width = (landscape ? page.heightTwips : page.widthTwips) - 2 * page.marginTwips;
+    body.push(
+      b.kind === "table"
+        ? tableXml(ctx, b, width, lead)
+        : b.kind === "image"
+          ? imageXml(ctx, b, images, width, lead)
+          : block(ctx, b, lead),
+    );
+  }
+  const media = ctx.images;
+  const content =
+    `${HEAD}<office:document-content ${NS}>` +
+    '<office:font-face-decls><style:font-face style:name="Courier New" svg:font-family="&apos;Courier New&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/></office:font-face-decls>' +
+    `<office:automatic-styles>${ctx.text.xml()}${ctx.paragraphs.xml()}${ctx.tables.xml()}${ctx.columns.xml()}${ctx.cells.xml()}${ctx.frames.xml()}</office:automatic-styles>` +
+    `<office:body><office:text>${body.join("")}</office:text></office:body></office:document-content>`;
+  const manifest =
+    `${HEAD}<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">` +
+    `<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${ODT_TYPE}"/>` +
+    '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>' +
+    '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>' +
+    '<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>' +
+    media
+      .map(
+        (m) =>
+          `<manifest:file-entry manifest:full-path="Pictures/${m.name}" manifest:media-type="image/${m.type}"/>`,
+      )
+      .join("") +
+    "</manifest:manifest>";
+  // No creation time: the bytes depend on the document only.
+  const meta = `${HEAD}<office:document-meta ${NS}><office:meta><dc:title>${xmlEscape(model.title)}</dc:title></office:meta></office:document-meta>`;
+  const enc = new TextEncoder();
+  // The mimetype entry comes first and is stored, so the file is recognised by its first bytes.
+  const entries: [string, Uint8Array][] = [
+    ["mimetype", enc.encode(ODT_TYPE)],
+    ["META-INF/manifest.xml", enc.encode(manifest)],
+    ["meta.xml", enc.encode(meta)],
+    ["styles.xml", enc.encode(stylesXml(page))],
+    ["content.xml", enc.encode(content)],
+    ...media.map((m): [string, Uint8Array] => [`Pictures/${m.name}`, m.bytes]),
+  ];
+  return writeZip(entries.map(([name, data]): ZipEntry => ({ name, data })));
+}

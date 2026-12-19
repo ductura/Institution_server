@@ -1,6 +1,6 @@
 // Ported from Ductus infra/fake-oidc/accounts.test.mjs (DAN-729): the same
 // cases, node:test replaced by vitest.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { expect, test } from "vitest";
@@ -9,10 +9,16 @@ import {
   DEMO_ACCOUNTS,
   DEMO_HOME_ORG,
   DEMO_HOME_ORG_B,
+  DEMO_HOME_ORG_EKONOMIJA,
   DEMO_HOME_ORG_FSB,
+  DEMO_HOME_ORG_MEDICINA,
+  DEMO_HOME_ORG_NEPOZNATA,
+  DEMO_HOME_ORG_SUMFAK,
   demoAccountClaims,
   type DemoAccountClaims,
 } from "./accounts.ts";
+import { homeScopeFromClaims } from "../../../server/identity/index.ts";
+import { parseSimulatedAccountsFile, simulatedAccountClaims } from "./simulated-accounts.ts";
 
 function claimsOf(id: string): DemoAccountClaims {
   const claims = demoAccountClaims(id);
@@ -196,4 +202,52 @@ test("every demo account has its own invented given and family name", () => {
 test("unknown and inherited object keys are not demo accounts", () => {
   expect(demoAccountClaims("not-a-demo-account")).toBeUndefined();
   expect(demoAccountClaims("constructor")).toBeUndefined();
+});
+
+// IDE-F1-SRV-LAZNI-FAKULTETI: the committed file accounts of four institutions
+// (medicine, economics, forestry, an unknown one), a student and a teacher each,
+// parsed by the same reader the fake provider uses.
+test("the file accounts cover four faculties with a student and a teacher each", () => {
+  const accounts = parseSimulatedAccountsFile(
+    JSON.parse(
+      readFileSync(
+        fileURLToPath(new URL("../../../db/main/local/lazni-oidc-racuni.json", import.meta.url)),
+        "utf8",
+      ),
+    ),
+  );
+  const scopes = [
+    DEMO_HOME_ORG_MEDICINA,
+    DEMO_HOME_ORG_EKONOMIJA,
+    DEMO_HOME_ORG_SUMFAK,
+    DEMO_HOME_ORG_NEPOZNATA,
+  ];
+  for (const domain of scopes) {
+    const roles = accounts.filter((a) => a.domain === domain).map((a) => a.role);
+    expect(roles.sort(), domain).toStrictEqual(["nastavnik", "student"]);
+    for (const account of accounts.filter((a) => a.domain === domain)) {
+      const claims = simulatedAccountClaims(account);
+      expect(claims.hrEduPersonHomeOrg).toStrictEqual([domain]);
+      expect(claims.hrEduPersonAffiliation).toStrictEqual([
+        account.role === "student" ? "student" : "djelatnik",
+      ]);
+      // A teacher releases the staff affiliation, never a role (C-23).
+      // The home scope the server reads is the account's own domain (IDE-F1-SRV-AAI-SCOPE).
+      expect(homeScopeFromClaims({ ...claims }), `${account.user} scope`).toBe(domain);
+      expect(claims.hrEduPersonStudentCategory !== undefined).toBe(account.role === "student");
+    }
+  }
+  // No scope is one of the three seeded demo institutions.
+  for (const seeded of [DEMO_HOME_ORG, DEMO_HOME_ORG_B, DEMO_HOME_ORG_FSB])
+    expect(scopes).not.toContain(seeded);
+  // The unknown institution is in no file of db/main/local/ (but the accounts file itself).
+  const localDir = fileURLToPath(new URL("../../../db/main/local/", import.meta.url));
+  const seeds = readdirSync(localDir)
+    .filter((name) => name !== "lazni-oidc-racuni.json" && statSync(`${localDir}${name}`).isFile())
+    .map((name) => readFileSync(`${localDir}${name}`, "utf8"))
+    .join("\n");
+  expect(seeds).not.toContain(DEMO_HOME_ORG_NEPOZNATA);
+  // Names are invented and unique across the whole file.
+  const names = accounts.map((a) => `${a.givenName} ${a.familyName}`);
+  expect(new Set(names).size).toBe(names.length);
 });

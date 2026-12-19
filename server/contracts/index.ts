@@ -12,6 +12,8 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  personOffboardingRoutes,
+  roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -41,6 +43,7 @@ import {
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
+  accessListRoutes,
   downloadsRoutes,
   enrollmentRoutes,
   ERROR_CATALOG_DATA,
@@ -152,6 +155,7 @@ import {
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
+  workExportOdtRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -529,6 +533,10 @@ export {
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
 } from "./routes/index.ts";
+// PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
+export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// PRISTUP-ROK-SRV: for server/http/role-expiry.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -536,6 +544,13 @@ export {
   MENTOR_SUBSTITUTIONS_MAX,
   MentorSubstituteNotificationsPage,
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
+} from "./routes/index.ts";
+// PRISTUP-POPIS-SRV: the access list and its extract, for server/http/access-list.
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
 } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
@@ -1036,6 +1051,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionBrandingRoutes,
   ...institutionOnboardingRoutes,
   ...accessLogRoutes,
+  ...accessListRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
   ...studentDataExportRoutes,
@@ -1067,6 +1083,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...personOffboardingRoutes,
+  ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1094,6 +1112,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
+  ...workExportOdtRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,

@@ -64,6 +64,19 @@ function storedOf(body: Record<string, unknown>): StoredNotice {
 }
 
 describe("student.notice.get", () => {
+  it("serves template 2 without clearing a current version's earlier acknowledgment", async () => {
+    const acknowledged = VECTORS.find((v) => v.name === "read-and-acknowledged")!;
+    answer = async () => ({ ok: true, value: storedOf(acknowledged.response.body) });
+    const base = await start();
+    const got = await fetch(`${base}/${A}/notice`, { headers: { cookie: COOKIE } });
+    expect(got.status).toBe(200);
+    expect(await got.json()).toMatchObject({
+      templateVersion: 2,
+      versionNo: acknowledged.response.body.versionNo,
+      acknowledgedAt: "2026-11-03T09:20:00.000Z",
+    });
+  });
+
   it.each(VECTORS.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
     answer = async () =>
       v.response.status === 200

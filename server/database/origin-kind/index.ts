@@ -8,7 +8,8 @@
 //
 // SRV-KARTA-RASPON (Ductus#2055): the ranges of origin of a revision
 // (20261218100000, app.work_origin_segments and the writer
-// app.work_origin_segments_record); ZD409 (or the key, when two race) is a
+// app.work_origin_segments_record, since PODRIJETLO-LEKTA-SRV
+// app.work_origin_segments_record_lekta with the Lekta changes); ZD409 (or the key, when two race) is a
 // conflict: the ranges of a revision are recorded once.
 //
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): the composition of the seven kinds
@@ -76,11 +77,26 @@ export type OriginSegmentInput = {
   readonly segmentRef?: string;
   readonly changeId?: string;
 };
+/**
+ * A change Lekta made that stands in a revision (PODRIJETLO-LEKTA-SRV,
+ * 20261224500000): the range of code points of the block where Lekta's text
+ * stands (end at or above start) and the text Lekta replaced there, verbatim.
+ * The Lab's withoutLekta (ductura/Lab shared/paste-sign.ts, LektaEdit) reads
+ * exactly these four fields.
+ */
+export type LektaEdit = {
+  readonly blockId: string;
+  readonly start: number;
+  readonly end: number;
+  readonly before: string;
+};
 export type OriginSegmentsOutcome =
   | {
       readonly status: "ok";
       readonly revision: number | null;
       readonly segments: readonly OriginSegment[];
+      /** The Lekta changes recorded with the ranges of `revision`; none without one. */
+      readonly lektaEdits: readonly LektaEdit[];
     }
   | Failure;
 export type OriginSegmentsRecordOutcome =
@@ -109,14 +125,16 @@ export type OriginKind = {
     revision: number | null,
   ): Promise<OriginSegmentsOutcome>;
   /**
-   * The student owner records the ranges of a saved revision, once. The
-   * database checks the ranges declared typed against the bound (ED-NEMOGUC-UNOS-SRV).
+   * The student owner records the ranges of a saved revision and the Lekta
+   * changes standing in it, once, in one call. The database checks the ranges
+   * declared typed against the bound (ED-NEMOGUC-UNOS-SRV) and every change.
    */
   recordSegments(
     token: string,
     documentId: string,
     revision: number,
     segments: readonly OriginSegmentInput[],
+    lektaEdits?: readonly LektaEdit[],
   ): Promise<OriginSegmentsRecordOutcome>;
 };
 
@@ -216,6 +234,33 @@ function toSegments(rows: readonly Record<string, unknown>[]): {
   return { revision, segments };
 }
 
+/** The longest replaced text the database keeps, in code points. */
+const LEKTA_BEFORE_MAX = 2000;
+
+function toLektaEdits(rows: readonly Record<string, unknown>[]): LektaEdit[] {
+  return rows.map((row) => {
+    const { blockId, start, end, before } = row;
+    if (
+      typeof blockId !== "string" ||
+      !BLOCK_ID.test(blockId) ||
+      typeof start !== "number" ||
+      typeof end !== "number" ||
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start < 0 ||
+      end < start ||
+      end > 10_000_000 ||
+      typeof before !== "string" ||
+      (end === start && before === "") ||
+      [...before].length > LEKTA_BEFORE_MAX ||
+      /(?![\n\t])[\p{Cc}\p{Cs}]/u.test(before)
+    ) {
+      throw new Malformed();
+    }
+    return { blockId, start, end, before };
+  });
+}
+
 /** The bound of typed ranges (server/settings/origin-typed-bound.ts); null when the check is off. */
 export type TypedBound = { readonly perSecond: number; readonly reserve: number } | null;
 
@@ -296,24 +341,38 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
               [documentId, revision === null ? null : String(revision)],
             )
           ).rows;
-          return { status: "ok", ...toSegments(rows) };
+          const { revision: answered, segments } = toSegments(rows);
+          // PODRIJETLO-LEKTA-SRV: the Lekta changes of exactly the revision answered.
+          const lektaEdits =
+            answered === null
+              ? []
+              : toLektaEdits(
+                  (
+                    await tx.query<Record<string, unknown>>(
+                      'SELECT block_id AS "blockId", start_at AS "start", end_at AS "end", before_text AS "before" FROM app.work_lekta_edits($1, $2::bigint)',
+                      [documentId, String(answered)],
+                    )
+                  ).rows,
+                );
+          return { status: "ok", revision: answered, segments, lektaEdits };
         });
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
-    async recordSegments(token, documentId, revision, segments) {
+    async recordSegments(token, documentId, revision, segments, lektaEdits = []) {
       try {
         return await withActor(token, async (tx): Promise<OriginSegmentsRecordOutcome> => {
           const rows = (
             await tx.query<Record<string, unknown>>(
-              "SELECT app.work_origin_segments_record($1, $2::bigint, $3::jsonb, $4::integer, $5::integer) AS recorded",
+              "SELECT app.work_origin_segments_record_lekta($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb) AS recorded",
               [
                 documentId,
                 String(revision),
                 JSON.stringify(segments),
                 typedBound?.perSecond ?? null,
                 typedBound?.reserve ?? null,
+                JSON.stringify(lektaEdits),
               ],
             )
           ).rows;

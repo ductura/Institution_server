@@ -16334,6 +16334,387 @@
     }
   },
   {
+    "route": "institution.access-list-export.get",
+    "name": "extract",
+    "request": {
+      "query": {
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"popis-pristupa-2026-12-18.csv\""
+      },
+      "body": "77u/cGVyc29uSWQ7Z2l2ZW5OYW1lO2ZhbWlseU5hbWU7cm9sZTtncmFudGVkQXQ7Z3JhbnRlZEJ5SWQ7Z3JhbnRlZEJ5R2l2ZW5OYW1lO2dyYW50ZWRCeUZhbWlseU5hbWUNCjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBhMTtJdmE7QWRtaW47YWRtaW47MjAyNi0wOS0wMVQwODowMDowMC4wMDBaOzs7DQowMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwYTM7TWFya287TXJlxb5pxIc7bmV0d29ya19lbmdpbmVlcjsyMDI2LTExLTAyVDA5OjMwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExO0l2YTtBZG1pbg0KMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGEyO1Zlc25hO05hc3Rhdm5pxIc7dGVhY2hlcjsyMDI2LTEwLTA1VDEwOjAwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGExO0l2YTtBZG1pbg0KMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGE0Ozs7dGVhY2hlcjsyMDI2LTEyLTAxVDA3OjAwOjAwLjAwMFo7MDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMGE5OzsNCg=="
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "only-the-first-administrator",
+    "request": {
+      "query": {
+        "format": "csv"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "text/csv",
+      "headers": {
+        "cache-control": "private, no-store",
+        "content-disposition": "attachment; filename=\"popis-pristupa-2026-12-18.csv\""
+      },
+      "body": "77u/cGVyc29uSWQ7Z2l2ZW5OYW1lO2ZhbWlseU5hbWU7cm9sZTtncmFudGVkQXQ7Z3JhbnRlZEJ5SWQ7Z3JhbnRlZEJ5R2l2ZW5OYW1lO2dyYW50ZWRCeUZhbWlseU5hbWUNCjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBhMTtJdmE7QWRtaW47YWRtaW47MjAyNi0wOS0wMVQwODowMDowMC4wMDBaOzs7DQo="
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "no-session",
+    "request": {
+      "headers": {},
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000fa06"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "cross-site"
+      },
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa07"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "teacher-is-not-an-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      },
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa08"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "no-format",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {}
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000fa09"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "format-not-csv",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "format": "xlsx"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000fa0a"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list-export.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "format": "csv"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000fa0b"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a1",
+            "name": {
+              "givenName": "Iva",
+              "familyName": "Admin"
+            },
+            "role": "admin",
+            "grantedAt": "2026-09-01T08:00:00.000Z",
+            "grantedBy": null
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a3",
+            "name": {
+              "givenName": "Marko",
+              "familyName": "Mrežić"
+            },
+            "role": "network_engineer",
+            "grantedAt": "2026-11-02T09:30:00.000Z",
+            "grantedBy": {
+              "personId": "00000000-0000-4000-8000-0000000000a1",
+              "name": {
+                "givenName": "Iva",
+                "familyName": "Admin"
+              }
+            }
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a2",
+            "name": {
+              "givenName": "Vesna",
+              "familyName": "Nastavnić"
+            },
+            "role": "teacher",
+            "grantedAt": "2026-10-05T10:00:00.000Z",
+            "grantedBy": {
+              "personId": "00000000-0000-4000-8000-0000000000a1",
+              "name": {
+                "givenName": "Iva",
+                "familyName": "Admin"
+              }
+            }
+          },
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a4",
+            "name": null,
+            "role": "teacher",
+            "grantedAt": "2026-12-01T07:00:00.000Z",
+            "grantedBy": {
+              "personId": "00000000-0000-4000-8000-0000000000a9",
+              "name": null
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "only-the-first-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "personId": "00000000-0000-4000-8000-0000000000a1",
+            "name": {
+              "givenName": "Iva",
+              "familyName": "Admin"
+            },
+            "role": "admin",
+            "grantedAt": "2026-09-01T08:00:00.000Z",
+            "grantedBy": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "no-session",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000fa01"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa02"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "teacher-is-not-an-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000fa03"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "query-is-refused",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "role": "teacher"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000fa04"
+      }
+    }
+  },
+  {
+    "route": "institution.access-list.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000fa05"
+      }
+    }
+  },
+  {
     "route": "institution.acknowledgment.post",
     "name": "acknowledged",
     "request": {
@@ -40739,6 +41120,523 @@
     }
   },
   {
+    "route": "institution.person-offboarding.post",
+    "name": "offboarded",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "offboardingId": "00000000-0000-4000-8000-0000024181f1",
+        "revokedRoles": 2,
+        "closedSessions": 1
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "nothing-to-end",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "offboardingId": null,
+        "revokedRoles": 0,
+        "closedSessions": 0
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418006"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418007"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418008"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002418009"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"toTeacherId\": \"1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a02\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00000241800a"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000241800b"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000241800c"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000241800d"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "99"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000241800e"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000241800f"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002418010"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": " Odlazak"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002418011"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "invalid-path-id",
+    "request": {
+      "params": {
+        "userId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002418012"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002418013"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002418014"
+      }
+    }
+  },
+  {
+    "route": "institution.person-offboarding.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "userId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a01"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-odlazak-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "reason": "Odlazak s ustanove, zahtjev 41/2026"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002418015"
+      }
+    }
+  },
+  {
     "route": "institution.reports-export.get",
     "name": "activity-week",
     "request": {
@@ -41734,6 +42632,673 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000000213"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "expiry-set",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": true
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "unchanged",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": false
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "expiry-cleared",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": null,
+        "reason": null
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": true
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002419001"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002419002"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002419003"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000002419004"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"expiresAt\": null, \"reason\": null}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000002419005"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000002419006"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000002419007"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002419008"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "99"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002419009"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002419010"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000002419011"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": " Zamjena"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002419012"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "invalid-path-id",
+    "request": {
+      "params": {
+        "userId": "nije-uuid",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002419013"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "forbidden",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000002419014"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000002419015"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "last-administrator",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "admin"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000002419017"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "invalid-role",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "student"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002419018"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "invalid-expiry",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28",
+        "reason": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000002419019"
+      }
+    }
+  },
+  {
+    "route": "institution.role-expiry.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "userId": "2f3e4d5c-6b7a-4899-8a7b-6d5e4f3a2b01",
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-rok-001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "expiresAt": "2099-02-28T23:00:00.000Z",
+        "reason": "Zamjena do kraja semestra"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000002419016"
       }
     }
   },
@@ -87174,7 +88739,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.368.0",
+        "apiVersion": "1.374.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -87190,7 +88755,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.368.0",
+        "apiVersion": "1.374.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -119426,7 +120991,7 @@
       "body": {
         "assignmentId": "3c9f0a1e-7b2d-4e5f-8a6b-1c2d3e4f5a60",
         "versionNo": 2,
-        "templateVersion": 1,
+        "templateVersion": 2,
         "title": "Seminarski rad: kućno kompostiranje",
         "instructions": "Uputa: opiši jedan pokus kompostiranja u stanu.",
         "workType": "seminar_paper",
@@ -119481,7 +121046,7 @@
       "body": {
         "assignmentId": "3c9f0a1e-7b2d-4e5f-8a6b-1c2d3e4f5a60",
         "versionNo": 2,
-        "templateVersion": 1,
+        "templateVersion": 2,
         "title": "Seminarski rad: kućno kompostiranje",
         "instructions": "Uputa: opiši jedan pokus kompostiranja u stanu.",
         "workType": "seminar_paper",
@@ -119539,7 +121104,7 @@
       "body": {
         "assignmentId": "3c9f0a1e-7b2d-4e5f-8a6b-1c2d3e4f5a60",
         "versionNo": 2,
-        "templateVersion": 1,
+        "templateVersion": 2,
         "title": "Seminarski rad: kućno kompostiranje",
         "instructions": "Uputa: opiši jedan pokus kompostiranja u stanu.",
         "workType": "seminar_paper",
@@ -219037,6 +220602,174 @@
     }
   },
   {
+    "route": "work.export-odt.get",
+    "name": "newest-version",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvoz-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/vnd.oasis.opendocument.text",
+      "headers": {
+        "cache-control": "private, no-store",
+        "x-export-snapshot-sha256": "b77307074979fc6c8c106acf4dc86b92752b92300187a6509c7057ad245026a1",
+        "content-disposition": "attachment; filename=\"rad.odt\""
+      },
+      "body": "UEsDBBQAAAgAAAAAIQBexjIMJwAAACcAAAAIAAAAbWltZXR5cGVhcHBsaWNhdGlvbi92bmQub2FzaXMub3BlbmRvY3VtZW50LnRleHRQSwMEFAAACAAAAAAhAMsGUscoAgAAKAIAABUAAABNRVRBLUlORi9tYW5pZmVzdC54bWw8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJVVEYtOCI/PjxtYW5pZmVzdDptYW5pZmVzdCB4bWxuczptYW5pZmVzdD0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczptYW5pZmVzdDoxLjAiIG1hbmlmZXN0OnZlcnNpb249IjEuMiI+PG1hbmlmZXN0OmZpbGUtZW50cnkgbWFuaWZlc3Q6ZnVsbC1wYXRoPSIvIiBtYW5pZmVzdDp2ZXJzaW9uPSIxLjIiIG1hbmlmZXN0Om1lZGlhLXR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vYXNpcy5vcGVuZG9jdW1lbnQudGV4dCIvPjxtYW5pZmVzdDpmaWxlLWVudHJ5IG1hbmlmZXN0OmZ1bGwtcGF0aD0iY29udGVudC54bWwiIG1hbmlmZXN0Om1lZGlhLXR5cGU9InRleHQveG1sIi8+PG1hbmlmZXN0OmZpbGUtZW50cnkgbWFuaWZlc3Q6ZnVsbC1wYXRoPSJzdHlsZXMueG1sIiBtYW5pZmVzdDptZWRpYS10eXBlPSJ0ZXh0L3htbCIvPjxtYW5pZmVzdDpmaWxlLWVudHJ5IG1hbmlmZXN0OmZ1bGwtcGF0aD0ibWV0YS54bWwiIG1hbmlmZXN0Om1lZGlhLXR5cGU9InRleHQveG1sIi8+PC9tYW5pZmVzdDptYW5pZmVzdD5QSwMEFAAACAAAAAAhAB7BHrW8AgAAvAIAAAgAAABtZXRhLnhtbDw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+PG9mZmljZTpkb2N1bWVudC1tZXRhIHhtbG5zOm9mZmljZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpvZmZpY2U6MS4wIiB4bWxuczpzdHlsZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpzdHlsZToxLjAiIHhtbG5zOnRleHQ9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6dGV4dDoxLjAiIHhtbG5zOnRhYmxlPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnRhYmxlOjEuMCIgeG1sbnM6ZHJhdz0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpkcmF3aW5nOjEuMCIgeG1sbnM6Zm89InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6eHNsLWZvLWNvbXBhdGlibGU6MS4wIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpzdmc9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6c3ZnLWNvbXBhdGlibGU6MS4wIiBvZmZpY2U6dmVyc2lvbj0iMS4yIj48b2ZmaWNlOm1ldGE+PGRjOnRpdGxlPlByb2JuaSByYWQ8L2RjOnRpdGxlPjwvb2ZmaWNlOm1ldGE+PC9vZmZpY2U6ZG9jdW1lbnQtbWV0YT5QSwMEFAAACAAAAAAhAPzQ6nXfDQAA3w0AAAoAAABzdHlsZXMueG1sPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48b2ZmaWNlOmRvY3VtZW50LXN0eWxlcyB4bWxuczpvZmZpY2U9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6b2ZmaWNlOjEuMCIgeG1sbnM6c3R5bGU9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6c3R5bGU6MS4wIiB4bWxuczp0ZXh0PSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnRleHQ6MS4wIiB4bWxuczp0YWJsZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczp0YWJsZToxLjAiIHhtbG5zOmRyYXc9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6ZHJhd2luZzoxLjAiIHhtbG5zOmZvPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnhzbC1mby1jb21wYXRpYmxlOjEuMCIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6c3ZnPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnN2Zy1jb21wYXRpYmxlOjEuMCIgb2ZmaWNlOnZlcnNpb249IjEuMiI+PG9mZmljZTpmb250LWZhY2UtZGVjbHM+PHN0eWxlOmZvbnQtZmFjZSBzdHlsZTpuYW1lPSJDb3VyaWVyIE5ldyIgc3ZnOmZvbnQtZmFtaWx5PSImYXBvcztDb3VyaWVyIE5ldyZhcG9zOyIgc3R5bGU6Zm9udC1mYW1pbHktZ2VuZXJpYz0ibW9kZXJuIiBzdHlsZTpmb250LXBpdGNoPSJmaXhlZCIvPjwvb2ZmaWNlOmZvbnQtZmFjZS1kZWNscz48b2ZmaWNlOnN0eWxlcz48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iU3RhbmRhcmQiIHN0eWxlOmZhbWlseT0icGFyYWdyYXBoIiBzdHlsZTpjbGFzcz0idGV4dCIvPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJUaXRsZSIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCI+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXNpemU9IjIwcHQiIGZvOmZvbnQtd2VpZ2h0PSJib2xkIi8+PC9zdHlsZTpzdHlsZT48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iSGVhZGluZ18yMF8xIiBzdHlsZTpkaXNwbGF5LW5hbWU9IkhlYWRpbmcgMSIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCIgc3R5bGU6bmV4dC1zdHlsZS1uYW1lPSJTdGFuZGFyZCI+PHN0eWxlOnBhcmFncmFwaC1wcm9wZXJ0aWVzIGZvOmtlZXAtd2l0aC1uZXh0PSJhbHdheXMiLz48c3R5bGU6dGV4dC1wcm9wZXJ0aWVzIGZvOmZvbnQtc2l6ZT0iMTZwdCIgZm86Zm9udC13ZWlnaHQ9ImJvbGQiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJIZWFkaW5nXzIwXzIiIHN0eWxlOmRpc3BsYXktbmFtZT0iSGVhZGluZyAyIiBzdHlsZTpmYW1pbHk9InBhcmFncmFwaCIgc3R5bGU6cGFyZW50LXN0eWxlLW5hbWU9IlN0YW5kYXJkIiBzdHlsZTpuZXh0LXN0eWxlLW5hbWU9IlN0YW5kYXJkIj48c3R5bGU6cGFyYWdyYXBoLXByb3BlcnRpZXMgZm86a2VlcC13aXRoLW5leHQ9ImFsd2F5cyIvPjxzdHlsZTp0ZXh0LXByb3BlcnRpZXMgZm86Zm9udC1zaXplPSIxNHB0IiBmbzpmb250LXdlaWdodD0iYm9sZCIvPjwvc3R5bGU6c3R5bGU+PHN0eWxlOnN0eWxlIHN0eWxlOm5hbWU9IkhlYWRpbmdfMjBfMyIgc3R5bGU6ZGlzcGxheS1uYW1lPSJIZWFkaW5nIDMiIHN0eWxlOmZhbWlseT0icGFyYWdyYXBoIiBzdHlsZTpwYXJlbnQtc3R5bGUtbmFtZT0iU3RhbmRhcmQiIHN0eWxlOm5leHQtc3R5bGUtbmFtZT0iU3RhbmRhcmQiPjxzdHlsZTpwYXJhZ3JhcGgtcHJvcGVydGllcyBmbzprZWVwLXdpdGgtbmV4dD0iYWx3YXlzIi8+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXNpemU9IjEycHQiIGZvOmZvbnQtd2VpZ2h0PSJib2xkIi8+PC9zdHlsZTpzdHlsZT48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iQ2FwdGlvbiIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCIgc3R5bGU6Y2xhc3M9ImV4dHJhIj48c3R5bGU6dGV4dC1wcm9wZXJ0aWVzIGZvOmZvbnQtc2l6ZT0iMTBwdCIgZm86Zm9udC1zdHlsZT0iaXRhbGljIi8+PC9zdHlsZTpzdHlsZT48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iRm9vdG5vdGUiIHN0eWxlOmZhbWlseT0icGFyYWdyYXBoIiBzdHlsZTpwYXJlbnQtc3R5bGUtbmFtZT0iU3RhbmRhcmQiIHN0eWxlOmNsYXNzPSJleHRyYSI+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXNpemU9IjEwcHQiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJQcmVmb3JtYXR0ZWRfMjBfVGV4dCIgc3R5bGU6ZGlzcGxheS1uYW1lPSJQcmVmb3JtYXR0ZWQgVGV4dCIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCIgc3R5bGU6Y2xhc3M9Imh0bWwiPjxzdHlsZTpwYXJhZ3JhcGgtcHJvcGVydGllcyBmbzpiYWNrZ3JvdW5kLWNvbG9yPSIjZjJmMmYyIi8+PHN0eWxlOnRleHQtcHJvcGVydGllcyBzdHlsZTpmb250LW5hbWU9IkNvdXJpZXIgTmV3IiBmbzpmb250LWZhbWlseT0iJmFwb3M7Q291cmllciBOZXcmYXBvczsiLz48L3N0eWxlOnN0eWxlPjwvb2ZmaWNlOnN0eWxlcz48b2ZmaWNlOmF1dG9tYXRpYy1zdHlsZXM+PHN0eWxlOnBhZ2UtbGF5b3V0IHN0eWxlOm5hbWU9InBtUG9ydHJhaXQiPjxzdHlsZTpwYWdlLWxheW91dC1wcm9wZXJ0aWVzIGZvOnBhZ2Utd2lkdGg9IjguMjY4MWluIiBmbzpwYWdlLWhlaWdodD0iMTEuNjkzMWluIiBzdHlsZTpwcmludC1vcmllbnRhdGlvbj0icG9ydHJhaXQiIGZvOm1hcmdpbi10b3A9IjAuOTg0N2luIiBmbzptYXJnaW4tYm90dG9tPSIwLjk4NDdpbiIgZm86bWFyZ2luLWxlZnQ9IjAuOTg0N2luIiBmbzptYXJnaW4tcmlnaHQ9IjAuOTg0N2luIi8+PC9zdHlsZTpwYWdlLWxheW91dD48c3R5bGU6cGFnZS1sYXlvdXQgc3R5bGU6bmFtZT0icG1MYW5kc2NhcGUiPjxzdHlsZTpwYWdlLWxheW91dC1wcm9wZXJ0aWVzIGZvOnBhZ2Utd2lkdGg9IjExLjY5MzFpbiIgZm86cGFnZS1oZWlnaHQ9IjguMjY4MWluIiBzdHlsZTpwcmludC1vcmllbnRhdGlvbj0ibGFuZHNjYXBlIiBmbzptYXJnaW4tdG9wPSIwLjk4NDdpbiIgZm86bWFyZ2luLWJvdHRvbT0iMC45ODQ3aW4iIGZvOm1hcmdpbi1sZWZ0PSIwLjk4NDdpbiIgZm86bWFyZ2luLXJpZ2h0PSIwLjk4NDdpbiIvPjwvc3R5bGU6cGFnZS1sYXlvdXQ+PC9vZmZpY2U6YXV0b21hdGljLXN0eWxlcz48b2ZmaWNlOm1hc3Rlci1zdHlsZXM+PHN0eWxlOm1hc3Rlci1wYWdlIHN0eWxlOm5hbWU9IlN0YW5kYXJkIiBzdHlsZTpwYWdlLWxheW91dC1uYW1lPSJwbVBvcnRyYWl0Ii8+PHN0eWxlOm1hc3Rlci1wYWdlIHN0eWxlOm5hbWU9IkxhbmRzY2FwZSIgc3R5bGU6cGFnZS1sYXlvdXQtbmFtZT0icG1MYW5kc2NhcGUiLz48L29mZmljZTptYXN0ZXItc3R5bGVzPjwvb2ZmaWNlOmRvY3VtZW50LXN0eWxlcz5QSwMEFAAACAAAAAAhAK1v02NFCAAARQgAAAsAAABjb250ZW50LnhtbDw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+PG9mZmljZTpkb2N1bWVudC1jb250ZW50IHhtbG5zOm9mZmljZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpvZmZpY2U6MS4wIiB4bWxuczpzdHlsZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpzdHlsZToxLjAiIHhtbG5zOnRleHQ9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6dGV4dDoxLjAiIHhtbG5zOnRhYmxlPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnRhYmxlOjEuMCIgeG1sbnM6ZHJhdz0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpkcmF3aW5nOjEuMCIgeG1sbnM6Zm89InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6eHNsLWZvLWNvbXBhdGlibGU6MS4wIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpzdmc9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6c3ZnLWNvbXBhdGlibGU6MS4wIiBvZmZpY2U6dmVyc2lvbj0iMS4yIj48b2ZmaWNlOmZvbnQtZmFjZS1kZWNscz48c3R5bGU6Zm9udC1mYWNlIHN0eWxlOm5hbWU9IkNvdXJpZXIgTmV3IiBzdmc6Zm9udC1mYW1pbHk9IiZhcG9zO0NvdXJpZXIgTmV3JmFwb3M7IiBzdHlsZTpmb250LWZhbWlseS1nZW5lcmljPSJtb2Rlcm4iIHN0eWxlOmZvbnQtcGl0Y2g9ImZpeGVkIi8+PC9vZmZpY2U6Zm9udC1mYWNlLWRlY2xzPjxvZmZpY2U6YXV0b21hdGljLXN0eWxlcz48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iVDEiIHN0eWxlOmZhbWlseT0idGV4dCI+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXdlaWdodD0iYm9sZCIgc3R5bGU6Zm9udC13ZWlnaHQtYXNpYW49ImJvbGQiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJQMSIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiPjxzdHlsZTpwYXJhZ3JhcGgtcHJvcGVydGllcyBmbzp0ZXh0LWFsaWduPSJjZW50ZXIiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJQMiIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJUaXRsZSI+PHN0eWxlOnBhcmFncmFwaC1wcm9wZXJ0aWVzIGZvOnRleHQtYWxpZ249ImNlbnRlciIvPjwvc3R5bGU6c3R5bGU+PHN0eWxlOnN0eWxlIHN0eWxlOm5hbWU9IlAzIiBzdHlsZTpmYW1pbHk9InBhcmFncmFwaCIgc3R5bGU6cGFyZW50LXN0eWxlLW5hbWU9IkhlYWRpbmdfMjBfMSI+PHN0eWxlOnBhcmFncmFwaC1wcm9wZXJ0aWVzIGZvOmJyZWFrLWJlZm9yZT0icGFnZSIvPjwvc3R5bGU6c3R5bGU+PC9vZmZpY2U6YXV0b21hdGljLXN0eWxlcz48b2ZmaWNlOmJvZHk+PG9mZmljZTp0ZXh0Pjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAxIj48L3RleHQ6cD48dGV4dDpwIHRleHQ6c3R5bGUtbmFtZT0iUDEiPjwvdGV4dDpwPjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAyIj5Qcm9ibmkgcmFkPC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAxIj48L3RleHQ6cD48dGV4dDpwIHRleHQ6c3R5bGUtbmFtZT0iUDEiPjwvdGV4dDpwPjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAxIj48L3RleHQ6cD48dGV4dDpwIHRleHQ6c3R5bGUtbmFtZT0iUDEiPjwvdGV4dDpwPjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6aCB0ZXh0OnN0eWxlLW5hbWU9IlAzIiB0ZXh0Om91dGxpbmUtbGV2ZWw9IjEiPjEgUHJvYm5pIHJhZDwvdGV4dDpoPjx0ZXh0OnA+UHJvYm5pIG9kbG9tYWsgcyA8dGV4dDpzcGFuIHRleHQ6c3R5bGUtbmFtZT0iVDEiPnBvZGVibGphbmltPC90ZXh0OnNwYW4+IHRla3N0b20uPC90ZXh0OnA+PC9vZmZpY2U6dGV4dD48L29mZmljZTpib2R5Pjwvb2ZmaWNlOmRvY3VtZW50LWNvbnRlbnQ+UEsBAhQAFAAACAAAAAAhAF7GMgwnAAAAJwAAAAgAAAAAAAAAAAAAAAAAAAAAAG1pbWV0eXBlUEsBAhQAFAAACAAAAAAhAMsGUscoAgAAKAIAABUAAAAAAAAAAAAAAAAATQAAAE1FVEEtSU5GL21hbmlmZXN0LnhtbFBLAQIUABQAAAgAAAAAIQAewR61vAIAALwCAAAIAAAAAAAAAAAAAAAAAKgCAABtZXRhLnhtbFBLAQIUABQAAAgAAAAAIQD80Op13w0AAN8NAAAKAAAAAAAAAAAAAAAAAIoFAABzdHlsZXMueG1sUEsBAhQAFAAACAAAAAAhAK1v02NFCAAARQgAAAsAAAAAAAAAAAAAAAAAkRMAAGNvbnRlbnQueG1sUEsFBgAAAAAFAAUAIAEAAP8bAAAAAA=="
+    }
+  },
+  {
+    "route": "work.export-odt.get",
+    "name": "named-version",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "query": {
+        "versionId": "42"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvoz-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/vnd.oasis.opendocument.text",
+      "headers": {
+        "cache-control": "private, no-store",
+        "x-export-snapshot-sha256": "b77307074979fc6c8c106acf4dc86b92752b92300187a6509c7057ad245026a1",
+        "content-disposition": "attachment; filename=\"rad.odt\""
+      },
+      "body": "UEsDBBQAAAgAAAAAIQBexjIMJwAAACcAAAAIAAAAbWltZXR5cGVhcHBsaWNhdGlvbi92bmQub2FzaXMub3BlbmRvY3VtZW50LnRleHRQSwMEFAAACAAAAAAhAMsGUscoAgAAKAIAABUAAABNRVRBLUlORi9tYW5pZmVzdC54bWw8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJVVEYtOCI/PjxtYW5pZmVzdDptYW5pZmVzdCB4bWxuczptYW5pZmVzdD0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczptYW5pZmVzdDoxLjAiIG1hbmlmZXN0OnZlcnNpb249IjEuMiI+PG1hbmlmZXN0OmZpbGUtZW50cnkgbWFuaWZlc3Q6ZnVsbC1wYXRoPSIvIiBtYW5pZmVzdDp2ZXJzaW9uPSIxLjIiIG1hbmlmZXN0Om1lZGlhLXR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vYXNpcy5vcGVuZG9jdW1lbnQudGV4dCIvPjxtYW5pZmVzdDpmaWxlLWVudHJ5IG1hbmlmZXN0OmZ1bGwtcGF0aD0iY29udGVudC54bWwiIG1hbmlmZXN0Om1lZGlhLXR5cGU9InRleHQveG1sIi8+PG1hbmlmZXN0OmZpbGUtZW50cnkgbWFuaWZlc3Q6ZnVsbC1wYXRoPSJzdHlsZXMueG1sIiBtYW5pZmVzdDptZWRpYS10eXBlPSJ0ZXh0L3htbCIvPjxtYW5pZmVzdDpmaWxlLWVudHJ5IG1hbmlmZXN0OmZ1bGwtcGF0aD0ibWV0YS54bWwiIG1hbmlmZXN0Om1lZGlhLXR5cGU9InRleHQveG1sIi8+PC9tYW5pZmVzdDptYW5pZmVzdD5QSwMEFAAACAAAAAAhAB7BHrW8AgAAvAIAAAgAAABtZXRhLnhtbDw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+PG9mZmljZTpkb2N1bWVudC1tZXRhIHhtbG5zOm9mZmljZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpvZmZpY2U6MS4wIiB4bWxuczpzdHlsZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpzdHlsZToxLjAiIHhtbG5zOnRleHQ9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6dGV4dDoxLjAiIHhtbG5zOnRhYmxlPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnRhYmxlOjEuMCIgeG1sbnM6ZHJhdz0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpkcmF3aW5nOjEuMCIgeG1sbnM6Zm89InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6eHNsLWZvLWNvbXBhdGlibGU6MS4wIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpzdmc9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6c3ZnLWNvbXBhdGlibGU6MS4wIiBvZmZpY2U6dmVyc2lvbj0iMS4yIj48b2ZmaWNlOm1ldGE+PGRjOnRpdGxlPlByb2JuaSByYWQ8L2RjOnRpdGxlPjwvb2ZmaWNlOm1ldGE+PC9vZmZpY2U6ZG9jdW1lbnQtbWV0YT5QSwMEFAAACAAAAAAhAPzQ6nXfDQAA3w0AAAoAAABzdHlsZXMueG1sPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48b2ZmaWNlOmRvY3VtZW50LXN0eWxlcyB4bWxuczpvZmZpY2U9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6b2ZmaWNlOjEuMCIgeG1sbnM6c3R5bGU9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6c3R5bGU6MS4wIiB4bWxuczp0ZXh0PSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnRleHQ6MS4wIiB4bWxuczp0YWJsZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczp0YWJsZToxLjAiIHhtbG5zOmRyYXc9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6ZHJhd2luZzoxLjAiIHhtbG5zOmZvPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnhzbC1mby1jb21wYXRpYmxlOjEuMCIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6c3ZnPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnN2Zy1jb21wYXRpYmxlOjEuMCIgb2ZmaWNlOnZlcnNpb249IjEuMiI+PG9mZmljZTpmb250LWZhY2UtZGVjbHM+PHN0eWxlOmZvbnQtZmFjZSBzdHlsZTpuYW1lPSJDb3VyaWVyIE5ldyIgc3ZnOmZvbnQtZmFtaWx5PSImYXBvcztDb3VyaWVyIE5ldyZhcG9zOyIgc3R5bGU6Zm9udC1mYW1pbHktZ2VuZXJpYz0ibW9kZXJuIiBzdHlsZTpmb250LXBpdGNoPSJmaXhlZCIvPjwvb2ZmaWNlOmZvbnQtZmFjZS1kZWNscz48b2ZmaWNlOnN0eWxlcz48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iU3RhbmRhcmQiIHN0eWxlOmZhbWlseT0icGFyYWdyYXBoIiBzdHlsZTpjbGFzcz0idGV4dCIvPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJUaXRsZSIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCI+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXNpemU9IjIwcHQiIGZvOmZvbnQtd2VpZ2h0PSJib2xkIi8+PC9zdHlsZTpzdHlsZT48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iSGVhZGluZ18yMF8xIiBzdHlsZTpkaXNwbGF5LW5hbWU9IkhlYWRpbmcgMSIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCIgc3R5bGU6bmV4dC1zdHlsZS1uYW1lPSJTdGFuZGFyZCI+PHN0eWxlOnBhcmFncmFwaC1wcm9wZXJ0aWVzIGZvOmtlZXAtd2l0aC1uZXh0PSJhbHdheXMiLz48c3R5bGU6dGV4dC1wcm9wZXJ0aWVzIGZvOmZvbnQtc2l6ZT0iMTZwdCIgZm86Zm9udC13ZWlnaHQ9ImJvbGQiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJIZWFkaW5nXzIwXzIiIHN0eWxlOmRpc3BsYXktbmFtZT0iSGVhZGluZyAyIiBzdHlsZTpmYW1pbHk9InBhcmFncmFwaCIgc3R5bGU6cGFyZW50LXN0eWxlLW5hbWU9IlN0YW5kYXJkIiBzdHlsZTpuZXh0LXN0eWxlLW5hbWU9IlN0YW5kYXJkIj48c3R5bGU6cGFyYWdyYXBoLXByb3BlcnRpZXMgZm86a2VlcC13aXRoLW5leHQ9ImFsd2F5cyIvPjxzdHlsZTp0ZXh0LXByb3BlcnRpZXMgZm86Zm9udC1zaXplPSIxNHB0IiBmbzpmb250LXdlaWdodD0iYm9sZCIvPjwvc3R5bGU6c3R5bGU+PHN0eWxlOnN0eWxlIHN0eWxlOm5hbWU9IkhlYWRpbmdfMjBfMyIgc3R5bGU6ZGlzcGxheS1uYW1lPSJIZWFkaW5nIDMiIHN0eWxlOmZhbWlseT0icGFyYWdyYXBoIiBzdHlsZTpwYXJlbnQtc3R5bGUtbmFtZT0iU3RhbmRhcmQiIHN0eWxlOm5leHQtc3R5bGUtbmFtZT0iU3RhbmRhcmQiPjxzdHlsZTpwYXJhZ3JhcGgtcHJvcGVydGllcyBmbzprZWVwLXdpdGgtbmV4dD0iYWx3YXlzIi8+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXNpemU9IjEycHQiIGZvOmZvbnQtd2VpZ2h0PSJib2xkIi8+PC9zdHlsZTpzdHlsZT48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iQ2FwdGlvbiIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCIgc3R5bGU6Y2xhc3M9ImV4dHJhIj48c3R5bGU6dGV4dC1wcm9wZXJ0aWVzIGZvOmZvbnQtc2l6ZT0iMTBwdCIgZm86Zm9udC1zdHlsZT0iaXRhbGljIi8+PC9zdHlsZTpzdHlsZT48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iRm9vdG5vdGUiIHN0eWxlOmZhbWlseT0icGFyYWdyYXBoIiBzdHlsZTpwYXJlbnQtc3R5bGUtbmFtZT0iU3RhbmRhcmQiIHN0eWxlOmNsYXNzPSJleHRyYSI+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXNpemU9IjEwcHQiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJQcmVmb3JtYXR0ZWRfMjBfVGV4dCIgc3R5bGU6ZGlzcGxheS1uYW1lPSJQcmVmb3JtYXR0ZWQgVGV4dCIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJTdGFuZGFyZCIgc3R5bGU6Y2xhc3M9Imh0bWwiPjxzdHlsZTpwYXJhZ3JhcGgtcHJvcGVydGllcyBmbzpiYWNrZ3JvdW5kLWNvbG9yPSIjZjJmMmYyIi8+PHN0eWxlOnRleHQtcHJvcGVydGllcyBzdHlsZTpmb250LW5hbWU9IkNvdXJpZXIgTmV3IiBmbzpmb250LWZhbWlseT0iJmFwb3M7Q291cmllciBOZXcmYXBvczsiLz48L3N0eWxlOnN0eWxlPjwvb2ZmaWNlOnN0eWxlcz48b2ZmaWNlOmF1dG9tYXRpYy1zdHlsZXM+PHN0eWxlOnBhZ2UtbGF5b3V0IHN0eWxlOm5hbWU9InBtUG9ydHJhaXQiPjxzdHlsZTpwYWdlLWxheW91dC1wcm9wZXJ0aWVzIGZvOnBhZ2Utd2lkdGg9IjguMjY4MWluIiBmbzpwYWdlLWhlaWdodD0iMTEuNjkzMWluIiBzdHlsZTpwcmludC1vcmllbnRhdGlvbj0icG9ydHJhaXQiIGZvOm1hcmdpbi10b3A9IjAuOTg0N2luIiBmbzptYXJnaW4tYm90dG9tPSIwLjk4NDdpbiIgZm86bWFyZ2luLWxlZnQ9IjAuOTg0N2luIiBmbzptYXJnaW4tcmlnaHQ9IjAuOTg0N2luIi8+PC9zdHlsZTpwYWdlLWxheW91dD48c3R5bGU6cGFnZS1sYXlvdXQgc3R5bGU6bmFtZT0icG1MYW5kc2NhcGUiPjxzdHlsZTpwYWdlLWxheW91dC1wcm9wZXJ0aWVzIGZvOnBhZ2Utd2lkdGg9IjExLjY5MzFpbiIgZm86cGFnZS1oZWlnaHQ9IjguMjY4MWluIiBzdHlsZTpwcmludC1vcmllbnRhdGlvbj0ibGFuZHNjYXBlIiBmbzptYXJnaW4tdG9wPSIwLjk4NDdpbiIgZm86bWFyZ2luLWJvdHRvbT0iMC45ODQ3aW4iIGZvOm1hcmdpbi1sZWZ0PSIwLjk4NDdpbiIgZm86bWFyZ2luLXJpZ2h0PSIwLjk4NDdpbiIvPjwvc3R5bGU6cGFnZS1sYXlvdXQ+PC9vZmZpY2U6YXV0b21hdGljLXN0eWxlcz48b2ZmaWNlOm1hc3Rlci1zdHlsZXM+PHN0eWxlOm1hc3Rlci1wYWdlIHN0eWxlOm5hbWU9IlN0YW5kYXJkIiBzdHlsZTpwYWdlLWxheW91dC1uYW1lPSJwbVBvcnRyYWl0Ii8+PHN0eWxlOm1hc3Rlci1wYWdlIHN0eWxlOm5hbWU9IkxhbmRzY2FwZSIgc3R5bGU6cGFnZS1sYXlvdXQtbmFtZT0icG1MYW5kc2NhcGUiLz48L29mZmljZTptYXN0ZXItc3R5bGVzPjwvb2ZmaWNlOmRvY3VtZW50LXN0eWxlcz5QSwMEFAAACAAAAAAhAK1v02NFCAAARQgAAAsAAABjb250ZW50LnhtbDw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+PG9mZmljZTpkb2N1bWVudC1jb250ZW50IHhtbG5zOm9mZmljZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpvZmZpY2U6MS4wIiB4bWxuczpzdHlsZT0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpzdHlsZToxLjAiIHhtbG5zOnRleHQ9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6dGV4dDoxLjAiIHhtbG5zOnRhYmxlPSJ1cm46b2FzaXM6bmFtZXM6dGM6b3BlbmRvY3VtZW50OnhtbG5zOnRhYmxlOjEuMCIgeG1sbnM6ZHJhdz0idXJuOm9hc2lzOm5hbWVzOnRjOm9wZW5kb2N1bWVudDp4bWxuczpkcmF3aW5nOjEuMCIgeG1sbnM6Zm89InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6eHNsLWZvLWNvbXBhdGlibGU6MS4wIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpzdmc9InVybjpvYXNpczpuYW1lczp0YzpvcGVuZG9jdW1lbnQ6eG1sbnM6c3ZnLWNvbXBhdGlibGU6MS4wIiBvZmZpY2U6dmVyc2lvbj0iMS4yIj48b2ZmaWNlOmZvbnQtZmFjZS1kZWNscz48c3R5bGU6Zm9udC1mYWNlIHN0eWxlOm5hbWU9IkNvdXJpZXIgTmV3IiBzdmc6Zm9udC1mYW1pbHk9IiZhcG9zO0NvdXJpZXIgTmV3JmFwb3M7IiBzdHlsZTpmb250LWZhbWlseS1nZW5lcmljPSJtb2Rlcm4iIHN0eWxlOmZvbnQtcGl0Y2g9ImZpeGVkIi8+PC9vZmZpY2U6Zm9udC1mYWNlLWRlY2xzPjxvZmZpY2U6YXV0b21hdGljLXN0eWxlcz48c3R5bGU6c3R5bGUgc3R5bGU6bmFtZT0iVDEiIHN0eWxlOmZhbWlseT0idGV4dCI+PHN0eWxlOnRleHQtcHJvcGVydGllcyBmbzpmb250LXdlaWdodD0iYm9sZCIgc3R5bGU6Zm9udC13ZWlnaHQtYXNpYW49ImJvbGQiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJQMSIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiPjxzdHlsZTpwYXJhZ3JhcGgtcHJvcGVydGllcyBmbzp0ZXh0LWFsaWduPSJjZW50ZXIiLz48L3N0eWxlOnN0eWxlPjxzdHlsZTpzdHlsZSBzdHlsZTpuYW1lPSJQMiIgc3R5bGU6ZmFtaWx5PSJwYXJhZ3JhcGgiIHN0eWxlOnBhcmVudC1zdHlsZS1uYW1lPSJUaXRsZSI+PHN0eWxlOnBhcmFncmFwaC1wcm9wZXJ0aWVzIGZvOnRleHQtYWxpZ249ImNlbnRlciIvPjwvc3R5bGU6c3R5bGU+PHN0eWxlOnN0eWxlIHN0eWxlOm5hbWU9IlAzIiBzdHlsZTpmYW1pbHk9InBhcmFncmFwaCIgc3R5bGU6cGFyZW50LXN0eWxlLW5hbWU9IkhlYWRpbmdfMjBfMSI+PHN0eWxlOnBhcmFncmFwaC1wcm9wZXJ0aWVzIGZvOmJyZWFrLWJlZm9yZT0icGFnZSIvPjwvc3R5bGU6c3R5bGU+PC9vZmZpY2U6YXV0b21hdGljLXN0eWxlcz48b2ZmaWNlOmJvZHk+PG9mZmljZTp0ZXh0Pjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAxIj48L3RleHQ6cD48dGV4dDpwIHRleHQ6c3R5bGUtbmFtZT0iUDEiPjwvdGV4dDpwPjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAyIj5Qcm9ibmkgcmFkPC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAxIj48L3RleHQ6cD48dGV4dDpwIHRleHQ6c3R5bGUtbmFtZT0iUDEiPjwvdGV4dDpwPjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6cCB0ZXh0OnN0eWxlLW5hbWU9IlAxIj48L3RleHQ6cD48dGV4dDpwIHRleHQ6c3R5bGUtbmFtZT0iUDEiPjwvdGV4dDpwPjx0ZXh0OnAgdGV4dDpzdHlsZS1uYW1lPSJQMSI+PC90ZXh0OnA+PHRleHQ6aCB0ZXh0OnN0eWxlLW5hbWU9IlAzIiB0ZXh0Om91dGxpbmUtbGV2ZWw9IjEiPjEgUHJvYm5pIHJhZDwvdGV4dDpoPjx0ZXh0OnA+UHJvYm5pIG9kbG9tYWsgcyA8dGV4dDpzcGFuIHRleHQ6c3R5bGUtbmFtZT0iVDEiPnBvZGVibGphbmltPC90ZXh0OnNwYW4+IHRla3N0b20uPC90ZXh0OnA+PC9vZmZpY2U6dGV4dD48L29mZmljZTpib2R5Pjwvb2ZmaWNlOmRvY3VtZW50LWNvbnRlbnQ+UEsBAhQAFAAACAAAAAAhAF7GMgwnAAAAJwAAAAgAAAAAAAAAAAAAAAAAAAAAAG1pbWV0eXBlUEsBAhQAFAAACAAAAAAhAMsGUscoAgAAKAIAABUAAAAAAAAAAAAAAAAATQAAAE1FVEEtSU5GL21hbmlmZXN0LnhtbFBLAQIUABQAAAgAAAAAIQAewR61vAIAALwCAAAIAAAAAAAAAAAAAAAAAKgCAABtZXRhLnhtbFBLAQIUABQAAAgAAAAAIQD80Op13w0AAN8NAAAKAAAAAAAAAAAAAAAAAIoFAABzdHlsZXMueG1sUEsBAhQAFAAACAAAAAAhAK1v02NFCAAARQgAAAsAAAAAAAAAAAAAAAAAkRMAAGNvbnRlbnQueG1sUEsFBgAAAAAFAAUAIAEAAP8bAAAAAA=="
+    }
+  },
+  {
+    "route": "work.export-odt.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000002000"
+      }
+    }
+  },
+  {
+    "route": "work.export-odt.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "query": {
+        "versionId": "42"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvoz-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002001"
+      }
+    }
+  },
+  {
+    "route": "work.export-odt.get",
+    "name": "bad-version-id",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "query": {
+        "versionId": "007"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvoz-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002002"
+      }
+    }
+  },
+  {
+    "route": "work.export-odt.get",
+    "name": "unknown-query-key",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "query": {
+        "format": "odt"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvoz-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002002"
+      }
+    }
+  },
+  {
+    "route": "work.export-odt.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-izvoz-000000000000000000"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000002003"
+      }
+    }
+  },
+  {
     "route": "work.export-pdf.get",
     "name": "ordinary",
     "request": {
@@ -221745,6 +223478,536 @@
         "messageKey": "errors.pdfNoTextLayer",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-0000000000d0"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "review-images",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAI12kl2Y9I3b7AAAAM4BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH2RzU7DMBCEX8XyFSUOHBBCSXrg5wgcygNY9iaxsNeW1y3l7Vm30EPV9uidmf003n61C15sIZOLOMjbtpMC0ETrcB7k5/q1eZCrsV//JCDBVqRBLqWkR6XILBA0tTEBsjLFHHThZ55V0uZLz6Duuu5emYgFsDSl7pBj/wyT3vgiXnY8PmAzeJLi6WCsrEHqlLwzurCutmhPKM0foeXk3kOLS3TDBqnOEqpyGXA5l3A+yblQm9U5J97557KzID50Lm86sK6+Y7bKRrMJnGmvg880i9PkDBzzdVvK0QARnyT49qgE7fC/sdofaPwFUEsDBBQAAAAIAI12kl02V97cogAAABgBAAALAAAAX3JlbHMvLnJlbHONzzsOwjAMBuCrRN6pCwNCqGkXhNQVlQNEiZtGNA8l4XV7MjBQxMBo+/dnuekedmY3isl4x2Fd1cDISa+M0xzOw3G1g65tTjSLXBJpMiGxsuIShynnsEdMciIrUuUDuTIZfbQilzJqDEJehCbc1PUW46cBS5P1ikPs1RrY8Az0j+3H0Ug6eHm15PKPE1+JIouoKXO4+6hQvdtVYQHbBhcvti9QSwMEFAAAAAgAjXaSXZizxVShAAAACQEAABwAAAB3b3JkL19yZWxzL2RvY3VtZW50LnhtbC5yZWxzjY/NCsIwEIRfJezdbvWgIk17EaFXqQ+wpNs02PyQRNG3N0cLHjwOM/MN03Qvu4gnx2S8k7CtahDslB+N0xJuw2VzhK5trrxQLok0m5BEqbgkYc45nBCTmtlSqnxgV5zJR0u5yKgxkLqTZtzV9R7jNwPWTNGPEmI/HkAM78D/sP00GcVnrx6WXf4xgcaW7QKkqDlLsDwaQqqC04Btg6tP7QdQSwMEFAAAAAgAjXaSXR+IVmRCAQAAmgIAABEAAAB3b3JkL2RvY3VtZW50LnhtbJ1R204CMRD9labvUkQjZsPCCzH6RqJ+wNAWtqG3TAsLX+B3+C/6X05hFTQxIbzMzuXs6Tkzo8nWWbbRmEzwNb/u9TnTXgZl/LLmry8PV/d8Mh61lQpy7bTPjPA+VW3Nm5xjJUSSjXaQeiFqT7NFQAeZSlyKNqCKGKROieicFYN+/044MJ53NHgOTVgsjNTTTsCBBLWFTJJTY2L6ZoNz2BRC+4+aNl5A8Nvk9DDkZWXzoHblG0vAEvJ4hhvDgrLBwWokSqdEGlLc447g7h1KY2W8NV7vU73N5QxyW/PB8PaGNHAmd3Q6LvZzOtQMmVGlwzw4XfNna1bAmdJJ0sIfMQKz5vP94w0IwFbBxZAyNfK6cEC1RIiNkSfpFDKUcm5NZFhpN9f0AD6pYflD/MEd6+LrqJ48/pg6dU3xsKsC6M48/gJQSwMEFAAAAAgAjXaSXQXhDB9oAAAAeAAAABAAAAB3b3JkL21lZGlhL2EucG5n6wzwc+flkuJiYGDg9fRwCQLSjCDMwQYk5UWPdII4xUHuTgzrzsm8BHJY0h19HRkYNvZz/0lkBfI5CzwiixkY+A6DMOPx/BUpYKNcHEMkwpMTgADIZWVg7DJ+DGQwMHi6+rmsc0poAgBQSwECFAAUAAAACACNdpJdmPSN2+wAAADOAQAAEwAAAAAAAAAAAAAAAAAAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUABQAAAAIAI12kl02V97cogAAABgBAAALAAAAAAAAAAAAAAAAAB0BAABfcmVscy8ucmVsc1BLAQIUABQAAAAIAI12kl2Ys8VUoQAAAAkBAAAcAAAAAAAAAAAAAAAAAOgBAAB3b3JkL19yZWxzL2RvY3VtZW50LnhtbC5yZWxzUEsBAhQAFAAAAAgAjXaSXR+IVmRCAQAAmgIAABEAAAAAAAAAAAAAAAAAwwIAAHdvcmQvZG9jdW1lbnQueG1sUEsBAhQAFAAAAAgAjXaSXQXhDB9oAAAAeAAAABAAAAAAAAAAAAAAAAAANAQAAHdvcmQvbWVkaWEvYS5wbmdQSwUGAAAAAAUABQBBAQAAygQAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+        "manifestSha256": "b75646397e36949b2bdcfb8d51c99d26f94b26788ea0dfe02ae467adbf829111",
+        "source": "import",
+        "evidenceKind": "imported",
+        "fileFormat": "docx",
+        "content": {
+          "schemaVersion": 4,
+          "nodes": [
+            {
+              "type": "paragraph",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Prvi odlomak",
+                  "marks": [
+                    "imported"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "id": "00000000-0000-4000-8000-000000000002",
+              "attachmentId": "5d1c7a0e-9b3f-4e2a-8c64-0f7b2a9d3e51",
+              "attachmentSha256": "42b601bc0d93dfca6e350b46d113bf8e7ff9e40a87a0c57ab9b3c9c219062423",
+              "widthPercent": 50,
+              "align": "center",
+              "landscape": false
+            }
+          ],
+          "sources": []
+        },
+        "traces": [],
+        "omitted": [],
+        "rawByteLength": 1569,
+        "fileName": "Seminar.docx"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000c0"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000c1"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000c2"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "2802413"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA\",\"fileName\":\"Seminar.docx\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-0000000000c3"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1335"
+      },
+      "rawBody": "{\"fileBase"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-0000000000c4"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c5"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1419"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c6"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1335"
+      },
+      "rawBody": "{\"fi"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c7"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA\",\"fileName\":\"Seminar.docx\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-0000000000c8"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"fileBase64\":\"UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA\",\"fileName\":\"Seminar.docx\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-0000000000c9"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000000ca"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "invalid-input-base64",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "nije base64!",
+        "fileName": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000cb"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "invalid-document",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "aXptaXNsamVuaSB0ZWtzdCwgbmlqZSBkb2N4",
+        "fileName": null
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_document",
+        "code": "invalid_document",
+        "messageKey": "errors.invalidDocument",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000000cc"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "import-not-allowed",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "import_not_allowed",
+        "code": "import_not_allowed",
+        "messageKey": "errors.importNotAllowed",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000000cd"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000000000ce"
+      }
+    }
+  },
+  {
+    "route": "work.imports.preview-images.post",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "fileBase64": "UEsDBBQAAAAIAABIdV15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgAAEh1XZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIAABIdV1vT9zkxwAAAC4BAAARAAAAd29yZC9kb2N1bWVudC54bWxtj0FPwzAMhf9K5DtNxwGhquluE8dJGz/ANGaLSOzKCe3672kLjAsXP1nv+dNzu7+laEbSHIQd7KoaDHEvPvDFwev58PAMJhdkj1GYHMyUYd+1U+Ol/0zExSwAzs3k4FrK0Fib+yslzJUMxIv3LpqwLKte7CTqB5Wecl74KdrHun6yCQPDinwTP686bOOom5zKHMlMzYjRwQvh2mwHtmvtPbON0p0oBUZdjbLZ+h26I39yRx2DER8l4YdR9Fj9c2J/69i/V7svUEsBAhQDFAAAAAgAAEh1XXluM9foAAAArQEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAMUAAAACAAASHVdm/036q0AAAApAQAACwAAAAAAAAAAAAAAgAEZAQAAX3JlbHMvLnJlbHNQSwECFAMUAAAACAAASHVdb0/c5McAAAAuAQAAEQAAAAAAAAAAAAAAgAHvAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAA5QIAAAAA",
+        "fileName": "Seminar.docx"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000000cf"
       }
     }
   },
@@ -236564,6 +238827,20 @@
             "segmentRef": null,
             "unknownInput": true
           }
+        ],
+        "lektaEdits": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 12,
+            "end": 17,
+            "before": "kuca"
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 30,
+            "end": 30,
+            "before": "je je"
+          }
         ]
       }
     }
@@ -236595,7 +238872,8 @@
             "kind": "pasted_unknown",
             "segmentRef": null
           }
-        ]
+        ],
+        "lektaEdits": []
       }
     }
   },
@@ -236615,7 +238893,8 @@
       "contentType": "application/json",
       "body": {
         "revision": null,
-        "segments": []
+        "segments": [],
+        "lektaEdits": []
       }
     }
   },
@@ -236796,6 +239075,73 @@
       "body": {
         "revision": 8,
         "recorded": 2
+      }
+    }
+  },
+  {
+    "route": "work.origin-segments.post",
+    "name": "recorded-with-lekta-edits",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "body": {
+        "revision": 9,
+        "segments": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 0,
+            "end": 48,
+            "kind": "typed"
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 48,
+            "end": 131,
+            "kind": "assistant_match",
+            "segmentRef": "odlomak-2"
+          },
+          {
+            "blockId": "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+            "start": 0,
+            "end": 72,
+            "kind": "imported_file"
+          }
+        ],
+        "lektaEdits": [
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 12,
+            "end": 17,
+            "before": "kuca"
+          },
+          {
+            "blockId": "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51",
+            "start": 30,
+            "end": 30,
+            "before": "je je"
+          },
+          {
+            "blockId": "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+            "start": 5,
+            "end": 9,
+            "before": ""
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "revision": 9,
+        "recorded": 3
       }
     }
   },
