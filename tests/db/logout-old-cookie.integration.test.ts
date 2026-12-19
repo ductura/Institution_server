@@ -2432,6 +2432,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ED-POCETNI-PAPIR-SRV: a live session that is no student of the assignment gets 404.
+  "student.assignment-title-page.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/title-page`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V17-FORMAT-RULES: a live session that is no student of the assignment's course gets 404.
   "student.assignment-format-rules.get": {
     method: "GET",
