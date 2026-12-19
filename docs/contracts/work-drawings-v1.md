@@ -1,6 +1,6 @@
 # Ugovor: crteži rada s verzijama (work-drawings-v1)
 
-PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074, nalog c.7861970585; Daniel 18. 12. 2026., popis „što gradimo do ponedjeljka”). Tehnički crteži kao verzirani prilozi rada: DWG, DXF, SVG, PDF i PNG, svaka verzija sa slikom za prikaz, tko ju je dodao, kada i sažetkom. API 1.381.0, aditivno uz `openapi/v1.json`. Migracija `20261225270000_work_drawing.sql`.
+PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074, nalog c.7861970585; Daniel 18. 12. 2026., popis „što gradimo do ponedjeljka”). Tehnički crteži kao verzirani prilozi rada: DWG, DXF, SVG, PDF i PNG, svaka verzija sa slikom za prikaz, tko ju je dodao, kada i sažetkom. API 1.382.0, aditivno uz `openapi/v1.json`. Migracija `20261225280000_work_drawing.sql`.
 
 ## Rute
 

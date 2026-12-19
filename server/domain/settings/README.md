@@ -10,4 +10,6 @@ Ključ s razinom `network_security` počinje s `network.`, kao u bazi. Postavke 
 
 Zvuk (POST-SRV-ZVUK-KLJUCEVI; Daniel 12. 12. 2026.): osobni ključevi odjeljka `sound`: `sound.enabled` (zadano isključeno), `sound.volume` (0–100, zadano 60), `sound.set` (`meko`, `jasno`), `sound.respect_quiet` (zadano uključeno) i po događaju `sound.event.<message|notification|mention|submit_success|error|deadline_reminder|operator_alarm>` (zadano uključeno, vrijedi samo uz `sound.enabled`). Samo razina `personal`: ključ s drugom razinom mora prije čitanja pročitati više razine (`personalSettingsOf`), a to je nova funkcija prava, pa zaključavanje zvuka na razini ustanove čeka Danielovu odluku.
 
+Sažetak obavijesti (POST-SRV-SAZETAK): `notifications.digest` (`off`, `daily`, `weekly`; zadano `off`) i `notifications.digest_hour` (0 do 23, zadano 8) su osobni ključevi. `digestScheduleOf` (`digest.ts`) iz vlastitih redaka daje učestalost, sat, vremensku zonu (`locale.time_zone`) i prvi dan tjedna (`locale.week_start`); vrijednost koja ne pristaje daje zadanu. Sažetak stvara baza (`server/database/notifications`).
+
 Ne uvozi ništa izvan `server/domain`.

@@ -1,6 +1,6 @@
 # Crteži rada
 
-Port crteža rada (PRILOG-CRTEZ-VERZIJE-SRV; migracija `20261225270000_work_drawing.sql`, ugovor [docs/contracts/work-drawings-v1.md](../../../docs/contracts/work-drawings-v1.md)): DWG, DXF, SVG, PDF ili PNG kao verzirani prilog rada, svaka verzija sa slikom za prikaz.
+Port crteža rada (PRILOG-CRTEZ-VERZIJE-SRV; migracija `20261225280000_work_drawing.sql`, ugovor [docs/contracts/work-drawings-v1.md](../../../docs/contracts/work-drawings-v1.md)): DWG, DXF, SVG, PDF ili PNG kao verzirani prilog rada, svaka verzija sa slikom za prikaz.
 
 ## Što radi
 

@@ -1,5 +1,5 @@
 -- PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074): the drawings of a student's work as
--- versioned attachments (migration 20261225270000). The student records the
+-- versioned attachments (migration 20261225280000). The student records the
 -- own drawings and their versions (file, the image shown for it, who, when,
 -- summary); a reader of the work (teacher of the course, mentor) reads them;
 -- nobody changes or removes a drawing or a version; every version is recorded

@@ -1,5 +1,5 @@
 // The port of a work's drawings (PRILOG-CRTEZ-VERZIJE-SRV; migration
-// 20261225270000): DWG, DXF, SVG, PDF or PNG as versioned attachments, each
+// 20261225280000): DWG, DXF, SVG, PDF or PNG as versioned attachments, each
 // version with the image shown for it. The student of the work records a new
 // drawing with its first version and records later versions; the student and
 // a reader of the work list the drawings with every version and read one
