@@ -377,6 +377,15 @@ const ListedAssignmentWork = closed({
    */
   title: Type.Optional(AssignmentTitle),
   workType: Type.Optional(WorkType),
+  /**
+   * NTE-KLG-1-SRV: the minute of the latest saved revision of the work, null
+   * without a work; and whether a grade entry of a teacher exists for it
+   * (published or not; false without a work). Optional in the schema so that
+   * adding them breaks no client (scripts/check-breaking.ts); the server
+   * always sends both.
+   */
+  lastActivityAt: Type.Optional(Type.Union([Instant, Type.Null()])),
+  graded: Type.Optional(Type.Boolean()),
 });
 const CourseStudent = Type.Union(
   STUDENT_NAME_FIELDS.map((names) =>

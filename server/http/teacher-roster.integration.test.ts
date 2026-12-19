@@ -97,6 +97,8 @@ it("returns a closed roster with work states and refuses duplicate assignment ro
     evidenceRecord: "continuous",
     title: null,
     workType: null,
+    lastActivityAt: new Date("2026-12-18T10:42:00.000Z"),
+    graded: true,
   };
   query.mockResolvedValue({ rows: [signed] });
   const answer = await get(ROSTER);
@@ -109,7 +111,15 @@ it("returns a closed roster with work states and refuses duplicate assignment ro
         givenName: null,
         familyName: null,
         groupName: "Grupa B",
-        assignments: [{ assignmentId: ID, documentId: "izmisljeni-rad", workState: "submitted" }],
+        assignments: [
+          {
+            assignmentId: ID,
+            documentId: "izmisljeni-rad",
+            workState: "submitted",
+            lastActivityAt: "2026-12-18T10:42:00.000Z",
+            graded: true,
+          },
+        ],
       },
     ],
   });
@@ -120,7 +130,13 @@ it("returns a closed roster with work states and refuses duplicate assignment ro
 
 describe("assignment title and work type (DIZAJN-27-11 1.5)", () => {
   const STUDENT_2 = "00000000-0000-4000-8000-0000000000b2";
-  const work = { assignmentId: ID, documentId: null, evidenceRecord: null };
+  const work = {
+    assignmentId: ID,
+    documentId: null,
+    evidenceRecord: null,
+    lastActivityAt: null,
+    graded: false,
+  };
 
   it.each([
     "short_paper",
@@ -151,6 +167,8 @@ describe("assignment title and work type (DIZAJN-27-11 1.5)", () => {
               workState: "not_started",
               title: "Izmišljeni zadatak",
               workType,
+              lastActivityAt: null,
+              graded: false,
             },
           ],
         },
@@ -167,6 +185,8 @@ describe("assignment title and work type (DIZAJN-27-11 1.5)", () => {
     expect(Object.keys(body.students[0]!.assignments[0]!).sort()).toEqual([
       "assignmentId",
       "documentId",
+      "graded",
+      "lastActivityAt",
       "workState",
     ]);
     expect(Value.Check(routes[0]!.contract.responses[0]!.body!, body)).toBe(true);
@@ -179,6 +199,13 @@ describe("assignment title and work type (DIZAJN-27-11 1.5)", () => {
     ["an unknown work type", { title: "Izmišljeni zadatak", workType: "novel" }],
     ["a title that is not text", { title: 3, workType: "essay" }],
     ["missing columns", {}],
+    // NTE-KLG-1-SRV: the activity minute and the grade flag are vouched for too.
+    ["a time that is not on a minute", { lastActivityAt: new Date("2026-12-18T10:42:05.000Z") }],
+    ["a time that is text", { lastActivityAt: "2026-12-18T10:42:00.000Z" }],
+    ["a grade flag that is not a boolean", { graded: "true" }],
+    ["a null grade flag beside an assignment", { graded: null }],
+    ["an activity without a work", { lastActivityAt: new Date("2026-12-18T10:42:00.000Z") }],
+    ["a grade without a work", { graded: true }],
   ])("fails the entire roster for %s after a valid student", async (_, change) => {
     const valid = { ...student, ...work, title: "Izmišljeni zadatak", workType: "essay" };
     const other = { ...student, ...work, student_id: STUDENT_2, ...change };
@@ -192,6 +219,26 @@ describe("assignment title and work type (DIZAJN-27-11 1.5)", () => {
     query.mockResolvedValue({
       rows: [
         { ...student, assignmentId: null, documentId: null, evidenceRecord: null, title: "Z" },
+      ],
+    });
+    expect((await get(ROSTER)).status).toBe(503);
+  });
+
+  it.each([
+    ["an activity minute", { lastActivityAt: new Date("2026-12-18T10:42:00.000Z"), graded: null }],
+    ["a grade flag", { lastActivityAt: null, graded: false }],
+  ])("refuses %s on a student without any assignment", async (_, change) => {
+    query.mockResolvedValue({
+      rows: [
+        {
+          ...student,
+          assignmentId: null,
+          documentId: null,
+          evidenceRecord: null,
+          title: null,
+          workType: null,
+          ...change,
+        },
       ],
     });
     expect((await get(ROSTER)).status).toBe(503);
