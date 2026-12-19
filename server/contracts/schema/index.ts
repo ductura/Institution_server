@@ -191,8 +191,9 @@ const TEACHER_ACCESS: ReadonlySet<Access> = new Set<Access>([
  * gates them as it gates the routes of a teacher's access; it asks for the
  * factor only of a confirmed teacher while the setting is ON, so a student is
  * answered as before. Every other signed_in route whose contract names a
- * teacher or a mentor is in SIGNED_IN_TEACHER_EXEMPT with its reason
- * (second-factor-gate.test.ts; private finding 133).
+ * teacher, a teaching team, a course, staff or a mentor, and every route of
+ * SIGNED_IN_ADMIN_ROUTE_IDS, is in SIGNED_IN_TEACHER_EXEMPT with its reason
+ * (second-factor-gate.test.ts; private findings 133 and 134).
  */
 export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
   "teacher.course-action-log.get",
@@ -204,9 +205,15 @@ export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
   "notifications.assessment-objections.list.get",
   "notifications.deadline-requests.list.get",
   "notifications.messages-and-slots.list.get",
-  // Also administrator's routes (SIGNED_IN_ADMIN_ROUTE_IDS): either setting asks.
+  "course.weekly-plan-material.get",
+  // Also administrator's routes (SIGNED_IN_ADMIN_ROUTE_IDS) that a course's
+  // teaching team uses too: either setting asks.
   "mentorship.substitutions.get",
   "mentorship.substitution-end.post",
+  "settings.values.get",
+  "settings.values.put",
+  "support.problem-reports.get",
+  "support.problem-report-status.post",
 ]);
 
 /**
@@ -241,6 +248,31 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["notifications.course-announcements.list.get", "the student's own notifications"],
   ["infrastructure.permission.get", "not a teacher's read; the administrator's gate covers it"],
   ["app-admin.me.get", "the application administrator, an account outside the institution"],
+  ["profile.isvu-sync.get", "the caller's own ISVU sync state"],
+  ["student.assignments.get", "the caller's own assignments as a student"],
+  ["student.enrollments.get", "the caller's own courses as a student"],
+  ["student.enrollments.post", "the caller's own enrolment as a student"],
+  ["institution.enrollments.post", "the caller's own enrolment as a student"],
+  ["notifications.questionnaires.list.get", "the student's own notifications"],
+  ["student.action-log.get", "the record about the caller's own account"],
+  ["ops.action-log.get", "the operator, with its own security-key check"],
+  ["institution.action-log.get", "an administrator only; the administrator's gate covers it"],
+  [
+    "institution.action-log-export.get",
+    "an administrator only; the administrator's gate covers it",
+  ],
+  [
+    "institution.student-data-exports.get",
+    "a clerk or an administrator, else the caller's own; the administrator's gate covers it",
+  ],
+  [
+    "institution.student-data-export-students.get",
+    "a clerk or an administrator, else the caller's own; the administrator's gate covers it",
+  ],
+  ["institution.thesis-forms.get", "the faculty's published forms, the same for every account"],
+  ["support.network-tools.get", "a network engineer or an administrator, not a teacher"],
+  ["support.network-tool-runs.post", "a network engineer or an administrator, not a teacher"],
+  ["infrastructure.metrics.get", "a network engineer or an administrator, not a teacher"],
 ]);
 
 /**

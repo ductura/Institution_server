@@ -236,19 +236,22 @@ describe("withSecondFactorGate", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it("asks on a mentor substitution while either setting asks", async () => {
-    for (const value of [TEACHER_ON, { adminRequired: true, teacherRequired: false }]) {
-      const { call, handler } = await serve(reads(value), "mentorship.substitutions.get");
-      expect((await call()).status).toBe(403);
-      expect(handler).not.toHaveBeenCalled();
+  it("asks on a route of both lists while either setting asks", async () => {
+    for (const id of ["mentorship.substitutions.get", "settings.values.put"]) {
+      for (const value of [TEACHER_ON, { adminRequired: true, teacherRequired: false }]) {
+        const { call, handler } = await serve(reads(value), id);
+        const answer = await call();
+        expect(answer.status, id).toBe(403);
+        expect(answer.body, id).toMatchObject({ reason: "second_factor_required" });
+        expect(handler).not.toHaveBeenCalled();
+        await new Promise((done) => server!.close(done));
+        server = undefined;
+      }
+      const { call } = await serve(reads({ adminRequired: false, teacherRequired: false }), id);
+      expect((await call()).status, id).toBe(201);
       await new Promise((done) => server!.close(done));
       server = undefined;
     }
-    const { call } = await serve(
-      reads({ adminRequired: false, teacherRequired: false }),
-      "mentorship.substitutions.get",
-    );
-    expect((await call()).status).toBe(201);
   });
 
   it("gates the replay for a teacher with the replay's own refusals", async () => {
@@ -465,9 +468,11 @@ describe("the gated routes", () => {
         .sort(),
     );
     for (const route of teacher) {
-      // Only the mentor substitutions are an administrator's routes as well.
-      if (needsSecondFactor(route.id))
+      // A route on both lists is a signed_in one of both closed lists.
+      if (needsSecondFactor(route.id)) {
         expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(route.id), route.id).toBe(true);
+        expect(SIGNED_IN_TEACHER_ROUTE_IDS.has(route.id), route.id).toBe(true);
+      }
       const codes = route.errors.map((e) => `${e.status} ${e.code}`);
       expect(codes, route.id).toEqual(
         expect.arrayContaining(["401 unauthorized", "503 unavailable"]),
@@ -486,12 +491,13 @@ describe("the gated routes", () => {
     expect(needsTeacherSecondFactorOwn(studentRoute.id)).toBe(false);
   });
 
-  it("teacher's routes: no signed_in route that names a teacher or a mentor off both lists", () => {
-    const names = /teacher|mentor|supervis/iu;
+  it("teacher's routes: no signed_in route that names teaching, a course or a mentor, and no administrator's signed_in route, off both lists", () => {
+    const names = /teach|mentor|supervis|course|staff|holder/iu;
     const unlisted = ROUTES.filter(
       (r) =>
         r.access === "signed_in" &&
-        names.test(`${r.summary} ${r.description ?? ""}`) &&
+        (names.test(`${r.summary} ${r.description ?? ""}`) ||
+          SIGNED_IN_ADMIN_ROUTE_IDS.has(r.id)) &&
         !SIGNED_IN_TEACHER_ROUTE_IDS.has(r.id) &&
         !SIGNED_IN_TEACHER_EXEMPT.has(r.id),
     ).map((r) => r.id);
@@ -518,6 +524,11 @@ describe("the gated routes", () => {
       "notifications.work-events.list.get",
       "mentorship.substitutions.get",
       "mentorship.substitution-end.post",
+      "settings.values.get",
+      "settings.values.put",
+      "support.problem-reports.get",
+      "support.problem-report-status.post",
+      "course.weekly-plan-material.get",
     ])
       expect(needsTeacherSecondFactor(id), id).toBe(true);
     expect(needsTeacherSecondFactorOwn("evidence.replay.post")).toBe(true);
