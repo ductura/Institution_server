@@ -476,6 +476,38 @@
           "requestId": "00000000-0000-4000-8000-000000211852"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "id": "00000000-0000-4000-8000-0000000b1801"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+          "content-type": "application/json",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin"
+        },
+        "body": {
+          "state": "open"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3048",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

@@ -70,6 +70,7 @@ import {
   createWorkRubricRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
+  createAssignmentTitlePageRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
@@ -180,6 +181,7 @@ import {
   createTeacherEditorRoutesFor,
   createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
+  createLektaEditorRepairRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
@@ -268,6 +270,7 @@ import {
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
+  createTeacherSecondFactorRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
@@ -2431,6 +2434,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ED-POCETNI-PAPIR-SRV: a live session that is no student of the assignment gets 404.
+  "student.assignment-title-page.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/title-page`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-V17-FORMAT-RULES: a live session that is no student of the assignment's course gets 404.
   "student.assignment-format-rules.get": {
     method: "GET",
@@ -3299,6 +3309,25 @@ const SESSION_ROUTES = {
     path: "/api/v1/app-admin/lekta-faculty-requests",
     body: () => undefined,
     live: 403,
+  },
+  // LM-POPRAVI-SRV: only the application administrator lists and changes; any account reads its own.
+  "app-admin.lekta-editor-repair.get": {
+    method: "GET",
+    path: "/api/v1/app-admin/lekta-editor-repair",
+    body: () => undefined,
+    live: 403,
+  },
+  "app-admin.lekta-editor-repair.put": {
+    method: "PUT",
+    path: "/api/v1/app-admin/lekta-editor-repair/fak-a",
+    body: () => ({ enabled: true }),
+    live: 403,
+  },
+  "lekta.editor-repair.get": {
+    method: "GET",
+    path: "/api/v1/lekta/editor-repair",
+    body: () => undefined,
+    live: 200,
   },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
@@ -5335,6 +5364,19 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // IDE-2FA-SRV-NASTAVNIK: the teacher two-step setting; not an administrator, so 403.
+  "institution.teacher-second-factor.get": {
+    method: "GET",
+    path: "/api/v1/institution/teacher-two-step",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.teacher-second-factor.put": {
+    method: "PUT",
+    path: "/api/v1/institution/teacher-two-step",
+    body: () => ({ required: true }),
+    live: 403,
+  },
   "institution.faculty-rules.post": {
     path: "/api/v1/institution/faculty-rules",
     body: () => ({
@@ -5525,6 +5567,7 @@ const FACTORIES = [
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
+  "createTeacherSecondFactorRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
@@ -5598,6 +5641,7 @@ const FACTORIES = [
   "createWorkRubricRoutesFor",
   "createWorkTemplateRoutesFor",
   "createAssignmentTemplateRoutesFor",
+  "createAssignmentTitlePageRoutesFor",
   "createFormatRulesRoutesFor",
   "createWorkRulesRoutesFor",
   "createReturnForRevisionRoutesFor",
@@ -5710,6 +5754,7 @@ const FACTORIES = [
   "createTeacherEditorRoutesFor",
   "createRevisionPlanMarksRoutesFor",
   "createLektaFacultyRequestRoutesFor",
+  "createLektaEditorRepairRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -5805,6 +5850,7 @@ const MOUNTED = [
   createAutotyperFlagRouteFor(databases.main),
   createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
+  ...createTeacherSecondFactorRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
@@ -5885,6 +5931,7 @@ const MOUNTED = [
   ...createWorkRubricRoutesFor(databases.main),
   ...createWorkTemplateRoutesFor(databases.main),
   ...createAssignmentTemplateRoutesFor(databases.main),
+  ...createAssignmentTitlePageRoutesFor(databases.main),
   ...createFormatRulesRoutesFor(databases.main),
   ...createWorkRulesRoutesFor(databases.main),
   ...createReturnForRevisionRoutesFor(databases.main),
@@ -6023,6 +6070,7 @@ const MOUNTED = [
   ...createTeacherEditorRoutesFor(databases.main),
   ...createRevisionPlanMarksRoutesFor(databases.main),
   ...createLektaFacultyRequestRoutesFor(databases.main),
+  ...createLektaEditorRepairRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
@@ -6364,6 +6412,8 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "app-admin.me.get" ||
         // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
         id === "app-admin.lekta-faculty-requests.get" ||
+        // LM-POPRAVI-SRV: the list and the change answer the problem body too.
+        id.startsWith("app-admin.lekta-editor-repair.") ||
         id.startsWith("lekta.") ||
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||

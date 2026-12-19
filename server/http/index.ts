@@ -87,6 +87,7 @@ export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
 export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
+export { createAssignmentTitlePageRoutesFor } from "./assignment-title-page/index.ts";
 export { createFormatRulesRoutesFor } from "./format-rules/index.ts";
 export { createWorkRulesRoutesFor } from "./work-rules/index.ts";
 export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts";
@@ -95,6 +96,7 @@ export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
 export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-version/index.ts";
 export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
 export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
+export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
 export { createOriginCompositionRoutesFor } from "./origin-composition/index.ts";
 export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
@@ -152,6 +154,7 @@ export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
 export { createTeacherEditorRoutesFor } from "./teacher-editor/index.ts";
 export { createRevisionPlanMarksRoutesFor } from "./revision-plan-marks/index.ts";
 export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
+export { createLektaEditorRepairRoutesFor } from "./lekta-editor-repair/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,

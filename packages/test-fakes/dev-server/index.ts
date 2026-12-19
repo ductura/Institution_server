@@ -79,6 +79,7 @@ import { WORK_RUBRIC_HANDLERS } from "./work-rubric-routes.ts";
 import { MILESTONE_TEMPLATE_HANDLERS } from "./milestone-template-routes.ts";
 import { WORK_TEMPLATE_HANDLERS } from "./work-template-routes.ts";
 import { ASSIGNMENT_TEMPLATE_HANDLERS } from "./assignment-template-routes.ts";
+import { ASSIGNMENT_TITLE_PAGE_HANDLERS } from "./assignment-title-page-routes.ts";
 import { FORMAT_RULES_HANDLERS } from "./format-rules-routes.ts";
 import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
 import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
@@ -116,6 +117,7 @@ import { NETWORK_TOOLS_HANDLERS } from "./network-tools-routes.ts";
 import { FEEDBACK_SNIPPET_HANDLERS } from "./feedback-snippets-routes.ts";
 import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
 import { LEKTA_FACULTY_REQUEST_HANDLERS } from "./lekta-faculty-requests-routes.ts";
+import { LEKTA_EDITOR_REPAIR_HANDLERS } from "./lekta-editor-repair-routes.ts";
 import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
 import { STUDIO_ASSESSMENT_HANDLERS } from "./studio-assessment-routes.ts";
@@ -138,6 +140,7 @@ import { FACULTY_EXAM_TERM_HANDLERS } from "./faculty-exam-term-routes.ts";
 import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposal-routes.ts";
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
 import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
+import { TEACHER_SECOND_FACTOR_HANDLERS } from "./teacher-second-factor-routes.ts";
 import { INSTITUTION_BRANDING_HANDLERS } from "./institution-branding-routes.ts";
 import { PROFILE_PHOTO_HANDLERS } from "./profile-photo-routes.ts";
 import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
@@ -293,6 +296,7 @@ export const DEV_HANDLERS: Handlers = {
   ...WORK_RUBRIC_HANDLERS,
   ...WORK_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TEMPLATE_HANDLERS,
+  ...ASSIGNMENT_TITLE_PAGE_HANDLERS,
   ...FORMAT_RULES_HANDLERS,
   ...RETURN_FOR_REVISION_HANDLERS,
   ...SUBMISSION_WITHDRAWAL_HANDLERS,
@@ -337,6 +341,7 @@ export const DEV_HANDLERS: Handlers = {
   ...FEEDBACK_SNIPPET_HANDLERS,
   ...TEACHER_EDITOR_HANDLERS,
   ...LEKTA_FACULTY_REQUEST_HANDLERS,
+  ...LEKTA_EDITOR_REPAIR_HANDLERS,
   ...PRIVATE_NOTE_HANDLERS,
   ...STUDIO_EXCHANGE_HANDLERS,
   ...STUDIO_ASSESSMENT_HANDLERS,
@@ -355,6 +360,7 @@ export const DEV_HANDLERS: Handlers = {
   ...FACULTY_EXAM_TERM_HANDLERS,
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
+  ...TEACHER_SECOND_FACTOR_HANDLERS,
   ...INSTITUTION_CONFIG_HANDLERS,
   ...INSTITUTION_BRANDING_HANDLERS,
   ...PROFILE_PHOTO_HANDLERS,

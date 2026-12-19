@@ -52,6 +52,14 @@ const VectorSchema = closed({
   }),
 });
 
+/**
+ * IDE-2FA-SRV-NASTAVNIK: the name of the vector of the second-factor gate's
+ * refusal on a teacher's route (server/http/second-factor-gate.ts). The gate
+ * answers it before the handler, so a test of the handler alone leaves it out;
+ * second-factor-gate.test.ts and the fake server answer it.
+ */
+export const SECOND_FACTOR_VECTOR = "second-factor-required";
+
 /** The shape of one vectors file. */
 export const VectorFileSchema = closed({
   route: Type.String(),

@@ -8,6 +8,7 @@ import { connect } from "node:net";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SECOND_FACTOR_VECTOR } from "../contracts/index.ts";
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { type Running, startServer } from "./start.ts";
@@ -27,7 +28,7 @@ const VECTORS = (
       "utf8",
     ),
   ) as { vectors: Vector[] }
-).vectors;
+).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const ORIGIN = "https://ductura.example.invalid";
 const PATH = "/api/v1/teacher/fast-path";
 const SUMMARY = VECTORS.find((v) => v.name === "students")!;

@@ -3256,6 +3256,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },
   },
+  // LM-POPRAVI-SRV: the operator account stands in for the application administrator.
+  "app-admin.lekta-editor-repair.get": {
+    request: { path: "/api/v1/app-admin/lekta-editor-repair", as: "operater" },
+  },
+  "app-admin.lekta-editor-repair.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/app-admin/lekta-editor-repair/demo-fakultet",
+      as: "operater",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "lekta.editor-repair.get": { request: { path: "/api/v1/lekta/editor-repair", as: "student" } },
   // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
   "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
@@ -3624,6 +3638,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/template`, as: "student" },
+  },
+  "student.assignment-title-page.get": {
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
   },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },
@@ -4897,6 +4914,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.assistant-setting.get": {
     request: { path: "/api/v1/institution/assistant-setting", as: "administrator" },
+  },
+  "institution.teacher-second-factor.get": {
+    request: { path: "/api/v1/institution/teacher-two-step", as: "administrator" },
+  },
+  "institution.teacher-second-factor.put": {
+    request: {
+      path: "/api/v1/institution/teacher-two-step",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { required: true },
+    },
   },
   "institution.faculty-rules.post": {
     request: {

@@ -535,6 +535,39 @@
           "requestId": "00000000-0000-4000-8000-000000002a4d"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-mentorstvo",
+          "recordId": "00000000-0000-4000-8000-00000000a7b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-nastavnik-0000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "text": "Dopuniti poglavlje o metodi primjerom."
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f307b",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

@@ -30,6 +30,8 @@ const NOW = Date.UTC(2026, 11, 18, 9, 0, 0);
 const NOW_CODE = totpCode(SECRET, totpStep(NOW));
 const STATUS = {
   required: true,
+  adminRequired: true,
+  teacherRequired: false,
   totp: "active",
   webauthn: false,
   confirmed: false,
@@ -160,7 +162,15 @@ describe("GET /api/v1/auth/second-factor", () => {
     await start();
     const got = await send("GET", "/api/v1/auth/second-factor");
     expect(got.status).toBe(200);
-    expect(JSON.parse(got.body)).toEqual(STATUS);
+    // Which requirement applies is never published.
+    expect(JSON.parse(got.body)).toEqual({
+      required: true,
+      totp: "active",
+      webauthn: false,
+      confirmed: false,
+      recoveryCodesLeft: 10,
+      locked: false,
+    });
     expect((await send("GET", "/api/v1/auth/second-factor", undefined, "")).status).toBe(401);
   });
 });

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { SECOND_FACTOR_VECTOR } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
@@ -43,7 +44,7 @@ const VECTORS = (
       "utf8",
     ),
   ) as { vectors: Vector[] }
-).vectors;
+).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const COOKIE = { cookie: "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001" };
 const BLOCK = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
 

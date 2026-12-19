@@ -157,6 +157,7 @@ import {
   workDrawingRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
+  teacherSecondFactorRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
@@ -192,6 +193,7 @@ import {
   milestoneTemplateRoutes,
   workTemplateRoutes,
   assignmentTemplateRoutes,
+  assignmentTitlePageRoutes,
   formatRulesRoutes,
   workRulesRoutes,
   workProfileRoutes,
@@ -208,6 +210,7 @@ import {
   appAdminRoutes,
   feedbackSnippetRoutes,
   lektaFacultyRequestRoutes,
+  lektaEditorRepairRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -357,6 +360,17 @@ export {
   LektaFacultyRequestList,
   appAdminLektaFacultyRequestsGet,
   lektaFacultyRequestsPost,
+} from "./routes/index.ts";
+// LM-POPRAVI-SRV: Lekta's repair in the editor, for server/http/lekta-editor-repair.
+export {
+  LEKTA_EDITOR_REPAIR_LIST_MAX,
+  LektaEditorRepairFaculty,
+  LektaEditorRepairInput,
+  LektaEditorRepairList,
+  LektaEditorRepairState,
+  appAdminLektaEditorRepairGet,
+  appAdminLektaEditorRepairPut,
+  lektaEditorRepairGet,
 } from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
@@ -701,6 +715,8 @@ export {
   workTemplateRoutes,
   AssignmentTemplateInput,
   assignmentTemplateRoutes,
+  assignmentTitlePageRoutes,
+  studentAssignmentTitlePageGet,
   FormatRules,
   formatRulesRoutes,
   studentAssignmentFormatRulesGet,
@@ -1047,6 +1063,7 @@ export {
 export * from "./schema/index.ts";
 export {
   checkVectors,
+  SECOND_FACTOR_VECTOR,
   VectorFileSchema,
   type SchemaCheck,
   type Vector,
@@ -1101,6 +1118,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...declarationQuestionRoutes,
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
+  ...teacherSecondFactorRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
@@ -1238,6 +1256,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...milestoneTemplateRoutes,
   ...workTemplateRoutes,
   ...assignmentTemplateRoutes,
+  ...assignmentTitlePageRoutes,
   ...formatRulesRoutes,
   ...workRulesRoutes,
   ...workProfileRoutes,
@@ -1254,6 +1273,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...appAdminRoutes,
   ...feedbackSnippetRoutes,
   ...lektaFacultyRequestRoutes,
+  ...lektaEditorRepairRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,

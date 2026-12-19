@@ -98,6 +98,33 @@
           "requestId": "00000000-0000-4000-8000-0000000dc014"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001",
+          "versionId": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30ad",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

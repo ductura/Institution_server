@@ -275,6 +275,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'student_affiliation', '297-student-affiliation.sql'),
     ('identity', 'student_study_status', '346-student-study-status.sql'),
     ('identity', 'teacher_eligibility', '024-teacher-eligibility.sql'),
+    ('identity', 'teacher_second_factor_event', '397-teacher-second-factor-setting.sql'),
+    ('identity', 'teacher_second_factor_setting', '397-teacher-second-factor-setting.sql'),
     ('identity', 'totp_credential', '390-totp-second-factor.sql'),
     ('identity', 'totp_recovery_code', '390-totp-second-factor.sql'),
     ('identity', 'user_account', '020-identity-session.sql'),
@@ -390,6 +392,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'feedback_snippet', '030-institution-access-matrix.sql'),
     ('institution', 'lekta_faculty_request', '030-institution-access-matrix.sql'),
     ('institution', 'lekta_faculty_request_quota', '030-institution-access-matrix.sql'),
+    ('institution', 'lekta_editor_repair', '030-institution-access-matrix.sql'),
     ('institution', 'submission_withdrawal_setting', '030-institution-access-matrix.sql'),
     ('institution', 'team_substitution', '030-institution-access-matrix.sql'),
     ('institution', 'thesis_form', '030-institution-access-matrix.sql'),
@@ -460,7 +463,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 364, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 367, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
