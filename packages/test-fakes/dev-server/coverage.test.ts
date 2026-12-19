@@ -3625,6 +3625,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/template`, as: "student" },
   },
+  "student.assignment-title-page.get": {
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
+  },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },
   },
