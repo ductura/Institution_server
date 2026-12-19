@@ -66,7 +66,7 @@ export type SecondFactorStatus = {
   readonly adminRequired: boolean;
   /**
    * A teacher (role in force) of an institution that requires the factor of
-   * its teachers (IDE-2FA-SRV-NASTAVNIK, 20261225430000); never published.
+   * its teachers (IDE-2FA-SRV-NASTAVNIK, 20261225480000); never published.
    */
   readonly teacherRequired: boolean;
   readonly totp: "active" | "pending" | "none";

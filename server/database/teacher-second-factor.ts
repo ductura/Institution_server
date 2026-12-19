@@ -1,5 +1,5 @@
 // IDE-2FA-SRV-NASTAVNIK: the database port of the institution setting "teachers
-// must use two-step sign-in" (20261225430000: app.teacher_second_factor_read,
+// must use two-step sign-in" (20261225480000: app.teacher_second_factor_read,
 // app.teacher_second_factor_put). One withActor transaction over one RPC, which
 // decides who may: only a confirmed administrator of the institution (ZD403
 // otherwise). ZD401 is unauthenticated, ZD422 invalid, anything else, and a row
