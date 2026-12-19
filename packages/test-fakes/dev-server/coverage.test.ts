@@ -3625,6 +3625,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/template`, as: "student" },
   },
+  "student.assignment-title-page.get": {
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
+  },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },
   },
@@ -4897,6 +4900,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.assistant-setting.get": {
     request: { path: "/api/v1/institution/assistant-setting", as: "administrator" },
+  },
+  "institution.teacher-second-factor.get": {
+    request: { path: "/api/v1/institution/teacher-two-step", as: "administrator" },
+  },
+  "institution.teacher-second-factor.put": {
+    request: {
+      path: "/api/v1/institution/teacher-two-step",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { required: true },
+    },
   },
   "institution.faculty-rules.post": {
     request: {

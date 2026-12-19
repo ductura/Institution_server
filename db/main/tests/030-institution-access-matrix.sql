@@ -5628,6 +5628,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_session_state()'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
+  -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
+  -- states and the trail are in 397-teacher-second-factor-setting.sql.
+  ('app.teacher_second_factor_read()'), ('app.teacher_second_factor_put(boolean)'),
   ('app.my_institution_onboarding(integer)'),
   -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
   -- 334-infrastructure-permission.sql; the refusals of every other account are above.
@@ -6087,7 +6090,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- TIM-ROK-IZNIMKA-SRV: every role, relation, team, input and institution cell is in 356-team-deadline-grant.sql.
   ('institution.grant_team_deadline(uuid,uuid,text,timestamp with time zone,text)'), ('institution.team_deadline_grants(uuid)'),
   -- NTE-KLG-1-SRV: the course teacher, the owner, a classmate, another institution and no session in 415-teacher-course-work-activity.sql.
-  ('app.assignment_work_activity(uuid)');
+  ('app.assignment_work_activity(uuid)'),
+  -- ED-POCETNI-PAPIR-SRV: every role, relation, input and institution cell is in 417-assignment-title-page.sql.
+  ('app.read_assignment_title_page(uuid)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

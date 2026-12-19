@@ -594,6 +594,41 @@
           "requestId": "00000000-0000-4000-8000-00207410200f"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "body": {
+          "action": "plan",
+          "round": 1,
+          "after": 0,
+          "items": ["Ponoviti metodu", "Pripremiti odgovor o uzorku"]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3036",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

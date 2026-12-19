@@ -367,6 +367,11 @@ export const SERVER_SOURCES: Readonly<
   // IDE-2FA-SRV: TOTP, the second factor of teachers and administrators of an
   // AAI@EduHr session (D-297); Ductus has no such route.
   "app/api/auth/second-factor/route.ts": { methods: ["GET"], source: WEBAUTHN_SOURCE },
+  // IDE-2FA-SRV-NASTAVNIK: the institution setting that asks teachers for two-step sign-in.
+  "app/api/institution/teacher-two-step/route.ts": {
+    methods: ["GET", "PUT"],
+    source: WEBAUTHN_SOURCE,
+  },
   "app/api/auth/totp/enrolment/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   "app/api/auth/totp/enrolment/confirm/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
   "app/api/auth/totp/verify/route.ts": { methods: ["POST"], source: WEBAUTHN_SOURCE },
@@ -2172,6 +2177,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/template/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147483503",
+  },
+  // ED-POCETNI-PAPIR-SRV: the title page of the student's own work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/title-page/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
   },
   // SRV-V17-FORMAT-RULES (val 17): the format rules of an assignment for the check before submission; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/format-rules/route.ts": {

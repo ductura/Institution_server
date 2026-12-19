@@ -173,23 +173,169 @@ export function needsSecondFactorRoute(route: Pick<RouteContract, "access" | "id
   );
 }
 
+/** The accesses of a teacher's route (course, mentor, or a work's owner or its teacher). */
+const TEACHER_ACCESS: ReadonlySet<Access> = new Set<Access>([
+  "teacher",
+  "course_teacher",
+  "mentor_teacher",
+  "owner_or_course_teacher",
+  "owner_or_mentor",
+]);
+
+/**
+ * Routes declared signed_in that give a teacher or a mentor content of
+ * students or of their course: the course's action record, the download of a
+ * supervised work, the practice placements, entries and signoffs of mentored
+ * students, the teacher's notifications of works, objections, deadline
+ * requests, messages and slots, and mentor substitutions. The teacher setting
+ * gates them as it gates the routes of a teacher's access; it asks for the
+ * factor only of a confirmed teacher while the setting is ON, so a student is
+ * answered as before. Every other signed_in route whose contract names a
+ * teacher, a teaching team, a course, staff or a mentor, and every route of
+ * SIGNED_IN_ADMIN_ROUTE_IDS, is in SIGNED_IN_TEACHER_EXEMPT with its reason
+ * (second-factor-gate.test.ts; private findings 133 and 134).
+ */
+export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "teacher.course-action-log.get",
+  "work.export-pdf.get",
+  "practice.placements.get",
+  "practice.entries.get",
+  "practice.signoffs.get",
+  "notifications.work-events.list.get",
+  "notifications.assessment-objections.list.get",
+  "notifications.deadline-requests.list.get",
+  "notifications.messages-and-slots.list.get",
+  "course.weekly-plan-material.get",
+  // Also administrator's routes (SIGNED_IN_ADMIN_ROUTE_IDS) that a course's
+  // teaching team uses too: either setting asks.
+  "mentorship.substitutions.get",
+  "mentorship.substitution-end.post",
+  "settings.values.get",
+  "settings.values.put",
+  "support.problem-reports.get",
+  "support.problem-report-status.post",
+]);
+
+/**
+ * signed_in routes whose contract names a teacher or a mentor and that the
+ * teacher setting leaves open, each with why. A new such route must join one
+ * of the two lists.
+ */
+export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
+  ["auth.totp-enrolment.post", "enrolling the factor itself"],
+  ["teacher.access.get", "whether the teacher pages may open; no content"],
+  ["profile.staff-affiliation.get", "the caller's own staff affiliation"],
+  ["profile.upcoming-deadlines.get", "the caller's own deadlines as a student"],
+  ["push.preferences.get", "the caller's own push switches"],
+  ["push.preferences.put", "the caller's own push switches"],
+  ["notifications.archive.post", "the caller's own notification, already read through a list"],
+  ["notifications.restore.post", "the caller's own notification, already read through a list"],
+  ["notifications.snooze.post", "the caller's own notification, already read through a list"],
+  [
+    "notifications.institution-announcements.list.get",
+    "the institution's announcements, the same for every account it names",
+  ],
+  ["student.my-assignments.get", "the caller's own assignments as a student"],
+  ["student.assignment-progress.get", "the caller's own works as a student"],
+  ["student.mentored-assignments.get", "the caller's own mentored works as a student"],
+  ["student.archive.get", "the caller's own works as a student"],
+  ["student.materials.list.get", "the materials of the caller's own courses as a student"],
+  ["mentorship.mentor-changes.list.get", "the student's own notifications"],
+  ["mentorship.substitute-notices.list.get", "the student's own notifications"],
+  ["notifications.mentorship-opened.list.get", "the student's own notifications"],
+  ["notifications.returned-for-revision.list.get", "the student's own notifications"],
+  ["notifications.course-announcements.list.get", "the student's own notifications"],
+  ["infrastructure.permission.get", "not a teacher's read; the administrator's gate covers it"],
+  ["app-admin.me.get", "the application administrator, an account outside the institution"],
+  ["profile.isvu-sync.get", "the caller's own ISVU sync state"],
+  ["student.assignments.get", "the caller's own assignments as a student"],
+  ["student.enrollments.get", "the caller's own courses as a student"],
+  ["student.enrollments.post", "the caller's own enrolment as a student"],
+  ["institution.enrollments.post", "the caller's own enrolment as a student"],
+  ["notifications.questionnaires.list.get", "the student's own notifications"],
+  ["student.action-log.get", "the record about the caller's own account"],
+  ["ops.action-log.get", "the operator, with its own security-key check"],
+  ["institution.action-log.get", "an administrator only; the administrator's gate covers it"],
+  [
+    "institution.action-log-export.get",
+    "an administrator only; the administrator's gate covers it",
+  ],
+  [
+    "institution.student-data-exports.get",
+    "a clerk or an administrator, else the caller's own; the administrator's gate covers it",
+  ],
+  [
+    "institution.student-data-export-students.get",
+    "a clerk or an administrator, else the caller's own; the administrator's gate covers it",
+  ],
+  ["institution.thesis-forms.get", "the faculty's published forms, the same for every account"],
+  ["support.network-tools.get", "a network engineer or an administrator, not a teacher"],
+  ["support.network-tool-runs.post", "a network engineer or an administrator, not a teacher"],
+  ["infrastructure.metrics.get", "a network engineer or an administrator, not a teacher"],
+]);
+
+/**
+ * Teacher routes the teacher setting gates with their own refusal, not a
+ * problem body: evidence.replay.post answers {status: "forbidden"},
+ * {status: "unauthenticated"} and {status: "unavailable", stage: "context"}
+ * (server/http/second-factor-gate.ts), so its contract keeps its own 403.
+ */
+export const TEACHER_ROUTE_IDS_OWN_REFUSAL: ReadonlySet<string> = new Set(["evidence.replay.post"]);
+
+/** Whether the teacher setting gates a route of this access and id at all. */
+function teacherSettingCovers(route: Pick<RouteContract, "access" | "id">): boolean {
+  return (
+    TEACHER_ACCESS.has(route.access) ||
+    (route.access === "signed_in" && SIGNED_IN_TEACHER_ROUTE_IDS.has(route.id))
+  );
+}
+
+/**
+ * Whether the teacher setting ("teachers must use two-step sign-in") gates a
+ * route of this access and id with the route's 403 forbidden and its reason:
+ * a teacher's route or one of SIGNED_IN_TEACHER_ROUTE_IDS, but not one of
+ * TEACHER_ROUTE_IDS_OWN_REFUSAL. The gate asks for the factor only while the
+ * institution has the setting ON and the account is a confirmed teacher.
+ */
+export function needsTeacherSecondFactorRoute(
+  route: Pick<RouteContract, "access" | "id">,
+): boolean {
+  return teacherSettingCovers(route) && !TEACHER_ROUTE_IDS_OWN_REFUSAL.has(route.id);
+}
+
+/** Whether the teacher setting gates a route with its own refusal (TEACHER_ROUTE_IDS_OWN_REFUSAL). */
+export function needsTeacherSecondFactorOwnRefusal(
+  route: Pick<RouteContract, "access" | "id">,
+): boolean {
+  return teacherSettingCovers(route) && TEACHER_ROUTE_IDS_OWN_REFUSAL.has(route.id);
+}
+
+function isPlainForbidden(e: ErrorSpec): boolean {
+  return (
+    e.status === 403 &&
+    e.code === "forbidden" &&
+    JSON.stringify(e.body) === JSON.stringify(errorBody("forbidden", 403))
+  );
+}
+
 /**
  * A route contract as written. A route the second-factor gate covers (an
  * institution administrator's route, or one of SIGNED_IN_ADMIN_ROUTE_IDS) gets
  * ADMIN_FORBIDDEN in place of its plain 403 forbidden, so every such route
  * declares the second-factor reason its gate may answer (server/http/second-factor-gate.ts).
+ * A teacher's route (needsTeacherSecondFactorRoute) gets it the same way.
  */
 export function defineRoute<const R extends RouteContract>(route: R): R {
-  if (!needsSecondFactorRoute(route)) return route;
+  if (!needsSecondFactorRoute(route) && !needsTeacherSecondFactorRoute(route)) return route;
   const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
   // A route that declared no 403 forbidden gains ADMIN_FORBIDDEN: the one 403
   // the contract guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts,
   // the owner's decision of 18 December 2026).
   if (forbidden.length === 0) return { ...route, errors: [...route.errors, ADMIN_FORBIDDEN] };
-  if (
-    forbidden.length !== 1 ||
-    JSON.stringify(forbidden[0]?.body) !== JSON.stringify(errorBody("forbidden", 403))
-  )
+  // A route built from one already defined carries ADMIN_FORBIDDEN already.
+  if (forbidden.length === 1 && forbidden[0] === ADMIN_FORBIDDEN) return route;
+  if (forbidden.length !== 1 || !isPlainForbidden(forbidden[0]!))
     throw new Error(`${route.id}: no single plain 403 forbidden`);
   return {
     ...route,
@@ -262,7 +408,7 @@ export function secondFactorReasonKey(reason: SecondFactorReason): SecondFactorR
   return SECOND_FACTOR_REASONS.find(([code]) => code === reason)![1];
 }
 
-/** The 403 forbidden of an administrator's route, with the optional second-factor reason. */
+/** The 403 forbidden of an administrator's or a teacher's route, with the optional second-factor reason. */
 export const ADMIN_FORBIDDEN: ErrorSpec = {
   status: 403,
   code: "forbidden",
@@ -276,7 +422,7 @@ export const ADMIN_FORBIDDEN: ErrorSpec = {
           SECOND_FACTOR_REASONS.map(([reason]) => Type.Literal(reason)),
           {
             description:
-              "Only for an administrator whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+              "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
           },
         ),
       ),

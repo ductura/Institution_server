@@ -27,6 +27,7 @@ import {
   type MerlinRosterDeps,
   type MerlinRosterRead,
 } from "../../downloads/index.ts";
+import { SECOND_FACTOR_VECTOR } from "../../contracts/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
 
@@ -48,7 +49,7 @@ const vectorsOf = (id: string): Vector[] =>
     JSON.parse(
       readFileSync(new URL(`../../contracts/vectors/${id}.json`, import.meta.url), "utf8"),
     ) as { vectors: Vector[] }
-  ).vectors;
+  ).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const ORIGIN = "https://ductura.example.invalid";
 const A = "00000000-0000-4000-8000-0000000000a1";
 const P = "00000000-0000-4000-8000-0000000000b1";

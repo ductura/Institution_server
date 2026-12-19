@@ -279,6 +279,10 @@ export {
   workTemplateRoutes,
 } from "./work-template.ts";
 export { AssignmentTemplateInput, assignmentTemplateRoutes } from "./assignment-template.ts";
+export {
+  assignmentTitlePageRoutes,
+  studentAssignmentTitlePageGet,
+} from "./assignment-title-page.ts";
 export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
 export {
   LektaProfileId,
@@ -538,6 +542,7 @@ export {
   teacherAssessmentObjectionsGet,
 } from "./assessment-objections.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
+export { teacherSecondFactorRoutes } from "./teacher-second-factor.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
   EXAM_TERM_NAME_MAX,

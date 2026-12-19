@@ -924,6 +924,15 @@ export {
   type AssignmentTemplateSetResult,
   type FrozenAssignmentTemplate,
 } from "./assignment-template/index.ts";
+// ED-POCETNI-PAPIR-SRV: the title page of the student's own work.
+export {
+  createAssignmentTitlePage,
+  titlePageRequiredBy,
+  type AssignmentTitlePage,
+  type AssignmentTitlePageReadResult,
+  type AssignmentTitlePageStore,
+  type TitlePageValues,
+} from "./assignment-title-page/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice.
 export {
   createAddinLinkStore,
@@ -1294,6 +1303,11 @@ export {
   type ThresholdState,
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
+export {
+  createTeacherSecondFactorSetting,
+  TEACHER_SECOND_FACTOR_SQL,
+  type TeacherSecondFactorSetting,
+} from "./teacher-second-factor.ts";
 export {
   createTeacherDefenceQuestions,
   type DefenceQuestion,
