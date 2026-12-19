@@ -11,3 +11,5 @@ export {
   type DocxImportPreviewV4,
 } from "./prepare-v4.ts";
 export { readDocxV4, type DocxReadV4 } from "./read-docx-v4.ts";
+// UVOZ-SLIKA: the pictures of a DOCX and the attachment a stored one gets.
+export type { ExtractedImage, ImageAttachment } from "./convert-v4.ts";

@@ -85,6 +85,19 @@ const fingerprint = (change: Partial<NoticeFingerprintInput>) =>
   noticeFingerprint({ ...BASE, ...change });
 
 describe("notice fingerprint (DAN-306)", () => {
+  it("binds the working-grade notice to template 2 while keeping template 1 reproducible", async () => {
+    const current = { ...BASE, templateVersion: NOTICE_TEMPLATE_VERSION };
+    expect(NOTICE_TEMPLATE_VERSION).toBe(2);
+    expect(canonicalizeJcs(noticeFingerprintPayload(current))).toBe(
+      BASE_CANONICAL.replace('"templateVersion":1', '"templateVersion":2'),
+    );
+    // Independently calculated from the canonical UTF-8 bytes; shared with the web test.
+    expect(await noticeFingerprint(current)).toBe(
+      "5679692eabf6343babc36a6a26ac6639ee28034a02535f21ebbcb189f4366a77",
+    );
+    expect(await noticeFingerprint(BASE)).toBe(GOLDEN_BASE);
+  });
+
   it("A2: matches the golden vectors, and the SQL test holds the same ones", async () => {
     expect(canonicalizeJcs(noticeFingerprintPayload(BASE))).toBe(BASE_CANONICAL);
     expect(await noticeFingerprint(BASE)).toBe(GOLDEN_BASE);
@@ -241,7 +254,7 @@ describe("notice fingerprint (DAN-306)", () => {
       [...new Set([...shown, "aiPolicy", "templateVersion"])].sort(),
     );
     expect(Object.keys(noticeFingerprintPayload(BASE))).toEqual([...NOTICE_FINGERPRINT_FIELDS]);
-    expect(NOTICE_TEMPLATE_VERSION).toBe(1);
+    expect(NOTICE_TEMPLATE_VERSION).toBe(2);
   });
 
   it("A11, A12: the privacy notice, the course name and the course AI rule do not enter the fingerprint", async () => {

@@ -41,6 +41,7 @@ import {
   buildExportModel,
   createSnapshotPdf,
   renderDocx,
+  texToOmml,
   type ExportLabels,
 } from "../../downloads/index.ts";
 
@@ -215,7 +216,18 @@ const LABELS: ExportLabels = {
 // anything else is reported instead of skipped, so no element hides text.
 
 /** `note`: the number of the Word footnote a reference run points at; such a run has no text. */
-type DocxRun = { readonly text: string; readonly lang?: string; readonly note?: number };
+/**
+ * `equation`: the run is a Word equation (OMML, SRV form-omml-izvoz-srv), not text; such a run
+ * has no text here, as the LaTeX source is not in the DOCX, only the equation built from it.
+ */
+type DocxRun = {
+  readonly text: string;
+  readonly lang?: string;
+  readonly note?: number;
+  readonly equation?: true;
+  /** The characters the equation shows, for a channel that prints it as text (the PDF). */
+  readonly shown?: string;
+};
 type DocxParagraph = {
   readonly style?: string;
   readonly pageBreak: boolean;
@@ -297,6 +309,12 @@ function runOf(inner: string): { run: DocxRun; pageBreak: boolean } {
   const props = /^<w:rPr>(.*?)<\/w:rPr>/s.exec(inner);
   const lang = props ? /<w:lang w:val="([^"]*)"\/>/.exec(props[1] ?? "")?.[1] : undefined;
   const content = inner.slice(props ? props[0].length : 0);
+  const equation = /^<w:equation>(.*)<\/w:equation>$/s.exec(content);
+  if (equation)
+    return {
+      run: { text: "", equation: true, shown: unescapeXml(equation[1] ?? "") },
+      pageBreak: false,
+    };
   const reference = NOTE_REFERENCE.exec(content);
   if (reference && props?.[1] === '<w:vertAlign w:val="superscript"/>')
     return { run: { text: "", note: Number(reference[1]) }, pageBreak: false };
@@ -337,7 +355,13 @@ function docxParagraphs(docx: Uint8Array): DocxParagraph[] {
     const style = /^<w:pPr>.*?<w:pStyle w:val="([^"]*)"\/>.*?<\/w:pPr>/s.exec(inner)?.[1];
     const content = inner
       .replace(/^<w:pPr>.*?<\/w:pPr>/s, "")
-      .replace(/<\/?w:hyperlink[^>]*>/g, "");
+      .replace(/<\/?w:hyperlink[^>]*>/g, "")
+      // An equation stands between the runs; it is read as one run of its own.
+      .replace(
+        /<m:oMath>(.*?)<\/m:oMath>/gs,
+        (_, body: string) =>
+          `<w:r><w:equation>${[...body.matchAll(/<m:t[^>]*>(.*?)<\/m:t>/gs)].map((t) => t[1]).join("")}</w:equation></w:r>`,
+      );
     const runs: DocxRun[] = [];
     let pageBreak = false;
     const run = /<w:r>(.*?)<\/w:r>/gsy;
@@ -471,7 +495,8 @@ function readInline(
     } else if (child.type === "text") {
       const lang = child.marks.find((mark) => typeof mark !== "string" && mark.type === "lang");
       runs.push({ text: child.text, ...(lang && "lang" in lang ? { lang: lang.lang } : {}) });
-    } else if (child.type === "inlineFormula") runs.push({ text: child.tex });
+    } else if (child.type === "inlineFormula")
+      runs.push({ text: "", equation: true, shown: shownOf(child.tex) });
     else if (child.type === "footnote") {
       reading.notes.push(child.text);
       runs.push({ text: "", note: reading.notes.length });
@@ -613,11 +638,43 @@ function coverOf(snapshot: ExportSnapshot): Expected[] {
 }
 
 const sameRun = (a: DocxRun | undefined, b: DocxRun | undefined): boolean =>
-  a !== undefined && b !== undefined && a.text === b.text && a.lang === b.lang && a.note === b.note;
+  a !== undefined &&
+  b !== undefined &&
+  a.text === b.text &&
+  a.lang === b.lang &&
+  a.note === b.note &&
+  a.equation === b.equation &&
+  a.shown === b.shown;
 
 /** A block formula prints as its TeX, a tab and its number in brackets (degraded). */
 function formulaLine(tex: string, text: string): boolean {
   return text.startsWith(`${tex}\t(`) && /^\d+\)$/u.test(text.slice(tex.length + 2));
+}
+
+/** The characters of the equation the export writes for a TeX source (what Word shows). */
+function shownOf(tex: string): string {
+  const omml = texToOmml(tex, false);
+  if (omml === null) throw new Error(`no equation for ${tex}`);
+  return [...omml.matchAll(/<m:t[^>]*>(.*?)<\/m:t>/gs)]
+    .map((t) => unescapeXml(t[1] ?? ""))
+    .join("");
+}
+
+/**
+ * A block formula is a Word equation between two tabs, then its number in brackets; one that
+ * cannot be converted prints as its TeX (formulaLine).
+ */
+function formulaRuns(tex: string, runs: readonly DocxRun[]): boolean {
+  if (runs.length === 1) return formulaLine(tex, runs[0]!.text);
+  const [a, b, c, d] = runs;
+  return (
+    runs.length === 4 &&
+    a!.text === "\t" &&
+    b!.equation === true &&
+    b!.shown === shownOf(tex) &&
+    c!.text === "\t" &&
+    /^\(\d+\)$/u.test(d!.text)
+  );
 }
 
 /** "<label> <n>." alone, or followed by a space and exactly the author's caption. */
@@ -658,7 +715,7 @@ function matchParagraph(expected: Expected, actual: DocxParagraph): string | und
       ? undefined
       : `${expected.at}: expected ${JSON.stringify(expected.source)}, DOCX has ${show(actual.runs)}`;
   if ("formula" in expected)
-    return actual.runs.length === 1 && formulaLine(expected.formula, actual.runs[0]!.text)
+    return formulaRuns(expected.formula, actual.runs)
       ? undefined
       : `${expected.at}: expected formula ${JSON.stringify(expected.formula)}, DOCX has ${show(actual.runs)}`;
   if (expected.style !== undefined && actual.style !== expected.style)
@@ -890,6 +947,24 @@ if (process.env.PDF_EXPORT_CI === "1") {
     }
     flush();
     const expected = normalize(lines.join("\n"));
+    // A converter prints an equation as text with spacing of its own, so the characters it
+    // shows are cut out of what it printed (white space between them ignored); an equation
+    // that the PDF lost would leave its marker behind, so the expected text has none.
+    const shown = docxParagraphs(input.docx).flatMap((p) =>
+      p.runs.flatMap((r) => (r.shown === undefined ? [] : [r.shown])),
+    );
+    const withoutEquations = (text: string) =>
+      shown.reduce(
+        (rest, chars) =>
+          rest.replace(
+            new RegExp(
+              [...chars].map((c) => c.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("\\s*"),
+              "u",
+            ),
+            " ",
+          ),
+        text,
+      );
     const convert = async (docx: Buffer, mode: "archive" | "plain") => {
       expect(docx).toEqual(Buffer.from(input.docx));
       return (await convertDocx(docx, mode === "archive" ? "pdf-a-2b" : "plain")).pdf;
@@ -932,7 +1007,7 @@ if (process.env.PDF_EXPORT_CI === "1") {
         timeout: 30_000,
       });
       expect(text.status, text.stderr).toBe(0);
-      expect(normalize(text.stdout)).toBe(expected);
+      expect(normalize(withoutEquations(text.stdout))).toBe(expected);
     }
   }, 180_000);
 }
@@ -1106,6 +1181,31 @@ describe("a deliberate difference fails the check (SRV-1512 acceptance 2)", () =
         expect.stringMatching(/^docx node 9 \(codeBlock\) caption: expected caption /u),
       ]);
     }
+  });
+
+  it("in the DOCX: a block or inline equation that is not the author's formula", async () => {
+    const good = await channels();
+    const docx = docxOf(good.snapshot, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) => (b.kind === "formula" ? { ...b, tex: "V = a + b + h" } : b)),
+    }));
+    expect(await compareDisplayChannels({ ...good, docx })).toEqual([
+      expect.stringMatching(/^docx node 6 \(formula\): expected formula /u),
+    ]);
+    const inline = docxOf(good.snapshot, (m) => ({
+      ...m,
+      blocks: m.blocks.map((b) =>
+        b.kind === "paragraph"
+          ? {
+              ...b,
+              runs: b.runs.map((r) =>
+                r.formula === undefined ? r : { ...r, formula: "C:N \\approx 31" },
+              ),
+            }
+          : b,
+      ),
+    }));
+    expect(await compareDisplayChannels({ ...good, docx: inline })).not.toEqual([]);
   });
 
   it("in the DOCX bytes: an archive cut before its central directory", async () => {

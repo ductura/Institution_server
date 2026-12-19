@@ -2055,6 +2055,29 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
+  "institution.person-offboarding.post": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.teacher2}/offboarding`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: { reason: "Izmisljeni odlazak s ustanove." },
+    },
+  },
+  // PRISTUP-ROK-SRV: the administrator gives the second teacher's role an end date.
+  "institution.role-expiry.post": {
+    request: {
+      path: `/api/v1/institution/admin/people/${IDS.teacher2}/roles/teacher/expiry`,
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        expiresAt: "2099-02-28T23:00:00.000Z",
+        reason: "Izmisljena zamjena do kraja semestra.",
+      },
+    },
+  },
   "institution.student-removal.post": {
     request: { path: `${C}/students/${IDS.student}/removal`, as: "nastavnik", body: {} },
   },
@@ -2925,6 +2948,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "institution.access-list.get": {
+    request: { path: "/api/v1/institution/access-list", as: "administrator" },
+  },
+  "institution.access-list-export.get": {
+    request: { path: "/api/v1/institution/access-list/export?format=csv", as: "administrator" },
+  },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
   "support.network-tool-runs.post": {
@@ -3784,6 +3813,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {
         revision: 4,
         segments: [{ blockId: FAKE_ORIGIN_SEGMENTS[0]!.blockId, start: 0, end: 40, kind: "typed" }],
+        // PODRIJETLO-LEKTA-SRV: a Lekta change of the revision, recorded with its ranges.
+        lektaEdits: [
+          { blockId: FAKE_ORIGIN_SEGMENTS[0]!.blockId, start: 4, end: 9, before: "kuca" },
+        ],
       },
     },
   },
@@ -3904,6 +3937,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.export.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export?format=docx`, as: "nastavnik" },
+  },
+  // IZVOZ-ODT-SRV: the same invented work as the DOCX, so the ODT is an answer, not a 404.
+  "work.export-odt.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { path: `/api/v1/works/${IDS.document}/export/odt`, as: "nastavnik" },
   },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
@@ -4270,6 +4308,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   // UVOZ-DOCX-FUSNOTE-SRV: the same file read as document v4 for review.
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
+  "work.imports.preview-images.post": {
+    request: { ...POST_IMPORT, path: `${IMPORTS}/preview-images` },
+  },
   "work.imports.get": {
     before: [POST_IMPORT],
     request: { path: IMPORTS, as: "student" },

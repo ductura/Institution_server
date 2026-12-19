@@ -23,6 +23,7 @@ describe("session states", () => {
       "issuer_removed",
       "operator",
       "superseded",
+      "role_changed",
     ]);
     expect(ENDED_REASONS).toEqual(["logout", "logout_all", "backchannel_logout", "expired"]);
   });

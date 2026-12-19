@@ -84,6 +84,7 @@ describe("scanLocales on locales/", () => {
       "interview-pdf.ts": 21,
       "merlin.ts": 23,
       "work-export.ts": 2,
+      "teacher-questions.ts": 7,
     });
   });
 });
@@ -114,6 +115,7 @@ describe("invariant 1: every leaf is read", () => {
       "interview-pdf.ts": 21,
       "merlin.ts": 23,
       "work-export.ts": 2,
+      "teacher-questions.ts": 7,
     });
   });
 
