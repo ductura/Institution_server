@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10854);
+SELECT plan(10962);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -270,6 +270,8 @@ SELECT bag_eq(
         'conversation', 'conversation_member', 'conversation_message', 'conversation_read',
         -- POST-SRV-PORUKE-UTISAJ: a member's own mute and archive of a conversation; cells in this file and 403-conversation-mute-archive.sql.
         'conversation_member_setting',
+        -- POST-SRV-ODSUTNOST: the away notes shown in a conversation; cells in this file and 410-user-away.sql.
+        'conversation_away_notice',
         -- NF-A-MENTOR-PRIJENOS-SRV: the transfer of a mentor's work; cells in this file and 345-mentorship-transfer.sql.
         'mentorship_transfer', 'mentorship_transfer_item',
         -- NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute; cells in this file and 357-mentor-substitution.sql.
@@ -518,6 +520,8 @@ SELECT bag_eq(
     'conversation_member_setting: conversation_member_setting_read SELECT to ductus_identity',
     'conversation_member_setting: conversation_member_setting_insert INSERT to ductus_identity',
     'conversation_member_setting: conversation_member_setting_update UPDATE to ductus_identity',
+    -- POST-SRV-ODSUTNOST: the away notes shown, only through the definers (410).
+    'conversation_away_notice: conversation_away_notice_owner ALL to ductus_identity',
     'mentorship_transfer: mentorship_transfer_owner ALL to ductus_identity',
     'mentorship_transfer_item: mentorship_transfer_item_owner ALL to ductus_identity',
     'mentor_substitution: mentor_substitution_owner ALL to ductus_identity',
@@ -663,6 +667,8 @@ SELECT bag_eq(
         'conversation: conversation_append_only 27 O', 'conversation: conversation_no_truncate 34 O',
         'conversation_member: conversation_member_append_only 27 O', 'conversation_member: conversation_member_no_truncate 34 O',
         'conversation_message: conversation_message_append_only 27 O', 'conversation_message: conversation_message_no_truncate 34 O',
+        -- POST-SRV-ODSUTNOST: a note shown is never changed or removed.
+        'conversation_away_notice: conversation_away_notice_append_only 27 O', 'conversation_away_notice: conversation_away_notice_no_truncate 34 O',
         -- NF-A-MENTOR-PRIJENOS-SRV: a transfer and its items are append-only.
         'mentorship_transfer: mentorship_transfer_append_only 27 O', 'mentorship_transfer: mentorship_transfer_no_truncate 34 O',
         'mentorship_transfer_item: mentorship_transfer_item_append_only 27 O', 'mentorship_transfer_item: mentorship_transfer_item_no_truncate 34 O',
@@ -1234,6 +1240,10 @@ SELECT bag_eq(
     'mute_conversation(p_conversation_id uuid, p_duration text) definer app',
     'archive_conversation(p_conversation_id uuid, p_archived boolean) definer app',
     'my_conversation_settings(p_conversation_ids uuid[]) definer app',
+    -- POST-SRV-ODSUTNOST: the away note and who of the others is away (410-user-away.sql).
+    'is_away_note(p_text text)',
+    'my_conversation_away(p_conversation_ids uuid[]) definer app',
+    'conversation_away_notices(p_conversation_id uuid, p_message_ids uuid[]) definer app',
     -- POST-SRV-PORUKE-POSTAVKE: who may start a conversation, by messages.allow_from (405-conversation-allow-from.sql).
     'conversation_opening_allowed(p_sender uuid, p_recipient uuid)',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
@@ -4074,6 +4084,26 @@ FROM (VALUES
   ('ana', '1'), ('vesna', '1'), ('dora', '0'), ('iva', '0'), ('marko', '0'), ('boris', '0'),
   ('nina', '0'), ('petra', '0'), ('tomo', '0'), ('lea', '0'), ('anon', 'ZD401')
 ) AS c (actor, result);
+-- POST-SRV-ODSUTNOST: the away state of the other members and the notes shown, for a member only;
+-- nobody of the fixture is away here. The rest is in 410-user-away.sql.
+SELECT is(
+  split_part(pg_temp.ask(c.actor,
+    'SELECT count(*)::text FROM institution.my_conversation_away(ARRAY[{conv1}]::uuid[])'), ':', 1),
+  c.result, format('POST-SRV-ODSUTNOST: %s reads who is away in the conversation of Ana and Vesna: %s',
+                   c.actor, c.result))
+FROM (VALUES
+  ('ana', '0'), ('vesna', '0'), ('dora', '0'), ('iva', '0'), ('marko', '0'), ('boris', '0'),
+  ('nina', '0'), ('petra', '0'), ('tomo', '0'), ('lea', '0'), ('anon', 'ZD401')
+) AS c (actor, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor,
+    $q$ SELECT count(*)::text FROM institution.conversation_away_notices({conv1}, '{}') $q$), ':', 1),
+  c.result, format('POST-SRV-ODSUTNOST: %s reads the away notes of the conversation of Ana and Vesna: %s',
+                   c.actor, c.result))
+FROM (VALUES
+  ('ana', '0'), ('vesna', '0'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
+  ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
 
 -- 1i2f2. POST-SRV-PORUKE-POSTAVKE: the recipient's messages.allow_from (institution,
 -- courses_and_mentors, staff) decides who may start a conversation with them; a refused sender reads
@@ -4692,13 +4722,13 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus',
                         'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'isvu_grade_export',
                         'conversation', 'conversation_member', 'conversation_message', 'conversation_read',
-                        'conversation_member_setting'])
+                        'conversation_member_setting', 'conversation_away_notice'])
                         WITH ORDINALITY AS t (tbl, n)
 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS o (op, n);
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'team_deadline_grant', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read', 'conversation_member_setting') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'team_deadline_grant', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read', 'conversation_member_setting', 'conversation_away_notice') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -5333,6 +5363,23 @@ ORDER BY a.k;
 SELECT is(pg_temp.ask(a.actor, $$ SELECT identity.set_my_presence('busy') $$),
   CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'busy' END,
   format('F4S-PRISTUP: identity.set_my_presence, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
+-- 8b2a. 410-user-away.sql (POST-SRV-ODSUTNOST): the away period is each person's own. Every
+-- signed-in person reads none first and then keeps a period that starts tomorrow (so no note is
+-- shown by the cells after this); without a session ZD401.
+SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM identity.my_away()'),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE '0' END,
+  format('F4S-PRISTUP: identity.my_away, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(pg_temp.ask(a.actor, $$ SELECT active::text FROM identity.set_my_away(now() + interval '1 day',
+                                    now() + interval '2 days', 'Izmišljeno: odsutnost.') $$),
+  CASE WHEN a.actor = 'anon' THEN 'ZD401: not authenticated' ELSE 'false' END,
+  format('F4S-PRISTUP: identity.set_my_away, %s', a.actor))
 FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;

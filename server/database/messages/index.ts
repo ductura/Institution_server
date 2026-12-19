@@ -12,7 +12,20 @@
 // POST-SRV-PORUKE-UTISAJ: migration 20261225290000. A member's own mute and archive of a
 // conversation (institution.mute_conversation, archive_conversation), and their state beside every
 // listed conversation (institution.my_conversation_settings, one call per page).
+//
+// POST-SRV-ODSUTNOST: migration 20261225330000. Beside every listed conversation, the other members
+// who are away now (institution.my_conversation_away, one call per page), and beside a page of
+// messages the away notes shown after them (institution.conversation_away_notices, one call per
+// page; never a note about the caller). The caller's own period is ./away.ts.
 import type { ActorTransaction, WithActor } from "../index.ts";
+
+export {
+  createAwayPort,
+  type AwayPeriod,
+  type AwayPort,
+  type AwayResult,
+  type AwayState,
+} from "./away.ts";
 
 export const MESSAGES_PAGE = 50;
 
@@ -39,6 +52,17 @@ export type ConversationRow = {
   readonly mutedUntil: string | null;
   /** The caller archived it (for the caller only). */
   readonly archived: boolean;
+  /** The other members whose away period holds now; never the caller. */
+  readonly awayMemberIds?: readonly string[];
+};
+
+/** The note of an away member, shown after a message of the page. */
+export type ConversationAwayNoticeRow = {
+  readonly messageId: string;
+  readonly userId: string;
+  readonly note: string;
+  readonly endsAt: string;
+  readonly createdAt: string;
 };
 
 /** The caller's own state of one conversation. */
@@ -60,6 +84,8 @@ export type ConversationMessagesPageRead = {
   readonly conversationId: string;
   readonly messages: readonly ConversationMessageRow[];
   readonly nextBefore: string | null;
+  /** The away notes shown after the messages of the page, newest first. */
+  readonly awayNotices?: readonly ConversationAwayNoticeRow[];
 };
 
 export type ConversationDraft = {
@@ -134,6 +160,11 @@ const MUTE_SQL = `SELECT muted, muted_until AS "mutedUntil", archived
   FROM institution.mute_conversation($1::uuid, $2::text)`;
 const ARCHIVE_SQL = `SELECT muted, muted_until AS "mutedUntil", archived
   FROM institution.archive_conversation($1::uuid, $2::boolean)`;
+const AWAY_MEMBERS_SQL = `SELECT conversation_id AS "conversationId", user_id AS "userId"
+  FROM institution.my_conversation_away($1::uuid[])`;
+const AWAY_NOTICES_SQL = `SELECT message_id AS "messageId", away_user_id AS "userId", note,
+  ends_at AS "endsAt", created_at AS "createdAt"
+  FROM institution.conversation_away_notices($1::uuid, $2::uuid[])`;
 
 type Row = Readonly<Record<string, unknown>>;
 type Tx = ActorTransaction;
@@ -252,11 +283,46 @@ async function conversationsOf(tx: Tx, before: string | null): Promise<Conversat
       settings.set(id, settingOf(id, row));
     }
   }
+  const away = new Map<string, string[]>(ids.map((id) => [id, []]));
+  if (ids.length > 0) {
+    const read = await tx.query<Row>(AWAY_MEMBERS_SQL, [ids]);
+    for (const row of read.rows) {
+      const members = away.get(idOf(row.conversationId));
+      const userId = idOf(row.userId);
+      // Only the conversations asked for, each member once.
+      if (members === undefined || members.includes(userId)) throw invalid();
+      members.push(userId);
+    }
+  }
   const conversations = page.map((c) => {
     const { muted, mutedUntil, archived } = settings.get(c.conversationId) ?? NO_SETTING;
-    return { ...c, muted, mutedUntil, archived };
+    const awayMemberIds = away.get(c.conversationId) ?? [];
+    // Another member of the conversation, never the caller (who is a member too).
+    if (awayMemberIds.some((id) => !c.memberIds.includes(id))) throw invalid();
+    return { ...c, muted, mutedUntil, archived, awayMemberIds };
   });
   return { conversations, nextBefore };
+}
+
+/** The away notes shown after the messages of a page; only notes of those messages. */
+async function awayNoticesOf(
+  tx: Tx,
+  conversationId: string,
+  messageIds: readonly string[],
+): Promise<ConversationAwayNoticeRow[]> {
+  if (messageIds.length === 0) return [];
+  const { rows } = await tx.query<Row>(AWAY_NOTICES_SQL, [conversationId, messageIds]);
+  return rows.map((row) => {
+    const messageId = idOf(row.messageId);
+    if (!messageIds.includes(messageId) || typeof row.note !== "string") throw invalid();
+    return {
+      messageId,
+      userId: idOf(row.userId),
+      note: row.note,
+      endsAt: instantOf(row.endsAt),
+      createdAt: instantOf(row.createdAt),
+    };
+  });
 }
 
 /** Runs one setting call and maps its single row. */
@@ -280,7 +346,12 @@ async function messagesOf(
   const { rows } = await tx.query<Row>(MESSAGES_SQL, [conversationId, before]);
   const all = rows.map((row) => messageOf(conversationId, row));
   const { page, nextBefore } = paged(all, (m) => m.messageId);
-  return { conversationId, messages: page, nextBefore };
+  const awayNotices = await awayNoticesOf(
+    tx,
+    conversationId,
+    page.map((m) => m.messageId),
+  );
+  return { conversationId, messages: page, nextBefore, awayNotices };
 }
 
 /** Finds one conversation of the caller by reading the pages until it is there. */
