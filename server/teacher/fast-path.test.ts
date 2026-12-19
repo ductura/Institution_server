@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InMemoryEvidencePayloadStore } from "../external/storage/in-memory-evidence-payload-store.ts";
 import { readProcessSummary } from "../projection/process-summary-reader.ts";
-import { EDIT_STEP_FORMAT_V1, EDIT_STEP_FORMAT_V4 } from "../domain/document/edit-step.ts";
+import {
+  EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
+} from "../domain/document/edit-step.ts";
 import documentV4Vectors from "../domain/document/golden-vectors-v4.json" with { type: "json" };
 import { headingNode, paragraphNode, textNode, type NodeId } from "../domain/document/schema.ts";
 import { sha256WebCrypto } from "../domain/forensics/crypto.ts";
@@ -42,7 +46,10 @@ const BODY = canonicalizeJcs({
 async function record(
   documentId: string,
   store = new InMemoryEvidencePayloadStore(),
-  transactionFormat: typeof EDIT_STEP_FORMAT_V1 | typeof EDIT_STEP_FORMAT_V4 = EDIT_STEP_FORMAT_V1,
+  transactionFormat:
+    | typeof EDIT_STEP_FORMAT_V1
+    | typeof EDIT_STEP_FORMAT_V4
+    | typeof EDIT_STEP_FORMAT_V5 = EDIT_STEP_FORMAT_V1,
 ) {
   const hash = (n: number) => n.toString(16).padStart(64, "0");
   const hashes: string[] = [];
@@ -220,6 +227,41 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     });
     expect(db.tokens).toStrictEqual([VESNA]);
     expect(db.queries).toStrictEqual([[ASSIGNMENT]]);
+  });
+
+  // ED-OGL-POPISI-SRV-2: v5 is read as v4 (document-schema-v5.md §8), no longer
+  // refused as text_malformed.
+  it("opens a canonical submitted V5 work and projects its text blocks as V4", async () => {
+    const v4 = Buffer.from(documentV4Vectors.documentsV4[0]!.utf8Hex, "hex").toString("utf8");
+    const body = v4.replace('"schemaVersion":4', '"schemaVersion":5');
+    expect(body).toContain('"schemaVersion":5');
+    const { store, hashes } = await record("doc-1", undefined, EDIT_STEP_FORMAT_V5);
+    const db = database([work(1, hashes, { submitted: true, body })]);
+    const { lines, log } = logger();
+    const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+      payloads: store,
+      thresholds: THRESHOLDS,
+      log,
+    });
+    expect(lines).toStrictEqual([]);
+    expect(read).toMatchObject({
+      kind: "ok",
+      students: [
+        {
+          documentId: "doc-1",
+          work: "submitted",
+          record: {
+            blocks: [
+              { kind: "heading", text: "Kompostiranje u gradu" },
+              expect.objectContaining({ kind: "paragraph" }),
+              { kind: "paragraph", text: "Druga inačica." },
+              { kind: "paragraph", text: "def prosjek(xs):\n    return sum(xs) / len(xs)" },
+              { kind: "paragraph", text: "Svaki konačan skup je ograničen." },
+            ],
+          },
+        },
+      ],
+    });
   });
 
   it("gives each student, the text as blocks and the four-line record, in Croatian surname order", async () => {

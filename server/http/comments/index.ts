@@ -30,6 +30,7 @@ import {
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
   type InstitutionEvidencePayloadReader,
 } from "../../external/storage/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -583,6 +584,7 @@ export function createCommentRoutesFor(main: { withActor: WithActor }, deps: Cha
           v2: createEditStepsV1OnV2Replayer(),
           v3: createEditStepsV3Replayer(),
           v4: createEditStepsV4Replayer(),
+          v5: createEditStepsV5Replayer(),
         },
       };
       return {

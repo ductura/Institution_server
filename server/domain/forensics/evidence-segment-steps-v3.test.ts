@@ -59,12 +59,14 @@ function segment(format: string, content: JcsJsonValue[]): Record<string, JcsJso
 const text = { type: "text", text: "A" };
 
 describe("segment step format v3 (SRV-7F)", () => {
-  // SRV-10E added v4 at the end; evidence-segment-steps-v4.test.ts reads it.
-  it("names exactly the formats v1, v3 and v4", () => {
+  // SRV-10E added v4 at the end and ED-OGL-POPISI-SRV-2 v5 after it;
+  // evidence-segment-steps-v4.test.ts reads them.
+  it("names exactly the formats v1, v3, v4 and v5", () => {
     expect(EVIDENCE_TRANSACTION_FORMATS).toEqual([
       EDIT_STEP_FORMAT_V1,
       EDIT_STEP_FORMAT_V3,
       "ductus-edit-steps-v4",
+      "ductus-edit-steps-v5",
     ]);
   });
 

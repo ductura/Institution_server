@@ -15,6 +15,7 @@ import {
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
   EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
   type EvidenceSegment,
   type EvidenceStepReplayerV2,
   findEvidenceBreakV2,
@@ -26,6 +27,7 @@ import {
   REVISION_ZERO_V2_SHA256,
   REVISION_ZERO_V3_JCS,
   REVISION_ZERO_V4_JCS,
+  REVISION_ZERO_V5_JCS,
   verifyCanonicalEvidencePayloadV2,
 } from "../../domain/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
@@ -49,7 +51,7 @@ export const MAX_COMPARE_SEGMENTS = 10_000;
 /** The most stored bytes one comparison reads, counted before each segment is checked. */
 export const MAX_COMPARE_READ_BYTES = 128 * 1024 * 1024;
 
-export type CompareDeps<TV1, TV3, TV2 = unknown, TV4 = unknown> = {
+export type CompareDeps<TV1, TV3, TV2 = unknown, TV4 = unknown, TV5 = unknown> = {
   /** Already bound to the requesting session; decides access and lists the record. */
   readonly source: Pick<ReplaySource, "readSource">;
   /** Storage of every institution; bound here to the institution the source names. */
@@ -59,7 +61,8 @@ export type CompareDeps<TV1, TV3, TV2 = unknown, TV4 = unknown> = {
    * `ductus-edit-steps-v1` over document v1, `ductus-edit-steps-v1` over
    * document v2 (`createEditStepsV1OnV2Replayer`, the one format a work of
    * document v2 records), `ductus-edit-steps-v3` over document v3 and
-   * `ductus-edit-steps-v4` over document v4 (KR-V4-SRV). A record
+   * `ductus-edit-steps-v4` over document v4 (KR-V4-SRV) and
+   * `ductus-edit-steps-v5` over document v5 (ED-OGL-POPISI-SRV-2). A record
    * in a format with no replayer here is `unsupported_format`.
    */
   readonly replayers: {
@@ -67,6 +70,7 @@ export type CompareDeps<TV1, TV3, TV2 = unknown, TV4 = unknown> = {
     readonly v2?: EvidenceStepReplayerV2<TV2> | undefined;
     readonly v3?: EvidenceStepReplayerV2<TV3> | undefined;
     readonly v4?: EvidenceStepReplayerV2<TV4> | undefined;
+    readonly v5?: EvidenceStepReplayerV2<TV5> | undefined;
   };
 };
 
@@ -166,8 +170,8 @@ async function replayTo<TDocument>(
  * another start is a `record_break`, never a guess; every later segment of
  * another format is refused by the replay.
  */
-function replayFor<TV1, TV3, TV2, TV4>(
-  replayers: CompareDeps<TV1, TV3, TV2, TV4>["replayers"],
+function replayFor<TV1, TV3, TV2, TV4, TV5>(
+  replayers: CompareDeps<TV1, TV3, TV2, TV4, TV5>["replayers"],
   first: EvidenceSegment,
   next: NextSegment,
   from: number,
@@ -188,6 +192,9 @@ function replayFor<TV1, TV3, TV2, TV4>(
   if (format === EDIT_STEP_FORMAT_V4 && replayers.v4?.transactionFormat === format) {
     return replayTo(replayers.v4, REVISION_ZERO_V4_JCS, first, next, from, to);
   }
+  if (format === EDIT_STEP_FORMAT_V5 && replayers.v5?.transactionFormat === format) {
+    return replayTo(replayers.v5, REVISION_ZERO_V5_JCS, first, next, from, to);
+  }
   return Promise.resolve<Texts>("unsupported_format");
 }
 
@@ -198,8 +205,8 @@ function replayFor<TV1, TV3, TV2, TV4>(
  * revision beyond the record (after the submission cut too) are `not_found`
  * after access, as for a work that does not exist. Every failure is whole.
  */
-async function readComparison<TV1, TV3, TV2, TV4>(
-  deps: CompareDeps<TV1, TV3, TV2, TV4>,
+async function readComparison<TV1, TV3, TV2, TV4, TV5>(
+  deps: CompareDeps<TV1, TV3, TV2, TV4, TV5>,
   documentId: string,
   from: number,
   to: number,
@@ -261,8 +268,8 @@ async function readComparison<TV1, TV3, TV2, TV4>(
 }
 
 /** The legacy text-block result used by the existing HTTP contracts. */
-export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown>(
-  deps: CompareDeps<TV1, TV3, TV2, TV4>,
+export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown, TV5 = unknown>(
+  deps: CompareDeps<TV1, TV3, TV2, TV4, TV5>,
   documentId: string,
   from: number,
   to: number,
@@ -283,8 +290,14 @@ export async function compareWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown
 }
 
 /** The structured result from verified replay, used by the separate review route. */
-export async function compareStructuredWorkVersions<TV1, TV3, TV2 = unknown, TV4 = unknown>(
-  deps: CompareDeps<TV1, TV3, TV2, TV4>,
+export async function compareStructuredWorkVersions<
+  TV1,
+  TV3,
+  TV2 = unknown,
+  TV4 = unknown,
+  TV5 = unknown,
+>(
+  deps: CompareDeps<TV1, TV3, TV2, TV4, TV5>,
   documentId: string,
   from: number,
   to: number,

@@ -26,6 +26,7 @@ import {
   parseSheetSteps,
   parseSlideSteps,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
   SHEET_STEP_FORMAT_V1,
   sheetRevisionZeroDocument,
   SLIDE_STEP_FORMAT_V1,
@@ -130,7 +131,8 @@ const snake = (row: Record<string, unknown>) =>
 /**
  * `workVersion` stands in for the version the database lane reads from the
  * revision 0 (SRV-10E); since KR-V4-SRV the lane also reads the v4 one, and
- * a test ties the stand-in to it. It still names versions no lane reads (5).
+ * a test ties the stand-in to it; since ED-OGL-POPISI-SRV-2 also v5. It
+ * still names versions no lane reads (6).
  */
 function setup(
   contextRow: Record<string, unknown> = CONTEXT_ROW,
@@ -727,6 +729,94 @@ describe("createEvidenceService().commit by the version of the work, v4", () => 
     ["v3 steps", V3_DOCUMENT, V3_STEPS],
   ])("refuses %s on a work whose revision 0 is v4, storing nothing", async (_, text, format) => {
     const { run, queries, payloads } = setup(CONTEXT_ROW, REVISION_ZERO_V4_SHA256);
+    expect(await run(ending(text, format))).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.some((q) => q.kind === "commit")).toBe(false);
+  });
+});
+
+// ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §9 and §10): v5
+// steps and a v5 snapshot only on a v5 work, and a v5 work takes no other,
+// exactly as v4 (above); the real lane names a work v5 by its v5 revision 0.
+describe("createEvidenceService().commit by the version of the work, v5", () => {
+  const V5_DOCUMENT = canonicalizeJcs({
+    schemaVersion: 5,
+    nodes: [
+      {
+        type: "paragraph",
+        id: "11111111-1111-4111-8111-111111111111",
+        align: "justify",
+        indent: 1,
+        children: [{ type: "text", text: "Izmišljeni odlomak.", marks: ["strike"] }],
+      },
+      {
+        type: "bulletItem",
+        id: "22222222-2222-4222-8222-222222222222",
+        level: 8,
+        children: [],
+      },
+    ],
+    sources: [],
+  });
+  const V4_DOCUMENT = canonicalizeJcs({
+    ...(JSON.parse(V5_DOCUMENT) as Record<string, unknown>),
+    schemaVersion: 4,
+    nodes: [
+      {
+        type: "paragraph",
+        id: "11111111-1111-4111-8111-111111111111",
+        children: [{ type: "text", text: "Izmišljeni odlomak.", marks: [] }],
+      },
+    ],
+  });
+  const ending = (text: string, format: string) => {
+    const hash = createHash("sha256").update(text, "utf8").digest("hex");
+    const events = golden.segment.events.map((event, i, all) =>
+      i === all.length - 1 ? { ...event, afterDocumentHash: hash } : event,
+    );
+    return {
+      segment: segmentWith({
+        finalDocumentHash: hash,
+        events,
+        captureContext: { editorModel: "prosemirror", transactionFormat: format },
+      }),
+      document: new TextEncoder().encode(text),
+    };
+  };
+  const V4_STEPS = "ductus-edit-steps-v4";
+  const V5_STEPS = "ductus-edit-steps-v5";
+
+  it("has a v5 document the domain takes", async () => {
+    const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(V5_DOCUMENT));
+    expect(verified.ok && verified.document.schemaVersion).toBe(5);
+    expect(golden.segment.events.every((e) => parseEditSteps(V5_STEPS, e.steps).ok)).toBe(true);
+  });
+
+  it("takes v5 steps and the v5 snapshot on a v5 work", async () => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, 5);
+    expect((await run(ending(V5_DOCUMENT, V5_STEPS))).status).toBe("stale_base");
+    expect(payloads.putImmutable).toHaveBeenCalledOnce();
+    expect(queries.find((q) => q.kind === "commit")?.values[8]).toBe(V5_DOCUMENT);
+  });
+
+  it("reads a v5 revision 0 as a v5 work and judges it as the stand-in does", async () => {
+    const real = setup(CONTEXT_ROW, REVISION_ZERO_V5_SHA256);
+    const standIn = setup(CONTEXT_ROW, V1_ZERO, 5);
+    const outcome = await real.run(ending(V5_DOCUMENT, V5_STEPS));
+    expect(outcome).toEqual(await standIn.run(ending(V5_DOCUMENT, V5_STEPS)));
+    expect(outcome.status).toBe("stale_base");
+  });
+
+  it.each([
+    ["v5 steps and a v5 snapshot on a v4 work", 4, V5_DOCUMENT, V5_STEPS],
+    ["v4 steps and a v5 snapshot on a v4 work", 4, V5_DOCUMENT, V4_STEPS],
+    ["v5 steps and a v4 snapshot on a v4 work", 4, V4_DOCUMENT, V5_STEPS],
+    ["v4 steps and a v4 snapshot on a v5 work", 5, V4_DOCUMENT, V4_STEPS],
+    ["v4 steps and a v5 snapshot on a v5 work", 5, V5_DOCUMENT, V4_STEPS],
+    ["v5 steps and a v4 snapshot on a v5 work", 5, V4_DOCUMENT, V5_STEPS],
+    ["v5 steps on a work of version 6", 6, V5_DOCUMENT, V5_STEPS],
+  ])("refuses %s as invalid before anything is stored", async (_, version, text, format) => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, version);
     expect(await run(ending(text, format))).toEqual({ status: "invalid" });
     expect(payloads.putImmutable).not.toHaveBeenCalled();
     expect(queries.some((q) => q.kind === "commit")).toBe(false);

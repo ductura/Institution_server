@@ -11,11 +11,13 @@ import {
   REVISION_ZERO_NODE_ID,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
   type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
 import {
   createEditStepsV1Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../server/external/storage/index.ts";
 
 /** What `evidence/open` answers for a work that was just started. */
@@ -54,13 +56,20 @@ export function buildCommitChain(
   const initial = Buffer.from(work.document, "base64").toString("utf8");
   // KR-V4-SRV: a new text work starts at the v4 revision 0 and records
   // ductus-edit-steps-v4; one opened before, at v1, keeps ductus-edit-steps-v1.
+  // ED-OGL-POPISI-SRV-2: one at the v5 revision 0 records ductus-edit-steps-v5.
   const v4 = work.documentHash === REVISION_ZERO_V4_SHA256;
-  if (sha256(initial) !== work.documentHash || !(v4 || work.documentHash === REVISION_ZERO_SHA256))
+  const v5 = work.documentHash === REVISION_ZERO_V5_SHA256;
+  if (
+    sha256(initial) !== work.documentHash ||
+    !(v4 || v5 || work.documentHash === REVISION_ZERO_SHA256)
+  )
     throw new Error("The opened work is not at revision zero.");
   if (texts.length === 0) throw new Error("A chain needs at least one text.");
-  const replayer: EvidenceStepReplayerV2<unknown> = v4
-    ? createEditStepsV4Replayer()
-    : createEditStepsV1Replayer();
+  const replayer: EvidenceStepReplayerV2<unknown> = v5
+    ? createEditStepsV5Replayer()
+    : v4
+      ? createEditStepsV4Replayer()
+      : createEditStepsV1Replayer();
   let document = replayer.load(JSON.parse(initial) as JcsJsonValue);
   let documentHash = work.documentHash;
   let previousSegmentHash: string | null = null;

@@ -213,10 +213,6 @@ export function createLiveRoutes(options: LiveRouteOptions): Route[] {
       if ("hash" in expected && snapshot.document.schemaVersion !== 1) {
         return sendProblem(response, 422, "invalid_document");
       }
-      // No work is v5 yet (document-schema-v5.md §10), so v5 is refused as before v5.
-      if (snapshot.document.schemaVersion === 5) {
-        return sendProblem(response, 422, "invalid_document");
-      }
       try {
         // A teacher's direct edit (SRV-1702): the database allows it only while
         // the student has direct edits on, and records it as the teacher's.

@@ -66,16 +66,18 @@ Blokovi koda, okviri, formule, tablice, slike, unakrsne poveznice i naslovnica p
 
 Čisti potrošači domene čitaju v5 kao v4:
 
-| Potrošač                         | Ishod u v5                                                                                                                                    |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `normalizeDocument`              | kao v4; `align`, `indent` i `level` ostaju bajt-jednaki; spajanje susjednog teksta uspoređuje i `strike`                                      |
-| `documentsEqual`, `contentEqual` | kao v4; obje strane moraju biti iste verzije, pa v4 i v5 nikad nisu jednaki; odsutno nije jednako zadanom (odjeljak 2.2)                      |
-| `textBlocksOf`                   | kao v4; poravnanje, uvlaka i razina ne mijenjaju tekst                                                                                        |
-| `documentWordCount`              | kao v4                                                                                                                                        |
-| `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                            |
-| prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; ruta živi dokument v5 ipak odbija (niže) |
+| Potrošač                         | Ishod u v5                                                                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normalizeDocument`              | kao v4; `align`, `indent` i `level` ostaju bajt-jednaki; spajanje susjednog teksta uspoređuje i `strike`                                     |
+| `documentsEqual`, `contentEqual` | kao v4; obje strane moraju biti iste verzije, pa v4 i v5 nikad nisu jednaki; odsutno nije jednako zadanom (odjeljak 2.2)                     |
+| `textBlocksOf`                   | kao v4; poravnanje, uvlaka i razina ne mijenjaju tekst                                                                                       |
+| `documentWordCount`              | kao v4                                                                                                                                       |
+| `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                           |
+| prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; od PR-a 2 i ruta prima živi dokument v5 |
 
-Svi ostali putevi v5 i dalje odbijaju, kako su odbijali svaku nepoznatu verziju, dok ih ne proširi PR iz odjeljka 11: replay i rekonstrukcija (preslikavanje verzije u replayer vraća „nedostupno”), otvaranje evidencije, prihvat uživo (422 `invalid_document`), prijedlog i prihvaćanje prijedloga nad živim dokumentom v5 (409 `conflict`), brzi put nastavnika, izvoz DOCX-a i PDF-a, Merlin, dijeljenje podrijetla (`unsupported_format`), uvoz. Nijedan od njih v5 ne skraćuje tiho na v4.
+Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5`, revizija nula v5) i rekonstrukcija, provjera lanca i noćna provjera, usporedba verzija, komentari, zapis predaje, riječi po sesiji, otvaranje evidencije (`workSchemaVersion: 5`, bez zaglavlja podcrtanog, kao v4), prihvat uživo, prijedlog i prihvaćanje prijedloga nad živim dokumentom v5, brzi put nastavnika i dodavanje uvezenog dokumenta v4 na kraj rada v5 (rad ostaje v5). Verzija se i dalje uzima iz rada.
+
+I dalje odbijaju, kao prije: izvoz DOCX-a i PDF-a i Merlin (PR 3), dijeljenje podrijetla (`unsupported_format`, kao v4) i uvoz, koji gradi samo v4. Nijedan od njih v5 ne skraćuje tiho na v4.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 
@@ -85,9 +87,9 @@ Format v5 je format v4 (ugovor v4, odjeljak 9) uz ova pravila:
 2. **Razina.** `level` na `bulletItem` i `orderedItem` prima `0` do `8` (ili `null`); izvan raspona `invalid_value`.
 3. **Promjena poravnanja, uvlake i razine** je `setNodeMarkup`, dakle `replaceAround`, kao promjena `variantGroup` u v4.
 4. **Precrtano.** `addMark` i `removeMark` rade i sa `strike`. Oznaka `strike` u sliceu bloka koda ili u `content` fusnote daje `invalid_node`.
-5. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Koji format replay prima nad kojim radom, određuje PR 2 (odjeljak 11); do tada nijedan rad nije v5.
+5. **Izbor formata.** `parseEditSteps` prima pet formata (`ductus-edit-steps-v1` do `-v5`) i za nepoznat vraća `unsupported_format`. Format v4 i dalje odbija `align` i `indent` (`unknown_field`), `strike` (`invalid_mark`) i razinu iznad 2 (`invalid_value`). Replay nad radom v5 prima samo `ductus-edit-steps-v5`, a nad radom v4 samo `-v4` (PR 2); shema replaya v5 je zasebna, pa stanje jedne verzije ne prolazi replayer druge (`invalid_document`).
 
-## 10. v5 revizija nula; nijedan rad još nije v5
+## 10. v5 revizija nula; nijedan rad se još ne otvara kao v5
 
 Struktura kao u v4, uz `schemaVersion: 5`:
 
@@ -96,9 +98,9 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 ```
 
 - SHA-256 tih 121 UTF-8 bajta je `f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba` (izračunato izvan koda, `sha256sum`; istim postupkom dobiva se i zapisani hash v4). Test ga uspoređuje sa zapisanim heksom. Dodaju se `REVISION_ZERO_V5_JCS` i `REVISION_ZERO_V5_SHA256`; konstante v1 do v4 se ne mijenjaju.
-- **PR 1 ne mijenja bazu, rute ni ugovore ruta.** Nijedan put ne stvara, ne otvara i ne sprema rad v5: `app.open_student_work` upisuje reviziju nula kakvu danas upisuje, tip baze (`server/database/evidence-work-version.ts`) zna samo verzije 1 do 4, a okidač iste verzije odbija svaku snimku čija se verzija razlikuje od verzije revizije nula.
-- Prihvat evidencije (`server/evidence/service.ts`) odbija snimku čija verzija nije verzija rada iz konteksta, a prihvat uživo (`server/database/live-state.ts`, `versionAllowed`) prima samo verziju rada (ili v1 ako je ne može pročitati). Ruta uživo uz to v5 izrijekom odbija s 422 `invalid_document`. Verzija se uvijek uzima iz rada, nikad od klijenta.
-- Izvoz (DOCX, PDF iz snimke, Merlin) i brzi put nastavnika v5 izrijekom odbijaju, umjesto da ga skrate, dok ga PR 3 ne zna zapisati.
+- **PR 1 ne mijenja bazu, rute ni ugovore ruta.** PR 2 dodaje funkciju `evidence.revision_zero_document_v5()` (migracija `20261225400000`), tip baze (`server/database/evidence-work-version.ts`) zna verzije 1 do 5, a ruta otvaranja evidencije može vratiti `workSchemaVersion: 5`. Nijedan put još ne stvara rad v5: `app.open_student_work` upisuje reviziju nula kakvu danas upisuje dok je ne promijeni PR 3, a okidač iste verzije odbija svaku snimku čija se verzija razlikuje od verzije revizije nula.
+- Prihvat evidencije (`server/evidence/service.ts`) odbija snimku čija verzija nije verzija rada iz konteksta, a prihvat uživo (`server/database/live-state.ts`, `versionAllowed`) prima samo verziju rada (ili v1 ako je ne može pročitati). Izričito odbijanje v5 na ruti uživo (PR 1) uklonio je PR 2. Verzija se uvijek uzima iz rada, nikad od klijenta.
+- Izvoz (DOCX, PDF iz snimke, Merlin) v5 izrijekom odbija, umjesto da ga skrati, dok ga PR 3 ne zna zapisati. Brzi put nastavnika od PR-a 2 čita v5 kao v4.
 - Nema pretvorbe rada v4 u v5.
 
 ## 11. Redoslijed PR-ova

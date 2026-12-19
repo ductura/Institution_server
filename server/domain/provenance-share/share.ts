@@ -1,6 +1,7 @@
 import {
   EDIT_STEP_FORMAT_V2,
   EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
   parseEditSteps,
   isRichSchemaVersion,
   validateVersionedDocument,
@@ -270,8 +271,8 @@ export function computeProvenanceShare(input: ShareInput): ShareResult {
 
   // KR-V4-SRV: provenance share over document v4 waits for its own task
   // (F4-V18-22-R05, after the pilot); its steps stay unsupported here, as
-  // before the v4 parser existed.
-  if (format === null || format === EDIT_STEP_FORMAT_V4) {
+  // before the v4 parser existed; v5 the same (document-schema-v5.md §8).
+  if (format === null || format === EDIT_STEP_FORMAT_V4 || format === EDIT_STEP_FORMAT_V5) {
     return { ok: false, reason: "unsupported_format" };
   }
 
