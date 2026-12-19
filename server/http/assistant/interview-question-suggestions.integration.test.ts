@@ -23,6 +23,7 @@ import {
   createInterviewQuestionSuggestionRoutes,
   createInterviewQuestionSuggestionRoutesFor,
   parseAssistantProviderConfig,
+  type PersonalNamesReader,
 } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
@@ -34,17 +35,20 @@ const SCHEMA = ROUTES.find((r) => r.id === "work.interview-question-suggestions.
   .responses[0]!.body!;
 
 const WORDS = "Rad tvrdi da izmišljeni mlinovi na rijeci Lipi mijenjaju ritam sela.";
-const BODY = JSON.stringify({
-  nodes: [
-    {
-      children: [{ marks: [], text: WORDS, type: "text" }],
-      id: "a0000000-0000-4000-8000-000000000001",
-      type: "paragraph",
-    },
-  ],
-  schemaVersion: 1,
-});
-const HASH = createHash("sha256").update(BODY).digest("hex");
+const bodyOf = (text: string) =>
+  JSON.stringify({
+    nodes: [
+      {
+        children: [{ marks: [], text, type: "text" }],
+        id: "a0000000-0000-4000-8000-000000000001",
+        type: "paragraph",
+      },
+    ],
+    schemaVersion: 1,
+  });
+const BODY = bodyOf(WORDS);
+const hashOf = (body: string) => createHash("sha256").update(body).digest("hex");
+const HASH = hashOf(BODY);
 const QUESTIONS = [
   "Koji je glavni argument rada i kako ga potkrepljujete?",
   "Zašto ste odabrali baš te izvore o mlinovima?",
@@ -74,6 +78,7 @@ type Setup = {
   text?: InterviewSubmittedText;
   port?: AssistantPort | null;
   branch?: SyntheticBranch;
+  names?: PersonalNamesReader;
 };
 
 let running: Running | undefined;
@@ -117,6 +122,7 @@ async function start(setup: Setup = {}) {
     routes: createInterviewQuestionSuggestionRoutes({
       suggestions,
       provider: port === null ? null : { config: CONFIG, port },
+      ...(setup.names === undefined ? {} : { names: setup.names }),
       portTimeoutMs: 200,
     }),
   });
@@ -181,6 +187,41 @@ describe("work.interview-question-suggestions.post", () => {
     ]) {
       expect(sent).not.toContain(secret);
     }
+  });
+
+  it("masks the title page and the caller's name, and restores them in the questions (AI-PSEUDONIMIZACIJA-SRV)", async () => {
+    const text = "Studentica: Petra Primjerić JMBAG 0000000002. Mentor: Ivo Zamišljeni. " + WORDS;
+    const body = bodyOf(text);
+    const run = await start({
+      text: { status: "ok", revision: 4, body, hash: hashOf(body) },
+      names: async (_token, assignmentId) =>
+        assignmentId === null
+          ? { status: "ok", names: ["Ivo Zamišljeni"] }
+          : { status: "unavailable" },
+      branch: {
+        branch: "success",
+        actualMicro: 9n,
+        text: JSON.stringify({ questions: ["Kako je [OSOBA_1] odabrala izvore uz [OSOBA_2]?"] }),
+      },
+    });
+    const got = await post(run.base);
+    expect(got.status).toBe(200);
+    const answer = (await got.json()) as { questions: string[] };
+    expect(Value.Check(SCHEMA, answer)).toBe(true);
+    expect(answer.questions).toEqual([
+      "Kako je Petra Primjerić odabrala izvore uz Ivo Zamišljeni?",
+    ]);
+    const sent = JSON.stringify(portCalls(run.port));
+    for (const secret of ["Petra", "Primjerić", "0000000002", "Ivo", "Zamišljeni"]) {
+      expect(sent, secret).not.toContain(secret);
+    }
+  });
+
+  it("names that cannot be read release the reservation and send nothing", async () => {
+    const run = await start({ names: async () => ({ status: "unavailable" }) });
+    expect(await problem(await post(run.base))).toEqual({ status: 503, code: "unavailable" });
+    expect(run.calls.at(-1)).toEqual({ name: "finish", args: [TEACHER, REQUEST_ID, false, null] });
+    expect(portCalls(run.port)).toHaveLength(0);
   });
 
   it("is 401 without a session and touches nothing", async () => {

@@ -37,8 +37,10 @@ import {
 } from "../../database/index.ts";
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 import {
+  INTERVIEW_QUESTION_MAX_CODE_POINTS,
   interviewQuestionsPortInput,
   parseInterviewQuestions,
+  pseudonymizingPort,
   workTextOf,
   type AssistantPort,
   type AssistantPortInput,
@@ -48,11 +50,24 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
 
-import { PORT_TIMEOUT_MS, PRODUCTION_ASSISTANT_PROVIDER, type AssistantProvider } from "./index.ts";
+import {
+  NO_KNOWN_NAMES,
+  personalNamesFrom,
+  PORT_TIMEOUT_MS,
+  PRODUCTION_ASSISTANT_PROVIDER,
+  type AssistantProvider,
+  type PersonalNamesReader,
+} from "./index.ts";
 
 export type InterviewQuestionSuggestionRouteDeps = {
   readonly suggestions: InterviewQuestionSuggestions;
   readonly provider: AssistantProvider | null;
+  /**
+   * The names masked before the provider (AI-PSEUDONIMIZACIJA-SRV): the
+   * caller's own. Absent: none known; the names the work labels on its title
+   * page, e-mail, OIB and JMBAG are still masked.
+   */
+  readonly names?: PersonalNamesReader;
   readonly portTimeoutMs?: number;
 };
 
@@ -163,15 +178,22 @@ export function createInterviewQuestionSuggestionRoutes(
             return sendProblem(response, 503, "unavailable");
           }
 
+          // The names to mask, read before the provider is called: a failed
+          // read sends nothing.
+          const names = await (deps.names ?? NO_KNOWN_NAMES)(token, null);
+          if (names.status !== "ok") {
+            await release();
+            if (names.status === "unauthenticated")
+              return sendProblem(response, 401, "unauthorized");
+            return sendProblem(response, 503, "unavailable");
+          }
           const { input, truncated } = interviewQuestionsPortInput(
             workText,
             provider.config.provider.modelId,
           );
-          const outcome = await callPort(
-            provider.port,
-            input,
-            deps.portTimeoutMs ?? PORT_TIMEOUT_MS,
-          );
+          // The answer is JSON: it is parsed masked and each question restored.
+          const masked = pseudonymizingPort(provider.port, names.names, { restore: false });
+          const outcome = await callPort(masked, input, deps.portTimeoutMs ?? PORT_TIMEOUT_MS);
           const finished = await suggestions.finish(token, requestId, true, spentOf(outcome));
           if (finished.status !== "ok") {
             // The reservation stays counted: never below what was spent.
@@ -184,7 +206,13 @@ export function createInterviewQuestionSuggestionRoutes(
           }
           const parsed = outcome.kind === "success" ? parseInterviewQuestions(outcome.text) : null;
           if (parsed === null || !parsed.ok) return sendProblem(response, 503, "unavailable");
-          const answer = { revision: submitted.revision, truncated, questions: parsed.questions };
+          // A question that grows past the contract once restored is dropped,
+          // as the parser drops one that is too long.
+          const questions = parsed.questions
+            .map((question) => masked.pseudonymizer.restore(question))
+            .filter((question) => [...question].length <= INTERVIEW_QUESTION_MAX_CODE_POINTS);
+          if (questions.length === 0) return sendProblem(response, 503, "unavailable");
+          const answer = { revision: submitted.revision, truncated, questions };
           if (Value.Check(body, answer)) return sendJson(response, 200, answer);
           reportServerError(
             "route",
@@ -211,6 +239,7 @@ export function createInterviewQuestionSuggestionRoutesFor(
 ): Route[] {
   return createInterviewQuestionSuggestionRoutes({
     suggestions: createInterviewQuestionSuggestions(main.withActor),
+    names: personalNamesFrom(main.withActor),
     provider,
   });
 }

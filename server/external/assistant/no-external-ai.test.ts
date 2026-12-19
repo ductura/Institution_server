@@ -157,6 +157,8 @@ describe("the assistant code opens no network and reads no secret (S1, M9)", () 
       "institution-setting.ts",
       "openai-assistant.ts",
       "provider-port.ts",
+      // Not an adapter: it masks the input of any port (AI-PSEUDONIMIZACIJA-SRV).
+      "pseudonymizing-port.ts",
       "synthetic-assistant.ts",
     ]);
     const exported = readFileSync(join(ROOT, "server/external/assistant/index.ts"), "utf8");
