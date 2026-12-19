@@ -307,6 +307,47 @@ describe("drawing amplification through references", () => {
     expect(sanitizeSvg(input)).toBeUndefined();
   });
 
+  // sigurnosni-nalazi#128: marker-* is inherited, so a marker written on a g, the
+  // root svg or a use lands on every vertex below; it is dropped there.
+  describe("an inherited marker", () => {
+    const d = "M10 10" + "z".repeat(5000);
+    const marker = `<defs><marker id="m">${circles(2000)}</marker></defs>`;
+    it.each([
+      ["a g", svg(`${marker}<g marker-mid="url(#m)"><path d="${d}"/></g>`)],
+      ["a g, in its style", svg(`${marker}<g style="marker-mid:url(#m)"><path d="${d}"/></g>`)],
+      ["nested groups", svg(`${marker}<g marker-end="url(#m)"><g><g><path d="${d}"/></g></g></g>`)],
+      [
+        "the root svg",
+        svg(`${marker}<path d="${d}"/>`, 'viewBox="0 0 100 50" marker-mid="url(#m)"'),
+      ],
+      [
+        "the root svg, in its style",
+        svg(`${marker}<path d="${d}"/>`, 'viewBox="0 0 100 50" style="marker-start:url(#m)"'),
+      ],
+      [
+        "a use of a path",
+        svg(`${marker}<defs><path id="p" d="${d}"/></defs><use href="#p" marker-mid="url(#m)"/>`),
+      ],
+    ])("is dropped from %s, so no vertex below draws it", (_name, input) => {
+      const out = clean(input);
+      const text = Buffer.from(out.bytes).toString("utf8");
+      expect(text).not.toMatch(/marker-(start|mid|end)/u);
+      expect(out.removedParts).toBe(1);
+    });
+
+    it("is still counted where it is written on the shape itself", () => {
+      expect(sanitizeSvg(svg(`${marker}<path d="${d}" marker-mid="url(#m)"/>`))).toBeUndefined();
+      expect(
+        sanitizeSvg(svg(`${marker}<path d="${d}" style="marker-mid:url(#m)"/>`)),
+      ).toBeUndefined();
+    });
+
+    it("keeps a marker on a short shape", () => {
+      const input = svg(`${marker}<line x2="10" marker-end="url(#m)"/>`);
+      expect(Buffer.from(clean(input).bytes).toString("utf8")).toContain('marker-end="url(#m)"');
+    });
+  });
+
   it("keeps the same short paths when they carry no marker", () => {
     for (const d of ["M10 10" + "z".repeat(20_000), "M0 0" + "h1".repeat(6000)]) {
       expect(clean(svg(`<path d="${d}"/>`)).removedParts).toBe(0);

@@ -226,6 +226,17 @@ class TooLarge extends Error {}
 const MARKER_PROPERTIES = new Set(["marker-start", "marker-mid", "marker-end"]);
 /** The shapes a marker is drawn on, once per vertex. */
 const MARKED = new Set(["path", "line", "polyline", "polygon"]);
+
+/**
+ * marker-start, marker-mid and marker-end are inherited (SVG 1.1 and SVG 2): on a
+ * g, the root svg or a use they put a marker on every vertex of every shape below
+ * or referenced, which the drawing bound, counting vertices only where the
+ * property is written, would not see (sigurnosni-nalazi#128). They are kept only
+ * on the shapes that draw markers, where verticesOf counts them, and dropped
+ * from every other element, as an attribute and in its style.
+ */
+const markerAllowed = (property: string, element: string): boolean =>
+  !MARKER_PROPERTIES.has(property) || MARKED.has(element);
 const URL_ID = /url\(\s*["']?#([A-Za-z_][A-Za-z0-9_.:-]{0,255})/gu;
 const NUMBER_TOKEN = /[0-9]+(?:\.[0-9]*)?|\.[0-9]+/gu;
 
@@ -312,8 +323,11 @@ function safeValue(value: string, property: string): boolean {
   );
 }
 
-/** The kept declarations of a style attribute, and how many were dropped. */
-function cleanStyle(value: string): { kept: string; removed: number } {
+/**
+ * The kept declarations of a style attribute of `element`, and how many were
+ * dropped. A marker property is kept only on a shape that draws markers (MARKED).
+ */
+function cleanStyle(value: string, element: string): { kept: string; removed: number } {
   const kept: string[] = [];
   let removed = 0;
   for (const declaration of value.split(";")) {
@@ -321,7 +335,12 @@ function cleanStyle(value: string): { kept: string; removed: number } {
     const colon = declaration.indexOf(":");
     const property = colon === -1 ? "" : declaration.slice(0, colon).trim().toLowerCase();
     const propertyValue = colon === -1 ? "" : declaration.slice(colon + 1).trim();
-    if (PRESENTATION.has(property) && propertyValue !== "" && safeValue(propertyValue, property)) {
+    if (
+      PRESENTATION.has(property) &&
+      propertyValue !== "" &&
+      markerAllowed(property, element) &&
+      safeValue(propertyValue, property)
+    ) {
       kept.push(`${property}:${propertyValue}`);
     } else removed += 1;
   }
@@ -416,12 +435,13 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
           kept.push(["href", value]);
         } else removedParts += 1;
       } else if (ns === "" && local === "style") {
-        const style = cleanStyle(value);
+        const style = cleanStyle(value, element.local);
         removedParts += style.removed;
         if (style.kept !== "") kept.push(["style", style.kept]);
       } else if (
         ns === "" &&
         (PRESENTATION.has(local) || GEOMETRY.has(local)) &&
+        markerAllowed(local, element.local) &&
         safeValue(value, local)
       ) {
         kept.push([local, value]);
