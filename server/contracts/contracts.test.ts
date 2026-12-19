@@ -361,6 +361,8 @@ describe("route inventory", () => {
       "institution.student-data-exports-approve.post: app/api/institution/student-data-exports/[exportId]/approve/route.ts is not in the inventory",
       "student.data-export.get: app/api/student/data-export/[token]/route.ts is not in the inventory",
       "student.data-exports.post: app/api/student/data-exports/route.ts is not in the inventory",
+      "profile.my-data-exports.post: app/api/profile/my-data-exports/route.ts is not in the inventory",
+      "profile.my-data-export.get: app/api/profile/my-data-export/[token]/route.ts is not in the inventory",
       "student.submission-withdrawal.post: app/api/student/assignments/[assignmentId]/submission/withdrawal/route.ts is not in the inventory",
       "student.submission-withdrawal.get: app/api/student/assignments/[assignmentId]/submission/withdrawal/route.ts is not in the inventory",
       "student.submission-history.get: app/api/student/assignments/[assignmentId]/submission/history/route.ts is not in the inventory",

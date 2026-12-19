@@ -71,6 +71,7 @@ export {
   createStudentDataExportRoutesFor,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
+export { createMyDataExportRoutes, createMyDataExportRoutesFor } from "./my-data-export/index.ts";
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
