@@ -75,6 +75,7 @@ SELECT plan(9);
 CREATE VIEW pg_temp.matrix_row AS
   SELECT v.schema_name, v.table_name, v.matrix_file FROM (VALUES
     ('app', 'institution_config', '188-institution-config.sql'),
+    ('app', 'my_data_export', '403-my-data-export.sql'),
     ('app', 'registry_clerk', '184-student-data-export.sql'),
     ('app', 'student_data_export', '184-student-data-export.sql'),
     ('assistant', 'ai_transfer', '274-ai-transfer-record.sql'),
@@ -444,7 +445,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 348, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 349, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

@@ -40,6 +40,7 @@ import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-route
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
 import { FAKE_QUESTIONNAIRE_ID } from "./questionnaire-routes.ts";
 import { studentDataExportTokenHashOf } from "./student-data-export-routes.ts";
+import { myDataExportTokenHashOf } from "./my-data-export-routes.ts";
 import { bulkTokenFor } from "./submissions-bulk-routes.ts";
 import { FAKE_TEAM_ID } from "./work-team-routes.ts";
 import { fakeGradeExportId } from "./isvu-source-routes.ts";
@@ -5420,6 +5421,23 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.data-exports.post": {
     request: { path: "/api/v1/student/data-exports", as: "student", body: {} },
+  },
+  // POST-SRV-MOJI-PODACI: any role asks for its own data; a ready link downloads it once.
+  "profile.my-data-exports.post": {
+    request: { path: "/api/v1/profile/my-data-exports", as: "nastavnik", body: {} },
+  },
+  "profile.my-data-export.get": {
+    prepare: (state) => {
+      state.myDataExports.push({
+        exportId: EXPORT_ID,
+        userId: IDS.student,
+        state: "ready",
+        requestedAt: "2026-11-21T09:15:00.000Z",
+        expiresAt: "2999-01-01T00:00:00.000Z",
+        tokenHash: myDataExportTokenHashOf(EXPORT_LINK),
+      });
+    },
+    request: { path: `/api/v1/profile/my-data-export/${EXPORT_LINK}` },
   },
   "institution.student-data-exports-approve.post": {
     // A request the clerk made: the administrator, who did not request it, approves.

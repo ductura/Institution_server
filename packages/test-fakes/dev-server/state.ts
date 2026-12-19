@@ -452,6 +452,15 @@ export type State = {
     requestedBy: string;
     tokenHash: string | null;
   })[];
+  /** POST-SRV-MOJI-PODACI: the downloads of one's own data; the link token is kept only as its SHA-256 (hex). */
+  myDataExports: {
+    exportId: string;
+    userId: string;
+    state: "ready" | "downloaded" | "expired";
+    requestedAt: string;
+    expiresAt: string;
+    tokenHash: string | null;
+  }[];
   /** SRV-1903: each withdrawn submission with its withdrawal receipt, oldest first. */
   submissionWithdrawals: {
     assignmentId: string;
@@ -843,6 +852,7 @@ export function createState(
     legalHolds: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
+    myDataExports: [],
     submissionWithdrawals: [],
     withdrawalSettings: new Map(),
     workSources: [],

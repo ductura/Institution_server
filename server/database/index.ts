@@ -944,6 +944,13 @@ export {
   type OwnStudentDataExportWorkerPort,
   type StudentDataExportWorkerPort,
 } from "./student-data-export/index.ts";
+// POST-SRV-MOJI-PODACI: the download of the caller's own data.
+export {
+  createMyDataExports,
+  type MyDataContents,
+  type MyDataExports,
+  zagrebReadableMinute,
+} from "./my-data-export/index.ts";
 export {
   createTeacherSubmissionNotesReader,
   type TeacherSubmissionNote,
