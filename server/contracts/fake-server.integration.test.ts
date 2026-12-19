@@ -275,6 +275,7 @@ describe("fake server over HTTP", () => {
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
+    // PRILOG-CRTEZ-VERZIJE-SRV: student.work-drawings.post and student.work-drawing-versions.post five each.
     // SRV-LIT-UVOZ: student.work-sources.import.post five.
     // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
@@ -325,7 +326,7 @@ describe("fake server over HTTP", () => {
     // IDE-2FA-SRV: the five TOTP POST routes five each.
     // SRV-STU-PLAN: student.assignment-plan.put five framing vectors.
     // POST-SRV-MOJI-PODACI: profile.my-data-exports.post five.
-    expect(VECTORS.length - overHttp.length).toBe(1813);
+    expect(VECTORS.length - overHttp.length).toBe(1823);
     expect(
       VECTORS.filter(
         (v) =>

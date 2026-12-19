@@ -635,6 +635,31 @@ export {
   type ResearchAttachmentDescription,
   type ResearchAttachmentKind,
 } from "./research-attachments/index.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work as versioned attachments.
+export {
+  createWorkDrawings,
+  type WorkDrawing,
+  type WorkDrawingList,
+  type WorkDrawingRead,
+  type WorkDrawings,
+  type WorkDrawingStored,
+  type WorkDrawingUpload,
+  type WorkDrawingVersion,
+  type WorkDrawingVersionRecord,
+  type WorkDrawingWrite,
+  drawingMediaTypeOfFileName,
+  isDwg,
+  isDxf,
+  isPdf,
+  isWorkDrawingText,
+  WORK_DRAWING_MAX_BYTES,
+  WORK_DRAWING_PREVIEW_MAX_BYTES,
+  WORK_DRAWING_SUMMARY_MAX,
+  WORK_DRAWING_SVG_MAX_BYTES,
+  WORK_DRAWING_TITLE_MAX,
+  type WorkDrawingMediaType,
+  type WorkDrawingPreviewType,
+} from "./work-drawings/index.ts";
 // SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
 export {
   createPushQueue,
