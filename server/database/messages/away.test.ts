@@ -70,7 +70,7 @@ describe("away port", () => {
 
   it("maps the refusals and rethrows anything else", async () => {
     expect(await createAwayPort(failing("ZD401")).read("t")).toEqual({ status: "unauthorized" });
-    for (const code of ["ZD422", "22P05", "22P02"]) {
+    for (const code of ["ZD422", "22P05", "22P02", "22008", "22007"]) {
       expect(await createAwayPort(failing(code)).write("t", PERIOD)).toEqual({
         status: "invalid_input",
       });

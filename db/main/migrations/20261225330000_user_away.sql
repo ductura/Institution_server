@@ -245,6 +245,9 @@ GRANT EXECUTE ON FUNCTION identity.my_away(), identity.set_my_away(timestamptz, 
   institution.my_conversation_away(uuid[]), institution.conversation_away_notices(uuid, uuid[])
   TO ductus_app;
 
+-- Body copied verbatim from 20261225290000_conversation_member_setting.sql, the latest definition
+-- before this migration (itself from 20261223330000_conversation_messages.sql); the only new part
+-- is the POST-SRV-ODSUTNOST insert marked below. A later change to this function starts from here.
 -- As 20261225290000, with one change: after the message, the note of every other member who is
 -- away at the message's time is shown, unless that member's note was shown in this conversation
 -- on the same day already. The author is never one of them. The message itself, its order, its

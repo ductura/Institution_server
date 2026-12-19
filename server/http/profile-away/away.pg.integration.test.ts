@@ -144,6 +144,13 @@ it("the note of an away person is shown once a day, never to them, and ends when
       });
       expect(foreign.status).toBe(422);
       expect(await get("D", "/profile/away")).toEqual({ away: null, active: false });
+
+      // A day the calendar does not have reaches the database (22008) and is refused, not a 503.
+      const noSuchDay = await send("D", "PUT", "/profile/away", {
+        away: { ...period, startsAt: "2026-02-30T00:00:00.000Z" },
+      });
+      expect(noSuchDay.status).toBe(422);
+      expect(await get("D", "/profile/away")).toEqual({ away: null, active: false });
     } finally {
       await server.close();
     }

@@ -55,7 +55,9 @@ function stateOf(rows: readonly Row[]): AwayState {
   };
 }
 
-const INPUT_REFUSALS = new Set(["ZD422", "22P05", "22P02"]);
+// 22008 is a date out of range (2026-02-30 passes the contract's Instant shape and reaches the
+// database), 22007 a malformed one: both are the caller's input, so 422, never 503.
+const INPUT_REFUSALS = new Set(["ZD422", "22P05", "22P02", "22008", "22007"]);
 
 async function guarded(run: () => Promise<AwayState>): Promise<AwayResult> {
   try {
