@@ -17,6 +17,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createRosterImportRoutesFor,
   createTeacherImportRoutesFor,
@@ -25,6 +27,7 @@ import {
   createAssignmentGradeRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
@@ -96,6 +99,7 @@ import {
   createWorkVersionsRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -118,6 +122,7 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -166,6 +171,7 @@ import {
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
   createWorkDefenceRoutesFor,
+  createStudioMentoringRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
@@ -198,6 +204,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -218,6 +225,7 @@ import {
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createSubmissionWithdrawalRoutesFor,
   createAssignmentCopyRouteFor,
@@ -861,6 +869,82 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "work.prep.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/prep`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.prep.post": {
+    path: `/api/v1/teacher/works/${randomUUID()}/prep`,
+    body: () => ({ action: "confirm", round: 1, after: 1, text: null }),
+    live: 404,
+  },
+  "student.prep.post": {
+    path: `/api/v1/student/works/${randomUUID()}/prep`,
+    body: () => ({ round: 1, after: 1, reflection: "Izmišljeni osvrt." }),
+    live: 404,
+  },
+  "teacher.two-mentors.get": {
+    method: "GET",
+    path: `/api/v1/teacher/works/${randomUUID()}/two-mentors`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.two-mentors.post": {
+    path: `/api/v1/teacher/works/${randomUUID()}/two-mentors`,
+    body: () => ({ action: "agree", proposal: 1, after: 1, text: null }),
+    live: 404,
+  },
+  "work.reading-notes.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/reading-notes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.reading-note.post": {
+    path: `/api/v1/teacher/works/${randomUUID()}/reading-notes`,
+    body: () => ({ action: "withdraw", id: randomUUID() }),
+    live: 404,
+  },
+  "work.agreements.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/agreements`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.agreement.post": {
+    path: `/api/v1/teacher/works/${randomUUID()}/agreements`,
+    body: () => ({ action: "update", id: randomUUID(), revision: 1, state: "done" }),
+    live: 404,
+  },
+  "student.agreement.post": {
+    path: `/api/v1/student/works/${randomUUID()}/agreements`,
+    body: () => ({ id: randomUUID(), revision: 1 }),
+    live: 404,
+  },
+  "teacher.group-guides.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/group-guides`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.group-guides.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/group-guides`,
+    body: () => ({ action: "withdraw", id: randomUUID() }),
+    live: 404,
+  },
+  "student.group-guides.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/group-guides`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.group-guide-step.post": {
+    path: `/api/v1/student/assignments/${randomUUID()}/group-guides/${randomUUID()}/steps`,
+    body: () => ({ step: 1, done: true }),
+    live: 404,
+  },
   "teacher.note.delete": {
     method: "DELETE",
     path: `/api/v1/teacher-notes/${randomUUID()}`,
@@ -984,6 +1068,12 @@ const SESSION_ROUTES = {
   // UVOZ-DOCX-FUSNOTE-SRV: the review of a DOCX as v4 asks the same gate.
   "work.imports.preview.post": {
     path: `/api/v1/works/${randomUUID()}/imports/preview`,
+    body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
+    live: 404,
+  },
+  // UVOZ-SLIKA-SRV: the review with pictures asks the same gate.
+  "work.imports.preview-images.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/preview-images`,
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
@@ -1130,6 +1220,12 @@ const SESSION_ROUTES = {
     body: () => ({ documentId: randomUUID(), revision: 1 }),
     live: 404,
   },
+  // IDE-F3-SRV-PREDAJA-BLOK: the third major, the same 404 for a work the session does not own.
+  "submission.submit-third.post": {
+    path: "/api/v1/submission/v3",
+    body: () => ({ documentId: randomUUID(), revision: 1 }),
+    live: 404,
+  },
   // SRV-23: a live session naming a work it may not read gets 404 and logs nothing.
   "projection.process-summary.post": {
     path: "/api/v1/process-summary",
@@ -1180,6 +1276,13 @@ const SESSION_ROUTES = {
   "work.export-sheet-csv.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/csv`,
+    body: () => undefined,
+    live: 404,
+  },
+  // IZVOZ-ODT-SRV: the ODT of a work it may not read is 404, as a missing work.
+  "work.export-odt.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/odt`,
     body: () => undefined,
     live: 404,
   },
@@ -1875,6 +1978,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SRV-STU-PLAN: the caller's own plan of steps for an assignment, and the automatic plan.
+  "student.assignment-plan.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/plan`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-plan.put": {
+    method: "PUT",
+    path: `/api/v1/student/assignments/${randomUUID()}/plan`,
+    body: () => ({ expectedStateVersion: "0", steps: [] }),
+    live: 404,
+  },
+  "student.assignment-plan-suggestion.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/plan/suggestion`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.enrollments.get": {
     method: "GET",
     path: "/api/v1/student/enrollments",
@@ -2022,6 +2144,23 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SLIKA-SVG-SRV: a sanitized SVG image; a live session that is no party to the work gets 404.
+  "work.attachments-svg.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/svg`,
+    body: () => ({
+      svgBase64: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg"><circle r="1"/></svg>',
+      ).toString("base64"),
+    }),
+    live: 404,
+  },
+  "work.attachments-svg.get": {
+    method: "GET",
+    path: `/api/v1/work-attachments/${randomUUID()}/svg`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PRILOZI-ISTR: the research attachments of a work; a live session that is no party to the work gets 404.
   "student.research-attachments.post": {
     method: "POST",
@@ -2070,6 +2209,55 @@ const SESSION_ROUTES = {
   "teacher.research-attachments.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/research-attachments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work; a live session that is no party to the work gets 404.
+  "student.work-drawings.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/drawings`,
+    body: () => ({
+      title: "Tlocrt",
+      summary: null,
+      fileName: "tlocrt.pdf",
+      contentBase64: "JVBERi0xLjcK",
+      previewBase64: null,
+    }),
+    live: 404,
+  },
+  "student.work-drawing-versions.post": {
+    method: "POST",
+    path: `/api/v1/student/drawings/${randomUUID()}/versions`,
+    body: () => ({
+      expectedVersion: 1,
+      summary: "Izmjena.",
+      fileName: "tlocrt.pdf",
+      contentBase64: "JVBERi0xLjcK",
+      previewBase64: null,
+    }),
+    live: 404,
+  },
+  "student.work-drawings.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/drawings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-drawings.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/drawings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.work-drawing-preview.get": {
+    method: "GET",
+    path: `/api/v1/work-drawing-versions/${randomUUID()}/preview`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.work-drawing-file.get": {
+    method: "GET",
+    path: `/api/v1/work-drawing-versions/${randomUUID()}/file`,
     body: () => undefined,
     live: 404,
   },
@@ -2769,6 +2957,19 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/conversations/${randomUUID()}/read`,
     body: () => undefined,
+    live: 404,
+  },
+  // POST-SRV-PORUKE-UTISAJ: a live session muting or archiving a conversation it is not in gets 404.
+  "messages.mute.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/mute`,
+    body: () => ({ duration: "week" }),
+    live: 404,
+  },
+  "messages.archive.post": {
+    method: "POST",
+    path: `/api/v1/conversations/${randomUUID()}/archive`,
+    body: () => ({ archived: true }),
     live: 404,
   },
   "notifications.conversation-messages.list.get": {
@@ -3930,6 +4131,18 @@ const SESSION_ROUTES = {
     body: () => ({ toTeacherId: randomUUID() }),
     live: 403,
   },
+  // PRISTUP-ODLAZAK-SRV: the account is no administrator, so the offboarding is 403.
+  "institution.person-offboarding.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/offboarding`,
+    body: () => ({ reason: "Izmisljeni odlazak." }),
+    live: 403,
+  },
+  // PRISTUP-ROK-SRV: the account is no administrator, so the end date is 403.
+  "institution.role-expiry.post": {
+    path: `/api/v1/institution/admin/people/${STUDENT}/roles/teacher/expiry`,
+    body: () => ({ expiresAt: null, reason: null }),
+    live: 403,
+  },
   "mentorship.mentor-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/mentor-changes",
@@ -4289,6 +4502,20 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // PRISTUP-POPIS-SRV: the monthly access list and its extract; the live actor
+  // is no administrator (403).
+  "institution.access-list.get": {
+    method: "GET",
+    path: "/api/v1/institution/access-list",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.access-list-export.get": {
+    method: "GET",
+    path: "/api/v1/institution/access-list/export?format=csv",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -4336,6 +4563,12 @@ const SESSION_ROUTES = {
   // NF-S-IZVOZ-SVE-SRV: the live session records its own export (removed in afterAll).
   "student.data-exports.post": {
     path: "/api/v1/student/data-exports",
+    body: () => ({}),
+    live: 201,
+  },
+  // POST-SRV-MOJI-PODACI: the live session records a download of its own data (removed in afterAll).
+  "profile.my-data-exports.post": {
+    path: "/api/v1/profile/my-data-exports",
     body: () => ({}),
     live: 201,
   },
@@ -4504,6 +4737,13 @@ const SESSION_ROUTES = {
   "notifications.institution-announcements.list.get": {
     method: "GET",
     path: "/api/v1/notifications/institution-announcements",
+    body: () => undefined,
+    live: 200,
+  },
+  // POST-SRV-SAZETAK: the account chose no digest, so its digests are an empty page.
+  "notifications.digest.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/digest",
     body: () => undefined,
     live: 200,
   },
@@ -5242,6 +5482,7 @@ const FACTORIES = [
   "createStudentAssignmentsProgressRouteFor",
   "createStudentArchiveRouteFor",
   "createWritingPaceRouteFor",
+  "createStudentTaskPlanRoutesFor",
   "createStudentEnrollmentsRouteFor",
   "createStudentMaterialsRouteFor",
   "createStudentNotesRoutesFor",
@@ -5290,6 +5531,8 @@ const FACTORIES = [
   "createEnrollmentCodeStateRouteFor",
   "createTeacherRoleRoutesFor",
   "createMentorshipTransferRoutesFor",
+  "createPersonOffboardingRoutesFor",
+  "createRoleExpiryRoutesFor",
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
@@ -5316,6 +5559,7 @@ const FACTORIES = [
   "createTeacherNotesRoutesFor",
   "createTeacherDefenceQuestionsRoutesFor",
   "createWorkDefenceRoutesFor",
+  "createStudioMentoringRoutesFor",
   "createDirectEditRoutesFor",
   "createSuggestionRoutesFor",
   "createImportRoutesFor",
@@ -5346,6 +5590,7 @@ const FACTORIES = [
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkExportRouteFor",
+  "createWorkExportOdtRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -5377,7 +5622,10 @@ const FACTORIES = [
   "createThesisOverviewRoutesFor",
   "createAttachmentRoutesFor",
   "createResearchAttachmentRoutesFor",
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  "createWorkDrawingRoutesFor",
   "createPushRoutesFor",
+  "createSubmissionRouteFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
@@ -5433,6 +5681,7 @@ const FACTORIES = [
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
+  "createAccessListRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -5464,6 +5713,7 @@ const FACTORIES = [
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
   "createStudentDataExportRoutesFor",
+  "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
   "createSubmissionWithdrawalRoutesFor",
   "createAssignmentCopyRouteFor",
@@ -5512,6 +5762,7 @@ const MOUNTED = [
   createStudentAssignmentsProgressRouteFor(databases.main),
   createStudentArchiveRouteFor(databases.main),
   createWritingPaceRouteFor(databases.main),
+  ...createStudentTaskPlanRoutesFor(databases.main),
   createStudentEnrollmentsRouteFor(databases.main),
   createStudentMaterialsRouteFor(databases.main),
   ...createStudentNotesRoutesFor(databases.main),
@@ -5558,6 +5809,8 @@ const MOUNTED = [
   createEnrollmentCodeStateRouteFor(databases.main),
   ...createTeacherRoleRoutesFor(databases.main),
   ...createMentorshipTransferRoutesFor(databases.main),
+  ...createPersonOffboardingRoutesFor(databases.main),
+  ...createRoleExpiryRoutesFor(databases.main),
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
@@ -5584,6 +5837,7 @@ const MOUNTED = [
   ...createTeacherNotesRoutesFor(databases.main),
   ...createTeacherDefenceQuestionsRoutesFor(databases.main),
   ...createWorkDefenceRoutesFor(databases.main),
+  ...createStudioMentoringRoutesFor(databases.main),
   ...createDirectEditRoutesFor(databases.main),
   ...createSuggestionRoutesFor(databases.main),
   ...createImportRoutesFor(databases.main),
@@ -5637,6 +5891,7 @@ const MOUNTED = [
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
+  createWorkExportOdtRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
@@ -5668,9 +5923,12 @@ const MOUNTED = [
   ...createThesisOverviewRoutesFor(databases.main),
   ...createAttachmentRoutesFor(databases.main, ENV, ROOT),
   ...createResearchAttachmentRoutesFor(databases.main, ENV, ROOT),
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ...createWorkDrawingRoutesFor(databases.main, ENV, ROOT),
   ...createPushRoutesFor(databases.main, ENV),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
+  createSubmissionRouteFor(databases.main, evidenceDeps, 3),
   ...createDeclarationRequiredRoutesFor(databases.main),
   ...createProfileToolsRoutesFor(databases.main),
   ...createDeclarationQuestionRoutesFor(databases.main),
@@ -5732,6 +5990,7 @@ const MOUNTED = [
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
+  ...createAccessListRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
@@ -5774,6 +6033,7 @@ const MOUNTED = [
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
+  ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
   createStudentDeadlineHistoryRouteFor(databases.main),
   createAssignmentCopyRouteFor(databases.main),
@@ -5969,6 +6229,12 @@ afterAll(async () => {
   await admin.query(
     `BEGIN; SET LOCAL session_replication_role = replica;
      DELETE FROM app.student_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
+  );
+  // The live session of profile.my-data-exports.post recorded a download of its own data; the
+  // table refuses every removal by trigger too.
+  await admin.query(
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     DELETE FROM app.my_data_export WHERE institution_id = '${institution}'::uuid; COMMIT;`,
   );
   // The live session of push.preferences.put saved its switches (SRV-PUSH): they refer to
   // user_account, as do a subscription and a queued push, so they go first.

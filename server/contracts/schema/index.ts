@@ -56,6 +56,8 @@ export type BinaryContentType =
   | "text/calendar"
   | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  /** IZVOZ-ODT-SRV: OpenDocument Text, a ZIP. */
+  | "application/vnd.oasis.opendocument.text"
   | "application/pdf";
 
 export type SuccessSpec = {
@@ -115,10 +117,13 @@ export type RouteContract = {
 /**
  * Routes declared signed_in that give a confirmed administrator of the
  * institution what no other account of it gets: the institution's action
- * record and its CSV extract, the data exports of students, and the inbox of
- * problem reports. The second-factor gate covers them as it covers the
- * institution_admin routes; it asks for the factor only of an account that
- * must hold one, so a clerk or a network engineer is answered as before.
+ * record and its CSV extract, the data exports of students, the inbox of
+ * problem reports, the network tools, the infrastructure views, the
+ * institution's settings, mentor substitutions and thesis forms. The
+ * second-factor gate covers them as it covers the institution_admin routes; it asks for the factor only of an account that
+ * must hold one, so a clerk, a network engineer or a student is answered as
+ * before. Every other signed_in route that names an administrator is in
+ * SIGNED_IN_ADMIN_EXEMPT with its reason (second-factor-gate.test.ts).
  */
 export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   "institution.action-log.get",
@@ -127,6 +132,37 @@ export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   "institution.student-data-export-students.get",
   "support.problem-reports.get",
   "support.problem-report-status.post",
+  "support.network-tools.get",
+  "support.network-tool-runs.post",
+  "infrastructure.metrics.get",
+  "infrastructure.permission.get",
+  // These declared no 403: the gate adds its refusal, the one 403 the contract
+  // guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts).
+  "settings.values.get",
+  "settings.values.put",
+  "mentorship.substitution-end.post",
+  "mentorship.substitutions.get",
+  "institution.thesis-forms.get",
+]);
+
+/**
+ * signed_in routes whose contract names an administrator and that the gate
+ * leaves open, each with why. A new such route must join one of the two lists.
+ */
+export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
+  ["auth.totp-enrolment.post", "enrolling the factor itself"],
+  ["institution.student-data-exports.post", "a clerk only; the contract refuses an administrator"],
+  ["mentorship.mentor-changes.list.get", "the student's own notifications"],
+  ["mentorship.substitute-notices.list.get", "the student's own notifications"],
+  ["notifications.institution-announcements.list.get", "the caller's own notifications"],
+  ["messages.conversation-messages.get", "a member's own conversation"],
+  ["messages.mute.post", "a member's own mute of their own conversation"],
+  ["app-admin.me.get", "the application administrator, an account outside the institution"],
+  [
+    "app-admin.lekta-faculty-requests.get",
+    "the application administrator, an account outside the institution",
+  ],
 ]);
 
 /** Whether the second-factor gate covers a route of this access and id. */
@@ -181,18 +217,19 @@ function isPlainForbidden(e: ErrorSpec): boolean {
  * institution administrator's route, or one of SIGNED_IN_ADMIN_ROUTE_IDS) gets
  * ADMIN_FORBIDDEN in place of its plain 403 forbidden, so every such route
  * declares the second-factor reason its gate may answer (server/http/second-factor-gate.ts).
- * A teacher's route (needsTeacherSecondFactorRoute) that declares a single
- * plain 403 forbidden gets it too; one without declares nothing new.
+ * A teacher's route (needsTeacherSecondFactorRoute) gets it the same way.
  */
 export function defineRoute<const R extends RouteContract>(route: R): R {
+  if (!needsSecondFactorRoute(route) && !needsTeacherSecondFactorRoute(route)) return route;
   const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
-  if (needsTeacherSecondFactorRoute(route)) {
-    if (forbidden.length !== 1 || !isPlainForbidden(forbidden[0]!)) return route;
-  } else {
-    if (!needsSecondFactorRoute(route)) return route;
-    if (forbidden.length !== 1 || !isPlainForbidden(forbidden[0]!))
-      throw new Error(`${route.id}: no single plain 403 forbidden`);
-  }
+  // A route that declared no 403 forbidden gains ADMIN_FORBIDDEN: the one 403
+  // the contract guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts,
+  // the owner's decision of 18 December 2026).
+  if (forbidden.length === 0) return { ...route, errors: [...route.errors, ADMIN_FORBIDDEN] };
+  // A route built from one already defined carries ADMIN_FORBIDDEN already.
+  if (forbidden.length === 1 && forbidden[0] === ADMIN_FORBIDDEN) return route;
+  if (forbidden.length !== 1 || !isPlainForbidden(forbidden[0]!))
+    throw new Error(`${route.id}: no single plain 403 forbidden`);
   return {
     ...route,
     errors: route.errors.map((e) => (e === forbidden[0] ? ADMIN_FORBIDDEN : e)),

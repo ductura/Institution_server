@@ -1042,6 +1042,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7090494988",
   },
+  "app/api/submission/v3/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7807481355",
+  },
   // SRV-0910 (Ductus#2052 c.7079306579, P-1): the composition of a work by the kind of origin; Ductus has no such route.
   "app/api/works/[documentId]/origin-composition/route.ts": {
     methods: ["GET"],
@@ -1137,6 +1141,57 @@ export const SERVER_SOURCES: Readonly<
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
   },
   "app/api/student/works/[documentId]/defence/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  // STUDIO-13-SRV (Ductura Studio 60 functions 20, 25, 39, 40 and 42 "Mentorstvo", LAB-EDITOR
+  // c.7663626718): preparation for a review, two mentors, reading notes, agreements and guides
+  // for a group; Ductus has no such route.
+  "app/api/works/[documentId]/prep/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/prep/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/works/[documentId]/prep/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/two-mentors/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/works/[documentId]/reading-notes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/reading-notes/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/works/[documentId]/agreements/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/works/[documentId]/agreements/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/works/[documentId]/agreements/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/teacher/assignments/[assignmentId]/group-guides/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/assignments/[assignmentId]/group-guides/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
+  },
+  "app/api/student/assignments/[assignmentId]/group-guides/[guideId]/steps/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7663626718",
   },
@@ -1361,6 +1416,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641737697",
   },
+  // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
+  // role in the institution, as a list and as a CSV extract; no Ductus route.
+  "app/api/institution/access-list/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/institution/access-list/export/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // SRV-STANJE-APP (Daniel 10. 12. 2026., Ductus#2064): the application
   // switch, read by anyone and switched by an operator; no Ductus route.
   "app/api/app-state/route.ts": {
@@ -1537,6 +1602,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/export/xlsx/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2058:issuecomment-7173654855",
+  },
+  // IZVOZ-ODT-SRV (Ductus#2074 c.7843751534): the ODT of a saved version of a work; Ductus has no such route.
+  "app/api/works/[documentId]/export/odt/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843751534",
   },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
@@ -1718,6 +1788,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
   },
+  // POST-SRV-PORUKE-UTISAJ: a member's own mute and archive of a conversation; Ductus has no such routes.
+  "app/api/conversations/[conversationId]/mute/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071 (POST-SRV-PORUKE-UTISAJ, Daniel 12 Dec 2026)",
+  },
+  "app/api/conversations/[conversationId]/archive/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071 (POST-SRV-PORUKE-UTISAJ, Daniel 12 Dec 2026)",
+  },
   "app/api/notifications/conversation-messages/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071 (PORUKE-SRV, Daniel 12 Dec 2026)",
@@ -1814,6 +1893,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7294209616",
   },
+  // UVOZ-SLIKA-SRV (Daniel 18. 12. 2026., Ductus#2074): the preview with the pictures of the DOCX stored as attachments; Ductus has no such route.
+  "app/api/works/[documentId]/imports/preview-images/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // PROC-KT-SRV kontrolne-tocke-uvoz-verzije (Daniel 8. 12. 2026., Ductus#2064 c.7529235211): versions of a work written outside Ductura against its milestones; Ductus has no such route.
   "app/api/works/[documentId]/milestones/[milestoneId]/versions/route.ts": {
     methods: ["POST"],
@@ -1884,6 +1968,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "ductura/Institution_server#471",
   },
+  // SLIKA-SVG-SRV (Daniel 18. 12. 2026.): a sanitized SVG image of a work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/attachments/svg/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843749752",
+  },
+  "app/api/work-attachments/[attachmentId]/svg/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7843749752",
+  },
   // SRV-PRILOZI-ISTR (Ductus#2071): the research attachments of a work (data set, questionnaire, code), their description, reference and submission package; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/research-attachments/route.ts": {
     methods: ["GET", "POST"],
@@ -1900,6 +1993,27 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/research-attachments/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071",
+  },
+  // PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074): the drawings of a work as versioned attachments (DWG, DXF, SVG, PDF, PNG) with the image shown for each version; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/drawings/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/student/drawings/[drawingId]/versions/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/drawings/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/work-drawing-versions/[versionId]/preview/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/work-drawing-versions/[versionId]/file/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
   },
   // SRV-1105 (Ductus#2051, wave 11): the shared record of a consultation and its additions; Ductus has no such route.
   "app/api/works/[documentId]/milestones/route.ts": {
@@ -1944,6 +2058,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7628436781",
+  },
+  // SRV-STU-PLAN (stu-plan-srv): the caller's own plan of steps for an assignment and an automatic plan
+  // worked backwards from the deadline; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/plan/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7859272411",
+  },
+  "app/api/student/assignments/[assignmentId]/plan/suggestion/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7859272411",
   },
   // FUN-PLANER-SRV (Ductus#2063): the milestones of a course assignment; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/milestones/route.ts": {
@@ -2314,6 +2438,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // POST-SRV-MOJI-PODACI (Daniel 12. 12. 2026., settings and sounds): the download of the caller's
+  // own data for every role; Ductus has no such route.
+  "app/api/profile/my-data-exports/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/profile/my-data-export/[token]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // SRV-1903 (P-D3): withdrawal of a submission and the history; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/submission/withdrawal/route.ts": {
     methods: ["GET", "POST"],
@@ -2591,6 +2725,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071 (NF-A-OBAVIJEST-SRV, orchestrator 6 Dec 2026)",
   },
+  // POST-SRV-SAZETAK (Daniel 12 Dec 2026, settings and sounds): the digest of the caller's
+  // notifications; no Ductus route.
+  "app/api/notifications/digest/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074 (POST-SRV-SAZETAK, Daniel 12 Dec 2026)",
+  },
   // SRV-ED-1 (Ductus#2071 c.7666470362): the teacher editor's server state; Ductus has no such routes.
   "app/api/teacher/comment-bank-usage/route.ts": {
     methods: ["GET"],
@@ -2626,6 +2766,16 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/revision-plans/[planId]/review/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7669314098",
+  },
+  // PRISTUP-ODLAZAK-SRV: a person leaves the institution; no Ductus route.
+  "app/api/institution/admin/people/[userId]/offboarding/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ODLAZAK-SRV)",
+  },
+  // PRISTUP-ROK-SRV: the end date of a role; no Ductus route.
+  "app/api/institution/admin/people/[userId]/roles/[role]/expiry/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
   },
 };
 

@@ -25,6 +25,7 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
@@ -37,6 +38,8 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
@@ -46,6 +49,7 @@ import {
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
@@ -205,10 +209,12 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
@@ -231,11 +237,13 @@ import {
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
   createWorkDefenceRoutesFor,
+  createStudioMentoringRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createTeacherFastPathRouteFor,
   createTeacherMentorshipRequestRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherRosterRoutesFor,
+  createTeacherSecondFactorRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherSubmissionDetailRouteFor,
   createStatusExportRoutesFor,
@@ -262,6 +270,7 @@ import {
   createWebAuthnRoutesFor,
   createWorkAccessRouteFor,
   createWorkCompareRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -644,7 +653,7 @@ const CONTRACT_PATHS: ReadonlySet<string> = new Set(ROUTES.map((r) => r.path));
  */
 const STAND_IN = {} as never;
 // An ordered list, not a record: the entry point calls one factory twice
-// (createSubmissionRouteFor, protocol 1 and 2). F4-SYNC-SRV: the table of the
+// (createSubmissionRouteFor, protocol 1, 2 and 3). F4-SYNC-SRV: the table of the
 // migration base, where many more areas are mounted than on main.
 const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createHealthRoute", () => [createHealthRoute({ health: STAND_IN, serverVersion: "0.0.0" })]],
@@ -674,6 +683,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createStudentArchiveRouteFor", () => [createStudentArchiveRouteFor(STAND_IN)]],
   ["createWritingPaceRouteFor", () => [createWritingPaceRouteFor(STAND_IN)]],
+  ["createStudentTaskPlanRoutesFor", () => createStudentTaskPlanRoutesFor(STAND_IN)],
   ["createStudentEnrollmentsRouteFor", () => [createStudentEnrollmentsRouteFor(STAND_IN)]],
   ["createStudentMaterialsRouteFor", () => [createStudentMaterialsRouteFor(STAND_IN)]],
   ["createStudentNotesRoutesFor", () => createStudentNotesRoutesFor(STAND_IN)],
@@ -699,6 +709,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createRevisionRestoreRouteFor", () => [createRevisionRestoreRouteFor(STAND_IN)]],
   ["createRevisionPointRouteFor", () => [createRevisionPointRouteFor(STAND_IN)]],
   ["createFacultyThresholdRoutesFor", () => createFacultyThresholdRoutesFor(STAND_IN)],
+  ["createTeacherSecondFactorRoutesFor", () => createTeacherSecondFactorRoutesFor(STAND_IN)],
   ["createTeacherSourceRoutesFor", () => createTeacherSourceRoutesFor(STAND_IN)],
   ["createTeacherWorkingCriteriaRoutesFor", () => createTeacherWorkingCriteriaRoutesFor(STAND_IN)],
   ["createTeacherPrivateNotesRoutesFor", () => createTeacherPrivateNotesRoutesFor(STAND_IN)],
@@ -731,6 +742,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createEnrollmentCodeStateRouteFor", () => [createEnrollmentCodeStateRouteFor(STAND_IN)]],
   ["createTeacherRoleRoutesFor", () => createTeacherRoleRoutesFor(STAND_IN)],
   ["createMentorshipTransferRoutesFor", () => createMentorshipTransferRoutesFor(STAND_IN)],
+  ["createPersonOffboardingRoutesFor", () => createPersonOffboardingRoutesFor(STAND_IN)],
+  ["createRoleExpiryRoutesFor", () => createRoleExpiryRoutesFor(STAND_IN)],
   ["createMentorSubstitutionRoutesFor", () => createMentorSubstitutionRoutesFor(STAND_IN)],
   ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
   [
@@ -766,6 +779,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     () => createTeacherDefenceQuestionsRoutesFor(STAND_IN),
   ],
   ["createWorkDefenceRoutesFor", () => createWorkDefenceRoutesFor(STAND_IN)],
+  ["createStudioMentoringRoutesFor", () => createStudioMentoringRoutesFor(STAND_IN)],
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
@@ -824,6 +838,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
   ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],
+  ["createWorkExportOdtRouteFor", () => [createWorkExportOdtRouteFor(STAND_IN)]],
   ["createSheetCsvRouteFor", () => [createSheetCsvRouteFor(STAND_IN)]],
   ["createSheetXlsxRouteFor", () => [createSheetXlsxRouteFor(STAND_IN)]],
   [
@@ -861,10 +876,13 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createResearchAttachmentRoutesFor",
     () => createResearchAttachmentRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ["createWorkDrawingRoutesFor", () => createWorkDrawingRoutesFor(STAND_IN, {}, process.cwd())],
   // SRV-PUSH: Web Push status, subscription and switches; the switch is off.
   ["createPushRoutesFor", () => createPushRoutesFor(STAND_IN, {})],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
+  ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 3)]],
   ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],
   ["createProfileToolsRoutesFor", () => createProfileToolsRoutesFor(STAND_IN)],
   ["createDeclarationQuestionRoutesFor", () => createDeclarationQuestionRoutesFor(STAND_IN)],
@@ -950,6 +968,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
   ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
   ["createWorkAccessTrailRouteFor", () => [createWorkAccessTrailRouteFor(STAND_IN)]],
+  ["createAccessListRoutesFor", () => createAccessListRoutesFor(STAND_IN)],
   [
     "createNetworkToolsRoutesFor",
     () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),
@@ -1002,6 +1021,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createStudentDataExportRoutesFor",
     () => createStudentDataExportRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  ["createMyDataExportRoutesFor", () => createMyDataExportRoutesFor(STAND_IN)],
   ["createStudentDeadlineHistoryRouteFor", () => [createStudentDeadlineHistoryRouteFor(STAND_IN)]],
   [
     "createSubmissionWithdrawalRoutesFor",

@@ -12,6 +12,8 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  personOffboardingRoutes,
+  roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -41,6 +43,7 @@ import {
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
+  accessListRoutes,
   downloadsRoutes,
   enrollmentRoutes,
   ERROR_CATALOG_DATA,
@@ -80,6 +83,7 @@ import {
   deadlineExtensionRoutes,
   legalHoldRoutes,
   studentDataExportRoutes,
+  myDataExportRoutes,
   submissionsRoutes,
   assignmentCopyRoutes,
   courseCopyRoutes,
@@ -108,12 +112,14 @@ import {
   studioExchangeRoutes,
   studioAssessmentRoutes,
   workDefenceRoutes,
+  studioMentoringRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
   teacherSubmissionVersionRoutes,
   teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
+  studentTaskPlanRoutes,
   assignmentMilestonesRoutes,
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
@@ -147,12 +153,14 @@ import {
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
   researchAttachmentRoutes,
+  workDrawingRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
   teacherSecondFactorRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
+  workExportOdtRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -284,6 +292,36 @@ export {
   studentDefencePost,
   teacherDefencePost,
   workDefenceGet,
+} from "./routes/index.ts";
+// STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+export {
+  PREP_ROUNDS_MAX,
+  PREP_STEPS_MAX,
+  PREP_ITEMS_MAX,
+  PREP_ITEM_MAX,
+  TWO_MENTORS_PROPOSALS_MAX,
+  TWO_MENTORS_RETURNS_MAX,
+  READING_NOTES_MAX,
+  AGREEMENTS_MAX,
+  GROUP_GUIDES_MAX,
+  GROUP_GUIDE_STEPS_MAX,
+  GROUP_GUIDE_STEP_MAX,
+  GROUP_GUIDE_TITLE_MAX,
+  GROUP_GUIDE_GROUP_MAX,
+  workPrepGet,
+  teacherPrepPost,
+  studentPrepPost,
+  teacherTwoMentorsGet,
+  teacherTwoMentorsPost,
+  workReadingNotesGet,
+  teacherReadingNotePost,
+  workAgreementsGet,
+  teacherAgreementPost,
+  studentAgreementPost,
+  teacherGroupGuidesGet,
+  teacherGroupGuidesPost,
+  studentGroupGuidesGet,
+  studentGroupGuideStepPost,
 } from "./routes/index.ts";
 export { isClip } from "./studio-audio.ts";
 // SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
@@ -430,6 +468,9 @@ export {
   messagesConversationsGet,
   messagesConversationsPost,
   messagesReadPost,
+  messagesMutePost,
+  messagesArchivePost,
+  ConversationSetting,
   notificationsConversationMessagesGet,
 } from "./routes/index.ts";
 export {
@@ -531,6 +572,10 @@ export {
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
 } from "./routes/index.ts";
+// PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
+export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// PRISTUP-ROK-SRV: for server/http/role-expiry.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -538,6 +583,13 @@ export {
   MENTOR_SUBSTITUTIONS_MAX,
   MentorSubstituteNotificationsPage,
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
+} from "./routes/index.ts";
+// PRISTUP-POPIS-SRV: the access list and its extract, for server/http/access-list.
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
 } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
@@ -588,6 +640,12 @@ export {
   OWN_EXPORT_ALREADY_OPEN_KEY,
   OWN_EXPORT_DAILY_LIMIT,
   OWN_EXPORT_DAILY_LIMIT_KEY,
+} from "./routes/index.ts";
+export {
+  MY_DATA_EXPORT_ALREADY_OPEN,
+  MY_DATA_EXPORT_ALREADY_OPEN_KEY,
+  MY_DATA_EXPORT_DAILY_LIMIT,
+  MY_DATA_EXPORT_DAILY_LIMIT_KEY,
 } from "./routes/index.ts";
 export {
   institutionWorkAccessGet,
@@ -755,6 +813,19 @@ export {
   RUBRIC_MAX_CRITERIA,
 } from "./routes/index.ts";
 export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
+} from "./routes/index.ts";
+export {
   studentAssignmentWritingPaceGet,
   WRITING_PACE_HISTORY_DAYS,
   WritingPace,
@@ -799,6 +870,8 @@ export {
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -831,6 +904,7 @@ export {
   mentorNotesPost,
 } from "./routes/index.ts";
 export { SIGN_IN_FAILURE, type SignInFailureCode } from "./routes/index.ts";
+export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export {
@@ -876,7 +950,12 @@ export {
 } from "./routes/index.ts";
 export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
-export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
+export {
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+} from "./routes/index.ts";
 export {
   researchAttachmentGet,
   researchAttachmentRoutes,
@@ -884,6 +963,15 @@ export {
   studentResearchAttachmentsGet,
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
+} from "./routes/index.ts";
+export {
+  studentWorkDrawingsGet,
+  studentWorkDrawingsPost,
+  studentWorkDrawingVersionsPost,
+  teacherWorkDrawingsGet,
+  workDrawingFileGet,
+  workDrawingPreviewGet,
+  workDrawingRoutes,
 } from "./routes/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
@@ -953,6 +1041,7 @@ export {
 export * from "./schema/index.ts";
 export {
   checkVectors,
+  SECOND_FACTOR_VECTOR,
   VectorFileSchema,
   type SchemaCheck,
   type Vector,
@@ -1013,8 +1102,10 @@ export const ROUTES: readonly RouteContract[] = [
   ...studioExchangeRoutes,
   ...studioAssessmentRoutes,
   ...workDefenceRoutes,
+  ...studioMentoringRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
+  ...studentTaskPlanRoutes,
   ...assignmentMilestonesRoutes,
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,
@@ -1040,9 +1131,12 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionBrandingRoutes,
   ...institutionOnboardingRoutes,
   ...accessLogRoutes,
+  ...accessListRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
   ...studentDataExportRoutes,
+  // POST-SRV-MOJI-PODACI: the download of the caller's own data.
+  ...myDataExportRoutes,
   ...submissionsRoutes,
   ...assignmentCopyRoutes,
   ...courseCopyRoutes,
@@ -1071,6 +1165,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...personOffboardingRoutes,
+  ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1098,6 +1194,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
+  ...workExportOdtRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,
@@ -1171,6 +1268,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
+  ...workDrawingRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
   ...teacherSubmissionVersionRoutes,

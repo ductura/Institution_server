@@ -38,12 +38,19 @@ const messageRow = (i: number, over: Record<string, unknown> = {}) => ({
 });
 
 type Answer = (sql: string, args: readonly unknown[]) => unknown[];
-function fakeWithActor(answer: Answer, seen: { sql: string; args: readonly unknown[] }[] = []) {
+// The caller's state beside a page of conversations: none unless a test answers it.
+const NO_SETTINGS: Answer = () => [];
+function fakeWithActor(
+  answer: Answer,
+  seen: { sql: string; args: readonly unknown[] }[] = [],
+  settings: Answer = NO_SETTINGS,
+) {
   const withActor: WithActor = async (_token, run) =>
     run({
       async query<R>(sql: string, args?: readonly unknown[]) {
         seen.push({ sql, args: args ?? [] });
-        const rows = answer(sql, args ?? []) as R[];
+        const reply = sql.includes("my_conversation_settings") ? settings : answer;
+        const rows = reply(sql, args ?? []) as R[];
         return { rows, rowCount: rows.length };
       },
     });
@@ -77,11 +84,69 @@ describe("conversations", () => {
               createdAt: "2026-12-12T08:00:00.123Z",
             },
             unreadCount: 2,
+            muted: false,
+            mutedUntil: null,
+            archived: false,
           },
         ],
         nextBefore: null,
       },
     });
+  });
+
+  it("puts the caller's own state beside each conversation of the page, asked once", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const rows = [
+      conversationRow(),
+      conversationRow({ id: idOf(2) }),
+      conversationRow({ id: idOf(3) }),
+    ];
+    const port = createMessagesPort(
+      fakeWithActor(
+        () => rows,
+        seen,
+        () => [
+          { conversationId: CONVERSATION, muted: true, mutedUntil: AT, archived: false },
+          { conversationId: idOf(2), muted: true, mutedUntil: null, archived: true },
+        ],
+      ),
+    );
+    const result = await port.conversations("t", null);
+    expect(
+      result.status === "read" &&
+        result.page.conversations.map((c) => [c.muted, c.mutedUntil, c.archived]),
+    ).toEqual([
+      [true, "2026-12-12T08:00:00.123Z", false],
+      [true, null, true],
+      [false, null, false],
+    ]);
+    const asked = seen.filter((q) => q.sql.includes("my_conversation_settings"));
+    expect(asked.map((q) => q.args)).toEqual([[[CONVERSATION, idOf(2), idOf(3)]]]);
+  });
+
+  it("asks no state for an empty page and throws on a state it did not ask for", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    await createMessagesPort(fakeWithActor(() => [], seen)).conversations("t", null);
+    expect(seen.filter((q) => q.sql.includes("my_conversation_settings"))).toEqual([]);
+    const bad = [
+      [{ conversationId: idOf(9), muted: false, mutedUntil: null, archived: false }],
+      [{ conversationId: CONVERSATION, muted: false, mutedUntil: AT, archived: false }],
+      [{ conversationId: CONVERSATION, muted: "yes", mutedUntil: null, archived: false }],
+      [
+        { conversationId: CONVERSATION, muted: false, mutedUntil: null, archived: false },
+        { conversationId: CONVERSATION, muted: false, mutedUntil: null, archived: true },
+      ],
+    ];
+    for (const settings of bad) {
+      const port = createMessagesPort(
+        fakeWithActor(
+          () => [conversationRow()],
+          [],
+          () => settings,
+        ),
+      );
+      await expect(port.conversations("t", null)).rejects.toThrow();
+    }
   });
 
   it("pages by 50: the 51st row only gives the cursor", async () => {
@@ -253,5 +318,77 @@ describe("writes", () => {
     expect(await createMessagesPort(failing("ZD404")).markRead("t", "nope")).toEqual({
       status: "not_found",
     });
+  });
+});
+
+describe("mute and archive (POST-SRV-PORUKE-UTISAJ)", () => {
+  it("mute passes the duration (null unmutes) and maps the state", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(
+      fakeWithActor(() => [{ muted: true, mutedUntil: AT, archived: false }], seen),
+    );
+    expect(await port.mute("t", CONVERSATION, "eight_hours")).toEqual({
+      status: "saved",
+      setting: {
+        conversationId: CONVERSATION,
+        muted: true,
+        mutedUntil: "2026-12-12T08:00:00.123Z",
+        archived: false,
+      },
+    });
+    await port.mute("t", CONVERSATION, null);
+    expect(seen.map((q) => [q.sql.includes("mute_conversation"), q.args])).toEqual([
+      [true, [CONVERSATION, "eight_hours"]],
+      [true, [CONVERSATION, null]],
+    ]);
+  });
+
+  it("archive passes true or false and maps the state", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(
+      fakeWithActor(() => [{ muted: false, mutedUntil: null, archived: true }], seen),
+    );
+    expect(await port.archive("t", CONVERSATION, true)).toEqual({
+      status: "saved",
+      setting: { conversationId: CONVERSATION, muted: false, mutedUntil: null, archived: true },
+    });
+    expect(seen[0]?.sql).toContain("archive_conversation");
+    expect(seen[0]?.args).toEqual([CONVERSATION, true]);
+  });
+
+  it("a malformed id is not_found before the database; refusals are outcomes", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(() => [], seen));
+    expect(await port.mute("t", "nope", "week")).toEqual({ status: "not_found" });
+    expect(await port.archive("t", "NOPE", true)).toEqual({ status: "not_found" });
+    expect(seen).toEqual([]);
+    for (const [code, status] of [
+      ["ZD401", "unauthorized"],
+      ["ZD404", "not_found"],
+      ["ZD422", "invalid_input"],
+    ] as const) {
+      expect(await createMessagesPort(failing(code)).mute("t", CONVERSATION, "week")).toEqual({
+        status,
+      });
+      expect(await createMessagesPort(failing(code)).archive("t", CONVERSATION, true)).toEqual({
+        status,
+      });
+    }
+    await expect(
+      createMessagesPort(failing("XX000")).mute("t", CONVERSATION, "week"),
+    ).rejects.toThrow();
+  });
+
+  it("throws on no row, two rows or a state the database does not promise", async () => {
+    const one = { muted: true, mutedUntil: null, archived: false };
+    for (const rows of [
+      [],
+      [one, one],
+      [{ ...one, archived: null }],
+      [{ ...one, muted: false, mutedUntil: AT }],
+    ]) {
+      const port = createMessagesPort(fakeWithActor(() => rows));
+      await expect(port.mute("t", CONVERSATION, "always")).rejects.toThrow();
+    }
   });
 });

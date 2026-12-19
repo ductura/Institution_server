@@ -20,8 +20,9 @@
 --                                           with the setting ON); `required` is
 --                                           now either of the two.
 --
--- Who may (the role from the session, never an argument): only a confirmed,
--- unrevoked administrator of the institution. Writes of one institution run
+-- Who may (the role from the session, never an argument): only an
+-- administrator of the institution whose role is in force
+-- (institution.role_in_force, 395). Writes of one institution run
 -- one at a time under an advisory lock. The server gates the teachers' routes on
 -- teacher_required (server/http/second-factor-gate.ts); nothing here enforces it.
 --
@@ -69,8 +70,8 @@ CREATE POLICY teacher_second_factor_event_owner ON identity.teacher_second_facto
   TO ductus_identity USING (true) WITH CHECK (true);
 REVOKE ALL ON identity.teacher_second_factor_event FROM PUBLIC, ductus_app, ductus_auth;
 
--- The caller's institution when the caller is its confirmed, unrevoked
--- administrator; ZD401 or ZD403 otherwise. Read like app.my_second_factor()
+-- The caller's institution when the caller is its administrator with the role
+-- in force; ZD401 or ZD403 otherwise. Read like app.my_second_factor()
 -- reads it: the identity owner may read the role table, not lock its rows.
 CREATE FUNCTION identity.teacher_second_factor_admin() RETURNS uuid
 LANGUAGE plpgsql VOLATILE SET search_path = ''
@@ -81,7 +82,7 @@ BEGIN
   SELECT * INTO v_actor FROM institution.require_actor();
   PERFORM 1 FROM institution.institution_role r
    WHERE r.institution_id = v_actor.institution_id AND r.user_id = v_actor.user_id AND r.role = 'admin'
-     AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL;
+     AND institution.role_in_force(r);
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
@@ -89,19 +90,6 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION identity.teacher_second_factor_admin() FROM PUBLIC;
-
--- Whether this account is a confirmed teacher of an institution with the setting ON.
-CREATE FUNCTION identity.teacher_second_factor_required(p_user uuid, p_institution uuid)
-RETURNS boolean
-LANGUAGE sql STABLE SET search_path = ''
-AS $$
-  SELECT EXISTS (SELECT 1 FROM identity.teacher_second_factor_setting s
-                  WHERE s.institution_id = p_institution AND s.required)
-     AND EXISTS (SELECT 1 FROM institution.institution_role r
-                  WHERE r.user_id = p_user AND r.institution_id = p_institution
-                    AND r.role = 'teacher' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
-$$;
-REVOKE ALL ON FUNCTION identity.teacher_second_factor_required(uuid, uuid) FROM PUBLIC;
 
 CREATE FUNCTION app.teacher_second_factor_read() RETURNS boolean
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -147,8 +135,9 @@ REVOKE ALL ON FUNCTION app.teacher_second_factor_read(), app.teacher_second_fact
 GRANT EXECUTE ON FUNCTION app.teacher_second_factor_read(), app.teacher_second_factor_put(boolean)
   TO ductus_app;
 
--- 20261224100000's state with the two requirements apart; the same result
--- type, so CREATE OR REPLACE keeps the grant.
+-- 20261224830000's state with the two requirements apart; the same result
+-- type, so CREATE OR REPLACE keeps the grant. teacher_required: a teacher of
+-- the session's institution, the role in force, while its setting is ON.
 CREATE OR REPLACE FUNCTION app.my_second_factor() RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -166,14 +155,18 @@ BEGIN
   END IF;
   SELECT t.* INTO v_totp FROM identity.totp_credential t
    WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-     AND t.confirmed_at IS NOT NULL AND t.revoked_at IS NULL;
+     AND t.revoked_at IS NULL AND t.confirmed_at IS NOT NULL;
   v_admin := EXISTS (SELECT 1 FROM institution.institution_role r
                       WHERE r.user_id = v_session.user_id AND r.institution_id = v_session.institution_id
-                        AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
+                        AND r.role = 'admin' AND institution.role_in_force(r))
           OR EXISTS (SELECT 1 FROM identity.platform_operator o
                       WHERE o.user_id = v_session.user_id AND o.institution_id = v_session.institution_id
                         AND o.revoked_at IS NULL AND o.created_at <= v_now);
-  v_teacher := identity.teacher_second_factor_required(v_session.user_id, v_session.institution_id);
+  v_teacher := EXISTS (SELECT 1 FROM identity.teacher_second_factor_setting s
+                        WHERE s.institution_id = v_session.institution_id AND s.required)
+           AND EXISTS (SELECT 1 FROM institution.institution_role r
+                        WHERE r.user_id = v_session.user_id AND r.institution_id = v_session.institution_id
+                          AND r.role = 'teacher' AND institution.role_in_force(r));
   RETURN pg_catalog.jsonb_build_object(
     'required', v_admin OR v_teacher,
     'admin_required', v_admin,
@@ -181,7 +174,8 @@ BEGIN
     'totp', CASE WHEN v_totp.id IS NOT NULL THEN 'active'
                  WHEN EXISTS (SELECT 1 FROM identity.totp_credential t
                                WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-                                 AND t.confirmed_at IS NULL AND t.revoked_at IS NULL) THEN 'pending'
+                                 AND t.confirmed_at IS NULL AND t.revoked_at IS NULL
+                                 AND t.created_at > v_now - interval '15 minutes') THEN 'pending'
                  ELSE 'none' END,
     'webauthn', EXISTS (SELECT 1 FROM identity.webauthn_credential c
                          WHERE c.user_id = v_session.user_id AND c.institution_id = v_session.institution_id
@@ -216,18 +210,19 @@ BEGIN
   END IF;
   SELECT t.* INTO v_totp FROM identity.totp_credential t
    WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-     AND t.confirmed_at IS NOT NULL AND t.revoked_at IS NULL;
+     AND t.revoked_at IS NULL AND t.confirmed_at IS NOT NULL;
   RETURN pg_catalog.jsonb_build_object(
     'required', EXISTS (SELECT 1 FROM institution.institution_role r
                          WHERE r.user_id = v_session.user_id AND r.institution_id = v_session.institution_id
-                           AND r.role = 'admin' AND r.confirmed_at IS NOT NULL AND r.revoked_at IS NULL)
+                           AND r.role = 'admin' AND institution.role_in_force(r))
              OR EXISTS (SELECT 1 FROM identity.platform_operator o
                          WHERE o.user_id = v_session.user_id AND o.institution_id = v_session.institution_id
                            AND o.revoked_at IS NULL AND o.created_at <= v_now),
     'totp', CASE WHEN v_totp.id IS NOT NULL THEN 'active'
                  WHEN EXISTS (SELECT 1 FROM identity.totp_credential t
                                WHERE t.user_id = v_session.user_id AND t.institution_id = v_session.institution_id
-                                 AND t.confirmed_at IS NULL AND t.revoked_at IS NULL) THEN 'pending'
+                                 AND t.confirmed_at IS NULL AND t.revoked_at IS NULL
+                                 AND t.created_at > v_now - interval '15 minutes') THEN 'pending'
                  ELSE 'none' END,
     'webauthn', EXISTS (SELECT 1 FROM identity.webauthn_credential c
                          WHERE c.user_id = v_session.user_id AND c.institution_id = v_session.institution_id
@@ -240,7 +235,6 @@ END
 $$;
 DROP FUNCTION app.teacher_second_factor_put(boolean);
 DROP FUNCTION app.teacher_second_factor_read();
-DROP FUNCTION identity.teacher_second_factor_required(uuid, uuid);
 DROP FUNCTION identity.teacher_second_factor_admin();
 DROP TABLE identity.teacher_second_factor_event;
 DROP TABLE identity.teacher_second_factor_setting;

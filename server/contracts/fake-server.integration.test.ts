@@ -57,6 +57,7 @@ function send(
               res.headers["content-type"] === "text/csv" ||
               res.headers["content-type"] === "text/calendar" ||
               res.headers["content-type"] === "application/pdf" ||
+              res.headers["content-type"] === "application/vnd.oasis.opendocument.text" ||
               String(res.headers["content-type"]).startsWith(
                 "application/vnd.openxmlformats-officedocument.",
               )
@@ -176,6 +177,7 @@ describe("fake server over HTTP", () => {
     // PIL-K-RAZGOVOR-SRV: work.interview-notes.post two.
     // INT-21 C: work.restore.post five.
     // PIL-K-IZJAVA-SRV: teacher.declaration-required.put five, submission.submit-second.post two (as submit).
+    // IDE-F3-SRV-PREDAJA-BLOK: submission.submit-third.post two (as submit).
     // work.comments.publish-selected.post five.
     // PIL-P1-RITAM-PREDMET-SRV: teacher.input-rhythm.delete and teacher.course-input-rhythm.put five each.
     // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: work.assistant-match-explanation.post five.
@@ -231,6 +233,7 @@ describe("fake server over HTTP", () => {
     // SRV-PLAN-VERZIJA: work.plan.state.put five, as work.plan.put.
     // FUN-ASISTENT-POVRATNA-SRV2: teacher.practice-feedback.put five.
     // UVOZ-DOCX-FUSNOTE-SRV: work.imports.preview.post five, as work.imports.post.
+    // UVOZ-SLIKA-SRV: work.imports.preview-images.post five, the same.
     // FUN-VJEZBA-RUBRIKA-OBJAVA-SRV: the teacher PUT adds five framing vectors.
     // SRV-ED-ZAPISNIK-POTVRDA: work.consultation-confirmation.post five.
     // SRV-ED-IZVOR-POTVRDA-UKLONI: student.source-proof.delete adds five framing vectors.
@@ -272,6 +275,7 @@ describe("fake server over HTTP", () => {
     // SRV-GDOCS: gdocs.connect.post and work.gdocs-export.post five each.
     // SRV-PDF-CITAC: work.source-annotations.post, .patch and .delete five each.
     // SRV-PRILOZI-ISTR: student.research-attachments.post and student.research-attachment.put five each.
+    // PRILOG-CRTEZ-VERZIJE-SRV: student.work-drawings.post and student.work-drawing-versions.post five each.
     // SRV-LIT-UVOZ: student.work-sources.import.post five.
     // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
@@ -282,6 +286,7 @@ describe("fake server over HTTP", () => {
     // SRV-PRAVILA-FAKULTETA: student.work-rules.put five.
     // NAS-PROTO-PODRIJETLO-SRV: collaboration.suggestion-origins.post five.
     // PORUKE-SRV: messages.conversations.post, messages.conversation-messages.post and messages.read.post five each.
+    // POST-SRV-PORUKE-UTISAJ: messages.mute.post and messages.archive.post five each.
     // POST-SRV-PREDLOSCI-KOMENTARA: teacher.feedback-snippets.post, .put and .delete five each.
     // POST-SRV-OSOBNO-TEMELJ: settings.personal.patch four, as settings.values.put.
     // POST-SRV-MOJE-SESIJE: profile.session-close.post and profile.sessions-close-others.post five each.
@@ -313,8 +318,17 @@ describe("fake server over HTTP", () => {
     // STUDIO-15-SRV: teacher.defence.post and student.defence.post five each.
     // STUDIO-07-SRV: teacher.work-rubric-passages.put and teacher.work-rubric-examples.put five each.
     // RAD-PROFIL: student.work-profile.get, student.work-profile.patch and teacher.work-profile.get five more.
+    // PRISTUP-ODLAZAK-SRV: institution.person-offboarding.post five.
+    // PRISTUP-ROK-SRV: institution.role-expiry.post five.
+    // UVOZ-SLIKA-SRV: work.imports.preview-images.post five.
+    // STUDIO-13-SRV: eight POST routes (teacher.prep, student.prep, teacher.two-mentors,
+    // teacher.reading-note, teacher.agreement, student.agreement, teacher.group-guides and
+    // student.group-guide-step) five framing vectors each.
     // IDE-2FA-SRV: the five TOTP POST routes five each.
-    expect(VECTORS.length - overHttp.length).toBe(1746);
+    // SRV-STU-PLAN: student.assignment-plan.put five framing vectors.
+    // POST-SRV-MOJI-PODACI: profile.my-data-exports.post five.
+    // IDE-2FA-SRV-NASTAVNIK: institution.teacher-second-factor.put five.
+    expect(VECTORS.length - overHttp.length).toBe(1838);
     expect(
       VECTORS.filter(
         (v) =>

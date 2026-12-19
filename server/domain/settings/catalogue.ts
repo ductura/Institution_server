@@ -86,6 +86,35 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
     max,
   });
 
+/** The sound sets of POST-SRV-ZVUK-KLJUCEVI: soft and clear. */
+export const SOUND_SETS = ["meko", "jasno"] as const;
+
+/** The events that can have a sound, one key sound.event.<event> each. */
+export const SOUND_EVENTS = [
+  "message",
+  "notification",
+  "mention",
+  "submit_success",
+  "error",
+  "deadline_reminder",
+  "operator_alarm",
+] as const;
+
+/**
+ * POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): who may
+ * start a conversation with a person (messages.allow_from): the whole
+ * institution, people of my courses and my mentor or mentee, or staff only.
+ * The database applies it when a conversation starts
+ * (institution.conversation_opening_allowed, migration 20261225310000), and
+ * no value closes the mandatory paths: a mentor and the own student, a teacher
+ * and a student of the same course, and an official message of the
+ * administrator or the registry office.
+ */
+export const MESSAGE_ALLOW_FROM = ["institution", "courses_and_mentors", "staff"] as const;
+
+/** How a person is told of a new message: each, in the digest, or not at all. */
+export const MESSAGE_NOTIFY = ["svaka", "sazetak", "bez"] as const;
+
 /**
  * POST-SRV-OBAVIJESTI-KANALI (Daniel 12. 12. 2026., settings and sounds): the
  * groups of notification kinds a person sets a channel for. Closed list; the
@@ -213,6 +242,26 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     levels: ["personal"],
     kind: "boolean",
     default: false,
+    group: "notifications",
+  }),
+  // POST-SRV-SAZETAK (Daniel 12. 12. 2026.): the digest of the person's
+  // notifications, see ./digest.ts. Off by default; digest_hour is the hour of
+  // the day (0 to 23) in the person's time zone at which a period starts.
+  define({
+    key: "notifications.digest",
+    levels: ["personal"],
+    kind: "enum",
+    default: "off",
+    values: ["off", "daily", "weekly"],
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.digest_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 8,
+    min: 0,
+    max: 23,
     group: "notifications",
   }),
   // D-298, personal: display.
@@ -472,6 +521,95 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     default: "1",
     values: ["0.75", "1", "1.25", "1.5"],
     group: "editor",
+  }),
+  // POST-SRV-ZVUK-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of sound. This only puts the keys in the catalogue; playing
+  // a sound is the interface's. enabled is off until Daniel decides otherwise.
+  // volume is 0 to 100. set is the sound set ("meko" soft, "jasno" clear).
+  // respect_quiet keeps the sound off in the quiet hours of the person
+  // (./quiet-hours.ts). The sound.event.* keys switch a single event on or off
+  // and apply only while enabled is on.
+  // Open: the institution level, so that an institution can lock sound off, is
+  // not here. A key with a second level makes settings.personal.get and
+  // settings.values.get refuse until they read the higher levels first (see
+  // personalSettingsOf), and that read is a new right that Daniel decides.
+  define({
+    key: "sound.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "sound",
+  }),
+  define({
+    key: "sound.volume",
+    levels: ["personal"],
+    kind: "integer",
+    default: 60,
+    min: 0,
+    max: 100,
+    group: "sound",
+  }),
+  define({
+    key: "sound.set",
+    levels: ["personal"],
+    kind: "enum",
+    default: "meko",
+    values: SOUND_SETS,
+    group: "sound",
+  }),
+  define({
+    key: "sound.respect_quiet",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "sound",
+  }),
+  ...SOUND_EVENTS.map((event) =>
+    define({
+      key: `sound.event.${event}`,
+      levels: ["personal"],
+      kind: "boolean",
+      default: true,
+      group: "sound",
+    }),
+  ),
+  // POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of messages, inside what PORUKE-SRV allows. allow_from is
+  // applied by the database when a conversation starts (see MESSAGE_ALLOW_FROM);
+  // its default keeps PORUKE-SRV as it was. notify is stored only until the
+  // message notification reads it: "bez" needs POST-SRV-PORUKE-UTISAJ (it
+  // changes the writer of the message's notification) and "sazetak" the digest
+  // of POST-SRV-SAZETAK. read_receipts is stored only: nothing shows another
+  // member's read mark yet, and off keeps that. enter_sends is the interface's.
+  define({
+    key: "messages.allow_from",
+    levels: ["personal"],
+    kind: "enum",
+    default: "institution",
+    values: MESSAGE_ALLOW_FROM,
+    group: "messages",
+  }),
+  define({
+    key: "messages.read_receipts",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "messages",
+  }),
+  define({
+    key: "messages.notify",
+    levels: ["personal"],
+    kind: "enum",
+    default: "svaka",
+    values: MESSAGE_NOTIFY,
+    group: "messages",
+  }),
+  define({
+    key: "messages.enter_sends",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "messages",
   }),
   // POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026., settings and sounds): a
   // teacher's own defaults, which a new assignment and the review start from.

@@ -1,5 +1,11 @@
 import { documentWordCountV4 } from "./consumers-v4.ts";
-import type { DocumentNodeV3, InlineNodeV3, VersionedDocument } from "./schema.ts";
+import {
+  isRichSchemaVersion,
+  type DocumentNodeV3,
+  type InlineNodeV3,
+  type RichDocument,
+  type VersionedDocument,
+} from "./schema.ts";
 
 /**
  * Word count over the canonical text: whitespace-separated runs, counted per
@@ -10,11 +16,11 @@ import type { DocumentNodeV3, InlineNodeV3, VersionedDocument } from "./schema.t
  * one. The text of a footnote is not counted.
  *
  * A reading aid, nothing more. It is never evidence about authorship and
- * never decides anything. A v4 document is counted by `documentWordCountV4`
- * (contract v4 §11).
+ * never decides anything. A v4 or v5 document is counted by
+ * `documentWordCountV4` (contract v4 §11, v5 §8).
  */
 export function documentWordCount(doc: VersionedDocument): number {
-  if (doc.schemaVersion === 4) return documentWordCountV4(doc);
+  if (isRichSchemaVersion(doc.schemaVersion)) return documentWordCountV4(doc as RichDocument);
   let total = 0;
   for (const node of doc.nodes as readonly DocumentNodeV3[]) {
     const children: readonly InlineNodeV3[] = node.children;

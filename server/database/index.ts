@@ -87,6 +87,14 @@ export {
   type MentorSubstitutionStore,
 } from "./thesis/index.ts";
 export { createThesisTopicStore, type ThesisTopicStore } from "./thesis-topic/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingStore,
+  type OffboardingOutcome,
+  type PersonOffboardingStore,
+} from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryStore, type RoleExpiryStore } from "./role-expiry/index.ts";
 export { createThesisCommitteeStore, type ThesisCommitteeStore } from "./thesis-committee/index.ts";
 export {
   createRepositoryPackageReader,
@@ -594,6 +602,7 @@ export {
   createWorkAttachments,
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
+  WORK_ATTACHMENT_SVG_MAX_BYTES,
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,
@@ -626,6 +635,31 @@ export {
   type ResearchAttachmentDescription,
   type ResearchAttachmentKind,
 } from "./research-attachments/index.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work as versioned attachments.
+export {
+  createWorkDrawings,
+  type WorkDrawing,
+  type WorkDrawingList,
+  type WorkDrawingRead,
+  type WorkDrawings,
+  type WorkDrawingStored,
+  type WorkDrawingUpload,
+  type WorkDrawingVersion,
+  type WorkDrawingVersionRecord,
+  type WorkDrawingWrite,
+  drawingMediaTypeOfFileName,
+  isDwg,
+  isDxf,
+  isPdf,
+  isWorkDrawingText,
+  WORK_DRAWING_MAX_BYTES,
+  WORK_DRAWING_PREVIEW_MAX_BYTES,
+  WORK_DRAWING_SUMMARY_MAX,
+  WORK_DRAWING_SVG_MAX_BYTES,
+  WORK_DRAWING_TITLE_MAX,
+  type WorkDrawingMediaType,
+  type WorkDrawingPreviewType,
+} from "./work-drawings/index.ts";
 // SRV-PUSH: the ports of Web Push and the pure rules the edge and the worker apply.
 export {
   createPushQueue,
@@ -825,6 +859,16 @@ export {
   type RubricCriterion,
 } from "./assignment-rubric/index.ts";
 export {
+  createStudentTaskPlanPort,
+  type StudentTaskPlanPort,
+  type TaskPlan,
+  type TaskPlanRead,
+  type TaskPlanStep,
+  type TaskPlanSuggestion,
+  type TaskPlanSuggestionRead,
+  type TaskPlanWrite,
+} from "./student-task-plan/index.ts";
+export {
   createWritingPaceReader,
   type WritingPace,
   type WritingPacePlan,
@@ -902,6 +946,7 @@ export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp
 export type {
   SecondFactorStatus,
   SecondFactorStatusReader,
+  TotpUnavailableReason,
   TotpAuth,
   TotpRefusal,
   TotpSecretRow,
@@ -944,6 +989,13 @@ export {
   type OwnStudentDataExportWorkerPort,
   type StudentDataExportWorkerPort,
 } from "./student-data-export/index.ts";
+// POST-SRV-MOJI-PODACI: the download of the caller's own data.
+export {
+  createMyDataExports,
+  type MyDataContents,
+  type MyDataExports,
+  zagrebReadableMinute,
+} from "./my-data-export/index.ts";
 export {
   createTeacherSubmissionNotesReader,
   type TeacherSubmissionNote,
@@ -1036,6 +1088,7 @@ export {
 } from "./interview-question-suggestions/index.ts";
 export {
   createOriginKind,
+  type LektaEdit,
   ORIGIN_KINDS_WITH_UNKNOWN,
   type OriginCompositionOutcome,
   type OriginCompositionSecondOutcome,
@@ -1051,6 +1104,11 @@ export {
   type OriginSegmentsRecordOutcome,
   type TypedBound,
 } from "./origin-kind/index.ts";
+export {
+  createSubmissionWordRangeReader,
+  type SubmissionWordRangeRead,
+  type SubmissionWordRangeReader,
+} from "./submission-word-range.ts";
 export {
   createDeclarationQuestionPort,
   createDeclarationRequiredSwitch,
@@ -1099,11 +1157,14 @@ export {
   type ConversationMessagesResult,
   type ConversationReadResult,
   type ConversationRow,
+  type ConversationSetting,
+  type ConversationSettingResult,
   type ConversationsPageRead,
   type ConversationsResult,
   type ConversationStartResult,
   type MessagesPort,
   type MessagesRefusal,
+  type MuteDuration,
   createMessagesPort,
 } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
@@ -1243,6 +1304,31 @@ export {
   type DefenceEvent,
   type WorkDefence,
 } from "./work-defence/index.ts";
+export {
+  createStudioMentoring,
+  PREP_KINDS,
+  TWO_MENTOR_KINDS,
+  type Agreement,
+  type AgreementChange,
+  type AgreementState,
+  type GroupGuide,
+  type MentoringRefusal,
+  type NewAgreement,
+  type NewGroupGuide,
+  type NewReadingNote,
+  type PrepAct,
+  type PrepEvent,
+  type PrepKind,
+  type ReadingAspect,
+  type ReadingNote,
+  type StudentGroupGuide,
+  type StudioMentoring,
+  type TeacherGroupGuide,
+  type TwoMentorAct,
+  type TwoMentorEvent,
+  type TwoMentorKind,
+  type Visibility,
+} from "./studio-mentoring/index.ts";
 export {
   createTeacherWorkingCriteria,
   WORKING_CRITERIA,
@@ -1723,6 +1809,11 @@ export {
   type PrepareImportInput,
 } from "./import/index.ts";
 export {
+  createImportSizeContextReader,
+  type ImportSizeContext,
+  type ImportSizeContextReader,
+} from "./import/index.ts";
+export {
   createMilestoneVersions,
   type MilestoneVersions,
   type MilestoneVersionRefusal,
@@ -1886,6 +1977,18 @@ export {
   type WorkAccessTrailFilter,
   type WorkAccessTrailResult,
 } from "./access-log/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution, for server/http/access-list.
+export {
+  ACCESS_LIST_ROLE_ORDER,
+  accessListRowOf,
+  compareAccessListRows,
+  createAccessListReader,
+  type AccessListName,
+  type AccessListPerson,
+  type AccessListReader,
+  type AccessListResult,
+  type AccessListRow,
+} from "./access-list/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,
@@ -1906,3 +2009,5 @@ export {
   MAX_GDOCS_UPLOAD_BYTES,
   type GdocsUploadOutcome,
 } from "../domain/index.ts";
+// IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
+export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";

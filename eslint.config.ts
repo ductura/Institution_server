@@ -181,6 +181,8 @@ const ENV_NAMES = [
   "AUTH_DATABASE_URL",
   "DUCTURA_PROVISIONING_TOKEN",
   "FAKE_OIDC_ACCOUNTS_FILE",
+  // The local test TOTP key of `pnpm lokalno` (LOK-SRV-TOTP-KLJUC, server/session/totp.ts).
+  "DUCTURA_TOTP_KEY",
   // `pnpm stog:gore` (INT-01, scripts/lokalno/stog-config.ts): its settings and
   // what the Next.js front reads.
   "STOG_FRONT_DIR",

@@ -31,6 +31,8 @@ export * from "./provenance-share/index.ts";
 // SRV-V19-DNEVNIK-RUTE: the digest and the input checks of the practice journal.
 export * from "./practice-journal/index.ts";
 export * from "./research-attachments/index.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the file types and bounds of a work's drawings.
+export * from "./work-drawings/index.ts";
 // SRV-V19-GRUPA-RUTE: order of team members and assembly of the contribution.
 export * from "./work-team/index.ts";
 // SRV-LEKTA-REFERENCA: the verdict on whether a reference exists in a public catalogue.
@@ -100,6 +102,7 @@ export {
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
 export * from "./mentor-workload/index.ts";
 // SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.
+export * from "./task-plan/index.ts";
 export * from "./writing-pace/index.ts";
 // SRV-PUSH: Web Push (switch, subscription check, RFC 8291 encryption, RFC 8292 VAPID, outcomes).
 export * from "./push/index.ts";

@@ -211,6 +211,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/http/time-machine/store.ts"],
   },
   {
+    fn: "app.read_submission_word_source",
+    why: "owner_only",
+    note: "IDE-F3-SRV-PREDAJA-BLOK: the text of the revision the caller submits, only for whoever acts for the work as the submission decides (its own student, for a shared document a current member of its team, as app.open_student_work); only its word count is used and only the bounds not met leave the server",
+    callers: ["server/database/submission-word-range.ts"],
+  },
+  {
     fn: "app.read_submission_record",
     why: "owner_only",
     note: "the owner's own submission request (principal_id = actor)",
@@ -237,8 +243,11 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "institution.student_writing_pace",
     why: "owner_only",
-    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints",
-    callers: ["server/database/writing-pace/index.ts"],
+    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",
+    callers: [
+      "server/database/student-task-plan/index.ts",
+      "server/database/writing-pace/index.ts",
+    ],
   },
   {
     fn: "app.evidence_commit_context",
@@ -288,6 +297,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "no_content",
     note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
     callers: ["server/database/work-team/index.ts"],
+  },
+  // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the saved text the Lekta changes are checked against (20261225290000).
+  {
+    fn: "app.work_lekta_revision_texts",
+    why: "owner_only",
+    note: "only the student owner of the work (app.origin_work_access owner only, ZD403 for the teacher and everyone else) reads the text of their own revision and the one before, for the server's check of their Lekta changes; the text never leaves the server",
+    callers: ["server/database/origin-kind/index.ts"],
   },
   {
     fn: "collaboration.publish_teacher_direct_edit",

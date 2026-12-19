@@ -92,6 +92,21 @@ describe("TOTP auth adapter", () => {
     });
   });
 
+  it("names each call's malformed answer after the call, as the HTTP fault reasons", async () => {
+    expect(await port("maybe").auth.replaceCodes(TOKEN, [])).toEqual({
+      status: "unavailable",
+      reason: "replaceCodes_malformed",
+    });
+    expect(await port("maybe").auth.begin(TOKEN, CREDENTIAL, SEALED)).toEqual({
+      status: "unavailable",
+      reason: "begin_malformed",
+    });
+    expect(await port("maybe").auth.confirm(TOKEN, CREDENTIAL, 1, null)).toEqual({
+      status: "unavailable",
+      reason: "confirm_malformed",
+    });
+  });
+
   it("rejects a malformed token before any database call", async () => {
     const { query, auth } = port(true);
     expect(await auth.secret(`${TOKEN}\n`, false)).toEqual({ status: "unauthenticated" });

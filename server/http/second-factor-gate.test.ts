@@ -13,12 +13,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ADMIN_FORBIDDEN,
   ROUTES,
+  SIGNED_IN_ADMIN_EXEMPT,
   SIGNED_IN_ADMIN_ROUTE_IDS,
   TEACHER_ROUTE_IDS_UNGATED,
   errorBody,
   secondFactorReasonKey,
 } from "../contracts/index.ts";
 import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/index.ts";
+import { sessionTag } from "../session/index.ts";
 
 import type { Route } from "./router.ts";
 import {
@@ -58,10 +60,12 @@ const TEACHER_ACCESS = [
 const teacherRoute = ROUTES.find(
   (route) => route.access === "course_teacher" && route.errors.some((e) => e === ADMIN_FORBIDDEN),
 )!;
-const undeclaredTeacherRoute = ROUTES.find(
+/** A teacher's route whose 403 the gate added (the last error, no other 403 forbidden). */
+const addedTeacherRoute = ROUTES.find(
   (route) =>
     needsTeacherSecondFactor(route.id) &&
-    !route.errors.some((e) => e.status === 403 && e.code === "forbidden"),
+    route.access !== "course_teacher" &&
+    route.errors.at(-1) === ADMIN_FORBIDDEN,
 )!;
 const PLAIN_FORBIDDEN = JSON.stringify(errorBody("forbidden", 403));
 const studentRoute = ROUTES.find((route) => route.access === "student")!;
@@ -183,7 +187,7 @@ describe("withSecondFactorGate", () => {
       [{ totp: "none" }, "second_factor_enrolment_required"],
       [{ totp: "active" }, "second_factor_required"],
     ] as const) {
-      for (const id of [teacherRoute.id, undeclaredTeacherRoute.id]) {
+      for (const id of [teacherRoute.id, addedTeacherRoute.id]) {
         const { call, handler } = await serve(reads({ ...TEACHER_ON, ...value }), id);
         const answer = await call();
         expect(answer.status, id).toBe(403);
@@ -211,7 +215,7 @@ describe("withSecondFactorGate", () => {
 
   it("fails closed on a teacher's route too when the state cannot be read", async () => {
     const { call, handler } = await serve(
-      async () => ({ status: "unavailable", reason: "database_error" }),
+      async () => ({ status: "unavailable", reason: "status_malformed" }),
       teacherRoute.id,
     );
     expect((await call()).status).toBe(503);
@@ -223,6 +227,21 @@ describe("withSecondFactorGate", () => {
     expect((await call(null)).status).toBe(201);
     expect(handler).toHaveBeenCalledOnce();
     expect(read).not.toHaveBeenCalled();
+  });
+
+  it("answers 401 to a session cookie marked ended, and runs nothing", async () => {
+    // The handler may read the raw cookie; a marked cookie must not pass as no session.
+    const tag = sessionTag(TOKEN)!;
+    for (const mark of [`ductus-ended-${tag}=1`, `ductus-ended=${tag}`]) {
+      const { call, handler, read } = await serve(reads({}));
+      const answer = await call(`${COOKIE}; ${mark}`);
+      expect(answer.status).toBe(401);
+      expect(answer.body).toMatchObject({ error: "unauthorized" });
+      expect(handler).not.toHaveBeenCalled();
+      expect(read).not.toHaveBeenCalled();
+      await new Promise((done) => server!.close(done));
+      server = undefined;
+    }
   });
 
   it("answers 401 to a session that is not live", async () => {
@@ -238,7 +257,7 @@ describe("withSecondFactorGate", () => {
     for (const status of [
       (async () => ({
         status: "unavailable",
-        reason: "database_error",
+        reason: "status_malformed",
       })) as SecondFactorStatusReader,
       async () => {
         throw new Error("database down");
@@ -301,6 +320,33 @@ describe("the gated routes", () => {
       expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(id), id).toBe(true);
   });
 
+  it("cover the network tools and the infrastructure views", () => {
+    for (const id of [
+      "support.network-tools.get",
+      "support.network-tool-runs.post",
+      "infrastructure.metrics.get",
+      "infrastructure.permission.get",
+    ])
+      expect(needsSecondFactor(id), id).toBe(true);
+  });
+
+  it("leave no signed_in route that names an administrator off both lists", () => {
+    const names = /\badmin(istrator)?s?\b/iu;
+    const unlisted = ROUTES.filter(
+      (r) =>
+        r.access === "signed_in" &&
+        names.test(`${r.summary} ${r.description ?? ""}`) &&
+        !SIGNED_IN_ADMIN_ROUTE_IDS.has(r.id) &&
+        !SIGNED_IN_ADMIN_EXEMPT.has(r.id),
+    ).map((r) => r.id);
+    expect(unlisted).toEqual([]);
+    for (const [id, reason] of SIGNED_IN_ADMIN_EXEMPT) {
+      expect(ROUTES.find((r) => r.id === id)?.access, id).toBe("signed_in");
+      expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(id), id).toBe(false);
+      expect(reason.length, id).toBeGreaterThan(0);
+    }
+  });
+
   it("leave the other signed_in routes, an account's own record included, to the handler", () => {
     for (const id of ["profile.me.get", "student.action-log.get", "settings.personal.get"])
       expect(needsSecondFactor(id), id).toBe(false);
@@ -353,10 +399,11 @@ describe("the gated routes", () => {
       expect(codes, route.id).toEqual(
         expect.arrayContaining(["401 unauthorized", "503 unavailable"]),
       );
-      // A single plain 403 forbidden became ADMIN_FORBIDDEN (defineRoute).
+      // A single plain 403 forbidden became ADMIN_FORBIDDEN, and a route that
+      // declared none gained it (defineRoute; the owner's decision of 18 December 2026).
       const forbidden = route.errors.filter((e) => e.status === 403 && e.code === "forbidden");
-      if (forbidden.length === 1)
-        expect(JSON.stringify(forbidden[0]!.body), route.id).not.toBe(PLAIN_FORBIDDEN);
+      expect(forbidden, route.id).toEqual([ADMIN_FORBIDDEN]);
+      expect(JSON.stringify(forbidden[0]!.body), route.id).not.toBe(PLAIN_FORBIDDEN);
     }
     for (const id of TEACHER_ROUTE_IDS_UNGATED)
       expect(needsTeacherSecondFactor(id), id).toBe(false);

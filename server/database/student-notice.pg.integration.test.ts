@@ -73,6 +73,53 @@ async function withFixtures(test: (db: TestDatabase) => Promise<void>): Promise<
 }
 
 describe("student.notice.get over PostgreSQL", () => {
+  it.each([1, 2])("keeps a template-%i acknowledgment valid and immutable", (templateVersion) =>
+    withFixtures(async (db) => {
+      const withActor = actorOver(db);
+      // Dora has acknowledged assignment version 1, but not the current version 2.
+      const acknowledge = (template: number) =>
+        withActor(TOKEN.dora, (tx) =>
+          tx.query<{ at: Date }>(
+            "SELECT institution.acknowledge_notice($1::uuid, 2, $2::integer) AS at",
+            [Z1, template],
+          ),
+        );
+      const first = (await acknowledge(templateVersion)).rows[0]!.at;
+      const stored = () =>
+        db.query(
+          `SELECT acknowledged_at AS at, notice_template_version AS "templateVersion",
+                notice_fingerprint AS fingerprint, notice_binding AS binding
+           FROM institution.notice_acknowledgment
+          WHERE assignment_id = $1 AND version_no = 2 AND student_id = pg_temp.id('dora')`,
+          [Z1],
+        );
+      const before = (await stored()).rows;
+      expect(before).toEqual([
+        {
+          at: first,
+          templateVersion,
+          fingerprint: expect.stringMatching(/^[0-9a-f]{64}$/u),
+          binding: "bound",
+        },
+      ]);
+      expect((await acknowledge(templateVersion)).rows[0]!.at).toEqual(first);
+      await expect(acknowledge(templateVersion === 1 ? 2 : 1)).rejects.toMatchObject({
+        code: "ZD409",
+      });
+      expect((await stored()).rows).toEqual(before);
+      expect(await createStudentNoticeReader(withActor).read(TOKEN.dora, Z1)).toMatchObject({
+        ok: true,
+        value: { versionNo: 2, acknowledgedAt: first.toISOString() },
+      });
+      const gate = await withActor(TOKEN.dora, (tx) =>
+        tx.query<{ yes: boolean }>("SELECT institution.has_acknowledged_current($1::uuid) AS yes", [
+          Z1,
+        ]),
+      );
+      expect(gate.rows[0]!.yes).toBe(true);
+    }),
+  );
+
   it("opens the notice by course or by open mentorship, and to nobody else", () =>
     withFixtures(async (db) => {
       const reader = createStudentNoticeReader(actorOver(db));

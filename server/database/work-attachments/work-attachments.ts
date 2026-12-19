@@ -6,7 +6,7 @@
 // session. An attachment is append-only: there is no change and no removal.
 //
 // The input is checked here before the database checks it again: PNG or
-// JPEG, 1 byte to 5 MiB, the SHA-256 as 64 lowercase hex digits, a storage
+// JPEG, 1 byte to 5 MiB, or an SVG the server has sanitized, at most 512 KiB, the SHA-256 as 64 lowercase hex digits, a storage
 // reference of printable ASCII without spaces (at most 1024) and both pixel
 // sizes or neither. The same bytes added again to the same work answer the
 // row already there (`created: false`). Refusals are outcomes, never thrown:
@@ -15,9 +15,15 @@
 // 100 MiB). Anything else is thrown.
 import type { WithActor } from "../index.ts";
 
-export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg"] as const;
+export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg", "image/svg+xml"] as const;
 export type WorkAttachmentMediaType = (typeof WORK_ATTACHMENT_MEDIA_TYPES)[number];
 export const WORK_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+/** SLIKA-SVG-SRV (migration 20261224800000): an SVG, already sanitized, is at most 512 KiB. */
+export const WORK_ATTACHMENT_SVG_MAX_BYTES = 512 * 1024;
+
+/** The largest size of one attachment of this type. */
+const maxBytesOf = (mediaType: WorkAttachmentMediaType): number =>
+  mediaType === "image/svg+xml" ? WORK_ATTACHMENT_SVG_MAX_BYTES : WORK_ATTACHMENT_MAX_BYTES;
 
 export type WorkAttachment = {
   readonly id: string;
@@ -65,6 +71,11 @@ const LIST_SQL = `SELECT ${FIELDS} FROM institution.work_attachments($1::uuid, $
 const READ_SQL = `SELECT ${FIELDS}, assignment_id AS "assignmentId", student_id AS "studentId"
   FROM institution.read_work_attachment($1::uuid)`;
 
+// The assignment a work (its document id) of the caller belongs to: attachments are keyed by the
+// assignment, a work by its document id. Only the caller's own works (app.student_workspace()).
+const ASSIGNMENT_OF_WORK_SQL =
+  'SELECT assignment_id::text AS "assignmentId" FROM app.student_workspace() WHERE document_id = $1';
+
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 const SHA256 = /^[0-9a-f]{64}$/u;
@@ -106,7 +117,7 @@ function checkedOf(input: WorkAttachmentInput): unknown[] | undefined {
   if (
     !isId(input.assignmentId) ||
     !isWorkAttachmentMediaType(input.mediaType) ||
-    !isWhole(input.byteSize, 1, WORK_ATTACHMENT_MAX_BYTES) ||
+    !isWhole(input.byteSize, 1, maxBytesOf(input.mediaType)) ||
     typeof input.sha256 !== "string" ||
     !SHA256.test(input.sha256) ||
     typeof input.storageRef !== "string" ||
@@ -138,7 +149,7 @@ function attachmentOf(row: Row): WorkAttachment {
     typeof row.id !== "string" ||
     !UUID_V4.test(row.id) ||
     !isWorkAttachmentMediaType(row.mediaType) ||
-    !isWhole(row.byteSize, 1, WORK_ATTACHMENT_MAX_BYTES) ||
+    !isWhole(row.byteSize, 1, maxBytesOf(row.mediaType)) ||
     typeof row.sha256 !== "string" ||
     !SHA256.test(row.sha256) ||
     typeof row.storageRef !== "string" ||
@@ -175,6 +186,22 @@ function refusalOf(code: unknown): Refusal | undefined {
 
 export function createWorkAttachments(withActor: WithActor) {
   return {
+    /** The assignment of one of the caller's own works by its document id; null for any other. */
+    async assignmentOfWork(token: string, documentId: string): Promise<string | null> {
+      if (typeof documentId !== "string" || documentId === "") return null;
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<{ assignmentId?: unknown }>(ASSIGNMENT_OF_WORK_SQL, [
+            documentId,
+          ]);
+          const id = rows[0]?.assignmentId;
+          return rows.length === 1 && isId(id) ? id : null;
+        });
+      } catch (error) {
+        if (refusalOf(codeOf(error)) !== undefined) return null;
+        throw error;
+      }
+    },
     /** The student of the work records an attachment whose bytes are already stored. */
     async add(token: string, input: WorkAttachmentInput): Promise<WorkAttachmentAdd> {
       const params = checkedOf(input);

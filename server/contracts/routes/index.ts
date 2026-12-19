@@ -1,5 +1,16 @@
 export { authRoutes, readSignInFailure, SIGN_IN_FAILURE, type SignInFailureCode } from "./auth.ts";
-export { attachmentRoutes, workAttachmentGet, workAttachmentPost } from "./attachments.ts";
+export {
+  DOCUMENT_FORMAT_V5,
+  readDocumentFormatV5,
+  type DocumentFormatV5,
+} from "./document-format.ts";
+export {
+  attachmentRoutes,
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+} from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
 export { receiptPdfRoutes } from "./receipt-pdf.ts";
 export { workExportRoutes } from "./work-export.ts";
@@ -80,6 +91,7 @@ export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
+export { workExportOdtRoutes } from "./work-export-odt.ts";
 export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
 export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
 export { workExportSlidesRoutes } from "./work-export-slides.ts";
@@ -143,6 +155,8 @@ export {
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
@@ -216,6 +230,9 @@ export {
   messagesConversationsGet,
   messagesConversationsPost,
   messagesReadPost,
+  messagesMutePost,
+  messagesArchivePost,
+  ConversationSetting,
   messagesRoutes,
   notificationsConversationMessagesGet,
 } from "./messages.ts";
@@ -475,6 +492,16 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./research-attachments.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work as versioned attachments.
+export {
+  studentWorkDrawingsGet,
+  studentWorkDrawingsPost,
+  studentWorkDrawingVersionsPost,
+  teacherWorkDrawingsGet,
+  workDrawingFileGet,
+  workDrawingPreviewGet,
+  workDrawingRoutes,
+} from "./work-drawings.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   ASSESSMENT_OBJECTION_DEFAULT_DAYS,
@@ -566,6 +593,19 @@ export {
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
+} from "./student-task-plan.ts";
 export {
   studentAssignmentWritingPaceGet,
   WRITING_PACE_HISTORY_DAYS,
@@ -677,6 +717,13 @@ export {
   studentActionLogGet,
   teacherCourseActionLogGet,
 } from "./action-log.ts";
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  accessListRoutes,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
+} from "./access-list.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
@@ -766,6 +813,10 @@ export {
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,
@@ -838,6 +889,14 @@ export {
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
+// POST-SRV-MOJI-PODACI: the download of the caller's own data.
+export {
+  MY_DATA_EXPORT_ALREADY_OPEN,
+  MY_DATA_EXPORT_ALREADY_OPEN_KEY,
+  MY_DATA_EXPORT_DAILY_LIMIT,
+  MY_DATA_EXPORT_DAILY_LIMIT_KEY,
+  myDataExportRoutes,
+} from "./my-data-export.ts";
 // PROC-DODATAK-SRV: the reception of the add-in for Word and LibreOffice.
 export {
   ADDIN_PASTE_MAX_CHARACTERS,
@@ -1050,6 +1109,37 @@ export {
   studioAssessmentsPost,
   studioAssessmentRoutes,
 } from "./studio-assessment.ts";
+// STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+export {
+  PREP_ROUNDS_MAX,
+  PREP_STEPS_MAX,
+  PREP_ITEMS_MAX,
+  PREP_ITEM_MAX,
+  TWO_MENTORS_PROPOSALS_MAX,
+  TWO_MENTORS_RETURNS_MAX,
+  READING_NOTES_MAX,
+  AGREEMENTS_MAX,
+  GROUP_GUIDES_MAX,
+  GROUP_GUIDE_STEPS_MAX,
+  GROUP_GUIDE_STEP_MAX,
+  GROUP_GUIDE_TITLE_MAX,
+  GROUP_GUIDE_GROUP_MAX,
+  workPrepGet,
+  teacherPrepPost,
+  studentPrepPost,
+  teacherTwoMentorsGet,
+  teacherTwoMentorsPost,
+  workReadingNotesGet,
+  teacherReadingNotePost,
+  workAgreementsGet,
+  teacherAgreementPost,
+  studentAgreementPost,
+  teacherGroupGuidesGet,
+  teacherGroupGuidesPost,
+  studentGroupGuidesGet,
+  studentGroupGuideStepPost,
+  studioMentoringRoutes,
+} from "./studio-mentoring.ts";
 // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
 export {
   DEFENCE_ROUNDS_MAX,

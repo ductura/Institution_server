@@ -54,8 +54,13 @@ export {
   createEventExplanationRoutes,
   createEventExplanationRoutesFor,
 } from "./event-explanations/index.ts";
-export { createAttachmentRoutesFor } from "./attachments/index.ts";
+export {
+  createAttachmentRoutesFor,
+  createImportImageStoreFor,
+  type ImportImageStore,
+} from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
+export { createWorkDrawingRoutesFor } from "./work-drawings/index.ts";
 export {
   createPushRoutes,
   createPushRoutesFor,
@@ -67,9 +72,11 @@ export {
   createStudentDataExportRoutesFor,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
+export { createMyDataExportRoutes, createMyDataExportRoutesFor } from "./my-data-export/index.ts";
 export { createWorkMilestonesRoutesFor } from "./work-milestones/index.ts";
 export { createMilestoneTemplateRoutesFor } from "./milestone-template/index.ts";
 export { createAssignmentRubricRoutesFor } from "./assignment-rubric/index.ts";
+export { createStudentTaskPlanRoutesFor } from "./student-task-plan/index.ts";
 export { createWritingPaceRouteFor } from "./writing-pace/index.ts";
 export {
   createAssignmentMilestonesRoutes,
@@ -115,6 +122,13 @@ export {
   createMentorshipTransferRoutes,
   createMentorshipTransferRoutesFor,
 } from "./mentorship-transfer/index.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export {
+  createPersonOffboardingRoutes,
+  createPersonOffboardingRoutesFor,
+} from "./person-offboarding/index.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
 export {
   createMentorSubstitutionRoutes,
@@ -199,6 +213,12 @@ export {
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
 } from "./institution-onboarding/index.ts";
+// PRISTUP-POPIS-SRV: the access list of the institution and its CSV extract.
+export {
+  createAccessListExportRoute,
+  createAccessListRoute,
+  createAccessListRoutesFor,
+} from "./access-list/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,
@@ -563,6 +583,7 @@ export {
 export { clientIpOf, parseTrustedProxies, type TrustedProxies } from "../traffic/index.ts";
 export { createOperatorPolicyFor, operatorNetworkProblems } from "./operator-policy-source.ts";
 export { type EdgeIpKeys, parseEdgeIpKeys } from "../traffic/index.ts";
+export { cloudflareOperatorProblems } from "../traffic/index.ts";
 export {
   createDeviceLabelReader,
   createIdleMinutesFor,
@@ -697,7 +718,12 @@ export {
   createStudentAccessLogRouteFor,
 } from "./student-access-log.ts";
 export { createWorkVersionsRoute, createWorkVersionsRouteFor } from "./work-versions.ts";
-export { createWorkExportRoute, createWorkExportRouteFor } from "./work-export/index.ts";
+export {
+  createWorkExportOdtRoute,
+  createWorkExportOdtRouteFor,
+  createWorkExportRoute,
+  createWorkExportRouteFor,
+} from "./work-export/index.ts";
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
 export {
   createRepositoryPackageRoute,
@@ -730,6 +756,10 @@ export {
   createTeacherDefenceQuestionsRoutesFor,
 } from "./teacher-defence-questions/index.ts";
 export { createWorkDefenceRoutes, createWorkDefenceRoutesFor } from "./work-defence/index.ts";
+export {
+  createStudioMentoringRoutes,
+  createStudioMentoringRoutesFor,
+} from "./studio-mentoring/index.ts";
 export {
   createWorkMessagesGetRoute,
   createWorkMessagesPostRoute,

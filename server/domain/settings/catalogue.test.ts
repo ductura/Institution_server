@@ -1,5 +1,7 @@
 // S-1J-f (DAN-806): the settings catalogue and its write check (PLAN, table of
 // tests, "Pomoćne funkcije": katalog postavki).
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -13,8 +15,12 @@ import {
   isTeacherSettingKey,
   isReminderDue,
   MANDATORY_NOTIFICATION_KINDS,
+  MESSAGE_ALLOW_FROM,
+  MESSAGE_NOTIFY,
   NOTIFICATION_GROUPS,
   NOTIFICATION_KIND_GROUPS,
+  SOUND_EVENTS,
+  SOUND_SETS,
   PERSONAL_SETTINGS,
   personalSettingsOf,
   reminderDays,
@@ -563,6 +569,15 @@ const PRIVACY_DEFAULTS = [
   ["editor.focus_default", false],
   ["editor.word_count", true],
   ["editor.reading_rate", "1"],
+  ["sound.enabled", false],
+  ["sound.volume", 60],
+  ["sound.set", "meko"],
+  ["sound.respect_quiet", true],
+  ...SOUND_EVENTS.map((event) => [`sound.event.${event}`, true] as const),
+  ["messages.allow_from", "institution"],
+  ["messages.read_receipts", false],
+  ["messages.notify", "svaka"],
+  ["messages.enter_sends", true],
 ].map(([key, value]) => ({ key, value, source: "default", bound: null, updatedAt: null }));
 
 // POST-SRV-OSOBNO-TEMELJ: the section of a personal key and the personal state.
@@ -574,6 +589,8 @@ const CHANNEL_KEYS = [
   "notifications.quiet.start_minute",
   "notifications.quiet.end_minute",
   "notifications.quiet.weekend",
+  "notifications.digest",
+  "notifications.digest_hour",
 ];
 const CHANNEL_DEFAULTS = CHANNEL_KEYS.map((key) => ({
   key,
@@ -614,6 +631,15 @@ describe("personal settings", () => {
       "editor.focus_default",
       "editor.word_count",
       "editor.reading_rate",
+      "sound.enabled",
+      "sound.volume",
+      "sound.set",
+      "sound.respect_quiet",
+      ...SOUND_EVENTS.map((event) => `sound.event.${event}`),
+      "messages.allow_from",
+      "messages.read_receipts",
+      "messages.notify",
+      "messages.enter_sends",
       ...TEACHER_KEYS,
     ]);
   });
@@ -972,6 +998,25 @@ describe("notification channels", () => {
     expect(defaultOf("notifications.reminder_offsets")).toBe("1_3");
   });
 
+  // POST-SRV-SAZETAK: the digest, off by default, and its hour of the day.
+  it("takes only off, daily and weekly for the digest and an hour from 0 to 23", () => {
+    const personal = (key: string, value: unknown) =>
+      checkSettingWrite({ level: "personal", key, value, bound: null }).ok;
+    for (const value of ["off", "daily", "weekly"])
+      expect(personal("notifications.digest", value)).toBe(true);
+    for (const value of ["hourly", "Daily", "", 1, true])
+      expect(personal("notifications.digest", value)).toBe(false);
+    for (const value of [0, 8, 23]) expect(personal("notifications.digest_hour", value)).toBe(true);
+    for (const value of [-1, 24, 7.5, "8", -0])
+      expect(personal("notifications.digest_hour", value)).toBe(false);
+    expect(defaultOf("notifications.digest")).toBe("off");
+    expect(defaultOf("notifications.digest_hour")).toBe(8);
+    for (const key of ["notifications.digest", "notifications.digest_hour"]) {
+      expect(settingOf(key)?.levels).toEqual(["personal"]);
+      expect(settingOf(key)?.group).toBe("notifications");
+    }
+  });
+
   it("puts every kind in a group and keeps mandatory kinds out of muting", () => {
     for (const group of NOTIFICATION_KIND_GROUPS.values())
       expect(NOTIFICATION_GROUPS).toContain(group);
@@ -1068,5 +1113,151 @@ describe("wallInstant (a reminder across the change of summer time)", () => {
     ])
       expect(wallInstant(bad, "UTC"), bad).toBe(null);
     expect(wallInstant("2027-03-28T08:00", "Asia/Tokyo")).toBe(null);
+  });
+});
+
+// POST-SRV-ZVUK-KLJUCEVI: the personal keys of sound.
+describe("sound keys", () => {
+  const personal = (key: string, value: unknown) => {
+    const result = checkPersonalWrites([{ key, value } as never]);
+    return result.ok ? null : result.error.code;
+  };
+
+  it("names the seven events and the two sets decided on 12 December 2026", () => {
+    expect([...SOUND_EVENTS]).toEqual([
+      "message",
+      "notification",
+      "mention",
+      "submit_success",
+      "error",
+      "deadline_reminder",
+      "operator_alarm",
+    ]);
+    expect([...SOUND_SETS]).toEqual(["meko", "jasno"]);
+  });
+
+  it("keeps sound off by default and respects the quiet hours by default", () => {
+    expect(defaultOf("sound.enabled")).toBe(false);
+    expect(defaultOf("sound.respect_quiet")).toBe(true);
+    expect(defaultOf("sound.set")).toBe("meko");
+    for (const event of SOUND_EVENTS) expect(defaultOf(`sound.event.${event}`)).toBe(true);
+  });
+
+  it("takes volume from 0 to 100 as an integer and nothing else", () => {
+    for (const value of [0, 1, 60, 100, null]) expect(personal("sound.volume", value)).toBeNull();
+    for (const value of [-1, 101, 50.5, "50", true, NaN, Infinity, -0, [], {}, undefined])
+      expect(personal("sound.volume", value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("takes only the two sets", () => {
+    for (const value of SOUND_SETS) expect(personal("sound.set", value)).toBeNull();
+    for (const value of ["", "Meko", "glasno", 0, true, []])
+      expect(personal("sound.set", value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it.each([
+    "sound.enabled",
+    "sound.respect_quiet",
+    ...SOUND_EVENTS.map((event) => `sound.event.${event}`),
+  ])("takes both booleans for %s and nothing else", (key) => {
+    expect(personal(key, true)).toBeNull();
+    expect(personal(key, false)).toBeNull();
+    for (const value of ["true", 1, 0, [], {}])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("is in the section sound, at the personal level alone, and takes no bound", () => {
+    const keys = SETTINGS_CATALOGUE.filter((definition) => definition.key.startsWith("sound."));
+    expect(keys).toHaveLength(4 + SOUND_EVENTS.length);
+    for (const definition of keys) {
+      expect(definition.group, definition.key).toBe("sound");
+      expect(definition.levels, definition.key).toEqual(["personal"]);
+      for (const level of ["course", "institution", "system", "network_security"])
+        expect(
+          codeOf({ level, key: definition.key, value: definition.default, bound: null }),
+          `${level} ${definition.key}`,
+        ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    }
+  });
+
+  it("refuses an event outside the list", () => {
+    for (const key of ["sound.event.other", "sound.event.", "sound.volume.message", "sound"])
+      expect(personal(key, true), key).toBe("SETTING_UNKNOWN_KEY");
+  });
+});
+
+// POST-SRV-PORUKE-POSTAVKE: the personal keys of messages.
+describe("message keys", () => {
+  const write = (key: string, value: unknown) => {
+    const result = checkPersonalWrites([{ key, value } as never]);
+    return result.ok ? null : result.error.code;
+  };
+
+  it("names the three circles and the three ways of being told decided on 12 December 2026", () => {
+    expect([...MESSAGE_ALLOW_FROM]).toEqual(["institution", "courses_and_mentors", "staff"]);
+    expect([...MESSAGE_NOTIFY]).toEqual(["svaka", "sazetak", "bez"]);
+  });
+
+  it("keeps PORUKE-SRV as it was by default", () => {
+    expect(defaultOf("messages.allow_from")).toBe("institution");
+    expect(defaultOf("messages.notify")).toBe("svaka");
+    expect(defaultOf("messages.read_receipts")).toBe(false);
+    expect(defaultOf("messages.enter_sends")).toBe(true);
+  });
+
+  it("takes only the values of its list for allow_from and notify", () => {
+    for (const value of MESSAGE_ALLOW_FROM) expect(write("messages.allow_from", value)).toBeNull();
+    for (const value of MESSAGE_NOTIFY) expect(write("messages.notify", value)).toBeNull();
+    for (const value of ["", "Staff", "everyone", "nobody", 0, true, [], {}]) {
+      expect(write("messages.allow_from", value), String(value)).toBe("SETTING_INVALID_VALUE");
+      expect(write("messages.notify", value), String(value)).toBe("SETTING_INVALID_VALUE");
+    }
+    expect(write("messages.allow_from", null)).toBeNull();
+  });
+
+  it.each(["messages.read_receipts", "messages.enter_sends"])(
+    "takes both booleans for %s and nothing else",
+    (key) => {
+      expect(write(key, true)).toBeNull();
+      expect(write(key, false)).toBeNull();
+      for (const value of ["true", 1, 0, [], {}])
+        expect(write(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+    },
+  );
+
+  it("is in the section messages, at the personal level alone, and takes no bound", () => {
+    const keys = SETTINGS_CATALOGUE.filter((definition) => definition.key.startsWith("messages."));
+    expect(keys.map((definition) => definition.key)).toEqual([
+      "messages.allow_from",
+      "messages.read_receipts",
+      "messages.notify",
+      "messages.enter_sends",
+    ]);
+    for (const definition of keys) {
+      expect(definition.group, definition.key).toBe("messages");
+      expect(definition.levels, definition.key).toEqual(["personal"]);
+      for (const level of ["course", "institution", "system", "network_security"])
+        expect(
+          codeOf({ level, key: definition.key, value: definition.default, bound: null }),
+          `${level} ${definition.key}`,
+        ).toBe("SETTING_LEVEL_NOT_ALLOWED");
+    }
+  });
+
+  it("names the same values as the database, which treats any other as the default", () => {
+    const migration = readFileSync(
+      new URL(
+        "../../../db/main/migrations/20261225310000_conversation_allow_from.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const read = /v\.value #>> '\{\}' IN \(([^)]*)\)/u.exec(migration)?.[1];
+    expect(read?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
+      ...MESSAGE_ALLOW_FROM,
+    ]);
+    expect(migration).toContain(
+      `v_setting := coalesce(v_setting, '${defaultOf("messages.allow_from")}')`,
+    );
   });
 });

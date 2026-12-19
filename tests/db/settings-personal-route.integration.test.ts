@@ -183,6 +183,8 @@ const CHANNELS = [
   "notifications.quiet.start_minute=1320 default",
   "notifications.quiet.end_minute=420 default",
   "notifications.quiet.weekend=false default",
+  "notifications.digest=off default",
+  "notifications.digest_hour=8 default",
 ];
 // The region keys (POST-SRV-REGIJA-KLJUCEVI) are never written here, so they stay default.
 const REGION = [
@@ -200,6 +202,22 @@ const PRIVACY = [
   "editor.focus_default=false default",
   "editor.word_count=true default",
   "editor.reading_rate=1 default",
+  "sound.enabled=false default",
+  "sound.volume=60 default",
+  "sound.set=meko default",
+  "sound.respect_quiet=true default",
+  "sound.event.message=true default",
+  "sound.event.notification=true default",
+  "sound.event.mention=true default",
+  "sound.event.submit_success=true default",
+  "sound.event.error=true default",
+  "sound.event.deadline_reminder=true default",
+  "sound.event.operator_alarm=true default",
+  // POST-SRV-PORUKE-POSTAVKE: the personal keys of messages.
+  "messages.allow_from=institution default",
+  "messages.read_receipts=false default",
+  "messages.notify=svaka default",
+  "messages.enter_sends=true default",
   // POST-SRV-NASTAVNIK-ZADANO: the teacher's defaults come last.
   "teacher.default_deadline_days=7 default",
   "teacher.default_deadline_hour=23 default",

@@ -9,6 +9,7 @@ import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
 import { ATTACHMENT_HANDLERS } from "./attachment-routes.ts";
 import { RESEARCH_ATTACHMENT_HANDLERS } from "./research-attachment-routes.ts";
+import { WORK_DRAWING_HANDLERS } from "./work-drawing-routes.ts";
 import { WORK_PROFILE_HANDLERS } from "./work-profile-routes.ts";
 import { COLLABORATION_HANDLERS } from "./collaboration-routes.ts";
 import { CONSULTATION_SLOT_HANDLERS } from "./consultation-slots.ts";
@@ -34,6 +35,7 @@ import { TEACHER_HANDLERS } from "./teacher-routes.ts";
 import { COMMENTS_HANDLERS } from "./comments-routes.ts";
 import { TEACHER_DEFENCE_QUESTIONS_HANDLERS } from "./teacher-defence-questions-routes.ts";
 import { WORK_DEFENCE_HANDLERS } from "./work-defence-routes.ts";
+import { STUDIO_MENTORING_HANDLERS } from "./studio-mentoring-routes.ts";
 import { TEACHER_NOTES_HANDLERS } from "./teacher-notes-routes.ts";
 import { MESSAGES_HANDLERS } from "./messages-routes.ts";
 import { MENTORSHIP_FOLLOW_HANDLERS } from "./mentorship-follow-routes.ts";
@@ -68,6 +70,7 @@ import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
 import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
 import { ASSIGNMENT_RUBRIC_HANDLERS } from "./assignment-rubric-routes.ts";
+import { TASK_PLAN_HANDLERS } from "./task-plan-routes.ts";
 import { WRITING_PACE_HANDLERS } from "./writing-pace-routes.ts";
 import { ASSIGNMENT_MILESTONES_HANDLERS } from "./assignment-milestones-routes.ts";
 import { ASSIGNMENT_CODE_TESTS_HANDLERS } from "./assignment-code-tests-routes.ts";
@@ -92,6 +95,7 @@ import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts"
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
 import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
 import { INSTITUTION_ANNOUNCEMENT_HANDLERS } from "./institution-announcement-routes.ts";
+import { NOTIFICATION_DIGEST_HANDLERS } from "./notification-digest-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
 import { WORK_ACCOMMODATION_HANDLERS } from "./work-accommodation-routes.ts";
 import { DECLARATION_QUESTION_HANDLERS } from "./declaration-question-routes.ts";
@@ -129,6 +133,7 @@ import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
+import { MY_DATA_EXPORT_HANDLERS } from "./my-data-export-routes.ts";
 import { FACULTY_EXAM_TERM_HANDLERS } from "./faculty-exam-term-routes.ts";
 import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposal-routes.ts";
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
@@ -141,6 +146,8 @@ import { ACCESS_LOG_HANDLERS } from "./access-log-routes.ts";
 import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
+import { PERSON_OFFBOARDING_HANDLERS } from "./person-offboarding-routes.ts";
+import { ROLE_EXPIRY_HANDLERS } from "./role-expiry-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
 import { THESIS_TOPIC_HANDLERS } from "./thesis-topic-routes.ts";
@@ -197,6 +204,8 @@ export {
 export const DEV_HANDLERS: Handlers = {
   ...ATTACHMENT_HANDLERS,
   ...RESEARCH_ATTACHMENT_HANDLERS,
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ...WORK_DRAWING_HANDLERS,
   ...WORK_PROFILE_HANDLERS,
   ...ACCOUNT_HANDLERS,
   ...INSTITUTION_HANDLERS,
@@ -222,6 +231,8 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTOR_NOTES_HANDLERS,
   ...MENTOR_WORKING_STYLE_HANDLERS,
   ...MENTORSHIP_TRANSFER_HANDLERS,
+  ...PERSON_OFFBOARDING_HANDLERS,
+  ...ROLE_EXPIRY_HANDLERS,
   ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
   ...PEER_REVIEW_HANDLERS,
@@ -249,6 +260,7 @@ export const DEV_HANDLERS: Handlers = {
   ...TEACHER_NOTES_HANDLERS,
   ...TEACHER_DEFENCE_QUESTIONS_HANDLERS,
   ...WORK_DEFENCE_HANDLERS,
+  ...STUDIO_MENTORING_HANDLERS,
   ...DIRECT_EDIT_HANDLERS,
   ...IMPORT_HANDLERS,
   ...MILESTONE_VERSION_HANDLERS,
@@ -275,6 +287,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MILESTONE_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_RUBRIC_HANDLERS,
   ...WRITING_PACE_HANDLERS,
+  ...TASK_PLAN_HANDLERS,
   ...ASSIGNMENT_MILESTONES_HANDLERS,
   ...ASSIGNMENT_CODE_TESTS_HANDLERS,
   ...QUESTIONNAIRE_HANDLERS,
@@ -297,6 +310,7 @@ export const DEV_HANDLERS: Handlers = {
   ...RETENTION_WARNING_HANDLERS,
   ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
   ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
+  ...NOTIFICATION_DIGEST_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
   ...WORK_ACCOMMODATION_HANDLERS,
   ...DECLARATION_QUESTION_HANDLERS,
@@ -337,6 +351,7 @@ export const DEV_HANDLERS: Handlers = {
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
+  ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,
   ...FACULTY_EXAM_TERM_HANDLERS,
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,

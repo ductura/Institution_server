@@ -26,17 +26,17 @@ Tijelo zahtjeva je isto kao za `work.imports.post`. Prima samo DOCX.
 
 Vrste u `omitted` (WEB ih prikazuje svojim tekstom iz kataloga poruka):
 
-| `omittedKind`  | Značenje za prikaz                                                                |
-| -------------- | --------------------------------------------------------------------------------- |
-| `comment`      | komentari                                                                         |
-| `endnote`      | endnote                                                                           |
-| `equation`     | jednadžbe                                                                         |
-| `field`        | polja (ostaje samo njihov prikazani tekst)                                        |
-| `footnote`     | fusnote koje nisu mogle ostati (u naslovu ili ćeliji tablice, prazne ili preduge) |
-| `headerFooter` | zaglavlja i podnožja                                                              |
-| `image`        | slike i crteži                                                                    |
-| `table`        | tablice prenesene kao odlomci ili ugniježđene tablice spojene u ćeliju            |
-| `textBox`      | okviri teksta                                                                     |
+| `omittedKind`  | Značenje za prikaz                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `comment`      | komentari                                                                                                     |
+| `endnote`      | endnote                                                                                                       |
+| `equation`     | jednadžbe koje nisu postale formule (prazne, prevelike ili samo kao tekst LaTeX-a u naslovu, ćeliji, fusnoti) |
+| `field`        | polja (ostaje samo njihov prikazani tekst)                                                                    |
+| `footnote`     | fusnote koje nisu mogle ostati (u naslovu ili ćeliji tablice, prazne ili preduge)                             |
+| `headerFooter` | zaglavlja i podnožja                                                                                          |
+| `image`        | slike i crteži                                                                                                |
+| `table`        | tablice prenesene kao odlomci ili ugniježđene tablice spojene u ćeliju                                        |
+| `textBox`      | okviri teksta                                                                                                 |
 
 Tablica v4: `rows` je niz redaka jednake širine s čistim tekstom ćelija (prazna ćelija je `""`), `header` je `true` kad je prvi redak u Wordu označen kao zaglavlje, a `merges` (ako postoji) navodi spojene ćelije `{row, column, rowSpan, columnSpan}`.
 
@@ -56,3 +56,9 @@ Tablica v4: `rows` je niz redaka jednake širine s čistim tekstom ćelija (praz
 ## Granica
 
 Pregled se još ne može potvrditi: baza prima samo manifest v1. Uvoz u rad i dalje ide kroz `work.imports.post` i `work.imports.confirm.post` (dokument v2). Pohrana i potvrda manifesta v2 su zaseban korak.
+
+## Pregled sa slikama: `work.imports.preview-images.post` (UVOZ-SLIKA-SRV)
+
+`POST /api/v1/works/{documentId}/imports/preview-images`: isti ulaz, ista vrata i iste greške kao pregled iznad, koji ostaje nepromijenjen (proširenje njegova odgovora lomi ugovor). Razlika: PNG i JPEG slike iz DOCX-a spremaju se kao privici rada istim putem kao `work.attachment.post` (bez metapodataka, uz ograničenja veličine i kvotu rada), a `content` ima blok `image` iza odlomka koji ga je sadržavao: `attachmentId`, `attachmentSha256`, `widthPercent` (20 do 100, iz veličine u Wordu), `align: center`. Alt tekst iz DOCX-a se ne prenosi: dokument v4 nema polje za alt tekst, a `title` je vidljiv naslov slike (Word često sam upiše generirani opis). Dodavanje polja `alt` je odluka o ugovoru dokumenta (vlasnik).
+
+Granice: slika do 5 MiB, najviše 50 različitih slika i 20 MiB po datoteci. Slika koju spremanje ne prihvaća (drugi tip, GIF/EMF/SVG, slika vezana izvana, preko granice, kvota rada) ostaje u `omitted` kao `image`. Jedini zapis je privitak (samo dodavanje; isti bajtovi su isti privitak); sam uvoz se još ne sprema.

@@ -160,6 +160,23 @@
               "group": "notifications"
             },
             {
+              "key": "notifications.digest",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "off",
+              "values": ["off", "daily", "weekly"],
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.digest_hour",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 8,
+              "min": 0,
+              "max": 23,
+              "group": "notifications"
+            },
+            {
               "key": "display.reduced_motion",
               "levels": ["personal"],
               "kind": "boolean",
@@ -411,6 +428,116 @@
               "default": "1",
               "values": ["0.75", "1", "1.25", "1.5"],
               "group": "editor"
+            },
+            {
+              "key": "sound.enabled",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "sound"
+            },
+            {
+              "key": "sound.volume",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 60,
+              "min": 0,
+              "max": 100,
+              "group": "sound"
+            },
+            {
+              "key": "sound.set",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "meko",
+              "values": ["meko", "jasno"],
+              "group": "sound"
+            },
+            {
+              "key": "sound.respect_quiet",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.message",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.notification",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.mention",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.submit_success",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.error",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.deadline_reminder",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.operator_alarm",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "messages.allow_from",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "institution",
+              "values": ["institution", "courses_and_mentors", "staff"],
+              "group": "messages"
+            },
+            {
+              "key": "messages.read_receipts",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "messages"
+            },
+            {
+              "key": "messages.notify",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "svaka",
+              "values": ["svaka", "sazetak", "bez"],
+              "group": "messages"
+            },
+            {
+              "key": "messages.enter_sends",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "messages"
             },
             {
               "key": "teacher.default_deadline_days",

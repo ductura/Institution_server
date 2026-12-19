@@ -29,8 +29,22 @@ const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const ORIGIN = "https://ductura.example.invalid";
 const ROUTE_ID = "institution.assistant-setting.get";
-/** signed_in routes that give an administrator the institution's action record. */
-const ACTION_LOG_IDS = ["institution.action-log.get", "institution.action-log-export.get"] as const;
+/**
+ * signed_in routes that give an administrator more than other members: the
+ * institution's action record, the network tools, the infrastructure views,
+ * the institution's settings, mentor substitutions and thesis forms.
+ */
+const ACTION_LOG_IDS = [
+  "institution.action-log.get",
+  "institution.action-log-export.get",
+  "support.network-tools.get",
+  "support.network-tool-runs.post",
+  "infrastructure.metrics.get",
+  "infrastructure.permission.get",
+  "settings.values.get",
+  "mentorship.substitutions.get",
+  "institution.thesis-forms.get",
+] as const;
 /** A teacher's GET route without path parameters, gated only by the teacher setting. */
 const TEACHER_ROUTE = ROUTES.find(
   (route) =>
@@ -112,18 +126,19 @@ async function keyProof(user: string, t: string): Promise<void> {
 async function get(
   t: string,
   path = "/api/v1/institution/assistant-setting",
-  put?: Record<string, unknown>,
+  method = "GET",
+  body: Record<string, unknown> = { confirm: true },
 ) {
   const answer = await fetch(`http://127.0.0.1:${server.port}${path}`, {
-    method: put === undefined ? "GET" : "PUT",
+    method,
     headers: {
       origin: ORIGIN,
       "sec-fetch-site": "same-origin",
       "ductus-protocol": "1",
       cookie: `__Host-ductus_session=${t}`,
-      ...(put === undefined ? {} : { "content-type": "application/json" }),
+      ...(method === "GET" ? {} : { "content-type": "application/json" }),
     },
-    ...(put === undefined ? {} : { body: JSON.stringify(put) }),
+    ...(method === "GET" ? {} : { body: JSON.stringify(body) }),
   });
   const text = await answer.text();
   return {
@@ -255,19 +270,21 @@ describe("the second-factor gate over real PostgreSQL", () => {
     expect(handled).toBe(before + 1);
   });
 
-  it("asks the factor for the institution's action record and its extract, declared signed_in", async () => {
+  it("asks the factor for the action record, the network tools and the infrastructure views, declared signed_in", async () => {
     for (const id of ACTION_LOG_IDS) {
-      const path = ROUTES.find((route) => route.id === id)!.path;
+      const route = ROUTES.find((r) => r.id === id)!;
+      const path = route.path.replace("{tool}", "cache_clear");
+      const call = (t: string) => get(t, path, route.method.toUpperCase());
       const before = handled;
-      const refused = await get(tokens.none, path);
+      const refused = await call(tokens.none);
       expect(refused.status, id).toBe(403);
       expect(refused.body, id).toMatchObject({ reason: "second_factor_required" });
-      expect((await get(tokens.bare, path)).body, id).toMatchObject({
+      expect((await call(tokens.bare)).body, id).toMatchObject({
         reason: "second_factor_enrolment_required",
       });
       expect(handled, id).toBe(before);
-      expect((await get(tokens.totp, path)).status, id).toBe(200);
-      expect((await get(tokens.teacher, path)).status, id).toBe(200);
+      expect((await call(tokens.totp)).status, id).toBe(200);
+      expect((await call(tokens.teacher)).status, id).toBe(200);
       expect(handled, id).toBe(before + 2);
     }
   });
@@ -289,15 +306,15 @@ describe("the second-factor gate over real PostgreSQL", () => {
     expect(handled).toBe(before + 1);
 
     // Only an administrator with the proof turns it on; a teacher cannot.
-    expect((await get(tokens.teacher, SETTING_PATH, { required: true })).status).toBe(403);
-    expect((await get(tokens.bare, SETTING_PATH, { required: true })).body).toMatchObject({
+    expect((await get(tokens.teacher, SETTING_PATH, "PUT", { required: true })).status).toBe(403);
+    expect((await get(tokens.bare, SETTING_PATH, "PUT", { required: true })).body).toMatchObject({
       reason: "second_factor_enrolment_required",
     });
     expect(await trail()).toEqual([]);
-    const on = await get(tokens.totp, SETTING_PATH, { required: true });
+    const on = await get(tokens.totp, SETTING_PATH, "PUT", { required: true });
     expect(on.status).toBe(200);
     expect(on.body).toEqual({ changed: true });
-    expect((await get(tokens.totp, SETTING_PATH, { required: true })).body).toEqual({
+    expect((await get(tokens.totp, SETTING_PATH, "PUT", { required: true })).body).toEqual({
       changed: false,
     });
     expect(await trail()).toEqual([`true ${people.admin}`]);
@@ -318,7 +335,7 @@ describe("the second-factor gate over real PostgreSQL", () => {
     expect((await get(tokens.teacher, teacherPath)).status).toBe(200);
     expect(handled).toBe(before + 1);
 
-    expect((await get(tokens.totp, SETTING_PATH, { required: false })).body).toEqual({
+    expect((await get(tokens.totp, SETTING_PATH, "PUT", { required: false })).body).toEqual({
       changed: true,
     });
     expect(await trail()).toEqual([`true ${people.admin}`, `false ${people.admin}`]);

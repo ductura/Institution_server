@@ -96,6 +96,7 @@ function parsed(answer: ReturnType<typeof answerFake>) {
     type === "text/csv" ||
     type === "text/calendar" ||
     type === "application/pdf" ||
+    type === "application/vnd.oasis.opendocument.text" ||
     String(type).startsWith("application/vnd.openxmlformats-officedocument.")
   )
     return { ...answer, body: Buffer.from(body).toString("base64") };

@@ -28,7 +28,12 @@ export type WorkDocx =
   /** The stored text is not a document the export reads; the reason is a closed code. */
   | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" };
 
-export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
+/** The stored text of a version frozen as an export snapshot; shared by the DOCX and the ODT. */
+export function freezeWorkSnapshot(
+  input: WorkDocxInput,
+):
+  | { readonly status: "frozen"; readonly snapshot: ReturnType<typeof freezeExportSnapshot> }
+  | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" } {
   let stored: unknown;
   try {
     stored = JSON.parse(input.body);
@@ -36,7 +41,10 @@ export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
     return { status: "unreadable", reason: "body_not_json" };
   }
   const checked = validateVersionedDocument(stored);
-  if (!checked.ok) return { status: "unreadable", reason: "body_invalid" };
+  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
+  if (!checked.ok || checked.doc.schemaVersion === 5) {
+    return { status: "unreadable", reason: "body_invalid" };
+  }
   const snapshot = freezeExportSnapshot({
     // A v1 to v3 document has only the blocks of v4 that the export reads (as the Merlin files).
     document: checked.doc as CanonicalDocumentV4,
@@ -57,6 +65,13 @@ export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
     },
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
   });
+  return { status: "frozen", snapshot };
+}
+
+export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
+  const frozen = freezeWorkSnapshot(input);
+  if (frozen.status === "unreadable") return frozen;
+  const { snapshot } = frozen;
   const model = buildExportModel(snapshot.document as CanonicalDocumentV4, input.labels);
   return {
     status: "rendered",

@@ -224,7 +224,7 @@ export type Attachment = {
   readonly id: string;
   readonly documentId: string;
   readonly sha256: string;
-  readonly mediaType: "image/png" | "image/jpeg";
+  readonly mediaType: "image/png" | "image/jpeg" | "image/svg+xml";
   readonly bytes: Buffer;
 };
 
@@ -429,6 +429,8 @@ export type State = {
   accounts: Account[];
   /** Session token -> account id. */
   sessions: Map<string, string>;
+  /** SRV-STU-PLAN: each student's plan of steps per assignment, by "accountId:assignmentId". */
+  taskPlans: Map<string, Operations["student.assignment-plan.get"]["success"]["body"]>;
   courses: Course[];
   assignments: Assignment[];
   works: Work[];
@@ -452,6 +454,15 @@ export type State = {
     requestedBy: string;
     tokenHash: string | null;
   })[];
+  /** POST-SRV-MOJI-PODACI: the downloads of one's own data; the link token is kept only as its SHA-256 (hex). */
+  myDataExports: {
+    exportId: string;
+    userId: string;
+    state: "ready" | "downloaded" | "expired";
+    requestedAt: string;
+    expiresAt: string;
+    tokenHash: string | null;
+  }[];
   /** SRV-1903: each withdrawn submission with its withdrawal receipt, oldest first. */
   submissionWithdrawals: {
     assignmentId: string;
@@ -757,6 +768,7 @@ export function createState(
       account("bez-uloge", IDS.noRole, "Iva", "Neimenić", []),
     ],
     sessions: new Map(),
+    taskPlans: new Map(),
     courses: [
       {
         id: IDS.course,
@@ -843,6 +855,7 @@ export function createState(
     legalHolds: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
+    myDataExports: [],
     submissionWithdrawals: [],
     withdrawalSettings: new Map(),
     workSources: [],

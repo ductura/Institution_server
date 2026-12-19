@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { SECOND_FACTOR_VECTOR } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
@@ -20,6 +21,7 @@ type Segment = {
   segmentRef: string | null;
   unknownInput?: true;
 };
+type LektaEdit = { blockId: string; start: number; end: number; before: string };
 type Vector = {
   name: string;
   request: {
@@ -29,7 +31,10 @@ type Vector = {
   };
   response: {
     status: number;
-    body: { revision?: number | null; segments?: Segment[] } & Record<string, unknown>;
+    body: { revision?: number | null; segments?: Segment[]; lektaEdits?: LektaEdit[] } & Record<
+      string,
+      unknown
+    >;
   };
 };
 const VECTORS = (
@@ -39,13 +44,14 @@ const VECTORS = (
       "utf8",
     ),
   ) as { vectors: Vector[] }
-).vectors;
+).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const COOKIE = { cookie: "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001" };
 const BLOCK = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
 
 let running: Running | undefined;
 const seen: (readonly unknown[] | undefined)[] = [];
-let answer: () => unknown = () => [];
+/** The rows of a statement; the Lekta changes are read with their own (PODRIJETLO-LEKTA-SRV). */
+let answer: (text: string) => unknown = () => [];
 
 /** Rows as app.work_origin_segments returns them; the revision a bigint string, and a
  * range marked unknownInput stored as the kind unknown_input (ORIG-VRSTA-SRV). */
@@ -63,9 +69,9 @@ const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"),
 async function start(): Promise<string> {
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
-      async query(_text, values) {
+      async query(text, values) {
         seen.push(values);
-        const rows = answer();
+        const rows = answer(text);
         if (rows instanceof Error) throw rows;
         return { rows: rows as never[], rowCount: 0 };
       },
@@ -89,9 +95,14 @@ afterEach(async () => {
   running = undefined;
 });
 
-function answerOf(v: Vector): () => unknown {
+const isLekta = (text: string) => text.includes("app.work_lekta_edits");
+
+function answerOf(v: Vector): (text: string) => unknown {
   const { status, body } = v.response;
-  if (status === 200) return () => (body.revision ? rowsOf(body.revision, body.segments!) : []);
+  if (status === 200) {
+    return (text) =>
+      isLekta(text) ? body.lektaEdits : body.revision ? rowsOf(body.revision, body.segments!) : [];
+  }
   if (status === 404) return () => sqlError("ZD403");
   if (status === 422) return () => sqlError("ZD422");
   return () => sqlError("XX000");
@@ -164,16 +175,19 @@ describe("work.origin-segments.get", () => {
   // ORIG-VRSTA-SRV: the stored kind unknown_input is read as pasted_unknown with
   // unknownInput true, never as its own kind; a row without it keeps its old shape.
   it("reads unknown_input as pasted_unknown with unknownInput, never as a kind", async () => {
-    answer = () => [
-      ...rowsOf(4, [{ blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null }]),
-      {
-        ...rowsOf(4, [{ blockId: BLOCK, start: 9, end: 20, kind: "x", segmentRef: null }])[0],
-        kind: "unknown_input",
-      },
-      ...rowsOf(4, [
-        { blockId: BLOCK, start: 20, end: 30, kind: "pasted_unknown", segmentRef: null },
-      ]),
-    ];
+    answer = (text) =>
+      isLekta(text)
+        ? []
+        : [
+            ...rowsOf(4, [{ blockId: BLOCK, start: 0, end: 9, kind: "typed", segmentRef: null }]),
+            {
+              ...rowsOf(4, [{ blockId: BLOCK, start: 9, end: 20, kind: "x", segmentRef: null }])[0],
+              kind: "unknown_input",
+            },
+            ...rowsOf(4, [
+              { blockId: BLOCK, start: 20, end: 30, kind: "pasted_unknown", segmentRef: null },
+            ]),
+          ];
     const base = await start();
     const got = await fetch(`${base}/works/izmisljeni-rad-0001/origin-segments`, {
       headers: COOKIE,
@@ -195,6 +209,48 @@ describe("work.origin-segments.get", () => {
         },
         { blockId: BLOCK, start: 20, end: 30, kind: "pasted_unknown", segmentRef: null },
       ],
+      lektaEdits: [],
     });
+  });
+
+  // PODRIJETLO-LEKTA-SRV: the Lekta changes of the revision answered, read with
+  // its number; a change the contract does not allow is 503 and leaks nothing.
+  it("answers the Lekta changes of the revision it answers", async () => {
+    const lekta = [
+      { blockId: BLOCK, start: 4, end: 9, before: "kuca" },
+      { blockId: BLOCK, start: 12, end: 12, before: "je je" },
+      { blockId: BLOCK, start: 20, end: 22, before: "\u{1F600}x" },
+    ];
+    answer = (text) =>
+      isLekta(text)
+        ? lekta
+        : rowsOf(6, [{ blockId: BLOCK, start: 0, end: 40, kind: "typed", segmentRef: null }]);
+    const base = await start();
+    const got = await fetch(`${base}/works/izmisljeni-rad-0001/origin-segments?revision=8`, {
+      headers: COOKIE,
+    });
+    expect(got.status).toBe(200);
+    expect(await got.json()).toEqual({
+      revision: 6,
+      segments: [{ blockId: BLOCK, start: 0, end: 40, kind: "typed", segmentRef: null }],
+      lektaEdits: lekta,
+    });
+    expect(seen).toEqual([
+      ["izmisljeni-rad-0001", "8"],
+      ["izmisljeni-rad-0001", "6"],
+    ]);
+  });
+
+  it("answers 503 for a Lekta change the contract does not allow", async () => {
+    answer = (text) =>
+      isLekta(text)
+        ? [{ blockId: BLOCK, start: 9, end: 4, before: "Izmisljeni" }]
+        : rowsOf(6, [{ blockId: BLOCK, start: 0, end: 40, kind: "typed", segmentRef: null }]);
+    const base = await start();
+    const got = await fetch(`${base}/works/izmisljeni-rad-0001/origin-segments`, {
+      headers: COOKIE,
+    });
+    expect(got.status).toBe(503);
+    expect(await got.text()).not.toMatch(/Izmisljeni/);
   });
 });

@@ -126,6 +126,31 @@ const Segment = closed({
   unknownInput: UnknownInput,
 });
 
+// PODRIJETLO-LEKTA-SRV (since API 1.374.0): with the ranges of a revision the
+// owner may record the Lekta changes that stand in it, each the range of code
+// points of a block where Lekta's text now stands (in the unit of the ranges)
+// and the text Lekta replaced there, verbatim. The Lab's withoutLekta
+// (ductura/Lab shared/paste-sign.ts, LektaEdit) undoes them before it measures
+// how much of a paste the student reworked. An empty range is a deletion by
+// Lekta (before is then not empty); an empty before is an insertion. Changes of
+// one block do not overlap. Optional on both routes, so a client that does not
+// know them is unchanged. Database: evidence.lekta_edit (20261224500000).
+
+/** The most Lekta changes of one revision. */
+export const LEKTA_EDITS_MAX = 10_000;
+/** The longest text one Lekta change replaced, in UTF-16 code units. */
+export const LEKTA_EDIT_BEFORE_MAX = 2000;
+
+const LektaEdit = closed({
+  blockId: BlockId,
+  /** The first code point of Lekta's text in the block's text of the revision. */
+  start: Type.Integer({ minimum: 0, maximum: ORIGIN_SEGMENT_END_MAX }),
+  /** The code point after Lekta's text (exclusive), at or above start. */
+  end: Type.Integer({ minimum: 0, maximum: ORIGIN_SEGMENT_END_MAX }),
+  /** The text Lekta replaced, verbatim; no control character but a line break or tab. */
+  before: Type.String({ maxLength: LEKTA_EDIT_BEFORE_MAX }),
+});
+
 export const originSegmentsGet = defineRoute({
   id: "work.origin-segments.get",
   method: "GET",
@@ -147,6 +172,13 @@ export const originSegmentsGet = defineRoute({
       body: closed({
         revision: Type.Union([SegmentRevision, Type.Null()]),
         segments: Type.Array(Segment, { maxItems: ORIGIN_SEGMENTS_MAX }),
+        lektaEdits: Type.Optional(
+          Type.Array(LektaEdit, {
+            maxItems: LEKTA_EDITS_MAX,
+            description:
+              "Since API 1.374.0, always sent by this server: the Lekta changes recorded with the ranges of the revision answered, in the order recorded; empty when none (or no revision).",
+          }),
+        ),
       }),
     },
   ],
@@ -194,6 +226,13 @@ export const originSegmentsPost = defineRoute({
     body: closed({
       revision: SegmentRevision,
       segments: Type.Array(SegmentInput, { minItems: 1, maxItems: ORIGIN_SEGMENTS_MAX }),
+      lektaEdits: Type.Optional(
+        Type.Array(LektaEdit, {
+          maxItems: LEKTA_EDITS_MAX,
+          description:
+            "Since API 1.374.0: the Lekta changes standing in this revision, each {blockId, start, end, before}: the range of code points where Lekta's text stands (end at or above start; an empty range is a deletion, and then before is not empty) and the text Lekta replaced, verbatim, without a control character other than a line break or tab (a code block has them). Changes of one block do not overlap. Recorded with the ranges and never later; absent records none.",
+        }),
+      ),
     }),
   },
   responses: [

@@ -75,6 +75,7 @@ SELECT plan(9);
 CREATE VIEW pg_temp.matrix_row AS
   SELECT v.schema_name, v.table_name, v.matrix_file FROM (VALUES
     ('app', 'institution_config', '188-institution-config.sql'),
+    ('app', 'my_data_export', '403-my-data-export.sql'),
     ('app', 'registry_clerk', '184-student-data-export.sql'),
     ('app', 'student_data_export', '184-student-data-export.sql'),
     ('assistant', 'ai_transfer', '274-ai-transfer-record.sql'),
@@ -106,6 +107,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'input_rhythm_course_switch_event', '030-institution-access-matrix.sql'),
     ('audit', 'input_rhythm_switch_event', '226-input-rhythm-switch.sql'),
     ('audit', 'institution_admin_event', '134-admin-appoints-admin.sql'),
+    ('audit', 'institution_role_expiry_event', '397-role-expiry.sql'),
     ('audit', 'institution_onboarding_event', '345-institution-onboarding.sql'),
     ('audit', 'institution_config_event', '188-institution-config.sql'),
     ('audit', 'late_submission_exception_event', '252-late-submission-exception.sql'),
@@ -170,6 +172,12 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
     ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
     ('collaboration', 'work_defence_event', '384-work-defence.sql'),
+    ('collaboration', 'work_prep_event', '403-studio-mentoring.sql'),
+    ('collaboration', 'two_mentor_event', '403-studio-mentoring.sql'),
+    ('collaboration', 'reading_note', '403-studio-mentoring.sql'),
+    ('collaboration', 'work_agreement', '403-studio-mentoring.sql'),
+    ('collaboration', 'group_guide', '403-studio-mentoring.sql'),
+    ('collaboration', 'group_guide_mark', '403-studio-mentoring.sql'),
     ('collaboration', 'teacher_reading_progress', '356-teacher-reading-progress.sql'),
     ('collaboration', 'teacher_version_reading_progress', '384-teacher-version-reading-progress.sql'),
     ('collaboration', 'teacher_text_note', '361-teacher-text-note.sql'),
@@ -209,6 +217,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'input_rhythm_course_setting', '030-institution-access-matrix.sql'),
     ('evidence', 'input_rhythm_setting', '030-institution-access-matrix.sql'),
     ('evidence', 'legal_hold', '030-institution-access-matrix.sql'),
+    ('evidence', 'lekta_edit', '398-lekta-edit.sql'),
     ('evidence', 'origin_change', '223-origin-rhythm.sql'),
     ('evidence', 'origin_segment', '246-origin-segments.sql'),
     ('evidence', 'package', '040-evidence-schema.sql'),
@@ -276,6 +285,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
     ('institution', 'addin_link', '326-addin-link.sql'),
+    ('institution', 'student_task_plan', '359-student-task-plan.sql'),
     ('institution', 'addin_record', '326-addin-link.sql'),
     ('institution', 'deadline_request', '328-deadline-request.sql'),
     ('institution', 'assignment_group', '030-institution-access-matrix.sql'),
@@ -306,10 +316,13 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'conversation_member', '030-institution-access-matrix.sql'),
     ('institution', 'conversation_message', '030-institution-access-matrix.sql'),
     ('institution', 'conversation_read', '030-institution-access-matrix.sql'),
+    ('institution', 'conversation_member_setting', '403-conversation-mute-archive.sql'),
     ('institution', 'mentorship_transfer', '030-institution-access-matrix.sql'),
     ('institution', 'mentorship_transfer_item', '030-institution-access-matrix.sql'),
     ('institution', 'mentor_substitution', '030-institution-access-matrix.sql'),
     ('institution', 'institution_announcement', '030-institution-access-matrix.sql'),
+    ('institution', 'notification_digest', '030-institution-access-matrix.sql'),
+    ('institution', 'person_offboarding', '030-institution-access-matrix.sql'),
     ('institution', 'course_week', '030-institution-access-matrix.sql'),
     ('institution', 'course_week_assignment', '030-institution-access-matrix.sql'),
     ('institution', 'course_week_material', '030-institution-access-matrix.sql'),
@@ -384,6 +397,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'work_attachment', '030-institution-access-matrix.sql'),
     ('institution', 'research_attachment', '030-institution-access-matrix.sql'),
     ('institution', 'research_attachment_version', '030-institution-access-matrix.sql'),
+    ('institution', 'work_drawing', '030-institution-access-matrix.sql'),
+    ('institution', 'work_drawing_version', '030-institution-access-matrix.sql'),
+    ('evidence', 'work_drawing_record', '408-work-drawing.sql'),
     ('institution', 'work_grant', '030-institution-access-matrix.sql'),
     ('institution', 'work_interview', '030-institution-access-matrix.sql'),
     ('institution', 'work_interview_explanation', '030-institution-access-matrix.sql'),
@@ -443,7 +459,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 345, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 363, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

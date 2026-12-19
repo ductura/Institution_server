@@ -311,6 +311,9 @@ ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_trunc
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
 ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
+-- A drawing and its versions (PRILOG-CRTEZ-VERZIJE-SRV) reference the assignment and are append-only.
+ALTER TABLE institution.work_drawing DISABLE TRIGGER work_drawing_no_truncate;
+ALTER TABLE institution.work_drawing_version DISABLE TRIGGER work_drawing_version_no_truncate;
 -- A deadline extension (SRV-1108) references the assignment and is append-only.
 ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no_truncate;
 -- A late-submission exception (SRV-NF4-IZNIMKA-ZAPIS) and its audit event reference the assignment and are append-only.
@@ -388,6 +391,8 @@ ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_trunca
 ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 -- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
 ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
+-- The Lekta changes of a revision (PODRIJETLO-LEKTA-SRV) reference the revisions of a work; append only.
+ALTER TABLE evidence.lekta_edit DISABLE TRIGGER lekta_edit_no_truncate;
 -- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
 ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
 -- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
@@ -453,6 +458,7 @@ ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
 ALTER TABLE institution.deadline_request ENABLE TRIGGER deadline_request_no_truncate;
 ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
+ALTER TABLE evidence.lekta_edit ENABLE TRIGGER lekta_edit_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;
@@ -471,6 +477,8 @@ ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
+ALTER TABLE institution.work_drawing ENABLE TRIGGER work_drawing_no_truncate;
+ALTER TABLE institution.work_drawing_version ENABLE TRIGGER work_drawing_version_no_truncate;
 ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
 ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event ENABLE TRIGGER late_submission_exception_event_no_truncate;

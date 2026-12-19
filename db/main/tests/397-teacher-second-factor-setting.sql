@@ -36,11 +36,10 @@ SELECT is_empty($$ SELECT r.rolname || ' ' || p.priv || ' ' || t.tab
                     WHERE has_table_privilege(r.rolname, t.tab, p.priv) AND r.rolname <> 'ductus_identity' $$,
   'no application or authentication role reads or writes the setting or its trail');
 SELECT is_empty($$ SELECT r.rolname || ' ' || f.sig FROM pg_roles r
-                    CROSS JOIN unnest(ARRAY['identity.teacher_second_factor_admin()',
-                      'identity.teacher_second_factor_required(uuid,uuid)']) f (sig)
+                    CROSS JOIN unnest(ARRAY['identity.teacher_second_factor_admin()']) f (sig)
                     WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolsuper AND r.rolname <> 'ductus_identity'
                       AND has_function_privilege(r.rolname, f.sig, 'EXECUTE') $$,
-  'the helpers are private to the identity owner');
+  'the helper is private to the identity owner');
 SELECT ok(has_function_privilege('ductus_app', f.sig, 'EXECUTE')
           AND NOT has_function_privilege('ductus_auth', f.sig, 'EXECUTE')
           AND NOT has_function_privilege('public', f.sig, 'EXECUTE'),
@@ -116,6 +115,19 @@ UPDATE institution.institution_role SET revoked_at = now()
  WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
 SELECT is(pg_temp.state('marko', 'teacher_required'), 'false', 'ON: a revoked teacher is not asked');
 
+-- A role past its end date is not in force (institution.role_in_force, 395):
+-- the teacher is not asked, the administrator can no longer change the setting.
+UPDATE institution.institution_role
+   SET confirmed_at = now() - interval '2 days', expires_at = now() - interval '1 day'
+ WHERE user_id = pg_temp.id('vesna') AND role = 'teacher';
+SELECT is(pg_temp.state('vesna', 'teacher_required'), 'false', 'ON: a teacher whose role ended is not asked');
+UPDATE institution.institution_role
+   SET confirmed_at = now() - interval '2 days', expires_at = now() - interval '1 day'
+ WHERE user_id = pg_temp.id('lea') AND role = 'admin';
+SELECT is(left(pg_temp.ask('lea', 'SELECT app.teacher_second_factor_put(true)::text'), 5), 'ZD403',
+  'an administrator whose role ended cannot change the setting');
+SELECT is(pg_temp.events('fak_b'), '', 'and nothing is recorded for that institution');
+
 -- An administrator who also teaches: the two requirements stay apart.
 INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_by, confirmed_at)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('iva'), 'teacher', pg_temp.id('iva'), now());
@@ -132,15 +144,13 @@ SELECT is(format('%s %s %s', pg_temp.state('iva', 'required'), pg_temp.state('iv
 SELECT is(format('%s %s', pg_temp.state('vesna', 'required'), pg_temp.state('vesna', 'teacher_required')),
   'false false', 'OFF: a teacher is not asked any more');
 
--- The trail cannot be changed, not even by its owner.
-SET LOCAL ROLE ductus_identity;
+-- The trail cannot be changed by anyone: the triggers refuse even the
+-- superuser that runs this test, so its owner cannot either.
 SELECT throws_ok($$ UPDATE identity.teacher_second_factor_event SET required = NOT required $$,
-  NULL, 'the owner cannot change a row of the trail');
+  'ZD403', NULL, 'nobody can change a row of the trail');
 SELECT throws_ok($$ DELETE FROM identity.teacher_second_factor_event $$,
-  NULL, 'the owner cannot delete a row of the trail');
+  'ZD403', NULL, 'nobody can delete a row of the trail');
 SELECT throws_ok($$ TRUNCATE identity.teacher_second_factor_event $$,
-  NULL, 'the owner cannot empty the trail');
-RESET ROLE;
-
+  'ZD403', NULL, 'nobody can empty the trail');
 SELECT * FROM finish();
 ROLLBACK;

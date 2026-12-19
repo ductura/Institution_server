@@ -30,19 +30,33 @@ const RECORDED = VECTORS.find((v) => v.name === "recorded")!;
 const HEADERS = RECORDED.request.headers;
 const BLOCK = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
 const BODY = { revision: 4, segments: [{ blockId: BLOCK, start: 0, end: 9, kind: "typed" }] };
+// The saved text of the vector recorded-with-lekta-edits (revision 9) and of
+// revision 8, so that its three Lekta changes hold: "kuca" became "kućom" at
+// 12, Lekta deleted "je je" at 30 and inserted "nova" at 5 of the second block.
+const VECTOR_A = BLOCK;
+const VECTOR_B = "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62";
+const REST = "i ostatak izmišljenog odlomka.".padEnd(101, " ");
+const VECTOR_NOW = {
+  [VECTOR_A]: `Ovo je moja kućom i dvorište, ${REST}`,
+  [VECTOR_B]: `Drugi${"nova"}${" odlomak".padEnd(63, ".")}`,
+};
+const VECTOR_BEFORE = {
+  [VECTOR_A]: `Ovo je moja kuca i dvorište, je je${REST}`,
+  [VECTOR_B]: `Drugi${" odlomak".padEnd(63, ".")}`,
+};
 
 let running: Running | undefined;
 const seen: (readonly unknown[] | undefined)[] = [];
-let answer: () => unknown = () => [];
+let answer: (text: string) => unknown = () => [];
 
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 
 async function start(): Promise<string> {
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
-      async query(_text, values) {
+      async query(text, values) {
         seen.push(values);
-        const rows = answer();
+        const rows = answer(text);
         if (rows instanceof Error) throw rows;
         return { rows: rows as never[], rowCount: 0 };
       },
@@ -58,6 +72,39 @@ async function start(): Promise<string> {
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
+
+/** A saved v1 body of these paragraphs, by node id. */
+const bodyOf = (blocks: Record<string, string>) =>
+  JSON.stringify({
+    nodes: Object.entries(blocks).map(([id, text]) => ({
+      children: [{ marks: [], text, type: "text" }],
+      id,
+      type: "paragraph",
+    })),
+    schemaVersion: 1,
+  });
+/**
+ * PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the saved texts of the revision and of
+ * the one before go to the check, the Lekta changes recorded before are none,
+ * and the record answers `recorded`.
+ */
+const savedTexts =
+  (
+    revision: number,
+    now: Record<string, string>,
+    before: Record<string, string>,
+    recorded: unknown,
+  ) =>
+  (text: string) => {
+    if (text.includes("app.work_lekta_revision_texts")) {
+      return [
+        { revision: String(revision), body: bodyOf(now) },
+        { revision: String(revision - 1), body: bodyOf(before) },
+      ];
+    }
+    if (text.includes("app.work_lekta_edits")) return [];
+    return recorded;
+  };
 
 afterEach(async () => {
   seen.length = 0;
@@ -82,7 +129,7 @@ describe("work.origin-segments.post", () => {
     expect(got.status).toBe(201);
     expect(await got.json()).toEqual(RECORDED.response.body);
     expect(seen).toEqual([
-      [RECORDED.request.params.documentId, "7", JSON.stringify(segments), null, null],
+      [RECORDED.request.params.documentId, "7", JSON.stringify(segments), null, null, "[]"],
     ]);
   });
 
@@ -152,8 +199,125 @@ describe("work.origin-segments.post", () => {
         ]),
         null,
         null,
+        "[]",
       ],
     ]);
+  });
+
+  // PODRIJETLO-LEKTA-SRV: the Lekta changes of the revision go to the database in
+  // the same call as its ranges, exactly as sent.
+  it("hands the Lekta changes of the vector to the RPC with the ranges", async () => {
+    const vector = VECTORS.find((v) => v.name === "recorded-with-lekta-edits")!;
+    const body = vector.request.body as { segments: unknown[]; lektaEdits: unknown[] };
+    answer = savedTexts(9, VECTOR_NOW, VECTOR_BEFORE, [{ recorded: body.segments.length }]);
+    const base = await start();
+    const got = await post(base, body, vector.request.params.documentId);
+    expect(got.status).toBe(201);
+    expect(await got.json()).toEqual(vector.response.body);
+    expect(seen).toEqual([
+      [vector.request.params.documentId, "9"],
+      [vector.request.params.documentId, "8"],
+      [
+        vector.request.params.documentId,
+        "9",
+        JSON.stringify(body.segments),
+        null,
+        null,
+        JSON.stringify(body.lektaEdits),
+      ],
+    ]);
+  });
+
+  // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the finding's case. The replaced
+  // text and the range are checked against the saved text; an invented one is
+  // 422 and nothing is recorded.
+  it.each([
+    ["an invented replaced text", { start: 12, end: 17, before: "moja stara kuca" }],
+    ["a range away from Lekta's text", { start: 13, end: 18, before: "kuca" }],
+    ["a range past the block", { start: 12, end: 140, before: "kuca" }],
+  ])("%s is 422 against the saved text and nothing is recorded", async (_name, edit) => {
+    const vector = VECTORS.find((v) => v.name === "recorded-with-lekta-edits")!;
+    const body = vector.request.body as { segments: unknown[] };
+    answer = savedTexts(9, VECTOR_NOW, VECTOR_BEFORE, [{ recorded: body.segments.length }]);
+    const base = await start();
+    const got = await post(
+      base,
+      { ...body, lektaEdits: [{ blockId: VECTOR_A, ...edit }] },
+      vector.request.params.documentId,
+    );
+    expect(got.status).toBe(422);
+    expect(seen).toHaveLength(2);
+  });
+
+  const lekta = (edit: Record<string, unknown>) => ({
+    ...BODY,
+    lektaEdits: [{ blockId: BLOCK, start: 4, end: 9, before: "kuca", ...edit }],
+  });
+  it.each([
+    ["a Lekta change that ends before it starts", lekta({ start: 9, end: 4 })],
+    ["a Lekta change of nothing by nothing", lekta({ start: 4, end: 4, before: "" })],
+    ["a Lekta change with a negative start", lekta({ start: -1 })],
+    ["a Lekta change past the bound", lekta({ end: 10_000_001 })],
+    ["a Lekta change of a block that is not a node id", lekta({ blockId: "odlomak-1" })],
+    ["a Lekta change without the replaced text", lekta({ before: undefined })],
+    ["a Lekta change with a key outside the change", lekta({ after: "kuća" })],
+    ["a replaced text over 2000 code points", lekta({ before: "a".repeat(2001) })],
+    ["a control character in the replaced text", lekta({ before: "a\u0007b" })],
+    ["a lone surrogate in the replaced text", lekta({ before: "a\uD800" })],
+    [
+      "two Lekta changes that overlap in a block",
+      {
+        ...BODY,
+        lektaEdits: [
+          { blockId: BLOCK, start: 0, end: 10, before: "a" },
+          { blockId: BLOCK, start: 9, end: 20, before: "b" },
+        ],
+      },
+    ],
+    [
+      "two Lekta changes at one point",
+      {
+        ...BODY,
+        lektaEdits: [
+          { blockId: BLOCK, start: 5, end: 5, before: "a" },
+          { blockId: BLOCK, start: 5, end: 8, before: "b" },
+        ],
+      },
+    ],
+    [
+      "an empty range inside another change",
+      {
+        ...BODY,
+        lektaEdits: [
+          { blockId: BLOCK, start: 0, end: 10, before: "a" },
+          { blockId: BLOCK, start: 5, end: 5, before: "b" },
+        ],
+      },
+    ],
+  ])("%s is 422 and the database is not asked", async (_name, body) => {
+    const base = await start();
+    const got = await post(base, body);
+    expect(got.status).toBe(422);
+    expect(seen).toEqual([]);
+  });
+
+  it("accepts Lekta changes that touch, one at the end of another and a code block's line break", async () => {
+    answer = savedTexts(
+      4,
+      { [BLOCK]: "Lektin-tx1Lektin-tx2 ostatak" },
+      { [BLOCK]: "aa\n\tb\u{1F600} ostatak" },
+      [{ recorded: 1 }],
+    );
+    const base = await start();
+    const got = await post(base, {
+      ...BODY,
+      lektaEdits: [
+        { blockId: BLOCK, start: 0, end: 10, before: "a" },
+        { blockId: BLOCK, start: 10, end: 20, before: "a\n\tb" },
+        { blockId: BLOCK, start: 20, end: 20, before: "\u{1F600}" },
+      ],
+    });
+    expect(got.status).toBe(201);
   });
 
   it.each([
