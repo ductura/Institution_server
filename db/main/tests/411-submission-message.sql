@@ -1,4 +1,4 @@
--- ED-OGL-6-SRV (migration 20261225410000): the student's message to the
+-- ED-OGL-6-SRV (migration 20261225440000): the student's message to the
 -- mentor with a submission. The overload app.request_submission(text, bigint,
 -- text) records the message with the request its click wrote, answers the
 -- message stored with the request it names (the first click binds), refuses a

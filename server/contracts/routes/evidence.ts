@@ -572,7 +572,7 @@ export const submitV3 = defineRoute({
 // after the trim is none. What is left is a revision text (isRevisionText, at
 // most REVISION_TEXT_MAX = 2000 code points), else 422 invalid. It is
 // recorded with the request to submit (evidence.submission_request_message,
-// 20261225410000), and the first click binds it as it binds the revision. The
+// 20261225440000), and the first click binds it as it binds the revision. The
 // 200 always carries `message`: the one stored with the submission, or null.
 // The message is not part of the signed receipt and never reaches a log.
 // There is no `kind`: sending a revision for review is

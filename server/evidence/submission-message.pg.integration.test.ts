@@ -1,6 +1,6 @@
 // ED-OGL-6-SRV: the message to the mentor over the real database. submitWork
 // with a message writes the request and, with it, the message through
-// app.request_submission(text, bigint, text) (20261225410000); a repeated click
+// app.request_submission(text, bigint, text) (20261225440000); a repeated click
 // keeps the first message; a click without one writes none; a message the
 // database refuses writes nothing. Past the request the reconstruction and
 // the signed receipt are not under test here, so the readers only fail.

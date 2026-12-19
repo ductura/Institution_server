@@ -1039,6 +1039,33 @@ describe("notification channels", () => {
     expect(isReminderDue("7", 1.5)).toBe(false);
     expect(isReminderDue("bad", 1)).toBe(false);
   });
+
+  it("gives the push worker the same days and the same default as reminderDays", () => {
+    const migration = readFileSync(
+      new URL(
+        "../../../db/main/migrations/20261225420000_push_reminder_offsets.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ).split("-- migrate:down")[0] as string;
+    const sqlDays = new Map(
+      [...migration.matchAll(/WHEN '([^']+)' THEN '\{([0-9,]*)\}'::integer\[\]/gu)].map(
+        ([, value, days]) => [value as string, (days as string).split(",").map(Number)],
+      ),
+    );
+    const setting = settingOf("notifications.reminder_offsets");
+    const values: readonly string[] = setting?.kind === "enum" ? setting.values : [];
+    expect(values.length).toBeGreaterThan(0);
+    // A value with no WHEN falls to the ELSE, which is no day.
+    expect(migration).toContain("ELSE '{}'::integer[] END  -- off, or a value outside the list");
+    for (const value of values)
+      expect(sqlDays.get(value) ?? [], value).toEqual([...reminderDays(value)]);
+    expect([...sqlDays.keys()].every((value) => values.includes(value))).toBe(true);
+    const fallback = /'\{([0-9,]+)\}'::integer\[\]\) AS days/u.exec(migration)?.[1];
+    expect(fallback?.split(",").map(Number)).toEqual([
+      ...reminderDays(defaultOf("notifications.reminder_offsets")),
+    ]);
+  });
 });
 
 // POST-SRV-REGIJA-KLJUCEVI: the personal keys of the region and the zone rule.

@@ -29,7 +29,7 @@ import type { SubmissionTimeStamping } from "./submission-timestamp.ts";
  *
  * ED-OGL-6-SRV: an input with `message` (a normalized message or null, see
  * submission-message.ts) is the click that takes the student's message to the
- * mentor, app.request_submission(text, bigint, text) (20261225410000): the
+ * mentor, app.request_submission(text, bigint, text) (20261225440000): the
  * message is recorded with the request the click writes, and the submitted
  * outcome carries the message stored with that request (the first click
  * binds; null when it has none). An input without `message` is the click of
