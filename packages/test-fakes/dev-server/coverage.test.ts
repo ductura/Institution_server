@@ -2883,6 +2883,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { ...SUBMIT, path: "/api/v1/submission/v2" },
   },
+  // IDE-F3-SRV-PREDAJA-BLOK: the demo work has fewer words than the demo range,
+  // so the submission goes through with a word_min warning (the range never
+  // refuses; submission-word-range.test.ts).
+  "submission.submit-third.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { ...SUBMIT, path: "/api/v1/submission/v3" },
+  },
   "support.problem-report.post": {
     request: { path: "/api/v1/support/problem-report", as: "student", body: REPORT },
   },
