@@ -5521,6 +5521,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
   ('app.submission_acceptance(text,uuid)'),
+  -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
+  ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
   ('app.read_submission_word_source(text,bigint)'),
   ('app.set_assignment_code_tests(uuid,text,jsonb)'), ('app.set_assignment_template(uuid,boolean)'),

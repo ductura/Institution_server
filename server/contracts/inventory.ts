@@ -2403,6 +2403,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // POST-SRV-MOJI-PODACI (Daniel 12. 12. 2026., settings and sounds): the download of the caller's
+  // own data for every role; Ductus has no such route.
+  "app/api/profile/my-data-exports/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
+  "app/api/profile/my-data-export/[token]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071",
+  },
   // SRV-1903 (P-D3): withdrawal of a submission and the history; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/submission/withdrawal/route.ts": {
     methods: ["GET", "POST"],

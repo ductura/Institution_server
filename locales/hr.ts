@@ -2187,6 +2187,52 @@ export const hr = {
         "Potpise možete provjeriti bez mreže javnim ključevima iz datoteke kljucevi-potvrda.json; prenosivi zapis svake predaje ima i vlastite upute za provjeru.",
     },
   },
+  // POST-SRV-MOJI-PODACI: the reasons of the refusals of profile.my-data-exports.post and the
+  // words of the readable page in the package (server/http/my-data-export/package.ts).
+  myDataExport: {
+    alreadyOpen:
+      "Već imate pripremljen paket svojih podataka. Preuzmite ga poveznicom koju ste dobili; poveznica vrijedi 24 sata.",
+    dailyLimit:
+      "U posljednja 24 sata zatražili ste tri paketa svojih podataka. Novi paket možete zatražiti kasnije.",
+    page: {
+      title: "Moji podaci",
+      intro:
+        "Ovo su podaci koje Ductura čuva o Vama, pročitani kad ste preuzeli paket. Isti su podaci u datoteci moji-podaci.json.",
+      notIncluded:
+        "Vaši radovi nisu u ovom paketu; njih preuzimate zasebnim izvozom svojih radova. Poruke drugih osoba i njihovi podaci nisu u paketu.",
+      none: "Nema zapisa.",
+      profile: "Profil",
+      name: "Ime i prezime",
+      institution: "Ustanova",
+      roles: "Uloge",
+      roleStudent: "Student",
+      roleTeacher: "Nastavnik",
+      roleInstitutionAdmin: "Administrator ustanove",
+      roleNetworkEngineer: "Mrežni inženjer",
+      interfaceLocale: "Jezik sučelja",
+      accountCreatedAt: "Račun otvoren",
+      settings: "Osobne postavke",
+      settingsHistory: "Povijest promjena postavki",
+      notifications: "Obavijesti",
+      messages: "Poruke koje ste napisali",
+      key: "Postavka",
+      value: "Vrijednost",
+      updatedAt: "Promijenjeno",
+      oldValue: "Prije",
+      newValue: "Poslije",
+      changedBy: "Tko je promijenio",
+      changedByMe: "Vi",
+      changedByBound: "Ograničenje više razine",
+      changedAt: "Vrijeme promjene",
+      kind: "Vrsta",
+      createdAt: "Primljeno",
+      readAt: "Pročitano",
+      archivedAt: "Arhivirano",
+      conversation: "Razgovor",
+      sentAt: "Poslano",
+      body: "Tekst",
+    },
+  },
   // STU-KALENDAR-VEZA: the words of the student's calendar feed
   // (server/domain/calendar, iCalendar); {title} is the assignment's title.
   calendarFeed: {

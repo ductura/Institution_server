@@ -324,7 +324,8 @@ describe("fake server over HTTP", () => {
     // student.group-guide-step) five framing vectors each.
     // IDE-2FA-SRV: the five TOTP POST routes five each.
     // SRV-STU-PLAN: student.assignment-plan.put five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1808);
+    // POST-SRV-MOJI-PODACI: profile.my-data-exports.post five.
+    expect(VECTORS.length - overHttp.length).toBe(1813);
     expect(
       VECTORS.filter(
         (v) =>
