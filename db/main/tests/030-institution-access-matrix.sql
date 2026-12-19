@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(10930);
+SELECT plan(10962);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1244,6 +1244,8 @@ SELECT bag_eq(
     'is_away_note(p_text text)',
     'my_conversation_away(p_conversation_ids uuid[]) definer app',
     'conversation_away_notices(p_conversation_id uuid, p_message_ids uuid[]) definer app',
+    -- POST-SRV-PORUKE-POSTAVKE: who may start a conversation, by messages.allow_from (405-conversation-allow-from.sql).
+    'conversation_opening_allowed(p_sender uuid, p_recipient uuid)',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
     'list_retention_warning_notifications(p_before uuid) definer app',
     -- SRV-PUSH: the Web Push subscriptions, switches and queue (358-web-push.sql).
@@ -4102,6 +4104,52 @@ FROM (VALUES
   ('ana', '0'), ('vesna', '0'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
   ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
 ) AS c (actor, result);
+
+-- 1i2f2. POST-SRV-PORUKE-POSTAVKE: the recipient's messages.allow_from (institution,
+-- courses_and_mentors, staff) decides who may start a conversation with them; a refused sender reads
+-- ZD404, the same as an unknown account. Boris (in no course) and Ana (a student of K1) set each value
+-- in turn (the row written as the test's own role); every cell is rolled back. The mandatory paths (teacher and student of a course, mentor
+-- and mentee, official messages) and the rest are in 405-conversation-allow-from.sql.
+CREATE FUNCTION pg_temp.allow_from_cell(p_recipient text, p_setting text, p_sender text) RETURNS text
+LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    -- The row as settings.set_value writes it (its route is tested in 405, not called here).
+    INSERT INTO settings.value (level, institution_id, user_id, key, value)
+    SELECT 'personal', p.institution_id, p.id, 'messages.allow_from', to_jsonb(p_setting)
+      FROM person p WHERE p.name = p_recipient;
+    RAISE EXCEPTION USING ERRCODE = 'P0099', MESSAGE = (
+      SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END
+        FROM pg_temp.ask(p_sender, format(
+          $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[%L]::uuid[], NULL, 'Izmišljeno.') $q$,
+          pg_temp.id(p_recipient))) a);
+  EXCEPTION WHEN SQLSTATE 'P0099' THEN
+    RETURN SQLERRM;
+  END;
+END
+$$;
+SELECT is(pg_temp.allow_from_cell(c.recipient, c.setting, c.sender), c.result,
+  format('POST-SRV-PORUKE-POSTAVKE: %s with allow_from %s, %s starts a conversation: %s',
+         c.recipient, c.setting, c.sender, c.result))
+FROM (VALUES
+  ('boris', 'institution', 'dora', 'ok'), ('boris', 'institution', 'vesna', 'ok'),
+  ('boris', 'institution', 'marko', 'ok'), ('boris', 'institution', 'ana', 'ok'),
+  ('boris', 'institution', 'nina', 'ok'), ('boris', 'institution', 'tomo', 'ZD404'),
+  ('boris', 'institution', 'lea', 'ZD404'), ('boris', 'institution', 'anon', 'ZD401'),
+  ('boris', 'courses_and_mentors', 'dora', 'ZD404'), ('boris', 'courses_and_mentors', 'vesna', 'ZD404'),
+  ('boris', 'courses_and_mentors', 'marko', 'ZD404'), ('boris', 'courses_and_mentors', 'ana', 'ZD404'),
+  ('boris', 'courses_and_mentors', 'nina', 'ZD404'), ('boris', 'courses_and_mentors', 'tomo', 'ZD404'),
+  ('boris', 'staff', 'dora', 'ZD404'), ('boris', 'staff', 'vesna', 'ok'), ('boris', 'staff', 'marko', 'ok'),
+  ('boris', 'staff', 'ana', 'ZD404'), ('boris', 'staff', 'nina', 'ZD404'), ('boris', 'staff', 'tomo', 'ZD404'),
+  ('boris', 'staff', 'petra', 'ZD404'),
+  ('ana', 'courses_and_mentors', 'dora', 'ok'), ('ana', 'courses_and_mentors', 'marko', 'ZD404'),
+  ('ana', 'courses_and_mentors', 'boris', 'ZD404'), ('ana', 'courses_and_mentors', 'nina', 'ZD404'),
+  ('ana', 'courses_and_mentors', 'iva', 'ok'),
+  ('ana', 'staff', 'dora', 'ZD404'), ('ana', 'staff', 'marko', 'ok'), ('ana', 'staff', 'boris', 'ZD404'),
+  ('ana', 'staff', 'iva', 'ok'), ('ana', 'staff', 'petra', 'ZD404')
+) AS c (recipient, setting, sender, result);
+SELECT is((SELECT count(*)::int FROM settings.value WHERE key = 'messages.allow_from'), 0,
+  'POST-SRV-PORUKE-POSTAVKE: the cells left no setting behind');
 
 -- 1i2g. SRV-PUSH: the Web Push subscriptions, switches and queue (institution.push_subscription,
 -- push_preference, push_delivery) only through four RPCs of the web role and three of the worker; the
