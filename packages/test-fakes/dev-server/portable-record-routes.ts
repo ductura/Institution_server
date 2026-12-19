@@ -58,4 +58,34 @@ export const PORTABLE_RECORD_HANDLERS: Handlers = {
       },
     };
   },
+  // NF-PORTFELJ: the process portfolio of the named works, only when every one
+  // is the caller's own and holds a receipt; any other (another's, unknown,
+  // never submitted) makes the whole answer 404, a repeated id 422. The fake
+  // answers the headers of the ZIP without its bytes; the real ZIP is built by
+  // server/http/portable-record/process-portfolio.ts.
+  "student.process-portfolio.post": ({ state, account, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const ids = body.assignmentIds;
+    if (new Set(ids).size !== ids.length) return { error: "invalid_input" };
+    const works = ids.map((id) =>
+      state.works.find(
+        (item) =>
+          item.studentId === account.id &&
+          item.assignmentId === id &&
+          item.submissionReceipt !== null,
+      ),
+    );
+    if (works.some((work) => work === undefined)) return { error: "not_found" };
+    return {
+      status: 200,
+      headers: {
+        "content-type": "application/zip",
+        "content-disposition": 'attachment; filename="portfelj-procesa.zip"',
+        "cache-control": "private, no-store",
+        "x-content-sha256": createHash("sha256")
+          .update(`portfelj-procesa-${[...ids].sort().join(",")}`)
+          .digest("hex"),
+      },
+    };
+  },
 };

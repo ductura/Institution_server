@@ -10,7 +10,7 @@
 // checked before it leaves this folder; the receipt itself is verified by the
 // builder (server/downloads/portable-record).
 import { canonicalInstant, isSubmissionReceiptPayloadV2 } from "../../domain/index.ts";
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
 
 export type PortableRecordRows = {
   /** The stored receipt payload text (its own JCS). */
@@ -73,7 +73,7 @@ const unavailable = (reason: "receipt_malformed" | "text_malformed" | "key_malfo
   ({ status: "unavailable", reason }) as const;
 
 /** The code of a database error; a getter or Proxy that throws has none. */
-function codeOf(thrown: unknown): unknown {
+export function codeOf(thrown: unknown): unknown {
   try {
     return thrown && typeof thrown === "object" && "code" in thrown ? thrown.code : undefined;
   } catch {
@@ -127,58 +127,68 @@ export function keyOf(
 
 type Answer = PortableRecordRead;
 
+/**
+ * The three reads of one submission inside an open withActor transaction, so
+ * the portfolio (portfolio.ts) reads each of its records exactly as this
+ * reader does. `submissionId` is already a lowercase UUID.
+ */
+export async function readPortableRecordIn(
+  tx: ActorTransaction,
+  submissionId: string,
+): Promise<Answer> {
+  const receipts = (await tx.query<Row>(RECEIPT_SQL, [submissionId])).rows;
+  if (receipts.length !== 1) return unavailable("receipt_malformed");
+  const receipt = receipts[0]!;
+  if (receipt.outcome === "unauthorized") return { status: "unauthenticated" };
+  if (receipt.outcome === "not_found" || receipt.outcome === "none") return NOT_FOUND;
+  const { payload: text, digest, signature } = receipt;
+  if (receipt.outcome !== "found" || typeof text !== "string" || typeof digest !== "string")
+    return unavailable("receipt_malformed");
+  let payload: unknown;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    return unavailable("receipt_malformed");
+  }
+  const signed = signatureOf(signature);
+  if (
+    !isSubmissionReceiptPayloadV2(payload) ||
+    payload.submissionId !== submissionId ||
+    !SHA256.test(digest) ||
+    signed === null
+  ) {
+    return unavailable("receipt_malformed");
+  }
+
+  const texts = (await tx.query<Row>(TEXT_SQL, [payload.documentId, payload.revision])).rows;
+  if (texts.length !== 1) return unavailable("text_malformed");
+  // A practice assignment's work has no export: no portable record either.
+  if (texts[0]!.outcome === "not_found") return NOT_FOUND;
+  const { body, revision } = texts[0]!;
+  if (
+    texts[0]!.outcome !== "found" ||
+    revision !== String(payload.revision) ||
+    typeof body !== "string" ||
+    body === ""
+  ) {
+    return unavailable("text_malformed");
+  }
+
+  const keys = (await tx.query<Row>(KEY_SQL, [submissionId, payload.artifactSha256])).rows;
+  const key = keys.length === 1 ? keyOf(keys[0], signed) : null;
+  if (key === null) return unavailable("key_malformed");
+  return {
+    status: "found",
+    rows: { receiptPayload: text, payloadDigestSha256: digest, signature, key, text: body },
+  };
+}
+
 /** The reader over main's application withActor; the token is only presented, never a parameter. */
 export function createPortableRecordReader(withActor: WithActor): PortableRecordReader {
   return async (token, submissionId) => {
     if (!UUID.test(submissionId)) return NOT_FOUND;
     try {
-      return await withActor<Answer>(token, async (tx) => {
-        const receipts = (await tx.query<Row>(RECEIPT_SQL, [submissionId])).rows;
-        if (receipts.length !== 1) return unavailable("receipt_malformed");
-        const receipt = receipts[0]!;
-        if (receipt.outcome === "unauthorized") return { status: "unauthenticated" };
-        if (receipt.outcome === "not_found" || receipt.outcome === "none") return NOT_FOUND;
-        const { payload: text, digest, signature } = receipt;
-        if (receipt.outcome !== "found" || typeof text !== "string" || typeof digest !== "string")
-          return unavailable("receipt_malformed");
-        let payload: unknown;
-        try {
-          payload = JSON.parse(text);
-        } catch {
-          return unavailable("receipt_malformed");
-        }
-        const signed = signatureOf(signature);
-        if (
-          !isSubmissionReceiptPayloadV2(payload) ||
-          payload.submissionId !== submissionId ||
-          !SHA256.test(digest) ||
-          signed === null
-        ) {
-          return unavailable("receipt_malformed");
-        }
-
-        const texts = (await tx.query<Row>(TEXT_SQL, [payload.documentId, payload.revision])).rows;
-        if (texts.length !== 1) return unavailable("text_malformed");
-        // A practice assignment's work has no export: no portable record either.
-        if (texts[0]!.outcome === "not_found") return NOT_FOUND;
-        const { body, revision } = texts[0]!;
-        if (
-          texts[0]!.outcome !== "found" ||
-          revision !== String(payload.revision) ||
-          typeof body !== "string" ||
-          body === ""
-        ) {
-          return unavailable("text_malformed");
-        }
-
-        const keys = (await tx.query<Row>(KEY_SQL, [submissionId, payload.artifactSha256])).rows;
-        const key = keys.length === 1 ? keyOf(keys[0], signed) : null;
-        if (key === null) return unavailable("key_malformed");
-        return {
-          status: "found",
-          rows: { receiptPayload: text, payloadDigestSha256: digest, signature, key, text: body },
-        };
-      });
+      return await withActor<Answer>(token, (tx) => readPortableRecordIn(tx, submissionId));
     } catch (error) {
       // ZD401: no open session (DAN-85). Anything else is the route's 503.
       if (codeOf(error) === "ZD401") return { status: "unauthenticated" };
