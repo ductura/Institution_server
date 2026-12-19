@@ -68,7 +68,7 @@ export const coursesPost = defineRoute({
   inventory: "app/api/institution/courses/route.ts",
   access: "teacher",
   summary:
-    "A teacher creates a course in their institution: exactly {name, academicYear, aiPolicy}, at most 2 KiB, sent as application/json (only the media type before any parameter is judged). The name is 1 to 160 UTF-16 units with no space at either end; the academic year is two consecutive years such as 2026/2027. The same course sent again answers its id, never a second course. A teacher who is also an administrator in force at the institution is 403: such a person opens a course through teacher.course-openings.post, and another administrator resolves it.",
+    "A teacher creates a course in their institution: exactly {name, academicYear, aiPolicy}, at most 2 KiB, sent as application/json (only the media type before any parameter is judged). The name is 1 to 160 UTF-16 units with no space at either end; the academic year is two consecutive years such as 2026/2027. The same course sent again answers its id, never a second course.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 2048,
@@ -341,7 +341,7 @@ export const adminCoursesPost = defineRoute({
   inventory: "app/api/institution/admin/courses/route.ts",
   access: "institution_admin",
   summary:
-    "An administrator of the institution creates a course: exactly {name, academicYear, aiPolicy, holderId, groups}, at most 8 KiB, sent as application/json (charset utf-8 only). holderId is a confirmed teacher of the same institution other than the caller, who becomes the course's holder and a teacher of it (the caller as holder is 422, like any holder who cannot be named); groups are the names of its seminar groups (0 to 20, distinct, each 1 to 80 UTF-16 units with no space at either end). The name is 1 to 160 UTF-16 units with no space at either end; the academic year is two consecutive years such as 2026/2027. A teacher who is not an administrator is 403. The same course (institution, academic year, name) sent again with the same content answers its id; with other content it is 409 conflict.",
+    "An administrator of the institution creates a course: exactly {name, academicYear, aiPolicy, holderId, groups}, at most 8 KiB, sent as application/json (charset utf-8 only). holderId is a confirmed teacher of the same institution, who becomes the course's holder and a teacher of it; groups are the names of its seminar groups (0 to 20, distinct, each 1 to 80 UTF-16 units with no space at either end). The name is 1 to 160 UTF-16 units with no space at either end; the academic year is two consecutive years such as 2026/2027. A teacher who is not an administrator is 403. The same course (institution, academic year, name) sent again with the same content answers its id; with other content it is 409 conflict.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 8192,

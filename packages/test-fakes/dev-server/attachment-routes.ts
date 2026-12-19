@@ -3,10 +3,14 @@
 // assignment in Base64, the student and the teachers of its course read it
 // back. The type is told from the file signature, never from the claim of the
 // client. The real rules are the SRV-10B functions and server/http/attachments.
+// SLIKA-SVG-SRV: an SVG goes through work.attachments-svg.post and .get and is
+// stored only as the real sanitizer writes it; the PNG/JPEG read answers 404 for it.
 import { createHash } from "node:crypto";
 
+import { sanitizeSvg } from "../../../server/import/index.ts";
+
 import type { Handlers } from "./server.ts";
-import { courseOfWork, courseTeachers } from "./state.ts";
+import { courseOfWork, courseTeachers, type State } from "./state.ts";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -17,6 +21,20 @@ function mediaTypeOf(bytes: Buffer): "image/png" | "image/jpeg" | null {
     return "image/jpeg";
   }
   return null;
+}
+
+const SVG = "image/svg+xml";
+
+/** The attachment when the account is the student of its work or a teacher of the course. */
+function readable(state: State, accountId: string, attachmentId: string) {
+  const attachment = state.attachments.find((a) => a.id === attachmentId);
+  const work = state.works.find((w) => w.documentId === attachment?.documentId);
+  if (attachment === undefined || work === undefined) return undefined;
+  const course = courseOfWork(state, work);
+  const allowed =
+    work.studentId === accountId ||
+    (course !== undefined && courseTeachers(course).includes(accountId));
+  return allowed ? attachment : undefined;
 }
 
 /** The nth attachment id (the fake counts, so a scenario can name the first). */
@@ -60,14 +78,8 @@ export const ATTACHMENT_HANDLERS: Handlers = {
   },
   "work.attachments.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
-    const attachment = state.attachments.find((a) => a.id === params.attachmentId);
-    const work = state.works.find((w) => w.documentId === attachment?.documentId);
-    if (attachment === undefined || work === undefined) return { error: "not_found" };
-    const course = courseOfWork(state, work);
-    const allowed =
-      work.studentId === account.id ||
-      (course !== undefined && courseTeachers(course).includes(account.id));
-    if (!allowed) return { error: "not_found" };
+    const attachment = readable(state, account.id, params.attachmentId);
+    if (attachment === undefined || attachment.mediaType === SVG) return { error: "not_found" };
     return {
       status: 200,
       headers: { "cache-control": "private, no-store" },
@@ -79,6 +91,60 @@ export const ATTACHMENT_HANDLERS: Handlers = {
         pixelWidth: null,
         pixelHeight: null,
         imageBase64: attachment.bytes.toString("base64"),
+      },
+    };
+  },
+  "work.attachments-svg.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find(
+      (w) => w.assignmentId === params.assignmentId.toLowerCase() && w.studentId === account.id,
+    );
+    if (work === undefined) return { error: "not_found" };
+    const svg = sanitizeSvg(Buffer.from(body.svgBase64, "base64"));
+    if (svg === undefined) return { error: "invalid_input" };
+    const sha256 = createHash("sha256").update(svg.bytes).digest("hex");
+    const old = state.attachments.find(
+      (a) => a.documentId === work.documentId && a.sha256 === sha256,
+    );
+    const attachment = old ?? {
+      id: idOf(state.attachments.length + 1),
+      documentId: work.documentId,
+      sha256,
+      mediaType: SVG,
+      bytes: svg.bytes,
+    };
+    if (old === undefined) state.attachments.push(attachment);
+    return {
+      status: 200,
+      headers: { "cache-control": "private, no-store" },
+      body: {
+        attachmentId: attachment.id,
+        attachmentSha256: sha256,
+        mediaType: SVG,
+        byteSize: svg.bytes.length,
+        pixelWidth: svg.pixelWidth,
+        pixelHeight: svg.pixelHeight,
+        created: old === undefined,
+        removedParts: svg.removedParts,
+      },
+    };
+  },
+  "work.attachments-svg.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const attachment = readable(state, account.id, params.attachmentId);
+    if (attachment === undefined || attachment.mediaType !== SVG) return { error: "not_found" };
+    const svg = sanitizeSvg(attachment.bytes);
+    return {
+      status: 200,
+      headers: { "cache-control": "private, no-store" },
+      body: {
+        attachmentId: attachment.id,
+        attachmentSha256: attachment.sha256,
+        mediaType: SVG,
+        byteSize: attachment.bytes.length,
+        pixelWidth: svg?.pixelWidth ?? null,
+        pixelHeight: svg?.pixelHeight ?? null,
+        svgBase64: attachment.bytes.toString("base64"),
       },
     };
   },
