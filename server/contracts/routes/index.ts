@@ -59,6 +59,17 @@ export {
   profilePresencePut,
   profilePresenceRoutes,
 } from "./profile-presence.ts";
+// POST-SRV-ODSUTNOST: the away period of the signed-in person.
+export {
+  AWAY_MAX_DAYS,
+  AWAY_NOTE_MAX,
+  AwayPeriod,
+  ProfileAway,
+  ProfileAwayInput,
+  profileAwayGet,
+  profileAwayPut,
+  profileAwayRoutes,
+} from "./profile-away.ts";
 // POST-SRV-MOJE-SESIJE: the own sessions of the signed-in person.
 export {
   OwnSession,
@@ -233,6 +244,7 @@ export {
   messagesMutePost,
   messagesArchivePost,
   ConversationSetting,
+  ConversationAwayNotice,
   messagesRoutes,
   notificationsConversationMessagesGet,
 } from "./messages.ts";

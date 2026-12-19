@@ -1166,6 +1166,13 @@ export {
   type MessagesRefusal,
   type MuteDuration,
   createMessagesPort,
+  // POST-SRV-ODSUTNOST: the away notes beside a page and the caller's own away period.
+  type ConversationAwayNoticeRow,
+  type AwayPeriod,
+  type AwayPort,
+  type AwayResult,
+  type AwayState,
+  createAwayPort,
 } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {

@@ -1370,7 +1370,7 @@ export type Operations = {
     params: { "conversationId": string };
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "conversationId": string; "messages": ({ "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "conversationId": string; "messages": ({ "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string })[]; "nextBefore": string | null; "awayNotices"?: ({ "messageId": string; "userId": string; "note": string; "endsAt": string; "createdAt": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "messages.conversation-messages.post": {
@@ -1384,14 +1384,14 @@ export type Operations = {
     params: undefined;
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "conversations": ({ "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "conversations": ({ "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean; "awayMemberIds"?: (string)[] })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "messages.conversations.post": {
     params: undefined;
     query: undefined;
     body: { "participantIds": (string)[]; "title"?: string | null; "body": string };
-    success: { status: 201; body: { "conversation": { "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean }; "message": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } }; headers: {  } };
+    success: { status: 201; body: { "conversation": { "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean; "awayMemberIds"?: (string)[] }; "message": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_attempts" | "unavailable";
   };
   "messages.mute.post": {
@@ -1855,6 +1855,20 @@ export type Operations = {
     body: { "throughDate": string; "comment"?: string };
     success: { status: 201; body: { "signoffId": string; "entryCount": number; "entriesSha256": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "nothing_to_sign" | "forbidden";
+  };
+  "profile.away.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "away": { "startsAt": string; "endsAt": string; "note": string } | null; "active": boolean }; headers: {  } };
+    errorCode: "unauthorized" | "unavailable";
+  };
+  "profile.away.put": {
+    params: undefined;
+    query: undefined;
+    body: { "away": { "startsAt": string; "endsAt": string; "note": string } | null };
+    success: { status: 200; body: { "away": { "startsAt": string; "endsAt": string; "note": string } | null; "active": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "profile.interface-locale.get": {
     params: undefined;
