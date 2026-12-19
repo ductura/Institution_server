@@ -10,7 +10,13 @@
 // institution whose administrator turned "teachers must use two-step sign-in"
 // ON (teacherRequired); while it is OFF a teacher's route runs as before. Every
 // such route declares ADMIN_FORBIDDEN (defineRoute adds it where no 403
-// forbidden was declared, the owner's decision of 18 December 2026).
+// forbidden was declared, the owner's decision of 18 December 2026). The
+// signed_in routes of SIGNED_IN_TEACHER_ROUTE_IDS that give a teacher content
+// of students are gated the same way; a route on both lists (a mentor
+// substitution) asks while either setting asks. evidence.replay.post
+// (TEACHER_ROUTE_IDS_OWN_REFUSAL) is gated too, but answers its own refusals:
+// {status: "unauthenticated"}, {status: "unavailable", stage: "context"} and
+// {status: "forbidden"} without a reason (private finding 133).
 //
 // Before the handler the gate reads the session's second-factor state
 // (app.my_second_factor, the same reader as GET /api/v1/auth/second-factor):
@@ -32,6 +38,7 @@
 // health are never an administrator's route, which wrap time checks.
 import {
   needsSecondFactorRoute,
+  needsTeacherSecondFactorOwnRefusal,
   needsTeacherSecondFactorRoute,
   ROUTES,
   secondFactorReasonKey,
@@ -42,6 +49,7 @@ import type { SecondFactorStatus, SecondFactorStatusReader } from "../database/i
 import { liveSessionTokenFromCookie, sessionTokenFromCookie } from "../session/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
+import { sendEvidenceAnswer, type EvidenceAnswer } from "./evidence-request.ts";
 import { sendProblemWith } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 import type { Route } from "./router.ts";
@@ -66,6 +74,15 @@ export function needsTeacherSecondFactor(id: string): boolean {
   return route !== undefined && needsTeacherSecondFactorRoute(route);
 }
 
+/** Whether the teacher setting gates the route of this id with its own refusal. */
+export function needsTeacherSecondFactorOwn(id: string): boolean {
+  const route = BY_ID.get(id);
+  return route !== undefined && needsTeacherSecondFactorOwnRefusal(route);
+}
+
+/** Which settings ask for the factor on a route, and how the route refuses. */
+type Coverage = { readonly admin: boolean; readonly teacher: boolean; readonly own: boolean };
+
 /** The reason of a refusal, from the session's state. */
 export function secondFactorReason(state: SecondFactorStatus): SecondFactorReason {
   return state.totp !== "active" && !state.webauthn
@@ -79,11 +96,35 @@ function forbiddenOf(id: string): ErrorSpec {
   return spec;
 }
 
-function gated(route: Route, status: SecondFactorStatusReader, teacher: boolean): Route {
+/** The refusals of a route gated with its own refusal (evidence.replay.post). */
+function ownRefusals(route: Route) {
+  type Response = Parameters<Route["handle"]>[1];
+  const send = (response: Response, answer: EvidenceAnswer) =>
+    sendEvidenceAnswer(response, route.contract, answer);
+  return {
+    unauthorized: (response: Response) =>
+      send(response, { status: 401, body: { status: "unauthenticated" } }),
+    unavailable: (response: Response) =>
+      send(response, {
+        status: 503,
+        body: { status: "unavailable", stage: "context" },
+        headers: { "retry-after": "5" },
+      }),
+    forbidden: (response: Response) =>
+      send(response, { status: 403, body: { status: "forbidden" } }),
+  };
+}
+
+function gated(route: Route, status: SecondFactorStatusReader, coverage: Coverage): Route {
   const id = route.contract.id;
-  const forbidden = forbiddenOf(id);
+  const own = coverage.own ? ownRefusals(route) : undefined;
+  const forbidden = own === undefined ? forbiddenOf(id) : undefined;
   const requiredOf = (state: SecondFactorStatus): boolean =>
-    teacher ? state.teacherRequired : state.adminRequired;
+    (coverage.admin && state.adminRequired) || (coverage.teacher && state.teacherRequired);
+  const unauthorized = (response: Parameters<Route["handle"]>[1]) =>
+    own === undefined ? refuse(response, 401, "unauthorized") : own.unauthorized(response);
+  const unavailable = (response: Parameters<Route["handle"]>[1]) =>
+    own === undefined ? refuse(response, 503, "unavailable") : own.unavailable(response);
   const handle: Route["handle"] = async (request, response, params) => {
     // No session cookie at all: the handler refuses it as before, and nothing
     // runs. A cookie this browser has marked ended is no pass: a handler may
@@ -93,20 +134,21 @@ function gated(route: Route, status: SecondFactorStatusReader, teacher: boolean)
       return route.handle(request, response, params);
     }
     const token = liveSessionTokenFromCookie(request.headers.cookie);
-    if (token === undefined) return refuse(response, 401, "unauthorized");
+    if (token === undefined) return unauthorized(response);
     let result: Awaited<ReturnType<SecondFactorStatusReader>>;
     try {
       result = await status(token);
     } catch (error) {
       reportServerError("route", error, requestIdOf(response), id);
-      return refuse(response, 503, "unavailable");
+      return unavailable(response);
     }
-    if (result.status === "unauthenticated") return refuse(response, 401, "unauthorized");
-    if (result.status !== "read") return refuse(response, 503, "unavailable");
+    if (result.status === "unauthenticated") return unauthorized(response);
+    if (result.status !== "read") return unavailable(response);
     const state = result.value;
     if (!requiredOf(state) || state.confirmed) return route.handle(request, response, params);
+    if (own !== undefined) return own.forbidden(response);
     const reason = secondFactorReason(state);
-    return sendProblemWith(response, forbidden, {
+    return sendProblemWith(response, forbidden!, {
       reason,
       reasonKey: secondFactorReasonKey(reason),
     });
@@ -123,12 +165,18 @@ export function withSecondFactorGate(
   status: SecondFactorStatusReader,
 ): Route[] {
   return routes.map((route) => {
-    const teacher = needsTeacherSecondFactor(route.contract.id);
-    if (!teacher && !needsSecondFactor(route.contract.id)) return route;
+    const id = route.contract.id;
+    const own = needsTeacherSecondFactorOwn(id);
+    const coverage: Coverage = {
+      admin: needsSecondFactor(id),
+      teacher: own || needsTeacherSecondFactor(id),
+      own,
+    };
+    if (!coverage.admin && !coverage.teacher) return route;
     const path = route.contract.path;
     if (EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix)) || path.includes("logout")) {
       throw new Error(`second-factor gate: ${route.contract.id} must stay reachable`);
     }
-    return gated(route, status, teacher);
+    return gated(route, status, coverage);
   });
 }

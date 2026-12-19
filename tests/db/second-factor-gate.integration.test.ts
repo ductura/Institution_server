@@ -14,7 +14,11 @@ import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { needsTeacherSecondFactorRoute, ROUTES } from "../../server/contracts/index.ts";
+import {
+  needsSecondFactorRoute,
+  needsTeacherSecondFactorRoute,
+  ROUTES,
+} from "../../server/contracts/index.ts";
 import {
   createDatabases,
   createLayers,
@@ -48,7 +52,10 @@ const ACTION_LOG_IDS = [
 /** A teacher's GET route without path parameters, gated only by the teacher setting. */
 const TEACHER_ROUTE = ROUTES.find(
   (route) =>
-    route.method === "GET" && !route.path.includes("{") && needsTeacherSecondFactorRoute(route),
+    route.method === "GET" &&
+    !route.path.includes("{") &&
+    needsTeacherSecondFactorRoute(route) &&
+    !needsSecondFactorRoute(route),
 )!;
 const SETTING_PATH = "/api/v1/institution/teacher-two-step";
 const suffix = randomBytes(4).toString("hex");

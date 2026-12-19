@@ -1420,7 +1420,7 @@ export type Operations = {
     query: { "before"?: string };
     body: undefined;
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "assessment_objection"; "objectionId": string; "assignmentId": string; "documentId": string; "event": "filed" | "answered"; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "notifications.conversation-messages.list.get": {
     params: undefined;
@@ -1441,7 +1441,7 @@ export type Operations = {
     query: { "before"?: string };
     body: undefined;
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "deadline_request_new" | "deadline_request_decided"; "targetId": string; "requestId": string; "requestKind": "extension" | "late_exception"; "state": "pending" | "approved" | "declined" | "withdrawn"; "proposedAt": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "notifications.digest.list.get": {
     params: undefined;
@@ -1483,7 +1483,7 @@ export type Operations = {
     query: { "before"?: string };
     body: undefined;
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "message_posted" | "slot_requested" | "slot_proposed"; "targetId": string; "documentId": string; "slotId": string | null; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "notifications.muted-kinds-all.get": {
     params: undefined;
@@ -1560,7 +1560,7 @@ export type Operations = {
     query: { "before"?: string };
     body: undefined;
     success: { status: 200; body: { "notifications": ({ "id": string; "kind": "submission_received" | "revision_sent" | "mentorship_requested"; "targetId": string; "studentId": string; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "ops.action-log.get": {
     params: undefined;
@@ -1819,7 +1819,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "entries": ({ "entryId": string; "date": string; "hours": 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 5.5 | 6 | 6.5 | 7 | 7.5 | 8 | 8.5 | 9 | 9.5 | 10 | 10.5 | 11 | 11.5 | 12; "text": string; "correctsEntryId": string | null; "createdAt": string })[]; "signoffs": ({ "signoffId": string; "throughDate": string; "entryCount": number; "entriesSha256": string; "comment": string | null; "signedAt": string; "mentor": { "id": string; "givenName": string; "familyName": string } })[] }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "not_found" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "practice.entries.post": {
     params: { "placementId": string };
@@ -1833,7 +1833,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "placements": ({ "placementId": string; "mentorshipId": string; "organisationName": string; "startsOn": string; "endsOn": string; "entryCount": number; "signedThrough": string | null })[] }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "unavailable";
+    errorCode: "unauthorized" | "unavailable" | "forbidden";
   };
   "practice.placements.post": {
     params: undefined;
@@ -1847,7 +1847,7 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "signoffs": ({ "signoffId": string; "throughDate": string; "entryCount": number; "entriesSha256": string; "comment": string | null; "signedAt": string; "mentor": { "id": string; "givenName": string; "familyName": string } })[] }; headers: { "cache-control"?: string } };
-    errorCode: "unauthorized" | "not_found" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "practice.signoffs.post": {
     params: { "placementId": string };
@@ -3394,7 +3394,7 @@ export type Operations = {
     query: { "from": string; "to": string; "after"?: string };
     body: undefined;
     success: { status: 200; body: { "entries": ({ "seq": number; "at": string; "actorKind": "account" | "system"; "actorId": string | null; "actorRole": "student" | "teacher" | "institution_admin" | "app_admin" | "network_engineer" | "registry_clerk" | "operator" | null; "actorName": { "givenName": string; "familyName": string } | null; "systemJob": "signing" | "submission_verdict" | "reconstruction" | "chain_check" | "daily_root" | "backup" | "retention" | null; "action": "login_succeeded" | "logout" | "session_created" | "session_expired" | "session_revoked" | "access_denied" | "work_read" | "sessions_viewed" | "log_read" | "app_state_changed" | "infrastructure_permission_granted" | "infrastructure_permission_revoked" | "network_tool_run" | "job_completed" | "job_failed" | "assignment_created" | "assignment_changed" | "deadline_changed" | "criteria_changed" | "grade_given" | "grade_changed" | "submission_returned" | "exam_mode_enabled" | "accommodation_approved"; "subjectKind": "none" | "account" | "session" | "institution" | "work" | "app_state_change" | "infrastructure_permission" | "network_tool_run" | "assignment" | "course"; "subjectId": string | null; "requestId": string | null; "sessionId": string | null; "deviceLabel": string | null })[]; "next": null } | { "entries": ({ "seq": number; "at": string; "actorKind": "account" | "system"; "actorId": string | null; "actorRole": "student" | "teacher" | "institution_admin" | "app_admin" | "network_engineer" | "registry_clerk" | "operator" | null; "actorName": { "givenName": string; "familyName": string } | null; "systemJob": "signing" | "submission_verdict" | "reconstruction" | "chain_check" | "daily_root" | "backup" | "retention" | null; "action": "login_succeeded" | "logout" | "session_created" | "session_expired" | "session_revoked" | "access_denied" | "work_read" | "sessions_viewed" | "log_read" | "app_state_changed" | "infrastructure_permission_granted" | "infrastructure_permission_revoked" | "network_tool_run" | "job_completed" | "job_failed" | "assignment_created" | "assignment_changed" | "deadline_changed" | "criteria_changed" | "grade_given" | "grade_changed" | "submission_returned" | "exam_mode_enabled" | "accommodation_approved"; "subjectKind": "none" | "account" | "session" | "institution" | "work" | "app_state_change" | "infrastructure_permission" | "network_tool_run" | "assignment" | "course"; "subjectId": string | null; "requestId": string | null; "sessionId": string | null; "deviceLabel": string | null })[]; "next": number }; headers: {  } };
-    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "teacher.course-announcements.get": {
     params: { "courseId": string };

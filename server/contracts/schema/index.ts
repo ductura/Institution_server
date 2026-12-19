@@ -183,25 +183,100 @@ const TEACHER_ACCESS: ReadonlySet<Access> = new Set<Access>([
 ]);
 
 /**
- * Teacher routes the teacher setting does not gate: evidence.replay.post
- * answers its own 403 (not a problem body) and has no 401 to give.
+ * Routes declared signed_in that give a teacher or a mentor content of
+ * students or of their course: the course's action record, the download of a
+ * supervised work, the practice placements, entries and signoffs of mentored
+ * students, the teacher's notifications of works, objections, deadline
+ * requests, messages and slots, and mentor substitutions. The teacher setting
+ * gates them as it gates the routes of a teacher's access; it asks for the
+ * factor only of a confirmed teacher while the setting is ON, so a student is
+ * answered as before. Every other signed_in route whose contract names a
+ * teacher or a mentor is in SIGNED_IN_TEACHER_EXEMPT with its reason
+ * (second-factor-gate.test.ts; private finding 133).
  */
-export const TEACHER_ROUTE_IDS_UNGATED: ReadonlySet<string> = new Set(["evidence.replay.post"]);
+export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "teacher.course-action-log.get",
+  "work.export-pdf.get",
+  "practice.placements.get",
+  "practice.entries.get",
+  "practice.signoffs.get",
+  "notifications.work-events.list.get",
+  "notifications.assessment-objections.list.get",
+  "notifications.deadline-requests.list.get",
+  "notifications.messages-and-slots.list.get",
+  // Also administrator's routes (SIGNED_IN_ADMIN_ROUTE_IDS): either setting asks.
+  "mentorship.substitutions.get",
+  "mentorship.substitution-end.post",
+]);
+
+/**
+ * signed_in routes whose contract names a teacher or a mentor and that the
+ * teacher setting leaves open, each with why. A new such route must join one
+ * of the two lists.
+ */
+export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
+  ["auth.totp-enrolment.post", "enrolling the factor itself"],
+  ["teacher.access.get", "whether the teacher pages may open; no content"],
+  ["profile.staff-affiliation.get", "the caller's own staff affiliation"],
+  ["profile.upcoming-deadlines.get", "the caller's own deadlines as a student"],
+  ["push.preferences.get", "the caller's own push switches"],
+  ["push.preferences.put", "the caller's own push switches"],
+  ["notifications.archive.post", "the caller's own notification, already read through a list"],
+  ["notifications.restore.post", "the caller's own notification, already read through a list"],
+  ["notifications.snooze.post", "the caller's own notification, already read through a list"],
+  [
+    "notifications.institution-announcements.list.get",
+    "the institution's announcements, the same for every account it names",
+  ],
+  ["student.my-assignments.get", "the caller's own assignments as a student"],
+  ["student.assignment-progress.get", "the caller's own works as a student"],
+  ["student.mentored-assignments.get", "the caller's own mentored works as a student"],
+  ["student.archive.get", "the caller's own works as a student"],
+  ["student.materials.list.get", "the materials of the caller's own courses as a student"],
+  ["mentorship.mentor-changes.list.get", "the student's own notifications"],
+  ["mentorship.substitute-notices.list.get", "the student's own notifications"],
+  ["notifications.mentorship-opened.list.get", "the student's own notifications"],
+  ["notifications.returned-for-revision.list.get", "the student's own notifications"],
+  ["notifications.course-announcements.list.get", "the student's own notifications"],
+  ["infrastructure.permission.get", "not a teacher's read; the administrator's gate covers it"],
+  ["app-admin.me.get", "the application administrator, an account outside the institution"],
+]);
+
+/**
+ * Teacher routes the teacher setting gates with their own refusal, not a
+ * problem body: evidence.replay.post answers {status: "forbidden"},
+ * {status: "unauthenticated"} and {status: "unavailable", stage: "context"}
+ * (server/http/second-factor-gate.ts), so its contract keeps its own 403.
+ */
+export const TEACHER_ROUTE_IDS_OWN_REFUSAL: ReadonlySet<string> = new Set(["evidence.replay.post"]);
+
+/** Whether the teacher setting gates a route of this access and id at all. */
+function teacherSettingCovers(route: Pick<RouteContract, "access" | "id">): boolean {
+  return (
+    TEACHER_ACCESS.has(route.access) ||
+    (route.access === "signed_in" && SIGNED_IN_TEACHER_ROUTE_IDS.has(route.id))
+  );
+}
 
 /**
  * Whether the teacher setting ("teachers must use two-step sign-in") gates a
- * route of this access and id: a teacher's route that needsSecondFactorRoute
- * does not already cover. The gate asks for the factor only while the
+ * route of this access and id with the route's 403 forbidden and its reason:
+ * a teacher's route or one of SIGNED_IN_TEACHER_ROUTE_IDS, but not one of
+ * TEACHER_ROUTE_IDS_OWN_REFUSAL. The gate asks for the factor only while the
  * institution has the setting ON and the account is a confirmed teacher.
  */
 export function needsTeacherSecondFactorRoute(
   route: Pick<RouteContract, "access" | "id">,
 ): boolean {
-  return (
-    !needsSecondFactorRoute(route) &&
-    TEACHER_ACCESS.has(route.access) &&
-    !TEACHER_ROUTE_IDS_UNGATED.has(route.id)
-  );
+  return teacherSettingCovers(route) && !TEACHER_ROUTE_IDS_OWN_REFUSAL.has(route.id);
+}
+
+/** Whether the teacher setting gates a route with its own refusal (TEACHER_ROUTE_IDS_OWN_REFUSAL). */
+export function needsTeacherSecondFactorOwnRefusal(
+  route: Pick<RouteContract, "access" | "id">,
+): boolean {
+  return teacherSettingCovers(route) && TEACHER_ROUTE_IDS_OWN_REFUSAL.has(route.id);
 }
 
 function isPlainForbidden(e: ErrorSpec): boolean {

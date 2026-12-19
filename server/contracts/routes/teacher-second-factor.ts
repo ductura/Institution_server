@@ -5,7 +5,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // IDE-2FA-SRV-NASTAVNIK: the institution setting "teachers must use two-step
-// sign-in". Database: 20261225480000 (identity.teacher_second_factor_setting,
+// sign-in". Database: 20261225540000 (identity.teacher_second_factor_setting,
 // app.teacher_second_factor_read, app.teacher_second_factor_put). OFF by
 // default; while it is ON, a confirmed teacher of the institution needs a
 // confirmed second factor in the session for every teacher's route
