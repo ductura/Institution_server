@@ -1,5 +1,8 @@
 // POST-SRV-OBAVIJESTI-KANALI: the value of notifications.reminder_offsets as
 // the days before a deadline on which a reminder is made. Pure rules, no I/O.
+// The push worker's app.worker_push_deadline_reminders reads the same row in SQL
+// with the same map and the default 1_3 (migration 20261225420000): a change
+// here needs a migration that changes it there (410-push-reminder-offsets.sql).
 const OFFSET_DAYS: Readonly<Record<string, readonly number[]>> = Object.freeze({
   off: Object.freeze([]),
   "1": Object.freeze([1]),
