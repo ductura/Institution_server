@@ -429,6 +429,8 @@ export type State = {
   accounts: Account[];
   /** Session token -> account id. */
   sessions: Map<string, string>;
+  /** SRV-STU-PLAN: each student's plan of steps per assignment, by "accountId:assignmentId". */
+  taskPlans: Map<string, Operations["student.assignment-plan.get"]["success"]["body"]>;
   courses: Course[];
   assignments: Assignment[];
   works: Work[];
@@ -757,6 +759,7 @@ export function createState(
       account("bez-uloge", IDS.noRole, "Iva", "Neimenić", []),
     ],
     sessions: new Map(),
+    taskPlans: new Map(),
     courses: [
       {
         id: IDS.course,

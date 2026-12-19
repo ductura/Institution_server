@@ -3283,6 +3283,24 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-writing-pace.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
   },
+  "student.assignment-plan.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/plan`, as: "student" },
+  },
+  "student.assignment-plan.put": {
+    request: {
+      method: "PUT",
+      path: `${STUDENT_ASSIGNMENT}/plan`,
+      as: "student",
+      headers: ORIGIN,
+      body: {
+        expectedStateVersion: "0",
+        steps: [{ id: "s1", text: "Izmišljeni korak", done: false, day: "2027-01-05" }],
+      },
+    },
+  },
+  "student.assignment-plan-suggestion.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/plan/suggestion?wordGoal=3000`, as: "student" },
+  },
   "teacher.assignment-code-tests.get": {
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/code-tests`, as: "nastavnik" },
   },
