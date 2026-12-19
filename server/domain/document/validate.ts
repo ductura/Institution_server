@@ -17,7 +17,6 @@ import {
   DOCUMENT_SCHEMA_VERSION,
   DOCUMENT_SCHEMA_VERSION_V2,
   DOCUMENT_SCHEMA_VERSION_V3,
-  DOCUMENT_SCHEMA_VERSION_V4,
   MAX_CITATION_LOCATOR_CODE_POINTS,
   MAX_CITATION_VIA_CODE_POINTS,
   MAX_FOOTNOTE_TEXT_CODE_POINTS,
@@ -28,6 +27,7 @@ import {
   isPlainBlockType,
   isNodeId,
   isRequestId,
+  isRichSchemaVersion,
   isSourceId,
   marksAreCanonical,
   type CanonicalDocument,
@@ -47,7 +47,7 @@ import {
 import { isAllowedText, isAllowedTrimmedText } from "./forbidden.ts";
 import { checkUnknownFields, validateSources } from "./validate-sources.ts";
 import { isPlainObject } from "../json/index.ts";
-import { validateDocumentV4 } from "./validate-v4.ts";
+import { validateRichDocument } from "./validate-v4.ts";
 
 /** Stable error codes. Never renamed without a schema version bump. */
 export const VALIDATION_ERROR_CODES = [
@@ -125,6 +125,9 @@ export const VALIDATION_ERROR_CODES = [
   // Footnote content of v4 (UGOVOR-FUSNOTA-CONTENT, v4 §3.3), appended likewise.
   "FOOTNOTE_CONTENT_INVALID",
   "FOOTNOTE_TEXT_MISMATCH",
+  // Document v5 (docs/contracts/document-schema-v5.md), appended likewise.
+  "PARAGRAPH_ALIGN_INVALID",
+  "PARAGRAPH_INDENT_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
@@ -187,13 +190,15 @@ export function validateDocument(doc: unknown): ValidationOutcome {
 /**
  * Validates `doc` as a document of any accepted version
  * (`DOCUMENT_BLOCK_TYPES_BY_VERSION`): v1 by the rules of v1, v2 with its
- * sources and citations, v3 with its atoms and v4 by `validateDocumentV4`.
- * The version is returned as found, never changed.
+ * sources and citations, v3 with its atoms, and v4 and v5 by
+ * `validateRichDocument`, each by the rules of its own version. The version
+ * is returned as found, never changed. Which version a work may take is not
+ * decided here: a caller compares the version with the work's own.
  */
 export function validateVersionedDocument(doc: unknown): VersionedValidationOutcome {
-  // v4 has its own reader (contract v4 §11); every other version is read here.
-  if (isPlainObject(doc) && doc.schemaVersion === DOCUMENT_SCHEMA_VERSION_V4) {
-    return validateDocumentV4(doc);
+  // v4 and v5 have their own reader (contract v4 §11, v5 §1); the rest are read here.
+  if (isPlainObject(doc) && isRichSchemaVersion(doc.schemaVersion)) {
+    return validateRichDocument(doc, doc.schemaVersion);
   }
   return validate(doc, () => true);
 }

@@ -1,5 +1,10 @@
 export { authRoutes, readSignInFailure, SIGN_IN_FAILURE, type SignInFailureCode } from "./auth.ts";
 export {
+  DOCUMENT_FORMAT_V5,
+  readDocumentFormatV5,
+  type DocumentFormatV5,
+} from "./document-format.ts";
+export {
   attachmentRoutes,
   workAttachmentGet,
   workAttachmentPost,

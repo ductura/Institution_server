@@ -297,6 +297,7 @@ import {
   createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
+  withSecondFactorGate,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
@@ -1135,7 +1136,13 @@ async function main(): Promise<void> {
   const running = await startServer({
     ...options,
     // SIG-ADMIN-TRAG: every route of an institution's administrator runs through the trail.
-    routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),
+    // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
+    routes: limitAccount(
+      withSecondFactorGate(
+        withAdminTrail(options.routes, operatorTrail),
+        databases.main.totp.status,
+      ),
+    ),
     idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a

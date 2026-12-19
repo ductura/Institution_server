@@ -52663,6 +52663,28 @@
   },
   {
     "route": "institution.thesis-forms.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "reason": "second_factor_enrolment_required",
+        "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+        "requestId": "00000000-0000-4000-8000-0000009f2a05"
+      }
+    }
+  },
+  {
+    "route": "institution.thesis-forms.get",
     "name": "unavailable",
     "request": {
       "headers": {
@@ -68569,6 +68591,33 @@
   },
   {
     "route": "mentorship.substitution-end.post",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zamjena-00001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "substitutionId": "00000000-0000-4000-8000-0000023047b1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "reason": "second_factor_enrolment_required",
+        "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+        "requestId": "00000000-0000-4000-8000-0000009f2a03"
+      }
+    }
+  },
+  {
+    "route": "mentorship.substitution-end.post",
     "name": "body-too-large",
     "request": {
       "params": {
@@ -69561,6 +69610,28 @@
         "messageKey": "errors.unauthorized",
         "status": 401,
         "requestId": "00000000-0000-4000-8000-00000230473f"
+      }
+    }
+  },
+  {
+    "route": "mentorship.substitutions.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zamjena-00001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "reason": "second_factor_enrolment_required",
+        "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+        "requestId": "00000000-0000-4000-8000-0000009f2a04"
       }
     }
   },
@@ -90514,7 +90585,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.379.0",
+        "apiVersion": "1.380.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -90530,7 +90601,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.379.0",
+        "apiVersion": "1.380.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -101923,6 +101994,31 @@
   },
   {
     "route": "settings.values.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-postavki-00000000000000001"
+      },
+      "query": {
+        "level": "personal"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "reason": "second_factor_enrolment_required",
+        "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+        "requestId": "00000000-0000-4000-8000-0000009f2a01"
+      }
+    }
+  },
+  {
+    "route": "settings.values.get",
     "name": "other-course",
     "request": {
       "headers": {
@@ -102429,6 +102525,40 @@
         "messageKey": "errors.unauthorized",
         "status": 401,
         "requestId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  {
+    "route": "settings.values.put",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-postavki-00000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "level": "personal",
+        "course": null,
+        "key": "notifications.email",
+        "value": false,
+        "locked": false,
+        "min": null,
+        "max": null
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "reason": "second_factor_enrolment_required",
+        "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+        "requestId": "00000000-0000-4000-8000-0000009f2a02"
       }
     }
   },
