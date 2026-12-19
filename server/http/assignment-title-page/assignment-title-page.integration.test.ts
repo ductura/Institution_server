@@ -13,7 +13,7 @@ const ID = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b";
 const GET = `/student/assignments/${ID}/title-page`;
 const ROW = {
   university: null,
-  faculty: "Izmišljeni fakultet",
+  faculty: "Demo fakultet (test)",
   workType: "seminar_paper",
   mentor: "Vesna Vesnić",
   author: null,
@@ -66,7 +66,7 @@ it("reads the title page for the student", async () => {
   expect(await response.json()).toEqual({
     titlePageValues: {
       university: null,
-      faculty: "Izmišljeni fakultet",
+      faculty: "Demo fakultet (test)",
       workType: "seminar_paper",
       mentor: "Vesna Vesnić",
       author: null,

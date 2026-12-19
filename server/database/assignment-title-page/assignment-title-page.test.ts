@@ -10,8 +10,8 @@ import { createAssignmentTitlePage, titlePageRequiredBy } from "./index.ts";
 const TOKEN = "izmisljeni-token-studenta-000000000000001";
 const A = "00000000-0000-4000-8000-0000000000a1";
 const ROW = {
-  university: "Izmišljeno sveučilište",
-  faculty: "Izmišljeni fakultet",
+  university: "Demo sveučilište (test)",
+  faculty: "Demo fakultet (test)",
   workType: "essay",
   mentor: "Vesna Vesnić",
   author: "Ana Anić",
@@ -56,8 +56,8 @@ describe("read", () => {
       status: "found",
       page: {
         titlePageValues: {
-          university: "Izmišljeno sveučilište",
-          faculty: "Izmišljeni fakultet",
+          university: "Demo sveučilište (test)",
+          faculty: "Demo fakultet (test)",
           workType: "essay",
           mentor: "Vesna Vesnić",
           author: "Ana Anić",

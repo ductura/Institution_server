@@ -20,8 +20,8 @@
         },
         "body": {
           "titlePageValues": {
-            "university": "Izmišljeno sveučilište",
-            "faculty": "Izmišljeni fakultet",
+            "university": "Demo sveučilište (test)",
+            "faculty": "Demo fakultet (test)",
             "workType": "seminar_paper",
             "mentor": "Vesna Vesnić",
             "author": "Ana Anić",
