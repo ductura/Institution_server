@@ -1,0 +1,19 @@
+{
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Ductura: kontekst je sazet. Procitaj pravila iz ductura/.github docs/pravila/CLAUDE.md i svoju ulogu u docs/pravila/uloge/, pa zadnju PREDAJU svoje uloge na danielrisavi77-create/Ductus#2074. Ako PREDAJA prije sazimanja nije napisana, napisi je sada.'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
