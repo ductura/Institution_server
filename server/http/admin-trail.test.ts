@@ -194,6 +194,9 @@ describe("server.ts", () => {
     const source = readFileSync(new URL("../server.ts", import.meta.url), "utf8");
     const code = source.replace(/^\s*\/\/.*$/gmu, "");
     expect(code.match(/withAdminTrail\(/gu)).toHaveLength(1);
-    expect(code).toContain("routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),");
+    // IDE-2FA-SRV-PROVEDBA: the second-factor gate wraps the trail (second-factor-gate.test.ts).
+    expect(code.replace(/\s+/gu, " ")).toContain(
+      "routes: limitAccount( withSecondFactorGate( withAdminTrail(options.routes, operatorTrail),",
+    );
   });
 });
