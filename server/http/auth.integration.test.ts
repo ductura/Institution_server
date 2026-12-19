@@ -291,7 +291,12 @@ describe("the login routes over HTTP", () => {
   it("come from the contract, and answer another method 405 with Allow: GET", async () => {
     const { origin } = await stack("success");
     const ids = ROUTES.filter((r) => r.path.startsWith("/api/v1/auth/") && r.method === "GET");
-    expect(ids.map((r) => r.id).sort()).toEqual(["auth.callback.get", "auth.login.get"]);
+    // IDE-2FA-SRV-RUTE: the second factor state is a read for a signed-in session, not a login route.
+    expect(ids.map((r) => r.id).sort()).toEqual([
+      "auth.callback.get",
+      "auth.login.get",
+      "auth.second-factor.get",
+    ]);
     for (const path of ["/api/v1/auth/login", "/api/v1/auth/callback"]) {
       const head = await fetch(`${origin}${path}`, { method: "HEAD" });
       expect(head.status, path).toBe(405);
