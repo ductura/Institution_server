@@ -320,7 +320,8 @@ describe("fake server over HTTP", () => {
     // PRISTUP-ROK-SRV: institution.role-expiry.post five.
     // UVOZ-SLIKA-SRV: work.imports.preview-images.post five.
     // IDE-2FA-SRV: the five TOTP POST routes five each.
-    expect(VECTORS.length - overHttp.length).toBe(1763);
+    // SRV-STU-PLAN: student.assignment-plan.put five framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(1768);
     expect(
       VECTORS.filter(
         (v) =>
