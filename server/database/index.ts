@@ -602,6 +602,7 @@ export {
   createWorkAttachments,
   isWorkAttachmentMediaType,
   WORK_ATTACHMENT_MAX_BYTES,
+  WORK_ATTACHMENT_SVG_MAX_BYTES,
   WORK_ATTACHMENT_MEDIA_TYPES,
   type WorkAttachment,
   type WorkAttachmentAdd,
@@ -1060,6 +1061,11 @@ export {
   type OriginSegmentsRecordOutcome,
   type TypedBound,
 } from "./origin-kind/index.ts";
+export {
+  createSubmissionWordRangeReader,
+  type SubmissionWordRangeRead,
+  type SubmissionWordRangeReader,
+} from "./submission-word-range.ts";
 export {
   createDeclarationQuestionPort,
   createDeclarationRequiredSwitch,
@@ -1927,3 +1933,5 @@ export {
   MAX_GDOCS_UPLOAD_BYTES,
   type GdocsUploadOutcome,
 } from "../domain/index.ts";
+// IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
+export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";

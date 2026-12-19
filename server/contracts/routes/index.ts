@@ -1,5 +1,11 @@
 export { authRoutes, readSignInFailure, SIGN_IN_FAILURE, type SignInFailureCode } from "./auth.ts";
-export { attachmentRoutes, workAttachmentGet, workAttachmentPost } from "./attachments.ts";
+export {
+  attachmentRoutes,
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+} from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
 export { receiptPdfRoutes } from "./receipt-pdf.ts";
 export { workExportRoutes } from "./work-export.ts";

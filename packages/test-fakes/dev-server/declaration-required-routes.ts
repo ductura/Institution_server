@@ -3,6 +3,19 @@
 // on, the second major of the submission refuses a work whose declaration is
 // not confirmed for its current revision with 409 declaration_required, and
 // writes nothing. Otherwise it is the fake's submission.
+//
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026): the third major is the second
+// plus the word range of the assignment's current version as a warning, read
+// on the caller's own work at the submitted revision (as the real server:
+// anything else is no warning). The submission always runs; outside the range
+// its 200 carries `warnings`. A text that cannot be read gives none. The count
+// is the server's documentWordCount of the work's text.
+import {
+  documentWordCount,
+  unmetWordRange,
+  validateVersionedDocument,
+} from "../../../server/domain/index.ts";
+
 import type { Handlers } from "./server.ts";
 import { EVIDENCE_HANDLERS } from "./evidence-routes.ts";
 import { teachesCourse, type State } from "./state.ts";
@@ -52,18 +65,52 @@ export const DECLARATION_REQUIRED_HANDLERS: Handlers = {
     return { status: 200, body: next };
   },
   "submission.submit-second.post": (ctx) => {
-    const { state, account, body } = ctx;
-    const work = state.works.find(
-      (w) => w.documentId === body.documentId && w.studentId === account?.id,
-    );
-    if (
-      work !== undefined &&
-      work.submittedAt === null &&
-      settingOf(state, work.assignmentId).required &&
-      !declarationConfirmedFor(state, work)
-    ) {
-      return { error: "declaration_required" };
-    }
+    if (declarationMissing(ctx)) return { error: "declaration_required" };
     return submit(ctx as never) as never;
   },
+  "submission.submit-third.post": (ctx) => {
+    if (declarationMissing(ctx)) return { error: "declaration_required" };
+    const warnings = unmetWordsOf(ctx);
+    const answer = submit(ctx as never) as { status?: number; body?: object };
+    if (answer.status !== 200 || warnings.length === 0) return answer as never;
+    return { ...answer, body: { ...answer.body, warnings } } as never;
+  },
 };
+
+type SubmitContext = {
+  readonly state: State;
+  readonly account: { readonly id: string } | null;
+  readonly body: { readonly documentId: string; readonly revision: number };
+};
+
+const ownWorkOf = ({ state, account, body }: SubmitContext) =>
+  state.works.find((w) => w.documentId === body.documentId && w.studentId === account?.id);
+
+function declarationMissing(ctx: SubmitContext): boolean {
+  const work = ownWorkOf(ctx);
+  return (
+    work !== undefined &&
+    work.submittedAt === null &&
+    settingOf(ctx.state, work.assignmentId).required &&
+    !declarationConfirmedFor(ctx.state, work)
+  );
+}
+
+/** The bounds the caller's own work at the submitted revision does not meet; none to check or a text that cannot be read is []. */
+function unmetWordsOf(ctx: SubmitContext): ReturnType<typeof unmetWordRange> {
+  const work = ownWorkOf(ctx);
+  if (work === undefined || work.revision !== ctx.body.revision) return [];
+  const assignment = ctx.state.assignments.find((a) => a.id === work.assignmentId);
+  if (assignment === undefined) return [];
+  const { wordMin, wordMax } = assignment.content;
+  if (wordMin === null && wordMax === null) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(work.document, "base64").toString("utf8"));
+  } catch {
+    return [];
+  }
+  const checked = validateVersionedDocument(parsed);
+  if (!checked.ok) return [];
+  return unmetWordRange(documentWordCount(checked.doc), { wordMin, wordMax });
+}

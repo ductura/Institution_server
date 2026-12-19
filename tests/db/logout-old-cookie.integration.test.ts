@@ -1140,6 +1140,12 @@ const SESSION_ROUTES = {
     body: () => ({ documentId: randomUUID(), revision: 1 }),
     live: 404,
   },
+  // IDE-F3-SRV-PREDAJA-BLOK: the third major, the same 404 for a work the session does not own.
+  "submission.submit-third.post": {
+    path: "/api/v1/submission/v3",
+    body: () => ({ documentId: randomUUID(), revision: 1 }),
+    live: 404,
+  },
   // SRV-23: a live session naming a work it may not read gets 404 and logs nothing.
   "projection.process-summary.post": {
     path: "/api/v1/process-summary",
@@ -2036,6 +2042,23 @@ const SESSION_ROUTES = {
   "work.attachments.get": {
     method: "GET",
     path: `/api/v1/work-attachments/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  // SLIKA-SVG-SRV: a sanitized SVG image; a live session that is no party to the work gets 404.
+  "work.attachments-svg.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/attachments/svg`,
+    body: () => ({
+      svgBase64: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg"><circle r="1"/></svg>',
+      ).toString("base64"),
+    }),
+    live: 404,
+  },
+  "work.attachments-svg.get": {
+    method: "GET",
+    path: `/api/v1/work-attachments/${randomUUID()}/svg`,
     body: () => undefined,
     live: 404,
   },
@@ -5426,6 +5449,7 @@ const FACTORIES = [
   "createPushRoutesFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
+  "createSubmissionRouteFor",
   "createDeclarationRequiredRoutesFor",
   "createProfileToolsRoutesFor",
   "createDeclarationQuestionRoutesFor",
@@ -5721,6 +5745,7 @@ const MOUNTED = [
   ...createPushRoutesFor(databases.main, ENV),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),
+  createSubmissionRouteFor(databases.main, evidenceDeps, 3),
   ...createDeclarationRequiredRoutesFor(databases.main),
   ...createProfileToolsRoutesFor(databases.main),
   ...createDeclarationQuestionRoutesFor(databases.main),

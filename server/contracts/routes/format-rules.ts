@@ -9,6 +9,10 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // (student.assignment-template.get, SRV-V17-TEMPLATE-ASSIGN). The check itself is advisory and
 // runs in the client; it never blocks a submission.
 //
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082): the
+// third major of the submission (submission.submit-third.post) reads the word
+// range too, only to warn in its 200; it never refuses on it.
+//
 // Fields no source gives yet are explicit: minSources is 0 (the assignment has no such field,
 // so no minimum), and font, size and spacing are null until the Lekta package is available
 // (Q-11). No new table and no migration.

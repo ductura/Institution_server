@@ -55,6 +55,7 @@ async function start() {
       "platform.health.get",
       "submission.submit.post",
       "submission.submit-second.post",
+      "submission.submit-third.post",
     ].includes(id),
   ).map((contract) => ({ contract, handle }));
   const trusted = parseTrustedProxies("127.0.0.1");
@@ -159,12 +160,12 @@ it("leaves an address outside the range on the base limit", async () => {
   expect(refused.headers.get("Retry-After")).not.toBeNull();
 });
 
-it("shares the six submission attempts of an account across v1 and v2", async () => {
+it("shares the six submission attempts of an account across v1, v2 and v3", async () => {
   const { post } = await start();
-  for (const path of ["/api/v1/submission", "/api/v1/submission/v2"]) {
-    for (let i = 0; i < 3; i += 1) expect((await post(path, STUDENT)).status).toBe(200);
+  for (const path of ["/api/v1/submission", "/api/v1/submission/v2", "/api/v1/submission/v3"]) {
+    for (let i = 0; i < 2; i += 1) expect((await post(path, STUDENT)).status).toBe(200);
   }
-  for (const path of ["/api/v1/submission", "/api/v1/submission/v2"]) {
+  for (const path of ["/api/v1/submission", "/api/v1/submission/v2", "/api/v1/submission/v3"]) {
     const refused = await post(path, STUDENT);
     expect(refused.status).toBe(429);
     expect(refused.headers.get("Retry-After")).not.toBeNull();
