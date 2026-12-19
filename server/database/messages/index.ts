@@ -9,7 +9,7 @@
 // is thrown. A page is 50 rows: the database gives at most 51, the 51st only tells there is more
 // (nextBefore is the id of the 50th).
 //
-// POST-SRV-PORUKE-UTISAJ: migration 20261225250000. A member's own mute and archive of a
+// POST-SRV-PORUKE-UTISAJ: migration 20261225290000. A member's own mute and archive of a
 // conversation (institution.mute_conversation, archive_conversation), and their state beside every
 // listed conversation (institution.my_conversation_settings, one call per page).
 import type { ActorTransaction, WithActor } from "../index.ts";

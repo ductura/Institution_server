@@ -22,7 +22,7 @@ import { CODE_POINT, END } from "./teacher.ts";
 //
 // POST-SRV-PORUKE-UTISAJ (Daniel 12 Dec 2026, settings and sounds): a member mutes a conversation for
 // eight hours, a week or always, and archives it, each for themselves only (migration
-// 20261225250000). A muted conversation makes no notification, so no sound, but its messages stay
+// 20261225290000). A muted conversation makes no notification, so no sound, but its messages stay
 // and count as unread; an archived one stays in the list with archived true, and no message is hidden
 // from anyone. The same two routes undo them (null, false): a mute "always" that could not be undone
 // would leave the feature unusable.
