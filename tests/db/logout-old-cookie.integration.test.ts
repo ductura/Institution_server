@@ -27,6 +27,7 @@ import {
   createAssignmentGradeRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
@@ -2207,6 +2208,55 @@ const SESSION_ROUTES = {
   "teacher.research-attachments.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/research-attachments`,
+    body: () => undefined,
+    live: 404,
+  },
+  // PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work; a live session that is no party to the work gets 404.
+  "student.work-drawings.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/drawings`,
+    body: () => ({
+      title: "Tlocrt",
+      summary: null,
+      fileName: "tlocrt.pdf",
+      contentBase64: "JVBERi0xLjcK",
+      previewBase64: null,
+    }),
+    live: 404,
+  },
+  "student.work-drawing-versions.post": {
+    method: "POST",
+    path: `/api/v1/student/drawings/${randomUUID()}/versions`,
+    body: () => ({
+      expectedVersion: 1,
+      summary: "Izmjena.",
+      fileName: "tlocrt.pdf",
+      contentBase64: "JVBERi0xLjcK",
+      previewBase64: null,
+    }),
+    live: 404,
+  },
+  "student.work-drawings.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${ASSIGNMENT}/drawings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-drawings.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/students/${randomUUID()}/drawings`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.work-drawing-preview.get": {
+    method: "GET",
+    path: `/api/v1/work-drawing-versions/${randomUUID()}/preview`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.work-drawing-file.get": {
+    method: "GET",
+    path: `/api/v1/work-drawing-versions/${randomUUID()}/file`,
     body: () => undefined,
     live: 404,
   },
@@ -5545,6 +5595,8 @@ const FACTORIES = [
   "createThesisOverviewRoutesFor",
   "createAttachmentRoutesFor",
   "createResearchAttachmentRoutesFor",
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  "createWorkDrawingRoutesFor",
   "createPushRoutesFor",
   "createSubmissionRouteFor",
   "createSubmissionRouteFor",
@@ -5843,6 +5895,8 @@ const MOUNTED = [
   ...createThesisOverviewRoutesFor(databases.main),
   ...createAttachmentRoutesFor(databases.main, ENV, ROOT),
   ...createResearchAttachmentRoutesFor(databases.main, ENV, ROOT),
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ...createWorkDrawingRoutesFor(databases.main, ENV, ROOT),
   ...createPushRoutesFor(databases.main, ENV),
   createSubmissionRouteFor(databases.main, evidenceDeps),
   createSubmissionRouteFor(databases.main, evidenceDeps, 2),

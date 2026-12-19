@@ -49,6 +49,7 @@ import {
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
@@ -872,6 +873,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createResearchAttachmentRoutesFor",
     () => createResearchAttachmentRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ["createWorkDrawingRoutesFor", () => createWorkDrawingRoutesFor(STAND_IN, {}, process.cwd())],
   // SRV-PUSH: Web Push status, subscription and switches; the switch is off.
   ["createPushRoutesFor", () => createPushRoutesFor(STAND_IN, {})],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],

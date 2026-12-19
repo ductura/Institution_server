@@ -1980,6 +1980,27 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071",
   },
+  // PRILOG-CRTEZ-VERZIJE-SRV (Ductus#2074): the drawings of a work as versioned attachments (DWG, DXF, SVG, PDF, PNG) with the image shown for each version; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/drawings/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/student/drawings/[drawingId]/versions/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/drawings/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/work-drawing-versions/[versionId]/preview/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
+  "app/api/work-drawing-versions/[versionId]/file/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7861970585",
+  },
   // SRV-1105 (Ductus#2051, wave 11): the shared record of a consultation and its additions; Ductus has no such route.
   "app/api/works/[documentId]/milestones/route.ts": {
     methods: ["GET"],

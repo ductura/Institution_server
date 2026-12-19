@@ -60,6 +60,7 @@ export {
   type ImportImageStore,
 } from "./attachments/index.ts";
 export { createResearchAttachmentRoutesFor } from "./research-attachments/index.ts";
+export { createWorkDrawingRoutesFor } from "./work-drawings/index.ts";
 export {
   createPushRoutes,
   createPushRoutesFor,

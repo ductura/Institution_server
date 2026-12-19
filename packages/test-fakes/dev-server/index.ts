@@ -9,6 +9,7 @@ import { ASSISTANT_HANDLERS } from "./assistant-routes.ts";
 import { STATEMENT_HANDLERS } from "./statement-routes.ts";
 import { ATTACHMENT_HANDLERS } from "./attachment-routes.ts";
 import { RESEARCH_ATTACHMENT_HANDLERS } from "./research-attachment-routes.ts";
+import { WORK_DRAWING_HANDLERS } from "./work-drawing-routes.ts";
 import { WORK_PROFILE_HANDLERS } from "./work-profile-routes.ts";
 import { COLLABORATION_HANDLERS } from "./collaboration-routes.ts";
 import { CONSULTATION_SLOT_HANDLERS } from "./consultation-slots.ts";
@@ -200,6 +201,8 @@ export {
 export const DEV_HANDLERS: Handlers = {
   ...ATTACHMENT_HANDLERS,
   ...RESEARCH_ATTACHMENT_HANDLERS,
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ...WORK_DRAWING_HANDLERS,
   ...WORK_PROFILE_HANDLERS,
   ...ACCOUNT_HANDLERS,
   ...INSTITUTION_HANDLERS,
