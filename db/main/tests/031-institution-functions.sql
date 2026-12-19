@@ -735,14 +735,17 @@ SELECT is(
   pg_temp.ask('iva', $$ SELECT concat_ws(' ', institution.actor_has_role('admin')::text, institution.actor_has_role('teacher')::text) $$),
   'true true', 'the model holds an account that is administrator and teacher at once'
 );
-SELECT matches(
+-- PRISTUP-SAMODODJELA-SRV (20261224860000): such an account does not become
+-- a course's teacher alone; it opens the course through teacher_open_course
+-- and another administrator resolves it (404-course-holder-two-person).
+SELECT is(
   pg_temp.ask('iva', $$ SELECT institution.create_course('Demo kolegij', '2026/2027', 'prohibited') $$),
-  '^[0-9a-f-]{36}$', 'such an account creates a course as a teacher'
+  'ZD403: forbidden', 'such an account does not create a course as its teacher alone'
 );
 SELECT is(
-  pg_temp.ask('iva', $$ SELECT concat_ws(' ', (SELECT string_agg(name, ',') FROM institution.course),
+  pg_temp.ask('iva', $$ SELECT concat_ws(' ', (SELECT count(*) FROM institution.course WHERE name = 'Demo kolegij'),
                                          (SELECT count(*) FROM institution.institution_role WHERE user_id = {iva})) $$),
-  'Demo kolegij 2', 'and reads the own course as its teacher and the roles as administrator'
+  '0 2', 'no course was made, and it reads its roles as administrator'
 );
 SELECT is(
   pg_temp.ask('iva', 'SELECT institution.confirm_teacher_role({iva})'), 'ZD403: forbidden',
