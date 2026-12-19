@@ -4,11 +4,13 @@
 -- second administrator of fak-a. Iva cannot name herself; Boris can name Iva;
 -- Iva still names Marko; nothing else changed. A course Iva opens as a
 -- teacher (migration 20261224830100) is kept or merged by Boris, never by her.
+-- The teacher's first call (create_course, migration 20261224840000) does not
+-- make Iva a course's teacher alone; Vesna, a teacher only, still may.
 -- Every person and course below is invented (fixtures/institution.inc).
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(18);
+SELECT plan(23);
 
 CREATE FUNCTION pg_temp.create(p_actor text, p_args text) RETURNS text
 LANGUAGE sql AS $$
@@ -89,6 +91,24 @@ SELECT is(pg_temp.ask('boris', format('SELECT institution.admin_resolve_teacher_
 SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''kept'', NULL)',
                                     (SELECT id FROM opened_by_iva))),
           'ZD403: forbidden', 'the opener is refused on a replay too');
+-- Merging is the path by which she would become a teacher of an existing
+-- course (Marko's, by_iva); it is refused the same way and moves no one.
+CREATE TEMP TABLE second_by_iva AS
+SELECT pg_temp.ask('iva', $$ SELECT course_id::text FROM institution.teacher_open_course(
+  'Druga izmišljena radionica Ive', '2026/2027', 'encouraged') $$) AS id;
+SELECT is(pg_temp.ask('iva', format('SELECT institution.admin_resolve_teacher_course(%L, ''merged'', %L)',
+                                    (SELECT id FROM second_by_iva), (SELECT id FROM by_iva))),
+          'ZD403: forbidden', 'the administrator who opened the course cannot merge it either');
+SELECT is(pg_temp.members((SELECT id FROM by_iva)), 'marko:teacher', 'and Marko''s course keeps only Marko');
+
+-- 6. The teacher's first call: an administrator in force is refused, a teacher
+-- who is no administrator is not.
+SELECT is(pg_temp.ask('iva', $$ SELECT institution.create_course('Izmišljeni kolegij Ive', '2026/2027', 'encouraged')::text $$),
+          'ZD403: forbidden', 'Iva does not make herself a course''s teacher through create_course');
+SELECT is((SELECT count(*) FROM institution.course WHERE name = 'Izmišljeni kolegij Ive'), 0::bigint,
+          'and no course was made');
+SELECT matches(pg_temp.ask('vesna', $$ SELECT institution.create_course('Izmišljeni kolegij Vesne', '2026/2027', 'encouraged')::text $$),
+               '^[0-9a-f-]{36}$', 'Vesna, a teacher only, still creates her course');
 
 SELECT * FROM finish();
 ROLLBACK;

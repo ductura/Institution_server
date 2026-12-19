@@ -9,7 +9,7 @@
 -- resolved by another administrator (20261224830100).
 --
 -- institution.admin_create_course is redeclared from its latest definition
--- (20261119150000; no later migration changed it). The only change: a holder
+-- (20261224320000, which redeclared that of 20261119150000). The only change: a holder
 -- equal to the caller is the same ZD422 as any other holder who cannot be
 -- named, checked before the holder's role row is locked. Input, return, the
 -- other answers and the privileges stay as they are (CREATE OR REPLACE keeps
