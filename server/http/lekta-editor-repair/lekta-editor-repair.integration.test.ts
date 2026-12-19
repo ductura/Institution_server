@@ -85,7 +85,7 @@ it.each([
   const { put, changes } = await serve([{}]);
   const refused = await put(slug, JSON.stringify(body));
   expect(refused.status).toBe(422);
-  expect((await refused.json()).code).toBe("invalid_input");
+  expect(((await refused.json()) as { code: string }).code).toBe("invalid_input");
   expect(changes()).toEqual([]);
 });
 
@@ -114,7 +114,7 @@ it.each([
   const { put } = await serve(failure(code));
   const answer = await put("demo-fakultet", JSON.stringify({ enabled: true }));
   expect(answer.status).toBe(status);
-  expect((await answer.json()).code).toBe(name);
+  expect(((await answer.json()) as { code: string }).code).toBe(name);
 });
 
 it("answers 503 without detail when the database throws", async () => {
