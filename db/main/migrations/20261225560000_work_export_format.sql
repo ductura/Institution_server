@@ -78,3 +78,4 @@ REVOKE CREATE ON SCHEMA app FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.work_export_format(text);
+SET LOCAL ROLE ductus_migrator;
