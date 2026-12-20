@@ -283,6 +283,13 @@ export {
   assignmentTitlePageRoutes,
   studentAssignmentTitlePageGet,
 } from "./assignment-title-page.ts";
+export {
+  AnonymousGradingView,
+  anonymousGradingRoutes,
+  teacherAnonymousGradingGet,
+  teacherAnonymousGradingPut,
+  teacherAnonymousGradingRevealPost,
+} from "./anonymous-grading.ts";
 export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
 export {
   LektaProfileId,
