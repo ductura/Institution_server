@@ -28,6 +28,15 @@ export {
 } from "./export/index.ts";
 // SRV-1902: the ZIP of all submissions of an assignment uses the same deterministic writer.
 export { writeZip, type ZipEntry } from "./export/index.ts";
+// NF-PORTFELJ: the files of the process portfolio, for the route that zips them (http may not import domain).
+export {
+  buildProcessPortfolioFiles,
+  PROCESS_PORTFOLIO_FILENAME,
+  PROCESS_PORTFOLIO_FILES,
+  verifyProcessPortfolio,
+  type PortfolioEntry,
+  type PortfolioLabels,
+} from "../domain/index.ts";
 // SRV-V13-RUTA-IZVOZ: the dev fake server writes the .pptx without the converter.
 export { renderSlidesPptx } from "./export/index.ts";
 export {

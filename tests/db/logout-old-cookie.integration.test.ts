@@ -107,6 +107,7 @@ import {
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
@@ -1322,6 +1323,13 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/student/works/${randomUUID()}/evidence-export`,
     body: () => undefined,
+    live: 404,
+  },
+  // NF-PORTFELJ: a work that is not in the caller's archive makes the whole portfolio 404.
+  "student.process-portfolio.post": {
+    method: "POST",
+    path: "/api/v1/student/process-portfolio",
+    body: () => ({ assignmentIds: [randomUUID()] }),
     live: 404,
   },
   // SRV-1807: a link that is not this session's, or a submission that is not the caller's, is 404.
@@ -5660,6 +5668,7 @@ const FACTORIES = [
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
+  "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
   "createRepositoryPackageRouteFor",
@@ -5966,6 +5975,7 @@ const MOUNTED = [
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createEvidenceExportRouteFor(databases.main, evidenceDeps),
+  createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
   createRepositoryPackageRouteFor(databases.main, undefined),
