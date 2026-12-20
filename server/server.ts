@@ -823,6 +823,9 @@ async function main(): Promise<void> {
       // ED-D-AITRANSFER-SRV: the same commit on /api/v1/evidence/commit/v4, the
       // one path that accepts a v4 segment (AI transfer only).
       createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
+      // PASTE-IZVOR-SRV: the same commit on /api/v1/evidence/commit/paste, the
+      // v4 path that also accepts the source of a paste.
+      createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.

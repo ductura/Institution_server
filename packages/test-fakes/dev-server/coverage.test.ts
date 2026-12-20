@@ -1929,6 +1929,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "evidence.commit-four.post": {
     request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/v4" },
   },
+  // PASTE-IZVOR-SRV: the paste source path, the same commit.
+  "evidence.commit-paste.post": {
+    request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/paste" },
+  },
   "evidence.open.post": {
     request: {
       path: "/api/v1/evidence/open",

@@ -845,6 +845,11 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN)]],
   // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
   ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true)]],
+  // PASTE-IZVOR-SRV: the same factory again, for evidence.commit-paste.post.
+  [
+    "createEvidenceCommitRouteFor",
+    () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true, true)],
+  ],
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
   ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],

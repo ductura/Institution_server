@@ -1063,6 +1063,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7430438526",
   },
+  // PASTE-IZVOR-SRV (Ductus#2074 c.7877834868): the source of a paste on its own path; Ductus has no such route.
+  "app/api/evidence/commit/paste/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7877834868",
+  },
   "app/api/submission/v2/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7090494988",
