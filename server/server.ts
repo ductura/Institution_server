@@ -593,6 +593,7 @@ async function main(): Promise<void> {
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
   // UVOZ-SLIKA-SRV: stores the pictures of a previewed DOCX as attachments of the work.
+  const exportImageStore = { env: process.env, root: process.cwd() };
   const importImageStore = createImportImageStoreFor(databases.main, process.env, process.cwd());
   const options = {
     host,
@@ -840,7 +841,7 @@ async function main(): Promise<void> {
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
-      createWorkExportRouteFor(databases.main, { env: process.env, root: process.cwd() }),
+      createWorkExportRouteFor(databases.main, exportImageStore),
       createWorkExportOdtRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
@@ -857,10 +858,11 @@ async function main(): Promise<void> {
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
-        createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, {
-          env: process.env,
-          root: process.cwd(),
-        }),
+        createWorkPdfRouteFor(
+          databases.main,
+          process.env.DUCTURA_PDF_RENDERER_ORIGIN,
+          exportImageStore,
+        ),
         databases.main,
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
