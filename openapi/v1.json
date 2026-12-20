@@ -33469,6 +33469,11 @@
                       }
                     ]
                   },
+                  "aiLevelKey": {
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+                    "description": "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+                    "type": "string"
+                  },
                   "holderId": {
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "type": "string"
@@ -46705,6 +46710,11 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "aiLevelKey": {
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+                    "description": "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+                    "type": "string"
                   }
                 }
               }
@@ -263285,6 +263295,11 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "aiLevelKey": {
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+                    "description": "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+                    "type": "string"
                   }
                 }
               }
@@ -270809,6 +270824,11 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aiLevelKey": {
+                            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+                            "description": "AI-RAZINE-KOLEGIJ-SRV: the course's AI level, the key it was created with, or aiPolicy (the template level) for a course created without one.",
+                            "type": "string"
                           },
                           "assignments": {
                             "type": "array",
