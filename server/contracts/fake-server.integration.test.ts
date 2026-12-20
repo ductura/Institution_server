@@ -334,8 +334,9 @@ describe("fake server over HTTP", () => {
     // NF-PORTFELJ: student.process-portfolio.post five.
     // IZVJ-UKLONI-IZVOR-SRV: work.report-exclusions.post and work.report-exclusion-restore.post five each.
     // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: institution.course-rollout.put and .delete five each.
+    // SRV-V19-KALIBRACIJA-SRV: peer-review.calibration-sample.post, student.peer-review-calibration-rating.post and student.peer-review-usefulness.post five each.
     // The Studio POST adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1880);
+    expect(VECTORS.length - overHttp.length).toBe(1895);
     expect(
       VECTORS.filter(
         (v) =>

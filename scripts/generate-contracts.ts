@@ -377,11 +377,11 @@ function contractRoutes(): RouteContract[] {
   return sorted();
 }
 
-/** Keep longer required-field lists compact in the published document.
+/** Keep required-field lists compact in the published document.
  * Only fold whitespace between simple identifiers. Escaped names stay untouched. */
 export const openapiJson = (): string =>
   json(openapi(contractRoutes())).replace(
-    /"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n){4,} +\]/g,
+    /"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n){2,} +\]/g,
     (list) => list.replace(/\n +/g, "").replaceAll(",", ", "),
   );
 export const openapiDocument = (): unknown => JSON.parse(openapiJson());

@@ -1770,6 +1770,40 @@ const SESSION_ROUTES = {
     body: () => ({ response: "Invented response." }),
     live: 404,
   },
+  "peer-review.calibration-sample.post": {
+    method: "POST",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/calibration-samples`,
+    body: () => ({
+      title: "Invented sample",
+      text: "Invented text.",
+      levels: [{ key: "clarity", level: 3 }],
+    }),
+    live: 404,
+  },
+  "peer-review.calibration-overview.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/calibration`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.peer-review-calibration.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/calibration`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.peer-review-calibration-rating.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/calibration/${randomUUID()}/rating`,
+    body: () => ({ levels: [{ key: "clarity", level: 3 }] }),
+    live: 404,
+  },
+  "student.peer-review-usefulness.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/usefulness`,
+    body: () => ({ level: 4 }),
+    live: 404,
+  },
   "peer-review.review-withdrawal.post": {
     method: "POST",
     path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/withdrawal`,

@@ -511,6 +511,185 @@ export const studentPeerReviewResponsePost = defineRoute({
   errors: [...writeErrors, error(409, "conflict")],
 });
 
+// --- Calibration and usefulness (SRV-V19-KALIBRACIJA-SRV, Ductus#2074) ---
+/** A level of one rubric: 1 to 5. A level is never a grade and nothing here adds levels up. */
+const Level = Type.Integer({ minimum: 1, maximum: 5 });
+const Levels = Type.Array(closed({ key: RubricKey, level: Level }), {
+  minItems: 1,
+  maxItems: PEER_REVIEW_RUBRICS_MAX,
+});
+/** The reviewer's level beside the teacher's, with the absolute difference (0 to 4). */
+const Compared = Type.Array(
+  closed({
+    key: RubricKey,
+    own: Level,
+    teacher: Level,
+    difference: Type.Integer({ minimum: 0, maximum: 4 }),
+  }),
+  { minItems: 1, maxItems: PEER_REVIEW_RUBRICS_MAX },
+);
+/** The text of a sample: 1 to 6000 code points, not blank. */
+const SampleText = Type.String({
+  pattern: `^(?=[\\s\\S]*[^ \\t\\r\\n])(?:${CODE_POINT}|${BODY_CHAR}){1,6000}${END}`,
+});
+/** The most samples a round has; the same number is in the database. */
+const PEER_REVIEW_CALIBRATION_SAMPLES_MAX = 5;
+const SampleParams = closed({ assignmentId: Type.String({ minLength: 1 }), sampleId: IdParam });
+
+export const peerReviewCalibrationSamplePost = defineRoute({
+  id: "peer-review.calibration-sample.post",
+  method: "POST",
+  path: `${TEACHER_PATH}/calibration-samples`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/peer-review/calibration-samples/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher adds an example text to the round in force with their own level (1 to 5) for every rubric of the round, exactly those keys, each once. The title is one line of 1 to 120 code points and the text 1 to 6000 code points; it is the teacher's own or an invented text, never a student's work. At most 5 samples per round; a sixth is 409 conflict, one after the due time 409 closed. A round that does not exist, an inaccessible, unknown or malformed assignment reads 404; levels that do not match the rubrics are 422 invalid_input. Reviewers of the round see the samples at student.peer-review-calibration.get.",
+  request: {
+    params: AssignmentParams,
+    body: closed({ title: Label, text: SampleText, levels: Levels }),
+    contentType: "application/json",
+    maxBodyBytes: 32768,
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the sample added",
+      body: closed({ sampleId: Id }),
+      headers: noStore,
+    },
+  ],
+  errors: [...writeErrors, error(409, "conflict"), error(409, "closed")],
+});
+
+export const peerReviewCalibrationOverviewGet = defineRoute({
+  id: "peer-review.calibration-overview.get",
+  method: "GET",
+  path: `${TEACHER_PATH}/calibration`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/peer-review/calibration/route.ts",
+  access: "course_teacher",
+  summary:
+    "The calibration of the round in force for its teacher: the rubrics, the samples with the teacher's levels, one rating line per sample and allocated reviewer (rated is null until that reviewer has rated the sample) and one usefulness line per review that is not withdrawn (level is null until its author rates it). Ordered by sample, then the reviewer's family name, given name and id; usefulness by the reviewer's name. A list of facts: no mean, no sum, no order by difference or rating, and nothing enters a grade. Without a round every list is empty. An inaccessible, unknown or malformed assignment reads 404.",
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the calibration, possibly empty",
+      body: closed({
+        rubrics: Type.Array(Rubric, { maxItems: PEER_REVIEW_RUBRICS_MAX }),
+        samples: Type.Array(
+          closed({ sampleId: Id, title: Label, text: SampleText, levels: Levels }),
+          { maxItems: PEER_REVIEW_CALIBRATION_SAMPLES_MAX },
+        ),
+        ratings: Type.Array(
+          closed({
+            sampleId: Id,
+            reviewer: Person,
+            rated: Type.Union([closed({ levels: Compared }), Type.Null()]),
+          }),
+          // One line per sample and reviewer of the round: up to 5 samples times every allocation.
+          { maxItems: PEER_REVIEW_CALIBRATION_SAMPLES_MAX * PEER_REVIEW_ALLOCATIONS_MAX },
+        ),
+        usefulness: Type.Array(
+          closed({
+            reviewId: Id,
+            reviewer: Person,
+            level: Type.Union([Level, Type.Null()]),
+          }),
+          { maxItems: PEER_REVIEW_ALLOCATIONS_MAX },
+        ),
+      }),
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
+export const studentPeerReviewCalibrationGet = defineRoute({
+  id: "student.peer-review-calibration.get",
+  method: "GET",
+  path: `${STUDENT_PATH}/calibration`,
+  inventory: "app/api/student/assignments/[assignmentId]/peer-review/calibration/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The samples of the round for a student with an allocation in it, in the order they were added, with the round's rubrics. A sample the caller has not rated carries no level of the teacher (rated is null); after rating it carries the caller's level, the teacher's and the difference per rubric. usefulness lists the ratings the caller's own reviews got from their authors, by task id and without any trace of the author. Rating a sample is optional and blocks nothing. Another's, an unknown and a malformed assignment, a round that has not opened and a student with no allocation read 404.",
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the samples and ratings, possibly none",
+      body: closed({
+        samples: Type.Array(
+          closed({
+            sampleId: Id,
+            title: Label,
+            text: SampleText,
+            rubrics: Rubrics,
+            rated: Type.Union([closed({ levels: Compared }), Type.Null()]),
+          }),
+          { maxItems: PEER_REVIEW_CALIBRATION_SAMPLES_MAX },
+        ),
+        usefulness: Type.Array(closed({ taskId: Id, level: Level }), {
+          maxItems: PEER_REVIEW_TASKS_MAX,
+        }),
+      }),
+      headers: noStore,
+    },
+  ],
+  errors: refusals,
+});
+
+export const studentPeerReviewCalibrationRatingPost = defineRoute({
+  id: "student.peer-review-calibration-rating.post",
+  method: "POST",
+  path: `${STUDENT_PATH}/calibration/{sampleId}/rating`,
+  inventory:
+    "app/api/student/assignments/[assignmentId]/peer-review/calibration/[sampleId]/rating/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The reviewer rates a sample once, with a level (1 to 5) for every rubric of the round, exactly those keys, and reads at once the teacher's levels and the difference per rubric. A second rating of the same sample is 409 conflict; after the due time 409 closed. Levels that do not match the rubrics are 422 invalid_input. An inaccessible, unknown or malformed sample or assignment reads 404. The rating is not a grade and enters no grade or export.",
+  request: {
+    params: SampleParams,
+    body: closed({ levels: Levels }),
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the levels beside the teacher's",
+      body: closed({ sampleId: Id, levels: Compared }),
+      headers: noStore,
+    },
+  ],
+  errors: [...writeErrors, error(409, "conflict"), error(409, "closed")],
+});
+
+export const studentPeerReviewUsefulnessPost = defineRoute({
+  id: "student.peer-review-usefulness.post",
+  method: "POST",
+  path: `${STUDENT_PATH}/reviews/{reviewId}/usefulness`,
+  inventory:
+    "app/api/student/assignments/[assignmentId]/peer-review/reviews/[reviewId]/usefulness/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The author rates once how useful a review of their own work was, with a level 1 to 5. Only a review the author may read (not withdrawn, approved when the round is moderated). The reviewer reads the level by task id at student.peer-review-calibration.get, never the author; the teacher reads it at peer-review.calibration-overview.get. A second rating is 409 conflict; a level outside 1 to 5 is 422 invalid_input. An inaccessible, unknown or malformed review reads 404. The rating is not a grade and ranks nobody.",
+  request: {
+    params: ReviewParams,
+    body: closed({ level: Level }),
+    contentType: "application/json",
+    maxBodyBytes: 256,
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the review rated",
+      body: closed({ reviewId: Id }),
+      headers: noStore,
+    },
+  ],
+  errors: [...writeErrors, error(409, "conflict")],
+});
+
 export const peerReviewRoutes = [
   peerReviewRoundPut,
   peerReviewRoundGet,
@@ -524,4 +703,9 @@ export const peerReviewRoutes = [
   peerReviewReviewGet,
   peerReviewModerationPost,
   studentPeerReviewResponsePost,
+  peerReviewCalibrationSamplePost,
+  peerReviewCalibrationOverviewGet,
+  studentPeerReviewCalibrationGet,
+  studentPeerReviewCalibrationRatingPost,
+  studentPeerReviewUsefulnessPost,
 ] as const;
