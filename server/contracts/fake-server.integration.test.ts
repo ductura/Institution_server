@@ -338,7 +338,8 @@ describe("fake server over HTTP", () => {
     // SRV-V19-KALIBRACIJA-SRV: peer-review.calibration-sample.post, student.peer-review-calibration-rating.post and student.peer-review-usefulness.post five each.
     // LTI13-SRV: lti.resource-link.post, lti.deep-link.post and lti.scores.post five each,
     // lti.initiation.post and lti.launch.post one each.
-    expect(VECTORS.length - overHttp.length).toBe(1917);
+    // The Studio POST adds five framing vectors.
+    expect(VECTORS.length - overHttp.length).toBe(1922);
     expect(
       VECTORS.filter(
         (v) =>

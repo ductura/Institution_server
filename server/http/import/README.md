@@ -7,3 +7,9 @@
 `POST /api/v1/works/{documentId}/imports/preview` (`work.imports.preview.post`, UVOZ-DOCX-FUSNOTE-SRV): isti rub i ista vrata (`import_gate`) kao `work.imports.post`, zatim `server/import` čita DOCX u dokument v4 (fusnote i tablice), gradi manifest `ductus-import-manifest-v2` i popis izostavljenog. Samo DOCX; PDF i ODT su 422 `invalid_document`. Ništa se ne sprema i pregled se još ne može potvrditi (ADR [manifest uvoza v2](../../../docs/adr/import-manifest-v2.md) §5).
 
 Granica veličine po fakultetu i vrsti rada (`size-limits.ts`, UVOZ-VECI-PROJEKTNI-SRV): nakon vrata (pa je tuđi rad i dalje 404 bez ikakvog čitanja granice) `work.imports.post` i `work.imports.preview.post` čitaju slug ustanove i vrstu rada (`server/database/import`) i datoteku fakulteta `config/faculties/<slug>/import-limits.json`. Datoteka veća od granice je 413 `body_too_large`, točno granica prolazi; neuspjelo čitanje je 503. Isto vrijedi za slike na `work.attachments.post` (`forImage`). Bez datoteke fakulteta vrijedi gornja granica ugovora i baze (2 MiB dokument, 5 MiB slika), pa se ponašanje ne mijenja. Granica nikad nije iznad gornje; viša vrijednost (npr. za projektni rad) ostaje zapisana i vrijedi kad se gornja granica podigne ugovorom i migracijom.
+
+## Studio
+
+`POST /api/v1/works/{documentId}/imports/studio` prihvaća pregledani paket na izričitu potvrdu studenta. JSON sadrži samo `fileBase64` i `packageHash`. Vrijedi manja od dviju granica, 2 MiB i dopuštena veličina uvoza na fakultetu za tu vrstu rada. Potvrda čuva podatke o izvoru. Umetanje sadržaja i spremanje revizije zasebne su radnje klijenta. Isti paket pri ponovnom pokušaju vraća izvorni popis prihvaćenih i preskočenih blokova te oznaku `repeated`.
+
+`GET /api/v1/works/{documentId}/imports/studio/blocks/{blockId}` vraća zapis samo vlasniku. Uvezeni materijali ostaju označeni kao uvoz. Lokalno vrijeme izvoza i vrijeme potvrde na poslužitelju prikazuju se odvojeno. Ovi zapisi ne potvrđuju autorstvo.

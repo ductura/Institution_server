@@ -28,12 +28,14 @@ import {
 } from "../../contracts/index.ts";
 import {
   createImports,
+  createStudioImports,
   type ImportRefusal,
   type Imports,
   type WithActor,
 } from "../../database/index.ts";
 import {
   checkImportSize,
+  inspectStudio,
   hasPdfHeader,
   importFormatOf,
   prepareDocxImport,
@@ -42,7 +44,7 @@ import {
   type ImageAttachment,
 } from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
-import type { ImportImageStore } from "../attachments/index.ts";
+import { type ImportImageStore, withoutMetadata } from "../attachments/index.ts";
 
 import {
   parseJson,
@@ -394,7 +396,97 @@ export function createImportListRoute(imports: Imports): Route {
   };
 }
 
-/** The five routes over main's application withActor, with the faculties' size limits. */
+const STUDIO_POST = find("work.imports.studio.post");
+const STUDIO_GET = find("work.imports.studio.get");
+
+function createStudioRoutes(
+  imports: Imports,
+  sizes: ImportSizeLimiter,
+  withActor: WithActor,
+): Route[] {
+  const studio = createStudioImports(withActor);
+  return [
+    {
+      contract: STUDIO_POST,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        if (documentId === null || !isWorkId(documentId)) return refuse(response, 404, "not_found");
+        if (!isJson(request.headersDistinct["content-type"]))
+          return refuse(response, 415, "unsupported_media_type");
+        const raw = await readBodyWithLimit(
+          request,
+          STUDIO_POST.request.maxBodyBytes!,
+          BODY_TIMEOUT_MS,
+        );
+        if (!raw.ok) return refuse(response, raw.status, raw.reason);
+        const json = parseJson(raw.bytes);
+        if (!json.ok) return sendProblem(response, 400, "invalid_json");
+        if (!Value.Check(STUDIO_POST.request.body!, json.value))
+          return sendProblem(response, 422, "invalid_input");
+        const { fileBase64, packageHash } = json.value as {
+          fileBase64: string;
+          packageHash: string;
+        };
+        const gate = await imports.gate(token, documentId);
+        if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
+        if (gate.status !== "allowed") return refusalOf(response, gate.status, "not_found");
+        const bytes = Buffer.from(fileBase64, "base64");
+        if (bytes.toString("base64") !== fileBase64)
+          return sendProblem(response, 422, "invalid_input");
+        if (await refusedBySize(sizes, response, token, documentId, bytes.length)) return;
+        const meta = inspectStudio(bytes, packageHash, (png) => withoutMetadata(png, "image/png"));
+        if (!meta) return sendProblem(response, 422, "invalid_document");
+        const answer = await studio.confirm(token, documentId, JSON.stringify(meta), (value) => {
+          if (!Value.Check(STUDIO_POST.responses[0]!.body!, value)) return false;
+          const receipt = value as {
+            packageHash: string;
+            acceptedIds: string[];
+            skippedIds: string[];
+          };
+          const ids = [...receipt.acceptedIds, ...receipt.skippedIds];
+          const unique = new Set(ids);
+          return (
+            receipt.packageHash === packageHash &&
+            ids.length === meta.blocks.length &&
+            unique.size === ids.length &&
+            meta.blocks.every((b) => unique.has(b.blockId))
+          );
+        });
+        if (answer.status === "not_allowed")
+          return sendProblem(response, 403, "import_not_allowed");
+        if (answer.status === "ok") return sendJson(response, 200, answer.value);
+        return refusalOf(response, answer.status, "not_found");
+      },
+    },
+    {
+      contract: STUDIO_GET,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return refuse(response, 401, "unauthorized");
+        const documentId = workIdFromPath(params?.documentId ?? "");
+        const blockId = params?.blockId ?? "";
+        if (documentId === null || !isWorkId(documentId) || !/^blk_[a-f0-9]{32}$/u.test(blockId))
+          return refuse(response, 404, "not_found");
+        const answer = await studio.read(
+          token,
+          documentId,
+          blockId,
+          (value) =>
+            Value.Check(STUDIO_GET.responses[0]!.body!, value) &&
+            (value as { blockId: string }).blockId === blockId,
+        );
+        if (answer.status === "ok") return sendJson(response, 200, answer.value);
+        if (answer.status === "invalid" || answer.status === "not_allowed")
+          return sendProblem(response, 404, "not_found");
+        return refusalOf(response, answer.status, "not_found");
+      },
+    },
+  ];
+}
+
+/** The seven routes over main's application withActor, with the faculties' size limits. */
 export function createImportRoutesFor(
   main: { withActor: WithActor },
   sizes: ImportSizeLimiter = createImportSizeLimiterFor(main),
@@ -407,6 +499,7 @@ export function createImportRoutesFor(
     createImportListRoute(imports),
     createImportPreviewRoute(imports, sizes),
     createImportPreviewImagesRoute(imports, images, sizes),
+    ...createStudioRoutes(imports, sizes, main.withActor),
   ];
 }
 

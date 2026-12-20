@@ -2093,3 +2093,4 @@ export {
 } from "../domain/index.ts";
 // IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
 export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";
+export { createStudioImports } from "./import/index.ts";

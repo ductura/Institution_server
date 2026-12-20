@@ -1,4 +1,4 @@
--- LTI13-SRV: the LTI 1.3 tool (20261226230000). A launch is kept in three steps without
+-- LTI13-SRV: the LTI 1.3 tool (20261226260000). A launch is kept in three steps without
 -- a session (the attempt, its single take, what the verified token said) and claimed once
 -- by the account that signed in through AAI@EduHr (D-09), and only when the token names that
 -- account's own AAI@EduHr identity: the launch itself opens nothing.
