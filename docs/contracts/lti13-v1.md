@@ -1,6 +1,6 @@
 # Alat LTI 1.3 za Merlin i Moodle v1
 
-Zadatak: LTI13-SRV `lti13-srv` (Ductus#2077; Daniel 18. 12. 2026. „Može da”, analiza sličnih aplikacija, uzor Thesisfic i FeedbackFruits). Status: **aditivno, unatrag kompatibilno** (API 1.398.0, migracija `20261226140000`). Rizik: **kritično** (prijava, sesije, ovlasti).
+Zadatak: LTI13-SRV `lti13-srv` (Ductus#2077; Daniel 18. 12. 2026. „Može da”, analiza sličnih aplikacija, uzor Thesisfic i FeedbackFruits). Status: **aditivno, unatrag kompatibilno** (API 1.399.0, migracija `20261226150000`). Rizik: **kritično** (prijava, sesije, ovlasti).
 
 ## Zašto
 
@@ -45,7 +45,7 @@ Iznimka provjere izvora: platformine dvije objave (`POST /api/v1/lti/initiation`
 
 Oblici zahtjeva i odgovora su u `server/contracts/routes/lti13.ts`; vektori u `server/contracts/vectors/lti.*.json`. Bez konfiguracije svaka ruta odgovara 503.
 
-## Baza (`20261226140000_lti13_tool.sql`)
+## Baza (`20261226150000_lti13_tool.sql`)
 
 - `institution.lti_launch`: pokušaj, zatim provjereni token, zatim preuzimanje; samo naprijed, briše se nakon jednog dana. Ustanova se upisuje tek pri preuzimanju (U1: nijedna funkcija ne prima ustanovu od pozivatelja).
 - `institution.lti_account_link`: korisnik platforme (uz `iss`) ↔ račun, jedan prema jednom; nikad se ne mijenja.

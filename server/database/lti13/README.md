@@ -1,6 +1,6 @@
 # Port alata LTI 1.3 (LTI13-SRV)
 
-`createLti13Store(withActor)` nad migracijom `20261226140000`:
+`createLti13Store(withActor)` nad migracijom `20261226150000`:
 
 - bez sesije (platforma šalje, ne prijavljena osoba): `putAttempt` (`app.lti_attempt_put`), `takeAttempt` (`app.lti_attempt_take`, jednokratno), `recordLaunch` (`app.lti_launch_record`, što je rekao provjereni token);
 - kao prijavljeni račun: `claim` (`app.lti_launch_claim`, veže korisnika platforme uz račun nakon prijave AAI@EduHr), `linkResource` (`app.lti_link_resource`), `deepLinkTarget` (`app.lti_deep_link_target`, jednokratno; potpisani odgovor nastaje u istoj transakciji), `sendScore` (`app.lti_score_send`; slanje platformi ide u istoj transakciji, pa neuspjeh vraća i zapis), `membersTarget` (`app.lti_members_target`).

@@ -18,7 +18,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // reads the platform's membership list (lti.members.get). No AI share and no
 // detector. The platform registrations and the tool's key are configuration
 // and secrets of the server (§6); without them every route answers 503.
-// Database: 20261226140000_lti13_tool.sql.
+// Database: 20261226150000_lti13_tool.sql.
 
 /** Where a verified launch sends the browser; the page claims the launch after login. */
 export const LTI_LAUNCH_PAGE = "/aplikacija/lti";
