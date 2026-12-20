@@ -11793,6 +11793,94 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.voice-comment-audio.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['voiceCommentId'] === 'string') &&
+      local1.test(value['voiceCommentId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.voice-comment.delete:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['voiceCommentId'] === 'string') &&
+      local1.test(value['voiceCommentId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.voice-comments.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.voice-comments.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.voice-comments.post:body": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
+  const local1 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,500}(?![\s\S])/;
+  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){0,64}(?![\s\S])/;
+  const local3 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){0,64}(?![\s\S])/;
+  const local4 = /^[A-Za-z0-9+/]+={0,2}$/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedAnchor = (typeof value === 'object' && value !== null ? value['anchor'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['anchor'] === 'object' && value['anchor'] !== null && !Array.isArray(value['anchor'])) &&
+      (typeof nestedAnchor['nodeId'] === 'string') &&
+      local0.test(nestedAnchor['nodeId']) &&
+      (typeof nestedAnchor['quote'] === 'string') &&
+      local1.test(nestedAnchor['quote']) &&
+      (typeof nestedAnchor['prefix'] === 'string') &&
+      local2.test(nestedAnchor['prefix']) &&
+      (typeof nestedAnchor['suffix'] === 'string') &&
+      local3.test(nestedAnchor['suffix']) &&
+      (typeof nestedAnchor['startHint'] === 'number' && Number.isInteger(nestedAnchor['startHint'])) &&
+      nestedAnchor['startHint'] <= 1000000 &&
+      nestedAnchor['startHint'] >= 0 &&
+      (typeof nestedAnchor['endHint'] === 'number' && Number.isInteger(nestedAnchor['endHint'])) &&
+      nestedAnchor['endHint'] <= 1000000 &&
+      nestedAnchor['endHint'] >= 0 &&
+      Object.getOwnPropertyNames(value['anchor']).length === 6 &&
+      (((value['mediaType'] === 'audio/webm')) || ((value['mediaType'] === 'audio/ogg')) || ((value['mediaType'] === 'audio/mp4'))) &&
+      (typeof value['durationMs'] === 'number' && Number.isInteger(value['durationMs'])) &&
+      value['durationMs'] <= 120000 &&
+      value['durationMs'] >= 1 &&
+      (typeof value['audioBase64'] === 'string') &&
+      value['audioBase64'].length <= 2796204 &&
+      value['audioBase64'].length >= 4 &&
+      local4.test(value['audioBase64']) &&
+      Object.getOwnPropertyNames(value).length === 4
+    )
+  }
+  })(),
   "work.work-drawing-file.get:params": (() => {
   const local0 = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

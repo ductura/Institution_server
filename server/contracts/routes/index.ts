@@ -111,6 +111,21 @@ export { submissionPackageRoutes } from "./submission-package.ts";
 export { teacherSubmissionsBulkRoutes } from "./teacher-submissions-bulk.ts";
 export { workVersionGet } from "./time-machine.ts";
 export { workMessagesRoutes } from "./work-messages.ts";
+// GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
+export {
+  VOICE_COMMENT_MAX_BASE64,
+  VOICE_COMMENT_MAX_BODY_BYTES,
+  VOICE_COMMENT_MAX_BYTES,
+  VOICE_COMMENT_MAX_MS,
+  VOICE_COMMENT_MAX_PER_WORK,
+  VOICE_COMMENT_MEDIA_TYPES,
+  VoiceComment,
+  workVoiceCommentAudioGet,
+  workVoiceCommentDelete,
+  workVoiceCommentsGet,
+  workVoiceCommentsPost,
+  workVoiceCommentsRoutes,
+} from "./voice-comments.ts";
 export {
   WORK_PLAN_DEFINITION_MAX,
   WORK_PLAN_MAX_ITEMS,

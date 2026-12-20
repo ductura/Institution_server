@@ -93,6 +93,7 @@ function parsed(answer: ReturnType<typeof answerFake>) {
     type === "image/jpeg" ||
     type === "image/png" ||
     type === "image/webp" ||
+    String(type).startsWith("audio/") ||
     type === "text/csv" ||
     type === "text/calendar" ||
     type === "application/pdf" ||
