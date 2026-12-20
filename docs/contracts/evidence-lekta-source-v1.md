@@ -2,7 +2,7 @@
 
 Zadatak: EVID-LEKTA-IZVOR-SRV (`Risk: critical`). Nalog orkestratora na Ductus#2074 (c.7826348285). Podloga je Danielova odluka od 18. 12. 2026. („Može da”). Nakon spajanja slijedi EVID-LEKTA-IZVOR-WEB.
 
-**Status: POTVRĐENO 20. 12. 2026. (Daniel, nositelj M3: „Može” na preporuke L-1 do L-6 u sesiji Poslužitelja; zapis na SRV#1820). Izmjena nakon pregleda (c.7879751661): rečenica uz L-4 promijenjena je jer je prijašnja sadržavala izraz iz rječnika PRODUCT §5; nova rečenica čeka ponovnu potvrdu vlasnika. Nakon pregleda c.7880063978 `suggestionId` nastaje pri svakom prihvatu, a ne pri prikazu (L-1); i to čeka potvrdu vlasnika.** Ugovor bez koda, kao [odsječak v4](https://github.com/danielrisavi77-create/Ductus/blob/main/docs/contracts/evidence-segment-v4.md) (D-269 O8): definira jednu novu verziju formata i popis testova koje implementacija mora imati prije prvog retka koda. Implementacija ide u dva PR-a: (1) odsječak v5 i prihvat, (2) podrijetlo v3. Odgovori na pitanja L-1 do L-6 su preporuke na kraju dokumenta.
+**Status: POTVRĐENO 20. 12. 2026. (Daniel, nositelj M3: „Može” na preporuke L-1 do L-6 u sesiji Poslužitelja; zapis na SRV#1820). Izmjene nakon pregleda (c.7879751661, c.7880063978), nova rečenica uz L-4 i `suggestionId` pri svakom prihvatu (L-1), potvrđene su istog dana („Može sve”).** Ugovor bez koda, kao [odsječak v4](https://github.com/danielrisavi77-create/Ductus/blob/main/docs/contracts/evidence-segment-v4.md) (D-269 O8): definira jednu novu verziju formata i popis testova koje implementacija mora imati prije prvog retka koda. Implementacija ide u dva PR-a: (1) odsječak v5 i prihvat, (2) podrijetlo v3. Odgovori na pitanja L-1 do L-6 su preporuke na kraju dokumenta.
 
 ## Problem
 
@@ -108,11 +108,11 @@ Zatvoreni popisi `work.origin-composition.get` (šest vrsta) i `work.origin-comp
 
 ## Pitanja za vlasnika (nositelj M3) i odluke
 
-Vlasnik je 20. 12. 2026. potvrdio svaku preporuku niže („Može”). Ugovor vrijedi kako je napisan, osim nove rečenice uz L-4, koja čeka ponovnu potvrdu.
+Vlasnik je 20. 12. 2026. potvrdio svaku preporuku niže („Može”). Ugovor vrijedi kako je napisan; izmjene L-1 i L-4 nakon pregleda potvrđene su istog dana.
 
 - **L-1. Tko daje `suggestionId`?** Preporuka: **klijent**, nov pri svakom prihvatu (ne pri prikazu, nakon pregleda c.7880063978). Lekta radi u pregledniku i mora raditi i bez mreže, a zapis prijedloga na poslužitelju prije prihvata (kao `ai-transfer`) zaustavio bi Lektu izvan mreže i tražio bi poslužiteljsko pokretanje Lekte. Tvrdnja ostaje klijentova; jamstvo daju granice (L-2), hash teksta iz koraka, profil rada i jedinstvenost.
 - **L-2. Granica.** Preporuka: **jedna neprekinuta zamjena u jednom bloku, najviše 2000 znakova.** Lektini prijedlozi su riječ, interpunkcija ili oblik jednog navoda. Pravilo „jedno mjesto” jače štiti od pranja teksta nego sama duljina. Broj 2000 provjerava Lab (LAB-EDITORA-PROTO, točka 5, „Lekta u zapisu”) i mijenja se samo izmjenom ovog ugovora.
 - **L-3. Krivi profil.** Preporuka: **presuda, ne odbijanje.** Fakultet može promijeniti profil dok student piše bez mreže; odbijanje bi zaustavilo sinkronizaciju i izgubilo zapis. Prikaz kaže „Lekta (drugi profil)”.
-- **L-4. Tekst prikaza.** Preporuka: **„Lekta (pravila fakulteta)”**, uz rečenicu „Zapis o načinu unosa. Ne ocjenjuje rad i ne procjenjuje autorstvo.” Riječ „alat” sama ne kaže studentu ni nastavniku ništa. Rečenica je promijenjena nakon pregleda (prijašnja je sadržavala izraz iz rječnika PRODUCT §5) i čeka ponovnu potvrdu vlasnika.
+- **L-4. Tekst prikaza.** Preporuka: **„Lekta (pravila fakulteta)”**, uz rečenicu „Zapis o načinu unosa. Ne ocjenjuje rad i ne procjenjuje autorstvo.” Riječ „alat” sama ne kaže studentu ni nastavniku ništa. Rečenica je promijenjena nakon pregleda (prijašnja je sadržavala izraz iz rječnika PRODUCT §5); vlasnik ju je potvrdio 20. 12. 2026.
 - **L-5. Stare rute sastava.** Preporuka: **`typed`**, jer je tako i danas i ništa se staromu klijentu ne mijenja. `unknown_input` bi starom klijentu povećao „neobjašnjeni unos” zbog ispravka pravopisa, što je netočno i nepravedno prema studentu.
 - **L-6. Veza s `lektaEdits`.** Preporuka: **raspon `lekta` samo uz `lektaEdit` iste revizije.** Poslužitelj već provjerava `lektaEdit` prema spremljenom tekstu (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV); tako raspon dobiva istu provjeru, a dva zapisa o istoj promjeni ne mogu reći različito.
