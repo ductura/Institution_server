@@ -71,6 +71,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createAssignmentTitlePageRoutesFor,
+  createAnonymousGradingRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
@@ -1090,6 +1091,11 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  "work.imports.studio.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/studio`,
+    body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
+    live: 404,
+  },
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
@@ -1769,6 +1775,40 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/student/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/response`,
     body: () => ({ response: "Invented response." }),
+    live: 404,
+  },
+  "peer-review.calibration-sample.post": {
+    method: "POST",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/calibration-samples`,
+    body: () => ({
+      title: "Invented sample",
+      text: "Invented text.",
+      levels: [{ key: "clarity", level: 3 }],
+    }),
+    live: 404,
+  },
+  "peer-review.calibration-overview.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/calibration`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.peer-review-calibration.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/calibration`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.peer-review-calibration-rating.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/calibration/${randomUUID()}/rating`,
+    body: () => ({ levels: [{ key: "clarity", level: 3 }] }),
+    live: 404,
+  },
+  "student.peer-review-usefulness.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/usefulness`,
+    body: () => ({ level: 4 }),
     live: 404,
   },
   "peer-review.review-withdrawal.post": {
@@ -2473,6 +2513,24 @@ const SESSION_ROUTES = {
   "student.assignment-title-page.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/title-page`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ANON-OCJENJIVANJE-SRV: a live session that is no teacher of the assignment gets 404.
+  "teacher.anonymous-grading.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.anonymous-grading.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => ({ enabled: true }),
+    live: 404,
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading/reveal`,
     body: () => undefined,
     live: 404,
   },
@@ -3641,6 +3699,12 @@ const SESSION_ROUTES = {
   "student.text-notes.get": {
     method: "GET",
     path: "/api/v1/student/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.imports.studio.get": {
+    method: "GET",
+    path: `/api/v1/works/izmisljeni-rad-0001/imports/studio/blocks/blk_${"0".repeat(32)}`,
     body: () => undefined,
     live: 404,
   },
@@ -5730,6 +5794,7 @@ const FACTORIES = [
   "createWorkTemplateRoutesFor",
   "createAssignmentTemplateRoutesFor",
   "createAssignmentTitlePageRoutesFor",
+  "createAnonymousGradingRoutesFor",
   "createFormatRulesRoutesFor",
   "createWorkRulesRoutesFor",
   "createReturnForRevisionRoutesFor",
@@ -6025,6 +6090,7 @@ const MOUNTED = [
   ...createWorkTemplateRoutesFor(databases.main),
   ...createAssignmentTemplateRoutesFor(databases.main),
   ...createAssignmentTitlePageRoutesFor(databases.main),
+  ...createAnonymousGradingRoutesFor(databases.main),
   ...createFormatRulesRoutesFor(databases.main),
   ...createWorkRulesRoutesFor(databases.main),
   ...createReturnForRevisionRoutesFor(databases.main),

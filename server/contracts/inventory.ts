@@ -709,6 +709,26 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "server/contracts/routes/peer-review.ts",
   },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/calibration-samples/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/calibration/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/calibration/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/calibration/[sampleId]/rating/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/reviews/[reviewId]/usefulness/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
   // SRV-V15-UGOVOR (Ductus#2055 c.7163756092, val 15): a small calculation in the request, no stored dataset; Ductus has no such route.
   "app/api/analysis/catalogue/route.ts": {
     methods: ["GET"],
@@ -1927,6 +1947,14 @@ export const SERVER_SOURCES: Readonly<
   },
   // SRV-1803 (M8.2, DAN-396; D-282, D-290 to D-292; Ductus#2052 c.7062877544): a DOCX import and its confirmation; Ductus has no such route.
   // SRV-F4-PM2-R14-SRV (Ductus#2059 c.7202802486): GET, the list of the imports of a work.
+  "app/api/works/[documentId]/imports/studio/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github#222 (Studio V12 package 3)",
+  },
+  "app/api/works/[documentId]/imports/studio/blocks/[blockId]/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#222 (Studio V12 package 3)",
+  },
   "app/api/works/[documentId]/imports/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7062877544",
@@ -2235,6 +2263,15 @@ export const SERVER_SOURCES: Readonly<
   // ED-POCETNI-PAPIR-SRV: the title page of the student's own work; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/title-page/route.ts": {
     methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  // ANON-OCJENJIVANJE-SRV: anonymous grading of an assignment; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading/reveal/route.ts": {
+    methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
   // SRV-V17-FORMAT-RULES (val 17): the format rules of an assignment for the check before submission; Ductus has no such route.

@@ -3,6 +3,7 @@
 // member (never the author) is told, and reading marks the notifications read.
 import { describe, expect, it } from "vitest";
 
+import { DEMO_CONVERSATION_ID } from "./conversations-routes.ts";
 import { createState, IDS } from "./index.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
 
@@ -104,6 +105,51 @@ describe("conversations", () => {
       conversations: Conversation[];
     };
     expect(list.conversations.map((c) => c.unreadCount).sort()).toEqual([1, 2]);
+  });
+
+  it("PAR-POR-KONTEKST-SRV: a context needs every member's relation; one direct per context", async () => {
+    const { state, student } = await setUp();
+    const start = (body: object) =>
+      send(state, CONVERSATIONS, { method: "POST", headers: student, body });
+    const course = { kind: "course", courseId: IDS.course };
+    const about = await start({ participantIds: [IDS.teacher], body: "Pitanje.", context: course });
+    expect(about.status).toBe(201);
+    expect(contractProblems("messages.conversations.post", about)).toEqual([]);
+    const created = (about.json as { conversation: Conversation & { context: unknown } })
+      .conversation;
+    expect(created.context).toEqual(course);
+    // The demo conversation of the pair names no context: a new one, then reused for the course.
+    expect(created.conversationId).not.toBe(DEMO_CONVERSATION_ID);
+    const again = await start({ participantIds: [IDS.teacher], body: "Još.", context: course });
+    expect((again.json as { conversation: Conversation }).conversation.conversationId).toBe(
+      created.conversationId,
+    );
+    const plain = await start({ participantIds: [IDS.teacher], body: "Bez teme." });
+    expect((plain.json as { conversation: Conversation }).conversation.conversationId).toBe(
+      DEMO_CONVERSATION_ID,
+    );
+    // Another student is not in the course: the same 404 as an unknown account.
+    const refused = await start({
+      participantIds: [IDS.student2],
+      body: "Pitanje.",
+      context: course,
+    });
+    expect(refused.status).toBe(404);
+    const work = state.works.find((w) => w.studentId === IDS.student)!;
+    const onWork = await start({
+      participantIds: [IDS.teacher],
+      body: "O radu.",
+      context: { kind: "work", workId: work.documentId },
+    });
+    expect(onWork.status).toBe(201);
+    const unknownWork = await start({
+      participantIds: [IDS.teacher],
+      body: "O radu.",
+      context: { kind: "work", workId: "nepostojeci-rad" },
+    });
+    expect(unknownWork.status).toBe(404);
+    const list = await send(state, CONVERSATIONS, { headers: student });
+    expect(contractProblems("messages.conversations.get", list)).toEqual([]);
   });
 
   it("a member writes and reads; reading marks the notifications read", async () => {

@@ -804,7 +804,10 @@ export {
   type WorkVersionsReader,
 } from "./work-versions/index.ts";
 export {
+  createWorkExportFormatReader,
   createWorkExportReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
   type WorkExportReader,
   type WorkExportSource,
 } from "./work-export/index.ts";
@@ -941,6 +944,17 @@ export {
   type AssignmentTitlePageStore,
   type TitlePageValues,
 } from "./assignment-title-page/index.ts";
+// ANON-OCJENJIVANJE-SRV: anonymous grading of one assignment.
+export {
+  ANONYMOUS_GRADING_SQL,
+  anonymousGradingViewOf,
+  createAnonymousGrading,
+  type AnonymousGradingReadOutcome,
+  type AnonymousGradingState,
+  type AnonymousGradingStore,
+  type AnonymousGradingView,
+  type AnonymousGradingWriteOutcome,
+} from "./anonymous-grading/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice.
 export {
   createAddinLinkStore,
@@ -1088,6 +1102,7 @@ export {
   type TeacherWork,
   type TeacherWorkOutcome,
   type TeacherWorkRead,
+  type TeacherWorkOptions,
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
 export {
@@ -1190,6 +1205,8 @@ export {
   type AwayResult,
   type AwayState,
   createAwayPort,
+  // PAR-POR-KONTEKST-SRV: the course or work a conversation is about.
+  type ConversationContext,
 } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
@@ -1390,6 +1407,11 @@ export {
   isTeacherStudioState,
   type TeacherStudio,
 } from "./teacher-studio/index.ts";
+export {
+  createStudentStudio,
+  isStudentStudioState,
+  type StudentStudio,
+} from "./student-studio/index.ts";
 export {
   createTeacherReadingProgress,
   type ReadChapter,
@@ -2058,3 +2080,4 @@ export {
 } from "../domain/index.ts";
 // IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
 export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";
+export { createStudioImports } from "./import/index.ts";
