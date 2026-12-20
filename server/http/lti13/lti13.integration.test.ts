@@ -434,6 +434,8 @@ describe("the signed-in account", () => {
       fetch(`${base}/launch/claim`, { method: "POST", headers: { ...session, cookie } });
     expect((await claim(`${LTI_LAUNCH_COOKIE}=${handle}`)).status).toBe(401);
     expect((await claim(`__Host-ductus_session=${TOKEN}`)).status).toBe(404);
+    // An ended session without a handle is 401, as with one: the database decides first.
+    expect((await claim(`__Host-ductus_session=${"Z".repeat(43)}`)).status).toBe(401);
     const answer = await claim(`__Host-ductus_session=${TOKEN}; ${LTI_LAUNCH_COOKIE}=${handle}`);
     expect(answer.status).toBe(200);
     expect(await answer.json()).toEqual({

@@ -6594,7 +6594,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-") ||
         // PORUKE-SRV: the conversation routes answer the problem body.
-        id.startsWith("messages.")
+        id.startsWith("messages.") ||
+        // LTI13-SRV: the signed-in LTI routes answer the problem body.
+        id.startsWith("lti.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })

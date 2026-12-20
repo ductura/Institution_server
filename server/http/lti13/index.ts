@@ -360,8 +360,10 @@ export function createLti13RoutesFor(
         if (token === undefined) return refuse(response, 401, "unauthorized");
         if (config === null) return sendProblem(response, 503, "unavailable");
         const handle = cookieValue(request.headers.cookie, LTI_LAUNCH_COOKIE);
-        if (handle === null) return sendProblem(response, 404, "not_found");
-        const result = await store.claim(token, sha256(handle), (claim) => {
+        // Without a handle the database still checks the session first (401 for an
+        // ended one), then finds nothing for the all-zero hash, which no handle has.
+        const handleHash = handle === null ? Buffer.alloc(32) : sha256(handle);
+        const result = await store.claim(token, handleHash, (claim) => {
           const registration = registrationOf(claim.issuer, claim.clientId);
           return registration !== undefined && registration.institution === claim.institutionSlug;
         });
