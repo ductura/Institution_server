@@ -1484,6 +1484,39 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; Ductus has no such route.
+  "app/api/lti/initiation/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/launch/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/jwks/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/launch/claim/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/launches/[launchId]/resource-link/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/launches/[launchId]/deep-link/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/assignments/[assignmentId]/scores/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
+  "app/api/lti/assignments/[assignmentId]/members/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
   // LM-POPRAVI-SRV: Lekta's repair in the editor, per faculty; Ductus has no such route.
   "app/api/app-admin/lekta-editor-repair/route.ts": {
     methods: ["GET"],

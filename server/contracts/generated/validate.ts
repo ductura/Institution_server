@@ -2336,6 +2336,116 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value === 'object' && value !== null && !Array.isArray(value))
     )
   }),
+  "lti.deep-link.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['launchId'] === 'string') &&
+      value['launchId'].length <= 64 &&
+      value['launchId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "lti.deep-link.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "lti.initiation.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['iss'] !== undefined ? ((typeof value['iss'] === 'string') && value['iss'].length <= 2048) : true) &&
+      (value['login_hint'] !== undefined ? ((typeof value['login_hint'] === 'string') && value['login_hint'].length <= 2048) : true) &&
+      (value['target_link_uri'] !== undefined ? ((typeof value['target_link_uri'] === 'string') && value['target_link_uri'].length <= 2048) : true) &&
+      (value['lti_message_hint'] !== undefined ? ((typeof value['lti_message_hint'] === 'string') && value['lti_message_hint'].length <= 2048) : true) &&
+      (value['client_id'] !== undefined ? ((typeof value['client_id'] === 'string') && value['client_id'].length <= 255) : true) &&
+      (value['lti_deployment_id'] !== undefined ? ((typeof value['lti_deployment_id'] === 'string') && value['lti_deployment_id'].length <= 255) : true)
+    )
+  }),
+  "lti.initiation.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['iss'] !== undefined ? ((typeof value['iss'] === 'string') && value['iss'].length <= 2048) : true) &&
+      (value['login_hint'] !== undefined ? ((typeof value['login_hint'] === 'string') && value['login_hint'].length <= 2048) : true) &&
+      (value['target_link_uri'] !== undefined ? ((typeof value['target_link_uri'] === 'string') && value['target_link_uri'].length <= 2048) : true) &&
+      (value['lti_message_hint'] !== undefined ? ((typeof value['lti_message_hint'] === 'string') && value['lti_message_hint'].length <= 2048) : true) &&
+      (value['client_id'] !== undefined ? ((typeof value['client_id'] === 'string') && value['client_id'].length <= 255) : true) &&
+      (value['lti_deployment_id'] !== undefined ? ((typeof value['lti_deployment_id'] === 'string') && value['lti_deployment_id'].length <= 255) : true)
+    )
+  }),
+  "lti.launch.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['id_token'] === 'string') &&
+      value['id_token'].length <= 16384 &&
+      value['id_token'].length >= 1 &&
+      (typeof value['state'] === 'string') &&
+      value['state'].length <= 128 &&
+      value['state'].length >= 1
+    )
+  }),
+  "lti.members.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length <= 64 &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "lti.resource-link.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['launchId'] === 'string') &&
+      value['launchId'].length <= 64 &&
+      value['launchId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "lti.resource-link.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      local0.test(value['assignmentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "lti.scores.post:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length <= 64 &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "lti.scores.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['studentId'] === 'string') &&
+      local0.test(value['studentId']) &&
+      (typeof value['scoreGiven'] === 'number' && Number.isInteger(value['scoreGiven'])) &&
+      value['scoreGiven'] <= 1000 &&
+      value['scoreGiven'] >= 0 &&
+      (typeof value['scoreMaximum'] === 'number' && Number.isInteger(value['scoreMaximum'])) &&
+      value['scoreMaximum'] <= 1000 &&
+      value['scoreMaximum'] >= 1 &&
+      (value['comment'] !== undefined ? ((typeof value['comment'] === 'string') && value['comment'].length <= 1000 && value['comment'].length >= 1) : true) &&
+      (value['confirmed'] === true) &&
+      Object.getOwnPropertyNames(value).every(key => ['studentId', 'scoreGiven', 'scoreMaximum', 'comment', 'confirmed'].includes(key))
+    )
+  }
+  })(),
   "me.pins.put:body": (() => {
   const local0 = /^\/([A-Za-z0-9._~!$&'()*+,;=:@/?#-]|%[0-9A-Fa-f]{2})*$/;
   const local1 = /^(?:(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF])){1,60}(?![\s\S])/;

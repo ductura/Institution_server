@@ -238,6 +238,10 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
   ["auth.totp-enrolment.post", "enrolling the factor itself"],
   ["teacher.access.get", "whether the teacher pages may open; no content"],
+  [
+    "lti.launch-claim.post",
+    "the caller's own LTI launch, for a student as for a teacher; it opens nothing (C-23)",
+  ],
   ["profile.staff-affiliation.get", "the caller's own staff affiliation"],
   ["profile.upcoming-deadlines.get", "the caller's own deadlines as a student"],
   ["push.preferences.get", "the caller's own push switches"],
