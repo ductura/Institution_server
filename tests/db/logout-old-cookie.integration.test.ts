@@ -71,6 +71,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createAssignmentTitlePageRoutesFor,
+  createAnonymousGradingRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
@@ -2506,6 +2507,24 @@ const SESSION_ROUTES = {
   "student.assignment-title-page.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/title-page`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ANON-OCJENJIVANJE-SRV: a live session that is no teacher of the assignment gets 404.
+  "teacher.anonymous-grading.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.anonymous-grading.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => ({ enabled: true }),
+    live: 404,
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading/reveal`,
     body: () => undefined,
     live: 404,
   },
@@ -5769,6 +5788,7 @@ const FACTORIES = [
   "createWorkTemplateRoutesFor",
   "createAssignmentTemplateRoutesFor",
   "createAssignmentTitlePageRoutesFor",
+  "createAnonymousGradingRoutesFor",
   "createFormatRulesRoutesFor",
   "createWorkRulesRoutesFor",
   "createReturnForRevisionRoutesFor",
@@ -6062,6 +6082,7 @@ const MOUNTED = [
   ...createWorkTemplateRoutesFor(databases.main),
   ...createAssignmentTemplateRoutesFor(databases.main),
   ...createAssignmentTitlePageRoutesFor(databases.main),
+  ...createAnonymousGradingRoutesFor(databases.main),
   ...createFormatRulesRoutesFor(databases.main),
   ...createWorkRulesRoutesFor(databases.main),
   ...createReturnForRevisionRoutesFor(databases.main),

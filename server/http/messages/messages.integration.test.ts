@@ -197,8 +197,50 @@ describe("writes", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ conversation: CONVERSATION_ROW, message: MESSAGE });
     expect(calls).toEqual([
-      ["start", expect.any(String), { participantIds: [OTHER], title: null, body: "Bok." }],
+      [
+        "start",
+        expect.any(String),
+        { participantIds: [OTHER], title: null, body: "Bok.", context: null },
+      ],
     ]);
+  });
+
+  it("PAR-POR-KONTEKST-SRV: passes the context; a work id that cannot be one is 404 first", async () => {
+    const base = await start();
+    const course = { kind: "course", courseId: OTHER };
+    const work = { kind: "work", workId: "izmisljeni-rad" };
+    for (const context of [course, work]) {
+      const response = await post(`${base}/conversations`, {
+        participantIds: [OTHER],
+        body: "Bok.",
+        context,
+      });
+      expect(response.status).toBe(201);
+    }
+    expect(calls.map((call) => (call[2] as { context: unknown }).context)).toEqual([course, work]);
+    calls.length = 0;
+    for (const workId of [" izmisljeni-rad", "rad\u0007"]) {
+      const response = await post(`${base}/conversations`, {
+        participantIds: [OTHER],
+        body: "Bok.",
+        context: { kind: "work", workId },
+      });
+      expect(response.status, workId).toBe(404);
+    }
+    for (const context of [
+      { kind: "course", courseId: OTHER, workId: "izmisljeni-rad" },
+      { kind: "course", courseId: "K1" },
+      { kind: "group" },
+      { kind: "work", workId: "" },
+    ]) {
+      const response = await post(`${base}/conversations`, {
+        participantIds: [OTHER],
+        body: "Bok.",
+        context,
+      });
+      expect(response.status, JSON.stringify(context)).toBe(422);
+    }
+    expect(calls).toEqual([]);
   });
 
   it("writes a message: 201", async () => {

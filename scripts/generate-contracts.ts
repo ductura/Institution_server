@@ -381,7 +381,7 @@ function contractRoutes(): RouteContract[] {
  * Only fold whitespace between simple identifiers. Escaped names stay untouched. */
 export const openapiJson = (): string =>
   json(openapi(contractRoutes())).replace(
-    /"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n){2,} +\]/g,
+    /"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n)+ +\]/g,
     (list) => list.replace(/\n +/g, "").replaceAll(",", ", "),
   );
 export const openapiDocument = (): unknown => JSON.parse(openapiJson());

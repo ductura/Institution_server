@@ -17,6 +17,9 @@
 // anything is read. Every JSON answer is checked against its contract before it leaves; one
 // outside it is 503 and reported. Mute and archive (POST-SRV-PORUKE-UTISAJ, migration
 // 20261225290000) are the member's own state only; a non-member reads the same 404 as an unknown id.
+// A conversation may name the course or work it is about when it starts (PAR-POR-KONTEKST-SRV,
+// migration 20261226210000): a work id that cannot be one is 404 like an unknown work, before the
+// database; the database answers 404 for one some member has no relation to.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import type { TSchema } from "@sinclair/typebox";
@@ -24,6 +27,7 @@ import { Value } from "@sinclair/typebox/value";
 
 import {
   ConversationMessageNotificationsPage,
+  isWorkId,
   ConversationSetting,
   MESSAGES_PAGE_SIZE,
   messagesArchivePost,
@@ -36,6 +40,7 @@ import {
   notificationsConversationMessagesGet,
 } from "../../contracts/index.ts";
 import {
+  type ConversationContext,
   createMessagesPort,
   createNotifications,
   type ConversationSettingResult,
@@ -207,12 +212,22 @@ export function createMessagesRoutes(
       if (token === undefined) return refuse(response, 401, "unauthorized");
       const value = await jsonBody(request, response, messagesConversationsPost);
       if (value === undefined) return;
-      const input = value as { participantIds: string[]; title?: string | null; body: string };
+      const input = value as {
+        participantIds: string[];
+        title?: string | null;
+        body: string;
+        context?: ConversationContext | null;
+      };
+      const context = input.context ?? null;
+      if (context?.kind === "work" && !isWorkId(context.workId)) {
+        return sendProblem(response, 404, "not_found");
+      }
       await guarded(response, messagesConversationsPost.id, async () => {
         const result = await port.start(token, {
           participantIds: input.participantIds,
           title: input.title ?? null,
           body: input.body,
+          context,
         });
         if (refusalSent(response, result) || result.status !== "created") return;
         const answer = { conversation: result.conversation, message: result.message };

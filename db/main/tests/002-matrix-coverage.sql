@@ -128,6 +128,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'work_interview_event', '222-work-interview-access.sql'),
     ('collaboration', 'comment', '050-collaboration-comment.sql'),
     ('collaboration', 'comment_template', '158-teacher-notes-access.sql'),
+    ('collaboration', 'anonymous_grading_event', '420-anonymous-grading.sql'),
     ('collaboration', 'assessment_publication', '336-assessment-publication.sql'),
     ('collaboration', 'assessment_objection', '345-assessment-objection.sql'),
     ('collaboration', 'assessment_objection_answer', '345-assessment-objection.sql'),
@@ -172,6 +173,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_note', '158-teacher-notes-access.sql'),
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
     ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
+    ('collaboration', 'student_studio', '423-student-studio.sql'),
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
     ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
     ('collaboration', 'work_defence_event', '384-work-defence.sql'),
@@ -474,7 +476,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 378, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 380, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
