@@ -3,7 +3,7 @@
 // (the holder or a teacher of the whole course) turns it on or off and reveals, a teacher of one
 // of its groups reads. The fake keeps no submissions or grades for this, so a change is always
 // allowed before a reveal and ungradedCount is 0; it does not mask the other fake reads. The
-// real rules are 20261226120000_anonymous_grading.sql.
+// real rules are 20261226130000_anonymous_grading.sql.
 import type { Handlers } from "./server.ts";
 import type { Account, Course, State } from "./state.ts";
 

@@ -559,6 +559,7 @@ export {
   facultyExamTermsRoutes,
 } from "./faculty-exam-terms.ts";
 export { facultyExamTermProposalsRoutes } from "./faculty-exam-term-proposals.ts";
+export { courseRolloutsRoutes } from "./course-rollouts.ts";
 export {
   AssistantSetting,
   assistantSettingGet,
