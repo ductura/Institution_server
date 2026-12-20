@@ -20,7 +20,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // share, no band, no score. Only a reader of the work writes (the teacher of
 // the course or of the seminar group, the mentor), never the owner; the
 // relation decides, never a role alone (C-23). Database: app.exclude_from_report,
-// app.restore_to_report, app.report_exclusions (20261225560000).
+// app.restore_to_report, app.report_exclusions (20261226110000).
 
 /** The closed list of the reasons for an exclusion. */
 export const REPORT_EXCLUSION_REASONS = [

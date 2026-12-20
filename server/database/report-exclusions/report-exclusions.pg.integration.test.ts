@@ -1,5 +1,5 @@
 // IZVJ-UKLONI-IZVOR-SRV: the port of a teacher's exclusions of items of a work's
-// report over the migrated database (20261225560000). The teacher of the course
+// report over the migrated database (20261226110000). The teacher of the course
 // excludes a range of origin with a reason and restores it; the student who owns
 // the work reads exactly the same record; the owner never writes; another
 // student reads nothing; the ranges themselves stay as recorded. Fixture people

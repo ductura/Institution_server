@@ -1,6 +1,6 @@
 // IZVJ-UKLONI-IZVOR-SRV (Ductus#2074; Daniel 18 Dec 2026, c.7826641994 point 3):
 // the database port of a teacher's exclusions of items of a work's report
-// (20261225560000). A reader of the work excludes an item (a range of origin
+// (20261226110000). A reader of the work excludes an item (a range of origin
 // or a finding of the match with the assistant) with a required reason and
 // restores it, again with a reason; the owner and the readers read the same
 // record. Each write and its read of the result run in one withActor

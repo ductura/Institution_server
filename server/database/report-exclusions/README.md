@@ -1,6 +1,6 @@
 # Port isključenja iz izvještaja o radu (IZVJ-UKLONI-IZVOR-SRV)
 
-`createReportExclusions(withActor)` ima tri radnje nad migracijom `20261225560000`:
+`createReportExclusions(withActor)` ima tri radnje nad migracijom `20261226110000`:
 
 - `list(token, documentId)` čita `app.report_exclusions`: sva isključenja rada s vraćanjima, isto za studenta vlasnika i nastavnike rada;
 - `exclude(token, documentId, { target, reason, text })` zove `app.exclude_from_report` i u istoj transakciji čita upisani zapis;

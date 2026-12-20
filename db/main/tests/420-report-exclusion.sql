@@ -1,7 +1,7 @@
 -- IZVJ-UKLONI-IZVOR-SRV (Ductus#2074; Daniel 18 Dec 2026, c.7826641994 point 3):
 -- a teacher of a work excludes one item of the work's report (a range of origin
 -- or a finding of the match with the assistant) with a required reason, and may
--- restore it (20261225560000). The access matrix: a reader of the work (Vesna,
+-- restore it (20261226110000). The access matrix: a reader of the work (Vesna,
 -- the teacher of the course) excludes and restores; the owner (Ana) and the
 -- reader read the same record; the owner never writes; another student, a
 -- teacher of another course, another institution, an unknown document and no
