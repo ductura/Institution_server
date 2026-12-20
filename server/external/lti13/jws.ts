@@ -84,7 +84,10 @@ export async function signRs256(payload: Json, signer: ToolSigner): Promise<stri
   return `${input}.${signature.toString("base64url")}`;
 }
 
-/** A signer over an RSA private key held in memory: tests and the local stack only. */
+/**
+ * A signer over an RSA private key held in memory: the tool's key read from the
+ * server's secret (DUCTURA_LTI13_TOOL_KEY, §6), or a key made by a test.
+ */
 export function createLocalSigner(kid: string, privateKey: KeyObject): ToolSigner {
   const jwk = createPublicKey(privateKey).export({ format: "jwk" });
   if (jwk.kty !== "RSA" || typeof jwk.n !== "string" || typeof jwk.e !== "string")

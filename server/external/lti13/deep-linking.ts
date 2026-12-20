@@ -7,7 +7,12 @@ import type { VerifiedLaunch } from "./launch.ts";
 const DL = "https://purl.imsglobal.org/spec/lti-dl/claim/";
 const LTI = "https://purl.imsglobal.org/spec/lti/claim/";
 
-export type DeepLinkItem = { title: string; url: string };
+export type DeepLinkItem = {
+  title: string;
+  url: string;
+  /** Asks the platform to make a grade book column for the link (AGS line item). */
+  lineItem?: { scoreMaximum: number; label: string };
+};
 
 /**
  * The signed `LtiDeepLinkingResponse` that the browser posts to the platform's
@@ -16,7 +21,10 @@ export type DeepLinkItem = { title: string; url: string };
  * request that does not accept `ltiResourceLink` gets no response.
  */
 export async function buildDeepLinkingResponse(input: {
-  launch: VerifiedLaunch;
+  launch: Pick<
+    VerifiedLaunch,
+    "messageType" | "issuer" | "clientId" | "deploymentId" | "deepLinking"
+  >;
   items: readonly DeepLinkItem[];
   signer: ToolSigner;
   toolOrigin: string;
@@ -50,6 +58,7 @@ export async function buildDeepLinkingResponse(input: {
         type: "ltiResourceLink",
         title: item.title,
         url: item.url,
+        ...(item.lineItem === undefined ? {} : { lineItem: item.lineItem }),
       })),
       ...(launch.deepLinking.data === null ? {} : { [`${DL}data`]: launch.deepLinking.data }),
     },

@@ -164,6 +164,8 @@ export async function postScore(
 
 export type Member = {
   platformUserId: string;
+  /** The name as the platform gives it (no e-mail is kept); null when none or unusable. */
+  name: string | null;
   ltiRole: "teacher" | "student" | "other";
   status: "Active" | "Inactive";
 };
@@ -197,10 +199,11 @@ export async function listMembers(
     }
     if (!Array.isArray(parsed.members)) throw new Lti13Error("platform_refused");
     for (const raw of parsed.members as unknown[]) {
-      const m = raw as { user_id?: unknown; roles?: unknown; status?: unknown };
+      const m = raw as { user_id?: unknown; roles?: unknown; status?: unknown; name?: unknown };
       if (typeof m.user_id !== "string" || m.user_id === "") continue;
       members.push({
         platformUserId: m.user_id,
+        name: memberName(m.name),
         ltiRole: memberRole(m.roles),
         status: m.status === "Inactive" ? "Inactive" : "Active",
       });
@@ -209,6 +212,12 @@ export async function listMembers(
     next = nextLink(answer.headers.get("link"));
   }
   return members;
+}
+
+function memberName(name: unknown): string | null {
+  if (typeof name !== "string") return null;
+  const text = name.normalize("NFC").trim();
+  return text !== "" && [...text].length <= 255 && !/[\p{Cc}\p{Cf}]/u.test(text) ? text : null;
 }
 
 function memberRole(roles: unknown): Member["ltiRole"] {

@@ -63876,6 +63876,2075 @@
     }
   },
   {
+    "route": "lti.deep-link.post",
+    "name": "answered",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "returnUrl": "https://lms.example.invalid/deep/return",
+        "jwt": "izmisljeni.potpisani.odgovor"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422019"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042201a"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042201b"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"assignmentId\":\"4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000042201c"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "75"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"ass"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000042201d"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000042201e"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "105"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000042201f"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "75"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"a"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000422020"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000422021"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000422022"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"assignmentId\":\"4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000422023"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "invalid-input",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1",
+        "extra": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000422024"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000422025"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "conflict",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000422026"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000422027"
+      }
+    }
+  },
+  {
+    "route": "lti.deep-link.post",
+    "name": "second-factor-required",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422028",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "lti.jwks.get",
+    "name": "keys",
+    "request": {},
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "keys": [
+          {
+            "kty": "RSA",
+            "n": "izmisljeni-modul-kljuca-0001",
+            "e": "AQAB",
+            "kid": "izmisljeni-kljuc-0001",
+            "alg": "RS256",
+            "use": "sig"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "lti.jwks.get",
+    "name": "unavailable",
+    "request": {},
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000422001"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "claimed",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001; __Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01",
+        "messageType": "resource_link",
+        "ltiRole": "student",
+        "contextTitle": "Kolegij Alfa",
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1",
+        "suggestedAssignmentId": null
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001; __Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422002"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001; __Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422003"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001; __Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422004"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000422005"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000422006"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "conflict",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001; __Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000422007"
+      }
+    }
+  },
+  {
+    "route": "lti.launch-claim.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001; __Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000422008"
+      }
+    }
+  },
+  {
+    "route": "lti.launch.post",
+    "name": "launched",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded",
+        "cookie": "__Secure-ductura-lti-state=izmisljeno-stanje-lti-0001"
+      },
+      "body": {
+        "id_token": "izmisljeni.id.token",
+        "state": "izmisljeno-stanje-lti-0001"
+      }
+    },
+    "response": {
+      "status": 303,
+      "headers": {
+        "location": "/aplikacija/lti",
+        "set-cookie": [
+          "__Host-ductura-lti-launch=izmisljena-rucka-lti-000000000000000000001; Path=/; Max-Age=600; Secure; HttpOnly; SameSite=Lax",
+          "__Secure-ductura-lti-state=; Path=/api/v1/lti/launch; Max-Age=0; Secure; HttpOnly; SameSite=None"
+        ]
+      }
+    }
+  },
+  {
+    "route": "lti.launch.post",
+    "name": "bad-request",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": {
+        "id_token": "izmisljeni.id.token",
+        "state": "izmisljeno-stanje-lti-0001"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.launch.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded",
+        "cookie": "__Secure-ductura-lti-state=izmisljeno-stanje-lti-0001",
+        "content-length": "32769"
+      },
+      "rawBody": "id_token=x"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.launch.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded",
+        "cookie": "__Secure-ductura-lti-state=izmisljeno-stanje-lti-0001"
+      },
+      "body": {
+        "id_token": "izmisljeni.id.token",
+        "state": "izmisljeno-stanje-lti-0001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.login.get",
+    "name": "redirected",
+    "request": {
+      "query": {
+        "iss": "https://lms.example.invalid",
+        "login_hint": "izmisljeni-savjet-0001",
+        "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
+        "client_id": "izmisljeni-klijent-0001",
+        "lti_deployment_id": "izmisljena-postava-0001"
+      }
+    },
+    "response": {
+      "status": 303,
+      "headers": {
+        "location": "https://lms.example.invalid/auth?scope=openid&response_type=id_token&response_mode=form_post&prompt=none&client_id=izmisljeni-klijent-0001&redirect_uri=https%3A%2F%2Fductura.example.invalid%2Fapi%2Fv1%2Flti%2Flaunch&login_hint=izmisljeni-savjet-0001&state=izmisljeno-stanje-lti-0001&nonce=izmisljeni-nonce-lti-0001",
+        "set-cookie": [
+          "__Secure-ductura-lti-state=izmisljeno-stanje-lti-0001; Path=/api/v1/lti/launch; Max-Age=300; Secure; HttpOnly; SameSite=None"
+        ]
+      }
+    }
+  },
+  {
+    "route": "lti.login.get",
+    "name": "bad-request",
+    "request": {
+      "query": {
+        "iss": "https://nepoznat.example.invalid",
+        "login_hint": "x",
+        "target_link_uri": "https://ductura.example.invalid/aplikacija/lti"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.login.get",
+    "name": "body-too-large",
+    "request": {
+      "query": {
+        "iss": "https://lms.example.invalid",
+        "login_hint": "izmisljeni-savjet-0001",
+        "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
+        "client_id": "izmisljeni-klijent-0001",
+        "lti_deployment_id": "izmisljena-postava-0001"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.login.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "iss": "https://lms.example.invalid",
+        "login_hint": "izmisljeni-savjet-0001",
+        "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
+        "client_id": "izmisljeni-klijent-0001",
+        "lti_deployment_id": "izmisljena-postava-0001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.login.post",
+    "name": "redirected",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": {
+        "iss": "https://lms.example.invalid",
+        "login_hint": "izmisljeni-savjet-0001",
+        "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
+        "client_id": "izmisljeni-klijent-0001",
+        "lti_deployment_id": "izmisljena-postava-0001"
+      }
+    },
+    "response": {
+      "status": 303,
+      "headers": {
+        "location": "https://lms.example.invalid/auth?scope=openid&response_type=id_token&response_mode=form_post&prompt=none&client_id=izmisljeni-klijent-0001&redirect_uri=https%3A%2F%2Fductura.example.invalid%2Fapi%2Fv1%2Flti%2Flaunch&login_hint=izmisljeni-savjet-0001&state=izmisljeno-stanje-lti-0001&nonce=izmisljeni-nonce-lti-0001",
+        "set-cookie": [
+          "__Secure-ductura-lti-state=izmisljeno-stanje-lti-0001; Path=/api/v1/lti/launch; Max-Age=300; Secure; HttpOnly; SameSite=None"
+        ]
+      }
+    }
+  },
+  {
+    "route": "lti.login.post",
+    "name": "bad-request",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": {
+        "iss": "https://nepoznat.example.invalid"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.login.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded",
+        "content-length": "32769"
+      },
+      "rawBody": "iss=x"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.login.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": {
+        "iss": "https://lms.example.invalid",
+        "login_hint": "izmisljeni-savjet-0001",
+        "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
+        "client_id": "izmisljeni-klijent-0001",
+        "lti_deployment_id": "izmisljena-postava-0001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "text/html",
+      "body": "<!doctype html><html lang=\"hr\"><title>Ductura</title></html>"
+    }
+  },
+  {
+    "route": "lti.members.get",
+    "name": "members",
+    "request": {
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "members": [
+          {
+            "name": "Studentica Beta",
+            "ltiRole": "student",
+            "status": "Active",
+            "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51"
+          },
+          {
+            "name": null,
+            "ltiRole": "teacher",
+            "status": "Active",
+            "studentId": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "lti.members.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000422039"
+      }
+    }
+  },
+  {
+    "route": "lti.members.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000042203a"
+      }
+    }
+  },
+  {
+    "route": "lti.members.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000042203b"
+      }
+    }
+  },
+  {
+    "route": "lti.members.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042203c",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "linked",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1",
+        "scores": true,
+        "members": true
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422009"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042200a"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042200b"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"assignmentId\":\"4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000042200c"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "75"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"ass"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000042200d"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000042200e"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "105"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000042200f"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "75"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"a"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000422010"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000422011"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000422012"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "rawBody": "{\"assignmentId\":\"4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000422013"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "invalid-input",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1",
+        "extra": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000422014"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000422015"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "conflict",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000422016"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000422017"
+      }
+    }
+  },
+  {
+    "route": "lti.resource-link.post",
+    "name": "second-factor-required",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "launchId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01"
+      },
+      "body": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422018",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "sent",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "sent": 1
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422029"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://drugi.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042202a"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000042202b"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "4097"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "rawBody": "{\"studentId\":\"4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51\",\"scoreGiven\":85,\"scoreMaximum\":100,\"confirmed\":true}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00000042202c"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "124"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "rawBody": "{\"stu"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00000042202d"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000042202e"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "154"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00000042202f"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "124"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "rawBody": "{\"s"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000422030"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000422031"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000422032"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "rawBody": "{\"studentId\":\"4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51\",\"scoreGiven\":85,\"scoreMaximum\":100,\"confirmed\":true"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000422033"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "invalid-input",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 120,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000422034"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000422035"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "conflict",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000422036"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000422037"
+      }
+    }
+  },
+  {
+    "route": "lti.scores.post",
+    "name": "second-factor-required",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-lti-0000000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "params": {
+        "assignmentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1ba1"
+      },
+      "body": {
+        "studentId": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b51",
+        "scoreGiven": 85,
+        "scoreMaximum": 100,
+        "confirmed": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000422038",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
     "route": "me.pins.get",
     "name": "nothing-pinned",
     "request": {
@@ -94521,7 +96590,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.396.0",
+        "apiVersion": "1.397.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -94537,7 +96606,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.396.0",
+        "apiVersion": "1.397.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

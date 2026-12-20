@@ -287,6 +287,12 @@ const ASSISTANT_MATCH_POST: Step = {
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
   },
 };
+const LTI_LINK: Step = {
+  path: "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/resource-link",
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { assignmentId: IDS.assignment },
+};
 const REPORT_EXCLUSION_POST: Step = {
   path: `/api/v1/works/${IDS.document}/report-exclusions`,
   as: "nastavnik",
@@ -3864,6 +3870,47 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
   },
   "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  "lti.login.get": { request: { path: "/api/v1/lti/login" } },
+  "lti.login.post": {
+    request: {
+      path: "/api/v1/lti/login",
+      body: "iss=https%3A%2F%2Flms.example.invalid&login_hint=x",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    },
+  },
+  "lti.launch.post": {
+    request: {
+      path: "/api/v1/lti/launch",
+      body: new URLSearchParams({ id_token: "a.b.c", state: newLink() }).toString(),
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    },
+  },
+  "lti.jwks.get": { request: { path: "/api/v1/lti/jwks" } },
+  "lti.launch-claim.post": {
+    request: { path: "/api/v1/lti/launch/claim", as: "nastavnik", method: "POST", headers: ORIGIN },
+  },
+  "lti.resource-link.post": { request: LTI_LINK },
+  "lti.deep-link.post": {
+    request: {
+      path: "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/deep-link",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { assignmentId: IDS.assignment },
+    },
+  },
+  "lti.scores.post": {
+    before: [LTI_LINK],
+    request: {
+      path: `/api/v1/lti/assignments/${IDS.assignment}/scores`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { studentId: IDS.student, scoreGiven: 8, scoreMaximum: 10, confirmed: true },
+    },
+  },
+  "lti.members.get": {
+    before: [LTI_LINK],
+    request: { path: `/api/v1/lti/assignments/${IDS.assignment}/members`, as: "nastavnik" },
+  },
   "work.report-exclusion-restore.post": {
     before: [REPORT_EXCLUSION_POST],
     request: {

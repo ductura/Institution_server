@@ -72,6 +72,9 @@ import {
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
+  createLti13RoutesFor,
+  lti13ConfigFrom,
+  lti13Problems,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createAutotyperFlagRouteFor,
@@ -429,6 +432,7 @@ const problems = [
     ? ["DUCTURA_EDGE_IP_KEY is not one or two keys of at least 32 bytes"]
     : []),
   ...totpKeyProblems(process.env),
+  ...lti13Problems(process.env),
 ];
 
 // 2. Databases. Building the registry opens nothing: server/database connects
@@ -443,6 +447,9 @@ const problems = [
 // One origin for the pipeline's check and for WebAuthn's client data and rpId
 // (DAN-840-3f1), so the two can never differ.
 const APP_ORIGIN = appOrigin(process.env);
+// LTI13-SRV: the registrations and the tool's key, from the secrets (§6); null keeps the tool off.
+const LTI13_CONFIG =
+  lti13Problems(process.env).length === 0 ? lti13ConfigFrom(process.env, APP_ORIGIN) : null;
 // Step 5 writes traffic.request through the log service into log_entry of the
 // logs database (ductus_logs_writer, the pool of metricSamples); the service
 // never throws and a request never waits for it (DAN-1536).
@@ -647,6 +654,8 @@ async function main(): Promise<void> {
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
       ...createReportExclusionRoutesFor(databases.main),
+      // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; off unless its three secrets are set.
+      ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),

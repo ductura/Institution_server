@@ -58,7 +58,10 @@ SET LOCAL ROLE ductus_identity;
 
 CREATE TABLE institution.lti_launch (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  institution_id uuid NOT NULL REFERENCES identity.institution (id),
+  -- The institution of the account that claimed it; none before (U1: no
+  -- function takes the institution from its caller, and a launch has no
+  -- caller until the claim).
+  institution_id uuid REFERENCES identity.institution (id),
   -- The attempt (startLaunch). The state itself never reaches the database.
   state_sha256 bytea NOT NULL UNIQUE CHECK (octet_length(state_sha256) = 32),
   nonce text NOT NULL CHECK (nonce ~ '^[A-Za-z0-9_-]{43}$'),
@@ -103,6 +106,7 @@ CREATE TABLE institution.lti_launch (
   CHECK (message_type IS DISTINCT FROM 'resource_link' OR resource_link_id IS NOT NULL),
   CHECK (message_type IS DISTINCT FROM 'deep_linking' OR deep_link_return_url IS NOT NULL),
   CHECK ((claimed_by IS NULL) = (claimed_at IS NULL)),
+  CHECK ((claimed_by IS NULL) = (institution_id IS NULL)),
   CHECK (claimed_at IS NULL OR verified_at IS NOT NULL),
   CHECK (deep_link_used_at IS NULL OR (claimed_at IS NOT NULL AND message_type = 'deep_linking'))
 );
@@ -197,10 +201,10 @@ BEGIN
       RETURN OLD;
     END IF;
   ELSIF TG_LEVEL = 'ROW' AND TG_OP = 'UPDATE' THEN
-    IF (NEW.id, NEW.institution_id, NEW.state_sha256, NEW.nonce, NEW.issuer, NEW.client_id,
+    IF (NEW.id, NEW.state_sha256, NEW.nonce, NEW.issuer, NEW.client_id,
         NEW.target_link_uri, NEW.created_at, NEW.expires_at)
        IS NOT DISTINCT FROM
-       (OLD.id, OLD.institution_id, OLD.state_sha256, OLD.nonce, OLD.issuer, OLD.client_id,
+       (OLD.id, OLD.state_sha256, OLD.nonce, OLD.issuer, OLD.client_id,
         OLD.target_link_uri, OLD.created_at, OLD.expires_at)
        AND (OLD.taken_at IS NULL OR NEW.taken_at IS NOT DISTINCT FROM OLD.taken_at)
        AND (OLD.verified_at IS NULL
@@ -213,7 +217,9 @@ BEGIN
                 OLD.platform_user_id, OLD.lti_role, OLD.context_id, OLD.context_title,
                 OLD.resource_link_id, OLD.deep_link_return_url, OLD.deep_link_data,
                 OLD.lineitem_url, OLD.memberships_url))
-       AND (OLD.claimed_at IS NULL OR (NEW.claimed_by, NEW.claimed_at) IS NOT DISTINCT FROM (OLD.claimed_by, OLD.claimed_at))
+       AND (OLD.claimed_at IS NULL
+            OR (NEW.claimed_by, NEW.claimed_at, NEW.institution_id)
+               IS NOT DISTINCT FROM (OLD.claimed_by, OLD.claimed_at, OLD.institution_id))
        AND (OLD.deep_link_used_at IS NULL OR NEW.deep_link_used_at IS NOT DISTINCT FROM OLD.deep_link_used_at) THEN
       RETURN NEW;
     END IF;
@@ -249,7 +255,7 @@ LANGUAGE sql IMMUTABLE SET search_path = '' AS $$ SELECT interval '1 hour' $$;
 
 -- No session: the server, after it found the registration (its configuration),
 -- keeps the attempt of a login initiation. Rows older than a day go here.
-CREATE FUNCTION app.lti_attempt_put(p_institution_id uuid, p_state_sha256 bytea, p_nonce text,
+CREATE FUNCTION app.lti_attempt_put(p_state_sha256 bytea, p_nonce text,
   p_issuer text, p_client_id text, p_target_link_uri text)
 RETURNS timestamptz
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -257,17 +263,16 @@ AS $$
 DECLARE
   v_expires timestamptz := statement_timestamp() + institution.lti_attempt_lifetime();
 BEGIN
-  IF p_institution_id IS NULL OR p_state_sha256 IS NULL OR octet_length(p_state_sha256) <> 32
+  IF p_state_sha256 IS NULL OR octet_length(p_state_sha256) <> 32
      OR p_nonce IS NULL OR p_nonce !~ '^[A-Za-z0-9_-]{43}$'
      OR p_issuer IS NULL OR char_length(p_issuer) NOT BETWEEN 1 AND 2048
      OR p_client_id IS NULL OR char_length(p_client_id) NOT BETWEEN 1 AND 255
-     OR p_target_link_uri IS NULL OR char_length(p_target_link_uri) NOT BETWEEN 1 AND 2048
-     OR NOT EXISTS (SELECT 1 FROM identity.institution i WHERE i.id = p_institution_id) THEN
+     OR p_target_link_uri IS NULL OR char_length(p_target_link_uri) NOT BETWEEN 1 AND 2048 THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   DELETE FROM institution.lti_launch l WHERE l.created_at < statement_timestamp() - interval '1 day';
-  INSERT INTO institution.lti_launch (institution_id, state_sha256, nonce, issuer, client_id, target_link_uri, expires_at)
-  VALUES (p_institution_id, p_state_sha256, p_nonce, p_issuer, p_client_id, p_target_link_uri, v_expires);
+  INSERT INTO institution.lti_launch (state_sha256, nonce, issuer, client_id, target_link_uri, expires_at)
+  VALUES (p_state_sha256, p_nonce, p_issuer, p_client_id, p_target_link_uri, v_expires);
   RETURN v_expires;
 END
 $$;
@@ -275,7 +280,7 @@ $$;
 -- No session: takes the attempt behind a state once. A second take, an unknown
 -- or an expired state answers no row.
 CREATE FUNCTION app.lti_attempt_take(p_state_sha256 bytea)
-RETURNS TABLE (institution_id uuid, nonce text, issuer text, client_id text, target_link_uri text, expires_at timestamptz)
+RETURNS TABLE (nonce text, issuer text, client_id text, target_link_uri text, expires_at timestamptz)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
@@ -285,7 +290,7 @@ BEGIN
   RETURN QUERY
   UPDATE institution.lti_launch l SET taken_at = statement_timestamp()
    WHERE l.state_sha256 = p_state_sha256 AND l.taken_at IS NULL AND l.expires_at > statement_timestamp()
-  RETURNING l.institution_id, l.nonce, l.issuer, l.client_id, l.target_link_uri, l.expires_at;
+  RETURNING l.nonce, l.issuer, l.client_id, l.target_link_uri, l.expires_at;
 END
 $$;
 
@@ -357,14 +362,17 @@ END
 $$;
 
 -- The signed-in account claims the verified launch behind a handle, within ten
--- minutes of its verification and only at its own institution. The platform's
+-- minutes of its verification; the launch takes the account's institution. The
+-- answer names the registration (issuer, clientId) and the institution's slug,
+-- so the server keeps a registration to its own institution: it rolls the claim
+-- back when they differ (U1: the institution is never a parameter). The platform's
 -- user id is linked to the account here, once; a user id linked to another
 -- account, or an account linked to another user id of the same issuer, is
 -- ZD409. Claiming the same launch again as the same account answers the same.
--- The answer: {launch_id, message_type, lti_role, context_title,
--- assignment_id, suggested_assignment_id}: assignment_id the assignment the
+-- The answer: {launchId, issuer, clientId, institutionSlug, messageType,
+-- ltiRole, contextTitle, assignmentId, suggestedAssignmentId}: assignmentId the assignment the
 -- resource link is linked to, only when the caller has a relation to it;
--- suggested_assignment_id the assignment named in the target (?assignment=),
+-- suggestedAssignmentId the assignment named in the target (?assignment=),
 -- only when the caller teaches it.
 CREATE FUNCTION app.lti_launch_claim(p_handle_sha256 bytea)
 RETURNS jsonb
@@ -382,9 +390,10 @@ BEGIN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   SELECT * INTO v_launch FROM institution.lti_launch l
-   WHERE l.handle_sha256 = p_handle_sha256 AND l.institution_id = v_actor.institution_id
+   WHERE l.handle_sha256 = p_handle_sha256
      AND l.verified_at > statement_timestamp() - institution.lti_claim_window()
-     AND (l.claimed_by IS NULL OR l.claimed_by = v_actor.user_id)
+     AND (l.claimed_by IS NULL
+          OR (l.claimed_by = v_actor.user_id AND l.institution_id = v_actor.institution_id))
    FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
@@ -401,7 +410,8 @@ BEGIN
   END IF;
 
   IF v_launch.claimed_by IS NULL THEN
-    UPDATE institution.lti_launch SET claimed_by = v_actor.user_id, claimed_at = statement_timestamp()
+    UPDATE institution.lti_launch
+       SET claimed_by = v_actor.user_id, claimed_at = statement_timestamp(), institution_id = v_actor.institution_id
      WHERE id = v_launch.id;
   END IF;
 
@@ -421,19 +431,22 @@ BEGIN
   END IF;
 
   RETURN jsonb_build_object(
-    'launch_id', v_launch.id,
-    'message_type', v_launch.message_type,
-    'lti_role', v_launch.lti_role,
-    'context_title', v_launch.context_title,
-    'assignment_id', v_assignment,
-    'suggested_assignment_id', v_suggested);
+    'launchId', v_launch.id,
+    'issuer', v_launch.issuer,
+    'clientId', v_launch.client_id,
+    'institutionSlug', (SELECT i.slug FROM identity.institution i WHERE i.id = v_actor.institution_id),
+    'messageType', v_launch.message_type,
+    'ltiRole', v_launch.lti_role,
+    'contextTitle', v_launch.context_title,
+    'assignmentId', v_assignment,
+    'suggestedAssignmentId', v_suggested);
 END
 $$;
 
 -- A teacher of the assignment links the resource link of their own resource
 -- link launch to it (the launch claims the teacher role, at most an hour since
 -- the claim). A link to another assignment is rewritten only by a teacher of
--- that assignment too (ZD409 otherwise). The answer: {assignment_id, scores,
+-- that assignment too (ZD409 otherwise). The answer: {assignmentId, scores,
 -- members}: whether the platform named a line item and a membership list.
 CREATE FUNCTION app.lti_link_resource(p_launch_id uuid, p_assignment_id uuid)
 RETURNS jsonb
@@ -472,14 +485,14 @@ BEGIN
         lineitem_url = EXCLUDED.lineitem_url, memberships_url = EXCLUDED.memberships_url,
         linked_by = EXCLUDED.linked_by, linked_at = statement_timestamp();
   RETURN jsonb_build_object(
-    'assignment_id', p_assignment_id,
+    'assignmentId', p_assignment_id,
     'scores', v_launch.lineitem_url IS NOT NULL,
     'members', v_launch.memberships_url IS NOT NULL);
 END
 $$;
 
 -- A teacher of the assignment answers the Deep Linking request of their own
--- launch, once. The answer: {issuer, client_id, deployment_id, return_url,
+-- launch, once. The answer: {issuer, clientId, deploymentId, returnUrl,
 -- data, title}: what the signed response needs; title the assignment's.
 CREATE FUNCTION app.lti_deep_link_target(p_launch_id uuid, p_assignment_id uuid)
 RETURNS jsonb
@@ -509,17 +522,17 @@ BEGIN
   UPDATE institution.lti_launch SET deep_link_used_at = statement_timestamp() WHERE id = v_launch.id;
   RETURN jsonb_build_object(
     'issuer', v_launch.issuer,
-    'client_id', v_launch.client_id,
-    'deployment_id', v_launch.deployment_id,
-    'return_url', v_launch.deep_link_return_url,
+    'clientId', v_launch.client_id,
+    'deploymentId', v_launch.deployment_id,
+    'returnUrl', v_launch.deep_link_return_url,
     'data', v_launch.deep_link_data,
     'title', coalesce(v_title, 'Ductura'));
 END
 $$;
 
 -- A teacher of the assignment sends a score of an open student of its course:
--- the answer is the list of targets [{issuer, client_id, lineitem_url,
--- platform_user_id}], one per resource link of the assignment with a line item
+-- the answer is the list of targets [{issuer, clientId, lineitemUrl,
+-- platformUserId}], one per resource link of the assignment with a line item
 -- whose platform knows the student (an account link of its issuer). With at
 -- least one target the audit event is written; the server sends in the same
 -- transaction and rolls it back if a platform refuses. No score reaches the
@@ -547,9 +560,9 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  SELECT coalesce(jsonb_agg(jsonb_build_object('issuer', t.issuer, 'client_id', t.client_id,
-                                               'lineitem_url', t.lineitem_url,
-                                               'platform_user_id', t.platform_user_id)
+  SELECT coalesce(jsonb_agg(jsonb_build_object('issuer', t.issuer, 'clientId', t.client_id,
+                                               'lineitemUrl', t.lineitem_url,
+                                               'platformUserId', t.platform_user_id)
                             ORDER BY t.linked_at, t.id), '[]'::jsonb)
     INTO v_targets
     FROM (SELECT r.id, r.issuer, r.client_id, r.lineitem_url, r.linked_at, k.platform_user_id
@@ -568,7 +581,7 @@ $$;
 
 -- A teacher of the assignment reads the membership list of its most recently
 -- linked resource link that named one. The answer, null when there is none:
--- {issuer, client_id, memberships_url, linked: [{platform_user_id, student_id}]}:
+-- {issuer, clientId, membershipsUrl, linked: [{platformUserId, studentId}]}:
 -- linked the platform user ids of open students of the course linked to their
 -- account at that issuer.
 CREATE FUNCTION app.lti_members_target(p_assignment_id uuid)
@@ -597,10 +610,10 @@ BEGIN
   END IF;
   RETURN jsonb_build_object(
     'issuer', v_link.issuer,
-    'client_id', v_link.client_id,
-    'memberships_url', v_link.memberships_url,
-    'linked', (SELECT coalesce(jsonb_agg(jsonb_build_object('platform_user_id', k.platform_user_id,
-                                                            'student_id', k.user_id)
+    'clientId', v_link.client_id,
+    'membershipsUrl', v_link.memberships_url,
+    'linked', (SELECT coalesce(jsonb_agg(jsonb_build_object('platformUserId', k.platform_user_id,
+                                                            'studentId', k.user_id)
                                          ORDER BY k.platform_user_id), '[]'::jsonb)
                  FROM institution.lti_account_link k
                  JOIN institution.assignment a ON a.id = p_assignment_id
@@ -617,7 +630,7 @@ REVOKE ALL ON FUNCTION institution.lti_attempt_lifetime() FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.lti_claim_window() FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.lti_teacher_window() FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.lti_teacher_launch(uuid, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION app.lti_attempt_put(uuid, bytea, text, text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.lti_attempt_put(bytea, text, text, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_attempt_take(bytea) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_launch_record(bytea, bytea, jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_launch_claim(bytea) FROM PUBLIC;
@@ -625,7 +638,7 @@ REVOKE ALL ON FUNCTION app.lti_link_resource(uuid, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_deep_link_target(uuid, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_score_send(uuid, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_members_target(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.lti_attempt_put(uuid, bytea, text, text, text, text) TO ductus_app;
+GRANT EXECUTE ON FUNCTION app.lti_attempt_put(bytea, text, text, text, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_attempt_take(bytea) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_launch_record(bytea, bytea, jsonb) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_launch_claim(bytea) TO ductus_app;
@@ -648,7 +661,7 @@ DROP FUNCTION app.lti_launch_claim(bytea);
 DROP FUNCTION institution.lti_teacher_launch(uuid, text);
 DROP FUNCTION app.lti_launch_record(bytea, bytea, jsonb);
 DROP FUNCTION app.lti_attempt_take(bytea);
-DROP FUNCTION app.lti_attempt_put(uuid, bytea, text, text, text, text);
+DROP FUNCTION app.lti_attempt_put(bytea, text, text, text, text);
 DROP FUNCTION institution.lti_teacher_window();
 DROP FUNCTION institution.lti_claim_window();
 DROP FUNCTION institution.lti_attempt_lifetime();

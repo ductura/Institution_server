@@ -5815,7 +5815,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-N-ISVU-OCJ-SRV: every actor and case is in 345-isvu-grade-export.sql.
   ('app.isvu_grade_export_preview(uuid,uuid,uuid[])'), ('app.isvu_grade_export_confirm(uuid,uuid,uuid,integer)'),
   -- LTI13-SRV: every actor and case is in 422-lti13-tool.sql.
-  ('app.lti_attempt_put(uuid,bytea,text,text,text,text)'), ('app.lti_attempt_take(bytea)'),
+  ('app.lti_attempt_put(bytea,text,text,text,text)'), ('app.lti_attempt_take(bytea)'),
   ('app.lti_launch_record(bytea,bytea,jsonb)'), ('app.lti_launch_claim(bytea)'),
   ('app.lti_link_resource(uuid,uuid)'), ('app.lti_deep_link_target(uuid,uuid)'),
   ('app.lti_score_send(uuid,uuid)'), ('app.lti_members_target(uuid)'),

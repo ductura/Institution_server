@@ -183,6 +183,10 @@ const ENV_NAMES = [
   "FAKE_OIDC_ACCOUNTS_FILE",
   // The local test TOTP key of `pnpm lokalno` (LOK-SRV-TOTP-KLJUC, server/session/totp.ts).
   "DUCTURA_TOTP_KEY",
+  // LTI13-SRV: the LTI 1.3 tool's registrations and key (server/http/lti13/config.ts).
+  "DUCTURA_LTI13_PLATFORMS",
+  "DUCTURA_LTI13_TOOL_KEY",
+  "DUCTURA_LTI13_TOOL_KEY_ID",
   // `pnpm stog:gore` (INT-01, scripts/lokalno/stog-config.ts): its settings and
   // what the Next.js front reads.
   "STOG_FRONT_DIR",
@@ -367,6 +371,13 @@ const LTI13_NAMES = [
   "context_memberships_url",
   "deep_link_return_url",
   "user_id",
+  // The parameters of a third-party initiated login and of a form_post launch.
+  "client_id",
+  "id_token",
+  "login_hint",
+  "lti_deployment_id",
+  "lti_message_hint",
+  "target_link_uri",
 ];
 // S-0.19 (DAN-732): names in server/external/storage, ported from Ductus
 // src/adapters/evidence at d52a92c3 with the same assertions. Only in that
@@ -571,7 +582,11 @@ export default defineConfig(
     },
   },
   {
-    files: ["server/external/lti13/**/*.ts"],
+    files: [
+      "server/external/lti13/**/*.ts",
+      "server/http/lti13/**/*.ts",
+      "server/contracts/routes/lti13.ts",
+    ],
     rules: { "@typescript-eslint/naming-convention": namingConvention(LTI13_NAMES, []) },
   },
   {

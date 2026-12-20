@@ -14,13 +14,13 @@ Strana alata u LTI 1.3 (Advantage) za Merlin i Moodle (LTI13-SRV). Bez mreže os
 
 Pretpostavke: **launch nikad ne otvara sesiju** (D-09: studenti se prijavljuju samo kroz AAI@EduHr; C-23: pristup nastaje iz odnosa, ne iz uloge koju platforma tvrdi). `ltiRole` je podatak za prikaz nakon prijave, a token koji tvrdi i nastavnika i studenta je `other`. `platformUserId` je neprozirna vrijednost vezana uz `iss`, nikad ključ računa.
 
-Nije u ovom području (slijedi): HTTP rute i ugovor, tablice (registracije, pokušaji, veza kolegij ↔ kontekst platforme, veza korisnik ↔ `sub`), ključ alata iz tajni (§6: postavljanje na stagingu uz Daniela) i postavka ustanove za registracije.
+Nije u ovom području: HTTP rute (`server/http/lti13`), tablice i RPC-i (`server/database/lti13`, migracija `20261226140000`), registracije i ključ alata iz tajni (`server/http/lti13/config.ts`, §6). Ugovor: `docs/contracts/lti13-v1.md`.
 
 Testovi: `lti13.test.ts` (lažna platforma s RSA ključevima, negativni slučajevi po provjeri).
 
 ## Tko ga zove
 
-Za sada nitko; montira ga `server/http` u sljedećem koraku zadatka.
+`server/http/lti13` (montirano u `server/server.ts`).
 
 ## Koje podatke dira
 
@@ -28,7 +28,7 @@ Samo ono što platforma šalje u tokenu: `sub` platforme, id kontekstnog kolegij
 
 ## Što izvozi
 
-Vidi `index.ts`: `startLaunch`, `finishLaunch`, `buildDeepLinkingResponse`, `postScore`, `listMembers`, `requestAccessToken`, `createPlatformKeySource`, `createLocalSigner` (samo testovi i lokalno), `toolJwks`, `assertRegistration`, `Lti13Error` i tipovi.
+Vidi `index.ts`: `startLaunch`, `finishLaunch`, `buildDeepLinkingResponse`, `postScore`, `listMembers`, `requestAccessToken`, `createPlatformKeySource`, `createLocalSigner` (ključ iz tajne poslužitelja ili testa), `toolJwks`, `assertRegistration`, `Lti13Error` i tipovi.
 
 ## Što ne smije uvoziti
 

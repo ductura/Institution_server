@@ -44,6 +44,7 @@ import {
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
+  createLti13RoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
   createInterviewQuestionSuggestionRoutesFor,
@@ -302,6 +303,7 @@ import {
   createWorkAccommodationRoutesFor,
   ADDIN_ROUTES,
   CSP_REPORT_ROUTES,
+  LTI_PLATFORM_ROUTES,
 } from "../../server/http/index.ts";
 import { checkEvent } from "../../server/log/index.ts";
 import { newSessionToken, sessionTokenFromCookie } from "../../server/session/index.ts";
@@ -708,6 +710,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createOriginCompositionRoutesFor", () => createOriginCompositionRoutesFor(STAND_IN)],
   ["createAssistantMatchRoutesFor", () => createAssistantMatchRoutesFor(STAND_IN)],
   ["createReportExclusionRoutesFor", () => createReportExclusionRoutesFor(STAND_IN)],
+  ["createLti13RoutesFor", () => createLti13RoutesFor(STAND_IN, { config: null })],
   ["createAiTransferRoutesFor", () => createAiTransferRoutesFor(STAND_IN)],
   ["createInputRhythmRoutesFor", () => createInputRhythmRoutesFor(STAND_IN)],
   ["createAutotyperFlagRouteFor", () => [createAutotyperFlagRouteFor(STAND_IN)]],
@@ -1256,7 +1259,12 @@ describe("answerable, for every route of the inventory", () => {
       }
       const own = onPath.find((r) => r.method === method);
       const declared = new Set(own === undefined ? [405] : declaredOf(own));
-      const step7 = !SAFE.includes(method) && !(provider && method === route.method);
+      // An LTI platform's two posts (LTI13-SRV) by method and path: POST /api/v1/lti/login
+      // shares its path with the GET of lti.login.get.
+      const step7 =
+        !SAFE.includes(method) &&
+        !(provider && method === route.method) &&
+        !LTI_PLATFORM_ROUTES.has(`${method} ${route.path}`);
       for (let status = 100; status < 600; status += 1) {
         const want =
           declared.has(status) ||
