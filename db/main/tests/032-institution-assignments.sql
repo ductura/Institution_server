@@ -450,6 +450,8 @@ ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_
 ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
 -- The trail of anonymous grading (ANON-OCJENJIVANJE-SRV) references the assignment; it is append only.
 ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
+-- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
+ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',

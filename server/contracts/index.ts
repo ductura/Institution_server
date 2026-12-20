@@ -893,6 +893,7 @@ export {
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
+  RubricChangeNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,

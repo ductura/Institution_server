@@ -1,4 +1,4 @@
--- ANON-OCJENJIVANJE-SRV (20261225600000): anonymous grading of an assignment. Only the course
+-- ANON-OCJENJIVANJE-SRV (20261226010000): anonymous grading of an assignment. Only the course
 -- teacher turns it on or off, only before any work is submitted; a seminar group teacher of the
 -- course reads the state; the course teacher reveals the names once every submitted work has a
 -- published grade, and the trail keeps who and when. collaboration.anonymous_grading_hides is
