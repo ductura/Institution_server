@@ -104377,7 +104377,8 @@
           {
             "key": "notifications.email.rokovi",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104386,7 +104387,8 @@
           {
             "key": "notifications.email.komentari",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104395,7 +104397,8 @@
           {
             "key": "notifications.email.predaje",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104404,7 +104407,8 @@
           {
             "key": "notifications.email.poruke",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104413,7 +104417,8 @@
           {
             "key": "notifications.email.mentorstvo",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104422,7 +104427,8 @@
           {
             "key": "notifications.email.ustanova",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104431,7 +104437,8 @@
           {
             "key": "notifications.email.sustav",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104440,7 +104447,8 @@
           {
             "key": "notifications.push.rokovi",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104449,7 +104457,8 @@
           {
             "key": "notifications.push.komentari",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104458,7 +104467,8 @@
           {
             "key": "notifications.push.predaje",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104467,7 +104477,8 @@
           {
             "key": "notifications.push.poruke",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104476,7 +104487,8 @@
           {
             "key": "notifications.push.mentorstvo",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104485,7 +104497,8 @@
           {
             "key": "notifications.push.ustanova",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104494,7 +104507,8 @@
           {
             "key": "notifications.push.sustav",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104594,7 +104608,8 @@
           {
             "key": "display.theme",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "enum",
             "default": "system",
@@ -104803,7 +104818,8 @@
           {
             "key": "locale.time_zone",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "enum",
             "default": "Europe/Zagreb",
@@ -104961,7 +104977,8 @@
           {
             "key": "sound.enabled",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -105066,7 +105083,8 @@
           {
             "key": "messages.allow_from",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "enum",
             "default": "institution",
