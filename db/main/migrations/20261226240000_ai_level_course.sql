@@ -125,8 +125,13 @@ $$;
 CREATE TRIGGER assignment_level_declaration BEFORE INSERT ON institution.assignment
   FOR EACH ROW EXECUTE FUNCTION institution.assignment_level_declaration();
 
+-- The only caller is this server, which ships with the new signatures; each
+-- function is recreated below with p_ai_level_key DEFAULT NULL and the same grants.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION institution.create_course(text, text, text);
+-- squawk-ignore ban-drop-function
 DROP FUNCTION institution.teacher_open_course(text, text, text);
+-- squawk-ignore ban-drop-function
 DROP FUNCTION institution.admin_create_course(text, text, text, uuid);
 
 CREATE FUNCTION institution.create_course(
