@@ -68,7 +68,7 @@ Nastavnik može uključiti pregled recenzija slanjem `moderated: true` pri prvom
 
 Obje nove operacije slanja vraćaju `201 {reviewId}`. Obrazloženja i odgovori mjere se u Unicodeovim točkama koda.
 
-### Kalibracija i korisnost recenzije (API 1.394.0)
+### Kalibracija i korisnost recenzije (API 1.395.0)
 
 Dopuna kruga (V19-KALIBRACIJA-SRV; uzori: Peerceptiv, Kritik, Eli Review). Nema AI postotka, detektora, zbroja, prosjeka ni poretka; ništa ne ulazi u ocjenu ni izvoz, ne blokira i ne sankcionira.
 

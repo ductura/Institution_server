@@ -2790,6 +2790,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
+  "student.process-portfolio.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: "/api/v1/student/process-portfolio",
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { assignmentIds: [IDS.assignment] },
+    },
+  },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
     before: SUBMIT_STEPS,
