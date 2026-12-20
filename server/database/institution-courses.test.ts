@@ -173,7 +173,7 @@ describe("issueEnrollmentCode success", () => {
 });
 
 // DAN-852-2b: createCourse and revokeEnrollmentCode over the same call.
-const COURSE_SQL = "SELECT institution.create_course($1, $2, $3) AS id";
+const COURSE_SQL = "SELECT institution.create_course($1, $2, $3, $4::text) AS id";
 const REVOKE_SQL = "SELECT institution.revoke_enrollment_code($1) AS revoked";
 const BODY = {
   name: "Izmišljeni kolegij",
@@ -242,9 +242,22 @@ describe("createCourse", () => {
       const { result, calls } = create({ rows: [{ id }] });
       expect(await result).toEqual({ status: "created", id });
       expect(calls.queries).toEqual([
-        { text: COURSE_SQL, values: [BODY.name, BODY.academicYear, BODY.aiPolicy], token: TOKEN },
+        {
+          text: COURSE_SQL,
+          values: [BODY.name, BODY.academicYear, BODY.aiPolicy, null],
+          token: TOKEN,
+        },
       ]);
     }
+  });
+
+  it("AI-RAZINE-KOLEGIJ-SRV: passes the level, NULL when absent", async () => {
+    const p = port({ rows: [{ id: NEW_ID }] });
+    const body = { ...BODY, aiLevelKey: "jezik-uz-izjavu" };
+    expect(await p.courses.createCourse(TOKEN, body)).toEqual({ status: "created", id: NEW_ID });
+    expect(p.calls.queries).toEqual([
+      { text: COURSE_SQL, values: [...Object.values(BODY), "jezik-uz-izjavu"], token: TOKEN },
+    ]);
   });
 });
 

@@ -8,7 +8,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
 import type { Handlers } from "./server.ts";
-import { courseTeachers, type State } from "./state.ts";
+import { courseLevelOf, courseTeachers, type State } from "./state.ts";
 
 type Opening = {
   readonly courseId: string;
@@ -60,6 +60,7 @@ export const COURSE_OPENINGS_HANDLERS: Handlers = {
   "teacher.course-openings.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("teacher")) return { error: "forbidden" };
+    if (courseLevelOf(body.aiPolicy, body.aiLevelKey) === null) return { error: "invalid_input" };
     const openings = openingsOf(state);
     const wanted = readName(body.name);
     // A course merged away stands for the course it was merged into, as in the database.
@@ -104,6 +105,7 @@ export const COURSE_OPENINGS_HANDLERS: Handlers = {
       name: body.name,
       academicYear: body.academicYear,
       aiPolicy: body.aiPolicy,
+      ...(body.aiLevelKey === undefined ? {} : { aiLevelKey: body.aiLevelKey }),
       holderId: account.id,
       createdBy: account.id,
       studentIds: [],
