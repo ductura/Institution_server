@@ -5368,6 +5368,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { revision: 0, state: "{}", scope: fakeJournalScope(IDS.teacher) },
     },
   },
+  // STUDIO-UGR-S7: the student's private notebook on her own work.
+  "student.studio.get": {
+    request: { path: `/api/v1/works/${IDS.document}/studio`, as: "student" },
+  },
+  "student.studio.put": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/studio`,
+      as: "student",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { revision: 0, state: "{}", scope: fakeJournalScope(IDS.student) },
+    },
+  },
   "teacher.private-notes.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/private-notes`, as: "nastavnik" },
   },

@@ -2962,6 +2962,20 @@ export type Operations = {
     success: { status: 201; body: { "id": string; "page": string; "note": string | null; "imagePath": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_input";
   };
+  "student.studio.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number; "state": string; "scope": string }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.studio.put": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "revision": number; "state": string; "scope": string };
+    success: { status: 200; body: { "revision": number; "state": string; "scope": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
+  };
   "student.submission-confirmation-code.get": {
     params: { "assignmentId": string };
     query: undefined;

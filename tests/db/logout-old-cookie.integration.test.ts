@@ -278,6 +278,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
@@ -3567,6 +3568,19 @@ const SESSION_ROUTES = {
     body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
     live: 404,
   },
+  // STUDIO-UGR-S7: the live student has no such work, so both answer 404.
+  "student.studio.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.studio.put": {
+    method: "PUT",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
+    live: 404,
+  },
   "teacher.private-notes.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
@@ -5688,6 +5702,7 @@ const FACTORIES = [
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
   "createTeacherStudioRoutesFor",
+  "createStudentStudioRoutesFor",
   "createStudioExchangeRoutesFor",
   "createStudioAssessmentRoutesFor",
   "createTeacherReadingProgressRoutesFor",
@@ -5974,6 +5989,7 @@ const MOUNTED = [
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
   ...createTeacherStudioRoutesFor(databases.main),
+  ...createStudentStudioRoutesFor(databases.main),
   ...createStudioExchangeRoutesFor(databases.main),
   ...createStudioAssessmentRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),

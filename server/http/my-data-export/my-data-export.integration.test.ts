@@ -83,6 +83,15 @@ const CONTENTS: MyDataContents = {
       body: '<script>alert("izmisljeno")</script> & poruka',
     },
   ],
+  // STUDIO-UGR-S7 (T8): the student's notebook travels in the JSON as saved.
+  studioNotebooks: [
+    {
+      documentId: "doc-a",
+      assignmentId: "00000000-0000-4000-8000-0000000004a1",
+      revision: 2,
+      state: '{ "dnevnik": ["Suziti temu"] }',
+    },
+  ],
 };
 
 let running: Running | undefined;

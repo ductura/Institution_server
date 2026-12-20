@@ -111,6 +111,7 @@ import {
   teacherWorkingCriteriaRoutes,
   teacherPrivateNotesRoutes,
   teacherStudioRoutes,
+  studentStudioRoutes,
   studioExchangeRoutes,
   studioAssessmentRoutes,
   workDefenceRoutes,
@@ -290,6 +291,7 @@ export {
   teacherPrivateNotesPut,
 } from "./routes/index.ts";
 export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
+export { studentStudioGet, studentStudioPut } from "./routes/index.ts";
 export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
 export { studioAssessmentsGet, studioAssessmentsPost } from "./routes/index.ts";
 export {
@@ -1138,6 +1140,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
+  ...studentStudioRoutes,
   ...studioExchangeRoutes,
   ...studioAssessmentRoutes,
   ...workDefenceRoutes,

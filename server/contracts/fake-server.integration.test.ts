@@ -335,7 +335,8 @@ describe("fake server over HTTP", () => {
     // IZVJ-UKLONI-IZVOR-SRV: work.report-exclusions.post and work.report-exclusion-restore.post five each.
     // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: institution.course-rollout.put and .delete five each.
     // SRV-V19-KALIBRACIJA-SRV: peer-review.calibration-sample.post, student.peer-review-calibration-rating.post and student.peer-review-usefulness.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1890);
+    // STUDIO-UGR-S7: student.studio.put five.
+    expect(VECTORS.length - overHttp.length).toBe(1895);
     expect(
       VECTORS.filter(
         (v) =>
