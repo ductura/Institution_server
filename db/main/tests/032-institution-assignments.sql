@@ -362,6 +362,8 @@ ALTER TABLE evidence.submission_acceptance DISABLE TRIGGER evidence_submission_a
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.studio_import DISABLE TRIGGER studio_import_immutable;
+ALTER TABLE collaboration.studio_import_block DISABLE TRIGGER studio_import_block_immutable;
 -- The versions of a milestone (PROC-KT-SRV) reference the assignment and its milestones; append only.
 ALTER TABLE collaboration.milestone_version DISABLE TRIGGER milestone_version_no_truncate;
 ALTER TABLE collaboration.milestone_version_confirmation DISABLE TRIGGER milestone_version_confirmation_no_truncate;
@@ -511,6 +513,8 @@ ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncat
 ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.studio_import ENABLE TRIGGER studio_import_immutable;
+ALTER TABLE collaboration.studio_import_block ENABLE TRIGGER studio_import_block_immutable;
 ALTER TABLE collaboration.milestone_version ENABLE TRIGGER milestone_version_no_truncate;
 ALTER TABLE collaboration.milestone_version_confirmation ENABLE TRIGGER milestone_version_confirmation_no_truncate;
 ALTER TABLE collaboration.milestone_version_share ENABLE TRIGGER milestone_version_share_no_truncate;
