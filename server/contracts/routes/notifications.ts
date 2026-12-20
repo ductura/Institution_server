@@ -228,6 +228,27 @@ export const DeadlineRequestNotificationsPage = closed({
   notifications: Type.Array(DeadlineRequestNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
+// RUBRIKA-STATISTIKA-SRV: rubric_changed (the student of a work with a published assessment is told
+// that the rubric of the assignment was changed after grading). Not in notifications.list.get nor in
+// NOTIFICATION_KINDS(_ALL) (a wider enum breaks clients): its own list. Identifiers only: the
+// assignment and the change; the criteria are read with student.assignment-rubric-changes.get.
+const RubricChangeNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("rubric_changed"),
+  /** The assignment; it carries no access to it. */
+  targetId: NotificationId,
+  /** The change in the record of the rubric. */
+  changeId: NotificationId,
+  /** The version of the rubric the change made. */
+  toVersion: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const RubricChangeNotificationsPage = closed({
+  notifications: Type.Array(RubricChangeNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
 // NF-A-OBAVIJEST-SRV (Ductus#2071): an administrator's announcement to the whole institution or to
 // part of it. Text only (no attachment), at most INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT an institution
 // in 24 hours; the audience is computed from membership, never from a list of addresses. The kind
@@ -474,6 +495,26 @@ export const notificationsDeadlineRequestsGet = defineRoute({
       status: 200,
       description: "one page of notifications",
       body: DeadlineRequestNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsRubricChangesGet = defineRoute({
+  id: "notifications.rubric-changes.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/rubric-changes",
+  inventory: "app/api/notifications/rubric-changes/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that the rubric of an assignment was changed after grading, newest first: each with the assignment, the change and the version it made; never a criterion, a mark or a name (read the change with student.assignment-rubric-changes.get). Only a student whose work in the assignment has a published assessment is told, and only while they are a student of it. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: RubricChangeNotificationsPage,
       headers: ["cache-control"],
     },
   ],
@@ -801,6 +842,7 @@ export const notificationsRoutes = [
   notificationsMutedKindsAllPut,
   notificationsRetentionWarningsGet,
   notificationsDeadlineRequestsGet,
+  notificationsRubricChangesGet,
   notificationsInstitutionAnnouncementsGet,
   institutionAnnouncementPost,
   notificationsDigestGet,
