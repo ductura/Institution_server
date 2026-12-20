@@ -1,12 +1,12 @@
 # AI razine fakulteta v1
 
-**Status: novi sloj baze, bez rute.** AI-RAZINE-FAKULTET-SRV, `Risk: critical`. Izvor: Danielova odluka od 18. 12. 2026. da fakultet sam definira svoje AI razine i orkestratorov nalog s potvrdom pitanja P1–P4 od 20. 12. 2026.
+**Status: prvi korak spojen; treći korak (§7) u ovom PR-u, uz vlasnikove odluke D1 i D2 od 20. 12. 2026.** AI-RAZINE-FAKULTET-SRV i AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Izvor: Danielova odluka od 18. 12. 2026. da fakultet sam definira svoje AI razine i orkestratorov nalog s potvrdom pitanja P1–P4 od 20. 12. 2026.
 
 Zadatak ide u tri koraka, svaki u svom PR-u:
 
 1. **AI-RAZINE-FAKULTET-SRV (ovaj dokument):** tablica, trag promjena, RPC-ovi i pgTAP.
 2. **AI-RAZINE-FAKULTET-RUTE-SRV:** HTTP rute, port i zapis u dnevnik radnji administratora.
-3. **AI-RAZINE-KOLEGIJ-SRV:** kolegij bira razinu pri stvaranju, na sva tri puta stvaranja.
+3. **AI-RAZINE-KOLEGIJ-SRV:** kolegij bira razinu pri stvaranju, na sva tri puta stvaranja. Opis je u §7.
 
 Migracija: `db/main/migrations/20261226100000_faculty_ai_level.sql`. Testovi: `db/main/tests/421-faculty-ai-level.sql`.
 
@@ -102,7 +102,53 @@ Oblik HTTP odgovora (camelCase, isti nazivi polja) određuje drugi korak, uz ova
 ## 6. Izvan ovog koraka
 
 - HTTP rute i dnevnik administratora (drugi korak).
-- Izbor razine pri stvaranju kolegija, stupac na kolegiju i prikaz postojećih kolegija kao razine predloška (treći korak).
+- Izbor razine pri stvaranju kolegija, stupac na kolegiju i prikaz postojećih kolegija kao razine predloška (treći korak, §7).
 - Promjena razine postojećeg kolegija: zaseban zadatak (P1 b).
 - Provedba zastavica Lekte i AI teksta uz deklaraciju: zaseban zadatak.
 - Sužavanje kolegija razinom (AI-RAZINA-SUZI-KOLEGIJ-SRV) ovisi o trećem koraku.
+
+## 7. Korak 3: razina kolegija
+
+AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Migracija: `db/main/migrations/20261226240000_ai_level_course.sql`. Testovi: `db/main/tests/424-ai-level-course.sql` i testovi rukovatelja i portova u `server/`.
+
+### 7.1 Vlasnikove odluke (Daniel, 20. 12. 2026., potvrđeno)
+
+- **D1: izbor razine nije obvezan.** Sva tri puta stvaranja kolegija dobivaju neobvezno polje `aiLevelKey`. Bez njega kolegij ima samo `ai_policy` i čita se kao razina predloška istog ključa (P2), kao i svaki postojeći kolegij. Stari klijenti rade nepromijenjeno.
+- **D2: razina određuje kolegij i zadanu deklaraciju.** Razina određuje `ai_policy` kolegija. Njezin `declaration_required` postaje zadana vrijednost `declaration_required` **novih** zadataka tog kolegija; izričita vrijednost ima prednost. Svrhe i ostale zastavice i dalje se ne provode (P4, D-175: razina ne sužava kolegij).
+
+### 7.2 Baza
+
+- **Stupac** `institution.course.ai_level_key text NULL`, s istim uzorkom kao ključ razine. Ključevi su jedinstveni unutar ustanove i nikad se ne koriste ponovno, pa ključ imenuje razinu i prije nego što je predložak spremljen. `NULL` znači razinu predloška ključa jednakog `ai_policy`. Postojeći retci se ne mijenjaju.
+- **Tri funkcije** `institution.create_course`, `institution.teacher_open_course` i `institution.admin_create_course` dobivaju zadnji parametar `p_ai_level_key text DEFAULT NULL`. Novi parametar mijenja potpis, pa se svaka stara funkcija briše i stvara ponovno s tijelom zadnje definicije (20261224860000, 20261224870000, 20261224840000), logikom razine i istim pravima (`EXECUTE` samo `ductus_app`). Poziv sa starim argumentima radi kao prije.
+- **Upotrebljiva razina.** Navedeni ključ mora imenovati razinu koja se sada smije izabrati u ustanovi pozivatelja: aktivan (nepovučen) redak `institution.ai_level` ili, dok ustanova nema nijedan spremljen redak, ključ iz `institution.ai_level_template()`. Inače ZD422. Ključ druge ustanove, nepoznat ključ, povučena razina i ključ krivog oblika daju isti ZD422.
+- **Pravilo uz razinu.** `aiPolicy` u HTTP ugovoru ostaje obvezan (izmjena u neobvezno nije dopuštena kao nekompatibilna promjena zahtjeva). Kad je navedena razina, poslano pravilo mora biti pravilo razine, inače ZD422. Tako `ai_policy` kolegija uvijek dolazi iz razine.
+- **Ponovljeni zahtjev.** `create_course` i `admin_create_course` za isti kolegij s drugom razinom daju ZD409, kao i za drugo pravilo. Uspoređuje se razina koju kolegij znači: kolegij bez razine i kolegij s ključem predloška svojega pravila su ista razina. Upotrebljivost razine provjerava se pri svakom pozivu, pa ponovljeni zahtjev s razinom koja je u međuvremenu povučena daje ZD422. Ishod `existing` funkcije `teacher_open_course` se ne mijenja: postojeći kolegij istog imena i godine nudi se bez obzira na razinu.
+- **Redoslijed provjera.** Uloga se provjerava prije razine, pa student, nepotvrđeni nastavnik i administrator na putu nastavnika dobivaju ZD403, a bez sesije ZD401. Iz odgovora ne saznaju ništa o razinama ustanove.
+- **Brava.** Izbor razine uzima zajedničku savjetodavnu bravu `ai_level:<ustanova>` (`pg_advisory_xact_lock_shared`), istu koju pisanja administratora uzimaju isključivo. Dok se kolegij stvara s nekom razinom, administrator je ne može povući ni spremiti predložak, i obrnuto.
+- **Dosljednost.** Okidač `course_ai_level` na `institution.course` odbija redak čija razina nije poznata ili čije pravilo nije pravilo razine (`check_violation`), tko god piše redak. Razina se čita i kad je povučena: povlačenje ne mijenja postojeće kolegije.
+- **Zadana deklaracija (D2).** Okidač `assignment_level_declaration` (`BEFORE INSERT` na `institution.assignment`) novom zadatku kolegija s razinom postavlja `declaration_required` razine. Nijedan put stvaranja zadatka danas ne postavlja tu vrijednost, pa je `false` u retku zadana vrijednost stupca; okidač mijenja samo nju, a `true` ostaje. Razine predloška imaju `declaration_required = false`, pa se za kolegij bez razine ili s razinom predloška ništa ne mijenja. Zadatak mentorstva (bez kolegija) se ne dira. Početna vrijednost nije promjena prekidača, pa ne piše redak u `audit.declaration_required_event`. Kasniju promjenu i dalje radi `set_declaration_required`.
+- **Pomoćne funkcije** `course_ai_level`, `usable_ai_level_policy`, `course_ai_level_consistent` i `assignment_level_declaration` privatne su vlasniku. Nijedna ne prima ustanovu od pozivatelja (033, U1).
+
+### 7.3 HTTP
+
+- `institution.courses.post`, `teacher.course-openings.post` i `institution.admin-courses.post` primaju neobvezno `aiLevelKey` (`^[a-z][a-z0-9_-]{0,39}$`). Bez polja zahtjev je isti kao prije.
+- Novi odgovori nisu novi statusi: nepoznata, povučena ili tuđa razina i pravilo koje nije pravilo razine su postojeći 422 `invalid_input`; druga razina u ponovljenom zahtjevu je postojeći 409 `conflict` (samo `institution.courses.post` i `institution.admin-courses.post`).
+- `teacher.courses.get` za svaki kolegij daje i `aiLevelKey`: spremljeni ključ ili, kad ga nema, `aiPolicy` (ključ razine predloška). Polje je novo neobvezno polje odgovora. Ostala čitanja s pravilom kolegija (`institution.admin-course-openings.get`, pregled otvaranja godine) ostaju bez polja; to je zaseban zadatak.
+- Verzija API-ja raste u minoru.
+
+### 7.4 Testovi
+
+- **T1** Stupac `ai_level_key` postoji, prazan je za postojeće kolegije i prima samo ključ ispravnog oblika; `ductus_app` ga čita kao i ostale stupce kolegija (pod RLS-om).
+- **T2** Tri funkcije imaju novi potpis s `p_ai_level_key` zadnjim i zadanim `NULL`; starih potpisa nema; `EXECUTE` ima samo `ductus_app`; pomoćne funkcije su privatne vlasniku.
+- **T3** Bez razine sva tri puta rade kao prije (i poziv s tri, odnosno četiri argumenta) i spremaju `NULL`.
+- **T4** Dok ustanova nema spremljenih razina, ključ predloška prolazi na sva tri puta i sprema se.
+- **T5** Nepoznat ključ, ključ krivog oblika i ključ razine druge ustanove daju ZD422 na sva tri puta i ništa ne spremaju.
+- **T6** Pravilo koje nije pravilo razine daje ZD422.
+- **T7** Kad administrator spremi razine: vlastita aktivna razina prolazi, povučena razina (i povučeni ključ predloška) daje ZD422, nepovučeni ključ predloška i dalje prolazi.
+- **T8** Ponovljeni zahtjev: ista razina daje isti kolegij, druga razina ZD409, kolegij bez razine i ključ predloška njegova pravila su isti kolegij; `teacher_open_course` za postojeće ime daje `existing` i s drugom razinom.
+- **T9** Uloga prije razine: student, nastavnik bez potvrde, administrator na putu nastavnika i poziv bez sesije dobivaju ZD403 ili ZD401 i s nepoznatom razinom.
+- **T10** Okidač dosljednosti odbija izravan redak s nepoznatom razinom i s pravilom drukčijim od razine.
+- **T11** D2: novi zadatak kolegija čija razina traži deklaraciju ima `declaration_required = true`; kolegij bez razine i kolegij s razinom predloška daju `false`; razina povučena nakon stvaranja kolegija i dalje daje `true`.
+- **T12** Izbor razine drži zajedničku savjetodavnu bravu `ai_level:<ustanova>` do kraja transakcije.
+- **T13** HTTP: tri rute primaju `aiLevelKey`, odbijaju ključ krivog oblika (422) i prosljeđuju ga portu; bez polja port dobiva `NULL`; vektori 422 i 409.
+- **T14** `teacher.courses.get` daje `aiLevelKey`: spremljeni ključ ili `aiPolicy`.

@@ -45,6 +45,44 @@ describe("dev fake server: course setup", () => {
     expect((await send(state, url, { body: COURSE, headers: teacher })).status).toBe(403);
   });
 
+  it("AI-RAZINE-KOLEGIJ-SRV: the three paths take a template level of the policy, nothing else", async () => {
+    const state = createState();
+    const teacher = await signIn(state, "nastavnik");
+    const admin = await signIn(state, "administrator");
+    const paths = [
+      ["institution.courses.post", "/api/v1/institution/courses", teacher, {}],
+      ["institution.admin-courses.post", "/api/v1/institution/admin/courses", admin, COURSE],
+      ["teacher.course-openings.post", "/api/v1/teacher/course-openings", teacher, {}],
+    ] as const;
+    for (const [id, url, headers, base] of paths) {
+      const course = { ...base, name: `Razina ${id}`, academicYear: "2026/2027" };
+      const made = await send(state, url, {
+        body: { ...course, aiPolicy: "encouraged", aiLevelKey: "encouraged" },
+        headers,
+      });
+      expect(contractProblems(id, made)).toEqual([]);
+      for (const wrong of [
+        { aiPolicy: "prohibited", aiLevelKey: "encouraged" },
+        { aiPolicy: "prohibited", aiLevelKey: "nepoznata-razina" },
+      ]) {
+        const refused = await send(state, url, { body: { ...course, ...wrong }, headers });
+        expect([id, refused.status]).toEqual([id, 422]);
+      }
+    }
+    const url = "/api/v1/institution/courses";
+    const replay = { name: "Razina institution.courses.post", academicYear: "2026/2027" };
+    const same = await send(state, url, {
+      body: { ...replay, aiPolicy: "encouraged" },
+      headers: teacher,
+    });
+    expect(same.status).toBe(200);
+    const list = await send(state, "/api/v1/teacher/courses", { headers: teacher });
+    expect(contractProblems("teacher.courses.get", list)).toEqual([]);
+    const levels = (list.json as { courses: { name: string; aiLevelKey: string }[] }).courses;
+    expect(levels.find((c) => c.name === replay.name)?.aiLevelKey).toBe("encouraged");
+    expect(levels.every((c) => typeof c.aiLevelKey === "string")).toBe(true);
+  });
+
   it("the holder adds a group and a teacher; the list names the teachers, not the students", async () => {
     const state = createState();
     const holder = await signIn(state, "nastavnik");

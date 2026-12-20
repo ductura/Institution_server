@@ -164,11 +164,24 @@ const codeOf = (got: Answer) => [got.status, (JSON.parse(got.body) as { code: st
 // A short body under a longer Content-Length is a wait (408) or a client gone
 // on a real socket; the reader's own 400 is mutation-request.test.ts.
 const UNREACHABLE = new Set(["content-length-mismatch", "body-stream-error"]);
-const REACHES_PORT = new Set(["created", "forbidden", "conflict", "unavailable"]);
+// AI-RAZINE-KOLEGIJ-SRV: a level of the right form reaches the port, which judges whether it
+// is usable (422) or another than the course's (409); a key of the wrong form does not.
+const REACHES_PORT = new Set([
+  ...["created", "forbidden", "conflict", "unavailable", "created-with-level"],
+  ...["level-unknown", "level-retired", "level-policy-mismatch", "conflict-other-level"],
+]);
 const OUTCOME: Record<string, CourseCreateOutcome> = {
   forbidden: { status: "forbidden" },
   conflict: { status: "conflict" },
   unavailable: { status: "unavailable", reason: "database_error" },
+  "created-with-level": {
+    status: "created",
+    id: VECTORS.find((v) => v.name === "created-with-level")!.response.body.id as string,
+  },
+  "level-unknown": { status: "invalid" },
+  "level-retired": { status: "invalid" },
+  "level-policy-mismatch": { status: "invalid" },
+  "conflict-other-level": { status: "conflict" },
 };
 
 describe("every vector a socket can reach", () => {
@@ -187,7 +200,7 @@ describe("every vector a socket can reach", () => {
       const json = JSON.parse(got.body) as Record<string, unknown>;
       if (got.status === 200) expect(json).toEqual(v.response.body);
       else expect(json).toEqual({ ...v.response.body, requestId: got.head["x-request-id"] });
-      expect(calls.port).toEqual(REACHES_PORT.has(v.name) ? [[TOKEN, GOOD]] : []);
+      expect(calls.port).toEqual(REACHES_PORT.has(v.name) ? [[TOKEN, v.request.body]] : []);
       expect(calls.activity).toEqual(got.status === 200 ? [TOKEN] : []);
     },
   );

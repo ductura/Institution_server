@@ -35,7 +35,13 @@ export type EnrollmentCodeRevokeOutcome =
   | Refused<"unauthenticated" | "forbidden">
   | Unavailable;
 
-export type CourseInput = { name: string; academicYear: string; aiPolicy: string };
+/** aiLevelKey: one of the institution's AI levels (AI-RAZINE-KOLEGIJ-SRV); absent is NULL. */
+export type CourseInput = {
+  name: string;
+  academicYear: string;
+  aiPolicy: string;
+  aiLevelKey?: string;
+};
 
 export type InstitutionCourses = {
   createCourse(token: string, course: CourseInput): Promise<CourseCreateOutcome>;
@@ -47,7 +53,7 @@ export type InstitutionCourses = {
   ): Promise<EnrollmentCodeIssueOutcome>;
 };
 
-const COURSE_SQL = "SELECT institution.create_course($1, $2, $3) AS id";
+const COURSE_SQL = "SELECT institution.create_course($1, $2, $3, $4::text) AS id";
 const REVOKE_SQL = "SELECT institution.revoke_enrollment_code($1) AS revoked";
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const COURSE_REFUSED = new Map([
@@ -131,12 +137,12 @@ export function single(rows: unknown, column: string): unknown {
 
 export function createInstitutionCourses(withActor: WithActor): InstitutionCourses {
   return {
-    async createCourse(token, { name, academicYear, aiPolicy }) {
+    async createCourse(token, { name, academicYear, aiPolicy, aiLevelKey }) {
       const readId = (rows: unknown) => {
         const id = single(rows, "id");
         return typeof id === "string" && UUID.test(id) ? id : null;
       };
-      const params = [name, academicYear, aiPolicy];
+      const params = [name, academicYear, aiPolicy, aiLevelKey ?? null];
       const outcome = await call(
         withActor,
         token,

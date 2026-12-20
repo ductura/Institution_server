@@ -34,7 +34,7 @@ const failing =
   };
 
 describe("createAdminCourses", () => {
-  it("calls admin_create_course(name, year, policy, holder); the id in lower case", async () => {
+  it("calls admin_create_course(name, year, policy, holder, level); the id in lower case", async () => {
     seen.length = 0;
     const port = createAdminCourses(answering([{ id: ID.toUpperCase() }]));
     expect(await port.createCourse(TOKEN, COURSE)).toEqual({
@@ -45,8 +45,17 @@ describe("createAdminCourses", () => {
     expect(seen).toEqual([
       {
         text: expect.stringContaining("institution.admin_create_course("),
-        values: ["Izmišljeni seminar", "2026/2027", "encouraged", HOLDER],
+        values: ["Izmišljeni seminar", "2026/2027", "encouraged", HOLDER, null],
       },
+    ]);
+  });
+
+  it("AI-RAZINE-KOLEGIJ-SRV: passes the level the administrator chose", async () => {
+    seen.length = 0;
+    const port = createAdminCourses(answering([{ id: ID }]));
+    await port.createCourse(TOKEN, { ...COURSE, aiLevelKey: "jezik-uz-izjavu" });
+    expect(seen.map((s) => s.values)).toEqual([
+      ["Izmišljeni seminar", "2026/2027", "encouraged", HOLDER, "jezik-uz-izjavu"],
     ]);
   });
 
@@ -254,7 +263,7 @@ describe("createAdminCourses: the opening of an academic year", () => {
       ["SELECT institution.admin_year_opening_preview", [YEAR]],
       [
         "SELECT institution.admin_create_course",
-        ["Izmišljeni kolegij 1", YEAR, "encouraged", HOLDER],
+        ["Izmišljeni kolegij 1", YEAR, "encouraged", HOLDER, null],
       ],
       ["SELECT group_id, name FROM institution.course_groups", [NEW_A.toUpperCase()]],
       ["SELECT institution.create_seminar_group", [NEW_A.toUpperCase(), "Grupa 1"]],

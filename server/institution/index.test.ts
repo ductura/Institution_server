@@ -90,7 +90,9 @@ describe("server/institution public interface", () => {
       | "setWorkLanguage"
       | "setWorkLanguageForDocument"
     >();
-    expectTypeOf<keyof CourseBody>().toEqualTypeOf<"name" | "academicYear" | "aiPolicy">();
+    expectTypeOf<keyof CourseBody>().toEqualTypeOf<
+      "name" | "academicYear" | "aiPolicy" | "aiLevelKey"
+    >();
     expectTypeOf<EnrollmentCodeBody>().toEqualTypeOf<{ validUntil: string }>();
     expectTypeOf<EnrollmentBody>().toEqualTypeOf<{ code: string }>();
   });
