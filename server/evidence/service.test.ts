@@ -944,6 +944,85 @@ describe("createEvidenceService().commit with format v4", () => {
   });
 });
 
+// PASTE-IZVOR-SRV (docs/contracts/paste-source-v1.md): only
+// evidence.commit-paste.post (acceptV4 with acceptPasteSource) takes the
+// source of a paste, a Ductura document or the outside. evidence.commit-four.post
+// keeps refusing both, and the paste path keeps refusing an import and the
+// paste origins that still have no verdict at acceptance.
+describe("createEvidenceService().commit with the source of a paste", () => {
+  const FOUR: Partial<EvidenceCommitDependencies> = { acceptV4: true };
+  const PASTE: Partial<EvidenceCommitDependencies> = { acceptV4: true, acceptPasteSource: true };
+  const ref = (last: string) => `00000000-0000-4000-8000-0000000000${last}`;
+  const own = { kind: "ductura-document", refId: ref("c1"), textSha256: "4".repeat(64) };
+  const pasteWith = (change: Record<string, unknown>) =>
+    segmentWith({
+      evidenceSchema: "ductus-evidence-segment-v4",
+      events: golden.segment.events.map((event, index) =>
+        index === 0 ? { ...event, source: "paste", ...change } : event,
+      ),
+    });
+  const SOURCES: [string, Record<string, unknown>][] = [
+    ["a Ductura document", { pasteOrigin: own }],
+    // The same work is the document's own id; the fixture's id is no UUID, so
+    // it is the format test (evidence-segment-v4.test.ts) that holds it.
+    ["another Ductura document", { pasteOrigin: { ...own, refId: ref("c2") } }],
+    ["a Word clipboard", { pasteExternal: "word" }],
+    ["a web clipboard", { pasteExternal: "web" }],
+    ["another clipboard", { pasteExternal: "other" }],
+  ];
+
+  it.each(SOURCES)(
+    "evidence.commit-four.post refuses %s without storing or committing",
+    async (_name, change) => {
+      const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, FOUR);
+      const segment = pasteWith(change);
+      expect(isEvidenceSegment(JSON.parse(new TextDecoder().decode(segment)))).toBe(true);
+      expect(await run({ segment })).toEqual({ status: "invalid" });
+      expect(payloads.putImmutable).not.toHaveBeenCalled();
+      expect(queries.map((q) => q.kind)).not.toContain("commit");
+    },
+  );
+
+  it("evidence.commit.post refuses it even with acceptPasteSource, v4 being closed there", async () => {
+    const { run, queries } = setup(CONTEXT_ROW, V1_ZERO, undefined, { acceptPasteSource: true });
+    expect(await run({ segment: pasteWith({ pasteExternal: "web" }) })).toEqual({
+      status: "invalid",
+    });
+    expect(queries.map((q) => q.kind)).not.toContain("commit");
+  });
+
+  it.each(SOURCES)(
+    "evidence.commit-paste.post commits %s under a v4 descriptor",
+    async (_name, change) => {
+      const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, PASTE);
+      const segment = pasteWith(change);
+      await run({ segment });
+      expect(payloads.putImmutable).toHaveBeenCalledOnce();
+      const commit = queries.find((q) => q.kind === "commit");
+      expect(JSON.parse(String(commit?.values[5]))).toMatchObject({
+        evidenceSchema: "ductus-evidence-segment-v4",
+        segmentHash: createHash("sha256").update(segment).digest("hex"),
+      });
+    },
+  );
+
+  it.each([
+    ["an import", { source: "import", importId: ref("c3"), importManifestSha256: "1".repeat(64) }],
+    ["an AI response as the paste origin", { pasteOrigin: { ...own, kind: "ai-response" } }],
+    [
+      "a source notebook item as the paste origin",
+      { pasteOrigin: { ...own, kind: "source-notebook" } },
+    ],
+  ])("evidence.commit-paste.post still refuses %s", async (_name, change) => {
+    const { run, queries, payloads } = setup(CONTEXT_ROW, V1_ZERO, undefined, PASTE);
+    const segment = pasteWith(change);
+    expect(isEvidenceSegment(JSON.parse(new TextDecoder().decode(segment)))).toBe(true);
+    expect(await run({ segment })).toEqual({ status: "invalid" });
+    expect(payloads.putImmutable).not.toHaveBeenCalled();
+    expect(queries.map((q) => q.kind)).not.toContain("commit");
+  });
+});
+
 // DAN-453 PR 0 (#1258 G2): the real caller refuses every reserved value of
 // D-34 and D-132 before anything is stored or committed.
 describe("createEvidenceService().commit with a reserved value", () => {

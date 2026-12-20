@@ -63,7 +63,10 @@ const workState = (work: Work) => ({
   lastSequenceTo: work.lastSequenceTo,
 });
 
-/** The commit of evidence.commit.post and evidence.commit-four.post (ED-D-AITRANSFER-SRV). */
+/**
+ * The commit of evidence.commit.post, evidence.commit-four.post
+ * (ED-D-AITRANSFER-SRV) and evidence.commit-paste.post (PASTE-IZVOR-SRV).
+ */
 const commitEvidence: Handlers["evidence.commit.post"] = ({
   state,
   account,
@@ -258,6 +261,9 @@ export const EVIDENCE_HANDLERS: Handlers = {
   // ED-D-AITRANSFER-SRV: the v4 path answers as the first; this fake signs any segment.
   // The two operations take the same body; their generated types are only named apart.
   "evidence.commit-four.post": (ctx) =>
+    commitEvidence(ctx as unknown as Context<"evidence.commit.post">),
+  // PASTE-IZVOR-SRV: the paste source path answers as the v4 path; the same body.
+  "evidence.commit-paste.post": (ctx) =>
     commitEvidence(ctx as unknown as Context<"evidence.commit.post">),
   "evidence.replay.post": ({ state, account, body, now }) => {
     const work = state.works.find((w) => w.documentId === body.documentId);

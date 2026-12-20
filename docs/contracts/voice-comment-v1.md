@@ -1,6 +1,6 @@
 # Glasovni komentar uz odlomak v1
 
-Zadatak: GLASOVNI-KOMENTAR-SRV (nalog orkestratora na Ductus#2074, c.7876683662; N-04, D-240). Status: **aditivno, unatrag kompatibilno** (API 1.403.0). Baza je `20261226250000_voice_comment.sql` (tablica `collaboration.voice_comment`, RPC `collaboration.create_voice_comment`, `list_voice_comments`, `voice_comment_audio`, `delete_voice_comment`, `delete_voice_comments`, i ponovno definiran `collaboration.purge_orphan_work_data`).
+Zadatak: GLASOVNI-KOMENTAR-SRV (nalog orkestratora na Ductus#2074, c.7876683662; N-04, D-240). Status: **aditivno, unatrag kompatibilno** (API 1.404.0). Baza je `20261226250000_voice_comment.sql` (tablica `collaboration.voice_comment`, RPC `collaboration.create_voice_comment`, `list_voice_comments`, `voice_comment_audio`, `delete_voice_comment`, `delete_voice_comments`, i ponovno definiran `collaboration.purge_orphan_work_data`).
 
 Nastavnik snima do dvije minute govora uz odlomak studentova rada. Zamišljeno po uzoru na SpeedGrader i Panopto, ali bez njihovih dodataka: bez transkripta, bez postotka umjetne inteligencije i bez detektora.
 
