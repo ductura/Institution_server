@@ -66,9 +66,19 @@ export function createReturnForRevisionRoutes(
         if (!Value.Check(input, json.value)) return sendProblem(response, 422, "invalid_input");
         const documentId = workIdFromPath(params?.documentId ?? "");
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const sent = json.value as { comment: string; revisionDueAt?: string };
+        const sent = json.value as {
+          comment: string;
+          revisionDueAt?: string;
+          expectedSubmissionId?: string;
+        };
         try {
-          const result = await port.returnWork(token, documentId, sent.comment, sent.revisionDueAt);
+          const result = await port.returnWork(
+            token,
+            documentId,
+            sent.comment,
+            sent.revisionDueAt,
+            sent.expectedSubmissionId,
+          );
           switch (result.status) {
             case "unauthorized":
               return sendProblem(response, 401, "unauthorized");
@@ -97,6 +107,9 @@ export function createReturnForRevisionRoutes(
             }
           }
         } catch (error) {
+          if (error && typeof error === "object" && "code" in error && error.code === "ZD409") {
+            return sendProblem(response, 409, "conflict");
+          }
           reportServerError("route", error, requestIdOf(response), contract.id);
         }
         return sendProblem(response, 503, "unavailable");

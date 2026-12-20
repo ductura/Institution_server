@@ -100528,7 +100528,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.405.0",
+        "apiVersion": "1.406.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -100544,7 +100544,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.405.0",
+        "apiVersion": "1.406.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -279906,6 +279906,7 @@
         "origin": "https://ductura.example.invalid"
       },
       "body": {
+        "expectedSubmissionId": "00000000-0000-4000-8000-000000000a05",
         "comment": "Dopuni uvod.",
         "revisionDueAt": "2026-12-10T12:00:00.000Z"
       }

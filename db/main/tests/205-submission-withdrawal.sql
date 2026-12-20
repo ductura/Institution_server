@@ -365,5 +365,12 @@ SELECT is(pg_temp.withdraw('ana'), 'disabled', 'the confirmed second submission 
 SELECT is(pg_temp.state(), 'potvrdeno 2', 'her second submission stays valid');
 SELECT is((SELECT count(*)::integer FROM evidence.submission_withdrawal), 1, 'and no withdrawal is written');
 
+-- The teacher opened a return dialog before Ana withdrew the first submission.
+SELECT matches(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision(
+  'doc-a', 'Doradi prvu predaju.', now() + interval '1 day', {s1}::uuid) $$),
+  '^ZD409', 'an old dialog cannot return the new submission after withdrawal');
+SELECT is((SELECT count(*)::integer FROM evidence.submission_return), 0, 'no stale return was recorded');
+SELECT is(pg_temp.state(), 'potvrdeno 2', 'the second submission stays confirmed');
+
 SELECT * FROM finish();
 ROLLBACK;

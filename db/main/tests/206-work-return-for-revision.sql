@@ -145,5 +145,33 @@ SELECT is(pg_temp.ask('ana', format(
   'recorded', 'same revision submitted again');
 SELECT is(pg_temp.decide('ana', NULL), 'false', 'new attempt needs a new decision');
 SELECT matches(pg_temp.decide('vesna', pg_temp.first_id()), '^ZD409', 'stale confirmation');
+-- 7. The same revision in a new attempt is a different submission.
+CREATE FUNCTION pg_temp.guarded(p_actor text, p_expected uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    $q$ SELECT concat_ws(' ', outcome, attempt) FROM app.return_work_for_revision(
+        'doc-a', 'Doradi tekst.', NULL, %L::uuid) $q$, p_expected))
+$$;
+SELECT ok(NOT has_function_privilege('ductus_app',
+  'evidence.return_work_for_revision(text,text,timestamptz,uuid)', 'EXECUTE'), 'internal operation is private');
+SELECT ok(NOT has_function_privilege('public',
+  'app.return_work_for_revision(text,text,timestamptz,uuid)', 'EXECUTE'), 'the guarded entry point is not public');
+SELECT is(pg_temp.guarded(a.actor, pg_temp.first_id()), a.result, a.actor || ': relation checked before submission')
+  FROM (VALUES ('anon','unauthorized'), ('ana','forbidden'), ('marko','not_found'), ('tomo','not_found'))
+    AS a(actor,result);
+SELECT is(pg_temp.guarded('vesna', NULL), 'invalid', 'explicit null cannot use legacy behavior');
+SELECT matches(pg_temp.guarded('vesna', pg_temp.first_id()), '^ZD409', 'old dialog at the same revision');
+SELECT is((SELECT count(*)::int FROM evidence.submission_return), 1, 'only the first return is recorded');
+SELECT is((SELECT bool_or(accepts_evidence) FROM evidence.package WHERE document_id='doc-a'),
+  false, 'a stale return leaves the package closed');
+SELECT is(pg_temp.decide('ana', NULL), 'false', 'the second submission is still live and undecided');
+INSERT INTO ref SELECT 'second_submission', s.id::text FROM evidence.submission s
+  JOIN evidence.submission_request q ON q.id=s.submission_request_id WHERE q.attempt=2;
+SELECT is(pg_temp.guarded('vesna', pg_temp.id('second_submission')), 'returned 2', 'the current submission can be returned');
+SELECT matches(pg_temp.guarded('vesna', pg_temp.id('second_submission')), '^ZD409', 'a repeat is stale');
+SELECT is((SELECT count(*)::int FROM evidence.submission_return WHERE submission_id=pg_temp.id('second_submission')),
+  1, 'only one return of attempt 2');
+SELECT is((SELECT bool_and(accepts_evidence) FROM evidence.package WHERE document_id='doc-a'),
+  true, 'the current return reopens editing');
+
 SELECT * FROM finish();
 ROLLBACK;

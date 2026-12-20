@@ -88,6 +88,37 @@ it("returns the work with the comment and the new revision due date", async () =
   expect(recordTeaching.mock.calls[0]?.[0]).toBe(TOKEN);
 });
 
+const SUBMISSION = "00000000-0000-4000-8000-000000000a07";
+
+it("returns the submission the teacher saw, even when no due date was chosen", async () => {
+  const { post, query, recordTeaching } = await serve([{ ...RETURNED, revisionDueAt: null }]);
+  const response = await post({ comment: RETURNED.comment, expectedSubmissionId: SUBMISSION });
+  expect(response.status).toBe(200);
+  expect(query).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining("app.return_work_for_revision($1, $2, $3, $4)"),
+    ["doc:a", RETURNED.comment, null, SUBMISSION],
+  );
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("rejects a stale return without retrying against the latest submission", async () => {
+  const { post, query, recordTeaching } = await serve(
+    Object.assign(new Error("stale submission"), { code: "ZD409" }),
+  );
+  const response = await post({
+    comment: RETURNED.comment,
+    revisionDueAt: DUE,
+    expectedSubmissionId: SUBMISSION,
+  });
+  expect(response.status).toBe(409);
+  expect(await response.json()).toMatchObject({ code: "conflict" });
+  expect(query).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining("app.return_work_for_revision($1, $2, $3, $4)"),
+    ["doc:a", RETURNED.comment, DUE, SUBMISSION],
+  );
+  expect(recordTeaching).not.toHaveBeenCalled();
+});
+
 it("takes the revision due date as optional", async () => {
   const { post, query } = await serve([{ ...RETURNED, revisionDueAt: null }]);
   const response = await post({ comment: "Doradi uvod." });
@@ -103,6 +134,9 @@ it("refuses bodies and requests the contract does not accept before the database
   expect((await post({ comment: "x".repeat(2001) })).status).toBe(422);
   expect((await post({ comment: "a", revisionDueAt: "2026-12-10T12:00:00" })).status).toBe(422);
   expect((await post({ comment: "a", state: "approved" })).status).toBe(422);
+  for (const expectedSubmissionId of [null, "", "bad-id"]) {
+    expect((await post({ comment: "a", expectedSubmissionId })).status).toBe(422);
+  }
   expect((await post({ comment: "a" }, { origin: "https://other.example.invalid" })).status).toBe(
     403,
   );
