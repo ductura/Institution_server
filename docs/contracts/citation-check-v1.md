@@ -26,3 +26,7 @@ Crossref (javno, bez ključa): fiksna HTTPS adresa `api.crossref.org`, bez preus
 ## Otvoreno
 
 Rad u pilotu i s drugim ustanovama čeka pravno mišljenje i DPIA (OC-2); proxy za doi.org nije potreban jer Crossref `works/<doi>` razrješava DOI.
+
+## Drugi katalog: OpenAlex (LIT-PROVJERA-POSTOJANJA-SRV)
+
+Oblik odgovora se ne mijenja. Kad Crossref ne nađe referencu (`not-found`, `not-indexed`, `weak`), poslužitelj pita OpenAlex po DOI-ju, a bez njega po naslovu (isti prag 0,80); pogodak daje `found`. `retraction` (`retracted`, `source: "openalex"`, `noticeDoi` i `date` prazni) dolazi i kad OpenAlex označi rad povučenim (Retraction Watch), a Crossref nema bilješku; pretraga po naslovu čita i `updated-by` najboljeg kandidata. U OpenAlex ide samo DOI ili naslov. Ako OpenAlex ne odgovori, vrijedi Crossref i odgovor se ne pamti. Bez postotka u prikazu; nastavnik i student vide isto.

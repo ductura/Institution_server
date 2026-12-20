@@ -1426,10 +1426,24 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641737697",
   },
+  // ADM-KOR-1-SRV: the list of all users of the institution for its administrator; no Ductus route.
+  "app/api/institution/users/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074 (ADM-KOR-1-SRV)",
+  },
   // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
   // role in the institution, as a list and as a CSV extract; no Ductus route.
   "app/api/institution/access-list/route.ts": {
     methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  // IZVJ-UKLONI-IZVOR-SRV: a teacher's exclusions of items of a work's report; Ductus has no such route.
+  "app/api/works/[documentId]/report-exclusions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/works/[documentId]/report-exclusions/[exclusionId]/restore/route.ts": {
+    methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
   },
   // LM-POPRAVI-SRV: Lekta's repair in the editor, per faculty; Ductus has no such route.
@@ -1645,6 +1659,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/works/[documentId]/evidence-export/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7600737949",
+  },
+  // NF-PORTFELJ (Ductus#2074 c.7876560133): the student's process portfolio across the whole study; Ductus has no such route.
+  "app/api/student/process-portfolio/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876560133",
   },
   // SRV-1807 (plan M8.6, Ductus#2052 c.7069763588): the 24 hour link to the export package and the confirmation for the registrar; Ductus has no such route.
   "app/api/student/submissions/[submissionId]/package-link/route.ts": {
@@ -2076,6 +2095,23 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/rubric/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146991992",
+  },
+  // RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion and the record of rubric changes; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/rubric/changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/student/assignments/[assignmentId]/rubric/changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/notifications/rubric-changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
   },
   // SRV-TEMPO-PISANJA-RUTA (Ductus#2071): the caller's writing pace on an assignment; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {

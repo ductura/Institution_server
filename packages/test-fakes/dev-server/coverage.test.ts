@@ -287,6 +287,22 @@ const ASSISTANT_MATCH_POST: Step = {
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
   },
 };
+const REPORT_EXCLUSION_POST: Step = {
+  path: `/api/v1/works/${IDS.document}/report-exclusions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    target: {
+      kind: "origin_segment",
+      revision: 3,
+      blockId: "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+      start: 0,
+      end: 30,
+    },
+    reason: "assignment_template",
+    text: "Ovaj odlomak je predložak zadatka.",
+  },
+};
 const RHYTHM_POST: Step = {
   path: `/api/v1/works/${IDS.document}/input-rhythm`,
   as: "student",
@@ -2136,6 +2152,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // ADM-KOR-1-SRV: the administrator lists the users of the institution.
+  "institution.users.get": {
+    request: { path: "/api/v1/institution/users", as: "administrator" },
+  },
   // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
   "institution.person-offboarding.post": {
     request: {
@@ -2734,6 +2754,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // NF-S-EVID-IZVOZ-SRV: the owner's evidence export of the seeded work.
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
+  },
+  // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
+  "student.process-portfolio.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: "/api/v1/student/process-portfolio",
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { assignmentIds: [IDS.assignment] },
+    },
   },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
@@ -3462,6 +3493,22 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
   },
+  // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
+  "teacher.assignment-rubric-stats.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/stats`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-rubric-changes.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/changes`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-changes.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/changes`, as: "student" },
+  },
   "student.assignment-writing-pace.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
   },
@@ -3810,6 +3857,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         messageId: "000000a1-0000-4000-8000-000000000002",
         text: "Rečenicu sam napisala prema svojim bilješkama.",
       },
+    },
+  },
+  "work.report-exclusions.get": {
+    before: [REPORT_EXCLUSION_POST],
+    request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
+  },
+  "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  "work.report-exclusion-restore.post": {
+    before: [REPORT_EXCLUSION_POST],
+    request: {
+      path: `/api/v1/works/${IDS.document}/report-exclusions/000000e1-0000-4000-8000-000000000001/restore`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { text: "Citat nije označen, vraćam ga u izvještaj." },
     },
   },
   "work.input-rhythm.post": { request: RHYTHM_POST },
@@ -4423,6 +4484,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // NF-S-PRODULJ-OBAV: rows are covered by deadline-request-notification-routes.test.ts.
   "notifications.deadline-requests.list.get": {
     request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
+  },
+  // RUBRIKA-STATISTIKA-SRV: the fake derives no notice; the empty page is the whole answer.
+  "notifications.rubric-changes.list.get": {
+    request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
   },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
