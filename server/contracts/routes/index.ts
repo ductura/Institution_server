@@ -946,6 +946,14 @@ export {
 } from "./network-tools.ts";
 export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
+  INSTITUTION_USER_ROLES,
+  INSTITUTION_USER_STATES,
+  INSTITUTION_USERS_PAGE,
+  InstitutionUser,
+  institutionUsersGet,
+  institutionUsersRoutes,
+} from "./institution-users.ts";
+export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
   FEEDBACK_SNIPPET_MAX_COUNT,
   FeedbackSnippet,

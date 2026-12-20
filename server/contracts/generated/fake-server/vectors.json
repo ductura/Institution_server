@@ -59509,6 +59509,340 @@
     }
   },
   {
+    "route": "institution.users.get",
+    "name": "users",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60721",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "admin",
+              "teacher"
+            ],
+            "state": "active",
+            "lastSignInAt": null
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60722",
+            "name": {
+              "givenName": "Ivo",
+              "familyName": "Kovač"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "lastSignInAt": null
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60723",
+            "name": {
+              "givenName": "Marta",
+              "familyName": "Perić"
+            },
+            "roles": [
+              "student"
+            ],
+            "state": "active",
+            "lastSignInAt": null
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60724",
+            "name": {
+              "givenName": "Luka",
+              "familyName": "Babić"
+            },
+            "roles": [],
+            "state": "left",
+            "lastSignInAt": null
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60725",
+            "name": null,
+            "roles": [],
+            "state": "pending",
+            "lastSignInAt": null
+          }
+        ],
+        "page": 1,
+        "total": 5
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "filtered-by-role",
+    "request": {
+      "query": {
+        "role": "teacher",
+        "page": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60721",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "admin",
+              "teacher"
+            ],
+            "state": "active",
+            "lastSignInAt": null
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60722",
+            "name": {
+              "givenName": "Ivo",
+              "familyName": "Kovač"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "lastSignInAt": null
+          }
+        ],
+        "page": 1,
+        "total": 2
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "filtered-by-state",
+    "request": {
+      "query": {
+        "state": "pending"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60725",
+            "name": null,
+            "roles": [],
+            "state": "pending",
+            "lastSignInAt": null
+          }
+        ],
+        "page": 1,
+        "total": 1
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "page-beyond-last",
+    "request": {
+      "query": {
+        "page": "7"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [],
+        "page": 7,
+        "total": 5
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "no-users-match",
+    "request": {
+      "query": {
+        "role": "network_engineer"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [],
+        "page": 1,
+        "total": 0
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000300001"
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000300002"
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "x": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300003"
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "invalid-page",
+    "request": {
+      "query": {
+        "page": "0"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300004"
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "invalid-role",
+    "request": {
+      "query": {
+        "role": "app_admin"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300005"
+      }
+    }
+  },
+  {
+    "route": "institution.users.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000300006"
+      }
+    }
+  },
+  {
     "route": "institution.work-access.get",
     "name": "first-page",
     "request": {
@@ -104513,7 +104847,8 @@
           {
             "key": "notifications.email.rokovi",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104522,7 +104857,8 @@
           {
             "key": "notifications.email.komentari",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104531,7 +104867,8 @@
           {
             "key": "notifications.email.predaje",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104540,7 +104877,8 @@
           {
             "key": "notifications.email.poruke",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104549,7 +104887,8 @@
           {
             "key": "notifications.email.mentorstvo",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104558,7 +104897,8 @@
           {
             "key": "notifications.email.ustanova",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104567,7 +104907,8 @@
           {
             "key": "notifications.email.sustav",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": true,
@@ -104576,7 +104917,8 @@
           {
             "key": "notifications.push.rokovi",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104585,7 +104927,8 @@
           {
             "key": "notifications.push.komentari",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104594,7 +104937,8 @@
           {
             "key": "notifications.push.predaje",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104603,7 +104947,8 @@
           {
             "key": "notifications.push.poruke",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104612,7 +104957,8 @@
           {
             "key": "notifications.push.mentorstvo",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104621,7 +104967,8 @@
           {
             "key": "notifications.push.ustanova",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104630,7 +104977,8 @@
           {
             "key": "notifications.push.sustav",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -104730,7 +105078,8 @@
           {
             "key": "display.theme",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "enum",
             "default": "system",
@@ -104939,7 +105288,8 @@
           {
             "key": "locale.time_zone",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "enum",
             "default": "Europe/Zagreb",
@@ -105097,7 +105447,8 @@
           {
             "key": "sound.enabled",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "boolean",
             "default": false,
@@ -105202,7 +105553,8 @@
           {
             "key": "messages.allow_from",
             "levels": [
-              "personal"
+              "personal",
+              "institution"
             ],
             "kind": "enum",
             "default": "institution",
