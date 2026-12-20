@@ -136,6 +136,7 @@ import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
 import { MY_DATA_EXPORT_HANDLERS } from "./my-data-export-routes.ts";
+import { COURSE_ROLLOUT_HANDLERS } from "./course-rollout-routes.ts";
 import { FACULTY_EXAM_TERM_HANDLERS } from "./faculty-exam-term-routes.ts";
 import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposal-routes.ts";
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
@@ -360,6 +361,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,
   ...FACULTY_EXAM_TERM_HANDLERS,
+  ...COURSE_ROLLOUT_HANDLERS,
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
   ...TEACHER_SECOND_FACTOR_HANDLERS,

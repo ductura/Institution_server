@@ -8,7 +8,7 @@
 -- before), planned (the day is ahead), active, finished (the end has passed).
 --
 -- Nothing here forces anything. Before the day a course works as it did; the
--- state is only what an administrator planned and what members may read. A
+-- state is only what an administrator planned (members read it in a later step). A
 -- row is never changed and never deleted. A new date withdraws the standing
 -- row and adds another; clearing withdraws it. The table is its own trail.
 -- Only the definer functions below write it; ductus_app has no privilege on it.
@@ -182,30 +182,11 @@ BEGIN
 END
 $$;
 
--- A member's read (C-23: the relation, not the role): the state of a course the
--- caller is in with an open membership, teacher or student. No row for anyone
--- else and for a course without a standing date.
-CREATE FUNCTION institution.member_course_rollout(p_course_id uuid)
-RETURNS TABLE (starts_on date, ends_on date, state text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-  SELECT r.starts_on, r.ends_on,
-         institution.course_rollout_state(r.starts_on, r.ends_on,
-           (pg_catalog.now() AT TIME ZONE 'Europe/Zagreb')::date)
-    FROM app.current_actor() a
-    JOIN institution.course_member m
-      ON m.user_id = a.user_id AND m.institution_id = a.institution_id
-     AND m.course_id = p_course_id AND m.member_to IS NULL
-    JOIN institution.course_ductura_rollout r
-      ON r.course_id = m.course_id AND r.institution_id = m.institution_id AND r.withdrawn_at IS NULL
-$$;
-
 REVOKE ALL ON FUNCTION institution.guard_course_rollout_change(),
   institution.course_rollout_state(date, date, date), institution.course_rollouts(),
-  institution.set_course_rollout(uuid, date, date, uuid), institution.clear_course_rollout(uuid),
-  institution.member_course_rollout(uuid) FROM PUBLIC;
+  institution.set_course_rollout(uuid, date, date, uuid), institution.clear_course_rollout(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.course_rollouts(), institution.set_course_rollout(uuid, date, date, uuid),
-  institution.clear_course_rollout(uuid), institution.member_course_rollout(uuid) TO ductus_app;
+  institution.clear_course_rollout(uuid) TO ductus_app;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
@@ -217,7 +198,6 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-DROP FUNCTION institution.member_course_rollout(uuid);
 DROP FUNCTION institution.clear_course_rollout(uuid);
 DROP FUNCTION institution.set_course_rollout(uuid, date, date, uuid);
 DROP FUNCTION institution.course_rollouts();

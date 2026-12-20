@@ -21,12 +21,6 @@ LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, $q$SELECT coalesce(string_agg(course_name || '|' || state, ',' ORDER BY course_name), 'none')
                                  FROM institution.course_rollouts()$q$)
 $$;
-CREATE FUNCTION pg_temp.member(p_actor text, p_course text) RETURNS text
-LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, format($q$SELECT coalesce(string_agg(state, ','), 'none')
-                                 FROM institution.member_course_rollout(%L::uuid)$q$,
-    (SELECT val FROM ref WHERE name = p_course)))
-$$;
 
 -- 1. The table: RLS forced, no privilege of the web process.
 SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class
@@ -57,11 +51,6 @@ SELECT is(pg_temp.setr('iva', 'k1', (SELECT val FROM ref WHERE name = 'in30'), N
 SELECT is(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, NULL, NULL)::text',
   (SELECT val FROM ref WHERE name = 'k1'), (SELECT val FROM ref WHERE name = 'in30'))), '', 'Iva plans K1 ahead');
 SELECT is(pg_temp.listed('iva'), 'K1|planned,K2|none', 'K1 is planned');
-SELECT is(pg_temp.member('ana', 'k1'), 'planned', 'a student of K1 reads the state');
-SELECT is(pg_temp.member('vesna', 'k1'), 'planned', 'the teacher of K1 reads the state');
-SELECT is(pg_temp.member('boris', 'k1'), 'none', 'Boris, in no course, reads nothing (C-23)');
-SELECT is(pg_temp.member('ana', 'k2'), 'none', 'a course with no date reads nothing');
-SELECT is(pg_temp.member('tomo', 'k1'), 'none', 'a student of another institution reads nothing');
 
 SELECT is(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, NULL, NULL)::text',
   (SELECT val FROM ref WHERE name = 'k1'), (SELECT val FROM ref WHERE name = 'ago30'))), '', 'Iva moves K1 to a day behind');
@@ -70,7 +59,6 @@ SELECT is(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::u
   (SELECT val FROM ref WHERE name = 'k1'), (SELECT val FROM ref WHERE name = 'ago30'), (SELECT val FROM ref WHERE name = 'ago10'))),
   '', 'Iva closes K1');
 SELECT is(pg_temp.listed('iva'), 'K1|finished,K2|none', 'K1 is finished');
-SELECT is(pg_temp.member('dora', 'k1'), 'finished', 'a student reads finished');
 
 -- 4. A retry writes nothing; a change leaves the old row withdrawn (the trail).
 SELECT is(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, %L::date, NULL)::text',

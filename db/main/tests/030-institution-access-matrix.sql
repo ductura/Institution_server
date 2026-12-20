@@ -882,7 +882,6 @@ SELECT bag_eq(
     'course_rollouts() definer app',
     'set_course_rollout(p_course_id uuid, p_starts_on date, p_ends_on date, p_exam_term_id uuid) definer app',
     'clear_course_rollout(p_course_id uuid) definer app',
-    'member_course_rollout(p_course_id uuid) definer app',
     -- SRV-ROK-PRIJEDLOZI: proposals loaded from a calendar document and confirmed or rejected (317).
     'is_exam_term_tool(p_tool text)',
     'guard_exam_term_proposal_change()',
@@ -6081,7 +6080,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.confirm_faculty_exam_term_proposal(uuid)'), ('institution.reject_faculty_exam_term_proposal(uuid)'),
   -- SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: every role, relation and institution cell is in 420-course-ductura-rollout.sql.
   ('institution.course_rollouts()'), ('institution.set_course_rollout(uuid,date,date,uuid)'),
-  ('institution.clear_course_rollout(uuid)'), ('institution.member_course_rollout(uuid)'),
+  ('institution.clear_course_rollout(uuid)'),
   ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
