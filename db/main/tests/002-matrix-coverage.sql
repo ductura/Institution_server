@@ -294,6 +294,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'branding', '313-institution-branding.sql'),
     ('institution', 'assignment_code_tests', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_rubric_version', '030-institution-access-matrix.sql'),
+    ('institution', 'assignment_rubric_change', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_team_setting', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_template_pin', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_version', '030-institution-access-matrix.sql'),

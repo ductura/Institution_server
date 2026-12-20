@@ -2087,6 +2087,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146991992",
   },
+  // RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion and the record of rubric changes; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/rubric/changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/student/assignments/[assignmentId]/rubric/changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/notifications/rubric-changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
   // SRV-TEMPO-PISANJA-RUTA (Ductus#2071): the caller's writing pace on an assignment; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {
     methods: ["GET"],
