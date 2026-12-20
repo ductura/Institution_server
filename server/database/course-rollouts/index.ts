@@ -141,7 +141,7 @@ export function createCourseRollouts(withActor: WithActor) {
       ),
 
     /** Sets the date of a course; the same date again writes nothing. A malformed id is not_found. */
-    set: async (
+    assign: async (
       token: string,
       courseId: string,
       input: CourseRolloutInput,

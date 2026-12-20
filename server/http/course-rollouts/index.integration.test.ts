@@ -33,7 +33,7 @@ const LISTED: CourseRollout = {
 };
 
 const list = vi.fn<(token: string) => Promise<CourseRolloutResult<CourseRollout[]>>>();
-const set =
+const assign =
   vi.fn<
     (token: string, id: string, input: CourseRolloutInput) => Promise<CourseRolloutResult<null>>
   >();
@@ -48,14 +48,14 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createCourseRolloutRoutes({ store: { list, set, clear }, recordActivity: touch }),
+    routes: createCourseRolloutRoutes({ store: { list, assign, clear }, recordActivity: touch }),
   });
   return `http://127.0.0.1:${running.port}${PATH}`;
 }
 
 afterEach(async () => {
   list.mockReset();
-  set.mockReset();
+  assign.mockReset();
   clear.mockReset();
   touch.mockClear();
   await running?.close();
@@ -107,11 +107,11 @@ describe("the administrator's list", () => {
 describe("setting a date", () => {
   it("answers 204, passes the course from the path and records the activity", async () => {
     const url = await start();
-    set.mockResolvedValueOnce({ status: "ok", value: null });
+    assign.mockResolvedValueOnce({ status: "ok", value: null });
     const got = await put(url, COURSE, JSON.stringify(BODY));
     expect(got.status).toBe(204);
     expect(got.headers.get("cache-control")).toBe("no-store");
-    expect(set).toHaveBeenCalledWith(expect.any(String), COURSE, BODY);
+    expect(assign).toHaveBeenCalledWith(expect.any(String), COURSE, BODY);
     expect(touch).toHaveBeenCalledTimes(1);
   });
 
@@ -123,7 +123,7 @@ describe("setting a date", () => {
       [404, "not_found", "not_found"],
       [422, "invalid_input", "invalid"],
     ] as const) {
-      set.mockResolvedValueOnce({ status: outcome });
+      assign.mockResolvedValueOnce({ status: outcome });
       const got = await put(url, COURSE, JSON.stringify(BODY));
       expect([got.status, await codeOf(got)]).toEqual([status, code]);
     }
@@ -148,7 +148,7 @@ describe("setting a date", () => {
     expect(
       (await put(url, COURSE, JSON.stringify(BODY), { "content-type": "text/plain" })).status,
     ).toBe(415);
-    expect(set).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
   });
 
   it("needs a session and the origin check, and is 503 for a throw", async () => {
@@ -167,7 +167,7 @@ describe("setting a date", () => {
       "sec-fetch-site": "cross-site",
     });
     expect(crossSite.status).toBe(403);
-    set.mockRejectedValueOnce(new Error("database down"));
+    assign.mockRejectedValueOnce(new Error("database down"));
     expect((await put(url, COURSE, JSON.stringify(BODY))).status).toBe(503);
   });
 });

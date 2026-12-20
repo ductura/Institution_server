@@ -113,7 +113,7 @@ describe("the list", () => {
 describe("setting and clearing", () => {
   it("passes the course and the date to the database", async () => {
     const { store, seen } = fake(() => ({ rows: [] }));
-    expect(await store.set("t", COURSE, { ...INPUT, examTermId: TERM })).toEqual({
+    expect(await store.assign("t", COURSE, { ...INPUT, examTermId: TERM })).toEqual({
       status: "ok",
       value: null,
     });
@@ -122,9 +122,9 @@ describe("setting and clearing", () => {
 
   it("refuses a malformed id and an invalid input before the database", async () => {
     const { store, seen } = fake(() => ({ rows: [] }));
-    expect(await store.set("t", "x", INPUT)).toEqual({ status: "not_found" });
+    expect(await store.assign("t", "x", INPUT)).toEqual({ status: "not_found" });
     expect(await store.clear("t", "x")).toEqual({ status: "not_found" });
-    expect(await store.set("t", COURSE, { ...INPUT, endsOn: "2027-01-01" })).toEqual({
+    expect(await store.assign("t", COURSE, { ...INPUT, endsOn: "2027-01-01" })).toEqual({
       status: "invalid",
     });
     expect(seen).toEqual([]);
@@ -139,7 +139,7 @@ describe("setting and clearing", () => {
       const { store } = fake(() => {
         throw refusal(code);
       });
-      expect(await store.set("t", COURSE, INPUT)).toEqual({ status });
+      expect(await store.assign("t", COURSE, INPUT)).toEqual({ status });
       expect(await store.clear("t", COURSE)).toEqual({ status });
     }
   });

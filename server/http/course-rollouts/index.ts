@@ -56,7 +56,7 @@ const PROBLEMS = new Map<
 ]);
 
 export type CourseRolloutRoutesOptions = {
-  readonly store: Pick<CourseRollouts, "list" | "set" | "clear">;
+  readonly store: Pick<CourseRollouts, "list" | "assign" | "clear">;
   /** Session activity for an accepted write (session/recordActivity). */
   readonly recordActivity?: (token: string) => Promise<unknown>;
 };
@@ -143,7 +143,7 @@ export function createCourseRolloutRoutes({
       }
       const parsed = json.value as CourseRolloutInput;
       try {
-        const result = await store.set(token, params?.courseId ?? "", parsed);
+        const result = await store.assign(token, params?.courseId ?? "", parsed);
         if (refused(response, result)) return;
         if (touch !== undefined) void touch(token).catch(() => undefined);
         response.writeHead(204, { "cache-control": "no-store" });
