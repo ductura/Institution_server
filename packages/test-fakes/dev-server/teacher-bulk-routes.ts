@@ -100,6 +100,24 @@ export const TEACHER_BULK_HANDLERS: Handlers = {
     again.remember(items);
     return { status: 200, body: { items } };
   },
+  "teacher.assignment-submission-ids.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (new Set(body.documentIds).size !== body.documentIds.length)
+      return { error: "invalid_input" };
+    const works = worksOf(state, account, params.assignmentId, body.documentIds);
+    if (works === null) return { error: "not_found" };
+    if (works.some((w) => w.state === "submitted" && !w.submissionReceipt)) {
+      return { error: "conflict" };
+    }
+    const items = works.map(({ documentId, state: phase, submissionReceipt }) => {
+      if (phase !== "submitted" || !submissionReceipt) {
+        return { documentId, submissionId: null, revision: null };
+      }
+      const { submissionId, revision } = submissionReceipt.payload;
+      return { documentId, submissionId, revision };
+    });
+    return { status: 200, body: { items } };
+  },
   "teacher.returns-for-revision.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     const works = worksOf(state, account, params.assignmentId, body.documentIds);
@@ -107,12 +125,31 @@ export const TEACHER_BULK_HANDLERS: Handlers = {
     if (new Set(body.documentIds).size !== body.documentIds.length || body.comment.trim() === "") {
       return { error: "invalid_input" };
     }
-    const again = answeredBefore(state, account.id, body.requestKey, body);
+    const expected = body.expectedSubmissionIds;
+    if (expected !== undefined && expected.length !== works.length)
+      return { error: "invalid_input" };
+    const again = answeredBefore(state, account.id, body.requestKey, [
+      params.assignmentId.toLowerCase(),
+      body.documentIds,
+      body.comment,
+      body.revisionDueAt ?? null,
+      expected ?? null,
+    ]);
     if (again.stored !== undefined) {
       return again.stored.fingerprint === again.fingerprint
         ? { status: 200, body: { items: again.stored.items as never } }
         : { error: "conflict" };
     }
+    // A replay reads its first result. For a fresh action check every target before mutating any work.
+    if (
+      expected !== undefined &&
+      works.some((work, i) => {
+        const current =
+          work.state === "submitted" ? work.submissionReceipt?.payload.submissionId : null;
+        return current !== expected[i];
+      })
+    )
+      return { error: "conflict" };
     const items = works.map((work) => {
       if (work.state !== "submitted") {
         return {
