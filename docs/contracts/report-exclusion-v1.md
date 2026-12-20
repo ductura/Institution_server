@@ -1,6 +1,6 @@
 # Isključenje stavke iz izvještaja o radu v1
 
-Zadatak: IZVJ-UKLONI-IZVOR-SRV `izvj-ukloni-izvor-srv` (Ductus#2074; Daniel 18. 12. 2026. „Može da, sve napravi”, c.7826641994 točka 3, iz SafeAssigna: „uklanjanje izvora s zapisom tko i zašto”). Status: **aditivno, unatrag kompatibilno** (API 1.394.0, migracija `20261226110000`). Ovisi o SRV-KARTA-RASPON (`work.origin-segments.*`) i SRV-1230 (`work.assistant-match.*`).
+Zadatak: IZVJ-UKLONI-IZVOR-SRV `izvj-ukloni-izvor-srv` (Ductus#2074; Daniel 18. 12. 2026. „Može da, sve napravi”, c.7826641994 točka 3, iz SafeAssigna: „uklanjanje izvora s zapisom tko i zašto”). Status: **aditivno, unatrag kompatibilno** (API 1.395.0, migracija `20261226110000`). Ovisi o SRV-KARTA-RASPON (`work.origin-segments.*`) i SRV-1230 (`work.assistant-match.*`).
 
 ## Zašto
 
