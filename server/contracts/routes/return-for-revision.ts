@@ -27,6 +27,8 @@ const Uuid = Type.String({
 
 /** The comment and the new revision due date, as the dialog sends them. */
 export const ReturnForRevisionInput = closed({
+  /** Submission shown when the teacher opened the dialog. A mismatch gives 409. Optional for existing clients. */
+  expectedSubmissionId: Type.Optional(Uuid),
   comment: Type.String({ minLength: 1, maxLength: 2000 }),
   /** A reminder: it never blocks writing or submitting. */
   revisionDueAt: Type.Optional(AnyInstant),

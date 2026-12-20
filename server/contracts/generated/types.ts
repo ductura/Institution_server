@@ -5436,7 +5436,7 @@ export type Operations = {
   "work.return-for-revision.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "comment": string; "revisionDueAt"?: string };
+    body: { "expectedSubmissionId"?: string; "comment": string; "revisionDueAt"?: string };
     success: { status: 200; body: { "id": string; "state": "returned_for_revision"; "round": number; "comment": string; "revisionDueAt": string | null; "returnedAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "forbidden" | "conflict" | "invalid_json" | "unsupported_media_type" | "invalid_input" | "unavailable";
   };
