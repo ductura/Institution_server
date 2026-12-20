@@ -26,7 +26,10 @@
 --                                           its seminar groups; false for anyone else (their
 --                                           reads have no rows of it anyway). The server's
 --                                           teacher reads call it (overview, roster, fast
---                                           path, works for download, status export).
+--                                           path, works for download, status export, the
+--                                           header of one work).
+--   collaboration.anonymous_grading_refuse_teams  trigger: no teams while graded anonymously;
+--                                           set_anonymous_grading refuses a team assignment.
 --
 -- Who may comes from relations only (C-23): the course teacher of a course assignment sets and
 -- reveals; a teacher of one of its seminar groups reads the state. A mentorship assignment, a
@@ -195,6 +198,11 @@ BEGIN
   IF EXISTS (SELECT 1 FROM app.assignment_submissions(p_assignment_id) s WHERE s.submitted) THEN
     RAISE EXCEPTION 'submitted' USING ERRCODE = 'ZD409';
   END IF;
+  -- A team assignment is never graded anonymously: the teacher's list of its teams
+  -- (teacher.work-teams.get) names every member and the names may not be null there.
+  IF p_enabled AND (institution.work_team_setting_of(p_assignment_id)).o_enabled THEN
+    RAISE EXCEPTION 'teams' USING ERRCODE = 'ZD409';
+  END IF;
   INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
   VALUES (v_rel.institution_id, p_assignment_id,
           CASE WHEN p_enabled THEN 'enabled' ELSE 'disabled' END, v_rel.actor_id);
@@ -260,6 +268,30 @@ BEGIN
 END
 $$;
 
+-- The other half of the rule above: teams cannot be turned on for an assignment while it is
+-- graded anonymously (institution.assignment-team-setting.put answers 409 conflict, ZD409).
+-- Both sides take the same advisory lock, so two concurrent changes cannot both pass. Not
+-- callable by any runtime role; it only runs as the trigger.
+CREATE FUNCTION collaboration.anonymous_grading_refuse_teams() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.enabled THEN
+    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+      'anonymous_grading:' || NEW.assignment_id::text, 0));
+    IF coalesce((collaboration.anonymous_grading_latest(NEW.assignment_id, NEW.institution_id)).kind
+                = 'enabled', false) THEN
+      RAISE EXCEPTION 'anonymous grading' USING ERRCODE = 'ZD409';
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$$;
+REVOKE ALL ON FUNCTION collaboration.anonymous_grading_refuse_teams() FROM PUBLIC;
+CREATE TRIGGER assignment_team_setting_not_anonymous
+  BEFORE INSERT ON institution.assignment_team_setting
+  FOR EACH ROW EXECUTE FUNCTION collaboration.anonymous_grading_refuse_teams();
+
 REVOKE ALL ON FUNCTION collaboration.anonymous_grading_state(uuid),
   collaboration.set_anonymous_grading(uuid, boolean), collaboration.reveal_anonymous_grading(uuid),
   collaboration.anonymous_grading_hides(uuid) FROM PUBLIC;
@@ -274,6 +306,8 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DROP TRIGGER assignment_team_setting_not_anonymous ON institution.assignment_team_setting;
+DROP FUNCTION collaboration.anonymous_grading_refuse_teams();
 DROP FUNCTION collaboration.anonymous_grading_hides(uuid);
 DROP FUNCTION collaboration.reveal_anonymous_grading(uuid);
 DROP FUNCTION collaboration.set_anonymous_grading(uuid, boolean);

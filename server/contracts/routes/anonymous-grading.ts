@@ -60,7 +60,7 @@ export const teacherAnonymousGradingPut = defineRoute({
   path: PATH,
   inventory: INVENTORY,
   access: "course_teacher",
-  summary: `The course teacher turns anonymous grading of the assignment on or off: exactly {enabled}, at most 1 KiB, sent as application/json. Only while no work of the assignment is submitted; afterwards, and after a reveal, a change is 409 conflict (turning it off would reveal the names, which only the reveal does). changed is false when it already held the value and nothing is recorded. Every change is recorded with the teacher and the time. A malformed body is 422. A seminar group teacher of the course reads but does not change it (404). ${NOT_FOUND} Success follows the database commit.`,
+  summary: `The course teacher turns anonymous grading of the assignment on or off: exactly {enabled}, at most 1 KiB, sent as application/json. Only while no work of the assignment is submitted; afterwards, and after a reveal, a change is 409 conflict (turning it off would reveal the names, which only the reveal does). A team assignment is never graded anonymously: turning it on while teams are on is 409 conflict, and while it is on, turning teams on (institution.assignment-team-setting.put) is 409 conflict too. changed is false when it already held the value and nothing is recorded. Every change is recorded with the teacher and the time. A malformed body is 422. A seminar group teacher of the course reads but does not change it (404). ${NOT_FOUND} Success follows the database commit.`,
   request: {
     params: Params,
     contentType: "application/json",

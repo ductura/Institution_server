@@ -634,6 +634,8 @@ SELECT bag_eq(
         'practice_entry: practice_entry_append_only 27 O', 'practice_entry: practice_entry_no_truncate 34 O',
         'practice_signoff: practice_signoff_append_only 27 O', 'practice_signoff: practice_signoff_no_truncate 34 O',
         'assignment_team_setting: assignment_team_setting_append_only 27 O', 'assignment_team_setting: assignment_team_setting_no_truncate 34 O',
+        -- ANON-OCJENJIVANJE-SRV: no teams on an assignment graded anonymously (420-anonymous-grading.sql).
+        'assignment_team_setting: assignment_team_setting_not_anonymous 7 O',
         'work_team: work_team_append_only 27 O', 'work_team: work_team_no_truncate 34 O',
         'work_team_member_event: work_team_member_event_append_only 27 O', 'work_team_member_event: work_team_member_event_no_truncate 34 O',
         'team_deadline_grant: team_deadline_grant_immutable 27 O', 'team_deadline_grant: team_deadline_grant_no_truncate 34 O',

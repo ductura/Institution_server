@@ -1,7 +1,7 @@
 // ANON-OCJENJIVANJE-SRV: anonymous grading on the real migrations (PostgreSQL). Vesna turns it
 // on for Z1 before the invented student Ana submits; while it is on the teacher's reads of Z1
-// (status export of the assignment and of the course, overview, works for download) have no
-// names and the named course roster leaves Z1 out; the reveal waits for a published grade and
+// (status export of the assignment and of the course, overview, works for download, the header
+// of the work the teacher opens) have no names and the named course roster leaves Z1 out; the reveal waits for a published grade and
 // then every read has the names again. Every person, text and id is invented.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -14,6 +14,7 @@ import {
   createAssignmentStatusExportReader,
   createCourseStatusExportReader,
   createSubmittedWorksReader,
+  createTeacherWork,
   type WithActor,
 } from "../database/index.ts";
 
@@ -72,6 +73,8 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     const exportOf = createAssignmentStatusExportReader(withActor);
     const courseExportOf = createCourseStatusExportReader(withActor);
     const worksOf = createSubmittedWorksReader(withActor);
+    const workHeader = createTeacherWork(withActor);
+    const workForMasking = createTeacherWork(withActor, { anonymousGrading: "keep" });
 
     // Before any submission the course teacher turns it on; another teacher may not.
     expect(await store.read(VESNA, Z1)).toMatchObject({
@@ -124,6 +127,16 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     expect(works.status === "read" ? new Set(names(works.students)) : null).toEqual(
       new Set(["null|null"]),
     );
+    // The header of the work the teacher opens to grade it (teacher.work.get) has no name;
+    // only the assistant's masking of names still reads it, to hide it from the provider.
+    expect(await workHeader.get(VESNA, "doc-a")).toMatchObject({
+      status: "ok",
+      work: { documentId: "doc-a", studentId: ANA, studentName: null },
+    });
+    expect(await workForMasking.get(VESNA, "doc-a")).toMatchObject({
+      status: "ok",
+      work: { studentName: "Ana Šimić" },
+    });
     const roster = await readTeacherRoster(VESNA, withActor, K1);
     expect(roster.kind).toBe("ok");
     const rosterStudents = roster.kind === "ok" ? roster.students : [];
@@ -163,6 +176,10 @@ it("hides the names of Z1 until the course teacher reveals them", async () => {
     );
     const shownWorks = await worksOf(VESNA, Z1);
     expect(shownWorks.status === "read" ? names(shownWorks.students) : null).toContain("Ana|Šimić");
+    expect(await workHeader.get(VESNA, "doc-a")).toMatchObject({
+      status: "ok",
+      work: { studentName: "Ana Šimić" },
+    });
     const shownRoster = await readTeacherRoster(VESNA, withActor, K1);
     const anaEntry =
       shownRoster.kind === "ok" ? shownRoster.students.find((s) => s.studentId === ANA) : undefined;

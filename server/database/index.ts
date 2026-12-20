@@ -1099,6 +1099,7 @@ export {
   type TeacherWork,
   type TeacherWorkOutcome,
   type TeacherWorkRead,
+  type TeacherWorkOptions,
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
 export {

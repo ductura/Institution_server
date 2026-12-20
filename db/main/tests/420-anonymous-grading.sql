@@ -119,6 +119,27 @@ SELECT is(pg_temp.hides('marko', pg_temp.z('z1')), 'true', 'and is masked');
 SELECT is(pg_temp.set('marko', pg_temp.z('z1'), 'false'), 'ZD403: forbidden', 'but does not turn it off');
 SELECT is(pg_temp.reveal('marko', pg_temp.z('z1')), 'ZD403: forbidden', 'nor reveal');
 
+-- 5b. A team assignment is never graded anonymously (the teams list names every member): Marko,
+-- course teacher of K2, cannot turn it on for Z2 while teams are on, nor teams on while hidden.
+CREATE FUNCTION pg_temp.teams(p_actor text, p_on text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT enabled::text FROM app.set_assignment_team_setting(%s, %s, 2, 6, %L)',
+    pg_temp.z('z2'), p_on, 'student_choice'))
+$$;
+SELECT is(pg_temp.teams('marko', 'true'), 'true', 'Marko turns teams on for Z2');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'ZD409: teams', 'no anonymous grading of a team assignment');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'false', 'off stays a retry with teams on');
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'Marko turns teams off');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'true', 'then anonymous grading of Z2 is on');
+SELECT is(pg_temp.teams('marko', 'true'), 'ZD409: anonymous grading', 'and teams cannot be turned on while hidden');
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'teams off is still allowed while hidden');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'true', 'Marko turns anonymous grading of Z2 off');
+SELECT is(pg_temp.teams('marko', 'true'), 'true', 'and teams can be on again');
+SELECT is((SELECT string_agg(e.kind, ' ' ORDER BY e.id) FROM collaboration.anonymous_grading_event e
+            WHERE e.assignment_id = pg_temp.id('z2')),
+  'enabled disabled', 'the refused change left no row');
+
 -- 6. Ana submits doc-a on Z1 (as 337-work-grade.sql).
 CREATE TEMP TABLE due AS
 SELECT due_at AS z1_due FROM institution.assignment_version
