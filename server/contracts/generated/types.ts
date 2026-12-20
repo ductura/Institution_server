@@ -1433,14 +1433,14 @@ export type Operations = {
     params: undefined;
     query: { "before"?: string };
     body: undefined;
-    success: { status: 200; body: { "conversations": ({ "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean; "awayMemberIds"?: (string)[] })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "conversations": ({ "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean; "awayMemberIds"?: (string)[]; "context"?: { "kind": "course"; "courseId": string } | { "kind": "work"; "workId": string } | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
   "messages.conversations.post": {
     params: undefined;
     query: undefined;
-    body: { "participantIds": (string)[]; "title"?: string | null; "body": string };
-    success: { status: 201; body: { "conversation": { "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean; "awayMemberIds"?: (string)[] }; "message": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } }; headers: {  } };
+    body: { "participantIds": (string)[]; "title"?: string | null; "body": string; "context"?: { "kind": "course"; "courseId": string } | { "kind": "work"; "workId": string } | null };
+    success: { status: 201; body: { "conversation": { "conversationId": string; "kind": "direct" | "group"; "title": string | null; "createdBy": string; "createdAt": string; "memberIds": (string)[]; "lastMessage": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } | null; "unreadCount": number; "muted"?: boolean; "mutedUntil"?: string | null; "archived"?: boolean; "awayMemberIds"?: (string)[]; "context"?: { "kind": "course"; "courseId": string } | { "kind": "work"; "workId": string } | null }; "message": { "messageId": string; "conversationId": string; "senderId": string; "body": string; "createdAt": string } }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "too_many_attempts" | "unavailable";
   };
   "messages.mute.post": {

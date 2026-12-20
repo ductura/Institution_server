@@ -2558,7 +2558,9 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const local1 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
   const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000\uD800-\uDFFF])+(?![\s\S])/;
+  const local3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
+      const nestedContext = (typeof value === 'object' && value !== null ? value['context'] : undefined) as Record<string, unknown>;
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       Array.isArray(value['participantIds']) &&
@@ -2570,7 +2572,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['body'].length <= 4000 &&
       value['body'].length >= 1 &&
       local2.test(value['body']) &&
-      Object.getOwnPropertyNames(value).every(key => ['participantIds', 'title', 'body'].includes(key))
+      (value['context'] !== undefined ? ((((((typeof value['context'] === 'object' && value['context'] !== null && !Array.isArray(value['context'])) && (nestedContext['kind'] === 'course') && (typeof nestedContext['courseId'] === 'string') && local3.test(nestedContext['courseId']) && Object.getOwnPropertyNames(value['context']).length === 2) || ((typeof value['context'] === 'object' && value['context'] !== null && !Array.isArray(value['context'])) && (nestedContext['kind'] === 'work') && (typeof nestedContext['workId'] === 'string') && nestedContext['workId'].length <= 256 && nestedContext['workId'].length >= 1 && Object.getOwnPropertyNames(value['context']).length === 2))) || ((value['context'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['participantIds', 'title', 'body', 'context'].includes(key))
     )
   }
   })(),
