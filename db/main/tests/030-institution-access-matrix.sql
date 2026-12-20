@@ -5844,6 +5844,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- 381-teacher-studio.sql covers each role, other teachers, changed relations and stale writes.
   -- 383-studio-exchange.sql covers role, relation and both participants on every operation.
   ('collaboration.get_studio_exchange(text,text)'), ('collaboration.write_studio_exchange(text,text,text)'),
+  -- GLASOVNI-KOMENTAR-SRV: 419-voice-comment.sql covers each role, relation, input, bound and the retention delete.
+  ('collaboration.create_voice_comment(text,jsonb,bytea,text,integer)'), ('collaboration.list_voice_comments(text)'),
+  ('collaboration.voice_comment_audio(text,uuid)'), ('collaboration.delete_voice_comment(uuid)'),
   -- STUDIO-09-SRV: 384-studio-assessment.sql covers each role, the pair, the seal and every input.
   ('collaboration.list_studio_assessments(text)'), ('collaboration.write_studio_assessment(text,text)'),
   ('collaboration.get_teacher_studio(text)'), ('collaboration.save_teacher_studio(text,bigint,text)'),

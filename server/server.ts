@@ -247,6 +247,7 @@ import {
   createTeacherDefenceQuestionsRoutesFor,
   createWorkDefenceRoutesFor,
   createStudioMentoringRoutesFor,
+  createVoiceCommentsRoutesFor,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -734,6 +735,7 @@ async function main(): Promise<void> {
       createRevisionSendRouteFor(databases.main),
       // SRV-1106: the short messages next to a work, one conversation for its student and teachers.
       ...createWorkMessagesRoutesFor(databases.main),
+      ...createVoiceCommentsRoutesFor(databases.main),
       // SRV-MENTOR-3: note to self and reading place (MK-9), seen marks (MK-11), the mentor's overview (MK-8).
       ...createMentorshipFollowRoutesFor(databases.main),
       // SRV-F4-PM2-R15: the plan of a work behind the panel Struktura (D-234).

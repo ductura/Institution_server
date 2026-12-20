@@ -111,6 +111,8 @@ SELECT bag_eq(
             ('collaboration.update_comment_template(uuid,text,text,text,text)'),
             ('collaboration.create_work_message(text,text)'),
             ('collaboration.list_work_messages(text)'),
+            ('collaboration.create_voice_comment(text,jsonb,bytea,text,integer)'), ('collaboration.list_voice_comments(text)'),
+            ('collaboration.voice_comment_audio(text,uuid)'), ('collaboration.delete_voice_comment(uuid)'),
             ('collaboration.list_working_criteria(text)'),
             ('collaboration.save_working_criterion(text,text,smallint,text)'),
             ('collaboration.student_working_criteria(text)'),

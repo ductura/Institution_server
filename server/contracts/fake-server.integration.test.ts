@@ -54,6 +54,7 @@ function send(
             res.headers["content-type"] === "image/jpeg" ||
               res.headers["content-type"] === "image/png" ||
               res.headers["content-type"] === "image/webp" ||
+              String(res.headers["content-type"]).startsWith("audio/") ||
               res.headers["content-type"] === "text/csv" ||
               res.headers["content-type"] === "text/calendar" ||
               res.headers["content-type"] === "application/pdf" ||
@@ -331,7 +332,8 @@ describe("fake server over HTTP", () => {
     // IDE-2FA-SRV-NASTAVNIK: institution.teacher-second-factor.put five.
     // ED-OGL-6-SRV: submission.submit-fourth.post two (as submit).
     // LM-POPRAVI-SRV: app-admin.lekta-editor-repair.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1850);
+    // GLASOVNI-KOMENTAR-SRV: work.voice-comments.post and work.voice-comment.delete five each.
+    expect(VECTORS.length - overHttp.length).toBe(1860);
     expect(
       VECTORS.filter(
         (v) =>

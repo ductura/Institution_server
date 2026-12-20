@@ -1673,6 +1673,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7048423523",
   },
+  // GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04): a teacher's spoken comment on a paragraph of a work; Ductus has no such route.
+  "app/api/works/[documentId]/voice-comments/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876683662",
+  },
+  "app/api/works/[documentId]/voice-comments/[voiceCommentId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876683662",
+  },
+  "app/api/works/[documentId]/voice-comments/[voiceCommentId]/audio/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876683662",
+  },
   // SRV-MENTOR-3 (Ductus#2055 c.7116185492; NF-6 MK-8, MK-9, MK-11, NF-5 PG-9): note to self, reading place, seen marks and the mentor's overview; Ductus has no such routes.
   "app/api/works/[documentId]/self-note/route.ts": {
     methods: ["GET", "PUT", "DELETE"],

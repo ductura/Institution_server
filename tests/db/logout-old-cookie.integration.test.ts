@@ -85,6 +85,7 @@ import {
   createTeacherFastPathRouteFor,
   createCommentRoutesFor,
   createWorkMessagesRoutesFor,
+  createVoiceCommentsRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
@@ -545,6 +546,45 @@ const SESSION_ROUTES = {
   "work.messages.post": {
     path: `/api/v1/works/${randomUUID()}/messages`,
     body: () => ({ text: "Izmišljena poruka." }),
+    live: 404,
+  },
+  // GLASOVNI-KOMENTAR-SRV: a work it may not read is 404 for the list, the audio, a recording and a deletion.
+  "work.voice-comments.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/voice-comments`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.voice-comments.post": {
+    path: `/api/v1/works/${randomUUID()}/voice-comments`,
+    body: () => ({
+      anchor: {
+        nodeId: "0f0e0d0c-0b0a-4000-8000-000000000001",
+        quote: "prvi odlomak",
+        prefix: "",
+        suffix: "",
+        startHint: 0,
+        endHint: 12,
+      },
+      mediaType: "audio/webm",
+      durationMs: 1000,
+      audioBase64: Buffer.concat([
+        Buffer.from([0x1a, 0x45, 0xdf, 0xa3]),
+        Buffer.alloc(16, 0xab),
+      ]).toString("base64"),
+    }),
+    live: 404,
+  },
+  "work.voice-comment-audio.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/voice-comments/${randomUUID()}/audio`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.voice-comment.delete": {
+    method: "DELETE",
+    path: `/api/v1/works/${randomUUID()}/voice-comments/${randomUUID()}`,
+    body: () => undefined,
     live: 404,
   },
   // SRV-MENTOR-3: a work that is not the caller's is 404 for the note, the reading place and the marks; the overview of nobody is empty.
@@ -5612,6 +5652,7 @@ const FACTORIES = [
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
+  "createVoiceCommentsRoutesFor",
   "createMentorshipFollowRoutesFor",
   "createWorkPlanRoutesFor",
   "createSelfNoteSealedRoutesFor",
@@ -5895,6 +5936,7 @@ const MOUNTED = [
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
+  ...createVoiceCommentsRoutesFor(databases.main),
   ...createMentorshipFollowRoutesFor(databases.main),
   ...createWorkPlanRoutesFor(databases.main),
   ...createSelfNoteSealedRoutesFor(databases.main),
