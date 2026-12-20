@@ -35,7 +35,7 @@ import {
   type SlidesDocument,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
-import { createEditStepsV1Replayer } from "../external/storage/index.ts";
+import { createEditStepsV1Replayer, createEditStepsV4Replayer } from "../external/storage/index.ts";
 
 import {
   COMMIT_STEP_CHECK_BUDGET_MS,
@@ -146,13 +146,15 @@ function setup(
   const withActor: WithActor = async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values = []) {
-        const kind = text.includes("evidence_commit_context")
-          ? "context"
-          : text.includes("evidence.document_revision")
-            ? "revision0"
-            : text.includes("document_kind")
-              ? "kind"
-              : "commit";
+        const kind = text.includes("studio_receipt_matches")
+          ? "studio"
+          : text.includes("evidence_commit_context")
+            ? "context"
+            : text.includes("evidence.document_revision")
+              ? "revision0"
+              : text.includes("document_kind")
+                ? "kind"
+                : "commit";
         // The reads of revision 0 and of the work's kind (SRV-V14-SHEET-COMMIT)
         // are kept apart, so `queries` stays context and commit.
         (kind === "revision0" ? zeroReads : kind === "kind" ? kindReads : queries).push({
@@ -160,13 +162,15 @@ function setup(
           values,
         });
         const row =
-          kind === "context"
-            ? snake(contextRow)
-            : kind === "revision0"
-              ? { content_hash: revisionZero }
-              : kind === "kind"
-                ? snake({ documentKind: "text" })
-                : snake(STALE);
+          kind === "studio"
+            ? { matched: true }
+            : kind === "context"
+              ? snake(contextRow)
+              : kind === "revision0"
+                ? { content_hash: revisionZero }
+                : kind === "kind"
+                  ? snake({ documentKind: "text" })
+                  : snake(STALE);
         const rows = [row] as never[];
         return { rows, rowCount: 1 };
       },
@@ -1328,4 +1332,49 @@ describe("createEvidenceService().commit checks the steps of every kind (F4S-V4-
   it("keeps the default bound of the check", () => {
     expect(COMMIT_STEP_CHECK_BUDGET_MS).toBe(2_000);
   });
+});
+
+it("binds the recorder's text, image and code projections to the signed digest after real replay", async () => {
+  const segment = readFileSync(new URL("./fixtures/studio-segment.json", import.meta.url));
+  const document = readFileSync(new URL("./fixtures/studio-document.json", import.meta.url));
+  const ctx = {
+    ...CONTEXT_ROW,
+    currentRevision: "0",
+    documentHash: REVISION_ZERO_V4_SHA256,
+    headSegmentHash: null,
+    lastSequenceTo: "0",
+    evidenceProfileId: "standard-v1",
+  };
+  const request = { segment, document, documentId: "doc-a", baseRevision: 0 };
+  const { run, queries } = setup(ctx, REVISION_ZERO_V4_SHA256, 4, {
+    now: () => Date.parse("2026-12-19T16:00:00.000Z"),
+    acceptV4: true,
+    textReplayerOf: () => createEditStepsV4Replayer(),
+    history: { documentAt: async () => null, otherSessionBetween: async () => false },
+  });
+  expect(await run(request)).toMatchObject({ status: "stale_base" });
+  expect(queries.map((q) => q.kind)).toEqual(["context", "studio", "commit"]);
+  expect(queries[1]?.values).toEqual([
+    "doc-a",
+    "68bc2905-0d15-47ab-aae3-741f35976b85",
+    "b795167061013d4ad3284127f8d0fbbb0badf7c61a93335b8b14c38104f2a451",
+    [
+      "blk_02c5345909d57b52d5abbe038d55247e",
+      "blk_6f5b55db01b304e40bb145a67a3b8d13",
+      "blk_04af02e48cb2a6722264d7f701edccea",
+      "blk_72c211b013be3a8184d10b4e304a01c0",
+      "blk_aa9712cb344badcea043206523938f32",
+      "blk_75b7b498c37115a2804861ff1561cc17",
+    ],
+    "2026-12-19T15:00:00.000Z",
+    [
+      "3e1947150421698e2a47c462032fc82f1279e0b72507b26e7aab00bee19a3689",
+      "e4b71fb63fcba7d8b2e527dddebcbdf68d658a096bb1e4788423bd7fa17c745e",
+      "93c8fc852113e0126300b995cefd184ea4e5bbc2f4fd2cec84abcbab154f2b35",
+      "c37d443dc3dad41b49dee577e734328361b25bb047fbf7e640f7e17f1b11503d",
+      "ffc73d0c53adb9afb15d10bf1f0ce4b21481b60e08c7fd81eac52d4eb84952de",
+      "9c0e2243e7b56a350db0565021f094df77ab900f4152c06e293643be02388715",
+    ],
+  ]);
+  expect(queries[2]?.values[6]).toEqual(createHash("sha256").update(segment).digest("hex"));
 });

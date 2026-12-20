@@ -44,6 +44,8 @@ import { workKindOfContext } from "./ingest/index.ts";
 import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
 import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
+import { studioLinksOf } from "./studio-links.ts";
+
 export type EvidenceCommitRequest = {
   documentId: string;
   clientTransactionId: string;
@@ -90,7 +92,7 @@ export type EvidenceCommitDependencies = {
   stepCheckBudget?: CommitStepCheckBudget;
   /**
    * ED-D-AITRANSFER-SRV: true only for evidence.commit-four.post, which accepts
-   * a v4 segment (AI transfer only). Absent or false refuses every v4 segment
+   * a v4 segment (AI transfer or verified Studio import). Absent or false refuses every v4 segment
    * before storage, as evidence.commit.post always has.
    */
   acceptV4?: boolean;
@@ -250,13 +252,6 @@ export function aiTransferLinksOf(segment: EvidenceSegment): EvidenceAiTransferL
   );
 }
 
-/** Whether every v4 feature of the segment is an AI transfer, the one v4 opens. */
-function isOpenV4(segment: EvidenceSegment): boolean {
-  return segment.events.every(
-    (event) => event.source !== "import" && !Object.hasOwn(event, "pasteOrigin"),
-  );
-}
-
 async function prepareAndCommit(
   deps: EvidenceCommitDependencies,
   token: string,
@@ -362,11 +357,14 @@ async function prepareAndCommit(
     payloadBytes: verified.byteLength,
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
-  // ED-D-AITRANSFER-SRV (contract evidence-segment-v4, binding rules): v4 is
-  // open on evidence.commit-four.post only (acceptV4), and for AI transfer only, whose link the commit RPC checks against its
-  // record (20261220490000). An import link and pasteOrigin have no binding
-  // check or verdict at acceptance yet, so they stay refused before storage.
-  if (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 && (deps.acceptV4 !== true || !isOpenV4(s))) {
+  // Explicit Studio imports require both a replayable event and an immutable
+  // owner receipt. Generic imports and pasteOrigin remain closed.
+  const studioLinks = studioLinksOf(s);
+  if (
+    studioLinks === null ||
+    (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 &&
+      (deps.acceptV4 !== true || s.events.some((event) => Object.hasOwn(event, "pasteOrigin"))))
+  ) {
     return { status: "invalid" };
   }
   // F4S-07: no segment observed after the server's clock plus the bound.
@@ -408,6 +406,7 @@ async function prepareAndCommit(
     }
     // F4S-08, F4S-V4-REPLAY: a segment of any kind is signed only when its
     // steps reproduce its document from the current revision.
+    if (studioLinks.length && history === undefined) return { status: "invalid" };
     if (history !== undefined) {
       const budget = deps.stepCheckBudget ?? DEFAULT_STEP_CHECK_BUDGET;
       const check = async (
@@ -416,12 +415,14 @@ async function prepareAndCommit(
         const body =
           (await history.documentAt(token, documentId, state.documentHash)) ??
           revisionZeroOf(kind, context.documentSchemaVersion);
-        return body !== null && (await run(body)) === "refused";
+        const verdict = body === null ? "not_checked" : await run(body);
+        return verdict === "refused" || (studioLinks.length > 0 && verdict !== "ok");
       };
       const textReplayer =
         kind === "text" && deps.textReplayerOf !== undefined
           ? deps.textReplayerOf(context.documentSchemaVersion)
           : null;
+      if (studioLinks.length && textReplayer === null) return { status: "invalid" };
       let refused = false;
       if (kind === "slides") {
         refused = await check((body) =>
@@ -489,6 +490,7 @@ async function prepareAndCommit(
       storageRef,
       snapshot: snapshotText,
       aiTransferLinks: aiTransferLinksOf(s),
+      ...(studioLinks.length ? { studioLinks } : {}),
       // F4-EDI-R05-SRV (B3): the client's resolution, checked in t. 3.1.
       resolution:
         resolution === null

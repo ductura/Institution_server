@@ -23,3 +23,7 @@ Samo bajtove koje je ruta primila, u memoriji. Ne piše bazu ni pohranu; zapis u
 ## Što ne smije uvoziti
 
 Smije samo `domain` i `contracts` (karta §2) te pakete `fflate` (raspakiravanje) te `unified`, `remark-*` i `@unified-latex/*` (čitanje Markdowna i LaTeXa). Ne uvozi `database`, `http` ni vanjske priključke.
+
+## Paket Studija v1
+
+Čitač u `studio-reader.ts` je TypeScript izvedba [referentnog čitača](https://github.com/ductura/studio/blob/57dccee1397ace2756b16c80150b0d7ae0a7110c/src/js/paket12.js). Primjenjuje ista pravila za ZIP, otiske i stabilne oznake blokova, uz uži profil za studentski uvoz. `studio.ts` odbija povijest s dodatnim sadržajem i staru povijest teksta bez veze s odabranim poglavljem. U bazu idu samo oznake, vremena i otisci. Prilog slike prolazi zaseban postupak za privitke.
