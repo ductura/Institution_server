@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
+import { AiLevelKey, DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { assignmentGradeGet } from "./assignments.ts";
 import { MentorshipTransferPreview } from "./mentorship.ts";
 import { Name } from "./teacher.ts";
@@ -80,6 +80,7 @@ export const coursesPost = defineRoute({
       }),
       academicYear: Type.String({ pattern: `^[0-9]{4}/[0-9]{4}${END}` }),
       aiPolicy: AiPolicy,
+      aiLevelKey: Type.Optional(AiLevelKey),
     }),
   },
   responses: [{ status: 200, description: "the course", body: closed({ id: Uuid }) }],
@@ -349,6 +350,7 @@ export const adminCoursesPost = defineRoute({
       name: Label(160),
       academicYear: Type.String({ pattern: `^[0-9]{4}/[0-9]{4}${END}` }),
       aiPolicy: AiPolicy,
+      aiLevelKey: Type.Optional(AiLevelKey),
       holderId: Uuid,
       groups: Type.Array(Label(80), { maxItems: 20 }),
     }),

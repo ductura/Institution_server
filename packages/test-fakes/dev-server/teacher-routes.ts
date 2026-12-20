@@ -405,6 +405,7 @@ export const TEACHER_HANDLERS: Handlers = {
         name: c.name,
         academicYear: c.academicYear,
         aiPolicy: c.aiPolicy,
+        aiLevelKey: c.aiLevelKey ?? c.aiPolicy,
         assignments: state.assignments
           .filter((a) => a.courseId === c.id)
           .sort((a, b) => a.content.dueAt.localeCompare(b.content.dueAt))

@@ -306,6 +306,7 @@ describe("what reaches the readers", () => {
           name: "Izmišljeni kolegij",
           academicYear: "2026/2027",
           aiPolicy: "prohibited",
+          aiLevelKey: "prohibited",
           assignments: rows,
         },
       ],

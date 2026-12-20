@@ -124,7 +124,8 @@ describe("teacher.course-openings.post", () => {
   const SHAPED = OPEN.filter((v) => !FRAMING.has(v.name));
 
   it("covers every vector but the framing ones", () => {
-    expect(SHAPED).toHaveLength(14);
+    // AI-RAZINE-KOLEGIJ-SRV: +4, a course opened with a level and three levels the port refuses.
+    expect(SHAPED).toHaveLength(18);
   });
 
   it.each(SHAPED.map((v) => [v.name, v] as const))("vector %s", async (name, v) => {
@@ -140,6 +141,18 @@ describe("teacher.course-openings.post", () => {
     const base = await start();
     await send(`${base}/teacher/course-openings`, v, "POST");
     expect(calls).toEqual([{ fn: "open", args: [expect.any(String), v.request.body] }]);
+  });
+
+  it("AI-RAZINE-KOLEGIJ-SRV: passes the level as sent; one of the wrong form is 422 before the port", async () => {
+    const v = OPEN.find((x) => x.name === "created-with-level")!;
+    answer = answerFor(v, ({ outcome, ...rest }) => ({ status: outcome, ...rest }));
+    const base = await start();
+    await expectVector(await send(`${base}/teacher/course-openings`, v, "POST"), v);
+    expect(calls).toEqual([{ fn: "open", args: [expect.any(String), v.request.body] }]);
+    const wrong = { ...v.request.body, aiLevelKey: "Razina" };
+    const got = await send(`${base}/teacher/course-openings`, v, "POST", wrong);
+    expect(got.status).toBe(422);
+    expect(calls).toHaveLength(1);
   });
 
   it("a refusal the function never gives, or an answer outside the contract, is 503", async () => {

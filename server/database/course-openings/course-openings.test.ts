@@ -62,9 +62,15 @@ describe("open", () => {
     });
     expect(seen).toHaveLength(1);
     expect(seen[0]!.text).toContain(
-      "institution.teacher_open_course($1::text, $2::text, $3::text)",
+      "institution.teacher_open_course($1::text, $2::text, $3::text, $4::text)",
     );
-    expect(seen[0]!.values).toEqual([INPUT.name, INPUT.academicYear, INPUT.aiPolicy]);
+    expect(seen[0]!.values).toEqual([INPUT.name, INPUT.academicYear, INPUT.aiPolicy, null]);
+  });
+
+  it("AI-RAZINE-KOLEGIJ-SRV: passes the level the teacher chose", async () => {
+    const p = port([created]);
+    await p.port.open(TOKEN, { ...INPUT, aiLevelKey: "jezik-uz-izjavu" });
+    expect(p.seen[0]!.values).toEqual([...Object.values(INPUT), "jezik-uz-izjavu"]);
   });
 
   it("answers an existing course without a code", async () => {
