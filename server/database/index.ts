@@ -1775,6 +1775,15 @@ export {
   type CommentsPublishOnWorks,
 } from "./comment-delay/index.ts";
 export {
+  createVoiceComments,
+  type VoiceCommentAudio,
+  type VoiceCommentList,
+  type VoiceCommentRecord,
+  type VoiceCommentRecording,
+  type VoiceCommentRefusal,
+  type VoiceComments,
+} from "./voice-comments/index.ts";
+export {
   createWorkMessages,
   type WorkMessage,
   type WorkMessageCreated,

@@ -5776,6 +5776,34 @@ export type Operations = {
     success: { status: 200; body: { "versions": ({ "kind": "submission"; "revision": number; "savedMinute": string; "afterDeadline": boolean } | { "kind": "checkpoint"; "revision": number; "savedMinute": string; "restoredFromRevision"?: number; "name"?: string })[]; "nextBeforeRevision": number | null }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
+  "work.voice-comment-audio.get": {
+    params: { "documentId": string; "voiceCommentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: Blob; headers: { "cache-control"?: string; "etag"?: string; "x-content-type-options"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.voice-comment.delete": {
+    params: { "documentId": string; "voiceCommentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 204; body: undefined; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.voice-comments.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "voiceComments": ({ "id": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "mediaType": "audio/webm" | "audio/ogg" | "audio/mp4"; "durationMs": number; "bytes": number; "sha256": string; "own": boolean; "createdWindow": string })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.voice-comments.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "mediaType": "audio/webm" | "audio/ogg" | "audio/mp4"; "durationMs": number; "audioBase64": string };
+    success: { status: 201; body: { "id": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number }; "mediaType": "audio/webm" | "audio/ogg" | "audio/mp4"; "durationMs": number; "bytes": number; "sha256": string; "own": boolean; "createdWindow": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
+  };
   "work.work-drawing-file.get": {
     params: { "versionId": string };
     query: undefined;

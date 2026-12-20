@@ -50,6 +50,10 @@ export type BinaryContentType =
   /** SRV-USTANOVA-ZNAK: the display mark of an institution, PNG or WebP only (never SVG). */
   | "image/png"
   | "image/webp"
+  /** GLASOVNI-KOMENTAR-SRV: a spoken comment as recorded, WebM, Ogg or MP4. */
+  | "audio/webm"
+  | "audio/ogg"
+  | "audio/mp4"
   | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   | "text/csv"
   /** STU-KALENDAR-VEZA: an iCalendar feed (RFC 5545). */

@@ -54,6 +54,7 @@ function send(
             res.headers["content-type"] === "image/jpeg" ||
               res.headers["content-type"] === "image/png" ||
               res.headers["content-type"] === "image/webp" ||
+              String(res.headers["content-type"]).startsWith("audio/") ||
               res.headers["content-type"] === "text/csv" ||
               res.headers["content-type"] === "text/calendar" ||
               res.headers["content-type"] === "application/pdf" ||
@@ -339,10 +340,11 @@ describe("fake server over HTTP", () => {
     // LTI13-SRV: lti.resource-link.post, lti.deep-link.post and lti.scores.post five each,
     // lti.initiation.post and lti.launch.post one each.
     // The Studio POST adds five framing vectors.
+    // GLASOVNI-KOMENTAR-SRV: work.voice-comments.post and work.voice-comment.delete five each.
     // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
     // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
     // institution.ai-level-retire.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1940);
+    expect(VECTORS.length - overHttp.length).toBe(1950);
     expect(
       VECTORS.filter(
         (v) =>

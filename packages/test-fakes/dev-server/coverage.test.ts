@@ -55,6 +55,7 @@ import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
+import { seedVoiceComment } from "./voice-comment-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
@@ -123,6 +124,7 @@ const ADDIN_TOKEN = newLink();
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const PAIR = example("addin.pair.post", "paired-word");
 if (!PAIR.origin) throw new Error("Missing test origin");
+const VOICE_COMMENT_ID = "5c4d3e2f-1a0b-4c9d-8e7f-6a5b4c3d2e01";
 const ORIGIN = { origin: PAIR.origin, "sec-fetch-site": "same-origin" };
 // SRV-PREDANO-5: a note beside a passage of the submitted revision 1.
 const FIRST_TEXT_NOTE = "7e470000-0000-4000-8000-000000000001";
@@ -4852,6 +4854,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/messages`,
       as: "student",
       body: { text: "Poruka." },
+    },
+  },
+  // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
+  "work.voice-comments.get": {
+    prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
+    request: { path: `/api/v1/works/${IDS.document}/voice-comments`, as: "student" },
+  },
+  "work.voice-comments.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/voice-comments`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        anchor: ANCHOR,
+        mediaType: "audio/webm",
+        durationMs: 45_000,
+        audioBase64: Buffer.concat([
+          Buffer.from([0x1a, 0x45, 0xdf, 0xa3]),
+          Buffer.alloc(16, 0xab),
+        ]).toString("base64"),
+      },
+    },
+  },
+  "work.voice-comment-audio.get": {
+    prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
+    request: {
+      path: `/api/v1/works/${IDS.document}/voice-comments/${VOICE_COMMENT_ID}/audio`,
+      as: "student",
+    },
+  },
+  "work.voice-comment.delete": {
+    prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
+    request: {
+      method: "DELETE",
+      path: `/api/v1/works/${IDS.document}/voice-comments/${VOICE_COMMENT_ID}`,
+      as: "nastavnik",
+      headers: ORIGIN,
     },
   },
   // SRV-1703 (D-51, N-03, N-05): delayed comments, the comment bank and the review mark.

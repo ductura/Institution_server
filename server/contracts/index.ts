@@ -172,6 +172,7 @@ import {
   teacherSubmissionsBulkRoutes,
   workVersionGet,
   workMessagesRoutes,
+  workVoiceCommentsRoutes,
   mentorshipFollowRoutes,
   workPlanRoutes,
   selfNoteSealedRoutes,
@@ -244,6 +245,17 @@ export {
   profilePhotoGet,
   profilePhotoImageGet,
   profilePhotoPut,
+} from "./routes/index.ts";
+// GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph, for server/http/voice-comments.
+export {
+  VOICE_COMMENT_MAX_BYTES,
+  VOICE_COMMENT_MAX_MS,
+  VOICE_COMMENT_MEDIA_TYPES,
+  VoiceComment,
+  workVoiceCommentAudioGet,
+  workVoiceCommentDelete,
+  workVoiceCommentsGet,
+  workVoiceCommentsPost,
 } from "./routes/index.ts";
 // MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
 export {
@@ -1271,6 +1283,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionsBulkRoutes,
   workVersionGet,
   ...workMessagesRoutes,
+  ...workVoiceCommentsRoutes,
   ...mentorshipFollowRoutes,
   ...workPlanRoutes,
   ...selfNoteSealedRoutes,

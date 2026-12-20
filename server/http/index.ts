@@ -780,6 +780,13 @@ export {
   createWorkMessagesRoutesFor,
 } from "./work-messages/index.ts";
 export {
+  createVoiceCommentAudioGetRoute,
+  createVoiceCommentDeleteRoute,
+  createVoiceCommentsGetRoute,
+  createVoiceCommentsPostRoute,
+  createVoiceCommentsRoutesFor,
+} from "./voice-comments/index.ts";
+export {
   createMentorshipFollowRoutes,
   createMentorshipFollowRoutesFor,
 } from "./mentorship-follow/index.ts";
