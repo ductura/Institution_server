@@ -5854,7 +5854,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.lti_attempt_put(bytea,text,text,text,text)'), ('app.lti_attempt_take(bytea)'),
   ('app.lti_launch_record(bytea,bytea,jsonb)'), ('app.lti_launch_claim(bytea)'),
   ('app.lti_link_resource(uuid,uuid)'), ('app.lti_deep_link_target(uuid,uuid)'),
-  ('app.lti_score_send(uuid,uuid)'), ('app.lti_members_target(uuid)'),
+  ('app.lti_score_begin(uuid,uuid)'), ('app.lti_score_outcome(uuid,text)'), ('app.lti_members_target(uuid)'),
   ('app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)'),
   ('app.set_questionnaire_state(uuid,text)'), ('app.set_thesis_setting(boolean)'),
   ('app.set_work_mentor_consent(text,boolean,text)'),

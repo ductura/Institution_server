@@ -79,7 +79,12 @@ $$;
 
 CREATE FUNCTION pg_temp.score(p_actor text, p_assignment text, p_student text) RETURNS text
 LANGUAGE sql AS $$
-  SELECT pg_temp.ask(p_actor, format($q$ SELECT app.lti_score_send(%s, %s)::text $q$, p_assignment, p_student));
+  SELECT pg_temp.ask(p_actor, format($q$ SELECT app.lti_score_begin(%s, %s)::text $q$, p_assignment, p_student));
+$$;
+
+CREATE FUNCTION pg_temp.outcome(p_actor text, p_event uuid, p_outcome text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format($q$ SELECT app.lti_score_outcome(%L, %L)::text $q$, p_event, p_outcome));
 $$;
 
 CREATE FUNCTION pg_temp.members(p_actor text, p_assignment text) RETURNS text
@@ -110,7 +115,8 @@ SELECT bag_eq(
                          'ductus_test_stranger']) r
        CROSS JOIN unnest(ARRAY['app.lti_attempt_put(bytea,text,text,text,text)', 'app.lti_attempt_take(bytea)',
          'app.lti_launch_record(bytea,bytea,jsonb)', 'app.lti_launch_claim(bytea)', 'app.lti_link_resource(uuid,uuid)',
-         'app.lti_deep_link_target(uuid,uuid)', 'app.lti_score_send(uuid,uuid)', 'app.lti_members_target(uuid)',
+         'app.lti_deep_link_target(uuid,uuid)', 'app.lti_score_begin(uuid,uuid)', 'app.lti_score_outcome(uuid,text)',
+         'app.lti_members_target(uuid)', 'audit.refuse_lti_score_event_change()',
          'institution.lti_teacher_launch(uuid,text)', 'institution.lti_attempt_lifetime()',
          'institution.lti_claim_window()', 'institution.lti_teacher_window()',
          'institution.refuse_lti_launch_change()', 'institution.refuse_lti_account_link_change()']) f
@@ -118,12 +124,14 @@ SELECT bag_eq(
   $$ VALUES ('ductus_app:app.lti_attempt_put(bytea,text,text,text,text)'), ('ductus_app:app.lti_attempt_take(bytea)'),
             ('ductus_app:app.lti_launch_record(bytea,bytea,jsonb)'), ('ductus_app:app.lti_launch_claim(bytea)'),
             ('ductus_app:app.lti_link_resource(uuid,uuid)'), ('ductus_app:app.lti_deep_link_target(uuid,uuid)'),
-            ('ductus_app:app.lti_score_send(uuid,uuid)'), ('ductus_app:app.lti_members_target(uuid)') $$,
+            ('ductus_app:app.lti_score_begin(uuid,uuid)'), ('ductus_app:app.lti_score_outcome(uuid,text)'),
+            ('ductus_app:app.lti_members_target(uuid)') $$,
   'only the application role calls the entry points; the helpers are closed');
 SELECT is(
   (SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
     WHERE attrelid = 'audit.lti_score_event'::regclass AND attnum > 0 AND NOT attisdropped),
-  ARRAY['id', 'institution_id', 'assignment_id', 'student_id', 'actor_id', 'platform_count', 'occurred_at'],
+  ARRAY['id', 'institution_id', 'assignment_id', 'student_id', 'actor_id', 'issuer', 'client_id', 'occurred_at',
+        'outcome', 'decided_at'],
   'the audit event has exactly the expected columns: no score');
 SELECT is_empty(
   $$ SELECT table_name || '.' || column_name FROM information_schema.columns
@@ -244,12 +252,30 @@ SELECT is((pg_temp.deep('vesna', 1030, '{z1}')::jsonb) - 'title',
 SELECT is(pg_temp.deep('vesna', 1030, '{z1}'), 'ZD404: not found', 'a Deep Linking request is answered once');
 
 -- Scores: a teacher of the assignment, an open student of the course, no score stored.
-SELECT is(pg_temp.score('vesna', '{z1}', '{ana}')::jsonb,
-  '[{"issuer": "https://lms.invalid", "clientId": "client-1", "lineitemUrl": "https://lms.invalid/lineitems/1", "platformUserId": "sub-ana"}]'::jsonb,
-  'the teacher sends Ana''s score to the platform that knows her');
-SELECT is((SELECT count(*) FROM audit.lti_score_event WHERE assignment_id = pg_temp.id('z1')
-            AND student_id = pg_temp.id('ana') AND actor_id = pg_temp.id('vesna') AND platform_count = 1), 1::bigint,
-  'the audit event names who sent whose score');
+-- Each target's event is written pending before anything is sent, then its outcome once.
+CREATE TEMP TABLE ana_score AS SELECT pg_temp.score('vesna', '{z1}', '{ana}')::jsonb AS r;
+SELECT is(jsonb_array_length((SELECT r FROM ana_score)), 1,
+  'one platform knows Ana');
+SELECT is((SELECT (r -> 0) - 'eventId' FROM ana_score),
+  '{"issuer": "https://lms.invalid", "clientId": "client-1", "lineitemUrl": "https://lms.invalid/lineitems/1", "platformUserId": "sub-ana"}'::jsonb,
+  'the teacher starts sending Ana''s score to the platform that knows her');
+CREATE TEMP TABLE ana_event AS SELECT (r -> 0 ->> 'eventId')::uuid AS id FROM ana_score;
+GRANT SELECT ON ana_event TO PUBLIC;
+SELECT is((SELECT count(*) FROM audit.lti_score_event e, ana_event a WHERE e.id = a.id
+            AND e.assignment_id = pg_temp.id('z1') AND e.student_id = pg_temp.id('ana')
+            AND e.actor_id = pg_temp.id('vesna') AND e.issuer = 'https://lms.invalid' AND e.client_id = 'client-1'
+            AND e.outcome = 'pending' AND e.decided_at IS NULL), 1::bigint,
+  'the event names who sends whose score to which platform, pending until the outcome');
+SELECT is(pg_temp.outcome('marko', (SELECT id FROM ana_event), 'sent'), 'ZD404: not found',
+  'another teacher records no outcome');
+SELECT is(pg_temp.outcome('vesna', (SELECT id FROM ana_event), 'pending'), 'ZD422: invalid input',
+  'pending is not an outcome');
+SELECT is(pg_temp.outcome('vesna', (SELECT id FROM ana_event), 'sent'), '', 'the teacher records that it was sent');
+SELECT is((SELECT outcome || '|' || (decided_at IS NOT NULL) FROM audit.lti_score_event e, ana_event a WHERE e.id = a.id),
+  'sent|true', 'the outcome is kept with when');
+SELECT is(pg_temp.outcome('vesna', (SELECT id FROM ana_event), 'refused'), 'ZD404: not found',
+  'an outcome is recorded once');
+SELECT is(pg_temp.outcome('vesna', gen_random_uuid(), 'sent'), 'ZD404: not found', 'an unknown event has no outcome');
 CREATE TEMP TABLE before AS SELECT pg_temp.events() AS n;
 SELECT is(pg_temp.score(actor, '{z1}', '{ana}'), code, actor || ' may not send a score of Z1')
   FROM (VALUES ('marko', 'ZD404: not found'), ('iva', 'ZD404: not found'), ('ana', 'ZD404: not found'),
@@ -259,8 +285,8 @@ SELECT matches(pg_temp.score(actor, '{z1}', '{ana}'), '^ZD401', actor || ' has n
 SELECT is(pg_temp.score('vesna', '{z1}', '{boris}'), 'ZD404: not found', 'an account outside the course is not a target');
 SELECT is(pg_temp.score('vesna', '{z1}', '{tomo}'), 'ZD404: not found', 'a student of another institution is not a target');
 SELECT is(pg_temp.events(), (SELECT n FROM before), 'the refusals write no event');
-SELECT is(pg_temp.score('vesna', '{z1}', '{dora}'),
-  '[{"issuer": "https://lms.invalid", "clientId": "client-1", "lineitemUrl": "https://lms.invalid/lineitems/1", "platformUserId": "sub-dora"}]',
+SELECT is((pg_temp.score('vesna', '{z1}', '{dora}')::jsonb -> 0) - 'eventId',
+  '{"issuer": "https://lms.invalid", "clientId": "client-1", "lineitemUrl": "https://lms.invalid/lineitems/1", "platformUserId": "sub-dora"}'::jsonb,
   'Dora claimed a launch, so her platform knows her');
 
 -- Members: a teacher of the assignment.
@@ -287,7 +313,12 @@ SELECT throws_ok($$ UPDATE institution.lti_account_link SET user_id = user_id $$
   'an account link is never rewritten');
 SELECT throws_ok($$ DELETE FROM institution.lti_account_link $$, 'ZD409', 'lti account link is fixed',
   'an account link is never removed');
-SELECT throws_like($$ UPDATE audit.lti_score_event SET platform_count = 2 $$, '%', 'the audit event is append-only');
+SELECT throws_ok($$ UPDATE audit.lti_score_event SET actor_id = student_id $$, 'ZD409', 'lti score event is append-only',
+  'who sent a score never changes');
+SELECT throws_ok($$ UPDATE audit.lti_score_event SET outcome = 'refused', decided_at = now() WHERE outcome = 'sent' $$,
+  'ZD409', 'lti score event is append-only', 'a decided outcome never changes');
+SELECT throws_ok($$ DELETE FROM audit.lti_score_event $$, 'ZD409', 'lti score event is append-only',
+  'a score event is never removed');
 ALTER TABLE institution.lti_launch DISABLE TRIGGER lti_launch_fixed;
 UPDATE institution.lti_launch SET created_at = now() - interval '2 days' WHERE handle_sha256 = decode(lpad(to_hex(1012), 64, '0'), 'hex');
 ALTER TABLE institution.lti_launch ENABLE TRIGGER lti_launch_fixed;

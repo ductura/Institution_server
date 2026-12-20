@@ -1322,6 +1322,7 @@ export {
   type Lti13LaunchClaims,
   type Lti13Link,
   type Lti13MembersTarget,
+  type Lti13ScoreOutcome,
   type Lti13ScoreTarget,
   type Lti13Store,
 } from "./lti13/index.ts";

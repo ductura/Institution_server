@@ -1,9 +1,10 @@
 // LTI13-SRV: the port of the LTI 1.3 tool over a fake withActor. Refusals are
 // outcomes; a row of an unexpected shape is unavailable; the server's refusal
-// of a claim and a platform's refusal of a score throw out of the transaction
-// (so the real withActor rolls it back) and come back as not_found and
-// unavailable; no target is not_linked; the state and the handle reach the
-// database only as hashes. All values are invented.
+// of a claim throws out of the transaction (so the real withActor rolls it
+// back) and comes back as not_found; a score's events commit before anything
+// is sent and each outcome goes in its own transaction; no target is
+// not_linked; the state and the handle reach the database only as hashes.
+// All values are invented.
 import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
@@ -25,7 +26,9 @@ const CLAIM = {
   assignmentId: null,
   suggestedAssignmentId: ASSIGNMENT,
 };
+const EVENT = "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1be1";
 const TARGET = {
+  eventId: EVENT,
   issuer: "https://lms.example.invalid",
   clientId: "klijent-1",
   lineitemUrl: "https://lms.example.invalid/lineitems/1",
@@ -172,52 +175,47 @@ describe("the claim", () => {
 });
 
 describe("scores", () => {
-  it("sends inside the transaction and counts the platforms", async () => {
-    const { store, outcomes } = port(() => [{ targets: [TARGET] }]);
-    const sent: unknown[] = [];
-    expect(
-      await store.sendScore(TOKEN, ASSIGNMENT, STUDENT, async (targets) => {
-        sent.push(...targets);
-      }),
-    ).toEqual({ status: "ok", sent: 1 });
-    expect(sent).toEqual([
-      {
-        issuer: TARGET.issuer,
-        clientId: TARGET.clientId,
-        lineitemUrl: TARGET.lineitemUrl,
-        platformUserId: TARGET.platformUserId,
-      },
-    ]);
+  it("begins with the pending events, committed before anything is sent", async () => {
+    const { store, outcomes, seen } = port(() => [{ targets: [TARGET] }]);
+    expect(await store.beginScore(TOKEN, ASSIGNMENT, STUDENT)).toEqual({
+      status: "ok",
+      targets: [TARGET],
+    });
+    // The transaction ends here: the caller sends with none open.
     expect(outcomes).toEqual(["returned"]);
+    expect(seen[0]!.sql).toContain("app.lti_score_begin(");
   });
 
-  it("throws out of the transaction when a platform refuses, so the audit event goes", async () => {
-    const { store, outcomes } = port(() => [{ targets: [TARGET] }]);
+  it("records one outcome in its own transaction", async () => {
+    const { store, seen } = port(() => [{ done: "" }]);
+    expect(await store.recordScoreOutcome(TOKEN, EVENT, "refused")).toEqual({ status: "ok" });
+    expect(seen).toEqual([
+      { sql: expect.stringContaining("app.lti_score_outcome("), values: [EVENT, "refused"] },
+    ]);
     expect(
-      await store.sendScore(TOKEN, ASSIGNMENT, STUDENT, () => Promise.reject(new Error("400"))),
-    ).toEqual({ status: "unavailable" });
-    expect(outcomes).toEqual(["threw"]);
+      await port(() => sqlError("ZD404")).store.recordScoreOutcome(TOKEN, EVENT, "sent"),
+    ).toEqual({
+      status: "not_found",
+    });
   });
 
-  it("answers not_linked when no platform knows the student, and sends nothing", async () => {
-    let called = false;
+  it("answers not_linked when no platform knows the student", async () => {
     expect(
-      await port(() => [{ targets: [] }]).store.sendScore(TOKEN, ASSIGNMENT, STUDENT, async () => {
-        called = true;
-      }),
-    ).toEqual({ status: "not_linked" });
-    expect(called).toBe(false);
+      await port(() => [{ targets: [] }]).store.beginScore(TOKEN, ASSIGNMENT, STUDENT),
+    ).toEqual({
+      status: "not_linked",
+    });
   });
 
-  it("refuses more than 20 targets as unavailable", async () => {
+  it("refuses more than 20 targets, or a target without its event, as unavailable", async () => {
     const targets = Array.from({ length: 21 }, () => TARGET);
+    expect(await port(() => [{ targets }]).store.beginScore(TOKEN, ASSIGNMENT, STUDENT)).toEqual({
+      status: "unavailable",
+    });
+    const noEvent: Record<string, unknown> = { ...TARGET };
+    delete noEvent.eventId;
     expect(
-      await port(() => [{ targets }]).store.sendScore(
-        TOKEN,
-        ASSIGNMENT,
-        STUDENT,
-        async () => undefined,
-      ),
+      await port(() => [{ targets: [noEvent] }]).store.beginScore(TOKEN, ASSIGNMENT, STUDENT),
     ).toEqual({ status: "unavailable" });
   });
 });

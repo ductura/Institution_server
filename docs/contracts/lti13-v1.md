@@ -14,7 +14,7 @@ Prije rada provjereno je što postoji: u kodu i redu nema LTI-ja; jedino `server
 
 - **Launch nikad ne otvara sesiju** (D-09). Provjereni launch samo kaže „ovaj kontekst platforme traži ovaj resurs”. Osoba se i dalje prijavljuje isključivo kroz AAI@EduHr; tek tada se launch preuzima (`lti.launch-claim.post`) i tek tada se korisnik platforme veže uz račun.
 - **Pristup iz odnosa, ne iz uloge** (C-23). Uloga koju platforma tvrdi (`ltiRole`) samo je podatak za prikaz. Poveznicu, Deep Linking, ocjenu i popis smije samo nastavnik zadatka po odnosu u Ducturi (`institution.require_course_assignment_teacher`); token koji tvrdi i nastavnika i studenta je `other`.
-- **Ductura ne čuva ocjenu** (PG-10). Ocjena ide platformi u istoj transakciji u kojoj se piše revizijski zapis (tko je čiju ocjenu poslao, kada, na koliko platformi); odbije li platforma, zapis se vraća.
+- **Ductura ne čuva ocjenu** (PG-10). Prije slanja, u vlastitoj transakciji, zapisuje se pokušaj za svaku platformu (tko šalje čiju ocjenu, kojoj platformi, kada), a nakon slanja njegov ishod: `sent`, `refused` ili `unknown` (platforma nije odgovorila na vrijeme pa je možda primila). Dok platforma odgovara, nijedna transakcija nije otvorena. Odbije li ili ne odgovori ijedna platforma, odgovor je 503, a platforme koje su primile ocjenu zadržavaju je; ponovno slanje je zamjenjuje (neovisni pregled #1811, točke 1 i 2).
 - **Ocjena samo uz potvrdu.** Tijelo zahtjeva mora imati `confirmed: true`; šalje se kao `Completed` i `FullyGraded`.
 - **Bez AI postotka i bez detektora.** Nijedan broj osim ocjene koju je nastavnik upisao.
 - **Tajne samo u okolini poslužitelja** (§6). Registracije platformi i ključ alata nisu reci u bazi.
@@ -50,7 +50,7 @@ Oblici zahtjeva i odgovora su u `server/contracts/routes/lti13.ts`; vektori u `s
 - `institution.lti_launch`: pokušaj, zatim provjereni token, zatim preuzimanje; samo naprijed, briše se nakon jednog dana. Ustanova se upisuje tek pri preuzimanju (U1: nijedna funkcija ne prima ustanovu od pozivatelja).
 - `institution.lti_account_link`: korisnik platforme (uz `iss`) ↔ račun, jedan prema jednom; nikad se ne mijenja.
 - `institution.lti_resource_link`: poveznica resursa ↔ zadatak, s retkom ocjene i popisom; prepisuje je samo nastavnik i starog zadatka.
-- `audit.lti_score_event`: samo dodavanje; bez ocjene.
+- `audit.lti_score_event`: jedan redak po platformi, zapisan prije slanja; mijenja se samo jednom, ishod iz `pending` u konačni; nikad se ne briše; bez ocjene.
 
 Sve tablice imaju prisilni RLS i samo vlasnikovu politiku; aplikacija samo kroz osam funkcija `app.lti_*`. Matrica: `db/main/tests/422-lti13-tool.sql`, retci u 002, 030, 032 i 080.
 

@@ -29,10 +29,14 @@
 --                                   assignment its teacher linked it to, with
 --                                   the line item (AGS) and the membership
 --                                   list (NRPS) the platform named.
---   audit.lti_score_event           append-only: who sent a score of which
---                                   student of which assignment, to how many
---                                   platforms, when. No score: Ductura keeps
---                                   no grade (PG-10).
+--   audit.lti_score_event           one row per platform a score goes to: who
+--                                   sends whose score of which assignment to
+--                                   which platform, when, written BEFORE the
+--                                   score is sent, in its own transaction; then,
+--                                   once, its outcome (sent, refused, unknown:
+--                                   no answer or a time-out, the platform may
+--                                   hold it). Never removed. No score: Ductura
+--                                   keeps no grade (PG-10).
 --
 -- Only through the RPCs. The tables belong to the identity role with forced RLS
 -- and no privilege for any other role.
@@ -44,7 +48,9 @@
 --   app.lti_link_resource     a teacher of the assignment links the resource
 --   app.lti_deep_link_target  a teacher of the assignment answers a Deep
 --                             Linking request once
---   app.lti_score_send        a teacher of the assignment sends a score
+--   app.lti_score_begin       a teacher of the assignment starts sending a
+--                             score: the targets, each with its pending event
+--   app.lti_score_outcome     the same teacher records one target's outcome
 --   app.lti_members_target    a teacher of the assignment reads the list
 --
 -- Errors carry no input: ZD401 no session; ZD404 for every refusal (no relation,
@@ -156,8 +162,12 @@ CREATE TABLE audit.lti_score_event (
   assignment_id uuid NOT NULL,
   student_id uuid NOT NULL,
   actor_id uuid NOT NULL,
-  platform_count integer NOT NULL CHECK (platform_count BETWEEN 1 AND 20),
+  issuer text NOT NULL CHECK (char_length(issuer) BETWEEN 1 AND 2048 AND issuer !~ '[[:cntrl:]]'),
+  client_id text NOT NULL CHECK (char_length(client_id) BETWEEN 1 AND 255 AND client_id !~ '[[:cntrl:]]'),
   occurred_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  outcome text NOT NULL DEFAULT 'pending' CHECK (outcome IN ('pending', 'sent', 'refused', 'unknown')),
+  decided_at timestamptz,
+  CHECK ((outcome = 'pending') = (decided_at IS NULL)),
   FOREIGN KEY (assignment_id, institution_id) REFERENCES institution.assignment (id, institution_id),
   FOREIGN KEY (student_id, institution_id) REFERENCES identity.user_account (id, institution_id),
   FOREIGN KEY (actor_id, institution_id) REFERENCES identity.user_account (id, institution_id)
@@ -166,10 +176,27 @@ CREATE INDEX lti_score_event_assignment_idx
   ON audit.lti_score_event (institution_id, assignment_id, occurred_at);
 CREATE INDEX lti_score_event_student_idx ON audit.lti_score_event (student_id, institution_id);
 CREATE INDEX lti_score_event_actor_idx ON audit.lti_score_event (actor_id, institution_id);
+-- An event changes only once: its outcome, from pending to final, with when.
+CREATE FUNCTION audit.refuse_lti_score_event_change() RETURNS trigger
+LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+  IF TG_LEVEL = 'ROW' AND TG_OP = 'UPDATE' AND OLD.outcome = 'pending' AND NEW.outcome <> 'pending'
+     AND NEW.decided_at IS NOT NULL
+     AND (NEW.id, NEW.institution_id, NEW.assignment_id, NEW.student_id, NEW.actor_id, NEW.issuer,
+          NEW.client_id, NEW.occurred_at)
+         IS NOT DISTINCT FROM
+         (OLD.id, OLD.institution_id, OLD.assignment_id, OLD.student_id, OLD.actor_id, OLD.issuer,
+          OLD.client_id, OLD.occurred_at) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'lti score event is append-only' USING ERRCODE = 'ZD409';
+END
+$$;
 CREATE TRIGGER lti_score_event_append_only BEFORE UPDATE OR DELETE ON audit.lti_score_event
-  FOR EACH ROW EXECUTE FUNCTION audit.reject_change();
+  FOR EACH ROW EXECUTE FUNCTION audit.refuse_lti_score_event_change();
 CREATE TRIGGER lti_score_event_no_truncate BEFORE TRUNCATE ON audit.lti_score_event
-  FOR EACH STATEMENT EXECUTE FUNCTION audit.reject_change();
+  FOR EACH STATEMENT EXECUTE FUNCTION audit.refuse_lti_score_event_change();
 
 -- As every institution table: forced RLS and only the owner's policy, so no
 -- other role reads or writes a row; the application only through the RPCs.
@@ -530,21 +557,24 @@ BEGIN
 END
 $$;
 
--- A teacher of the assignment sends a score of an open student of its course:
--- the answer is the list of targets [{issuer, clientId, lineitemUrl,
--- platformUserId}], one per resource link of the assignment with a line item
--- whose platform knows the student (an account link of its issuer). With at
--- least one target the audit event is written; the server sends in the same
--- transaction and rolls it back if a platform refuses. No score reaches the
--- database.
-CREATE FUNCTION app.lti_score_send(p_assignment_id uuid, p_student_id uuid)
+-- A teacher of the assignment starts sending a score of an open student of its
+-- course: one target per resource link of the assignment with a line item whose
+-- platform knows the student (an account link of its issuer), at most 20. Each
+-- target's event is written here, pending, and commits BEFORE the server sends
+-- anything, so a score a platform took is never without its record, whatever
+-- happens to the others. The answer: [{eventId, issuer, clientId, lineitemUrl,
+-- platformUserId}], [] when no platform knows the student. No score reaches
+-- the database.
+CREATE FUNCTION app.lti_score_begin(p_assignment_id uuid, p_student_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_actor record;
   v_institution uuid;
-  v_targets jsonb;
+  v_targets jsonb := '[]'::jsonb;
+  v_target record;
+  v_event uuid;
 BEGIN
   SELECT * INTO v_actor FROM institution.require_actor();
   IF p_assignment_id IS NULL OR p_student_id IS NULL THEN
@@ -560,22 +590,47 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  SELECT coalesce(jsonb_agg(jsonb_build_object('issuer', t.issuer, 'clientId', t.client_id,
-                                               'lineitemUrl', t.lineitem_url,
-                                               'platformUserId', t.platform_user_id)
-                            ORDER BY t.linked_at, t.id), '[]'::jsonb)
-    INTO v_targets
-    FROM (SELECT r.id, r.issuer, r.client_id, r.lineitem_url, r.linked_at, k.platform_user_id
-            FROM institution.lti_resource_link r
-            JOIN institution.lti_account_link k ON k.institution_id = r.institution_id AND k.issuer = r.issuer
-           WHERE r.institution_id = v_actor.institution_id AND r.assignment_id = p_assignment_id
-             AND r.lineitem_url IS NOT NULL AND k.user_id = p_student_id
-           ORDER BY r.linked_at, r.id LIMIT 20) t;
-  IF jsonb_array_length(v_targets) > 0 THEN
-    INSERT INTO audit.lti_score_event (institution_id, assignment_id, student_id, actor_id, platform_count)
-    VALUES (v_actor.institution_id, p_assignment_id, p_student_id, v_actor.user_id, jsonb_array_length(v_targets));
-  END IF;
+  FOR v_target IN
+    SELECT r.issuer, r.client_id, r.lineitem_url, k.platform_user_id
+      FROM institution.lti_resource_link r
+      JOIN institution.lti_account_link k ON k.institution_id = r.institution_id AND k.issuer = r.issuer
+     WHERE r.institution_id = v_actor.institution_id AND r.assignment_id = p_assignment_id
+       AND r.lineitem_url IS NOT NULL AND k.user_id = p_student_id
+     ORDER BY r.linked_at, r.id LIMIT 20
+  LOOP
+    INSERT INTO audit.lti_score_event (institution_id, assignment_id, student_id, actor_id, issuer, client_id)
+    VALUES (v_actor.institution_id, p_assignment_id, p_student_id, v_actor.user_id, v_target.issuer,
+            v_target.client_id)
+    RETURNING id INTO v_event;
+    v_targets := v_targets || jsonb_build_array(jsonb_build_object(
+      'eventId', v_event, 'issuer', v_target.issuer, 'clientId', v_target.client_id,
+      'lineitemUrl', v_target.lineitem_url, 'platformUserId', v_target.platform_user_id));
+  END LOOP;
   RETURN v_targets;
+END
+$$;
+
+-- The teacher who started it records one target's outcome, once: sent (the
+-- platform took it), refused (the platform answered no) or unknown (no answer
+-- or a time-out: the platform may hold it). Another's event, an unknown one or
+-- one already decided is ZD404.
+CREATE FUNCTION app.lti_score_outcome(p_event_id uuid, p_outcome text)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+BEGIN
+  SELECT * INTO v_actor FROM institution.require_actor();
+  IF p_event_id IS NULL OR p_outcome IS NULL OR p_outcome NOT IN ('sent', 'refused', 'unknown') THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  UPDATE audit.lti_score_event e SET outcome = p_outcome, decided_at = statement_timestamp()
+   WHERE e.id = p_event_id AND e.institution_id = v_actor.institution_id
+     AND e.actor_id = v_actor.user_id AND e.outcome = 'pending';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
 END
 $$;
 
@@ -636,7 +691,9 @@ REVOKE ALL ON FUNCTION app.lti_launch_record(bytea, bytea, jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_launch_claim(bytea) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_link_resource(uuid, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_deep_link_target(uuid, uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION app.lti_score_send(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION audit.refuse_lti_score_event_change() FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.lti_score_begin(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.lti_score_outcome(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.lti_members_target(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.lti_attempt_put(bytea, text, text, text, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_attempt_take(bytea) TO ductus_app;
@@ -644,7 +701,8 @@ GRANT EXECUTE ON FUNCTION app.lti_launch_record(bytea, bytea, jsonb) TO ductus_a
 GRANT EXECUTE ON FUNCTION app.lti_launch_claim(bytea) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_link_resource(uuid, uuid) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_deep_link_target(uuid, uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION app.lti_score_send(uuid, uuid) TO ductus_app;
+GRANT EXECUTE ON FUNCTION app.lti_score_begin(uuid, uuid) TO ductus_app;
+GRANT EXECUTE ON FUNCTION app.lti_score_outcome(uuid, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION app.lti_members_target(uuid) TO ductus_app;
 
 SET LOCAL ROLE ductus_migrator;
@@ -654,7 +712,8 @@ REVOKE CREATE ON SCHEMA institution, app, audit FROM ductus_identity;
 -- Local only; staging and production only go forward (Ductus docs/BACKEND.md §6).
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.lti_members_target(uuid);
-DROP FUNCTION app.lti_score_send(uuid, uuid);
+DROP FUNCTION app.lti_score_outcome(uuid, text);
+DROP FUNCTION app.lti_score_begin(uuid, uuid);
 DROP FUNCTION app.lti_deep_link_target(uuid, uuid);
 DROP FUNCTION app.lti_link_resource(uuid, uuid);
 DROP FUNCTION app.lti_launch_claim(bytea);
@@ -666,6 +725,7 @@ DROP FUNCTION institution.lti_teacher_window();
 DROP FUNCTION institution.lti_claim_window();
 DROP FUNCTION institution.lti_attempt_lifetime();
 DROP TABLE audit.lti_score_event;
+DROP FUNCTION audit.refuse_lti_score_event_change();
 DROP TABLE institution.lti_resource_link;
 DROP TABLE institution.lti_account_link;
 DROP TABLE institution.lti_launch;

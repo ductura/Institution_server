@@ -16,7 +16,12 @@ import {
   ltiResourceLinkPost,
   ltiScoresPost,
 } from "../../contracts/index.ts";
-import { createLti13Store, type Lti13Store, type WithActor } from "../../database/index.ts";
+import {
+  createLti13Store,
+  type Lti13ScoreOutcome,
+  type Lti13Store,
+  type WithActor,
+} from "../../database/index.ts";
 import {
   buildDeepLinkingResponse,
   createPlatformKeySource,
@@ -203,6 +208,16 @@ function isCleanComment(value: string): boolean {
 }
 
 class StoreDown extends Error {}
+
+/**
+ * What a failed score means for its record: unknown when the platform may have
+ * taken it (no answer, a time-out, a 5xx), refused when it was not taken (the
+ * platform answered no, or the score could not be sent at all).
+ */
+export function scoreOutcomeOf(error: unknown): Lti13ScoreOutcome {
+  if (!(error instanceof Lti13Error)) return "unknown";
+  return error.code === "platform_unavailable" ? "unknown" : "refused";
+}
 
 export function createLti13RoutesFor(
   { withActor }: { withActor: WithActor },
@@ -492,48 +507,53 @@ export function createLti13RoutesFor(
         const assignmentId = params?.assignmentId ?? "";
         if (!UUID.test(assignmentId)) return sendProblem(response, 404, "not_found");
         if (config === null) return sendProblem(response, 503, "unavailable");
-        let platformError: unknown;
-        const result = await store.sendScore(
-          token,
-          assignmentId,
-          input.studentId,
-          async (targets) => {
-            const timestamp = new Date(now() * 1000).toISOString();
-            for (const target of targets) {
-              const registration = registrationOf(target.issuer, target.clientId);
-              try {
-                if (registration === undefined) throw new Lti13Error("registration");
-                await postScore(
-                  serviceDeps(registration),
-                  { ags: { scope: [SCOPE_SCORE], lineitem: target.lineitemUrl }, nrps: null },
-                  {
-                    platformUserId: target.platformUserId,
-                    scoreGiven: input.scoreGiven,
-                    scoreMaximum: input.scoreMaximum,
-                    ...(input.comment === undefined ? {} : { comment: input.comment }),
-                    activityProgress: "Completed",
-                    gradingProgress: "FullyGraded",
-                    timestamp,
-                  },
-                );
-              } catch (error) {
-                platformError = error;
-                throw error;
-              }
-            }
-          },
-        );
-        if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
-        if (result.status === "not_found" || result.status === "not_linked") {
+        // 1. The pending events commit first: a score a platform takes is never
+        // without its record. 2. Each platform is called with no transaction
+        // open. 3. Each outcome is recorded in its own transaction.
+        const begun = await store.beginScore(token, assignmentId, input.studentId);
+        if (begun.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (begun.status === "not_found" || begun.status === "not_linked") {
           return sendProblem(response, 404, "not_found");
         }
-        if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
-        if (result.status === "conflict") return sendProblem(response, 409, "conflict");
-        if (result.status !== "ok") {
-          const code = platformError instanceof Lti13Error ? platformError.code : result.status;
-          return unavailable(response, ltiScoresPost.id, new Error(`lti13 ${code}`));
+        if (begun.status === "invalid") return sendProblem(response, 422, "invalid_input");
+        if (begun.status === "conflict") return sendProblem(response, 409, "conflict");
+        if (begun.status !== "ok") {
+          return unavailable(response, ltiScoresPost.id, new Error(begun.status));
         }
-        sendJson(response, 200, { sent: result.sent });
+        const timestamp = new Date(now() * 1000).toISOString();
+        const failures: string[] = [];
+        let sent = 0;
+        for (const target of begun.targets) {
+          const registration = registrationOf(target.issuer, target.clientId);
+          let outcome: Lti13ScoreOutcome = "sent";
+          try {
+            if (registration === undefined) throw new Lti13Error("registration");
+            await postScore(
+              serviceDeps(registration),
+              { ags: { scope: [SCOPE_SCORE], lineitem: target.lineitemUrl }, nrps: null },
+              {
+                platformUserId: target.platformUserId,
+                scoreGiven: input.scoreGiven,
+                scoreMaximum: input.scoreMaximum,
+                ...(input.comment === undefined ? {} : { comment: input.comment }),
+                activityProgress: "Completed",
+                gradingProgress: "FullyGraded",
+                timestamp,
+              },
+            );
+            sent += 1;
+          } catch (error) {
+            outcome = scoreOutcomeOf(error);
+            failures.push(error instanceof Lti13Error ? error.code : "unknown");
+          }
+          const recorded = await store.recordScoreOutcome(token, target.eventId, outcome);
+          // The event stays pending when this fails: it says no more than is known.
+          if (recorded.status !== "ok") failures.push(`record ${recorded.status}`);
+        }
+        if (failures.length > 0) {
+          return unavailable(response, ltiScoresPost.id, new Error(`lti13 ${failures.join(",")}`));
+        }
+        sendJson(response, 200, { sent });
       },
     },
     {

@@ -19,6 +19,7 @@ import type { Lti13Config } from "./config.ts";
 // (db/main/tests/422-lti13-tool.sql, server/database/lti13). Fictional data.
 const ORIGIN = "https://ductura.example.invalid";
 const ISS = "https://lms.example.invalid";
+const ISS2 = "https://merlin.example.invalid";
 const TOKEN = "L".repeat(43);
 const NOW = 1_900_000_000;
 const LAUNCH_ID = "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b01";
@@ -41,7 +42,16 @@ const REGISTRATION = {
   deploymentIds: ["postava-1"],
 };
 const CONFIG: Lti13Config = {
-  registrations: [REGISTRATION],
+  registrations: [
+    REGISTRATION,
+    {
+      ...REGISTRATION,
+      issuer: ISS2,
+      authorizationEndpoint: `${ISS2}/auth`,
+      jwksUri: `${ISS2}/jwks`,
+      tokenEndpoint: `${ISS2}/token`,
+    },
+  ],
   signer: createLocalSigner("alat-1", toolKey.privateKey),
   toolOrigin: ORIGIN,
 };
@@ -51,7 +61,7 @@ type Kept = { nonce: string; issuer: string; clientId: string; target: string; t
 function memoryStore() {
   const attempts = new Map<string, Kept>();
   const records = new Map<string, Lti13LaunchClaims>();
-  const sent: { targets: readonly Lti13ScoreTarget[]; ok: boolean }[] = [];
+  let targets: Lti13ScoreTarget[] = [];
   let claimSlug = "fak-a";
   let claimed: Lti13Claim | null = null;
   const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
@@ -120,24 +130,14 @@ function memoryStore() {
       };
       return { status: "ok", target, jwt: await answer(target) };
     },
-    async sendScore(_token, assignmentId, studentId, send) {
+    async beginScore(_token, assignmentId, studentId) {
       if (assignmentId !== ASSIGNMENT || studentId !== STUDENT) return { status: "not_found" };
-      const targets = [
-        {
-          issuer: ISS,
-          clientId: "klijent-1",
-          lineitemUrl: `${ISS}/lineitems/1`,
-          platformUserId: "korisnik-1",
-        },
-      ];
-      try {
-        await send(targets);
-        sent.push({ targets, ok: true });
-        return { status: "ok", sent: 1 };
-      } catch {
-        sent.push({ targets, ok: false });
-        return { status: "unavailable" };
-      }
+      calls.push(`begin ${targets.map((t) => t.eventId).join(",")} (committed)`);
+      return { status: "ok", targets };
+    },
+    async recordScoreOutcome(_token, eventId, outcome) {
+      calls.push(`outcome ${eventId} ${outcome}`);
+      return { status: "ok" };
     },
     async membersTarget(_token, assignmentId) {
       if (assignmentId !== ASSIGNMENT) return { status: "not_found" };
@@ -155,17 +155,29 @@ function memoryStore() {
   return {
     store,
     records,
-    sent,
+    setTargets: (next: Lti13ScoreTarget[]) => (targets = next),
     setSlug: (slug: string) => (claimSlug = slug),
     claimed: () => claimed,
   };
 }
 
+// Every store call and every platform call, in the order they happened.
+const calls: string[] = [];
 let scoreStatus = 200;
+let secondScore: "ok" | "refused" | "silent" = "ok";
 const platformCalls: string[] = [];
 const platformFetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = String(input);
   platformCalls.push(`${init?.method ?? "GET"} ${url}`);
+  calls.push(`platform ${url}`);
+  if (url === `${ISS2}/token`)
+    return new Response(
+      JSON.stringify({ access_token: "pristup-2", token_type: "Bearer", expires_in: 300 }),
+    );
+  if (url === `${ISS2}/lineitems/9/scores`) {
+    if (secondScore === "silent") throw new DOMException("time-out", "TimeoutError");
+    return new Response("", { status: secondScore === "ok" ? 200 : 403 });
+  }
   if (url === `${ISS}/jwks`)
     return new Response(
       JSON.stringify({ keys: [{ ...platform.publicJwk, kid: "platform-1", alg: "RS256" }] }),
@@ -192,6 +204,23 @@ const platformFetch = (async (input: string | URL | Request, init?: RequestInit)
   return new Response("", { status: 404 });
 }) as typeof fetch;
 
+const EVENT_1 = "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1be1";
+const EVENT_2 = "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1be2";
+const TARGET_1: Lti13ScoreTarget = {
+  eventId: EVENT_1,
+  issuer: ISS,
+  clientId: "klijent-1",
+  lineitemUrl: `${ISS}/lineitems/1`,
+  platformUserId: "korisnik-1",
+};
+const TARGET_2: Lti13ScoreTarget = {
+  eventId: EVENT_2,
+  issuer: ISS2,
+  clientId: "klijent-1",
+  lineitemUrl: `${ISS2}/lineitems/9`,
+  platformUserId: "korisnik-9",
+};
+
 let memory: ReturnType<typeof memoryStore>;
 let server: Running;
 let base: string;
@@ -213,6 +242,8 @@ async function start(config: Lti13Config | null) {
 
 beforeEach(async () => {
   scoreStatus = 200;
+  secondScore = "ok";
+  calls.length = 0;
   platformCalls.length = 0;
   await start(CONFIG);
 });
@@ -518,8 +549,8 @@ describe("the signed-in account", () => {
     ]);
   });
 
-  it("sends a confirmed score as final to the platform", async () => {
-    const answer = await fetch(`${base}/assignments/${ASSIGNMENT}/scores`, {
+  const score = (body: Record<string, unknown> = {}) =>
+    fetch(`${base}/assignments/${ASSIGNMENT}/scores`, {
       method: "POST",
       headers: json,
       body: JSON.stringify({
@@ -527,12 +558,49 @@ describe("the signed-in account", () => {
         scoreGiven: 85,
         scoreMaximum: 100,
         confirmed: true,
+        ...body,
       }),
     });
+
+  it("records the attempt first, sends as final with no transaction open, then the outcome", async () => {
+    memory.setTargets([TARGET_1]);
+    const answer = await score();
     expect(answer.status).toBe(200);
     expect(await answer.json()).toEqual({ sent: 1 });
-    expect(platformCalls).toEqual([`POST ${ISS}/token`, `POST ${ISS}/lineitems/1/scores`]);
-    expect(memory.sent).toEqual([{ targets: expect.any(Array), ok: true }]);
+    expect(calls).toEqual([
+      `begin ${EVENT_1} (committed)`,
+      `platform ${ISS}/token`,
+      `platform ${ISS}/lineitems/1/scores`,
+      `outcome ${EVENT_1} sent`,
+    ]);
+  });
+
+  it("keeps the record of a score one platform took when another refuses it", async () => {
+    memory.setTargets([TARGET_1, TARGET_2]);
+    secondScore = "refused";
+    expect((await score()).status).toBe(503);
+    expect(calls.filter((c) => !c.startsWith("platform"))).toEqual([
+      `begin ${EVENT_1},${EVENT_2} (committed)`,
+      `outcome ${EVENT_1} sent`,
+      `outcome ${EVENT_2} refused`,
+    ]);
+  });
+
+  it("records unknown when a platform does not answer in time: it may hold the score", async () => {
+    memory.setTargets([TARGET_1, TARGET_2]);
+    secondScore = "silent";
+    expect((await score()).status).toBe(503);
+    expect(calls.filter((c) => c.startsWith("outcome"))).toEqual([
+      `outcome ${EVENT_1} sent`,
+      `outcome ${EVENT_2} unknown`,
+    ]);
+  });
+
+  it("answers 503 and records refused when the only platform refuses the score", async () => {
+    memory.setTargets([TARGET_1]);
+    scoreStatus = 400;
+    expect((await score({ scoreGiven: 5, scoreMaximum: 10 })).status).toBe(503);
+    expect(calls.filter((c) => c.startsWith("outcome"))).toEqual([`outcome ${EVENT_1} refused`]);
   });
 
   it.each([
@@ -557,22 +625,6 @@ describe("the signed-in account", () => {
     });
     expect(answer.status).toBe(422);
     expect(platformCalls).toEqual([]);
-  });
-
-  it("answers 503 and takes the record back when the platform refuses the score", async () => {
-    scoreStatus = 400;
-    const answer = await fetch(`${base}/assignments/${ASSIGNMENT}/scores`, {
-      method: "POST",
-      headers: json,
-      body: JSON.stringify({
-        studentId: STUDENT,
-        scoreGiven: 5,
-        scoreMaximum: 10,
-        confirmed: true,
-      }),
-    });
-    expect(answer.status).toBe(503);
-    expect(memory.sent).toEqual([{ targets: expect.any(Array), ok: false }]);
   });
 
   it("reads the members with names but no e-mail, matched to the course's students", async () => {

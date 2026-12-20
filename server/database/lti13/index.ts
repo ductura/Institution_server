@@ -71,11 +71,15 @@ export type Lti13DeepLinkTarget = {
   readonly title: string;
 };
 export type Lti13ScoreTarget = {
+  /** The pending audit event of this target, written before anything is sent. */
+  readonly eventId: string;
   readonly issuer: string;
   readonly clientId: string;
   readonly lineitemUrl: string;
   readonly platformUserId: string;
 };
+/** What a platform did with a score: took it, answered no, or gave no (timely) answer. */
+export type Lti13ScoreOutcome = "sent" | "refused" | "unknown";
 export type Lti13MembersTarget = {
   readonly issuer: string;
   readonly clientId: string;
@@ -117,17 +121,25 @@ export type Lti13Store = {
     { readonly status: "ok"; readonly target: Lti13DeepLinkTarget; readonly jwt: string } | Failure
   >;
   /**
-   * Sends inside the transaction that writes the audit event: `send` posts to
-   * every target, and a throw rolls the event back. No target is not_linked.
+   * Starts sending a score: the targets, each with its pending audit event,
+   * committed before the caller sends anything (no transaction is held while
+   * a platform answers). No target is not_linked.
    */
-  sendScore(
+  beginScore(
     token: string,
     assignmentId: string,
     studentId: string,
-    send: (targets: readonly Lti13ScoreTarget[]) => Promise<void>,
   ): Promise<
-    { readonly status: "ok"; readonly sent: number } | { readonly status: "not_linked" } | Failure
+    | { readonly status: "ok"; readonly targets: readonly Lti13ScoreTarget[] }
+    | { readonly status: "not_linked" }
+    | Failure
   >;
+  /** Records one target's outcome, once, in its own transaction. */
+  recordScoreOutcome(
+    token: string,
+    eventId: string,
+    outcome: Lti13ScoreOutcome,
+  ): Promise<{ readonly status: "ok" } | Failure>;
   membersTarget(
     token: string,
     assignmentId: string,
@@ -239,6 +251,7 @@ function scoreTargetsOf(value: unknown): Lti13ScoreTarget[] {
   return value.map((item) => {
     const row = object(item);
     return {
+      eventId: uuid(row.eventId),
       issuer: text(row.issuer),
       clientId: text(row.clientId),
       lineitemUrl: text(row.lineitemUrl),
@@ -340,16 +353,20 @@ export function createLti13Store(withActor: WithActor): Lti13Store {
         const target = deepLinkOf(row.target);
         return { status: "ok" as const, target, jwt: await answer(target) };
       }),
-    sendScore: (token, assignmentId, studentId, send) =>
+    beginScore: (token, assignmentId, studentId) =>
       run(token, async (tx) => {
-        const row = await one(tx, 'SELECT app.lti_score_send($1::uuid, $2::uuid) AS "targets"', [
+        const row = await one(tx, 'SELECT app.lti_score_begin($1::uuid, $2::uuid) AS "targets"', [
           assignmentId,
           studentId,
         ]);
         const targets = scoreTargetsOf(row.targets);
         if (targets.length === 0) return { status: "not_linked" as const };
-        await send(targets);
-        return { status: "ok" as const, sent: targets.length };
+        return { status: "ok" as const, targets };
+      }),
+    recordScoreOutcome: (token, eventId, outcome) =>
+      run(token, async (tx) => {
+        await one(tx, "SELECT app.lti_score_outcome($1::uuid, $2) AS done", [eventId, outcome]);
+        return { status: "ok" as const };
       }),
     membersTarget: (token, assignmentId) =>
       run(token, async (tx) => {

@@ -2,8 +2,8 @@
 // (20261226150000). A launch goes from the attempt to the record with no
 // session; Ana claims it after her (fixture) login; the server's check of the
 // registration's institution rolls a claim back; Vesna, teacher of Z1, links
-// the resource link, sends Ana's score inside the transaction (the audit
-// event is written with it) and reads where the list is; Marko, a
+// the resource link, starts Ana's score (its pending event is written before
+// anything is sent), records the outcome once, and reads where the list is; Marko, a
 // teacher of another course, reaches nothing. Fixture people, invented values.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -110,27 +110,33 @@ it("keeps, claims, links and sends through the RPCs only", async () => {
     });
 
     const events = async () =>
-      (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM audit.lti_score_event"))
-        .rows[0]!.n;
-    expect(await events()).toBe(0);
-    const seen: unknown[] = [];
-    expect(
-      await port.sendScore(VESNA, Z1, ANA_ID, async (targets) => {
-        seen.push(...targets);
-      }),
-    ).toEqual({ status: "ok", sent: 1 });
-    expect(seen).toEqual([
+      (
+        await db.query<{ outcome: string }>(
+          "SELECT outcome FROM audit.lti_score_event ORDER BY occurred_at, id",
+        )
+      ).rows.map((r) => r.outcome);
+    expect(await events()).toEqual([]);
+    // The pending event is written by the begin, before anything is sent.
+    const begun = await port.beginScore(VESNA, Z1, ANA_ID);
+    if (begun.status !== "ok") throw new Error(begun.status);
+    expect(begun.targets).toEqual([
       {
+        eventId: expect.stringMatching(/^[0-9a-f-]{36}$/u),
         issuer: ISS,
         clientId: "klijent-1",
         lineitemUrl: `${ISS}/lineitems/1`,
         platformUserId: "korisnik-ana",
       },
     ]);
-    expect(await events()).toBe(1);
-    expect(await port.sendScore(MARKO, Z1, ANA_ID, async () => undefined)).toEqual({
+    expect(await events()).toEqual(["pending"]);
+    const eventId = begun.targets[0]!.eventId;
+    expect(await port.recordScoreOutcome(MARKO, eventId, "sent")).toEqual({ status: "not_found" });
+    expect(await port.recordScoreOutcome(VESNA, eventId, "sent")).toEqual({ status: "ok" });
+    expect(await port.recordScoreOutcome(VESNA, eventId, "refused")).toEqual({
       status: "not_found",
     });
+    expect(await events()).toEqual(["sent"]);
+    expect(await port.beginScore(MARKO, Z1, ANA_ID)).toEqual({ status: "not_found" });
 
     expect(await port.membersTarget(VESNA, Z1)).toEqual({
       status: "ok",
