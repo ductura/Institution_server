@@ -149,6 +149,7 @@ import { MENTOR_NOTES_HANDLERS } from "./mentor-notes.ts";
 import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
 import { PERSON_OFFBOARDING_HANDLERS } from "./person-offboarding-routes.ts";
+import { INSTITUTION_USERS_HANDLERS } from "./institution-users-routes.ts";
 import { ROLE_EXPIRY_HANDLERS } from "./role-expiry-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
@@ -234,6 +235,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTOR_WORKING_STYLE_HANDLERS,
   ...MENTORSHIP_TRANSFER_HANDLERS,
   ...PERSON_OFFBOARDING_HANDLERS,
+  ...INSTITUTION_USERS_HANDLERS,
   ...ROLE_EXPIRY_HANDLERS,
   ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
