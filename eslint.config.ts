@@ -51,6 +51,10 @@ const WIRE_NAMES = [
   "code_challenge_method", // RFC 7636 (PKCE), section 4.3
   "code_verifier", // RFC 7636 (PKCE), section 4.5
   "id_token", // OpenID Connect Core 1.0, section 3.1.3.3
+  "login_hint", // OpenID Connect Core 1.0, section 3.1.2.1; LTI 1.3 third-party login
+  "target_link_uri", // IMS Security Framework 1.0, section 5.1.1.1 (LTI13-SRV)
+  "lti_message_hint", // IMS LTI Core 1.3, section 4.1.1 (LTI13-SRV)
+  "lti_deployment_id", // IMS LTI Core 1.3, section 4.1.1 (LTI13-SRV)
   "given_name", // OpenID Connect Core 1.0, section 5.1 (standard claims)
   "family_name", // OpenID Connect Core 1.0, section 5.1 (standard claims)
   "max_age", // OpenID Connect Core 1.0, section 3.1.2.1 (authentication request)
@@ -371,13 +375,6 @@ const LTI13_NAMES = [
   "context_memberships_url",
   "deep_link_return_url",
   "user_id",
-  // The parameters of a third-party initiated login and of a form_post launch.
-  "client_id",
-  "id_token",
-  "login_hint",
-  "lti_deployment_id",
-  "lti_message_hint",
-  "target_link_uri",
 ];
 // S-0.19 (DAN-732): names in server/external/storage, ported from Ductus
 // src/adapters/evidence at d52a92c3 with the same assertions. Only in that

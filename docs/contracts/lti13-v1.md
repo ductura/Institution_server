@@ -1,6 +1,6 @@
 # Alat LTI 1.3 za Merlin i Moodle v1
 
-Zadatak: LTI13-SRV `lti13-srv` (Ductus#2077; Daniel 18. 12. 2026. „Može da”, analiza sličnih aplikacija, uzor Thesisfic i FeedbackFruits). Status: **aditivno, unatrag kompatibilno** (API 1.397.0, migracija `20261226140000`). Rizik: **kritično** (prijava, sesije, ovlasti).
+Zadatak: LTI13-SRV `lti13-srv` (Ductus#2077; Daniel 18. 12. 2026. „Može da”, analiza sličnih aplikacija, uzor Thesisfic i FeedbackFruits). Status: **aditivno, unatrag kompatibilno** (API 1.398.0, migracija `20261226140000`). Rizik: **kritično** (prijava, sesije, ovlasti).
 
 ## Zašto
 
