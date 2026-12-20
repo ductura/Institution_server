@@ -9,3 +9,4 @@ Pojedinosti nalaza nisu u javnom repou; vode se u privatnom registru sigurnosne 
 | Nalaz                 | Stanje                                                                             |
 | --------------------- | ---------------------------------------------------------------------------------- |
 | sigurnosni-nalazi#138 | otvoren (opis privatan i nedostupan oblaku; zatvara vlasnik ili sigurnosni prolaz) |
+| sigurnosni-nalazi#139 | otvoren (opis privatan i nedostupan oblaku; zatvara vlasnik ili sigurnosni prolaz) |

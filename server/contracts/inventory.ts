@@ -2285,6 +2285,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // ANON-OCJENJIVANJE-SRV: anonymous grading of an assignment; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading/reveal/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // SRV-V17-FORMAT-RULES (val 17): the format rules of an assignment for the check before submission; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/format-rules/route.ts": {
     methods: ["GET"],

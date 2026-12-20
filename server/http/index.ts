@@ -88,6 +88,7 @@ export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
 export { createAssignmentTitlePageRoutesFor } from "./assignment-title-page/index.ts";
+export { createAnonymousGradingRoutesFor } from "./anonymous-grading/index.ts";
 export { createFormatRulesRoutesFor } from "./format-rules/index.ts";
 export { createWorkRulesRoutesFor } from "./work-rules/index.ts";
 export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts";

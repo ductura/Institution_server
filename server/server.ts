@@ -281,6 +281,7 @@ import {
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
   createAssignmentTitlePageRoutesFor,
+  createAnonymousGradingRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
@@ -812,6 +813,7 @@ async function main(): Promise<void> {
       ...createAssignmentTemplateRoutesFor(databases.main),
       // ED-POCETNI-PAPIR-SRV: the title page of the student's own work.
       ...createAssignmentTitlePageRoutesFor(databases.main),
+      ...createAnonymousGradingRoutesFor(databases.main),
       // SRV-V17-FORMAT-RULES: the format rules of an assignment for the check before submission.
       ...createFormatRulesRoutesFor(databases.main),
       // SRV-PRAVILA-FAKULTETA: the student's choice of rules for the own work (unit, other, free).

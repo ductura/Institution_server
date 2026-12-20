@@ -3746,6 +3746,38 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-title-page.get": {
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
   },
+  "teacher.anonymous-grading.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.anonymous-grading.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    before: [
+      {
+        path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { enabled: true },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading/reveal`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },
   },
