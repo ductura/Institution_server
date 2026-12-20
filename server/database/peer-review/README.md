@@ -13,3 +13,4 @@ U krugu bez nastavničke provjere adapter čuva izvorni oblik odgovora. Ako se p
 - **Odgovori studentu:** grade se polje po polje kroz `server/domain/peer-review`, pa ništa osim ugovorenih polja ne izlazi.
 - **ZD409:** zadržava poruku baze (`already_allocated`, `too_few_submissions`, `closed`, `already_reviewed`, `conflict`), a ruta je pretvara u razlog.
 - **Pregled nastavnika:** poredak je domenski, po imenu recenzenta, pa autora. Osoba bez imena je pokvaren zapis (503), a ne anonimna osoba.
+- **Kalibracija i korisnost (migracija `20261225560000`):** `add_peer_review_calibration_sample`, `peer_review_calibration_overview` (nastavnik), `peer_review_calibration_samples`, `rate_peer_review_calibration`, `peer_review_usefulness_received` (recenzent) i `rate_peer_review_usefulness` (autor). Razine su cijeli brojevi 1 do 5 po ključu rubrike; adapter ih pretvara u objekt i natrag u poredak rubrika kruga, a ponovljen ključ je 422. Nema prosjeka ni zbroja.

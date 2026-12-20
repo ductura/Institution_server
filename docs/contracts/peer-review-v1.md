@@ -68,6 +68,30 @@ Nastavnik može uključiti pregled recenzija slanjem `moderated: true` pri prvom
 
 Obje nove operacije slanja vraćaju `201 {reviewId}`. Obrazloženja i odgovori mjere se u Unicodeovim točkama koda.
 
+### Kalibracija i korisnost recenzije (API 1.393.0)
+
+Dopuna kruga (V19-KALIBRACIJA-SRV; uzori: Peerceptiv, Kritik, Eli Review). Nema AI postotka, detektora, zbroja, prosjeka ni poretka; ništa ne ulazi u ocjenu ni izvoz, ne blokira i ne sankcionira.
+
+| Ruta                                          | Tko       | Što                                                                                                                                                                                           |
+| --------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `peer-review.calibration-sample.post`         | nastavnik | dodaje ogledni tekst (naslov, tekst do 6000 znakova) s vlastitom razinom 1 do 5 za svaku rubriku kruga; najviše 5 po verziji kruga; do roka                                                   |
+| `peer-review.calibration-overview.get`        | nastavnik | rubrike, uzorci s razinama nastavnika, po jedan redak po uzorku i dodijeljenom recenzentu (`rated` je `null` dok ne ocijeni), korisnost po recenziji (`level` je `null` dok autor ne ocijeni) |
+| `student.peer-review-calibration.get`         | recenzent | uzorci kruga; razine nastavnika vidi tek za uzorak koji je sam ocijenio; ocjene korisnosti vlastitih recenzija po `taskId`, bez autora                                                        |
+| `student.peer-review-calibration-rating.post` | recenzent | jednom ocjenjuje uzorak razinama po rubrici i odmah dobiva razine nastavnika i odstupanje (apsolutna razlika, 0 do 4)                                                                         |
+| `student.peer-review-usefulness.post`         | autor     | jednom ocjenjuje korisnost recenzije svojeg rada razinom 1 do 5; samo recenziju koju smije čitati (nije povučena, u moderiranom krugu odobrena)                                               |
+
+- Uzorak je nastavnikov vlastiti ili izmišljen tekst, nikad studentski rad. Pripada verziji kruga koja vrijedi; ako se krug prije dodjele ponovno postavi, stari uzorci se više ne prikazuju.
+- Ocjenjivanje uzorka je neobavezno i ne uvjetuje pisanje recenzije. Nakon roka ocjenjivanje je 409 `closed`, čitanje ostaje.
+- Polje je `level`, ne `rating`, jer test ugovora zabranjuje nazive ocjene i ranga u rutama recenzije.
+- Pristup nastaje iz odnosa (C-23): nastavnik kolegija; student s dodjelom u krugu; autor rada. Tuđe, nepoznato i neispravno je isti 404.
+- Tablice (`peer_review_calibration_sample`, `peer_review_calibration_rating`, `peer_review_usefulness`) su samo-dodavanje, s RLS-om i bez prava za `ductus_app`; piše se samo kroz RPC.
+
+#### Pretpostavke (kalibracija)
+
+- Ljestvica je 1 do 5 za sve rubrike; odstupanje po rubrici je apsolutna razlika. Nema prosjeka po recenzentu da se ne bi rangiralo.
+- Recenzent ne vidi tuđe ocjene uzoraka; nastavnik vidi retke po imenu, bez poretka po odstupanju.
+- Autor ne može ponovno pročitati vlastitu ocjenu korisnosti (nema rute za to); drugi pokušaj je 409 `conflict`.
+
 ## Novi kodovi grešaka
 
 | Kod                   | Status | Ključ                      | Kada                                                         |

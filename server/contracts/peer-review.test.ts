@@ -86,6 +86,11 @@ describe("peer review contract", () => {
       "peer-review.review.get",
       "peer-review.moderation.post",
       "student.peer-review-response.post",
+      "peer-review.calibration-sample.post",
+      "peer-review.calibration-overview.get",
+      "student.peer-review-calibration.get",
+      "student.peer-review-calibration-rating.post",
+      "student.peer-review-usefulness.post",
     ]);
     expect(IDS.every((id) => ROUTES.some((r) => r.id === id))).toBe(true);
   });

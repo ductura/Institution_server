@@ -390,6 +390,11 @@ const SRV_V19_RECENZIJA = [
   "student.peer-review.post",
   "student.peer-reviews-received.get",
   "student.peer-review-response.post",
+  "peer-review.calibration-sample.post",
+  "peer-review.calibration-overview.get",
+  "student.peer-review-calibration.get",
+  "student.peer-review-calibration-rating.post",
+  "student.peer-review-usefulness.post",
 ];
 // SRV-V18-KODIRANJE-SIFRARNIK: the four routes of the codebook of qualitative coding.
 const SRV_V18_SIFRARNIK = [

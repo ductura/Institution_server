@@ -1,0 +1,188 @@
+{
+  "route": "student.peer-review-calibration.get",
+  "vectors": [
+    {
+      "name": "calibration",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001"
+        },
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "samples": [
+            {
+              "sampleId": "00000000-0000-4000-8000-00000000b501",
+              "title": "Primjer: jesenski odlomak",
+              "text": "Probni odlomak o jeseni: lišće pada, a dani su sve kraći.",
+              "rubrics": [
+                {
+                  "key": "argument",
+                  "label": "Jasnoća argumenta"
+                },
+                {
+                  "key": "izvori",
+                  "label": "Korištenje izvora"
+                },
+                {
+                  "key": "struktura",
+                  "label": "Struktura rada"
+                }
+              ],
+              "rated": {
+                "levels": [
+                  {
+                    "key": "argument",
+                    "own": 2,
+                    "teacher": 4,
+                    "difference": 2
+                  },
+                  {
+                    "key": "izvori",
+                    "own": 2,
+                    "teacher": 2,
+                    "difference": 0
+                  },
+                  {
+                    "key": "struktura",
+                    "own": 3,
+                    "teacher": 3,
+                    "difference": 0
+                  }
+                ]
+              }
+            },
+            {
+              "sampleId": "00000000-0000-4000-8000-00000000b502",
+              "title": "Primjer: proljetni odlomak",
+              "text": "Probni odlomak o proljeću: potoci rastu, a livade zelene.",
+              "rubrics": [
+                {
+                  "key": "argument",
+                  "label": "Jasnoća argumenta"
+                },
+                {
+                  "key": "izvori",
+                  "label": "Korištenje izvora"
+                },
+                {
+                  "key": "struktura",
+                  "label": "Struktura rada"
+                }
+              ],
+              "rated": null
+            }
+          ],
+          "usefulness": [
+            {
+              "taskId": "00000000-0000-4000-8000-00000000b101",
+              "level": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001"
+        },
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "samples": [],
+          "usefulness": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {},
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000007059"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001"
+        },
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-0000000000ff"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-00000000705a"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-recenzija-000000001"
+        },
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000705b"
+        }
+      }
+    }
+  ]
+}

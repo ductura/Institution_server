@@ -331,7 +331,8 @@ describe("fake server over HTTP", () => {
     // IDE-2FA-SRV-NASTAVNIK: institution.teacher-second-factor.put five.
     // ED-OGL-6-SRV: submission.submit-fourth.post two (as submit).
     // LM-POPRAVI-SRV: app-admin.lekta-editor-repair.put five.
-    expect(VECTORS.length - overHttp.length).toBe(1850);
+    // SRV-V19-KALIBRACIJA-SRV: peer-review.calibration-sample.post, student.peer-review-calibration-rating.post and student.peer-review-usefulness.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1865);
     expect(
       VECTORS.filter(
         (v) =>
