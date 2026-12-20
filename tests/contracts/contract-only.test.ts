@@ -493,7 +493,7 @@ const NO_WEBAUTHN = { ...NO_ACTOR, webauthnCredentials: {} as WebAuthnCredential
 const NO_TOTP = { ...NO_ACTOR, totp: {} as TotpAuth & { status: never } };
 const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => string[] }[] = [
   {
-    call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN)",
+    call: "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore)",
     ids: ["work.export-pdf.get"],
     routes: () => [createWorkPdfRouteFor(NO_ACTOR, undefined).contract.id],
   },
@@ -2275,6 +2275,20 @@ describe("routes the entry point mounts itself", () => {
     for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_ROUTES]) {
       expect(mounted()).toContain(id);
       expect(CONTRACT_ONLY).not.toContain(id);
+    }
+  });
+
+  it("mounts the work PDF route only with the main database, renderer and image store", () => {
+    const call =
+      "createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore)";
+    expect(entryMounted(call)).toEqual(["work.export-pdf.get"]);
+    for (const entry of [
+      `// ${call}`,
+      call.replace("databases.main", "databases.admin"),
+      call.replace("process.env.DUCTURA_PDF_RENDERER_ORIGIN", "undefined"),
+      call.replace(", imageStore", ""),
+    ]) {
+      expect(entryMounted(entry)).toEqual([]);
     }
   });
 
