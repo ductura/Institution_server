@@ -623,6 +623,6 @@ REVOKE CREATE ON SCHEMA collaboration, app FROM ductus_identity;
 -- local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'student_studio (20261226140000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'student_studio (20261226200000) does not go down; recreate the local database';
 END
 $$;
