@@ -127,7 +127,7 @@ SELECT is_empty(
                 AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                                 WHERE x.privilege_type = 'EXECUTE'
                                   AND x.grantee NOT IN (p.proowner, 'ductus_worker'::regrole)))
-       -- ED-PAPIR-WORD-SRV (20261225560000, review of #1800 t. 1): the export format reads
+       -- ED-PAPIR-WORD-SRV (20261226130000, review of #1800 t. 1): the export format reads
        -- (STABLE, so it cannot write) the one key lekta.profile of the work's institution once,
        -- after collaboration.actor_role admitted the caller to the work, so the student and
        -- the teacher get the same page; it never names settings.change.

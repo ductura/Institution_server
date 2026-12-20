@@ -1,4 +1,4 @@
--- ED-PAPIR-WORD-SRV (20261225560000): app.work_export_format names the Lekta
+-- ED-PAPIR-WORD-SRV (20261226130000): app.work_export_format names the Lekta
 -- profile the export of a work follows, the same for its student and its
 -- teacher (PRODUCT §5 rule 5), by the student's choice for the work: unit
 -- (the institution's lekta.profile), other (the chosen profile) or free

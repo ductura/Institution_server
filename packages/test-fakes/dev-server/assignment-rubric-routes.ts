@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type Assignment, type State } from "./state.ts";
 
@@ -11,6 +13,19 @@ type Rubric = { version: number; criteria: Criterion[] };
 
 // Keyed by the assignments array, which a reset of the state replaces (the State object itself is kept).
 const rubrics = new WeakMap<object, Map<string, Rubric>>();
+
+// RUBRIKA-STATISTIKA-SRV: the record of changes, by assignment, newest last. The fake counts no marks
+// (the fake work marks are not bound to versions), so the counts of a change are 0.
+type Change = {
+  id: string;
+  fromVersion: number;
+  toVersion: number;
+  changedAt: string;
+  added: string[];
+  removed: string[];
+  reworded: string[];
+};
+const changes = new WeakMap<object, Map<string, Change[]>>();
 
 const IDS = ["topic", "structure", "sources", "method", "language", "formatting"];
 const defaultCriteria = (): Criterion[] =>
@@ -90,9 +105,69 @@ export const ASSIGNMENT_RUBRIC_HANDLERS: Handlers = {
     const latest = all.get(assignment.id)?.version ?? 0;
     if (body.expectedVersion !== latest) return { error: "conflict" };
     const made: Rubric = { version: latest + 1, criteria: body.criteria };
+    const before = all.get(assignment.id)?.criteria ?? [];
+    const oldIds = before.length === 0 ? IDS : before.map((criterion) => criterion.id);
+    if (latest >= 1) {
+      const record = changes.get(state.assignments) ?? new Map<string, Change[]>();
+      const list = record.get(assignment.id) ?? [];
+      list.push({
+        id: randomUUID(),
+        fromVersion: latest,
+        toVersion: latest + 1,
+        changedAt: new Date().toISOString(),
+        added: [...ids].filter((id) => !oldIds.includes(id)),
+        removed: oldIds.filter((id) => !ids.has(id)),
+        reworded: body.criteria
+          .filter((criterion) => {
+            const old = before.find((b) => b.id === criterion.id);
+            return old !== undefined && JSON.stringify(old) !== JSON.stringify(criterion);
+          })
+          .map((criterion) => criterion.id),
+      });
+      record.set(assignment.id, list);
+      changes.set(state.assignments, record);
+    }
     all.set(assignment.id, made);
     rubrics.set(state.assignments, all);
     return { status: 200, body: made };
+  },
+  "teacher.assignment-rubric-stats.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = assignmentOf(state, account, params.assignmentId, "teacher");
+    if (assignment === null) return { error: "not_found" };
+    const { version, ids } = latestRubricIds(state, assignment.id);
+    return {
+      status: 200,
+      body: {
+        version,
+        criteria: ids.map((criterionId) => ({
+          criterionId,
+          levelLow: 0,
+          levelMiddle: 0,
+          levelHigh: 0,
+          works: 0,
+        })),
+      },
+    };
+  },
+  "teacher.assignment-rubric-changes.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = assignmentOf(state, account, params.assignmentId, "teacher");
+    if (assignment === null) return { error: "not_found" };
+    const list = changes.get(state.assignments)?.get(assignment.id) ?? [];
+    return {
+      status: 200,
+      body: {
+        changes: [...list].reverse().map((c) => ({ ...c, carriedMarks: 0, droppedMarks: 0 })),
+      },
+    };
+  },
+  "student.assignment-rubric-changes.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = assignmentOf(state, account, params.assignmentId, "student");
+    if (assignment === null) return { error: "not_found" };
+    const list = changes.get(state.assignments)?.get(assignment.id) ?? [];
+    return { status: 200, body: { changes: [...list].reverse() } };
   },
   "student.assignment-rubric.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

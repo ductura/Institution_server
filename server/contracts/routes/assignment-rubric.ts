@@ -131,8 +131,118 @@ export const studentAssignmentRubricGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion of a teacher's own marks, and the record
+// of a rubric changed after grading. Counts only: no mean, sum, share or rank, no student, no work.
+const CriterionId = Type.String({ pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" });
+const Count = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+const Version = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+
+export const RubricCriterionStat = closed({
+  criterionId: CriterionId,
+  /** Works the caller marked at the lowest, the middle and the highest level of the criterion. */
+  levelLow: Count,
+  levelMiddle: Count,
+  levelHigh: Count,
+  /** Works the caller marked at any level (the sum of the three counts). */
+  works: Count,
+});
+export const AssignmentRubricStats = closed({
+  version: Version,
+  criteria: Type.Array(RubricCriterionStat, { maxItems: RUBRIC_MAX_CRITERIA }),
+});
+export type AssignmentRubricStats = Static<typeof AssignmentRubricStats>;
+
+const ChangeBase = {
+  id: Type.String({ pattern: UUID }),
+  fromVersion: Version,
+  toVersion: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
+  changedAt: Type.String({
+    pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+  }),
+  /** Ids of the criteria added, removed and reworded (the same id, another title or level). */
+  added: Type.Array(CriterionId, { maxItems: 24 }),
+  removed: Type.Array(CriterionId, { maxItems: 24 }),
+  reworded: Type.Array(CriterionId, { maxItems: 24 }),
+};
+export const TeacherRubricChange = closed({
+  ...ChangeBase,
+  /** Marks moved to the new version, and marks of removed criteria that stayed on the old one. */
+  carriedMarks: Count,
+  droppedMarks: Count,
+});
+export const StudentRubricChange = closed(ChangeBase);
+export const TeacherRubricChanges = closed({
+  changes: Type.Array(TeacherRubricChange, { maxItems: 50 }),
+});
+export const StudentRubricChanges = closed({
+  changes: Type.Array(StudentRubricChange, { maxItems: 50 }),
+});
+
+export const teacherAssignmentRubricStatsGet = defineRoute({
+  id: "teacher.assignment-rubric-stats.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/rubric/stats",
+  inventory: "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts",
+  access: "course_teacher",
+  summary:
+    "Statistics per criterion of the latest rubric of an assignment, of the caller's own marks only: for each criterion, in the rubric's order, how many works the caller marked at the lowest, the middle and the highest level (levelLow, levelMiddle, levelHigh) and at any level (works). Counts only: no mean, sum, share, grade or rank, no student, no work and no note; another teacher's marks are never counted. version 0 and the six default criteria while the teacher set no rubric. Only a teacher of the assignment reads it: a student, a teacher of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "counts per criterion",
+      body: AssignmentRubricStats,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherAssignmentRubricChangesGet = defineRoute({
+  id: "teacher.assignment-rubric-changes.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/rubric/changes",
+  inventory: "app/api/teacher/assignments/[assignmentId]/rubric/changes/route.ts",
+  access: "course_teacher",
+  summary:
+    "The record of the changes of the rubric of an assignment, newest first, at most 50: from and to version, when, the ids of the criteria added, removed and reworded, and how many marks the replacement carried to the new version (carriedMarks) and how many stayed on the old one because their criterion was removed (droppedMarks); both count the marks of every teacher of the assignment, not only the caller's. A replacement keeps every mark of a criterion that stays (teacher.assignment-rubric.put does it in one transaction) and tells the students whose work has a published assessment (notifications.rubric-changes.list.get). The record names no one. Only a teacher of the assignment reads it; a student of it and anyone else read the same 404.",
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "the record of changes",
+      body: TeacherRubricChanges,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const studentAssignmentRubricChangesGet = defineRoute({
+  id: "student.assignment-rubric-changes.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/rubric/changes",
+  inventory: "app/api/student/assignments/[assignmentId]/rubric/changes/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The record of the changes of the rubric of an assignment the caller is enrolled in, newest first, at most 50: from and to version, when, and the ids of the criteria added, removed and reworded; the student reads the new criteria with student.assignment-rubric.get. No count of marks, no teacher, no mark of any work. A teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "the record of changes",
+      body: StudentRubricChanges,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const assignmentRubricRoutes = [
   teacherAssignmentRubricGet,
   teacherAssignmentRubricPut,
   studentAssignmentRubricGet,
+  teacherAssignmentRubricStatsGet,
+  teacherAssignmentRubricChangesGet,
+  studentAssignmentRubricChangesGet,
 ] as const;
