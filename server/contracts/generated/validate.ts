@@ -2248,6 +2248,28 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "lti.initiation.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['iss'] !== undefined ? ((typeof value['iss'] === 'string') && value['iss'].length <= 2048) : true) &&
+      (value['login_hint'] !== undefined ? ((typeof value['login_hint'] === 'string') && value['login_hint'].length <= 2048) : true) &&
+      (value['target_link_uri'] !== undefined ? ((typeof value['target_link_uri'] === 'string') && value['target_link_uri'].length <= 2048) : true) &&
+      (value['lti_message_hint'] !== undefined ? ((typeof value['lti_message_hint'] === 'string') && value['lti_message_hint'].length <= 2048) : true) &&
+      (value['client_id'] !== undefined ? ((typeof value['client_id'] === 'string') && value['client_id'].length <= 255) : true) &&
+      (value['lti_deployment_id'] !== undefined ? ((typeof value['lti_deployment_id'] === 'string') && value['lti_deployment_id'].length <= 255) : true)
+    )
+  }),
+  "lti.initiation.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['iss'] !== undefined ? ((typeof value['iss'] === 'string') && value['iss'].length <= 2048) : true) &&
+      (value['login_hint'] !== undefined ? ((typeof value['login_hint'] === 'string') && value['login_hint'].length <= 2048) : true) &&
+      (value['target_link_uri'] !== undefined ? ((typeof value['target_link_uri'] === 'string') && value['target_link_uri'].length <= 2048) : true) &&
+      (value['lti_message_hint'] !== undefined ? ((typeof value['lti_message_hint'] === 'string') && value['lti_message_hint'].length <= 2048) : true) &&
+      (value['client_id'] !== undefined ? ((typeof value['client_id'] === 'string') && value['client_id'].length <= 255) : true) &&
+      (value['lti_deployment_id'] !== undefined ? ((typeof value['lti_deployment_id'] === 'string') && value['lti_deployment_id'].length <= 255) : true)
+    )
+  }),
   "lti.launch.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2257,28 +2279,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['state'] === 'string') &&
       value['state'].length <= 128 &&
       value['state'].length >= 1
-    )
-  }),
-  "lti.login.get:query": (function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (value['iss'] !== undefined ? ((typeof value['iss'] === 'string') && value['iss'].length <= 2048) : true) &&
-      (value['login_hint'] !== undefined ? ((typeof value['login_hint'] === 'string') && value['login_hint'].length <= 2048) : true) &&
-      (value['target_link_uri'] !== undefined ? ((typeof value['target_link_uri'] === 'string') && value['target_link_uri'].length <= 2048) : true) &&
-      (value['lti_message_hint'] !== undefined ? ((typeof value['lti_message_hint'] === 'string') && value['lti_message_hint'].length <= 2048) : true) &&
-      (value['client_id'] !== undefined ? ((typeof value['client_id'] === 'string') && value['client_id'].length <= 255) : true) &&
-      (value['lti_deployment_id'] !== undefined ? ((typeof value['lti_deployment_id'] === 'string') && value['lti_deployment_id'].length <= 255) : true)
-    )
-  }),
-  "lti.login.post:body": (function check(value: Record<string, unknown>): boolean {
-    return (
-      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
-      (value['iss'] !== undefined ? ((typeof value['iss'] === 'string') && value['iss'].length <= 2048) : true) &&
-      (value['login_hint'] !== undefined ? ((typeof value['login_hint'] === 'string') && value['login_hint'].length <= 2048) : true) &&
-      (value['target_link_uri'] !== undefined ? ((typeof value['target_link_uri'] === 'string') && value['target_link_uri'].length <= 2048) : true) &&
-      (value['lti_message_hint'] !== undefined ? ((typeof value['lti_message_hint'] === 'string') && value['lti_message_hint'].length <= 2048) : true) &&
-      (value['client_id'] !== undefined ? ((typeof value['client_id'] === 'string') && value['client_id'].length <= 255) : true) &&
-      (value['lti_deployment_id'] !== undefined ? ((typeof value['lti_deployment_id'] === 'string') && value['lti_deployment_id'].length <= 255) : true)
     )
   }),
   "lti.members.get:params": (function check(value: Record<string, unknown>): boolean {

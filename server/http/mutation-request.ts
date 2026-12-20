@@ -134,7 +134,7 @@ export const CSP_REPORT_ROUTES: ReadonlySet<string> = new Set([
  * mutation-request-lti.test.ts.
  */
 export const LTI_PLATFORM_ROUTES: ReadonlySet<string> = new Set([
-  "POST /api/v1/lti/login",
+  "POST /api/v1/lti/initiation",
   "POST /api/v1/lti/launch",
 ]);
 

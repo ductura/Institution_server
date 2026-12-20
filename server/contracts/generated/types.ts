@@ -1219,6 +1219,20 @@ export type Operations = {
     success: { status: 200; body: { "returnUrl": string; "jwt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };
+  "lti.initiation.get": {
+    params: undefined;
+    query: { "iss"?: string; "login_hint"?: string; "target_link_uri"?: string; "lti_message_hint"?: string; "client_id"?: string; "lti_deployment_id"?: string; [key: string]: unknown };
+    body: undefined;
+    success: { status: 303; body: undefined; headers: { "location"?: string; "set-cookie"?: string[] } };
+    errorCode: "bad_request" | "body_too_large" | "unavailable";
+  };
+  "lti.initiation.post": {
+    params: undefined;
+    query: undefined;
+    body: { "iss"?: string; "login_hint"?: string; "target_link_uri"?: string; "lti_message_hint"?: string; "client_id"?: string; "lti_deployment_id"?: string; [key: string]: unknown };
+    success: { status: 303; body: undefined; headers: { "location"?: string; "set-cookie"?: string[] } };
+    errorCode: "bad_request" | "body_too_large" | "unavailable";
+  };
   "lti.jwks.get": {
     params: undefined;
     query: undefined;
@@ -1237,20 +1251,6 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: { "id_token": string; "state": string; [key: string]: unknown };
-    success: { status: 303; body: undefined; headers: { "location"?: string; "set-cookie"?: string[] } };
-    errorCode: "bad_request" | "body_too_large" | "unavailable";
-  };
-  "lti.login.get": {
-    params: undefined;
-    query: { "iss"?: string; "login_hint"?: string; "target_link_uri"?: string; "lti_message_hint"?: string; "client_id"?: string; "lti_deployment_id"?: string; [key: string]: unknown };
-    body: undefined;
-    success: { status: 303; body: undefined; headers: { "location"?: string; "set-cookie"?: string[] } };
-    errorCode: "bad_request" | "body_too_large" | "unavailable";
-  };
-  "lti.login.post": {
-    params: undefined;
-    query: undefined;
-    body: { "iss"?: string; "login_hint"?: string; "target_link_uri"?: string; "lti_message_hint"?: string; "client_id"?: string; "lti_deployment_id"?: string; [key: string]: unknown };
     success: { status: 303; body: undefined; headers: { "location"?: string; "set-cookie"?: string[] } };
     errorCode: "bad_request" | "body_too_large" | "unavailable";
   };

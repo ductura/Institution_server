@@ -22,19 +22,19 @@ Prije rada provjereno je što postoji: u kodu i redu nema LTI-ja; jedino `server
 
 ## Tok
 
-1. Platforma pokreće prijavu: `GET` ili `POST /api/v1/lti/login` (`iss`, `login_hint`, `target_link_uri`, po želji `client_id`, `lti_deployment_id`, `lti_message_hint`). Registracija se traži u konfiguraciji, `target_link_uri` mora biti na izvoru alata. Sprema se jednokratni pokušaj (5 min) i postavlja kolačić vezanja `__Secure-ductura-lti-state` (`SameSite=None`, samo za `/api/v1/lti/launch`); odgovor je 303 na adresu autorizacije platforme.
+1. Platforma pokreće prijavu: `GET` ili `POST /api/v1/lti/initiation` (`iss`, `login_hint`, `target_link_uri`, po želji `client_id`, `lti_deployment_id`, `lti_message_hint`). Registracija se traži u konfiguraciji, `target_link_uri` mora biti na izvoru alata. Sprema se jednokratni pokušaj (5 min) i postavlja kolačić vezanja `__Secure-ductura-lti-state` (`SameSite=None`, samo za `/api/v1/lti/launch`); odgovor je 303 na adresu autorizacije platforme.
 2. Platforma šalje `id_token` i `state` (`form_post`) na `POST /api/v1/lti/launch`. Stanje se uzima jednom i mora odgovarati kolačiću vezanja; token se provjerava (RS256 iz JWKS-a platforme, `iss`, `aud`/`azp`, vrijeme, `nonce`, verzija 1.3.0, postava, tip poruke, cilj). Deep Linking zahtjev mora prihvaćati `ltiResourceLink`. Ono što je token rekao sprema se iza jednokratne ručke (kolačić `__Host-ductura-lti-launch`, 10 min), a preglednik ide na `/aplikacija/lti`.
 3. Stranica `/aplikacija/lti` (WEB, zaseban zadatak) poziva `POST /api/v1/lti/launch/claim`. Bez sesije odgovor je 401 i stranica šalje osobu na prijavu AAI@EduHr (`returnTo=/aplikacija/lti`). Nakon prijave launch se preuzima: račun preuzima launch svoje ustanove; poslužitelj u istoj transakciji provjerava da registracija pripada ustanovi računa (inače 404 i povrat).
 4. Nastavnik: `lti.resource-link.post` veže poveznicu resursa uz svoj zadatak; `lti.deep-link.post` daje potpisani `LtiDeepLinkingResponse` (jedna stavka `ltiResourceLink` s retkom ocjene, maksimum 100) koji stranica šalje platformi kao polje `JWT`; `lti.scores.post` šalje potvrđenu ocjenu; `lti.members.get` čita popis članova.
 
-Iznimka provjere izvora: platformine dvije objave (`POST /api/v1/lti/login`, `POST /api/v1/lti/launch`) dolaze s druge stranice po specifikaciji, pa ih korak provjere izvora propušta po imenu (`LTI_PLATFORM_ROUTES`, kao `ADDIN_ROUTES`). Nijedna ne čita kolačić sesije; dokaz su potpisani token, jednokratno stanje i kolačić vezanja (`mutation-request-lti.test.ts`).
+Iznimka provjere izvora: platformine dvije objave (`POST /api/v1/lti/initiation`, `POST /api/v1/lti/launch`) dolaze s druge stranice po specifikaciji, pa ih korak provjere izvora propušta po imenu (`LTI_PLATFORM_ROUTES`, kao `ADDIN_ROUTES`). Nijedna ne čita kolačić sesije; dokaz su potpisani token, jednokratno stanje i kolačić vezanja (`mutation-request-lti.test.ts`).
 
 ## Rute
 
 | ID                       | Metoda i putanja                                     | Pristup        |
 | ------------------------ | ---------------------------------------------------- | -------------- |
-| `lti.login.get`          | `GET /api/v1/lti/login`                              | anyone         |
-| `lti.login.post`         | `POST /api/v1/lti/login`                             | anyone         |
+| `lti.initiation.get`     | `GET /api/v1/lti/initiation`                         | anyone         |
+| `lti.initiation.post`    | `POST /api/v1/lti/initiation`                        | anyone         |
 | `lti.launch.post`        | `POST /api/v1/lti/launch`                            | anyone         |
 | `lti.jwks.get`           | `GET /api/v1/lti/jwks`                               | anyone         |
 | `lti.launch-claim.post`  | `POST /api/v1/lti/launch/claim`                      | signed_in      |

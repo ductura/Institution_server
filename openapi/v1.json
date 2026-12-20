@@ -90297,6 +90297,205 @@
         ]
       }
     },
+    "/api/v1/lti/initiation": {
+      "get": {
+        "operationId": "lti.initiation.get",
+        "summary": "LTI 1.3 third-party initiated login from a platform registered in the server's configuration: iss, login_hint and target_link_uri required, client_id and lti_deployment_id checked when sent, target_link_uri only on the tool's origin. Keeps a single-use attempt (five minutes), sets the binding cookie and answers 303 to the platform's authorization endpoint. Never opens a session. An unknown platform or deployment, a missing parameter or a foreign target is 400; no configuration is 503.",
+        "x-access": "anyone",
+        "x-inventory": "app/api/lti/initiation/route.ts",
+        "parameters": [
+          {
+            "name": "iss",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 2048,
+              "type": "string"
+            }
+          },
+          {
+            "name": "login_hint",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 2048,
+              "type": "string"
+            }
+          },
+          {
+            "name": "target_link_uri",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 2048,
+              "type": "string"
+            }
+          },
+          {
+            "name": "lti_message_hint",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 2048,
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "lti_deployment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "redirect",
+            "headers": {
+              "location": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request",
+            "x-html-page": true
+          },
+          "413": {
+            "description": "body_too_large",
+            "x-html-page": true
+          },
+          "503": {
+            "description": "unavailable",
+            "x-html-page": true
+          }
+        },
+        "x-errors": [
+          {
+            "status": 400,
+            "code": "bad_request",
+            "key": "errors.bad_request"
+          },
+          {
+            "status": 413,
+            "code": "body_too_large",
+            "key": "errors.body_too_large"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "lti.initiation.post",
+        "summary": "LTI 1.3 third-party initiated login from a platform registered in the server's configuration: iss, login_hint and target_link_uri required, client_id and lti_deployment_id checked when sent, target_link_uri only on the tool's origin. Keeps a single-use attempt (five minutes), sets the binding cookie and answers 303 to the platform's authorization endpoint. Never opens a session. An unknown platform or deployment, a missing parameter or a foreign target is 400; no configuration is 503. The same as a form post from the platform's page (cross-site, no session cookie read).",
+        "x-access": "anyone",
+        "x-inventory": "app/api/lti/initiation/route.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "iss": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  "login_hint": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  "target_link_uri": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  "lti_message_hint": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "lti_deployment_id": {
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 32768,
+        "responses": {
+          "303": {
+            "description": "redirect",
+            "headers": {
+              "location": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request",
+            "x-html-page": true
+          },
+          "413": {
+            "description": "body_too_large",
+            "x-html-page": true
+          },
+          "503": {
+            "description": "unavailable",
+            "x-html-page": true
+          }
+        },
+        "x-errors": [
+          {
+            "status": 400,
+            "code": "bad_request",
+            "key": "errors.bad_request"
+          },
+          {
+            "status": 413,
+            "code": "body_too_large",
+            "key": "errors.body_too_large"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
     "/api/v1/lti/jwks": {
       "get": {
         "operationId": "lti.jwks.get",
@@ -90813,205 +91012,6 @@
                   "state": {
                     "minLength": 1,
                     "maxLength": 128,
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-max-body-bytes": 32768,
-        "responses": {
-          "303": {
-            "description": "redirect",
-            "headers": {
-              "location": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "set-cookie": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "bad_request",
-            "x-html-page": true
-          },
-          "413": {
-            "description": "body_too_large",
-            "x-html-page": true
-          },
-          "503": {
-            "description": "unavailable",
-            "x-html-page": true
-          }
-        },
-        "x-errors": [
-          {
-            "status": 400,
-            "code": "bad_request",
-            "key": "errors.bad_request"
-          },
-          {
-            "status": 413,
-            "code": "body_too_large",
-            "key": "errors.body_too_large"
-          },
-          {
-            "status": 503,
-            "code": "unavailable",
-            "key": "errors.unavailable"
-          }
-        ]
-      }
-    },
-    "/api/v1/lti/login": {
-      "get": {
-        "operationId": "lti.login.get",
-        "summary": "LTI 1.3 third-party initiated login from a platform registered in the server's configuration: iss, login_hint and target_link_uri required, client_id and lti_deployment_id checked when sent, target_link_uri only on the tool's origin. Keeps a single-use attempt (five minutes), sets the binding cookie and answers 303 to the platform's authorization endpoint. Never opens a session. An unknown platform or deployment, a missing parameter or a foreign target is 400; no configuration is 503.",
-        "x-access": "anyone",
-        "x-inventory": "app/api/lti/login/route.ts",
-        "parameters": [
-          {
-            "name": "iss",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maxLength": 2048,
-              "type": "string"
-            }
-          },
-          {
-            "name": "login_hint",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maxLength": 2048,
-              "type": "string"
-            }
-          },
-          {
-            "name": "target_link_uri",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maxLength": 2048,
-              "type": "string"
-            }
-          },
-          {
-            "name": "lti_message_hint",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maxLength": 2048,
-              "type": "string"
-            }
-          },
-          {
-            "name": "client_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maxLength": 255,
-              "type": "string"
-            }
-          },
-          {
-            "name": "lti_deployment_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maxLength": 255,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "303": {
-            "description": "redirect",
-            "headers": {
-              "location": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "set-cookie": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "bad_request",
-            "x-html-page": true
-          },
-          "413": {
-            "description": "body_too_large",
-            "x-html-page": true
-          },
-          "503": {
-            "description": "unavailable",
-            "x-html-page": true
-          }
-        },
-        "x-errors": [
-          {
-            "status": 400,
-            "code": "bad_request",
-            "key": "errors.bad_request"
-          },
-          {
-            "status": 413,
-            "code": "body_too_large",
-            "key": "errors.body_too_large"
-          },
-          {
-            "status": 503,
-            "code": "unavailable",
-            "key": "errors.unavailable"
-          }
-        ]
-      },
-      "post": {
-        "operationId": "lti.login.post",
-        "summary": "LTI 1.3 third-party initiated login from a platform registered in the server's configuration: iss, login_hint and target_link_uri required, client_id and lti_deployment_id checked when sent, target_link_uri only on the tool's origin. Keeps a single-use attempt (five minutes), sets the binding cookie and answers 303 to the platform's authorization endpoint. Never opens a session. An unknown platform or deployment, a missing parameter or a foreign target is 400; no configuration is 503. The same as a form post from the platform's page (cross-site, no session cookie read).",
-        "x-access": "anyone",
-        "x-inventory": "app/api/lti/login/route.ts",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "iss": {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  "login_hint": {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  "target_link_uri": {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  "lti_message_hint": {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  "client_id": {
-                    "maxLength": 255,
-                    "type": "string"
-                  },
-                  "lti_deployment_id": {
-                    "maxLength": 255,
                     "type": "string"
                   }
                 }

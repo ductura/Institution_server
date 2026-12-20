@@ -6,7 +6,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 
 // LTI13-SRV (Ductus#2077; Daniel 18 Dec 2026 "Može da"): Ductura as an LTI 1.3
 // Advantage tool for Merlin and Moodle. The platform starts a login (third
-// party initiated, lti.login.get or lti.login.post), its authorization endpoint
+// party initiated, lti.initiation.get or lti.initiation.post), its authorization endpoint
 // posts the signed id token back (lti.launch.post), and the tool publishes its
 // public keys (lti.jwks.get). A launch NEVER opens a session (D-09: a person
 // signs in only through AAI@EduHr) and never grants access (C-23): the browser
@@ -78,11 +78,11 @@ const Initiation = Type.Object({
 const INITIATION_SUMMARY =
   "LTI 1.3 third-party initiated login from a platform registered in the server's configuration: iss, login_hint and target_link_uri required, client_id and lti_deployment_id checked when sent, target_link_uri only on the tool's origin. Keeps a single-use attempt (five minutes), sets the binding cookie and answers 303 to the platform's authorization endpoint. Never opens a session. An unknown platform or deployment, a missing parameter or a foreign target is 400; no configuration is 503.";
 
-export const ltiLoginGet = defineRoute({
-  id: "lti.login.get",
+export const ltiInitiationGet = defineRoute({
+  id: "lti.initiation.get",
   method: "GET",
-  path: "/api/v1/lti/login",
-  inventory: "app/api/lti/login/route.ts",
+  path: "/api/v1/lti/initiation",
+  inventory: "app/api/lti/initiation/route.ts",
   access: "anyone",
   summary: INITIATION_SUMMARY,
   // Open on purpose: a platform may send its own parameters, which are ignored.
@@ -91,11 +91,11 @@ export const ltiLoginGet = defineRoute({
   errors: PAGE_REFUSALS,
 });
 
-export const ltiLoginPost = defineRoute({
-  id: "lti.login.post",
+export const ltiInitiationPost = defineRoute({
+  id: "lti.initiation.post",
   method: "POST",
-  path: "/api/v1/lti/login",
-  inventory: "app/api/lti/login/route.ts",
+  path: "/api/v1/lti/initiation",
+  inventory: "app/api/lti/initiation/route.ts",
   access: "anyone",
   summary: `${INITIATION_SUMMARY} The same as a form post from the platform's page (cross-site, no session cookie read).`,
   request: {
@@ -295,8 +295,8 @@ export const ltiMembersGet = defineRoute({
 });
 
 export const lti13Routes = [
-  ltiLoginGet,
-  ltiLoginPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
   ltiLaunchPost,
   ltiJwksGet,
   ltiLaunchClaimPost,

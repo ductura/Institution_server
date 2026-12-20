@@ -8,7 +8,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { describe, expect, it } from "vitest";
 
-import { ltiLaunchPost, ltiLoginPost, ROUTES } from "../contracts/index.ts";
+import { ltiLaunchPost, ltiInitiationPost, ROUTES } from "../contracts/index.ts";
 
 import { LTI_PLATFORM_ROUTES, originLayer } from "./mutation-request.ts";
 
@@ -43,7 +43,7 @@ async function fromPlatform(method: string, url: string): Promise<"next" | numbe
 describe("origin layer and an LTI 1.3 platform", () => {
   it("names exactly the platform's two posts, both public contracts at exact paths", () => {
     expect(LTI_PLATFORM_ROUTES).toEqual(
-      new Set([ltiLoginPost, ltiLaunchPost].map((r) => `${r.method} ${r.path}`)),
+      new Set([ltiInitiationPost, ltiLaunchPost].map((r) => `${r.method} ${r.path}`)),
     );
     for (const entry of LTI_PLATFORM_ROUTES) {
       expect(entry).not.toMatch(/[{}]/u);
@@ -54,7 +54,7 @@ describe("origin layer and an LTI 1.3 platform", () => {
   });
 
   it("lets the cross-site login and launch posts through", async () => {
-    expect(await fromPlatform("POST", "/api/v1/lti/login")).toBe("next");
+    expect(await fromPlatform("POST", "/api/v1/lti/initiation")).toBe("next");
     expect(await fromPlatform("POST", "/api/v1/lti/launch")).toBe("next");
   });
 

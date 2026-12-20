@@ -228,7 +228,7 @@ const INITIATION = {
 };
 
 async function login(): Promise<{ state: string; nonce: string; binding: string }> {
-  const answer = await fetch(`${base}/login?${new URLSearchParams(INITIATION)}`, {
+  const answer = await fetch(`${base}/initiation?${new URLSearchParams(INITIATION)}`, {
     redirect: "manual",
   });
   expect(answer.status).toBe(303);
@@ -284,7 +284,7 @@ function launch(state: string, token: string, binding: string | null): Promise<R
 
 describe("login and launch", () => {
   it("starts a login: 303 to the platform with state and nonce, and the binding cookie", async () => {
-    const answer = await fetch(`${base}/login?${new URLSearchParams(INITIATION)}`, {
+    const answer = await fetch(`${base}/initiation?${new URLSearchParams(INITIATION)}`, {
       redirect: "manual",
     });
     expect(answer.status).toBe(303);
@@ -300,7 +300,7 @@ describe("login and launch", () => {
   });
 
   it("takes a cross-site form post for the login as well", async () => {
-    const answer = await fetch(`${base}/login`, {
+    const answer = await fetch(`${base}/initiation`, {
       method: "POST",
       redirect: "manual",
       headers: { ...FORM, origin: ISS, "sec-fetch-site": "cross-site" },
@@ -318,7 +318,7 @@ describe("login and launch", () => {
     ],
     ["no login hint", { iss: ISS, target_link_uri: `${ORIGIN}/aplikacija/lti` }],
   ])("refuses %s with a page and no cookie", async (_what, query) => {
-    const answer = await fetch(`${base}/login?${new URLSearchParams(query)}`, {
+    const answer = await fetch(`${base}/initiation?${new URLSearchParams(query)}`, {
       redirect: "manual",
     });
     expect(answer.status).toBe(400);
@@ -327,7 +327,7 @@ describe("login and launch", () => {
   });
 
   it("refuses a parameter sent twice", async () => {
-    const answer = await fetch(`${base}/login?${new URLSearchParams(INITIATION)}&iss=${ISS}`, {
+    const answer = await fetch(`${base}/initiation?${new URLSearchParams(INITIATION)}&iss=${ISS}`, {
       redirect: "manual",
     });
     expect(answer.status).toBe(400);
@@ -604,7 +604,7 @@ describe("without configuration", () => {
 
   it("answers 503 on every route and publishes no key", async () => {
     expect((await fetch(`${base}/jwks`)).status).toBe(503);
-    const login = await fetch(`${base}/login?${new URLSearchParams(INITIATION)}`, {
+    const login = await fetch(`${base}/initiation?${new URLSearchParams(INITIATION)}`, {
       redirect: "manual",
     });
     expect(login.status).toBe(503);

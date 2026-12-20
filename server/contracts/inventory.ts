@@ -1447,7 +1447,7 @@ export const SERVER_SOURCES: Readonly<
     source: "danielrisavi77-create/Ductus#2074",
   },
   // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; Ductus has no such route.
-  "app/api/lti/login/route.ts": {
+  "app/api/lti/initiation/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2077",
   },

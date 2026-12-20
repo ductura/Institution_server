@@ -1,11 +1,14 @@
 {
-  "route": "lti.login.get",
+  "route": "lti.initiation.post",
   "vectors": [
     {
       "name": "redirected",
       "kind": "success",
       "request": {
-        "query": {
+        "headers": {
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "body": {
           "iss": "https://lms.example.invalid",
           "login_hint": "izmisljeni-savjet-0001",
           "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
@@ -28,10 +31,11 @@
       "kind": "error",
       "code": "bad_request",
       "request": {
-        "query": {
-          "iss": "https://nepoznat.example.invalid",
-          "login_hint": "x",
-          "target_link_uri": "https://ductura.example.invalid/aplikacija/lti"
+        "headers": {
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "body": {
+          "iss": "https://nepoznat.example.invalid"
         }
       },
       "response": {
@@ -45,13 +49,11 @@
       "kind": "error",
       "code": "body_too_large",
       "request": {
-        "query": {
-          "iss": "https://lms.example.invalid",
-          "login_hint": "izmisljeni-savjet-0001",
-          "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",
-          "client_id": "izmisljeni-klijent-0001",
-          "lti_deployment_id": "izmisljena-postava-0001"
-        }
+        "headers": {
+          "content-type": "application/x-www-form-urlencoded",
+          "content-length": "32769"
+        },
+        "rawBody": "iss=x"
       },
       "response": {
         "status": 413,
@@ -64,7 +66,10 @@
       "kind": "error",
       "code": "unavailable",
       "request": {
-        "query": {
+        "headers": {
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "body": {
           "iss": "https://lms.example.invalid",
           "login_hint": "izmisljeni-savjet-0001",
           "target_link_uri": "https://ductura.example.invalid/aplikacija/lti",

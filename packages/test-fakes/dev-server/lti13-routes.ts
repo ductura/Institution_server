@@ -41,8 +41,8 @@ const launched = {
 };
 
 export const LTI13_HANDLERS: Handlers = {
-  "lti.login.get": () => launched,
-  "lti.login.post": () => launched,
+  "lti.initiation.get": () => launched,
+  "lti.initiation.post": () => launched,
   "lti.launch.post": () => launched,
   "lti.jwks.get": () => ({
     status: 200,

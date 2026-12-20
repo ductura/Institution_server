@@ -3870,10 +3870,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
   },
   "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
-  "lti.login.get": { request: { path: "/api/v1/lti/login" } },
-  "lti.login.post": {
+  "lti.initiation.get": { request: { path: "/api/v1/lti/initiation" } },
+  "lti.initiation.post": {
     request: {
-      path: "/api/v1/lti/login",
+      path: "/api/v1/lti/initiation",
       body: "iss=https%3A%2F%2Flms.example.invalid&login_hint=x",
       headers: { "content-type": "application/x-www-form-urlencoded" },
     },

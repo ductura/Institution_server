@@ -10,8 +10,8 @@ import {
   ltiJwksGet,
   ltiLaunchClaimPost,
   ltiLaunchPost,
-  ltiLoginGet,
-  ltiLoginPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
   ltiMembersGet,
   ltiResourceLinkPost,
   ltiScoresPost,
@@ -54,7 +54,7 @@ export { lti13ConfigFrom, lti13Problems, parseLti13Platforms, LTI13_ENV } from "
 export type { Lti13Config, Lti13Registration } from "./config.ts";
 
 // LTI13-SRV: the HTTP edge of the LTI 1.3 tool (server/contracts/routes/lti13.ts).
-// The platform's two posts (lti.login.post, lti.launch.post) come cross-site by
+// The platform's two posts (lti.initiation.post, lti.launch.post) come cross-site by
 // design and read no session cookie: the origin step lets them through by name
 // (LTI_PLATFORM_ROUTES in mutation-request.ts); the launch is bound to its
 // browser by the binding cookie and to its login by the single-use state. A
@@ -109,7 +109,7 @@ function redirect(response: ServerResponse, location: string, cookies: readonly 
   response.end();
 }
 
-type PageContract = typeof ltiLoginGet | typeof ltiLoginPost | typeof ltiLaunchPost;
+type PageContract = typeof ltiInitiationGet | typeof ltiInitiationPost | typeof ltiLaunchPost;
 
 function page(response: ServerResponse, contract: PageContract, status: 400 | 413 | 503): void {
   const spec = contract.errors.find((error) => error.status === status)!;
@@ -234,7 +234,7 @@ export function createLti13RoutesFor(
   async function login(
     request: IncomingMessage,
     response: ServerResponse,
-    contract: typeof ltiLoginGet | typeof ltiLoginPost,
+    contract: typeof ltiInitiationGet | typeof ltiInitiationPost,
   ): Promise<void> {
     if (config === null) return page(response, contract, 503);
     let fields: Map<string, string> | null;
@@ -336,10 +336,13 @@ export function createLti13RoutesFor(
   }
 
   return [
-    { contract: ltiLoginGet, handle: (request, response) => login(request, response, ltiLoginGet) },
     {
-      contract: ltiLoginPost,
-      handle: (request, response) => login(request, response, ltiLoginPost),
+      contract: ltiInitiationGet,
+      handle: (request, response) => login(request, response, ltiInitiationGet),
+    },
+    {
+      contract: ltiInitiationPost,
+      handle: (request, response) => login(request, response, ltiInitiationPost),
     },
     { contract: ltiLaunchPost, handle: launch },
     {

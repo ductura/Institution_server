@@ -1261,8 +1261,8 @@ describe("answerable, for every route of the inventory", () => {
       }
       const own = onPath.find((r) => r.method === method);
       const declared = new Set(own === undefined ? [405] : declaredOf(own));
-      // An LTI platform's two posts (LTI13-SRV) by method and path: POST /api/v1/lti/login
-      // shares its path with the GET of lti.login.get.
+      // An LTI platform's two posts (LTI13-SRV) by method and path: POST /api/v1/lti/initiation
+      // shares its path with the GET of lti.initiation.get.
       const step7 =
         !SAFE.includes(method) &&
         !(provider && method === route.method) &&
