@@ -774,8 +774,9 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "institution.admin-courses.post:body": (() => {
   const local0 = /^(?!\s)[\s\S]*(?<!\s)(?![\s\S])/;
   const local1 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
-  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
-  const local3 = /^(?!\s)[\s\S]*(?<!\s)(?![\s\S])/;
+  const local2 = /^[a-z][a-z0-9_-]{0,39}(?![\s\S])/;
+  const local3 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  const local4 = /^(?!\s)[\s\S]*(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -786,12 +787,13 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['academicYear'] === 'string') &&
       local1.test(value['academicYear']) &&
       (((value['aiPolicy'] === 'prohibited')) || ((value['aiPolicy'] === 'partially_allowed')) || ((value['aiPolicy'] === 'encouraged'))) &&
+      (value['aiLevelKey'] !== undefined ? ((typeof value['aiLevelKey'] === 'string') && local2.test(value['aiLevelKey'])) : true) &&
       (typeof value['holderId'] === 'string') &&
-      local2.test(value['holderId']) &&
+      local3.test(value['holderId']) &&
       Array.isArray(value['groups']) &&
       value['groups'].length <= 20 &&
-      ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && value.length <= 80 && value.length >= 1 && local3.test(value)))) { return false }; return true; })(value['groups']) &&
-      Object.getOwnPropertyNames(value).length === 5
+      ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && value.length <= 80 && value.length >= 1 && local4.test(value)))) { return false }; return true; })(value['groups']) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'academicYear', 'aiPolicy', 'aiLevelKey', 'holderId', 'groups'].includes(key))
     )
   }
   })(),
@@ -1172,6 +1174,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "institution.courses.post:body": (() => {
   const local0 = /^(?!\s)[\s\S]*(?<!\s)(?![\s\S])/;
   const local1 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
+  const local2 = /^[a-z][a-z0-9_-]{0,39}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1182,7 +1185,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['academicYear'] === 'string') &&
       local1.test(value['academicYear']) &&
       (((value['aiPolicy'] === 'prohibited')) || ((value['aiPolicy'] === 'partially_allowed')) || ((value['aiPolicy'] === 'encouraged'))) &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['aiLevelKey'] !== undefined ? ((typeof value['aiLevelKey'] === 'string') && local2.test(value['aiLevelKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'academicYear', 'aiPolicy', 'aiLevelKey'].includes(key))
     )
   }
   })(),
@@ -6600,6 +6604,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "teacher.course-openings.post:body": (() => {
   const local0 = /^(?!\s)[\s\S]*(?<!\s)(?![\s\S])/;
   const local1 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
+  const local2 = /^[a-z][a-z0-9_-]{0,39}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6610,7 +6615,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['academicYear'] === 'string') &&
       local1.test(value['academicYear']) &&
       (((value['aiPolicy'] === 'prohibited')) || ((value['aiPolicy'] === 'partially_allowed')) || ((value['aiPolicy'] === 'encouraged'))) &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['aiLevelKey'] !== undefined ? ((typeof value['aiLevelKey'] === 'string') && local2.test(value['aiLevelKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'academicYear', 'aiPolicy', 'aiLevelKey'].includes(key))
     )
   }
   })(),

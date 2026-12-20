@@ -48,3 +48,13 @@ export const WorkKind = Type.Union([
 export const ConfirmationCode = Type.String({
   pattern: "^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$",
 });
+
+/**
+ * AI-RAZINE-KOLEGIJ-SRV (docs/contracts/ai-levels-v1.md §7): the key of one of the
+ * institution's AI levels, optional on the three course-creation routes.
+ */
+export const AiLevelKey = Type.String({
+  pattern: "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+  description:
+    "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+});

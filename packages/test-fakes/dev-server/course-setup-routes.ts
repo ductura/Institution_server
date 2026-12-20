@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Handlers } from "./server.ts";
 import {
+  courseLevelOf,
   courseTeachers,
   keptPurposeReasons,
   parseInstant,
@@ -132,13 +133,19 @@ export const COURSE_SETUP_HANDLERS: Handlers = {
     if (account === null || !isAdmin(account)) return { error: "forbidden" };
     if (!isTeacher(state, body.holderId.toLowerCase())) return { error: "invalid_input" };
     if (new Set(body.groups).size !== body.groups.length) return { error: "invalid_input" };
+    const level = courseLevelOf(body.aiPolicy, body.aiLevelKey);
+    if (level === null) return { error: "invalid_input" };
     const holderId = body.holderId.toLowerCase();
     const same = state.courses.find(
       (c) =>
         c.createdBy === account.id && c.name === body.name && c.academicYear === body.academicYear,
     );
     if (same !== undefined) {
-      if (same.aiPolicy !== body.aiPolicy || same.holderId !== holderId)
+      if (
+        same.aiPolicy !== body.aiPolicy ||
+        (same.aiLevelKey ?? same.aiPolicy) !== level ||
+        same.holderId !== holderId
+      )
         return { error: "conflict" };
       return {
         status: 200,
@@ -157,6 +164,7 @@ export const COURSE_SETUP_HANDLERS: Handlers = {
       name: body.name,
       academicYear: body.academicYear,
       aiPolicy: body.aiPolicy,
+      ...(body.aiLevelKey === undefined ? {} : { aiLevelKey: body.aiLevelKey }),
       holderId,
       createdBy: account.id,
       studentIds: [],
