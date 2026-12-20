@@ -2,7 +2,7 @@
 
 Zadatak: STUDIO-UGR-S7 (`Risk: critical`). Plan je u ductura/.github `docs/plan/STUDIO-UGRADNJA.md`, §5 t. 2 i §6. Daniel ga je odobrio 19. 12. 2026. Nalog orkestratora je na Ductus#2077.
 
-**Status: PRIJEDLOG.** Ovo je ugovor bez koda. Implementacija počinje tek kad vlasnik potvrdi odgovore na pitanja S-1 do S-6 na kraju dokumenta.
+**Status: POTVRĐENO 20. 12. 2026.** (Daniel: „Može sve” na preporuke S-1 do S-6 na kraju dokumenta; zapis na SRV#1834). Ovo je ugovor bez koda; implementacija ide zasebnim PR-om prema njemu.
 
 ## Problem
 
@@ -61,9 +61,9 @@ Oblik je bajt po bajt kao `teacher.studio.*` (`server/contracts/routes/teacher-s
 
 ## Pitanja za vlasnika i preporuke
 
-- **S-1. Čija je bilježnica u timskom radu?** Preporuka: **svaki član tima ima svoju**, s ključem po osobi kao kod nastavnika (`author_id`). Zajednička bilježnica traži spajanje istodobnih izmjena, a to Studio danas ne radi. Ako `actor_role` članu tima ne daje `student`, timski rad ostaje izvan opsega do zasebnog koraka, a ruta tada daje 404.
-- **S-2. Vidi li je nastavnik?** Preporuka: **ne.** Bilježnica je kao `work.self-note`: studentovo privatno razmišljanje. Što student želi pokazati, dijeli kroz `studio-exchange`.
-- **S-3. Šifrirati na klijentu, kao zapečaćene bilješke (`work.sealed-self-note`)?** Preporuka: **ne za pilot.** Studio mora raditi i na drugom uređaju bez ključa, a nastavnička bilježnica također nije šifrirana. Zaštita su RLS, nikakav pristup osim vlasnika i brisanje s radom. Moguć je kasniji korak.
-- **S-4. Izvoz vlastitih podataka.** Preporuka: **da, zaseban dio izvoza.** To je studentov osobni zapis.
-- **S-5. Nakon predaje.** Preporuka: **bilježnica ostaje upisiva** dok rad postoji i student je u odnosu, jer nije dio predanog rada. Predani rad ostaje samo za čitanje (plan §5 t. 3).
-- **S-6. Rečenica u prozoru.** Plan §5 t. 2 za pilot predviđa „Bilješke Studija čuvaju se na ovom uređaju”. Kad S7 bude spojen, tekst postaje „Bilješke Studija čuvaju se uz tvoj rad i vidiš ih samo ti.” Tekst sučelja je posao WEB-a, uz provjeru rječnika.
+- **S-1 (potvrđeno). Čija je bilježnica u timskom radu?** Preporuka: **svaki član tima ima svoju**, s ključem po osobi kao kod nastavnika (`author_id`). Zajednička bilježnica traži spajanje istodobnih izmjena, a to Studio danas ne radi. Ako `actor_role` članu tima ne daje `student`, timski rad ostaje izvan opsega do zasebnog koraka, a ruta tada daje 404.
+- **S-2 (potvrđeno). Vidi li je nastavnik?** Preporuka: **ne.** Bilježnica je kao `work.self-note`: studentovo privatno razmišljanje. Što student želi pokazati, dijeli kroz `studio-exchange`.
+- **S-3 (potvrđeno). Šifrirati na klijentu, kao zapečaćene bilješke (`work.sealed-self-note`)?** Preporuka: **ne za pilot.** Studio mora raditi i na drugom uređaju bez ključa, a nastavnička bilježnica također nije šifrirana. Zaštita su RLS, nikakav pristup osim vlasnika i brisanje s radom. Moguć je kasniji korak.
+- **S-4 (potvrđeno). Izvoz vlastitih podataka.** Preporuka: **da, zaseban dio izvoza.** To je studentov osobni zapis.
+- **S-5 (potvrđeno). Nakon predaje.** Preporuka: **bilježnica ostaje upisiva** dok rad postoji i student je u odnosu, jer nije dio predanog rada. Predani rad ostaje samo za čitanje (plan §5 t. 3).
+- **S-6 (potvrđeno). Rečenica u prozoru.** Plan §5 t. 2 za pilot predviđa „Bilješke Studija čuvaju se na ovom uređaju”. Kad S7 bude spojen, tekst postaje „Bilješke Studija čuvaju se uz tvoj rad i vidiš ih samo ti.” Tekst sučelja je posao WEB-a, uz provjeru rječnika.
