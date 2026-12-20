@@ -6,7 +6,7 @@
 // administrator merges it into an existing course of the same year, the members move, and a
 // second, different resolution is 409; another institution's administrator gets 404. Every
 // person, course and text is invented; the people and K1 to K3 are those of the shared pgTAP
-// fixture.
+// fixture. AI-RAZINE-KOLEGIJ-SRV adds the level a teacher may choose when opening.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -154,6 +154,27 @@ it("a teacher opens a course as a fallback and the administrator merges it", asy
     expect(after.body.courses).toEqual([
       expect.objectContaining({ courseId, state: "merged", mergedInto: K2 }),
     ]);
+
+    // AI-RAZINE-KOLEGIJ-SRV: an unknown level and another policy are 422 with nothing written; a
+    // template key of the policy is stored with the course; the existing outcome ignores levels.
+    const level = { ...BODY, name: "Izmišljeni seminar s razinom" };
+    for (const wrong of [{ aiLevelKey: "nepoznata-razina" }, { aiLevelKey: "prohibited" }]) {
+      expect((await open(VESNA, { ...level, ...wrong })).status, wrong.aiLevelKey).toBe(422);
+    }
+    expect(await courses()).toBe(before + 1); // the merged course stays
+    const withLevel = await open(VESNA, { ...level, aiLevelKey: "encouraged" });
+    expect(withLevel.status).toBe(201);
+    const stored = await db.query<{ key: string }>(
+      "SELECT ai_level_key AS key FROM institution.course WHERE id = $1",
+      [((await withLevel.json()) as { courseId: string }).courseId],
+    );
+    expect(stored.rows).toEqual([{ key: "encouraged" }]);
+    const again = await open(MARKO, { ...level, aiPolicy: "prohibited", aiLevelKey: "prohibited" });
+    expect([again.status, ((await again.json()) as { outcome: string }).outcome]).toEqual([
+      200,
+      "existing",
+    ]);
+    expect(await courses()).toBe(before + 2);
   } finally {
     await server?.close();
     await db.close();

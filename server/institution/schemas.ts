@@ -9,19 +9,34 @@
 const POLICIES = new Set(["prohibited", "partially_allowed", "encouraged"]);
 
 export type AiPolicy = "prohibited" | "partially_allowed" | "encouraged";
-export type CourseBody = { name: string; academicYear: string; aiPolicy: AiPolicy };
+/**
+ * aiLevelKey (AI-RAZINE-KOLEGIJ-SRV, docs/contracts/ai-levels-v1.md §7) is
+ * optional: absent, the course reads as the template level of its policy.
+ */
+export type CourseBody = {
+  name: string;
+  academicYear: string;
+  aiPolicy: AiPolicy;
+  aiLevelKey?: string;
+};
+
+/** The form of an AI level's key; the RPC decides whether the level is usable. */
+const LEVEL_KEY = /^[a-z][a-z0-9_-]{0,39}$/;
 
 // Strict API shape: identity, institution and membership are NEVER JSON inputs.
 export function parseCourseBody(value: unknown): CourseBody | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const obj = value as Record<string, unknown>;
   const keys = Object.keys(obj);
+  const withLevel = keys.includes("aiLevelKey");
   if (
-    keys.length !== 3 ||
+    keys.length !== (withLevel ? 4 : 3) ||
     !["name", "academicYear", "aiPolicy"].every((key) => keys.includes(key))
   ) {
     return null;
   }
+  const { aiLevelKey } = obj;
+  if (withLevel && (typeof aiLevelKey !== "string" || !LEVEL_KEY.test(aiLevelKey))) return null;
   if (
     typeof obj.name !== "string" ||
     typeof obj.academicYear !== "string" ||
@@ -33,7 +48,12 @@ export function parseCourseBody(value: unknown): CourseBody | null {
   const years = /^([0-9]{4})\/([0-9]{4})$/.exec(obj.academicYear);
   if (!years || Number(years[2]) !== Number(years[1]) + 1) return null;
   if (!POLICIES.has(obj.aiPolicy)) return null;
-  return { name: obj.name, academicYear: obj.academicYear, aiPolicy: obj.aiPolicy as AiPolicy };
+  const body = {
+    name: obj.name,
+    academicYear: obj.academicYear,
+    aiPolicy: obj.aiPolicy as AiPolicy,
+  };
+  return typeof aiLevelKey === "string" ? { ...body, aiLevelKey } : body;
 }
 
 // The enrolment code body of POST /api/v1/institution/courses/{courseId}/enrollment-code

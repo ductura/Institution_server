@@ -50,6 +50,7 @@ const course = (id: string, name: string, year = "2026/2027") => ({
   courseName: name,
   academicYear: year,
   aiPolicy: "partially_allowed",
+  aiLevelKey: "partially_allowed",
 });
 
 describe("teacherCoursesOf", () => {
@@ -77,6 +78,11 @@ describe("teacherCoursesOf", () => {
 
   it.each([
     ["an unknown policy", { ...course(C1, "X"), aiPolicy: "maybe", assignmentId: null }],
+    ["no AI level", { ...course(C1, "X"), aiLevelKey: null, assignmentId: null }],
+    [
+      "an AI level of the wrong form",
+      { ...course(C1, "X"), aiLevelKey: "Razina", assignmentId: null },
+    ],
     ["an empty name", { ...course(C1, ""), assignmentId: null }],
     ["a bad year", { ...course(C1, "X", "2026"), assignmentId: null }],
     [
@@ -116,6 +122,14 @@ describe("teacherCoursesOf", () => {
     expect(list[0]!.assignments.map((a) => a.requestKey)).toEqual([KEY, null]);
   });
 
+  it("AI-RAZINE-KOLEGIJ-SRV: carries the course's AI level", () => {
+    const list = teacherCoursesOf([
+      { ...course(C1, "X"), aiLevelKey: "jezik-uz-izjavu", assignmentId: null },
+      { ...course(C2, "Y"), assignmentId: null },
+    ]);
+    expect(list.map((c) => c.aiLevelKey)).toEqual(["jezik-uz-izjavu", "partially_allowed"]);
+  });
+
   it("throws when one course comes with two names", () => {
     expect(() =>
       teacherCoursesOf([
@@ -139,6 +153,9 @@ describe("createTeacherCoursesReader", () => {
     // The join with institution.assignment shares course_id and current_version
     // with the function: an unqualified one is ambiguous (42702) in PostgreSQL.
     expect(seen[0]).toContain("LEFT JOIN institution.assignment k ON k.id = l.assignment_id");
+    // AI-RAZINE-KOLEGIJ-SRV: the course's level, under the same RLS, its policy when it has none.
+    expect(seen[0]).toContain("LEFT JOIN institution.course c ON c.id = l.course_id");
+    expect(seen[0]).toContain('coalesce(c.ai_level_key, l.ai_policy) AS "aiLevelKey"');
     expect(seen[0]).not.toMatch(/(^|[^.\w"])(course_id|current_version)\b(?!")/m);
     expect(seen[0]).toMatch(
       new RegExp(`^${TOKEN}\\|[\\s\\S]*institution\\.list_teacher_courses\\(\\)`),

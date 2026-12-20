@@ -597,6 +597,9 @@ SELECT bag_eq(
         'addin_record: addin_record_append_only 27 O', 'addin_record: addin_record_no_truncate 34 O',
         -- AI-RAZINE-FAKULTET-SRV: a level keeps its mapping and is never deleted (421-faculty-ai-level.sql).
         'ai_level: ai_level_fixed 27 O', 'ai_level: ai_level_no_truncate 34 O',
+        -- AI-RAZINE-KOLEGIJ-SRV: a course with a level has its policy; a new assignment takes its
+        -- declaration_required (424-ai-level-course.sql).
+        'course: course_ai_level 23 O', 'assignment: assignment_level_declaration 7 O',
         -- NF-S-PRODULJ-SRV: a request leaves pending once; only app.delete_deadline_requests (ductus_retention) removes it, TRUNCATE never (328-deadline-request.sql).
         'deadline_request: deadline_request_guard 27 O', 'deadline_request: deadline_request_no_truncate 34 O',
         -- STU-PRODUZENJE-ZAHTJEV: the trail of every request is written by a trigger, after the insert or the update (344-deadline-extension-request.sql).
@@ -731,12 +734,15 @@ SELECT bag_eq(
     'is_level_description(p_text text)', 'is_distinct_set(p_items text[])', 'ai_level_template()',
     'ai_level_admin_write(OUT institution_id uuid, OUT user_id uuid)',
     'ai_level_actor(p_roles text[], OUT institution_id uuid, OUT user_id uuid)', 'ai_level_fixed()',
+    -- AI-RAZINE-KOLEGIJ-SRV: private helpers of a course's AI level (424-ai-level-course.sql).
+    'course_ai_level(p_course institution.course, OUT ai_policy text, OUT declaration_required boolean)',
+    'usable_ai_level_policy(p_key text)', 'course_ai_level_consistent()', 'assignment_level_declaration()',
     'require_actor(OUT user_id uuid, OUT institution_id uuid)',
     'actor_has_role(p_role text) definer app',
     'actor_course_role(p_course_id uuid) definer app',
     'confirm_teacher_role(p_candidate_id uuid) definer app',
     'list_teacher_candidates() definer app',
-    'create_course(p_name text, p_academic_year text, p_ai_policy text) definer app',
+    'create_course(p_name text, p_academic_year text, p_ai_policy text, p_ai_level_key text) definer app',
     'create_enrollment_code(p_course_id uuid, p_valid_until timestamp with time zone) definer app',
     'revoke_enrollment_code(p_course_id uuid) definer app',
     'enroll_with_code(p_code text, OUT outcome text, OUT enrolled_course_id uuid) definer app',
@@ -913,13 +919,13 @@ SELECT bag_eq(
     'faculty_exam_term_proposals() definer app',
     'confirm_faculty_exam_term_proposal(p_proposal_id uuid) definer app',
     'reject_faculty_exam_term_proposal(p_proposal_id uuid) definer app',
-    'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid) definer app',
+    'admin_create_course(p_name text, p_academic_year text, p_ai_policy text, p_holder_id uuid, p_ai_level_key text) definer app',
     -- NAS-KOLEGIJ-SRV (Ductus#2063): a teacher opens a course as a fallback; the administrator keeps or merges it.
     'course_label_key(p_name text)',
     'lock_admin_role()',
     'refuse_merged_course_assignment() definer',
     'refuse_merged_course_member() definer',
-    'teacher_open_course(p_name text, p_academic_year text, p_ai_policy text) definer app',
+    'teacher_open_course(p_name text, p_academic_year text, p_ai_policy text, p_ai_level_key text) definer app',
     'admin_teacher_courses() definer app',
     'admin_resolve_teacher_course(p_course_id uuid, p_resolution text, p_target_course_id uuid) definer app',
     -- NF-A-NOVA-GODINA-SRV (Ductus#2064, c.7606102037): the one read of opening an academic year.
@@ -6068,14 +6074,14 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.add_work_interview_explanation(text,uuid,text)'),
   ('institution.add_work_interview_note(text,text,text,bytea)'),
   ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
-  ('institution.admin_create_course(text,text,text,uuid)'), ('institution.allow_student_return(uuid,uuid)'),
+  ('institution.admin_create_course(text,text,text,uuid,text)'), ('institution.allow_student_return(uuid,uuid)'),
   -- SRV-OBAV-ARHIVA: every actor and case is in 316-notification-archive.sql.
   ('institution.archive_notification(uuid)'), ('institution.snooze_notification(uuid,timestamp with time zone)'),
   ('institution.restore_notification(uuid)'), ('institution.notification_states(uuid[])'),
   ('institution.muted_notification_kinds()'), ('institution.set_muted_notification_kinds(text[])'),
   -- 306-teacher-open-course.sql
   ('institution.admin_resolve_teacher_course(uuid,text,uuid)'), ('institution.admin_teacher_courses()'),
-  ('institution.teacher_open_course(text,text,text)'),
+  ('institution.teacher_open_course(text,text,text,text)'),
   -- 338-academic-year-opening.sql
   ('institution.admin_year_opening_preview(text)'),
   ('institution.approve_mentorship_request(uuid)'), ('institution.assign_group_student(uuid,uuid)'),
@@ -6096,7 +6102,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean)'),
   ('institution.create_assignment(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean)'),
   ('institution.create_assignment_with_groups(uuid,uuid,text,text,text,timestamp with time zone,timestamp with time zone,text,text[],text,boolean,integer,integer,integer,boolean,boolean,boolean,uuid[],text)'),
-  ('institution.create_course(text,text,text)'),
+  ('institution.create_course(text,text,text,text)'),
   ('institution.create_enrollment_code(uuid,timestamp with time zone)'),
   ('institution.create_mentor_note(uuid,text)'), ('institution.create_seminar_group(uuid,text)'),
   ('institution.download_merlin_package(uuid,uuid)'), ('institution.end_course_editor(uuid)'),
