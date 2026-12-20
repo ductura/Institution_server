@@ -944,6 +944,17 @@ export {
   type AssignmentTitlePageStore,
   type TitlePageValues,
 } from "./assignment-title-page/index.ts";
+// ANON-OCJENJIVANJE-SRV: anonymous grading of one assignment.
+export {
+  ANONYMOUS_GRADING_SQL,
+  anonymousGradingViewOf,
+  createAnonymousGrading,
+  type AnonymousGradingReadOutcome,
+  type AnonymousGradingState,
+  type AnonymousGradingStore,
+  type AnonymousGradingView,
+  type AnonymousGradingWriteOutcome,
+} from "./anonymous-grading/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice.
 export {
   createAddinLinkStore,
@@ -1091,6 +1102,7 @@ export {
   type TeacherWork,
   type TeacherWorkOutcome,
   type TeacherWorkRead,
+  type TeacherWorkOptions,
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
 export {
