@@ -172,6 +172,9 @@ const ROSTER_SQL = `WITH roster AS MATERIALIZED (
     FROM app.teacher_course_assignment_ids($1::uuid) a
     CROSS JOIN LATERAL app.assignment_overview(a.assignment_id) overview
     LEFT JOIN LATERAL app.assignment_works(a.assignment_id) w ON w.student_id = overview.student_id
+   -- ANON-OCJENJIVANJE-SRV: the named roster leaves out an assignment graded anonymously
+   -- (collaboration.anonymous_grading_hides, 20261226150000); its overview has no names.
+   WHERE NOT collaboration.anonymous_grading_hides(a.assignment_id)
 ), activity AS (
   SELECT a.assignment_id, act.student_id, act.document_id, act.last_activity_at, act.graded
     FROM app.teacher_course_assignment_ids($1::uuid) a
@@ -191,11 +194,17 @@ SELECT r.student_id::text AS student_id, r.given_name, r.family_name, r.group_na
     ON v.assignment_id = a.id AND v.version_no = a.current_version
  ORDER BY r.student_id, w.assignment_id`;
 
-const OVERVIEW_SQL = `SELECT student_id::text AS student_id, given_name, family_name,
-       group_name AS "groupName", submitted, requested_minute AS "requestedMinute",
-       after_deadline AS "afterDeadline", evidence_record AS "evidenceRecord"
-  FROM app.assignment_overview($1::uuid)
- ORDER BY student_id`;
+// ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
+// (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
+// account without a name pair, so every reader below already handles them.
+const OVERVIEW_SQL = `SELECT o.student_id::text AS student_id,
+       CASE WHEN m.hidden THEN NULL ELSE o.given_name END AS given_name,
+       CASE WHEN m.hidden THEN NULL ELSE o.family_name END AS family_name,
+       o.group_name AS "groupName", o.submitted, o.requested_minute AS "requestedMinute",
+       o.after_deadline AS "afterDeadline", o.evidence_record AS "evidenceRecord"
+  FROM app.assignment_overview($1::uuid) o
+ CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m
+ ORDER BY o.student_id`;
 
 function groupStudentOf(row: Row): GroupStudent | null {
   const student = namedStudentOf(row);

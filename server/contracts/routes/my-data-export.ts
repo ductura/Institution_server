@@ -71,7 +71,7 @@ export const myDataExportsPost = defineRoute({
   inventory: "app/api/profile/my-data-exports/route.ts",
   access: "signed_in",
   summary:
-    "A signed-in person of any role asks for the package of their own data: exactly {}, at most 64 bytes, as application/json. The package holds the profile (name, institution, roles in force, interface language), the personal settings, the history of their changes, the kind and times of the caller's own notifications, the messages the caller wrote and a student's own private Studio notebooks (studioNotebooks: work, assignment, revision and state as saved); never another person's data, never the works (student.data-exports.post). One export may be open at a time (409 conflict) and at most 3 requests are accepted in 24 hours (429 too_many_attempts). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with profile.my-data-export.get before expiresAt, 24 hours after the request.",
+    "A signed-in person of any role asks for the package of their own data: exactly {}, at most 64 bytes, as application/json. The package holds the profile (name, institution, roles in force, interface language), the personal settings, the history of their changes, the kind and times of the caller's own notifications and the messages the caller wrote; never another person's data, never the works (student.data-exports.post). One export may be open at a time (409 conflict) and at most 3 requests are accepted in 24 hours (429 too_many_attempts). The one-time link token is returned only in this answer and is stored only as its SHA-256; the package is downloaded once with profile.my-data-export.get before expiresAt, 24 hours after the request.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 64,
@@ -104,7 +104,7 @@ export const myDataExportGet = defineRoute({
   inventory: "app/api/profile/my-data-export/[token]/route.ts",
   access: "anyone",
   summary:
-    "Download of the package of the caller's own data through its one-time link, without a session: application/zip (moji-podaci.zip) the first time within 24 hours of the request, as an attachment; X-Content-SHA256 is the SHA-256 of the body. The ZIP holds moji-podaci.json (the data, machine-readable, with the student's Studio notebooks in studioNotebooks) and moji-podaci.html (the same data, readable; the notebooks only in the JSON file). The data are read when the link is used. A used, expired or unknown link is 410, as a problem.",
+    "Download of the package of the caller's own data through its one-time link, without a session: application/zip (moji-podaci.zip) the first time within 24 hours of the request, as an attachment; X-Content-SHA256 is the SHA-256 of the body. The ZIP holds moji-podaci.json (the data, machine-readable) and moji-podaci.html (the same data, readable). The data are read when the link is used. A used, expired or unknown link is 410, as a problem.",
   request: {
     params: closed({ token: LinkToken }),
   },

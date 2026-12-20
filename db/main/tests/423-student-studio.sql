@@ -1,4 +1,4 @@
--- STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md, 20261226200000): the
+-- STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md, 20261226220000): the
 -- private Studio notebook of a student on her own work. T1 revisions, T2 the
 -- access matrix, T3 independence from the teacher's notebook, T4 the bounds of
 -- the state, T5 a changed scope, T7 retention and legal hold, T8 the own-data
