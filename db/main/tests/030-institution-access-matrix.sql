@@ -285,6 +285,8 @@ SELECT bag_eq(
         'person_offboarding',
         -- NF-N-ISVU-OCJ-SRV: the export of grades to the ISVU source (no grade stored); cells in this file and 345-isvu-grade-export.sql.
         'isvu_grade_export',
+        -- LTI13-SRV: the LTI 1.3 launches, account links and resource links; every cell in 422-lti13-tool.sql.
+        'lti_launch', 'lti_account_link', 'lti_resource_link',
         -- SRV-OBAV-ARHIVA: the muted kinds of notifications; cells per role in this file, the rest in 316-notification-archive.sql.
         'notification_muted_kinds',
         -- SRV-PUSH: the push subscriptions, switches and queue; cells in this file, the rest in 358-web-push.sql.
@@ -539,6 +541,9 @@ SELECT bag_eq(
     'notification_digest: notification_digest_owner ALL to ductus_identity',
     'person_offboarding: person_offboarding_owner ALL to ductus_identity',
     'isvu_grade_export: isvu_grade_export_owner ALL to ductus_identity',
+    'lti_launch: lti_launch_owner ALL to ductus_identity',
+    'lti_account_link: lti_account_link_owner ALL to ductus_identity',
+    'lti_resource_link: lti_resource_link_owner ALL to ductus_identity',
     'roster_import: roster_import_owner ALL to ductus_identity',
     'roster_import_entry: roster_import_entry_owner ALL to ductus_identity',
     'teacher_import: teacher_import_owner ALL to ductus_identity',
@@ -710,6 +715,9 @@ SELECT bag_eq(
         'person_offboarding: person_offboarding_append_only 27 O', 'person_offboarding: person_offboarding_no_truncate 34 O',
         -- NF-N-ISVU-OCJ-SRV: the export changes only by its one confirmation.
         'isvu_grade_export: isvu_grade_export_fixed 27 O', 'isvu_grade_export: isvu_grade_export_no_truncate 34 O',
+        -- LTI13-SRV: a launch only moves forward and goes after a day; an account link never changes.
+        'lti_launch: lti_launch_fixed 27 O', 'lti_launch: lti_launch_no_truncate 34 O',
+        'lti_account_link: lti_account_link_fixed 27 O', 'lti_account_link: lti_account_link_no_truncate 34 O',
         -- SRV-PUSH: a delivery is queued by an AFTER INSERT row trigger on the notification (358-web-push.sql).
         'notification: notification_push_enqueue 5 O',
         'assignment_group: assignment_group_same_course 23 O',
@@ -1111,6 +1119,13 @@ SELECT bag_eq(
     'isvu_grade_export_max_rows()',
     'isvu_grade_export_valid_for()',
     'isvu_grade_export_teacher(p_course_id uuid, OUT user_id uuid, OUT institution_id uuid)',
+    -- LTI13-SRV: the LTI 1.3 tool (422); the entry points are in schema app.
+    'refuse_lti_launch_change()',
+    'refuse_lti_account_link_change()',
+    'lti_attempt_lifetime()',
+    'lti_claim_window()',
+    'lti_teacher_window()',
+    'lti_teacher_launch(p_launch_id uuid, p_message_type text)',
     'is_declaration_question(p_text text)',
     'declaration_question_of(p_assignment_id uuid)',
     'declaration_question_setting(p_assignment_id uuid) definer app',
@@ -5886,6 +5901,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.set_assignment_code_tests(uuid,text,jsonb)'), ('app.set_assignment_template(uuid,boolean)'),
   -- NF-N-ISVU-OCJ-SRV: every actor and case is in 345-isvu-grade-export.sql.
   ('app.isvu_grade_export_preview(uuid,uuid,uuid[])'), ('app.isvu_grade_export_confirm(uuid,uuid,uuid,integer)'),
+  -- LTI13-SRV: every actor and case is in 422-lti13-tool.sql.
+  ('app.lti_attempt_put(bytea,text,text,text,text)'), ('app.lti_attempt_take(bytea)'),
+  ('app.lti_launch_record(bytea,bytea,jsonb)'), ('app.lti_launch_claim(bytea)'),
+  ('app.lti_link_resource(uuid,uuid)'), ('app.lti_deep_link_target(uuid,uuid)'),
+  ('app.lti_score_begin(uuid,uuid)'), ('app.lti_score_outcome(uuid,text)'), ('app.lti_members_target(uuid)'),
   ('app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)'),
   ('app.set_questionnaire_state(uuid,text)'), ('app.set_thesis_setting(boolean)'),
   ('app.set_work_mentor_consent(text,boolean,text)'),

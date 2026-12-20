@@ -51,6 +51,10 @@ const WIRE_NAMES = [
   "code_challenge_method", // RFC 7636 (PKCE), section 4.3
   "code_verifier", // RFC 7636 (PKCE), section 4.5
   "id_token", // OpenID Connect Core 1.0, section 3.1.3.3
+  "login_hint", // OpenID Connect Core 1.0, section 3.1.2.1; LTI 1.3 third-party login
+  "target_link_uri", // IMS Security Framework 1.0, section 5.1.1.1 (LTI13-SRV)
+  "lti_message_hint", // IMS LTI Core 1.3, section 4.1.1 (LTI13-SRV)
+  "lti_deployment_id", // IMS LTI Core 1.3, section 4.1.1 (LTI13-SRV)
   "given_name", // OpenID Connect Core 1.0, section 5.1 (standard claims)
   "family_name", // OpenID Connect Core 1.0, section 5.1 (standard claims)
   "max_age", // OpenID Connect Core 1.0, section 3.1.2.1 (authentication request)
@@ -183,6 +187,10 @@ const ENV_NAMES = [
   "FAKE_OIDC_ACCOUNTS_FILE",
   // The local test TOTP key of `pnpm lokalno` (LOK-SRV-TOTP-KLJUC, server/session/totp.ts).
   "DUCTURA_TOTP_KEY",
+  // LTI13-SRV: the LTI 1.3 tool's registrations and key (server/http/lti13/config.ts).
+  "DUCTURA_LTI13_PLATFORMS",
+  "DUCTURA_LTI13_TOOL_KEY",
+  "DUCTURA_LTI13_TOOL_KEY_ID",
   // `pnpm stog:gore` (INT-01, scripts/lokalno/stog-config.ts): its settings and
   // what the Next.js front reads.
   "STOG_FRONT_DIR",
@@ -357,6 +365,18 @@ const AWS_KMS_NAMES = [
   "SignatureValid",
   "SigningAlgorithm",
   "SigningAlgorithms",
+];
+// LTI13-SRV: wire names fixed by the IMS LTI 1.3 specifications and RFC 7523
+// (claims, OAuth form fields, NRPS members); they are not ours to rename.
+const LTI13_NAMES = [
+  "accept_types",
+  "client_assertion",
+  "client_assertion_type",
+  "context_memberships_url",
+  "deep_link_return_url",
+  "person_sourcedid",
+  "user_id",
+  "user_username",
 ];
 // S-0.19 (DAN-732): names in server/external/storage, ported from Ductus
 // src/adapters/evidence at d52a92c3 with the same assertions. Only in that
@@ -559,6 +579,14 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/naming-convention": namingConvention(DATABASE_NAMES, DATABASE_NAMES),
     },
+  },
+  {
+    files: [
+      "server/external/lti13/**/*.ts",
+      "server/http/lti13/**/*.ts",
+      "server/contracts/routes/lti13.ts",
+    ],
+    rules: { "@typescript-eslint/naming-convention": namingConvention(LTI13_NAMES, []) },
   },
   {
     files: ["server/external/storage/**/*.ts"],
