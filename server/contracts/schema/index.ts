@@ -3,9 +3,18 @@
 import { Type, type TObject, type TSchema, type TUnion } from "@sinclair/typebox";
 
 import { messageKeyOf } from "./message-keys.ts";
+import {
+  SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES,
+  type SecondFactorClass,
+} from "./second-factor-class.ts";
 
 export { ERROR_MESSAGE_KEYS, messageKeyOf } from "./message-keys.ts";
 export { Origin, ORIGIN_MAX_LENGTH } from "./origin.ts";
+export {
+  SECOND_FACTOR_CLASSES,
+  SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES,
+  type SecondFactorClass,
+} from "./second-factor-class.ts";
 
 /** Who may call a route. A declaration for clients and docs: the database still decides (RLS, RPC). */
 export const ACCESS = [
@@ -118,6 +127,13 @@ export type RouteContract = {
   readonly errors: readonly ErrorSpec[];
 };
 
+/** The signed_in route ids of these classes in SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES. */
+function signedInIdsOfClass(...classes: readonly SecondFactorClass[]): ReadonlySet<string> {
+  return new Set(
+    SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES.filter(([, c]) => classes.includes(c)).map(([id]) => id),
+  );
+}
+
 /**
  * Routes declared signed_in that give a confirmed administrator of the
  * institution what no other account of it gets: the institution's action
@@ -126,35 +142,19 @@ export type RouteContract = {
  * institution's settings, mentor substitutions and thesis forms. The
  * second-factor gate covers them as it covers the institution_admin routes; it asks for the factor only of an account that
  * must hold one, so a clerk, a network engineer or a student is answered as
- * before. Every other signed_in route that names an administrator is in
- * SIGNED_IN_ADMIN_EXEMPT with its reason (second-factor-gate.test.ts).
+ * before. Derived from the classes "admin" and "admin_and_teacher" of
+ * SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES, where every signed_in route has its
+ * class (second-factor-class.ts, second-factor-gate.test.ts).
  */
-export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
-  "institution.action-log.get",
-  "institution.action-log-export.get",
-  "institution.student-data-exports.get",
-  "institution.student-data-export-students.get",
-  "support.problem-reports.get",
-  "support.problem-report-status.post",
-  "support.network-tools.get",
-  "support.network-tool-runs.post",
-  "infrastructure.metrics.get",
-  "infrastructure.permission.get",
-  // These declared no 403: the gate adds its refusal, the one 403 the contract
-  // guard lets a route gain (SECOND_FACTOR_REFUSAL in breaking.ts).
-  "settings.values.get",
-  "settings.values.put",
-  "mentorship.substitution-end.post",
-  "mentorship.substitutions.get",
-  "institution.thesis-forms.get",
-  // LM-POPRAVI-SRV (private finding 137): the application administrator changes a faculty's
-  // setting; app.my_second_factor() counts that account in admin_required.
-  "app-admin.lekta-editor-repair.put",
-]);
+export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = signedInIdsOfClass(
+  "admin",
+  "admin_and_teacher",
+);
 
 /**
  * signed_in routes whose contract names an administrator and that the gate
- * leaves open, each with why. A new such route must join one of the two lists.
+ * leaves open, each with why. Each is classified outside the administrator's
+ * setting in SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES.
  */
 export const SIGNED_IN_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
@@ -202,37 +202,21 @@ const TEACHER_ACCESS: ReadonlySet<Access> = new Set<Access>([
  * requests, messages and slots, and mentor substitutions. The teacher setting
  * gates them as it gates the routes of a teacher's access; it asks for the
  * factor only of a confirmed teacher while the setting is ON, so a student is
- * answered as before. Every other signed_in route whose contract names a
- * teacher, a teaching team, a course, staff, a mentor, a conversation or an
- * inbox, and every route of SIGNED_IN_ADMIN_ROUTE_IDS, is in
- * SIGNED_IN_TEACHER_EXEMPT with its reason (second-factor-gate.test.ts;
- * private findings 133, 134 and 135).
+ * answered as before. Derived from the classes "teacher" and
+ * "admin_and_teacher" of SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES, where every
+ * signed_in route has its class (second-factor-class.ts,
+ * second-factor-gate.test.ts; private findings 133, 134 and 135). Every route
+ * of SIGNED_IN_ADMIN_ROUTE_IDS not on this list is in SIGNED_IN_TEACHER_EXEMPT.
  */
-export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
-  "teacher.course-action-log.get",
-  "work.export-pdf.get",
-  "practice.placements.get",
-  "practice.entries.get",
-  "practice.signoffs.get",
-  "notifications.work-events.list.get",
-  "notifications.assessment-objections.list.get",
-  "notifications.deadline-requests.list.get",
-  "notifications.messages-and-slots.list.get",
-  "course.weekly-plan-material.get",
-  // Also administrator's routes (SIGNED_IN_ADMIN_ROUTE_IDS) that a course's
-  // teaching team uses too: either setting asks.
-  "mentorship.substitutions.get",
-  "mentorship.substitution-end.post",
-  "settings.values.get",
-  "settings.values.put",
-  "support.problem-reports.get",
-  "support.problem-report-status.post",
-]);
+export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = signedInIdsOfClass(
+  "teacher",
+  "admin_and_teacher",
+);
 
 /**
  * signed_in routes whose contract names a teacher or a mentor and that the
- * teacher setting leaves open, each with why. A new such route must join one
- * of the two lists.
+ * teacher setting leaves open, each with why. Each is classified outside the
+ * teacher setting in SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES.
  */
 export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["auth.second-factor.get", "the caller's own factor state; the way to the factor"],
