@@ -15,6 +15,7 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createWorkExportFormatReader,
   createWorkExportReader,
+  NO_EXPORT_FORMAT,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -69,9 +70,6 @@ function askedOf(url: string | undefined): Asked {
     ? { revision: Number(version) }
     : "invalid";
 }
-
-/** ED-PAPIR-WORD-SRV: without a reader of the faculty's rules the page is A4, as before. */
-export const NO_EXPORT_FORMAT: WorkExportFormatReader = async () => null;
 
 export function createWorkExportRoute(
   read: WorkExportReader,

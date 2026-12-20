@@ -54,6 +54,14 @@ SELECT is(pg_temp.ask('marko', $$ SELECT outcome || ':' || coalesce(mode, '-') |
 UPDATE institution.institution_role SET revoked_at = NULL
  WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
 
+-- The profile is read by the work's institution, never through a reader that
+-- asks who the caller is (review of #1800, t. 1): no caller-dependent page.
+SELECT ok(pg_get_functiondef('app.work_export_format(text)'::regprocedure) !~ 'read_institution_values',
+  'the export format does not read the profile through the caller''s settings reader');
+SELECT is(pg_temp.ask('ana', $$ SELECT profile_id FROM app.work_export_format('doc-a') $$),
+  pg_temp.ask('marko', $$ SELECT profile_id FROM app.work_export_format('doc-a') $$),
+  'the student and the group teacher get the same profile id');
+
 -- 2b. The mentor of a mentorship's work and its student read the same page;
 -- the mentor without a teacher role loses the work (actor_mentorship_role).
 INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)

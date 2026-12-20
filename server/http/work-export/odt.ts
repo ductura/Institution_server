@@ -15,6 +15,7 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createWorkExportFormatReader,
   createWorkExportReader,
+  NO_EXPORT_FORMAT,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -69,7 +70,7 @@ function askedOf(url: string | undefined): Asked {
 
 export function createWorkExportOdtRoute(
   read: WorkExportReader,
-  format: WorkExportFormatReader = async () => null,
+  format: WorkExportFormatReader = NO_EXPORT_FORMAT,
 ): Route {
   return {
     contract: CONTRACT,

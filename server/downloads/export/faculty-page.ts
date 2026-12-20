@@ -2,7 +2,8 @@
 // the Lekta profile the work follows, server/domain/lekta). The same reading as the web's
 // derivePageFormat (Institution_front_web_chrome, page-format-of.ts, facultyPageFormat): the
 // margins only from a verified margins rule of 1 to 5 cm on each side, else marginTwips of A4;
-// font, size and spacing as the package states them, else Times New Roman, 12 pt and 1.5.
+// font, size (8 to 24 pt) and spacing (1 to 3) as the package states them, else Times New
+// Roman, 12 pt and 1.5.
 // With no package the page is A4_PAGE itself, so the file stays byte-equal to an export
 // without it.
 import type { FacultyFormat } from "../../domain/index.ts";
@@ -15,8 +16,9 @@ const DEFAULT_SPACING = 1.5;
 
 type Sides = { top: number; right: number; bottom: number; left: number };
 
-const isMargin = (v: unknown): v is number =>
-  typeof v === "number" && Number.isFinite(v) && v >= 1 && v <= 5;
+const within = (v: unknown, low: number, high: number): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= low && v <= high;
+const isMargin = (v: unknown): v is number => within(v, 1, 5);
 
 function marginsOf(format: FacultyFormat): Sides | null {
   const rule = format.rules.find(
@@ -34,8 +36,10 @@ function marginsOf(format: FacultyFormat): Sides | null {
 export function pageSetupOf(format: FacultyFormat | null): PageSetup {
   if (format === null) return A4_PAGE;
   const margins = marginsOf(format);
-  const size = format.size ?? DEFAULT_SIZE;
-  const spacing = format.spacing ?? DEFAULT_SPACING;
+  // Bounded as the margins are: a size of 8 to 24 pt and a spacing of 1 to 3, else the default,
+  // so no zero or negative value reaches w:sz or fo:line-height.
+  const size = within(format.size, 8, 24) ? format.size : DEFAULT_SIZE;
+  const spacing = within(format.spacing, 1, 3) ? format.spacing : DEFAULT_SPACING;
   return {
     ...A4_PAGE,
     ...(margins === null ? {} : { margins }),

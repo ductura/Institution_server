@@ -37,7 +37,7 @@ export type PageSetup = {
   };
   /** The faculty's body text: a font, a size in half points, a line in 240ths (spacing × 240). */
   readonly text?: {
-    readonly font: string | null;
+    readonly font: string;
     readonly halfPoints: number;
     readonly line: number;
   };
@@ -206,10 +206,7 @@ const sectionOf = (page: PageSetup, landscape: boolean): string => {
 function docDefaults(page: PageSetup): string {
   const t = page.text;
   if (t === undefined) return "";
-  const font =
-    t.font === null
-      ? ""
-      : `<w:rFonts w:ascii="${xmlEscape(t.font)}" w:hAnsi="${xmlEscape(t.font)}" w:cs="${xmlEscape(t.font)}" w:eastAsia="${xmlEscape(t.font)}"/>`;
+  const font = `<w:rFonts w:ascii="${xmlEscape(t.font)}" w:hAnsi="${xmlEscape(t.font)}" w:cs="${xmlEscape(t.font)}" w:eastAsia="${xmlEscape(t.font)}"/>`;
   return `<w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="${t.halfPoints}"/><w:szCs w:val="${t.halfPoints}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="${t.line}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`;
 }
 

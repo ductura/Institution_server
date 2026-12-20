@@ -20,7 +20,7 @@ export type PageSetup = {
   };
   /** The faculty's body text: a font, a size in half points, a line in 240ths (spacing × 240). */
   readonly text?: {
-    readonly font: string | null;
+    readonly font: string;
     readonly halfPoints: number;
     readonly line: number;
   };

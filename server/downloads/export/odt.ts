@@ -392,14 +392,13 @@ function pageLayout(name: string, page: PageSetup, landscape: boolean): string {
 function textDefaults(page: PageSetup): { face: string; style: string } {
   const t = page.text;
   if (t === undefined) return { face: "", style: "" };
-  const font = t.font === null ? null : xmlEscape(t.font);
+  const font = xmlEscape(t.font);
   // Courier New is always declared (preformatted text); a faculty font of that name reuses it.
   const face =
-    font === null || t.font === "Courier New"
+    t.font === "Courier New"
       ? ""
       : `<style:font-face style:name="${font}" svg:font-family="&apos;${font}&apos;"/>`;
-  const fontProps =
-    font === null ? "" : ` style:font-name="${font}" fo:font-family="&apos;${font}&apos;"`;
+  const fontProps = ` style:font-name="${font}" fo:font-family="&apos;${font}&apos;"`;
   const style = `<style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round((t.line / 240) * 100)}%" fo:margin-bottom="0.0833in"/><style:text-properties${fontProps} fo:font-size="${t.halfPoints / 2}pt"/></style:default-style>`;
   return { face, style };
 }

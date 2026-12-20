@@ -93,6 +93,22 @@ describe("pageSetupOf", () => {
   });
 
   it.each([
+    ["a size of 0", { size: 0 }],
+    ["a negative size", { size: -12 }],
+    ["a size over 24 pt", { size: 72 }],
+    ["a spacing of 0", { spacing: 0 }],
+    ["a negative spacing", { spacing: -1 }],
+    ["a spacing over 3", { spacing: 10 }],
+  ])("takes the default size and spacing for %s (review of #1800, t. 5)", (_, changed) => {
+    // Double spacing unless the case changes it, so the default 1.5 (360) is seen.
+    const text = pageSetupOf(format({ spacing: 2, ...changed })).text;
+    expect(text?.halfPoints).toBe("size" in changed ? 24 : 22);
+    expect(text?.line).toBe("spacing" in changed ? 360 : 480);
+    expect(text?.halfPoints).toBeGreaterThan(0);
+    expect(text?.line).toBeGreaterThan(0);
+  });
+
+  it.each([
     [
       "an unverified rule",
       [rule("margins", { top: 2, right: 2, bottom: 2, left: 2 }, "unverified")],

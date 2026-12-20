@@ -17,6 +17,9 @@ export type WorkExportFormatReader = (
   documentId: string,
 ) => Promise<FacultyFormat | null>;
 
+/** ED-PAPIR-WORD-SRV: without a reader of the faculty's rules the page is A4, as before. */
+export const NO_EXPORT_FORMAT: WorkExportFormatReader = async () => null;
+
 const SQL = 'SELECT outcome, mode, profile_id AS "profileId" FROM app.work_export_format($1)';
 const MODES = new Set(["unit", "other", "free"]);
 
