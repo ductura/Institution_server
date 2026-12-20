@@ -183,5 +183,8 @@ it("separates the two private teacher routes from explicit sharing", () => {
     // STUDIO-09-SRV: sealed rounds between the author and the teacher who opened them.
     ["work.studio-assessments.get", "owner_or_course_teacher"],
     ["work.studio-assessments.post", "owner_or_course_teacher"],
+    // Import receipts and optional history are private to the student owner.
+    ["work.imports.studio.post", "student_owner"],
+    ["work.imports.studio.get", "student_owner"],
   ]);
 });
