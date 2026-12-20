@@ -1437,6 +1437,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // IZVJ-UKLONI-IZVOR-SRV: a teacher's exclusions of items of a work's report; Ductus has no such route.
+  "app/api/works/[documentId]/report-exclusions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/works/[documentId]/report-exclusions/[exclusionId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // LM-POPRAVI-SRV: Lekta's repair in the editor, per faculty; Ductus has no such route.
   "app/api/app-admin/lekta-editor-repair/route.ts": {
     methods: ["GET"],

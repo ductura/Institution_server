@@ -45,7 +45,7 @@ export type StatusExportReader = (
 ) => Promise<StatusExportRead>;
 
 // ANON-OCJENJIVANJE-SRV: the rows of an assignment graded anonymously
-// (collaboration.anonymous_grading_hides, 20261226010000) have no names and are ordered by the
+// (collaboration.anonymous_grading_hides, 20261226120000) have no names and are ordered by the
 // student id instead of the name, so the place of a row in the file does not give the name
 // away; every other row keeps the database's order (hr-x-icu).
 const ASSIGNMENT_SQL = `SELECT e.outcome, NULL::uuid AS assignment_id, NULL::text AS assignment_title, e.student_id,

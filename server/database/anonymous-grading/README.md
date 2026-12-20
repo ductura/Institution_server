@@ -1,6 +1,6 @@
 # Port anonimnog ocjenjivanja (ANON-OCJENJIVANJE-SRV)
 
-`createAnonymousGrading(withActor)` čita i mijenja anonimno ocjenjivanje jednog zadatka kroz funkcije migracije `20261226010000`:
+`createAnonymousGrading(withActor)` čita i mijenja anonimno ocjenjivanje jednog zadatka kroz funkcije migracije `20261226120000`:
 
 - `read(token, assignmentId)` → `collaboration.anonymous_grading_state`: stanje (`off`, `hidden`, `revealed`), vrijeme i ime nastavnika zadnje promjene, broj predanih radova bez objavljene ocjene.
 - `put(token, assignmentId, enabled)` → `collaboration.set_anonymous_grading`: nositelj kolegija uključuje ili isključuje, samo dok nijedan rad nije predan. Timski zadatak se nikad ne ocjenjuje anonimno, jer popis timova (`teacher.work-teams.get`) imenuje svakog člana: uključivanje dok su timovi uključeni je ZD409, a okidač `assignment_team_setting_not_anonymous` odbija uključivanje timova dok je zadatak skriven (ZD409, 409 u `institution.assignment-team-setting.put`).

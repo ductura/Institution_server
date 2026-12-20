@@ -1193,3 +1193,15 @@ export {
   workDefenceGet,
   workDefenceRoutes,
 } from "./work-defence.ts";
+export {
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSION_REASONS,
+  REPORT_EXCLUSION_TEXT_MAX,
+  REPORT_EXCLUSIONS_MAX,
+  ReportExclusion,
+  type ReportExclusionReason,
+  reportExclusionRestorePost,
+  reportExclusionRoutes,
+  reportExclusionsGet,
+  reportExclusionsPost,
+} from "./report-exclusions.ts";

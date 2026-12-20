@@ -50,7 +50,7 @@ const CITATION_RENDERING = {
 };
 
 // ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
-// (collaboration.anonymous_grading_hides, 20261226010000) the names are null, as for an
+// (collaboration.anonymous_grading_hides, 20261226120000) the names are null, as for an
 // account without a name pair, so every reader below already handles them.
 const SQL =
   "SELECT w.student_id::text, " +
