@@ -8,11 +8,9 @@
 //      not the teacher of the work by collaboration.actor_role, within the boundary of a seminar
 //      group (F4S-PRISTUP, 20261221010000); a work of another assignment, unknown, or of another
 //      teacher is not_found and nothing is written;
-//   2. each work is returned in the order sent. A work never submitted (state nije_predano) is
-//      skipped with not_submitted: the command would answer not_found for it, as it tells nobody
-//      whether such a work exists. The command answers with an outcome row and raises nothing, so
-//      one transaction holds them all: not_submitted (no live submission) skips the work;
-//      not_found and forbidden roll the whole request back as not_found, invalid as invalid.
+//   2. lock works in document order and answer in selection order. A guarded batch is rolled
+//      back on any changed selection, including a submission that appeared or disappeared.
+//      Null means the teacher saw no submission and must never trigger a return.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import type { WorkReturn } from "./index.ts";
@@ -26,7 +24,7 @@ export type WorkReturnItem =
 
 export type WorkReturnsResult =
   | { readonly status: "returned"; readonly items: readonly WorkReturnItem[] }
-  | { readonly status: "unauthorized" | "invalid" | "not_found" };
+  | { readonly status: "unauthorized" | "invalid" | "not_found" | "conflict" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const WORK_SQL =
@@ -36,6 +34,21 @@ const TEACHER_SQL = "SELECT count(*)::int AS drafts FROM collaboration.list_comm
 const RETURN_SQL = `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
         returned_at AS "returnedAt"
    FROM app.return_work_for_revision($1, $2, $3)`;
+const GUARDED_RETURN_SQL = `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
+        returned_at AS "returnedAt"
+   FROM app.return_work_for_revision($1, $2, $3, $4)`;
+const SUBMISSIONS_SQL = `SELECT document_id AS "documentId", submission_id AS "submissionId", revision::text
+   FROM app.assignment_submission_ids($1::uuid) WHERE document_id = ANY($2::text[])`;
+
+type SubmissionRow = { documentId: string; submissionId: string | null; revision: string | null };
+type SubmissionSelection =
+  | {
+      status: "ready";
+      items: { documentId: string; submissionId: string | null; revision: number | null }[];
+    }
+  | { status: "unauthorized" | "not_found" | "conflict" | "invalid" };
+
+class ChangedSelection extends Error {}
 
 type Row = {
   outcome: string;
@@ -115,6 +128,44 @@ function returnOf(row: Row): WorkReturn {
 
 export function createReturnsForRevision(withActor: WithActor) {
   return {
+    /** One snapshot of the selected works. Missing or ambiguous rows refuse the whole read. */
+    async readSubmissions(
+      token: string,
+      assignmentId: string,
+      documentIds: readonly string[],
+    ): Promise<SubmissionSelection> {
+      if (!validBatch(assignmentId, documentIds, RETURNS_FOR_REVISION_LIMIT)) {
+        return { status: "invalid" };
+      }
+      try {
+        const { rows } = await withActor(token, (tx) =>
+          tx.query<SubmissionRow>(SUBMISSIONS_SQL, [assignmentId, documentIds]),
+        );
+        const byId = new Map(rows.map((row) => [row.documentId, row]));
+        if (
+          rows.length !== documentIds.length ||
+          byId.size !== documentIds.length ||
+          documentIds.some((id) => !byId.has(id))
+        )
+          return { status: "not_found" };
+        const items = documentIds.map((documentId) => {
+          const { submissionId, revision } = byId.get(documentId)!;
+          if ((submissionId === null) !== (revision === null)) throw new ChangedSelection();
+          return {
+            documentId,
+            submissionId,
+            revision: revision === null ? null : Number(revision),
+          };
+        });
+        return { status: "ready", items };
+      } catch (error) {
+        const code = codeOf(error);
+        if (code === "ZD401") return { status: "unauthorized" };
+        if (code === "ZD403" || code === "ZD404") return { status: "not_found" };
+        if (error instanceof ChangedSelection || code === "ZD409") return { status: "conflict" };
+        throw error;
+      }
+    },
     /** The teacher of the assignment returns each of the named works for revision. */
     async returnWorks(
       token: string,
@@ -122,32 +173,57 @@ export function createReturnsForRevision(withActor: WithActor) {
       documentIds: readonly string[],
       comment: string,
       revisionDueAt: string | undefined,
+      expectedSubmissionIds?: readonly (string | null)[],
     ): Promise<WorkReturnsResult> {
       if (!validBatch(assignmentId, documentIds, RETURNS_FOR_REVISION_LIMIT)) {
         return { status: "not_found" };
       }
+      if (
+        expectedSubmissionIds !== undefined &&
+        (expectedSubmissionIds.length !== documentIds.length ||
+          documentIds.some((_, i) => {
+            const id = expectedSubmissionIds[i];
+            return id !== null && (typeof id !== "string" || !UUID.test(id));
+          }))
+      ) {
+        return { status: "invalid" };
+      }
+      const positions = new Map(documentIds.map((id, i) => [id, i]));
+      const ordered = [...documentIds].sort();
       try {
         const items = await withActor(token, async (tx) => {
-          const states = await requireWorksOf(tx, assignmentId, documentIds);
+          const states = await requireWorksOf(tx, assignmentId, ordered);
+          // Validate the entire selection before taking the first write lock.
+          // Each submitted work is still checked by the RPC under its locks.
+          if (expectedSubmissionIds !== undefined) {
+            for (const [i, id] of documentIds.entries()) {
+              const empty = states.get(id) === "nije_predano";
+              if ((expectedSubmissionIds[i] === null) !== empty) throw new ChangedSelection();
+            }
+          }
           const out: WorkReturnItem[] = [];
-          for (const documentId of documentIds) {
-            if (states.get(documentId) === "nije_predano") {
-              out.push({ documentId, outcome: "skipped", reason: "not_submitted" });
+          for (const documentId of ordered) {
+            const i = positions.get(documentId)!;
+            const expected = expectedSubmissionIds?.[i];
+            const empty = states.get(documentId) === "nije_predano";
+            if (empty) {
+              out[i] = { documentId, outcome: "skipped", reason: "not_submitted" };
               continue;
             }
-            const { rows } = await tx.query<Row>(RETURN_SQL, [
-              documentId,
-              comment,
-              revisionDueAt ?? null,
-            ]);
+            const values = [documentId, comment, revisionDueAt ?? null];
+            const { rows } =
+              expectedSubmissionIds === undefined
+                ? await tx.query<Row>(RETURN_SQL, values)
+                : await tx.query<Row>(GUARDED_RETURN_SQL, [...values, expected]);
             const [row] = rows;
             if (rows.length !== 1 || row === undefined) throw new Error("Expected one outcome");
             switch (row.outcome) {
               case "returned":
-                out.push({ documentId, outcome: "returned", return: returnOf(row) });
+                out[i] = { documentId, outcome: "returned", return: returnOf(row) };
                 break;
               case "not_submitted":
-                out.push({ documentId, outcome: "skipped", reason: "not_submitted" });
+                if (expectedSubmissionIds !== undefined) throw new ChangedSelection();
+                out[i] = { documentId, outcome: "skipped", reason: "not_submitted" };
                 break;
               case "unauthorized":
               case "invalid":
@@ -164,6 +240,9 @@ export function createReturnsForRevision(withActor: WithActor) {
         return { status: "returned", items };
       } catch (error) {
         if (error instanceof WorkBatchRefused) return { status: error.status };
+        if (error instanceof ChangedSelection || codeOf(error) === "ZD409") {
+          return { status: "conflict" };
+        }
         if (codeOf(error) === "ZD401") return { status: "unauthorized" };
         if (codeOf(error) === "ZD403") return { status: "not_found" };
         throw error;
