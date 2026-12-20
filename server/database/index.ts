@@ -1302,6 +1302,15 @@ export {
   type ThresholdOriginWithUnknown,
   type ThresholdState,
 } from "./faculty-thresholds/index.ts";
+export {
+  AI_LEVELS_SQL,
+  createAiLevels,
+  type AiLevel,
+  type AiLevelInput,
+  type AiLevelNames,
+  type AiLevels,
+  type AiLevelWriteOutcome,
+} from "./ai-levels.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
 export {
   createTeacherSecondFactorSetting,

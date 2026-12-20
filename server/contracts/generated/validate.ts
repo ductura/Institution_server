@@ -822,6 +822,83 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.ai-level-retire.post:params": (() => {
+  const local0 = /^[a-z][a-z0-9_-]{0,39}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['key'] === 'string') &&
+      value['key'].length <= 40 &&
+      local0.test(value['key']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "institution.ai-level.put:params": (() => {
+  const local0 = /^[a-z][a-z0-9_-]{0,39}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['key'] === 'string') &&
+      value['key'].length <= 40 &&
+      local0.test(value['key']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "institution.ai-level.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['nameHr'] === 'string') &&
+      value['nameHr'].length <= 80 &&
+      value['nameHr'].length >= 1 &&
+      (typeof value['nameEn'] === 'string') &&
+      value['nameEn'].length <= 80 &&
+      value['nameEn'].length >= 1 &&
+      (typeof value['descriptionHr'] === 'string') &&
+      value['descriptionHr'].length <= 1000 &&
+      value['descriptionHr'].length >= 1 &&
+      (typeof value['descriptionEn'] === 'string') &&
+      value['descriptionEn'].length <= 1000 &&
+      value['descriptionEn'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 4
+    )
+  }),
+  "institution.ai-levels.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "institution.ai-levels.post:body": (() => {
+  const local0 = /^[a-z][a-z0-9_-]{0,39}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['key'] === 'string') &&
+      value['key'].length <= 40 &&
+      local0.test(value['key']) &&
+      (typeof value['nameHr'] === 'string') &&
+      value['nameHr'].length <= 80 &&
+      value['nameHr'].length >= 1 &&
+      (typeof value['nameEn'] === 'string') &&
+      value['nameEn'].length <= 80 &&
+      value['nameEn'].length >= 1 &&
+      (typeof value['descriptionHr'] === 'string') &&
+      value['descriptionHr'].length <= 1000 &&
+      value['descriptionHr'].length >= 1 &&
+      (typeof value['descriptionEn'] === 'string') &&
+      value['descriptionEn'].length <= 1000 &&
+      value['descriptionEn'].length >= 1 &&
+      (((value['aiPolicy'] === 'prohibited')) || ((value['aiPolicy'] === 'partially_allowed')) || ((value['aiPolicy'] === 'encouraged'))) &&
+      ((Array.isArray(value['aiPurposes']) && value['aiPurposes'].length <= 10 && ((array: unknown[]) => { for(const value of array) if(!(((((value === 'formatting')) || ((value === 'proofreading')) || ((value === 'literature_search')) || ((value === 'transcription')) || ((value === 'translation')) || ((value === 'explanation')) || ((value === 'brainstorming')) || ((value === 'restructuring')) || ((value === 'example_generation')) || ((value === 'data_coding')))))) { return false }; return true; })(value['aiPurposes'])) || ((value['aiPurposes'] === null))) &&
+      (typeof value['lektaAllowed'] === 'boolean') &&
+      (typeof value['aiTextWithDeclaration'] === 'boolean') &&
+      (typeof value['declarationRequired'] === 'boolean') &&
+      Object.getOwnPropertyNames(value).length === 10
+    )
+  }
+  })(),
   "institution.assessment-objection-trail.get:query": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {

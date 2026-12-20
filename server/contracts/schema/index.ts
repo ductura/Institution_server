@@ -146,6 +146,8 @@ export const SIGNED_IN_ADMIN_ROUTE_IDS: ReadonlySet<string> = new Set([
   // LM-POPRAVI-SRV (private finding 137): the application administrator changes a faculty's
   // setting; app.my_second_factor() counts that account in admin_required.
   "app-admin.lekta-editor-repair.put",
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels, read by its administrator.
+  "institution.ai-levels.get",
 ]);
 
 /**
@@ -223,6 +225,8 @@ export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
   "settings.values.put",
   "support.problem-reports.get",
   "support.problem-report-status.post",
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels, read by a teacher who opens a course.
+  "institution.ai-levels.get",
 ]);
 
 /**

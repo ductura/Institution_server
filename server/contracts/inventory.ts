@@ -802,6 +802,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
   },
+  // AI-RAZINE-FAKULTET-RUTE-SRV (Daniel 18 Dec 2026): the faculty's own AI levels.
+  "app/api/institution/ai-levels/route.ts": {
+    methods: ["GET", "POST"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
+  "app/api/institution/ai-levels/[key]/route.ts": {
+    methods: ["PUT"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
+  "app/api/institution/ai-levels/[key]/retire/route.ts": {
+    methods: ["POST"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
   "app/api/institution/origin-thresholds/[origin]/route.ts": {
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",

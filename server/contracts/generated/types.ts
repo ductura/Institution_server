@@ -484,6 +484,34 @@ export type Operations = {
     success: { status: 200; body: { "academicYear": string; "courses": ({ "sourceCourseId": string; "courseId": string })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
   };
+  "institution.ai-level-retire.post": {
+    params: { "key": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid_input" | "unavailable";
+  };
+  "institution.ai-level.put": {
+    params: { "key": string };
+    query: undefined;
+    body: { "nameHr": string; "nameEn": string; "descriptionHr": string; "descriptionEn": string };
+    success: { status: 200; body: { "changed": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "unavailable" | "not_found";
+  };
+  "institution.ai-levels.get": {
+    params: undefined;
+    query: { [key: string]: unknown };
+    body: undefined;
+    success: { status: 200; body: { "levels": ({ "key": string; "nameHr": string; "nameEn": string; "descriptionHr": string; "descriptionEn": string; "aiPolicy": "prohibited" | "partially_allowed" | "encouraged"; "aiPurposes": ("formatting" | "proofreading" | "literature_search" | "transcription" | "translation" | "explanation" | "brainstorming" | "restructuring" | "example_generation" | "data_coding")[] | null; "purposeCatalogVersion": 2; "lektaAllowed": boolean; "aiTextWithDeclaration": boolean; "declarationRequired": boolean; "template": boolean; "retiredAt": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
+  "institution.ai-levels.post": {
+    params: undefined;
+    query: undefined;
+    body: { "key": string; "nameHr": string; "nameEn": string; "descriptionHr": string; "descriptionEn": string; "aiPolicy": "prohibited" | "partially_allowed" | "encouraged"; "aiPurposes": ("formatting" | "proofreading" | "literature_search" | "transcription" | "translation" | "explanation" | "brainstorming" | "restructuring" | "example_generation" | "data_coding")[] | null; "lektaAllowed": boolean; "aiTextWithDeclaration": boolean; "declarationRequired": boolean };
+    success: { status: 200; body: { "created": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "forbidden" | "invalid_input" | "unavailable" | "conflict";
+  };
   "institution.assessment-objection-trail.get": {
     params: undefined;
     query: { "before"?: string };

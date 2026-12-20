@@ -44,6 +44,10 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.assistant-request-limit.put", "change_institution_settings"],
   ["institution.origin-threshold.put", "change_institution_settings"],
   ["institution.origin-threshold.delete", "change_institution_settings"],
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels.
+  ["institution.ai-levels.post", "change_institution_settings"],
+  ["institution.ai-level.put", "change_institution_settings"],
+  ["institution.ai-level-retire.post", "change_institution_settings"],
   // Courses, members and committees.
   ["institution.admin-courses.post", "manage_courses_and_members"],
   ["institution.admin-course-opening-resolution.post", "manage_courses_and_members"],
