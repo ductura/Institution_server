@@ -379,6 +379,28 @@ export const commitV4 = defineRoute({
   errors: COMMIT_ERRORS,
 });
 
+// PASTE-IZVOR-SRV (docs/contracts/paste-source-v1.md): the source of a paste
+// widens what evidence.commit-four.post accepts, and its summary may not
+// change (scripts/check-breaking.ts), so it is a path of its own. Everything
+// else is evidence.commit-four.post, byte for byte.
+export const commitPaste = defineRoute({
+  id: "evidence.commit-paste.post",
+  method: "POST",
+  path: "/api/v1/evidence/commit/paste",
+  inventory: "app/api/evidence/commit/paste/route.ts",
+  access: "student_owner",
+  summary:
+    "evidence.commit-four.post that also accepts the source of a paste in a v4 segment: a " +
+    "pasteOrigin of kind ductura-document (a Ductura document of the same student by its id, the " +
+    "same work when it is the segment's document) or a pasteExternal (word, web or other, the " +
+    "class of the clipboard). The claim is checked for shape only and never refuses the segment " +
+    "for its source; an import event, a pasteOrigin of another kind, or an unbound transfer is 422 " +
+    "invalid and nothing is stored. The same body, guards, protocols and answers.",
+  request: COMMIT_REQUEST,
+  responses: commitResponses(SignedReceiptV4),
+  errors: COMMIT_ERRORS,
+});
+
 // Port of Ductus 078c780 src/server/evidence/submission-route.ts and submission.ts
 // (B-12): the same guards and {status: <code>} answers as open and commit.
 
@@ -811,6 +833,7 @@ export const evidenceRoutes = [
   open,
   commit,
   commitV4,
+  commitPaste,
   submit,
   submitV2,
   submitV3,
