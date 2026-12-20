@@ -14,7 +14,7 @@ Strana alata u LTI 1.3 (Advantage) za Merlin i Moodle (LTI13-SRV). Bez mreže os
 
 Pretpostavke: **launch nikad ne otvara sesiju** (D-09: studenti se prijavljuju samo kroz AAI@EduHr; C-23: pristup nastaje iz odnosa, ne iz uloge koju platforma tvrdi). `ltiRole` je podatak za prikaz nakon prijave, a token koji tvrdi i nastavnika i studenta je `other`. `platformUserId` je neprozirna vrijednost vezana uz `iss`, nikad ključ računa. `platformAaiId` je AAI@EduHr identitet koji token navodi u tvrdnji koju imenuje registracija (`aaiIdentityClaim`), ili `null`; ne otvara ništa, nego služi samo tome da preuzimanje provjeri je li prijavljeni račun ista osoba.
 
-Nije u ovom području: HTTP rute (`server/http/lti13`), tablice i RPC-i (`server/database/lti13`, migracija `20261226160000`), registracije i ključ alata iz tajni (`server/http/lti13/config.ts`, §6). Ugovor: `docs/contracts/lti13-v1.md`.
+Nije u ovom području: HTTP rute (`server/http/lti13`), tablice i RPC-i (`server/database/lti13`, migracija `20261226230000`), registracije i ključ alata iz tajni (`server/http/lti13/config.ts`, §6). Ugovor: `docs/contracts/lti13-v1.md`.
 
 Testovi: `lti13.test.ts` (lažna platforma s RSA ključevima, negativni slučajevi po provjeri).
 

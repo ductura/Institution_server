@@ -4,7 +4,7 @@
 // a course claims as a teacher, anyone else as a student), and a teacher of the
 // assignment links a resource link, answers Deep Linking, sends a score of a
 // student of the course and reads an invented membership list. The real rules
-// are app.lti_* (20261226160000) and server/external/lti13. Links live in
+// are app.lti_* (20261226230000) and server/external/lti13. Links live in
 // memory beside the state.
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type State } from "./state.ts";

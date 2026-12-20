@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11285);
+SELECT plan(11308);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1303,6 +1303,10 @@ SELECT bag_eq(
     'conversation_away_notices(p_conversation_id uuid, p_message_ids uuid[]) definer app',
     -- POST-SRV-PORUKE-POSTAVKE: who may start a conversation, by messages.allow_from (405-conversation-allow-from.sql).
     'conversation_opening_allowed(p_sender uuid, p_recipient uuid)',
+    -- PAR-POR-KONTEKST-SRV: the course or work a conversation is about (412-conversation-context.sql).
+    'conversation_context_member(p_user uuid, p_course_id uuid, p_assignment_id uuid, p_principal uuid)',
+    'start_conversation(p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
+    'my_conversation_contexts(p_conversation_ids uuid[]) definer app',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
     'list_retention_warning_notifications(p_before uuid) definer app',
     -- SRV-PUSH: the Web Push subscriptions, switches and queue (358-web-push.sql).
@@ -4180,6 +4184,43 @@ SELECT is(
 FROM (VALUES
   ('ana', '0'), ('vesna', '0'), ('dora', 'ZD404'), ('iva', 'ZD404'), ('marko', 'ZD404'), ('boris', 'ZD404'),
   ('nina', 'ZD404'), ('petra', 'ZD404'), ('tomo', 'ZD404'), ('lea', 'ZD404'), ('anon', 'ZD401')
+) AS c (actor, result);
+
+-- PAR-POR-KONTEKST-SRV: a conversation about a course is started only when every member, the caller
+-- included, is a student of the course or of its teaching team; anyone else, a course of another
+-- institution and an unknown one read ZD404, the same as an unknown account. Every cell is rolled
+-- back. The contexts of the caller's own conversations are read by a member only; the conversation
+-- of Ana and Vesna names none. Works and the rest are in 412-conversation-context.sql.
+CREATE FUNCTION pg_temp.context_cell(p_actor text, p_other text, p_course text) RETURNS text
+LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    RAISE EXCEPTION USING ERRCODE = 'P0099', MESSAGE = (
+      SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END
+        FROM pg_temp.ask(p_actor, format(
+          $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[%L]::uuid[], NULL, 'Izmišljeno.', %L, NULL) $q$,
+          pg_temp.id(p_other), pg_temp.id(p_course))) a);
+  EXCEPTION WHEN SQLSTATE 'P0099' THEN
+    RETURN SQLERRM;
+  END;
+END
+$$;
+SELECT is(pg_temp.context_cell(c.actor, c.other, c.course), c.result,
+  format('PAR-POR-KONTEKST-SRV: %s starts a conversation with %s about %s: %s', c.actor, c.other, c.course, c.result))
+FROM (VALUES
+  ('ana', 'dora', 'k1', 'ok'), ('vesna', 'dora', 'k1', 'ok'), ('dora', 'vesna', 'k1', 'ok'),
+  ('marko', 'dora', 'k1', 'ZD404'), ('iva', 'dora', 'k1', 'ZD404'), ('boris', 'dora', 'k1', 'ZD404'),
+  ('nina', 'dora', 'k1', 'ZD404'), ('ana', 'marko', 'k2', 'ZD404'), ('ana', 'dora', 'k3', 'ZD404'),
+  ('ana', 'dora', 'nobody', 'ZD404'), ('petra', 'tomo', 'k1', 'ZD404'), ('anon', 'dora', 'k1', 'ZD401')
+) AS c (actor, other, course, result);
+SELECT is(
+  split_part(pg_temp.ask(c.actor,
+    'SELECT count(*)::text FROM institution.my_conversation_contexts(ARRAY[{conv1}]::uuid[])'), ':', 1),
+  c.result, format('PAR-POR-KONTEKST-SRV: %s reads the context of the conversation of Ana and Vesna: %s',
+                   c.actor, c.result))
+FROM (VALUES
+  ('ana', '0'), ('vesna', '0'), ('dora', '0'), ('iva', '0'), ('marko', '0'), ('boris', '0'),
+  ('nina', '0'), ('petra', '0'), ('tomo', '0'), ('lea', '0'), ('anon', 'ZD401')
 ) AS c (actor, result);
 
 -- 1i2f2. POST-SRV-PORUKE-POSTAVKE: the recipient's messages.allow_from (institution,
