@@ -133,7 +133,11 @@ SELECT is((SELECT count(*) FROM collaboration.work_rubric_level WHERE author_id 
   'the version-0 marks are kept as they were');
 SELECT is(pg_temp.ask('vesna', format($$ SELECT version FROM app.publish_assignment_rubric(%L::uuid, 1, %L::jsonb) $$,
   pg_temp.id('z1'), jsonb_build_array(pg_temp.crit('tema'), pg_temp.crit('ton'))::text)), '2', 'Vesna publishes version 2 with the same ids');
-SELECT is(pg_temp.marks('vesna', 'doc-a'), '2:tema=-/- 2:ton=-/-', 'a mark made against version 1 does not carry over to version 2');
+-- RUBRIKA-STATISTIKA-SRV: a replacement carries the marks of the criteria that stay to the new version
+-- (the old rows stay on version 1), instead of leaving the teacher to mark again.
+SELECT is(pg_temp.marks('vesna', 'doc-a'), '2:tema=-/- 2:ton=2/Ujednačen ton.', 'a mark of a criterion that stays is carried to version 2');
+SELECT is((SELECT count(*) FROM collaboration.work_rubric_level WHERE author_id = pg_temp.id('vesna') AND rubric_version = 1), 1::bigint,
+  'and the mark on version 1 stays as it was');
 
 -- 8. Nothing written in the evidence schema or the access log.
 SELECT is(pg_temp.schema_print('evidence'), (SELECT evidence FROM print_before), 'no mark wrote anything in the evidence schema');

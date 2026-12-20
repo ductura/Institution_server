@@ -71,6 +71,7 @@ import {
   createTeacherSubmittedVersionRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
+  createReportExclusionRoutesFor,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createAutotyperFlagRouteFor,
@@ -110,6 +111,7 @@ import {
   createSheetXlsxRouteFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkVersionRouteFor,
@@ -183,6 +185,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createCourseRolloutRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
@@ -644,6 +647,7 @@ async function main(): Promise<void> {
       ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
+      ...createReportExclusionRoutesFor(databases.main),
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),
@@ -834,6 +838,8 @@ async function main(): Promise<void> {
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps),
+      // NF-PORTFELJ: the student's process portfolio across the whole study.
+      createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
@@ -1077,6 +1083,7 @@ async function main(): Promise<void> {
       ...createFacultyRuleRoutesFor(databases.main),
       // SRV-ED-ROK-FAKULTETA: the faculty's exam terms, entered and withdrawn by its administrator.
       ...createFacultyExamTermRoutesFor(databases.main),
+      ...createCourseRolloutRoutesFor(databases.main),
       // SRV-ROK-V2: exam terms v2 (periods with an end, written windows) and the student's view.
       ...createFacultyExamTermV2RoutesFor(databases.main),
       // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.

@@ -25,6 +25,22 @@ export type PageSetup = {
   readonly widthTwips: number;
   readonly heightTwips: number;
   readonly marginTwips: number;
+  /**
+   * ED-PAPIR-WORD-SRV: the margins of each side from the faculty's rules; marginTwips on every
+   * side when absent, so an export without the faculty's rules stays byte-equal.
+   */
+  readonly margins?: {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  };
+  /** The faculty's body text: a font, a size in half points, a line in 240ths (spacing × 240). */
+  readonly text?: {
+    readonly font: string;
+    readonly halfPoints: number;
+    readonly line: number;
+  };
 };
 export const A4_PAGE: PageSetup = { widthTwips: 11906, heightTwips: 16838, marginTwips: 1418 };
 
@@ -157,13 +173,42 @@ function coverXml(cover: ExportCover, title: string, endsWithSection: boolean): 
   );
 }
 
+/** The margin of each side: the faculty's, or marginTwips on all four. */
+export function sidesOf(page: PageSetup): {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+} {
+  const m = page.marginTwips;
+  return page.margins ?? { top: m, right: m, bottom: m, left: m };
+}
+
+/** The text width between the side margins; a landscape page turns its margins with it. */
+export function textWidthOf(page: PageSetup, landscape: boolean): number {
+  const s = sidesOf(page);
+  return landscape ? page.heightTwips - s.top - s.bottom : page.widthTwips - s.left - s.right;
+}
+
 const sectionOf = (page: PageSetup, landscape: boolean): string => {
   const [w, h] = landscape
     ? [page.heightTwips, page.widthTwips]
     : [page.widthTwips, page.heightTwips];
-  const m = page.marginTwips;
-  return `<w:sectPr><w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${m}" w:right="${m}" w:bottom="${m}" w:left="${m}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>`;
+  const s = sidesOf(page);
+  // A landscape page is the portrait page turned: its top is the portrait left, and so on.
+  const [top, right, bottom, left] = landscape
+    ? [s.left, s.top, s.right, s.bottom]
+    : [s.top, s.right, s.bottom, s.left];
+  return `<w:sectPr><w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>`;
 };
+
+/** w:docDefaults of the faculty's body text; nothing without it, so the file stays byte-equal. */
+function docDefaults(page: PageSetup): string {
+  const t = page.text;
+  if (t === undefined) return "";
+  const font = `<w:rFonts w:ascii="${xmlEscape(t.font)}" w:hAnsi="${xmlEscape(t.font)}" w:cs="${xmlEscape(t.font)}" w:eastAsia="${xmlEscape(t.font)}"/>`;
+  return `<w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="${t.halfPoints}"/><w:szCs w:val="${t.halfPoints}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="${t.line}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`;
+}
 
 const isLandscape = (b: ExportBlock): boolean =>
   (b.kind === "table" || b.kind === "image") && b.landscape;
@@ -190,7 +235,7 @@ export function renderDocx(
       body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
       landscape = !landscape;
     }
-    const width = (landscape ? page.heightTwips : page.widthTwips) - 2 * page.marginTwips;
+    const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
         ? tableXml(b, width)
@@ -224,7 +269,7 @@ export function renderDocx(
     : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}</w:styles>`;
+  const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}</w:styles>`;
   const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")

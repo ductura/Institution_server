@@ -12,8 +12,14 @@
 import type { ServerResponse } from "node:http";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createWorkExportReader, type WorkExportReader } from "../../database/index.ts";
-import { ODT_TYPE, renderWorkOdt } from "../../downloads/index.ts";
+import {
+  createWorkExportFormatReader,
+  createWorkExportReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
+  type WorkExportReader,
+} from "../../database/index.ts";
+import { ODT_TYPE, pageSetupOf, renderWorkOdt } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -62,7 +68,10 @@ function askedOf(url: string | undefined): Asked {
     : "invalid";
 }
 
-export function createWorkExportOdtRoute(read: WorkExportReader): Route {
+export function createWorkExportOdtRoute(
+  read: WorkExportReader,
+  format: WorkExportFormatReader = NO_EXPORT_FORMAT,
+): Route {
   return {
     contract: CONTRACT,
     async handle(request, response, params) {
@@ -84,11 +93,14 @@ export function createWorkExportOdtRoute(read: WorkExportReader): Route {
           unavailable(response, source.reason);
           return sendProblem(response, 503, "unavailable");
         }
+        // ED-PAPIR-WORD-SRV: the faculty's page, read after the text as for the DOCX.
+        const pageSetup = pageSetupOf(await format(token, documentId));
         const odt = renderWorkOdt({
           body: source.body,
           revision: source.revision,
           savedAt: source.savedAt,
           labels: merlinHr.exportLabels,
+          pageSetup,
         });
         if (odt.status === "unreadable") {
           unavailable(response, odt.reason);
@@ -113,5 +125,8 @@ export function createWorkExportOdtRoute(read: WorkExportReader): Route {
 
 /** The route over main's application withActor. */
 export function createWorkExportOdtRouteFor(main: Pick<Databases["main"], "withActor">): Route {
-  return createWorkExportOdtRoute(createWorkExportReader(main.withActor));
+  return createWorkExportOdtRoute(
+    createWorkExportReader(main.withActor),
+    createWorkExportFormatReader(main.withActor),
+  );
 }

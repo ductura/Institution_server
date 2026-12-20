@@ -804,7 +804,10 @@ export {
   type WorkVersionsReader,
 } from "./work-versions/index.ts";
 export {
+  createWorkExportFormatReader,
   createWorkExportReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
   type WorkExportReader,
   type WorkExportSource,
 } from "./work-export/index.ts";
@@ -813,6 +816,14 @@ export {
   type PortableRecordRead,
   type PortableRecordReader,
   type PortableRecordRows,
+} from "./portable-record/index.ts";
+// NF-PORTFELJ: the student's process portfolio across the whole study.
+export {
+  createPortfolioReader,
+  MAX_PORTFOLIO_WORKS,
+  type PortfolioItemRows,
+  type PortfolioRead,
+  type PortfolioReader,
 } from "./portable-record/index.ts";
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
@@ -1253,6 +1264,17 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  COURSE_ROLLOUT_STATES,
+  COURSE_ROLLOUTS_MAX,
+  createCourseRollouts,
+  isCourseRolloutInput,
+  type CourseRollout,
+  type CourseRolloutInput,
+  type CourseRolloutResult,
+  type CourseRolloutState,
+  type CourseRollouts,
+} from "./course-rollouts/index.ts";
+export {
   createFacultyExamTerms,
   EXAM_TERM_GRANULARITIES,
   EXAM_TERM_KINDS,
@@ -1285,6 +1307,12 @@ export {
   type AssistantMatchFound,
   type AssistantMatchListOutcome,
 } from "./assistant-match/index.ts";
+export {
+  createReportExclusions,
+  type ReportExclusionInput,
+  type ReportExclusionRecord,
+  type ReportExclusions,
+} from "./report-exclusions/index.ts";
 export {
   createAiTransfers,
   type AiTransferCreated,

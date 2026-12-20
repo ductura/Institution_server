@@ -6,7 +6,8 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // for its owner and the teacher of its assignment (the reader of work.versions.get).
 // The bytes are rendered from the frozen export snapshot of that version
 // (server/domain/export-snapshot, SRV-1309), so the same version gives the same
-// bytes and the same X-Export-Snapshot-Sha256 on every request. The version is
+// bytes and X-Export-Snapshot-Sha256 while the faculty's rules for the work stay the
+// same (ED-PAPIR-WORD-SRV: the page follows them and enters the snapshot; see description). The version is
 // named by its revision, as work.versions.get lists it; without versionId the
 // newest saved version is exported. Another's, an unknown or a malformed work,
 // and an unknown version, are the same 404 as for the versions list (C-23).
@@ -26,6 +27,8 @@ export const workExportGet = defineRoute({
   access: "owner_or_course_teacher",
   summary:
     "Download one saved version of a work as a DOCX, rendered from its frozen export snapshot: the same version gives the same bytes and the same X-Export-Snapshot-Sha256 (the SHA-256 of the snapshot, lowercase hex). format is docx; pdf is not ready and returns 422. versionId is a revision from work.versions.get; without it the newest saved version is exported. A teacher's read writes the access log, as the versions list does. Another's, an unknown or a malformed work, and an unknown version, return 404.",
+  description:
+    "ED-PAPIR-WORD-SRV: the page of the file (paper size, orientation, margins, font, size and line spacing) follows the faculty's verified rules for the work: the student's choice of rules (unit, another profile, or none) and the institution's Lekta profile. The page enters the export snapshot, so the same version gives the same bytes and the same X-Export-Snapshot-Sha256 only while those rules stay the same (a new choice, profile or package version gives new ones); without a rule the bytes and the hash are those of the A4 export as before.",
   request: {
     params: closed({ documentId: WorkId }),
     query: closed({
