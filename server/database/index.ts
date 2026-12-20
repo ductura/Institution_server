@@ -814,6 +814,14 @@ export {
   type PortableRecordReader,
   type PortableRecordRows,
 } from "./portable-record/index.ts";
+// NF-PORTFELJ: the student's process portfolio across the whole study.
+export {
+  createPortfolioReader,
+  MAX_PORTFOLIO_WORKS,
+  type PortfolioItemRows,
+  type PortfolioRead,
+  type PortfolioReader,
+} from "./portable-record/index.ts";
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
   createEvidenceExportReader,

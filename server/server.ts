@@ -110,6 +110,7 @@ import {
   createSheetXlsxRouteFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkVersionRouteFor,
@@ -835,6 +836,8 @@ async function main(): Promise<void> {
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps),
+      // NF-PORTFELJ: the student's process portfolio across the whole study.
+      createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
