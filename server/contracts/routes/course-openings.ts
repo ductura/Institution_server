@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { AiLevelKey, MUTATION_GUARD } from "./shared.ts";
 
 // NAS-KOLEGIJ-SRV (Ductus#2063; owner decision of 30 Nov 2026): a teacher MAY open a course in
 // their own institution, but only as a fallback. The main path stays: the course comes from ISVU
@@ -47,6 +47,7 @@ export const CourseOpeningInput = closed({
   name: CourseName,
   academicYear: AcademicYear,
   aiPolicy: AiPolicy,
+  aiLevelKey: Type.Optional(AiLevelKey),
 });
 
 export const teacherCourseOpeningsPost = defineRoute({
