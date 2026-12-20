@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -261,6 +261,8 @@ import {
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
   createReportExclusionRoutesFor,
+  createLti13RoutesFor,
+  lti13ConfigFrom,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createDeclarationRequiredRoutesFor,
@@ -2851,6 +2853,37 @@ const SESSION_ROUTES = {
       reason: "quotation",
       text: "Citirani dio.",
     }),
+    live: 404,
+  },
+  // LTI13-SRV: the signed-in routes of the LTI 1.3 tool; no launch of this session, so 404.
+  "lti.launch-claim.post": {
+    method: "POST",
+    path: "/api/v1/lti/launch/claim",
+    body: () => undefined,
+    live: 404,
+  },
+  "lti.resource-link.post": {
+    method: "POST",
+    path: `/api/v1/lti/launches/${randomUUID()}/resource-link`,
+    body: () => ({ assignmentId: randomUUID() }),
+    live: 404,
+  },
+  "lti.deep-link.post": {
+    method: "POST",
+    path: `/api/v1/lti/launches/${randomUUID()}/deep-link`,
+    body: () => ({ assignmentId: randomUUID() }),
+    live: 404,
+  },
+  "lti.scores.post": {
+    method: "POST",
+    path: `/api/v1/lti/assignments/${randomUUID()}/scores`,
+    body: () => ({ studentId: randomUUID(), scoreGiven: 8, scoreMaximum: 10, confirmed: true }),
+    live: 404,
+  },
+  "lti.members.get": {
+    method: "GET",
+    path: `/api/v1/lti/assignments/${randomUUID()}/members`,
+    body: () => undefined,
     live: 404,
   },
   "work.report-exclusion-restore.post": {
@@ -5695,6 +5728,7 @@ const FACTORIES = [
   "createOriginCompositionRoutesFor",
   "createAssistantMatchRoutesFor",
   "createReportExclusionRoutesFor",
+  "createLti13RoutesFor",
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
   "createAutotyperFlagRouteFor",
@@ -5940,6 +5974,28 @@ const FACTORIES = [
   "routesOf",
 ];
 const evidenceDeps = evidenceIngestDependencies(ENV, ROOT);
+// LTI13-SRV: an invented registration and a key made here, so the routes reach the database.
+const LTI13_CONFIG = lti13ConfigFrom(
+  {
+    DUCTURA_LTI13_PLATFORMS: JSON.stringify([
+      {
+        institution: "fak-a",
+        issuer: "https://lms.example.invalid",
+        clientId: "klijent-1",
+        authorizationEndpoint: "https://lms.example.invalid/auth",
+        jwksUri: "https://lms.example.invalid/jwks",
+        tokenEndpoint: "https://lms.example.invalid/token",
+        deploymentIds: ["postava-1"],
+        aaiIdentityClaim: "ext_user_username",
+      },
+    ]),
+    DUCTURA_LTI13_TOOL_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
+      .privateKey.export({ type: "pkcs8", format: "pem" })
+      .toString(),
+    DUCTURA_LTI13_TOOL_KEY_ID: "alat-1",
+  },
+  "https://ductura.example.invalid",
+);
 const MOUNTED = [
   createHealthRoute({ health: databases.health, serverVersion: "0.1.0" }),
   // Public readiness; no session, so no 401 in its contract.
@@ -5984,6 +6040,7 @@ const MOUNTED = [
   ...createOriginCompositionRoutesFor(databases.main),
   ...createAssistantMatchRoutesFor(databases.main),
   ...createReportExclusionRoutesFor(databases.main),
+  ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
   createAutotyperFlagRouteFor(databases.main),
@@ -6593,7 +6650,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-") ||
         // PORUKE-SRV: the conversation routes answer the problem body.
-        id.startsWith("messages.")
+        id.startsWith("messages.") ||
+        // LTI13-SRV: the signed-in LTI routes answer the problem body.
+        id.startsWith("lti.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })

@@ -101,6 +101,7 @@ export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
 export { createOriginCompositionRoutesFor } from "./origin-composition/index.ts";
 export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
 export { createReportExclusionRoutesFor } from "./report-exclusions/index.ts";
+export { createLti13RoutesFor, lti13ConfigFrom, lti13Problems } from "./lti13/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
 export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
@@ -329,6 +330,7 @@ export {
   type SubmissionPackageRouteDeps,
 } from "./export/index.ts";
 export {
+  failureHtml,
   finishLogin,
   LOGIN_COOKIE_MAX_AGE,
   LOGIN_COOKIE_NAME,
@@ -478,6 +480,7 @@ export {
 export {
   ADDIN_ROUTES,
   CSP_REPORT_ROUTES,
+  LTI_PLATFORM_ROUTES,
   declaredLengthRefusal,
   readBodyWithLimit,
   type LimitedBodyResult,

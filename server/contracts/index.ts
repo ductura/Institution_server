@@ -228,6 +228,7 @@ import {
   webauthnRoutes,
   totpRoutes,
   reportExclusionRoutes,
+  lti13Routes,
 } from "./routes/index.ts";
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
@@ -376,6 +377,25 @@ export {
   reportExclusionRestorePost,
   reportExclusionsGet,
   reportExclusionsPost,
+} from "./routes/index.ts";
+// LTI13-SRV: the LTI 1.3 tool, for server/http/lti13.
+export {
+  LTI_COMMENT_MAX,
+  LTI_FORM_MAX_BYTES,
+  LTI_LAUNCH_PAGE,
+  LTI_MAX_BODY_BYTES,
+  LTI_MEMBERS_MAX,
+  LTI_SCORE_MAX,
+  LtiClaim,
+  ltiDeepLinkPost,
+  ltiJwksGet,
+  ltiLaunchClaimPost,
+  ltiLaunchPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
+  ltiMembersGet,
+  ltiResourceLinkPost,
+  ltiScoresPost,
 } from "./routes/index.ts";
 // LM-POPRAVI-SRV: Lekta's repair in the editor, for server/http/lekta-editor-repair.
 export {
@@ -1324,6 +1344,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionVersionRoutes,
   ...teacherConsultationMinutesRoutes,
   ...reportExclusionRoutes,
+  ...lti13Routes,
 ];
 
 /**
