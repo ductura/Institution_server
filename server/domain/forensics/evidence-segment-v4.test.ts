@@ -12,6 +12,7 @@ import {
   digestEvidenceSegment,
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
+  EVIDENCE_PASTE_EXTERNAL_KINDS_V4,
   EVIDENCE_PASTE_ORIGIN_KINDS_V4,
   EVIDENCE_SEGMENT_SCHEMA_V2,
   EVIDENCE_SEGMENT_SCHEMA_V3,
@@ -122,7 +123,12 @@ describe("evidence segment v4: the format", () => {
   it("is v3's closed set of sources with import and ai-transfer, written out", () => {
     expect(EVIDENCE_SOURCES_V4).toEqual([...EVIDENCE_SOURCES_V3, "import", "ai-transfer"]);
     expect(EVIDENCE_SOURCES_V3).not.toContain("import");
-    expect(EVIDENCE_PASTE_ORIGIN_KINDS_V4).toEqual(["ai-response", "source-notebook"]);
+    // PASTE-IZVOR-SRV appended ductura-document (contract paste-source-v1).
+    expect(EVIDENCE_PASTE_ORIGIN_KINDS_V4).toEqual([
+      "ai-response",
+      "source-notebook",
+      "ductura-document",
+    ]);
   });
 
   // ED-D-AITRANSFER-SRV: v4 is a schema the server accepts (on evidence.commit-four.post
@@ -619,5 +625,64 @@ describe("evidence segment v4: a package chain (A7, K15)", () => {
     expect(await verifyEvidenceChainV2([payloads[0], changed, payloads[2]], head)).toMatchObject({
       ok: false,
     });
+  });
+});
+
+// PASTE-IZVOR-SRV (docs/contracts/paste-source-v1.md): the source of a paste,
+// a Ductura document of the same student (pasteOrigin ductura-document) or the
+// outside by the class of the clipboard (pasteExternal), never both.
+describe("evidence segment v4: the source of a paste (PASTE-IZVOR-SRV)", () => {
+  const OWN = { kind: "ductura-document", refId: UUID("b1"), textSha256: H("4") } as const;
+  const external = (value: unknown) => ({ source: "paste", pasteExternal: value });
+
+  it("closes the classes of the clipboard", () => {
+    expect(EVIDENCE_PASTE_EXTERNAL_KINDS_V4).toEqual(["word", "web", "other"]);
+  });
+
+  it.each([
+    ["a Ductura document", segment(V4, [{ source: "paste", pasteOrigin: OWN }])],
+    ["word", segment(V4, [external("word")])],
+    ["web", segment(V4, ["editor", external("web")])],
+    ["other", segment(V4, [external("other"), "paste"])],
+    [
+      "beside every other v4 feature",
+      segment(V4, [IMPORT, TRANSFER, PASTE_ORIGIN, external("web")]),
+    ],
+  ])("accepts %s", (unusedName, value) => {
+    expect(isEvidenceSegment(value)).toBe(true);
+  });
+
+  it.each([
+    ["a v2 segment", segment(V2, [external("word")])],
+    ["a v3 segment", segment(V3, ["citation-form", external("word")])],
+    ["v2 with a Ductura document", segment(V2, [{ source: "paste", pasteOrigin: OWN }])],
+    ["an unknown class", segment(V4, [external("pdf")])],
+    ["a class with a capital", segment(V4, [external("Word")])],
+    ["null", segment(V4, [external(null)])],
+    ["an object", segment(V4, [external({ kind: "web" })])],
+    ["a URL", segment(V4, [external("https://primjer.invalid/clanak")])],
+    ["on drop", segment(V4, [IMPORT, { source: "drop", pasteExternal: "web" }])],
+    ["on editor", segment(V4, [IMPORT, { source: "editor", pasteExternal: "web" }])],
+    ["on import", segment(V4, [{ ...IMPORT, pasteExternal: "web" }])],
+    [
+      "beside a paste origin",
+      segment(V4, [{ source: "paste", pasteOrigin: OWN, pasteExternal: "web" }]),
+    ],
+    [
+      "a document id that is not a UUID v4",
+      segment(V4, [{ source: "paste", pasteOrigin: { ...OWN, refId: "dokument-1" } }]),
+    ],
+    [
+      "a Ductura document with a title",
+      segment(V4, [{ source: "paste", pasteOrigin: { ...OWN, title: "Rad" } }]),
+    ],
+  ])("refuses %s", (unusedName, value) => {
+    expect(isEvidenceSegment(value)).toBe(false);
+  });
+
+  it("writes v4 for a pasteExternal alone, and only then", () => {
+    expect(evidenceSchemaForEvents([{ source: "paste", pasteExternal: "word" }])).toBe(V4);
+    expect(evidenceSchemaForEvents([{ source: "paste", pasteOrigin: OWN }])).toBe(V4);
+    expect(evidenceSchemaForEvents([{ source: "paste" }, { source: "citation-form" }])).toBe(V3);
   });
 });
