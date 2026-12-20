@@ -1,6 +1,6 @@
 # Privatna bilježnica Studija studenta
 
-Priključak za rute `student.studio.*` iz ugovora [student-studio-v1](../../../docs/contracts/student-studio-v1.md) (STUDIO-UGR-S7, migracija 20261226140000). Rute dolaze zasebnim PR-om; ovdje je samo `createStudentStudio(withActor)`. Svako čitanje ili spremanje čini jednu transakciju. Funkcije u shemi `collaboration` provjeravaju je li prijavljena osoba još uvijek student tog rada (`actor_role` = `student`). Ostali, i nastavnik i mentor rada, dobivaju isti odgovor kao za nepoznat rad (`not_found`).
+Priključak za rute `student.studio.*` iz ugovora [student-studio-v1](../../../docs/contracts/student-studio-v1.md) (STUDIO-UGR-S7, migracija 20261226200000). Rute dolaze zasebnim PR-om; ovdje je samo `createStudentStudio(withActor)`. Svako čitanje ili spremanje čini jednu transakciju. Funkcije u shemi `collaboration` provjeravaju je li prijavljena osoba još uvijek student tog rada (`actor_role` = `student`). Ostali, i nastavnik i mentor rada, dobivaju isti odgovor kao za nepoznat rad (`not_found`).
 
 - Svaki student ima svoju bilježnicu po radu; u zajedničkom dokumentu tima svaki trenutačni član ima svoju.
 - `get` za praznu bilježnicu vraća reviziju 0 i tekst `{}`.
