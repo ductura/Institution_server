@@ -1,0 +1,144 @@
+// ED-PAPIR-WORD-SRV: the DOCX and ODT routes take the page of the faculty's rules from the
+// format reader, after the text: the same bytes as before without rules, the faculty's margins
+// and body text with them (and so another snapshot fingerprint), no format read when the text
+// is refused, and a format read that throws is 503. Every value is invented.
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type {
+  FacultyFormat,
+  WorkExportFormatReader,
+  WorkExportReader,
+} from "../../database/index.ts";
+import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { createWorkExportRoute } from "./index.ts";
+import { createWorkExportOdtRoute } from "./odt.ts";
+
+const TOKEN = "E".repeat(43);
+const COOKIE = `__Host-ductus_session=${TOKEN}`;
+const DOCUMENT = "00000000-0000-4000-8000-0000000000d1";
+const BODY = JSON.stringify({
+  schemaVersion: 4,
+  sources: [],
+  nodes: [
+    {
+      type: "paragraph",
+      id: "00000000-0000-4000-8000-000000000002",
+      children: [{ type: "text", text: "Izmišljeni odlomak.", marks: [] }],
+    },
+  ],
+});
+const FORMAT: FacultyFormat = {
+  profileId: "demo-profil",
+  packageVersion: "1",
+  font: "Arial",
+  size: 11,
+  spacing: 1.5,
+  citationStyle: null,
+  titlePageTemplateId: null,
+  declarationId: null,
+  rules: [
+    {
+      ruleId: "demo-profil--margins",
+      label: "Margine",
+      category: "format",
+      value: { top: 2.5, right: 2, bottom: 2.5, left: 3.5 },
+      status: "verified",
+    },
+  ],
+};
+
+const found: WorkExportReader = async () => ({
+  status: "found",
+  revision: 3,
+  kind: "saved",
+  body: BODY,
+  savedAt: "2026-11-27T22:41:00.000Z",
+});
+
+let running: Running | undefined;
+afterEach(async () => {
+  await running?.close();
+  running = undefined;
+});
+
+async function serve(read: WorkExportReader, format?: WorkExportFormatReader) {
+  running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+    routes: format
+      ? [createWorkExportRoute(read, format), createWorkExportOdtRoute(read, format)]
+      : [createWorkExportRoute(read), createWorkExportOdtRoute(read)],
+  });
+  return (format: "docx" | "odt") =>
+    fetch(
+      `http://127.0.0.1:${running!.port}/api/v1/works/${DOCUMENT}/${format === "docx" ? "export?format=docx" : "export/odt"}`,
+      { headers: { cookie: COOKIE } },
+    );
+}
+
+/** The text of one stored entry of a ZIP written by writeZip. */
+function entry(zip: Buffer, wanted: string): string {
+  let at = 0;
+  while (zip.readUInt32LE(at) === 0x04034b50) {
+    const size = zip.readUInt32LE(at + 22);
+    const nameLen = zip.readUInt16LE(at + 26);
+    const name = zip.subarray(at + 30, at + 30 + nameLen).toString();
+    if (name === wanted)
+      return zip.subarray(at + 30 + nameLen, at + 30 + nameLen + size).toString();
+    at += 30 + nameLen + size;
+  }
+  throw new Error(`no ${wanted}`);
+}
+
+describe.each([
+  ["docx", "word/styles.xml", "w:docDefaults"],
+  ["odt", "styles.xml", "style:default-style"],
+] as const)("the %s route", (kind, styles, defaults) => {
+  it("gives the same bytes and fingerprint without the faculty's rules as without a reader", async () => {
+    const before = await (await serve(found))(kind);
+    const beforeBytes = Buffer.from(await before.arrayBuffer());
+    await running?.close();
+    const format = vi.fn<WorkExportFormatReader>(async () => null);
+    const after = await (await serve(found, format))(kind);
+    expect(after.status).toBe(200);
+    expect(Buffer.from(await after.arrayBuffer()).equals(beforeBytes)).toBe(true);
+    expect(after.headers.get("x-export-snapshot-sha256")).toBe(
+      before.headers.get("x-export-snapshot-sha256"),
+    );
+    expect(format).toHaveBeenCalledWith(TOKEN, DOCUMENT);
+    expect(entry(beforeBytes, styles)).not.toContain(defaults);
+  });
+
+  it("writes the faculty's page, and the fingerprint follows it", async () => {
+    const plain = await (await serve(found))(kind);
+    await running?.close();
+    const shaped = await (await serve(found, async () => FORMAT))(kind);
+    expect(shaped.status).toBe(200);
+    const bytes = Buffer.from(await shaped.arrayBuffer());
+    expect(entry(bytes, styles)).toContain(defaults);
+    expect(shaped.headers.get("x-export-snapshot-sha256")).not.toBe(
+      plain.headers.get("x-export-snapshot-sha256"),
+    );
+  });
+
+  it("does not read the format when the text is refused", async () => {
+    const format = vi.fn<WorkExportFormatReader>(async () => FORMAT);
+    const answer = await (await serve(async () => ({ status: "not_found" }), format))(kind);
+    expect(answer.status).toBe(404);
+    expect(format).not.toHaveBeenCalled();
+  });
+
+  it("answers 503 when the format read throws, with nothing of the work", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const answer = await (
+      await serve(found, async () => {
+        throw new Error("invented private detail");
+      })
+    )(kind);
+    expect(answer.status).toBe(503);
+    expect(await answer.text()).not.toContain("invented private detail");
+    spy.mockRestore();
+  });
+});

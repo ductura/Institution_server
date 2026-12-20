@@ -48,6 +48,7 @@ describe("server/downloads public interface", () => {
       "localPdfConverter",
       "localSlidesPdfConverter",
       "merlinRosterCsv",
+      "pageSetupOf",
       "renderDocx",
       "renderInterviewPdf",
       "renderOdt",
