@@ -709,6 +709,26 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "server/contracts/routes/peer-review.ts",
   },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/calibration-samples/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/calibration/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/calibration/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/calibration/[sampleId]/rating/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/reviews/[reviewId]/usefulness/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
   // SRV-V15-UGOVOR (Ductus#2055 c.7163756092, val 15): a small calculation in the request, no stored dataset; Ductus has no such route.
   "app/api/analysis/catalogue/route.ts": {
     methods: ["GET"],

@@ -86,6 +86,11 @@ describe("peer review contract", () => {
       "peer-review.review.get",
       "peer-review.moderation.post",
       "student.peer-review-response.post",
+      "peer-review.calibration-sample.post",
+      "peer-review.calibration-overview.get",
+      "student.peer-review-calibration.get",
+      "student.peer-review-calibration-rating.post",
+      "student.peer-review-usefulness.post",
     ]);
     expect(IDS.every((id) => ROUTES.some((r) => r.id === id))).toBe(true);
   });
@@ -312,5 +317,23 @@ describe("optional peer-review moderation", () => {
     expect(route("peer-review.review.get").access).toBe("course_teacher");
     expect(route("peer-review.moderation.post").access).toBe("course_teacher");
     expect(route(id).access).toBe("student_enrolled");
+  });
+});
+
+describe("calibration overview bounds", () => {
+  it("accepts one rating line per sample and allocated reviewer up to the real maximum", () => {
+    const body = route("peer-review.calibration-overview.get").responses[0]!.body!;
+    const id = "00000000-0000-4000-8000-000000000001";
+    const reviewer = { id, givenName: "Ana", familyName: "Probna" };
+    const line = { sampleId: id, reviewer, rated: null };
+    const answer = (n: number) => ({
+      rubrics: [],
+      samples: [],
+      ratings: Array.from({ length: n }, () => line),
+      usefulness: [],
+    });
+    // 5 samples times 3000 allocations: the largest round of the contract.
+    expect(Value.Check(body, answer(5 * 3000))).toBe(true);
+    expect(Value.Check(body, answer(5 * 3000 + 1))).toBe(false);
   });
 });
