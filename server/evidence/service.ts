@@ -96,6 +96,13 @@ export type EvidenceCommitDependencies = {
    * before storage, as evidence.commit.post always has.
    */
   acceptV4?: boolean;
+  /**
+   * PASTE-IZVOR-SRV: true only for evidence.commit-paste.post, which with
+   * acceptV4 also accepts the source of a paste (docs/contracts/paste-source-v1.md):
+   * a `pasteOrigin` of kind `ductura-document` and a `pasteExternal`. Absent
+   * or false refuses both, as evidence.commit-four.post always has.
+   */
+  acceptPasteSource?: boolean;
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
@@ -252,6 +259,26 @@ export function aiTransferLinksOf(segment: EvidenceSegment): EvidenceAiTransferL
   );
 }
 
+/**
+ * Whether every v4 feature of the segment is one the path opens: an AI
+ * transfer and an explicit Studio import (checked by studioLinksOf) on both v4
+ * paths; on evidence.commit-paste.post also the source of a paste
+ * (PASTE-IZVOR-SRV), a Ductura document or the outside. An import, an AI
+ * response or notebook item as a paste origin stay refused everywhere: they
+ * have no binding check or verdict at acceptance yet.
+ */
+function isOpenV4(segment: EvidenceSegment, pasteSource: boolean): boolean {
+  return segment.events.every((event) => {
+    const origin = Object.hasOwn(event, "pasteOrigin");
+    const external = Object.hasOwn(event, "pasteExternal");
+    if (event.source !== "paste") return !origin && !external;
+    if (external) return pasteSource;
+    if (!origin) return true;
+    const value = (event as { pasteOrigin?: { kind?: unknown } }).pasteOrigin;
+    return pasteSource && value?.kind === "ductura-document";
+  });
+}
+
 async function prepareAndCommit(
   deps: EvidenceCommitDependencies,
   token: string,
@@ -357,13 +384,22 @@ async function prepareAndCommit(
     payloadBytes: verified.byteLength,
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
-  // Explicit Studio imports require both a replayable event and an immutable
-  // owner receipt. Generic imports and pasteOrigin remain closed.
+  // ED-D-AITRANSFER-SRV (contract evidence-segment-v4, binding rules): v4 is
+  // open where acceptV4 is set (both v4 paths), for AI transfer, whose
+  // link the commit RPC checks against its record (20261220490000), and for an
+  // explicit Studio import, which needs both a replayable event and an
+  // immutable owner receipt (studioLinksOf). A generic import and an import or
+  // AI origin of a paste stay refused before storage.
+  // PASTE-IZVOR-SRV: evidence.commit-paste.post opens the source of a paste
+  // as well. Its claim is shape only here; whether a Ductura document held the
+  // text is decided later from the work's immutable revisions (contract
+  // paste-source-v1, "Presuda"), never by refusing the segment (D2, D3).
+  const pasteSource = deps.acceptPasteSource === true;
   const studioLinks = studioLinksOf(s);
   if (
     studioLinks === null ||
     (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 &&
-      (deps.acceptV4 !== true || s.events.some((event) => Object.hasOwn(event, "pasteOrigin"))))
+      (deps.acceptV4 !== true || !isOpenV4(s, pasteSource)))
   ) {
     return { status: "invalid" };
   }

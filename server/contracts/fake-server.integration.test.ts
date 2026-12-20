@@ -337,7 +337,8 @@ describe("fake server over HTTP", () => {
     // ANON-OCJENJIVANJE-SRV: teacher.anonymous-grading.put five, .reveal.post five.
     // SRV-V19-KALIBRACIJA-SRV: peer-review.calibration-sample.post, student.peer-review-calibration-rating.post and student.peer-review-usefulness.post five each.
     // The Studio POST adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1905);
+    // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
+    expect(VECTORS.length - overHttp.length).toBe(1908);
     expect(
       VECTORS.filter(
         (v) =>
