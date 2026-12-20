@@ -8,6 +8,22 @@ export type PageSetup = {
   readonly widthTwips: number;
   readonly heightTwips: number;
   readonly marginTwips: number;
+  /**
+   * ED-PAPIR-WORD-SRV: the margins of each side from the faculty's rules; marginTwips on every
+   * side when absent, so an export without the faculty's rules stays byte-equal.
+   */
+  readonly margins?: {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  };
+  /** The faculty's body text: a font, a size in half points, a line in 240ths (spacing × 240). */
+  readonly text?: {
+    readonly font: string;
+    readonly halfPoints: number;
+    readonly line: number;
+  };
 };
 
 export type ExportCover = {
