@@ -273,6 +273,7 @@ import {
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
+  createAiLevelRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
@@ -5438,6 +5439,30 @@ const SESSION_ROUTES = {
     body: () => ({ required: true }),
     live: 403,
   },
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels; the live account is no teacher
+  // and no administrator, so 403.
+  "institution.ai-levels.get": {
+    method: "GET",
+    path: "/api/v1/institution/ai-levels",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.ai-levels.post": {
+    path: "/api/v1/institution/ai-levels",
+    body: () => requestVector("institution.ai-levels.post", "created"),
+    live: 403,
+  },
+  "institution.ai-level.put": {
+    method: "PUT",
+    path: "/api/v1/institution/ai-levels/encouraged",
+    body: () => requestVector("institution.ai-level.put", "renamed"),
+    live: 403,
+  },
+  "institution.ai-level-retire.post": {
+    path: "/api/v1/institution/ai-levels/encouraged/retire",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.faculty-rules.post": {
     path: "/api/v1/institution/faculty-rules",
     body: () => ({
@@ -5630,6 +5655,7 @@ const FACTORIES = [
   "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
+  "createAiLevelRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
@@ -5915,6 +5941,7 @@ const MOUNTED = [
   createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
   ...createTeacherSecondFactorRoutesFor(databases.main),
+  ...createAiLevelRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),

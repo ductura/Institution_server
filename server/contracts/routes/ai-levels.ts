@@ -54,7 +54,10 @@ const Level = closed({
   aiTextWithDeclaration: Type.Boolean(),
   declarationRequired: Type.Boolean(),
   template: Type.Boolean(),
-  retiredAt: Type.Union([Type.String({ format: "date-time", maxLength: 24 }), Type.Null()]),
+  retiredAt: Type.Union([
+    Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" }),
+    Type.Null(),
+  ]),
 });
 
 const WRITE_ERRORS = [

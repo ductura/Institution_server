@@ -333,7 +333,9 @@ describe("fake server over HTTP", () => {
     // LM-POPRAVI-SRV: app-admin.lekta-editor-repair.put five.
     // NF-PORTFELJ: student.process-portfolio.post five.
     // IZVJ-UKLONI-IZVOR-SRV: work.report-exclusions.post and work.report-exclusion-restore.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1865);
+    // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
+    // institution.ai-level-retire.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1880);
     expect(
       VECTORS.filter(
         (v) =>
