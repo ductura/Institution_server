@@ -34,9 +34,16 @@ export type SubmittedWorksReader = (
   assignmentId: string,
 ) => Promise<SubmittedWorksOutcome>;
 
+// ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
+// (collaboration.anonymous_grading_hides, 20261225600000) the names are null, as for an
+// account without a name pair, so every reader below already handles them.
 const SQL =
-  "SELECT student_id::text AS student_id, given_name, family_name, document_id, submitted, " +
-  "revision::text AS revision, body FROM app.fast_path_works($1::uuid)";
+  "SELECT w.student_id::text AS student_id, " +
+  "CASE WHEN m.hidden THEN NULL ELSE w.given_name END AS given_name, " +
+  "CASE WHEN m.hidden THEN NULL ELSE w.family_name END AS family_name, " +
+  "w.document_id, w.submitted, w.revision::text AS revision, w.body " +
+  "FROM app.fast_path_works($1::uuid) w " +
+  "CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const REVISION = /^[0-9]{1,15}$/u;
 const NAME_MAX = 255;
