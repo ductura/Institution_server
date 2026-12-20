@@ -1,5 +1,7 @@
 import { type CallGate, json } from "./catalogue.ts";
 import { record } from "./metadata.ts";
+import { openAlexDoiUrl, openAlexResults, openAlexTitleUrl, openAlexWork } from "./openalex.ts";
+import type { OpenAlexItem } from "./openalex.ts";
 
 /**
  * SRV-CITAT-PROVJERA: does a reference exist in Crossref (verify) and which
@@ -213,6 +215,14 @@ export function retractionFromWork(message: unknown): RetractionInfo | null {
   return partial ?? concern;
 }
 
+/** OpenAlex marks a retracted work (Retraction Watch data) but names no notice. */
+const OPENALEX_RETRACTION: RetractionInfo = {
+  kind: "retracted",
+  source: "openalex",
+  noticeDoi: "",
+  date: "",
+};
+
 function looksCroatian(reference: CitationReference): boolean {
   const text = [reference.title, reference.container]
     .filter(Boolean)
@@ -336,11 +346,13 @@ export function createCitationCheck(
     now = () => performance.now(),
     timeoutMs = TIMEOUT_MS,
     crossrefGate = { at: 0 },
+    openAlexGate = { at: 0 },
   }: {
     fetcher?: typeof fetch;
     now?: () => number;
     timeoutMs?: number;
     crossrefGate?: CallGate;
+    openAlexGate?: CallGate;
   } = {},
 ): CitationCheck {
   const verified = new Map<string, Entry<ExistenceResult>>();
@@ -348,12 +360,13 @@ export function createCitationCheck(
 
   async function call<T>(
     work: (signal: AbortSignal) => Promise<T>,
+    gate: CallGate = crossrefGate,
   ): Promise<{ kind: "answer"; value: T } | Failure> {
     const start = now();
-    if (start < crossrefGate.at) {
-      return { kind: "limited", retryAfter: Math.ceil((crossrefGate.at - start) / 1000) };
+    if (start < gate.at) {
+      return { kind: "limited", retryAfter: Math.ceil((gate.at - start) / 1000) };
     }
-    crossrefGate.at = start + MIN_INTERVAL_MS;
+    gate.at = start + MIN_INTERVAL_MS;
     const signal = AbortSignal.timeout(timeoutMs);
     try {
       const value = await work(signal);
@@ -396,6 +409,66 @@ export function createCitationCheck(
     });
   };
 
+  /**
+   * The second catalogue: OpenAlex by DOI, else by title. What it adds to a Crossref answer is
+   * a found where Crossref has no record and a retraction flag Crossref has no notice for; it
+   * never lowers a verdict. Null when it could not answer (the Crossref answer then stands, and
+   * is not kept, so the next call asks again).
+   */
+  async function openAlex(
+    reference: CitationReference,
+    doi: string,
+  ): Promise<{ found: ExistenceResult | null; retracted: boolean } | null> {
+    const outcome = await call(async (signal): Promise<OpenAlexItem[]> => {
+      if (doi !== "") {
+        const fetched = await get(openAlexDoiUrl(doi), signal, true);
+        return fetched.status === "missing" ? [] : [openAlexWork(fetched.body)];
+      }
+      const fetched = await get(openAlexTitleUrl(reference.title ?? ""), signal, false);
+      return openAlexResults(fetched.status === "ok" ? fetched.body : null);
+    }, openAlexGate);
+    if (outcome.kind !== "answer") return null;
+    const items = outcome.value;
+    if (doi !== "") {
+      const only = items[0];
+      if (only === undefined) return { found: null, retracted: false };
+      return {
+        found: {
+          verdict: "found",
+          doiResolved: true,
+          matchedTitle: firstText(only.item.title)?.slice(0, 1000) ?? "",
+        },
+        retracted: only.retracted,
+      };
+    }
+    const verdict = verdictFromCandidates(
+      reference,
+      items.map((entry) => entry.item),
+    );
+    if (verdict.verdict !== "found") return { found: null, retracted: false };
+    const best = items.find((entry) => firstText(entry.item.title) === verdict.matchedTitle);
+    return { found: verdict, retracted: best?.retracted === true };
+  }
+
+  /** Crossref's answer, completed from OpenAlex; `complete` is false when OpenAlex did not answer. */
+  async function withOpenAlex(
+    reference: CitationReference,
+    doi: string,
+    result: ExistenceResult,
+  ): Promise<{ result: ExistenceResult; complete: boolean }> {
+    if (result.retraction?.kind === "retracted") return { result, complete: true };
+    const extra = await openAlex(reference, doi);
+    if (extra === null) return { result, complete: false };
+    let merged = result;
+    if (result.verdict !== "found" && extra.found !== null) {
+      merged = { ...extra.found, ...(result.score !== undefined && { score: result.score }) };
+    }
+    if (merged.verdict === "found" && extra.retracted) {
+      merged = { ...merged, retraction: OPENALEX_RETRACTION };
+    }
+    return { result: merged, complete: true };
+  }
+
   return {
     async verify(reference) {
       const key = cacheKey(reference);
@@ -415,17 +488,21 @@ export function createCitationCheck(
           return { verdict: "found", doiResolved: true, ...(retraction && { retraction }) };
         }
         const fetched = await get(queryUrl(reference), signal, false);
-        const result = verdictFromCandidates(
-          reference,
-          itemsOf(fetched.status === "ok" ? fetched.body : null),
-        );
+        const items = itemsOf(fetched.status === "ok" ? fetched.body : null);
+        const result = verdictFromCandidates(reference, items);
+        if (result.verdict === "found") {
+          const best = items.find((item) => firstText(item.title) === result.matchedTitle);
+          const retraction = best === undefined ? null : retractionFromWork(best);
+          return retraction ? { ...result, retraction } : result;
+        }
         return result.verdict === "not-found" && looksCroatian(reference)
           ? { verdict: "not-indexed", ...(result.score !== undefined && { score: result.score }) }
           : result;
       });
       if (outcome.kind !== "answer") return outcome;
-      remember(verified, key, outcome.value, now());
-      return { kind: "answer", ...outcome.value };
+      const second = await withOpenAlex(reference, doi, outcome.value);
+      if (second.complete) remember(verified, key, second.result, now());
+      return { kind: "answer", ...second.result };
     },
 
     async enrich(reference) {
