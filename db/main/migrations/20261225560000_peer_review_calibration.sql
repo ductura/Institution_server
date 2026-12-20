@@ -100,7 +100,7 @@ CREATE TABLE institution.peer_review_usefulness (
   review_id uuid PRIMARY KEY,
   institution_id uuid NOT NULL,
   assignment_id uuid NOT NULL,
-  rating integer NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  level integer NOT NULL CHECK (level BETWEEN 1 AND 5),
   rated_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   FOREIGN KEY (review_id, assignment_id, institution_id)
     REFERENCES institution.peer_review (id, assignment_id, institution_id)
@@ -250,7 +250,7 @@ $$;
 -- rating, without the author and without the review. ZD404: not a reviewer of
 -- the round.
 CREATE FUNCTION app.peer_review_usefulness_received(p_assignment_id uuid)
-RETURNS TABLE (task_id uuid, rating integer)
+RETURNS TABLE (task_id uuid, level integer)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -258,7 +258,7 @@ DECLARE
 BEGIN
   SELECT * INTO v_ctx FROM institution.peer_review_calibration_round(p_assignment_id);
   RETURN QUERY
-    SELECT a.id, u.rating
+    SELECT a.id, u.level
       FROM institution.peer_review_allocation a
       JOIN institution.peer_review r ON r.task_id = a.id
       JOIN institution.peer_review_usefulness u ON u.review_id = r.id
@@ -271,7 +271,7 @@ $$;
 -- The author rates one review of their own work, once, 1 to 5. Only a review the
 -- author may read (app.peer_reviews_received: not withdrawn, approved when the
 -- round is moderated). ZD404 otherwise; ZD422 rating; ZD409 conflict (rated).
-CREATE FUNCTION app.rate_peer_review_usefulness(p_assignment_id uuid, p_review_id uuid, p_rating integer)
+CREATE FUNCTION app.rate_peer_review_usefulness(p_assignment_id uuid, p_review_id uuid, p_level integer)
 RETURNS uuid
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -284,14 +284,14 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM app.peer_reviews_received(p_assignment_id) x WHERE x.review_id = p_review_id) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  IF p_rating IS NULL OR p_rating NOT BETWEEN 1 AND 5 THEN
+  IF p_level IS NULL OR p_level NOT BETWEEN 1 AND 5 THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   IF EXISTS (SELECT 1 FROM institution.peer_review_usefulness u WHERE u.review_id = p_review_id) THEN
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
-  INSERT INTO institution.peer_review_usefulness (review_id, institution_id, assignment_id, rating)
-  VALUES (p_review_id, v_ctx.o_institution_id, p_assignment_id, p_rating);
+  INSERT INTO institution.peer_review_usefulness (review_id, institution_id, assignment_id, level)
+  VALUES (p_review_id, v_ctx.o_institution_id, p_assignment_id, p_level);
   RETURN p_review_id;
 END
 $$;
@@ -306,7 +306,7 @@ $$;
 CREATE FUNCTION app.peer_review_calibration_overview(p_assignment_id uuid)
 RETURNS TABLE (part text, sample_id uuid, ord integer, title text, body text, teacher_levels jsonb,
                reviewer_id uuid, reviewer_given_name text, reviewer_family_name text,
-               own_levels jsonb, deviation jsonb, review_id uuid, rating integer)
+               own_levels jsonb, deviation jsonb, review_id uuid, level integer)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -341,7 +341,7 @@ BEGIN
      ORDER BY smp.seq, pn.family_name, pn.given_name, rev.reviewer_id;
   RETURN QUERY
     SELECT 'usefulness'::text, NULL::uuid, NULL::integer, NULL::text, NULL::text, NULL::jsonb,
-           a.reviewer_id, pn.given_name, pn.family_name, NULL::jsonb, NULL::jsonb, r.id, u.rating
+           a.reviewer_id, pn.given_name, pn.family_name, NULL::jsonb, NULL::jsonb, r.id, u.level
       FROM institution.peer_review_allocation a
       JOIN institution.peer_review r ON r.task_id = a.id
       LEFT JOIN institution.peer_review_usefulness u ON u.review_id = r.id

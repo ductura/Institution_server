@@ -104,11 +104,11 @@ SELECT is(pg_temp.useful(pg_temp.author_of(pg_temp.task('dora')), '{rev}', '6'),
 SELECT is(pg_temp.useful(pg_temp.author_of(pg_temp.task('dora')), '{rev}', 'NULL'), 'ZD422: invalid input', 'no rating');
 SELECT is(pg_temp.useful(pg_temp.author_of(pg_temp.task('dora')), '{rev}', '4'), 'ok', 'the author rates their review');
 SELECT is(pg_temp.useful(pg_temp.author_of(pg_temp.task('dora')), '{rev}', '5'), 'ZD409: conflict', 'once only');
-SELECT is(pg_temp.ask('dora', 'SELECT string_agg(rating::text, '','') FROM app.peer_review_usefulness_received({z1})'), '4',
+SELECT is(pg_temp.ask('dora', 'SELECT string_agg(level::text, '','') FROM app.peer_review_usefulness_received({z1})'), '4',
           'the reviewer reads the rating without the author');
 SELECT is(pg_temp.ask('boris', 'SELECT count(*) FROM app.peer_review_usefulness_received({z1})'), '0', 'another reviewer reads none of it');
 SELECT is(pg_temp.code('lena', 'SELECT * FROM app.peer_review_usefulness_received({z1})'), 'ZD404', 'not a reviewer: 404');
-SELECT is(pg_temp.ask('vesna', $$ SELECT rating::text FROM app.peer_review_calibration_overview({z1})
+SELECT is(pg_temp.ask('vesna', $$ SELECT level::text FROM app.peer_review_calibration_overview({z1})
                                    WHERE part = 'usefulness' AND review_id = {rev} $$), '4', 'the teacher reads it');
 -- A withdrawn review can no longer be rated or read as rated.
 SELECT is(pg_temp.ask('vesna', $$ SELECT app.withdraw_peer_review({z1}, {rev}, 'Razlog') $$), (SELECT val FROM ref WHERE name = 'rev'), 'the teacher withdraws it');
@@ -117,7 +117,7 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.peer_review_calibrati
           'nor in the overview');
 
 -- Nothing is ever changed or removed, for the owner too.
-SELECT throws_ok($$ UPDATE institution.peer_review_usefulness SET rating = 1 $$, 'ZD409', 'conflict', 'usefulness is append-only');
+SELECT throws_ok($$ UPDATE institution.peer_review_usefulness SET level = 1 $$, 'ZD409', 'conflict', 'usefulness is append-only');
 SELECT throws_ok($$ DELETE FROM institution.peer_review_calibration_rating $$, 'ZD409', 'conflict', 'ratings are append-only');
 SELECT throws_ok($$ UPDATE institution.peer_review_calibration_sample SET title = 'x' $$, 'ZD409', 'conflict', 'samples are append-only');
 SELECT throws_ok($$ TRUNCATE institution.peer_review_calibration_sample CASCADE $$, 'ZD409', 'conflict', 'no truncate');
