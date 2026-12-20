@@ -14,6 +14,8 @@ Vlasnik rada ili aktivni mentor rada. U istoj naredbi postojeći RPC-i utvrđuju
 
 U memoriji drži reviziju dokumenta, podatke naslovnice i datoteke izvoza. Naslovnica koristi naziv ustanove, naziv zadatka, dostupno ime studenta i autorska polja dokumenta. Format je postojeći A4 profil DOCX pisca.
 
+Nakon provjere prava i čitanja teksta, pregled koristi isti profil rada kao izvoz DOCX-a. Vlasnik i aktivni mentor dobivaju ista pravila numeriranja. Pristup nastavnika na kolegiju time se ne proširuje. Prazan naslov Sadržaj u dokumentu generira poveznice i brojeve stranica. Ručno popunjen sadržaj ostaje očuvan.
+
 ## Što izvozi
 
 `createWorkPdfRouteFor`, `createSubmissionPackageRoutes`, `createSubmissionPackageRoutesFor`. `DUCTURA_PDF_RENDERER_ORIGIN` određuje lokalni, izolirani pretvornik. U njegovoj odsutnosti ovlašten zahtjev dobiva 503. D-253 ograničava veraPDF na CI, pa izravan HTTP izvoz vraća obični PDF.

@@ -112,6 +112,20 @@ describe("freezePdfSource without a hash (the text comes straight from the datab
     expect(snapshot?.versionId).toBe(sha(BODY));
   });
 
+  it("freezes the print layout without changing the saved revision and returns the very bytes converted", async () => {
+    const original = await freezePdfSource({ ...base, body: BODY });
+    const owner = await freezePdfSource({ ...base, body: BODY, faculty: null });
+    if (!original || !owner) throw new Error("Missing snapshot");
+    expect(original.pageSetup).toEqual(A4_PAGE);
+    expect(owner.pageSetup.layout?.numberStart).toBe("body");
+    expect(owner.sha256).not.toBe(original.sha256);
+    expect(owner.versionId).toBe(original.versionId);
+    const convert = converter();
+    const result = await createSnapshotPdf(owner, LABELS, convert);
+    expect(result.docx).toBe(convert.mock.calls[0]![0]);
+    expect(result.docx.toString("utf8")).toContain("word/footer1.xml");
+  });
+
   it("is null for text that is not JSON and for JSON that is not a document", async () => {
     expect(await freezePdfSource({ ...base, body: "not json" })).toBeNull();
     expect(await freezePdfSource({ ...base, body: '{"schemaVersion":4,"nodes":"x"}' })).toBeNull();

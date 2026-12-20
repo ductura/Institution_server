@@ -97,7 +97,7 @@ export function createWorkExportRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const pageSetup = pageSetupOf(await format(token, documentId));
+        const pageSetup = pageSetupOf(await format(token, documentId), "word");
         const docx = renderWorkDocx({
           body: source.body,
           revision: source.revision,

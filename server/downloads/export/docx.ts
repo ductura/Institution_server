@@ -1,4 +1,6 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
+import type { PageSetup } from "../../domain/index.ts";
+import { footerXml, pagedBody } from "./docx-pages.ts";
 import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImagePart } from "./docx-table.ts";
@@ -21,27 +23,7 @@ export type ExportCover = {
 };
 
 /** From the faculty rules profile; the document never carries page shape (§7). */
-export type PageSetup = {
-  readonly widthTwips: number;
-  readonly heightTwips: number;
-  readonly marginTwips: number;
-  /**
-   * ED-PAPIR-WORD-SRV: the margins of each side from the faculty's rules; marginTwips on every
-   * side when absent, so an export without the faculty's rules stays byte-equal.
-   */
-  readonly margins?: {
-    readonly top: number;
-    readonly right: number;
-    readonly bottom: number;
-    readonly left: number;
-  };
-  /** The faculty's body text: a font, a size in half points, a line in 240ths (spacing × 240). */
-  readonly text?: {
-    readonly font: string;
-    readonly halfPoints: number;
-    readonly line: number;
-  };
-};
+export type { PageSetup };
 export const A4_PAGE: PageSetup = { widthTwips: 11906, heightTwips: 16838, marginTwips: 1418 };
 
 const NS =
@@ -111,8 +93,10 @@ const plain = (text: string, style?: string, jc?: string): string =>
 
 function block(b: ExportBlock, links: Links, notes: Notes, width: number): string {
   switch (b.kind) {
-    case "heading":
-      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
+    case "heading": {
+      const numbered = !b.number;
+      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${numbered ? "" : run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
+    }
     case "paragraph":
       return `<w:p>${runs(b.runs, links, notes)}</w:p>`;
     case "bullet":
@@ -150,6 +134,44 @@ function block(b: ExportBlock, links: Links, notes: Notes, width: number): strin
       // Written by renderDocx, which knows the text width and the attachments.
       return "";
   }
+}
+
+/** The assignment supplies the title on the live route. Preserve the editor's
+ * reading order and omit missing fields instead of inserting blank paragraphs.
+ * The gaps shrink as lines wrap. Word can still reflow every field freely. */
+function studentCoverXml(cover: ExportCover, page: PageSetup): string {
+  const { top, bottom, left, right } = sidesOf(page);
+  const width = page.widthTwips - left - right;
+  const height = page.heightTwips - top - bottom;
+  const school = [cover.institution, cover.unit, cover.study].filter(Boolean).join("\n");
+  const date = [cover.place, cover.date].filter(Boolean).join(", ");
+  const rows = [
+    { text: school, weight: 0, title: false },
+    { text: cover.student, weight: 6, title: false },
+    { text: cover.workType, weight: cover.student ? 1 : 6, title: true },
+    { text: cover.mentor, weight: 1, title: false },
+    { text: date, weight: 6, title: false },
+  ].filter((row) => row.text.trim());
+  if (!rows.length) return "<w:p></w:p>";
+  // Reserve two spare lines and estimate wrapping at a little over half an em.
+  let room = height - 1080;
+  let weights = 0;
+  for (const [i, row] of rows.entries()) {
+    const columns = Math.max(1, Math.floor(width / (row.title ? 240 : 165)));
+    for (const line of row.text.split("\n")) {
+      room -= Math.max(1, Math.ceil(line.length / columns)) * (row.title ? 660 : 470);
+    }
+    if (i > 0) weights += row.weight;
+  }
+  const gap = Math.max(0, Math.floor(room / Math.max(1, weights)));
+  return rows
+    .map(({ text, weight, title }, i) => {
+      const before = i === 0 ? 0 : weight * gap;
+      const spacing =
+        '<w:spacing w:before="' + before + '" w:after="0" w:line="300" w:lineRule="auto"/>';
+      return plain(text, title ? "Title" : undefined, "center").replace("<w:jc", spacing + "<w:jc");
+    })
+    .join("");
 }
 
 function coverXml(cover: ExportCover, title: string, endsWithSection: boolean): string {
@@ -226,29 +248,40 @@ export function renderDocx(
   const links: Links = [];
   const notes: Notes = { xml: [], links: [] };
   const parts: ImagePart[] = [];
-  // A landscape table or image stands in its own section: the properties of a section sit in
-  // the last paragraph of that section, so each change of orientation closes the section before.
-  let landscape = false;
-  const body: string[] = [];
-  for (const b of model.blocks) {
-    if (isLandscape(b) !== landscape) {
-      body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
-      landscape = !landscape;
-    }
-    const width = textWidthOf(page, landscape);
-    body.push(
-      b.kind === "table"
-        ? tableXml(b, width)
-        : b.kind === "image"
-          ? imageXml(b, images, width, parts)
-          : block(b, links, notes, width),
+  const render = (b: ExportBlock, width: number) =>
+    b.kind === "table"
+      ? tableXml(b, width)
+      : b.kind === "image"
+        ? imageXml(b, images, width, parts)
+        : block(b, links, notes, width);
+  let mainBody: string;
+  let hasFooter = false;
+  if (page.layout) {
+    const cover0 = studentCoverXml({ ...cover, workType: cover.workType || model.title }, page);
+    const result = pagedBody(
+      page,
+      { ...page.layout, margins: sidesOf(page) },
+      cover0,
+      model.blocks,
+      render,
     );
+    mainBody = result.xml;
+    hasFooter = result.hasFooter;
+  } else {
+    // The historical version endpoint must reproduce its original bytes.
+    let landscape = false;
+    const body: string[] = [];
+    for (const b of model.blocks) {
+      if (isLandscape(b) !== landscape) {
+        body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
+        landscape = !landscape;
+      }
+      body.push(render(b, textWidthOf(page, landscape)));
+    }
+    const first = model.blocks[0];
+    const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
+    mainBody = cover0 + body.join("") + sectionOf(page, landscape);
   }
-  const first = model.blocks[0];
-  const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
-  const sect = sectionOf(page, landscape);
-  const mainBody = cover0 + body.join("");
-  // The math namespace only when the work has an equation, so a work without stays byte-equal.
   const mathNs = mainBody.includes("<m:oMath") ? ` xmlns:m="${MATH_NS}"` : "";
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   // Parts for footnotes only when the work has one, so a work without stays byte-equal.
@@ -270,7 +303,7 @@ export function renderDocx(
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${props}</w:style>`;
   const stylesXml = `${head}<w:styles ${NS}>${docDefaults(page)}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}</w:styles>`;
-  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
+  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")
       ? '<Default Extension="png" ContentType="image/png"/>'
@@ -283,7 +316,7 @@ export function renderDocx(
     [
       [
         "[Content_Types].xml",
-        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}</Types>`,
+        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}</Types>`,
       ],
       [
         "_rels/.rels",
@@ -293,8 +326,11 @@ export function renderDocx(
       ["word/styles.xml", stylesXml],
       [
         "word/document.xml",
-        `${head}<w:document ${NS}${mathNs}><w:body>${mainBody}${sect}</w:body></w:document>`,
+        `${head}<w:document ${NS}${mathNs}><w:body>${mainBody}</w:body></w:document>`,
       ],
+      ...(hasFooter && page.layout
+        ? [["word/footer1.xml", `${head}<w:ftr ${NS}>${footerXml(page.layout)}</w:ftr>`]]
+        : []),
       ...noteParts,
     ]
       .map(([name, xml]): ZipEntry => ({ name: name!, data: enc.encode(xml) }))

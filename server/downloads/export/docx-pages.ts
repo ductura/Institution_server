@@ -1,0 +1,183 @@
+import type { PageSetup } from "../../domain/index.ts";
+import type { ExportBlock } from "./model.ts";
+import { xmlEscape } from "./xml.ts";
+
+type Layout = NonNullable<PageSetup["layout"]> & { margins: NonNullable<PageSetup["margins"]> };
+type Counter = "decimal" | "upperRoman" | null;
+type Section = { landscape: boolean; counter: Counter; start?: number };
+
+export function footerXml(layout: NonNullable<PageSetup["layout"]>): string {
+  return `<w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:jc w:val="${layout.numberPosition}"/></w:pPr><w:fldSimple w:instr="PAGE"/></w:p>`;
+}
+
+function sectionXml(
+  page: PageSetup,
+  layout: Layout,
+  { landscape, counter, start }: Section,
+): string {
+  const w = landscape ? page.heightTwips : page.widthTwips;
+  const h = landscape ? page.widthTwips : page.heightTwips;
+  const m = layout.margins;
+  const [top, right, bottom, left] = landscape
+    ? [m.left, m.top, m.right, m.bottom]
+    : [m.top, m.right, m.bottom, m.left];
+  const footer = counter ? '<w:footerReference w:type="default" r:id="rIdPage"/>' : "";
+  const number = counter
+    ? `<w:pgNumType w:fmt="${counter}"${start ? ` w:start="${start}"` : ""}/>`
+    : "";
+  return `<w:sectPr>${footer}<w:pgSz w:w="${w}" w:h="${h}"${landscape ? ' w:orient="landscape"' : ""}/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="${Math.min(709, Math.round(top / 2))}" w:footer="${Math.min(709, Math.round(bottom / 2))}" w:gutter="0"/>${number}</w:sectPr>`;
+}
+
+// Attach the boundary to the existing paragraph. A full preceding page must not
+// acquire an extra blank paragraph (and therefore an extra printed page).
+function closeSection(xml: string, sect: string): string {
+  const at = xml.lastIndexOf("<w:p>");
+  if (at < 0 || !xml.endsWith("</w:p>")) {
+    return xml + `<w:p><w:pPr><w:spacing w:line="1" w:lineRule="exact"/>${sect}</w:pPr></w:p>`;
+  }
+  const last = xml.slice(at);
+  return (
+    xml.slice(0, at) +
+    (last.startsWith("<w:p><w:pPr>")
+      ? last.replace("</w:pPr>", sect + "</w:pPr>")
+      : last.replace("<w:p>", `<w:p><w:pPr>${sect}</w:pPr>`))
+  );
+}
+
+function breakBefore(xml: string): string {
+  if (xml.startsWith("<w:p><w:pPr>")) {
+    return xml.replace(/^(<w:p><w:pPr>(?:<w:pStyle [^>]+\/>)?)/u, "$1<w:pageBreakBefore/>");
+  }
+  return xml.replace("<w:p>", "<w:p><w:pPr><w:pageBreakBefore/></w:pPr>");
+}
+
+export function isIntroduction(text: string): boolean {
+  return /^(?:(?:\d+(?:\.\d+)*|[ivxlcdm]+)[.)]?\s+)?(?:uvod(?: i svrha rada)?|introduction)\s*[:.]?$/iu.test(
+    text.trim(),
+  );
+}
+
+type Heading = Extract<ExportBlock, { kind: "heading" }>;
+const headingText = (b: Heading) =>
+  b.runs
+    .map((r) => r.text)
+    .join("")
+    .trim();
+const isContents = (b: Heading) =>
+  /^(?:sadrzaj|table of contents|contents)\s*[:.]?$/iu.test(
+    headingText(b).normalize("NFD").replace(/\p{M}/gu, ""),
+  );
+
+/** Only an empty contents heading requests generated entries. Never supplement a manual list,
+ * even one on a separate page. */
+function contentsTitle(blocks: readonly ExportBlock[]) {
+  const index = blocks.findIndex((b) => b.kind === "heading" && b.level <= 2 && isContents(b));
+  if (index < 0) return null;
+  for (let i = index + 1; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    if (b.kind === "heading") break;
+    if (b.kind === "pageBreak" || (b.kind === "paragraph" && b.runs.length === 0)) continue;
+    return null;
+  }
+  return blocks[index]!;
+}
+
+/** The contents and the body must use exactly the same chapter labels. Page references
+ * resolve at layout time, after text has wrapped and section numbering has restarted.
+ * Where numbering starts at the introduction, list the main chapters only. */
+function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: PageSetup) {
+  const title = contentsTitle(blocks);
+  const headings = new Map<ExportBlock, Heading>();
+  const targets = new Map<ExportBlock, number>();
+  const entries: string[] = [];
+  let beforeIntro = layout.numberStart === "intro";
+  const width = page.widthTwips - layout.margins.left - layout.margins.right;
+  const counters: number[] = [];
+  for (const b of blocks) {
+    if (b.kind !== "heading") continue;
+    const text = headingText(b);
+    if (b.level <= 2 && isIntroduction(text)) beforeIntro = false;
+    const contents = isContents(b);
+    let number = "";
+    if (!beforeIntro && !contents && text) {
+      counters.length = b.level;
+      const level = b.level - 1;
+      counters[level] = (counters[level] ?? 0) + 1;
+      if (!/^(?:\d+(?:\.\d+)*|[ivxlcdm]+)[.)]?\s+/iu.test(text)) {
+        number = counters.filter(Boolean).join(".");
+      }
+    }
+    headings.set(b, { ...b, number });
+    if (!title || beforeIntro || contents || !text) continue;
+    const id = targets.size + 1;
+    targets.set(b, id);
+    const label = number ? `${number} ${text}` : text;
+    const ref = `<w:r><w:tab/></w:r><w:fldSimple w:instr="PAGEREF Ductura${id} \\h" w:dirty="true"/>`;
+    entries.push(
+      `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${width}"/></w:tabs><w:ind w:left="${(b.level - 1) * 360}"/></w:pPr><w:hyperlink w:anchor="Ductura${id}"><w:r><w:t>${xmlEscape(label)}</w:t></w:r></w:hyperlink>${ref}</w:p>`,
+    );
+  }
+  return { title, xml: entries.join(""), targets, headings };
+}
+
+/** Section properties describe the preceding content. Switch counters only
+ * once at the first qualifying heading, and continue across landscape inserts. */
+export function pagedBody(
+  page: PageSetup,
+  layout: Layout,
+  cover: string,
+  blocks: readonly ExportBlock[],
+  render: (block: ExportBlock, width: number) => string,
+) {
+  const plan = printHeadings(blocks, layout, page);
+  const body = [cover];
+  let section: Section = { landscape: false, counter: null };
+  let beforeIntro = layout.numberStart === "intro";
+  let hasFooter = false;
+  let first = true;
+  let breaks = 0;
+  for (const b of blocks) {
+    if (b.kind === "pageBreak") {
+      breaks++;
+      continue;
+    }
+    const intro =
+      beforeIntro &&
+      b.kind === "heading" &&
+      b.level <= 2 &&
+      isIntroduction(b.runs.map((r) => r.text).join(""));
+    if (intro) beforeIntro = false;
+    const landscape = (b.kind === "table" || b.kind === "image") && b.landscape;
+    const counter = beforeIntro ? (layout.romanFront ? "upperRoman" : null) : "decimal";
+    if (first || intro || landscape !== section.landscape) {
+      body[body.length - 1] = closeSection(
+        body[body.length - 1]!,
+        sectionXml(page, layout, section),
+      );
+      section = { landscape, counter };
+      if (first || intro) section.start = layout.numberStart === "all" ? 2 : 1;
+      if (counter) hasFooter = true;
+      if (breaks > 0) breaks--;
+    }
+    const width = landscape
+      ? page.heightTwips - layout.margins.top - layout.margins.bottom
+      : page.widthTwips - layout.margins.left - layout.margins.right;
+    let xml = render(plan.headings.get(b) ?? b, width);
+    if (b === plan.title) xml += plan.xml;
+    const target = plan.targets.get(b);
+    if (target !== undefined) {
+      xml = xml
+        .replace(
+          "</w:pPr>",
+          `</w:pPr><w:bookmarkStart w:id="${target}" w:name="Ductura${target}"/>`,
+        )
+        .replace("</w:p>", `<w:bookmarkEnd w:id="${target}"/></w:p>`);
+    }
+    if (breaks > 1) body.push("<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>".repeat(breaks - 1));
+    body.push(breaks ? breakBefore(xml) : xml);
+    breaks = 0;
+    first = false;
+  }
+  // A separator without following content must not create a blank final sheet.
+  return { xml: body.join("") + sectionXml(page, layout, section), hasFooter };
+}

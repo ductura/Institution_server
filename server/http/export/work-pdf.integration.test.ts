@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 
 import { expect, it, vi } from "vitest";
 
+import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 import { createWorkPdfRoute } from "./index.ts";
-import type { PdfSource } from "./read-source.ts";
+import { readPdfSource, type PdfSource } from "./read-source.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 const BODY =
@@ -15,6 +16,95 @@ const OWNER = "A".repeat(43);
 const MENTOR = "B".repeat(43);
 const NO_ACCESS = "C".repeat(43);
 const ENDED = "D".repeat(43);
+
+// Exercise the same faculty reader and catalogue as the student's format-rules route.
+function sourceReader(
+  choice: { mode: string; profileId: string | null } | Error,
+  outcome = "state",
+  profile: string | null = "efzg-zavrsni",
+) {
+  const query = vi.fn(
+    (token: string | null | undefined, sql: string, args?: readonly unknown[]) => {
+      if (sql.includes("read_live_state")) {
+        expect(args).toEqual([ASSIGNMENT, "demo-work"]);
+        if (token === NO_ACCESS) return [{ outcome: null }];
+        return [
+          {
+            outcome,
+
+            body: BODY,
+            hash: sha(BODY),
+            title: "Demo",
+            institution: "demo",
+            student: "Demo Student",
+          },
+        ];
+      }
+      expect(args).toEqual(["demo-work"]);
+      expect(sql).toContain("app.work_export_format(");
+      if (choice instanceof Error) throw choice;
+      return [
+        {
+          outcome: "found",
+          mode: choice.mode,
+          profileId: choice.mode === "unit" ? profile : choice.profileId,
+        },
+      ];
+    },
+  );
+  const withActor: WithActor = (token, run) =>
+    run({
+      async query<Row>(sql: string, args?: readonly unknown[]) {
+        const rows = query(token, sql, args);
+        return { rows: rows as Row[], rowCount: rows.length };
+      },
+    });
+  return { read: readPdfSource(withActor), query };
+}
+
+it("uses the owner's assignment profile for saved and submitted work", async () => {
+  const unit = sourceReader({ mode: "unit", profileId: null });
+  expect(await unit.read(OWNER, ASSIGNMENT, "demo-work")).toMatchObject({
+    status: "found",
+    kind: "saved",
+    faculty: { profileId: "efzg-zavrsni" },
+  });
+  const other = sourceReader({ mode: "other", profileId: "agr-diplomski" }, "submitted");
+  expect(await other.read(OWNER, ASSIGNMENT, "demo-work")).toMatchObject({
+    status: "found",
+    kind: "submitted",
+    faculty: { profileId: "agr-diplomski" },
+  });
+});
+
+it("uses the editor defaults for free writing and institutions without a profile", async () => {
+  const free = sourceReader({ mode: "free", profileId: null });
+  const unset = sourceReader({ mode: "unit", profileId: null }, "state", null);
+  for (const { read } of [free, unset]) {
+    expect(await read(OWNER, ASSIGNMENT, "demo-work")).toMatchObject({
+      status: "found",
+      body: BODY,
+      faculty: null,
+    });
+  }
+});
+
+it("uses the same rules for mentors, with no lookup for denied or empty work", async () => {
+  const { read, query } = sourceReader({ mode: "unit", profileId: null });
+  const mentor = await read(MENTOR, ASSIGNMENT, "demo-work");
+  expect(mentor).toMatchObject({ status: "found", body: BODY });
+  expect(mentor).toMatchObject({ faculty: { profileId: "efzg-zavrsni" } });
+  expect(await read(NO_ACCESS, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
+  expect(query).toHaveBeenCalledTimes(3);
+  const empty = sourceReader({ mode: "unit", profileId: null }, "empty");
+  expect(await empty.read(OWNER, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
+  expect(empty.query).toHaveBeenCalledTimes(1);
+});
+
+it("stops export without leaking an error when the owner's rules cannot be read", async () => {
+  const { read } = sourceReader(new Error("secret detail"));
+  expect(await read(OWNER, ASSIGNMENT, "demo-work")).toEqual({ status: "unavailable" });
+});
 
 it("downloads a private PDF and same-snapshot DOCX only after the reader authorizes the request", async () => {
   const read = vi.fn(async (token: string): Promise<PdfSource> => {
@@ -28,6 +118,7 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       title: "Demo",
       institution: "demo",
       student: "Demo Student",
+      ...(token === OWNER ? { faculty: null } : {}),
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);

@@ -8,6 +8,12 @@ export type PageSetup = {
   readonly widthTwips: number;
   readonly heightTwips: number;
   readonly marginTwips: number;
+  /** Only print exports carry page counters. */
+  readonly layout?: {
+    readonly numberStart: "intro" | "all" | "body";
+    readonly numberPosition: "right" | "center";
+    readonly romanFront: boolean;
+  };
   /**
    * ED-PAPIR-WORD-SRV: the margins of each side from the faculty's rules; marginTwips on every
    * side when absent, so an export without the faculty's rules stays byte-equal.
