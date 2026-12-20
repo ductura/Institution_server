@@ -6,7 +6,7 @@ Pojedinosti nalaza nisu u javnom repou; vode se u privatnom registru sigurnosne 
 
 ## Stanje
 
-| Nalaz                 | Stanje                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| sigurnosni-nalazi#138 | otvoren (opis privatan i nedostupan oblaku; zatvara vlasnik ili sigurnosni prolaz) |
-| sigurnosni-nalazi#139 | otvoren (opis privatan i nedostupan oblaku; zatvara vlasnik ili sigurnosni prolaz) |
+| Nalaz                 | Stanje                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| sigurnosni-nalazi#138 | riješen sigurnosni-nalazi#138 commitom abcd677 (zatvara vlasnik ili sigurnosni prolaz) |
+| sigurnosni-nalazi#139 | riješen sigurnosni-nalazi#139 commitom abcd677 (zatvara vlasnik ili sigurnosni prolaz) |
