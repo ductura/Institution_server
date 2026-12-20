@@ -13,13 +13,17 @@ import type { ServerResponse } from "node:http";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
+  createTeacherWork,
+  createWorkAttachments,
   createWorkExportFormatReader,
   createWorkExportReader,
   NO_EXPORT_FORMAT,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
-import { pageSetupOf, renderWorkDocx } from "../../downloads/index.ts";
+import { createAttachmentBytesReaderFor } from "../attachments/index.ts";
+import { workImageLoader, type ScopedImageLoader } from "./images.ts";
+import { pageSetupOf, renderWorkDocxWithImages } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -74,6 +78,7 @@ function askedOf(url: string | undefined): Asked {
 export function createWorkExportRoute(
   read: WorkExportReader,
   format: WorkExportFormatReader = NO_EXPORT_FORMAT,
+  images?: ScopedImageLoader,
 ): Route {
   return {
     contract: CONTRACT,
@@ -97,14 +102,17 @@ export function createWorkExportRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // Read after the text: app.read_work_export has decided access and logged the read.
-        const pageSetup = pageSetupOf(await format(token, documentId));
-        const docx = renderWorkDocx({
-          body: source.body,
-          revision: source.revision,
-          savedAt: source.savedAt,
-          labels: merlinHr.exportLabels,
-          pageSetup,
-        });
+        const pageSetup = pageSetupOf(await format(token, documentId), "word");
+        const docx = await renderWorkDocxWithImages(
+          {
+            body: source.body,
+            revision: source.revision,
+            savedAt: source.savedAt,
+            labels: merlinHr.exportLabels,
+            pageSetup,
+          },
+          images?.(token, documentId),
+        );
         if (docx.status === "unreadable") {
           unavailable(response, docx.reason);
           return sendProblem(response, 503, "unavailable");
@@ -127,11 +135,28 @@ export function createWorkExportRoute(
   };
 }
 
+export type { ScopedImageLoader };
+
+export function createWorkImageLoaderFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage: { env: NodeJS.ProcessEnv; root: string },
+): ScopedImageLoader {
+  return workImageLoader(
+    createWorkAttachments(main.withActor),
+    createTeacherWork(main.withActor),
+    createAttachmentBytesReaderFor(main, storage.env, storage.root),
+  );
+}
+
 /** The route over main's application withActor. */
-export function createWorkExportRouteFor(main: Pick<Databases["main"], "withActor">): Route {
+export function createWorkExportRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: { env: NodeJS.ProcessEnv; root: string },
+): Route {
   return createWorkExportRoute(
     createWorkExportReader(main.withActor),
     createWorkExportFormatReader(main.withActor),
+    storage && createWorkImageLoaderFor(main, storage),
   );
 }
 

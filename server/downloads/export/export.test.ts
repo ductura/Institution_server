@@ -1,8 +1,12 @@
+import { freezeWorkSnapshot, renderWorkDocx, renderWorkDocxWithImages } from "./work-docx.ts";
+import { renderWorkOdt } from "./work-odt.ts";
 import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { xmlEscape } from "./docx.ts";
+import { pageSetupOf } from "./faculty-page.ts";
+import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
 import { orderedMarker } from "./model.ts";
 
@@ -256,5 +260,344 @@ describe("renderDocx", () => {
       marginTwips: 1134,
     });
     expect(entries(a5).get("word/document.xml")).toContain('w:w="8391"');
+  });
+});
+
+describe("stored DOCX v5", () => {
+  const input = (nodes: unknown[], sources: unknown[] = [], schemaVersion = 5) => ({
+    body: JSON.stringify({ schemaVersion, nodes, sources }),
+    labels: LABELS,
+    revision: 7,
+    savedAt: "2026-01-03T00:00:00Z",
+  });
+  const render = (work: ReturnType<typeof input>) => {
+    const result = renderWorkDocx(work);
+    if (result.status !== "rendered") throw new Error(result.reason);
+    return result;
+  };
+  const paragraph = {
+    type: "paragraph",
+    id: id(1),
+    align: "justify",
+    indent: 5,
+    children: [t("Vrt", ["bold", "strike"])],
+  };
+  it("keeps the original snapshot, strike and layouts inside and outside a box", () => {
+    const work = input([
+      paragraph,
+      {
+        type: "box",
+        kind: "definition",
+        id: id(2),
+        children: [{ ...paragraph, id: id(3), align: "right", indent: 2 }],
+      },
+    ]);
+    const frozen = freezeWorkSnapshot(work);
+    if (frozen.status !== "frozen") throw new Error(frozen.reason);
+    expect(frozen.snapshot.document).toEqual(JSON.parse(work.body));
+    const a = render(work);
+    expect(a.snapshotSha256).toBe(frozen.snapshot.sha256);
+    expect(a.bytes).toEqual(render(work).bytes);
+    const files = entries(a.bytes);
+    const xml = files.get("word/document.xml")!;
+    expect(xml).toContain('<w:ind w:left="1800"/><w:jc w:val="both"/>');
+    expect(xml).toContain('<w:ind w:left="720"/><w:jc w:val="right"/>');
+    expect(xml.match(/<w:b\/><w:strike\/>/g)).toHaveLength(2);
+    expect(files.has("word/numbering.xml")).toBe(false);
+    expect(renderWorkOdt(work)).toEqual({ status: "unreadable", reason: "body_invalid" });
+  });
+  const item = (n: number, level: number, type = "orderedItem") => ({
+    type,
+    id: id(n),
+    level,
+    children: [t("stavka")],
+  });
+  it("uses editable Word lists at all nine levels and restarts only the interrupted counters", () => {
+    const files = entries(
+      render(
+        input([
+          item(2, 0),
+          item(7, 8),
+          item(8, 0),
+          item(3, 8, "bulletItem"),
+          item(4, 0),
+          paragraph,
+          ...Array.from({ length: 9 }, (_, i) => item(10 + i, i)),
+        ]),
+      ).bytes,
+    );
+    const xml = files.get("word/document.xml")!;
+    const numbering = files.get("word/numbering.xml")!;
+    expect(files.get("[Content_Types].xml")).toContain('PartName="/word/numbering.xml"');
+    expect(files.get("word/_rels/document.xml.rels")).toContain(
+      '/numbering" Target="numbering.xml"',
+    );
+    expect([...xml.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map((m) => Number(m[1]))).toEqual([
+      1, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+    ]);
+    expect(numbering.match(/<w:lvl w:ilvl=/g)).toHaveLength(18);
+    expect(numbering).toContain(
+      '<w:lvl w:ilvl="8"><w:start w:val="1"/><w:numFmt w:val="lowerRoman"/><w:lvlText w:val="%9."/>',
+    );
+    expect(numbering).toContain('<w:lvlText w:val="▪"/>');
+    expect(numbering).toContain('<w:ind w:left="3447" w:hanging="283"/>');
+    expect(xml).not.toContain("1. </w:t>");
+  });
+  it("keeps forward references, missing targets and citations in text and footnotes", () => {
+    const citation = { type: "citation", sourceId: id(40), locator: "12", via: "A & B" };
+    const work = input(
+      [
+        {
+          ...paragraph,
+          children: [
+            { type: "crossReference", targetId: id(5) },
+            { type: "crossReference", targetId: id(6) },
+            { type: "crossReference", targetId: id(7) },
+            citation,
+            { type: "footnote", text: "Bilješka", content: [t("Bilješka "), citation] },
+          ],
+        },
+        { type: "heading", id: id(5), level: 1, children: [t("Prvo")] },
+        { type: "box", kind: "theorem", id: id(7), children: [{ ...paragraph, id: id(8) }] },
+      ],
+      [
+        {
+          type: "book",
+          id: id(40),
+          authors: [{ kind: "person", family: "Novak", given: "Iva" }],
+          year: 2025,
+          title: "A < B",
+          place: "Grad",
+          publisher: "Knjiga",
+        },
+      ],
+    );
+    const files = entries(render(work).bytes);
+    const xml = files.get("word/document.xml")!;
+    expect(xml).toContain(">1</w:t>");
+    expect(xml).toContain(">[?]</w:t>");
+    expect(xml).toContain(">Thm 1</w:t>");
+    expect(xml).toContain("[A &amp; B → 1, 12]");
+    expect(files.get("word/footnotes.xml")).toContain("[A &amp; B → 1, 12]");
+    expect(xml.match(/Novak, Iva \(2025\). A &lt; B. Grad: Knjiga/g)).toHaveLength(1);
+    expect(xml).not.toContain(id(40));
+  });
+  it("rejects invalid v5 values and v5-only fields in v4", () => {
+    for (const work of [
+      input([{ ...paragraph, indent: 6 }]),
+      input([item(2, 9)]),
+      input([paragraph], [], 4),
+    ]) {
+      expect(renderWorkDocx(work)).toEqual({ status: "unreadable", reason: "body_invalid" });
+    }
+  });
+  it("embeds matching images once, preserves distinct drawings and refuses wrong bytes", async () => {
+    const bytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    );
+    const attachmentSha256 = createHash("sha256").update(bytes).digest("hex");
+    const photo = {
+      type: "image",
+      attachmentId: id(50),
+      attachmentSha256,
+      align: "center",
+      landscape: false,
+      widthPercent: 50,
+    };
+    const work = input([
+      { ...photo, id: id(1) },
+      { ...photo, id: id(2) },
+      { ...photo, id: id(3), attachmentSha256: "a".repeat(64) },
+    ]);
+    const result = await renderWorkDocxWithImages(work, async () => new Map([[id(50), { bytes }]]));
+    if (result.status !== "rendered") throw new Error(result.reason);
+    const files = entries(result.bytes);
+    expect(files.has("word/media/image1.png")).toBe(true);
+    expect(files.has("word/media/image2.png")).toBe(false);
+    const xml = files.get("word/document.xml")!;
+    expect(xml.match(/r:embed="rIdI1"/g)).toHaveLength(2);
+    expect(xml).toContain('<wp:docPr id="2"');
+    expect(xml).toContain(LABELS.imageUnavailable);
+  });
+});
+
+describe("student print layout", () => {
+  const facultyPageSetup = (profile: FacultyFormat | null) => pageSetupOf(profile, "preview");
+  const rule = (name: string, value: FacultyRule["value"], label = name): FacultyRule => ({
+    ruleId: "demo--" + name,
+    label,
+    value,
+    category: "print",
+    status: "verified",
+  });
+  const profile = (...rules: FacultyRule[]): FacultyFormat => ({
+    profileId: "demo",
+    packageVersion: "1",
+    font: "Arial & Co, Serif",
+    size: 11,
+    spacing: 1.25,
+    citationStyle: null,
+    titlePageTemplateId: null,
+    declarationId: null,
+    rules,
+  });
+  const start = rule("page-number-start-at-intro", true);
+  const section = rule("section-surgery-rules", {
+    frontMatter: { numbering: "roman" },
+    mainMatter: { numbering: "decimal", startAt: 1 },
+  });
+  const heading = (n: number, text: string, level: 1 | 2 | 3 = 1) => ({
+    type: "heading" as const,
+    level,
+    id: id(n),
+    children: [t(text)],
+  });
+  const br = (n: number) => ({ type: "pageBreak", id: id(n) }) as const;
+  const print = (faculty: FacultyFormat | null, nodes: CanonicalDocumentV4["nodes"]) => {
+    const model = buildExportModel({ schemaVersion: 4, sources: [], nodes }, LABELS);
+    return entries(renderDocx(model, COVER, facultyPageSetup(faculty)));
+  };
+
+  it("uses only verified rules for this profile, with a conservative fallback", () => {
+    const page = facultyPageSetup(
+      profile(
+        { ...start, status: "unverified" },
+        { ...section, ruleId: "foreign--section-surgery-rules" },
+        rule("margins", { left: 3, top: 2, right: -1, bottom: 3 }),
+        rule("page-numbers", true),
+      ),
+    );
+    expect(page.layout).toMatchObject({
+      numberStart: "body",
+      romanFront: false,
+      numberPosition: "center",
+    });
+    expect(page.margins).toBeUndefined();
+    expect(facultyPageSetup(null).layout).toMatchObject({
+      numberStart: "body",
+    });
+    expect(facultyPageSetup(null).text).toMatchObject({ halfPoints: 24, line: 360 });
+    expect(print(null, [heading(1, "Tekst")]).get("word/document.xml")).toContain(
+      'w:fmt="decimal" w:start="1"',
+    );
+    expect(
+      print(profile(rule("page-numbers", true, "Sve se stranice numeriraju")), [
+        heading(1, "Tekst"),
+      ]).get("word/document.xml"),
+    ).toContain('w:fmt="decimal" w:start="2"');
+  });
+
+  it("binds a PAGE field to the real section and applies typography and asymmetric margins", () => {
+    const doc = print(
+      profile(
+        rule("page-numbers", true, "Numeracija od Uvoda, dolje desno"),
+        rule("margins", { left: 3, top: 2, right: 2.5, bottom: 3.5 }),
+      ),
+      [heading(1, "Sažetak"), br(2), heading(3, "1. Uvod"), br(4), heading(5, "Zaključak")],
+    );
+    const xml = doc.get("word/document.xml")!;
+    expect(xml.match(/<w:sectPr>/gu)).toHaveLength(3);
+    expect(xml.match(/<w:footerReference/gu)).toHaveLength(1);
+    expect(xml).toContain('w:top="1134" w:right="1417" w:bottom="1984" w:left="1701"');
+    expect(xml.match(/<w:pageBreakBefore\/>/gu)).toHaveLength(1);
+    expect(xml).not.toContain('w:type="page"');
+    const headings = xml
+      .match(/<w:p>.*?<\/w:p>/gu)
+      ?.filter((part) => part.includes('w:val="Heading1"'));
+    expect(headings?.[1]).toContain(">1. Uvod</w:t>");
+    expect(headings?.[1]?.match(/<w:t /gu)).toHaveLength(1);
+    expect(headings?.[2]).toContain(">2 </w:t>");
+    expect(doc.get("word/styles.xml")).toContain('w:ascii="Arial &amp; Co"');
+    expect(doc.get("word/styles.xml")).toContain('w:sz w:val="22"');
+    expect(doc.get("word/styles.xml")).toContain('w:line="300"');
+    expect(doc.get("word/footer1.xml")).toContain('w:instr="PAGE"');
+    expect(doc.get("word/footer1.xml")).toContain('w:jc w:val="right"');
+    expect(doc.get("[Content_Types].xml")).toContain("/word/footer1.xml");
+    expect(doc.get("word/_rels/document.xml.rels")).toContain('Id="rIdPage"');
+  });
+
+  it("waits for the first qualifying heading, even when Uvod occurs in prose", () => {
+    const nodes = [
+      heading(1, "Uvod u pravo"),
+      heading(2, "Uvod", 3),
+      { type: "paragraph" as const, id: id(3), children: [t("Uvod")] },
+    ];
+    expect(print(profile(start), nodes).has("word/footer1.xml")).toBe(false);
+    const xml = print(profile(section), [
+      ...nodes,
+      heading(4, "II. Introduction", 2),
+      heading(5, "Uvod"),
+    ]).get("word/document.xml")!;
+    expect(xml).toContain('w:fmt="upperRoman" w:start="1"');
+    expect(xml.match(/w:fmt="decimal" w:start="1"/gu)).toHaveLength(1);
+    expect(xml.indexOf("upperRoman")).toBeLessThan(xml.indexOf("II. Introduction"));
+    const first = print(profile(section), [heading(1, "Uvod")]).get("word/document.xml")!;
+    expect(first).not.toContain("upperRoman");
+    expect(first.match(/Uvod/gu)).toHaveLength(1);
+  });
+
+  it("generates linked page references only for body headings below an empty contents title", () => {
+    const xml = print(profile(section), [
+      heading(1, "Sažetak"),
+      br(2),
+      heading(3, "SADRŽAJ"),
+      br(4),
+      heading(5, "Uvod"),
+      heading(6, "Cilj & svrha", 2),
+      br(7),
+      heading(8, "2. Zaključak"),
+    ]).get("word/document.xml")!;
+    expect(xml.match(/PAGEREF /gu)).toHaveLength(3);
+    for (const n of [1, 2, 3]) {
+      expect(xml).toContain(`PAGEREF Ductura${n} \\h`);
+      expect(xml).toContain(`w:anchor="Ductura${n}"`);
+      expect(xml).toContain(`w:bookmarkStart w:id="${n}" w:name="Ductura${n}"`);
+      expect(xml).toContain(`w:bookmarkEnd w:id="${n}"`);
+    }
+    expect(xml).toContain(">1 Uvod</w:t>");
+    expect(xml).toContain(">1.1 Cilj &amp; svrha</w:t>");
+    expect(xml.match(/2\. Zaključak/gu)).toHaveLength(2);
+    expect(xml).not.toContain("2 2. Zaključak");
+    expect(xml).not.toContain(">3 </w:t>");
+  });
+
+  it("leaves an author's own contents alone, even after a manual break", () => {
+    const xml = print(profile(start), [
+      heading(1, "Sadržaj"),
+      br(2),
+      { type: "paragraph", id: id(3), children: [t("Uvod .... 5")] },
+      heading(4, "Uvod"),
+    ]).get("word/document.xml")!;
+    expect(xml).toContain("Uvod .... 5");
+    expect(xml).not.toContain("PAGEREF");
+    expect(xml).not.toContain("w:bookmarkStart");
+  });
+
+  it("does not print an empty final sheet after a trailing separator", () => {
+    const doc = (nodes: CanonicalDocumentV4["nodes"]) =>
+      print(profile(start), nodes).get("word/document.xml");
+    expect(doc([heading(1, "Uvod"), br(2)])).toBe(doc([heading(1, "Uvod")]));
+  });
+
+  it("continues after landscape content and does not add a page at the boundary", () => {
+    const wide = {
+      type: "table" as const,
+      id: id(5),
+      rows: [["A", "B"]],
+      header: true,
+      stripes: false,
+    };
+    const xml = print(profile(start), [
+      heading(1, "Uvod"),
+      br(2),
+      { ...wide, landscape: true },
+      br(3),
+      heading(4, "Rezultati"),
+    ]).get("word/document.xml")!;
+    expect(xml).toContain('w:orient="landscape"');
+    expect(xml.match(/<w:pgNumType/gu)).toHaveLength(3);
+    expect(xml.match(/w:start="1"/gu)).toHaveLength(1);
+    expect(xml).not.toContain("pageBreakBefore");
   });
 });

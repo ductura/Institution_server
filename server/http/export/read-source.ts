@@ -1,4 +1,8 @@
-import type { WithActor } from "../../database/index.ts";
+import {
+  createWorkExportFormatReader,
+  type FacultyFormat,
+  type WithActor,
+} from "../../database/index.ts";
 
 // Materialize the authorization before calling the side-effecting live reader.
 // The owner predicate binds the requested document to this assignment. The
@@ -38,6 +42,7 @@ export type PdfSource =
       title: string;
       institution: string;
       student: string;
+      faculty?: FacultyFormat | null;
     }
   | { status: "unauthorized" | "not_found" | "unavailable" };
 
@@ -48,6 +53,7 @@ export type ReadPdfSource = (
 ) => Promise<PdfSource>;
 
 export function readPdfSource(withActor: WithActor): ReadPdfSource {
+  const readFormat = createWorkExportFormatReader(withActor);
   return async (token, assignment, document) => {
     try {
       const { rows } = await withActor(token, (tx) =>
@@ -67,6 +73,7 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
         return { status: "unavailable" };
       return {
         status: "found",
+        faculty: await readFormat(token, document),
         kind: row.outcome === "submitted" ? "submitted" : "saved",
         hash: row.hash,
         body: row.body,

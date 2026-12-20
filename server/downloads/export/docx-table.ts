@@ -81,27 +81,37 @@ export type ImagePart = {
  * Image: caption above, the picture cropped and sized as a share of the text width, source
  * below. A missing or mismatching attachment prints the "unavailable" line instead.
  */
+export type ImageCache = Map<string, { image: VerifiedImage; rel: number }>;
+
 export function imageXml(
   b: ImageBlock,
   images: ExportImages | undefined,
   textWidthTwips: number,
   parts: ImagePart[],
+  cache: ImageCache,
+  n: number,
 ): string {
   const head = captionPara(b.caption);
   const tail = b.source ? sourcePara(b.source) : "";
-  const image: VerifiedImage | null = verifyImage(images, b.attachmentId, b.attachmentSha256);
+  const key = b.attachmentId + ":" + b.attachmentSha256;
+  const prior = cache.get(key);
+  const image: VerifiedImage | null =
+    prior?.image ?? verifyImage(images, b.attachmentId, b.attachmentSha256);
   if (image === null) return head + sourcePara(b.unavailable) + tail;
   const crop = b.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
   const shownW = image.width * (1 - (crop.left + crop.right) / 100);
   const shownH = image.height * (1 - (crop.top + crop.bottom) / 100);
   const cx = Math.round(((textWidthTwips * b.widthPercent) / 100) * EMU_PER_TWIP);
   const cy = Math.max(1, Math.round((cx * shownH) / shownW));
-  const n = parts.length + 1;
-  parts.push({
-    name: `image${n}.${image.type === "png" ? "png" : "jpg"}`,
-    bytes: image.bytes,
-    type: image.type,
-  });
+  const rel = prior?.rel ?? parts.length + 1;
+  if (!prior) {
+    cache.set(key, { image, rel });
+    parts.push({
+      name: `image${rel}.${image.type === "png" ? "png" : "jpg"}`,
+      bytes: image.bytes,
+      type: image.type,
+    });
+  }
   const src = `<a:srcRect l="${crop.left * 1000}" t="${crop.top * 1000}" r="${crop.right * 1000}" b="${crop.bottom * 1000}"/>`;
   const jc = b.align === "center" ? "center" : b.align === "right" ? "right" : "left";
   const drawing =
@@ -109,7 +119,7 @@ export function imageXml(
     `<wp:docPr id="${n}" name="Image ${n}" descr="${xmlEscape(b.caption)}"/>` +
     `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>` +
     `<pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}"/><pic:cNvPicPr/></pic:nvPicPr>` +
-    `<pic:blipFill><a:blip r:embed="rIdI${n}"/>${src}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:blipFill><a:blip r:embed="rIdI${rel}"/>${src}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
     `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
     `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
   return `${head}<w:p><w:pPr><w:keepNext/><w:jc w:val="${jc}"/></w:pPr><w:r>${drawing}</w:r></w:p>${tail}`;
