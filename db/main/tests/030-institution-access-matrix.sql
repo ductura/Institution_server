@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11090);
+SELECT plan(11093);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -298,6 +298,8 @@ SELECT bag_eq(
         'branding',
         -- PROC-DODATAK-SRV: the add-in link and what it sent; cells in 326-addin-link.sql.
         'addin_link', 'addin_record',
+        -- AI-RAZINE-FAKULTET-SRV: the faculty's AI levels; cells in 421-faculty-ai-level.sql.
+        'ai_level',
         -- NF-S-PRODULJ-SRV: a student's request for a longer deadline; cells in 328-deadline-request.sql.
         'deadline_request',
         -- SRV-STU-PLAN: a student's own plan of steps; cells in 359-student-task-plan.sql.
@@ -543,6 +545,8 @@ SELECT bag_eq(
     -- PROC-DODATAK-SRV: owner only, no policy for ductus_app (326-addin-link.sql).
     'addin_link: addin_link_owner ALL to ductus_identity',
     'addin_record: addin_record_owner ALL to ductus_identity',
+    -- AI-RAZINE-FAKULTET-SRV: owner only, no policy for ductus_app (421-faculty-ai-level.sql).
+    'ai_level: ai_level_owner ALL to ductus_identity',
     -- NF-S-PRODULJ-SRV: owner only, no policy for ductus_app (328-deadline-request.sql).
     'deadline_request: deadline_request_owner ALL to ductus_identity',
     -- SRV-STU-PLAN: owner only, no policy for ductus_app (359-student-task-plan.sql).
@@ -586,6 +590,8 @@ SELECT bag_eq(
         -- PROC-DODATAK-SRV: a link changes only pending -> paired -> revoked, a record never (326-addin-link.sql).
         'addin_link: addin_link_guard 27 O', 'addin_link: addin_link_no_truncate 34 O',
         'addin_record: addin_record_append_only 27 O', 'addin_record: addin_record_no_truncate 34 O',
+        -- AI-RAZINE-FAKULTET-SRV: a level keeps its mapping and is never deleted (421-faculty-ai-level.sql).
+        'ai_level: ai_level_fixed 27 O', 'ai_level: ai_level_no_truncate 34 O',
         -- NF-S-PRODULJ-SRV: a request leaves pending once; only app.delete_deadline_requests (ductus_retention) removes it, TRUNCATE never (328-deadline-request.sql).
         'deadline_request: deadline_request_guard 27 O', 'deadline_request: deadline_request_no_truncate 34 O',
         -- STU-PRODUZENJE-ZAHTJEV: the trail of every request is written by a trigger, after the insert or the update (344-deadline-extension-request.sql).
@@ -708,6 +714,10 @@ SELECT bag_eq(
      FROM pg_proc p WHERE p.pronamespace = 'institution'::regnamespace $$,
   ARRAY[
     'is_plain_label(p_text text)',
+    -- AI-RAZINE-FAKULTET-SRV: private helpers of the faculty's AI levels (421-faculty-ai-level.sql).
+    'is_level_description(p_text text)', 'is_distinct_set(p_items text[])', 'ai_level_template()',
+    'ai_level_admin_write(OUT institution_id uuid, OUT user_id uuid)',
+    'ai_level_actor(p_roles text[], OUT institution_id uuid, OUT user_id uuid)', 'ai_level_fixed()',
     'require_actor(OUT user_id uuid, OUT institution_id uuid)',
     'actor_has_role(p_role text) definer app',
     'actor_course_role(p_course_id uuid) definer app',
@@ -1731,6 +1741,26 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.assistant_match_explain(text,text,uuid,text)', 'app.assistant_match_explanations(text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: only the web role (and the owner) execute the explanation RPCs');
+-- 1c4b. IZVJ-UKLONI-IZVOR-SRV: a teacher's exclusion of an item of the report and
+-- its restoration (evidence.report_exclusion, report_exclusion_restore) only
+-- through the RPCs; the cells per actor are in 420-report-exclusion.sql.
+SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_evidence'::regrole
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_roles r WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin AND r.rolname <> 'ductus_evidence'
+        AND has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+    AND NOT has_table_privilege('public', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  'IZVJ-UKLONI-IZVOR-SRV: ' || t.name || ' has forced RLS, the evidence owner and no privilege for another role')
+  FROM (VALUES ('report_exclusion'), ('report_exclusion_restore')) AS t (name)
+  JOIN pg_class c ON c.oid = ('evidence.' || t.name)::regclass;
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)',
+       'app.restore_to_report(text,uuid,text)', 'app.report_exclusions(text)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
+  'IZVJ-UKLONI-IZVOR-SRV: only the web role (and the owner) execute the exclusion RPCs');
 -- 1c5. SRV-1111: the thresholds of a faculty per kind of origin
 -- (institution.origin_threshold, audit.origin_threshold_event) only through the
 -- RPCs; the web role executes only them, and the cells per actor are in
@@ -5641,6 +5671,10 @@ INSERT INTO rpc_elsewhere VALUES
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
   -- states and the trail are in 397-teacher-second-factor-setting.sql.
   ('app.teacher_second_factor_read()'), ('app.teacher_second_factor_put(boolean)'),
+  -- AI-RAZINE-FAKULTET-SRV: the administrator, the teacher's read, every refused account,
+  -- the template and the trail are in 421-faculty-ai-level.sql.
+  ('app.ai_levels()'), ('app.ai_level_create(text,text,text,text,text,text,text[],boolean,boolean,boolean)'),
+  ('app.ai_level_rename(text,text,text,text,text)'), ('app.ai_level_retire(text)'),
   ('app.my_institution_onboarding(integer)'),
   -- SRV-DOPUSTENJE-INFRA: the operator, every grant and log case and the holder's check are in
   -- 334-infrastructure-permission.sql; the refusals of every other account are above.
@@ -5691,6 +5725,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
   ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
+  -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
+  ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
+  ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
   ('app.assistant_match_explain(text,text,uuid,text)'),
   ('app.assistant_match_explanations(text)'), ('app.assistant_match_read(text)'),
   ('app.assistant_match_record(text,text,uuid,integer)'), ('app.assistant_match_responses(text)'),
