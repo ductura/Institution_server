@@ -406,6 +406,12 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 422,
   },
+  // PASTE-IZVOR-SRV: the same commit on the paste source path, the same answers.
+  "evidence.commit-paste.post": {
+    path: "/api/v1/evidence/commit/paste",
+    body: () => ({}),
+    live: 422,
+  },
   "evidence.replay.post": {
     path: "/api/v1/evidence/replay",
     body: () => ({ documentId: randomUUID(), from: 0 }),
@@ -5650,6 +5656,8 @@ const FACTORIES = [
   "createTotpRoutesFor",
   "createEvidenceCommitRouteFor",
   // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
+  "createEvidenceCommitRouteFor",
+  // PASTE-IZVOR-SRV: and once more, for evidence.commit-paste.post.
   "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",

@@ -94,6 +94,13 @@ export type EvidenceCommitDependencies = {
    * before storage, as evidence.commit.post always has.
    */
   acceptV4?: boolean;
+  /**
+   * PASTE-IZVOR-SRV: true only for evidence.commit-paste.post, which with
+   * acceptV4 also accepts the source of a paste (docs/contracts/paste-source-v1.md):
+   * a `pasteOrigin` of kind `ductura-document` and a `pasteExternal`. Absent
+   * or false refuses both, as evidence.commit-four.post always has.
+   */
+  acceptPasteSource?: boolean;
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
@@ -250,11 +257,22 @@ export function aiTransferLinksOf(segment: EvidenceSegment): EvidenceAiTransferL
   );
 }
 
-/** Whether every v4 feature of the segment is an AI transfer, the one v4 opens. */
-function isOpenV4(segment: EvidenceSegment): boolean {
-  return segment.events.every(
-    (event) => event.source !== "import" && !Object.hasOwn(event, "pasteOrigin"),
-  );
+/**
+ * Whether every v4 feature of the segment is one the path opens: an AI
+ * transfer on both v4 paths; on evidence.commit-paste.post also the source of
+ * a paste (PASTE-IZVOR-SRV), a Ductura document or the outside. An import, an
+ * AI response or notebook item as a paste origin stay refused everywhere:
+ * they have no binding check or verdict at acceptance yet.
+ */
+function isOpenV4(segment: EvidenceSegment, pasteSource: boolean): boolean {
+  return segment.events.every((event) => {
+    if (event.source === "import") return false;
+    if (event.source !== "paste") return true;
+    if (Object.hasOwn(event, "pasteExternal")) return pasteSource;
+    if (!Object.hasOwn(event, "pasteOrigin")) return true;
+    const origin = (event as { pasteOrigin?: { kind?: unknown } }).pasteOrigin;
+    return pasteSource && origin?.kind === "ductura-document";
+  });
 }
 
 async function prepareAndCommit(
@@ -366,7 +384,15 @@ async function prepareAndCommit(
   // open on evidence.commit-four.post only (acceptV4), and for AI transfer only, whose link the commit RPC checks against its
   // record (20261220490000). An import link and pasteOrigin have no binding
   // check or verdict at acceptance yet, so they stay refused before storage.
-  if (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 && (deps.acceptV4 !== true || !isOpenV4(s))) {
+  // PASTE-IZVOR-SRV: evidence.commit-paste.post opens the source of a paste
+  // as well. Its claim is shape only here; whether a Ductura document held the
+  // text is decided later from the work's immutable revisions (contract
+  // paste-source-v1, "Presuda"), never by refusing the segment (D2, D3).
+  const pasteSource = deps.acceptPasteSource === true;
+  if (
+    s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 &&
+    (deps.acceptV4 !== true || !isOpenV4(s, pasteSource))
+  ) {
     return { status: "invalid" };
   }
   // F4S-07: no segment observed after the server's clock plus the bound.
