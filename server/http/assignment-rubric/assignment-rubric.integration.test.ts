@@ -77,7 +77,7 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
         };
       }
       if (sql.includes("list_assignment_rubric_changes")) {
-        if (role === undefined || id !== ASSIGNMENT) throw refuse("ZD404");
+        if (role === undefined || id !== ASSIGNMENT || role !== params[1]) throw refuse("ZD404");
         const change = {
           id: "00000000-0000-4000-8000-0000000000c1",
           fromVersion: 1,
@@ -204,6 +204,10 @@ describe("assignment rubric statistics and changes (RUBRIKA-STATISTIKA-SRV)", ()
   it("answers the same 404 to the wrong side, a stranger, an unknown and a malformed assignment, 401 without a session", async () => {
     expect((await call("GET", stats, STUDENT)).status).toBe(404);
     expect((await call("GET", stats, STRANGER)).status).toBe(404);
+    // Each record route serves its own side only, with no invented counts for the other.
+    expect((await call("GET", teacherChanges, STUDENT)).status).toBe(404);
+    expect((await call("GET", studentChanges, TEACHER)).status).toBe(404);
+    expect((await call("GET", teacherChanges, STRANGER)).status).toBe(404);
     expect((await call("GET", studentChanges.replace(ASSIGNMENT, OTHER), STUDENT)).status).toBe(
       404,
     );

@@ -4453,7 +4453,7 @@ SELECT is_empty(
        'app.apply_milestone_template_to_work(text)',
        'app.read_assignment_milestones(uuid)', 'app.replace_assignment_milestones(uuid,jsonb)',
        'app.read_assignment_rubric_teacher(uuid)', 'app.read_assignment_rubric_student(uuid)',
-       'app.publish_assignment_rubric(uuid,integer,jsonb)', 'app.assignment_rubric_stats(uuid)', 'app.list_assignment_rubric_changes(uuid)',
+       'app.publish_assignment_rubric(uuid,integer,jsonb)', 'app.assignment_rubric_stats(uuid)', 'app.list_assignment_rubric_changes(uuid,text)',
        'app.read_work_template(text)', 'app.publish_work_template(text,integer,jsonb,jsonb,text)',
        'app.set_assignment_template(uuid,boolean)', 'app.read_assignment_template(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
@@ -5720,7 +5720,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.place_legal_hold(text,text,text)'), ('app.practice_entries(uuid)'), ('app.practice_placements()'),
   ('app.practice_signoffs(uuid)'), ('app.prepare_submission_receipt(uuid,text,text)'),
   ('app.public_receipt_verification(uuid,text)'), ('app.publish_assignment_rubric(uuid,integer,jsonb)'),
-  ('app.assignment_rubric_stats(uuid)'), ('app.list_assignment_rubric_changes(uuid)'),
+  ('app.assignment_rubric_stats(uuid)'), ('app.list_assignment_rubric_changes(uuid,text)'),
   ('app.publish_institution_config(integer,jsonb)'), ('app.publish_milestone_template(integer,boolean,jsonb)'),
   ('app.publish_thesis_form(text,text,text[],boolean)'),
   ('app.publish_work_template(text,integer,jsonb,jsonb,text)'), ('app.qual_material(uuid)'),

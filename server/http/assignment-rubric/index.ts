@@ -60,16 +60,10 @@ export function createAssignmentRubricRoutesFor(
           } else if (contract.id === "teacher.assignment-rubric-stats.get") {
             body = await store.stats(token, assignmentId);
           } else if (contract.id === "teacher.assignment-rubric-changes.get") {
-            const rows = await store.changes(token, assignmentId);
-            body = {
-              changes: rows.map((row) => ({
-                ...row,
-                carriedMarks: row.carriedMarks ?? 0,
-                droppedMarks: row.droppedMarks ?? 0,
-              })),
-            };
+            const rows = await store.changes(token, assignmentId, "teacher");
+            body = { changes: rows };
           } else if (contract.id === "student.assignment-rubric-changes.get") {
-            const rows = await store.changes(token, assignmentId);
+            const rows = await store.changes(token, assignmentId, "student");
             body = {
               changes: rows.map(({ carriedMarks: _c, droppedMarks: _d, ...row }) => row),
             };

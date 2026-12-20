@@ -101,13 +101,17 @@ export function createAssignmentRubric(withActor: WithActor) {
       });
     },
     /** The record of changes, newest first. The counts are null for a student of the assignment. */
-    changes(token: string, assignmentId: string): Promise<RubricChange[]> {
+    changes(
+      token: string,
+      assignmentId: string,
+      side: "teacher" | "student",
+    ): Promise<RubricChange[]> {
       return withActor(token, async (tx) => {
         const { rows } = await tx.query<Omit<RubricChange, "changedAt"> & { changedAt: Date }>(
           `SELECT id, from_version AS "fromVersion", to_version AS "toVersion", changed_at AS "changedAt",
                   added, removed, reworded, carried AS "carriedMarks", dropped AS "droppedMarks"
-             FROM app.list_assignment_rubric_changes($1::uuid)`,
-          [assignmentId],
+             FROM app.list_assignment_rubric_changes($1::uuid, $2::text)`,
+          [assignmentId, side],
         );
         return rows.map((row) => ({ ...row, changedAt: row.changedAt.toISOString() }));
       });

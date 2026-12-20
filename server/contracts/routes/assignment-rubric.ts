@@ -205,7 +205,7 @@ export const teacherAssignmentRubricChangesGet = defineRoute({
   inventory: "app/api/teacher/assignments/[assignmentId]/rubric/changes/route.ts",
   access: "course_teacher",
   summary:
-    "The record of the changes of the rubric of an assignment, newest first, at most 50: from and to version, when, the ids of the criteria added, removed and reworded, and how many marks the replacement carried to the new version (carriedMarks) and how many stayed on the old one because their criterion was removed (droppedMarks). A replacement keeps every mark of a criterion that stays (teacher.assignment-rubric.put does it in one transaction) and tells the students whose work has a published assessment (notifications.rubric-changes.list.get). The record names no one. Only a teacher of the assignment reads it; anyone else reads the same 404.",
+    "The record of the changes of the rubric of an assignment, newest first, at most 50: from and to version, when, the ids of the criteria added, removed and reworded, and how many marks the replacement carried to the new version (carriedMarks) and how many stayed on the old one because their criterion was removed (droppedMarks); both count the marks of every teacher of the assignment, not only the caller's. A replacement keeps every mark of a criterion that stays (teacher.assignment-rubric.put does it in one transaction) and tells the students whose work has a published assessment (notifications.rubric-changes.list.get). The record names no one. Only a teacher of the assignment reads it; a student of it and anyone else read the same 404.",
   request: { params },
   responses: [
     {

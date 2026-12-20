@@ -21,7 +21,7 @@
 --                                      moves), the change is recorded, and the students whose work
 --                                      has a published assessment are notified. A criterion that is
 --                                      gone keeps its marks on the old version; they are not carried.
---   app.list_assignment_rubric_changes the record, newest first, for a teacher (with the counts of
+--   app.list_assignment_rubric_changes the record, newest first, for the side asked (teacher: with the counts of
 --                                      carried and dropped marks) and for a student of the assignment
 --                                      (ids only, no counts, nobody's name).
 --   notification kind rubric_changed   the student owner of a work with a published assessment is
@@ -303,8 +303,10 @@ BEGIN
 END
 $$;
 
--- The record of changes, newest first. The counts of carried and dropped marks are for the teacher.
-CREATE FUNCTION app.list_assignment_rubric_changes(p_assignment_id uuid)
+-- The record of changes, newest first, for one side (p_side: 'teacher' or 'student') the caller is of the
+-- assignment. The counts of carried and dropped marks are for the teacher and count the marks of every
+-- teacher of the assignment (all of them are carried), not only the caller's.
+CREATE FUNCTION app.list_assignment_rubric_changes(p_assignment_id uuid, p_side text)
 RETURNS TABLE (id uuid, from_version integer, to_version integer, changed_at timestamptz,
                added text[], removed text[], reworded text[], carried integer, dropped integer)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -317,7 +319,8 @@ BEGIN
     RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
   END IF;
   v_role := institution.assignment_rubric_role(p_assignment_id);
-  IF v_role IS NULL THEN
+  -- The route names the side it serves: the wrong side reads the same 404 as a stranger.
+  IF p_side NOT IN ('teacher', 'student') OR v_role IS DISTINCT FROM p_side THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
   RETURN QUERY
@@ -365,22 +368,19 @@ $$;
 
 REVOKE ALL ON FUNCTION institution.reject_assignment_rubric_change_record() FROM PUBLIC;
 REVOKE ALL ON FUNCTION app.assignment_rubric_stats(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION app.list_assignment_rubric_changes(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.list_assignment_rubric_changes(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.list_rubric_change_notifications(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.assignment_rubric_stats(uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION app.list_assignment_rubric_changes(uuid) TO ductus_app;
+GRANT EXECUTE ON FUNCTION app.list_assignment_rubric_changes(uuid, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION institution.list_rubric_change_notifications(uuid) TO ductus_app;
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 
 -- migrate:down
-SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
-SET LOCAL ROLE ductus_identity;
-DROP FUNCTION institution.list_rubric_change_notifications(uuid);
-DROP FUNCTION app.list_assignment_rubric_changes(uuid);
-DROP FUNCTION app.assignment_rubric_stats(uuid);
-DROP TABLE institution.assignment_rubric_change;
-DROP FUNCTION institution.reject_assignment_rubric_change_record();
-SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
+-- Forward only, as 20261225210000: publish_assignment_rubric writes to the record and a database with a
+-- notification of the new kind cannot go back. A local database is made again with db:up instead.
+DO $$
+BEGIN
+  RAISE EXCEPTION 'RUBRIKA-STATISTIKA-SRV (rubric_changed) does not go down; recreate the local database';
+END
+$$;

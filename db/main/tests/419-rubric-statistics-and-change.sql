@@ -13,7 +13,7 @@ SELECT ok(NOT has_table_privilege(r, 'institution.assignment_rubric_change', 'SE
   FROM (VALUES ('ductus_app'), ('ductus_worker'), ('public')) AS t(r);
 SELECT ok(NOT has_function_privilege(r, f, 'EXECUTE'), r || ' cannot call ' || f)
   FROM (VALUES ('ductus_worker'), ('public')) AS x(r)
-  CROSS JOIN unnest(ARRAY['app.assignment_rubric_stats(uuid)', 'app.list_assignment_rubric_changes(uuid)',
+  CROSS JOIN unnest(ARRAY['app.assignment_rubric_stats(uuid)', 'app.list_assignment_rubric_changes(uuid,text)',
     'institution.list_rubric_change_notifications(uuid)']) AS f;
 
 CREATE FUNCTION pg_temp.crit(p_id text, p_title text DEFAULT 'Izmišljeni kriterij') RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
@@ -30,10 +30,11 @@ CREATE FUNCTION pg_temp.stats(p_actor text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format($q$ SELECT coalesce(string_agg(rubric_version || ':' || criterion_id || '=' || level_low || '/' || level_middle || '/' || level_high || '/' || works, ' '), 'none')
     FROM app.assignment_rubric_stats(%L::uuid) $q$, pg_temp.id('z1')))
 $$;
-CREATE FUNCTION pg_temp.changes(p_actor text) RETURNS text LANGUAGE sql AS $$
+CREATE FUNCTION pg_temp.changes(p_actor text, p_side text DEFAULT NULL) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format($q$ SELECT coalesce(string_agg(from_version || '>' || to_version || ' +' || array_to_string(added, ',') || ' -' || array_to_string(removed, ',')
     || ' ~' || array_to_string(reworded, ',') || ' c' || coalesce(carried::text, 'x') || ' d' || coalesce(dropped::text, 'x'), ';' ORDER BY to_version), 'none')
-    FROM app.list_assignment_rubric_changes(%L::uuid) $q$, pg_temp.id('z1')))
+    FROM app.list_assignment_rubric_changes(%L::uuid, %L) $q$, pg_temp.id('z1'),
+    coalesce(p_side, CASE WHEN p_actor = 'vesna' THEN 'teacher' ELSE 'student' END)))
 $$;
 
 -- Defaults: six zero rows in order; a first rubric over an unmarked assignment records nothing.
@@ -70,6 +71,9 @@ SELECT is((SELECT string_agg(rubric_version || ':' || criterion_id || '=' || lev
 SELECT is(pg_temp.changes('vesna'), '1>2 +d -c ~a c2 d1', 'the teacher reads the record with counts');
 SELECT is(pg_temp.changes('ana'), '1>2 +d -c ~a cx dx', 'the student reads the record without counts');
 SELECT is(pg_temp.changes('tomo'), 'ZD404: not found', 'a stranger reads nothing');
+SELECT is(pg_temp.changes('ana', 'teacher'), 'ZD404: not found', 'a student asking for the teacher side reads the same 404');
+SELECT is(pg_temp.changes('vesna', 'student'), 'ZD404: not found', 'a teacher asking for the student side reads the same 404');
+SELECT is(pg_temp.changes('vesna', 'other'), 'ZD404: not found', 'an unknown side is the same 404');
 SELECT is(pg_temp.changes('anon'), 'ZD401: not authenticated', 'no session, no record');
 
 -- The notice: the student of the work with a published assessment, nobody else.
