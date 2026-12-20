@@ -26,13 +26,14 @@ CREATE TABLE institution.course_ductura_rollout (
   course_id uuid NOT NULL,
   starts_on date NOT NULL CHECK (starts_on BETWEEN DATE '2000-01-01' AND DATE '2099-12-31'),
   ends_on date CHECK (ends_on BETWEEN DATE '2000-01-01' AND DATE '2099-12-31'),
+  -- No foreign key: a foreign key would make TRUNCATE of faculty_exam_term fail before its
+  -- own guard trigger. set_course_rollout checks the term is a standing one of the institution.
   exam_term_id uuid,
   set_by uuid NOT NULL,
   set_at timestamptz NOT NULL DEFAULT now(),
   withdrawn_by uuid,
   withdrawn_at timestamptz,
   FOREIGN KEY (course_id, institution_id) REFERENCES institution.course (id, institution_id),
-  FOREIGN KEY (exam_term_id, institution_id) REFERENCES institution.faculty_exam_term (id, institution_id),
   FOREIGN KEY (set_by, institution_id) REFERENCES identity.user_account (id, institution_id),
   FOREIGN KEY (withdrawn_by, institution_id) REFERENCES identity.user_account (id, institution_id),
   CHECK (ends_on IS NULL OR ends_on >= starts_on),
@@ -42,8 +43,6 @@ CREATE TABLE institution.course_ductura_rollout (
 CREATE UNIQUE INDEX course_ductura_rollout_standing_idx
   ON institution.course_ductura_rollout (course_id) WHERE withdrawn_at IS NULL;
 CREATE INDEX course_ductura_rollout_institution_idx ON institution.course_ductura_rollout (institution_id);
-CREATE INDEX course_ductura_rollout_term_idx ON institution.course_ductura_rollout (exam_term_id, institution_id)
-  WHERE exam_term_id IS NOT NULL;
 CREATE INDEX course_ductura_rollout_set_by_idx ON institution.course_ductura_rollout (set_by, institution_id);
 CREATE INDEX course_ductura_rollout_withdrawn_by_idx ON institution.course_ductura_rollout (withdrawn_by, institution_id)
   WHERE withdrawn_by IS NOT NULL;
