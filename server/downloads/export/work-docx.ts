@@ -8,7 +8,7 @@ import {
   validateVersionedDocument,
   type CanonicalDocumentV4,
 } from "../../domain/index.ts";
-import { A4_PAGE, renderDocx } from "./docx.ts";
+import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
 import { buildExportModel, type ExportLabels } from "./model.ts";
 
 /** The snapshot of a version stays valid for a day after the version was stored (as the Merlin link, C-16). */
@@ -21,6 +21,8 @@ export type WorkDocxInput = {
   /** When the version was stored, an ISO instant. */
   readonly savedAt: string;
   readonly labels: ExportLabels;
+  /** ED-PAPIR-WORD-SRV: the page of the faculty's rules (pageSetupOf); A4_PAGE when absent. */
+  readonly pageSetup?: PageSetup;
 };
 
 export type WorkDocx =
@@ -52,7 +54,7 @@ export function freezeWorkSnapshot(
     // Always "saved": the kind of a revision changes when it is submitted, and the
     // fingerprint of the same document and versionId must not change with it.
     kind: "saved",
-    pageSetup: A4_PAGE,
+    pageSetup: input.pageSetup ?? A4_PAGE,
     // No name, institution or mentor is read for the cover yet (open item in the PR).
     // Study, place and date are what the student wrote in the document (contract v4 §7).
     cover: {

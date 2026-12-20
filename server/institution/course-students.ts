@@ -173,7 +173,7 @@ const ROSTER_SQL = `WITH roster AS MATERIALIZED (
     CROSS JOIN LATERAL app.assignment_overview(a.assignment_id) overview
     LEFT JOIN LATERAL app.assignment_works(a.assignment_id) w ON w.student_id = overview.student_id
    -- ANON-OCJENJIVANJE-SRV: the named roster leaves out an assignment graded anonymously
-   -- (collaboration.anonymous_grading_hides, 20261226120000); its overview has no names.
+   -- (collaboration.anonymous_grading_hides, 20261226150000); its overview has no names.
    WHERE NOT collaboration.anonymous_grading_hides(a.assignment_id)
 ), activity AS (
   SELECT a.assignment_id, act.student_id, act.document_id, act.last_activity_at, act.graded
@@ -195,7 +195,7 @@ SELECT r.student_id::text AS student_id, r.given_name, r.family_name, r.group_na
  ORDER BY r.student_id, w.assignment_id`;
 
 // ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
-// (collaboration.anonymous_grading_hides, 20261226120000) the names are null, as for an
+// (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
 // account without a name pair, so every reader below already handles them.
 const OVERVIEW_SQL = `SELECT o.student_id::text AS student_id,
        CASE WHEN m.hidden THEN NULL ELSE o.given_name END AS given_name,

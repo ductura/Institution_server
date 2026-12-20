@@ -1,5 +1,5 @@
 // ANON-OCJENJIVANJE-SRV: the database port of anonymous grading of one assignment
-// (20261226120000: collaboration.anonymous_grading_state, set_anonymous_grading,
+// (20261226150000: collaboration.anonymous_grading_state, set_anonymous_grading,
 // reveal_anonymous_grading). One withActor transaction over one RPC, which decides who may:
 // the course teacher sets and reveals, a teacher of the course or of one of its seminar groups
 // reads (ZD403 otherwise, the same for an unknown assignment). ZD401 is unauthenticated, ZD422
