@@ -1125,6 +1125,11 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  "work.imports.studio.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/studio`,
+    body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
+    live: 404,
+  },
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
@@ -3728,6 +3733,12 @@ const SESSION_ROUTES = {
   "student.text-notes.get": {
     method: "GET",
     path: "/api/v1/student/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.imports.studio.get": {
+    method: "GET",
+    path: `/api/v1/works/izmisljeni-rad-0001/imports/studio/blocks/blk_${"0".repeat(32)}`,
     body: () => undefined,
     live: 404,
   },

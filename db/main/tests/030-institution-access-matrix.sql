@@ -5957,6 +5957,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-V21-REVIEWEDAT: cells in 201-comment-delay-bank.sql.
   ('collaboration.get_work_review_v2(text)'),
   ('collaboration.get_work_self_note(text)'), ('collaboration.import_gate(text)'),
+            ('collaboration.confirm_studio_import(text,jsonb)'),
+            ('collaboration.read_studio_import(text,text)'),
+            ('collaboration.studio_receipt_matches(text,uuid,text,text[],timestamp with time zone,text[])'),
   ('collaboration.list_comment_drafts(text)'), ('collaboration.list_comment_templates()'),
   ('collaboration.list_consultation_tasks(text)'),
   ('collaboration.list_direct_edit_record(text)'), ('collaboration.list_revision_requests(text)'),

@@ -426,6 +426,12 @@ const POST_IMPORT: Step = {
   headers: ORIGIN,
   body: { fileBase64: DOCX_BASE64, fileName: "Seminar.docx" },
 };
+const STUDIO_POST: Step = {
+  path: IMPORTS + "/studio",
+  as: "student",
+  headers: ORIGIN,
+  body: example("work.imports.studio.post", "confirmed").body,
+};
 const FIRST_IMPORT = (() => {
   const ids = fakeImportIds(1);
   const prepared = prepareDocxImport({
@@ -4670,6 +4676,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
   "work.imports.preview-images.post": {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-images` },
+  },
+  "work.imports.studio.post": { request: STUDIO_POST },
+  "work.imports.studio.get": {
+    before: [STUDIO_POST],
+    request: {
+      path: IMPORTS + "/studio/blocks/blk_dc5b1e2d5ac3e4426ac482e1426e1b2d",
+      as: "student",
+    },
   },
   "work.imports.get": {
     before: [POST_IMPORT],

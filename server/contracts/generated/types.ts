@@ -4936,6 +4936,20 @@ export type Operations = {
     success: { status: 200; body: { "importId": string; "manifestSha256": string; "source": "import"; "evidenceKind": "imported"; "fileFormat": "docx"; "content": { "schemaVersion": 4; "nodes": ({ "type": "paragraph"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic" | "imported")[] } | { "type": "footnote"; "text": string })[] } | { "type": "heading"; "id": string; "level": 1 | 2 | 3; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic" | "imported")[] })[] } | { "type": "bulletItem"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic" | "imported")[] } | { "type": "footnote"; "text": string })[] } | { "type": "quote"; "id": string; "children": ({ "type": "text"; "text": string; "marks": ("bold" | "italic" | "imported")[] } | { "type": "footnote"; "text": string })[] } | { "type": "table"; "id": string; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[] })[]; "sources": ({  })[] }; "traces": ({ "traceKind": "comment" | "deletion" | "insertion"; "count": number })[]; "omitted": ({ "omittedKind": "comment" | "endnote" | "equation" | "field" | "footnote" | "headerFooter" | "image" | "table" | "textBox"; "count": number })[]; "rawByteLength": number; "fileName": string | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "invalid_document" | "import_not_allowed" | "not_found" | "unavailable";
   };
+  "work.imports.studio.get": {
+    params: { "documentId": string; "blockId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "importId": string; "packageHash": string; "blockId": string; "kind": "text" | "sketch" | "ink" | "model" | "code" | "image"; "hash": string; "exportedAt": string; "importedAt": string; "history": ({ "at": string; "hash": string; "timing": "recorded" | "file-mtime" | "estimated" | "sample" })[] | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "work.imports.studio.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "fileBase64": string; "packageHash": string };
+    success: { status: 200; body: { "importId": string; "packageHash": string; "acceptedIds": (string)[]; "skippedIds": (string)[]; "repeated": boolean }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "invalid_document" | "import_not_allowed" | "not_found" | "unavailable";
+  };
   "work.input-rhythm-setting.get": {
     params: { "documentId": string };
     query: undefined;

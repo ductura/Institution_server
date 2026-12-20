@@ -37,3 +37,6 @@ tools/ispitni-rokovi/fixtures/
 # Written by scripts/raz-model/train.ts (RAZ-3-MODEL): one line of learned weights,
 # the same bytes on every run over the same corpus.
 server/text-analysis/model/weights-v1.json
+
+# Studio snapshots are canonical JSON, hashed byte for byte by the editor.
+server/evidence/fixtures/studio-*.json
