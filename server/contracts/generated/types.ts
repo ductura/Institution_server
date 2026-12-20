@@ -1569,6 +1569,13 @@ export type Operations = {
     success: { status: 200; body: { "notifications": ({ "id": string; "targetId": string; "documentId": string; "comment": string; "revisionDueAt": string | null; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
   };
+  "notifications.rubric-changes.list.get": {
+    params: undefined;
+    query: { "before"?: string };
+    body: undefined;
+    success: { status: 200; body: { "notifications": ({ "id": string; "kind": "rubric_changed"; "targetId": string; "changeId": string; "toVersion": number; "createdAt": string; "readAt": string | null; "archivedAt"?: string | null; "snoozedUntil"?: string | null })[]; "nextBefore": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable";
+  };
   "notifications.snooze.post": {
     params: { "id": string };
     query: undefined;
@@ -2316,6 +2323,13 @@ export type Operations = {
     query: undefined;
     body: undefined;
     success: { status: 200; body: { "wordRange": { "min": number; "max": number | null } | { "min": null; "max": number } | null }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
+  };
+  "student.assignment-rubric-changes.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "changes": ({ "id": string; "fromVersion": number; "toVersion": number; "changedAt": string; "added": (string)[]; "removed": (string)[]; "reworded": (string)[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.assignment-rubric.get": {
@@ -3311,6 +3325,20 @@ export type Operations = {
     body: { "tools": ("formula" | "code" | "chem")[] };
     success: { status: 200; body: { "tools": ("formula" | "code" | "chem")[]; "changedAt": string | null }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-rubric-changes.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "changes": ({ "id": string; "fromVersion": number; "toVersion": number; "changedAt": string; "added": (string)[]; "removed": (string)[]; "reworded": (string)[]; "carriedMarks": number; "droppedMarks": number })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.assignment-rubric-stats.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "version": number; "criteria": ({ "criterionId": string; "levelLow": number; "levelMiddle": number; "levelHigh": number; "works": number })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.assignment-rubric.get": {
     params: { "assignmentId": string };

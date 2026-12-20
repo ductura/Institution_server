@@ -67,6 +67,34 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
         stored.set(id, row);
         return { rows: [row] };
       }
+      if (sql.includes("assignment_rubric_stats")) {
+        allowed("teacher");
+        return {
+          rows: [
+            { version: 1, criterionId: "a", levelLow: 1, levelMiddle: 0, levelHigh: 2, works: 3 },
+            { version: 1, criterionId: "b", levelLow: 0, levelMiddle: 0, levelHigh: 0, works: 0 },
+          ],
+        };
+      }
+      if (sql.includes("list_assignment_rubric_changes")) {
+        if (role === undefined || id !== ASSIGNMENT) throw refuse("ZD404");
+        const change = {
+          id: "00000000-0000-4000-8000-0000000000c1",
+          fromVersion: 1,
+          toVersion: 2,
+          changedAt: new Date("2026-12-19T10:00:00Z"),
+          added: ["c"],
+          removed: [],
+          reworded: ["a"],
+        };
+        return {
+          rows: [
+            role === "teacher"
+              ? { ...change, carriedMarks: 4, droppedMarks: 1 }
+              : { ...change, carriedMarks: null, droppedMarks: null },
+          ],
+        };
+      }
       if (sql.includes("touch_current_session")) {
         touches += 1;
         return { rows: [{ touched: true }] };
@@ -132,6 +160,60 @@ const put = (
   criteria: unknown[],
   id = ASSIGNMENT,
 ) => call("PUT", teacherUrl(id), token, JSON.stringify({ expectedVersion, criteria }));
+
+describe("assignment rubric statistics and changes (RUBRIKA-STATISTIKA-SRV)", () => {
+  const stats = `/api/v1/teacher/assignments/${ASSIGNMENT}/rubric/stats`;
+  const teacherChanges = `/api/v1/teacher/assignments/${ASSIGNMENT}/rubric/changes`;
+  const studentChanges = `/api/v1/student/assignments/${ASSIGNMENT}/rubric/changes`;
+
+  it("gives the teacher counts per criterion and nothing else", async () => {
+    const answer = await call("GET", stats, TEACHER);
+    expect(answer.status).toBe(200);
+    expect(answer.body).toEqual({
+      version: 1,
+      criteria: [
+        { criterionId: "a", levelLow: 1, levelMiddle: 0, levelHigh: 2, works: 3 },
+        { criterionId: "b", levelLow: 0, levelMiddle: 0, levelHigh: 0, works: 0 },
+      ],
+    });
+  });
+
+  it("gives the teacher the record with the counts and the student the record without them", async () => {
+    const teacher = await call("GET", teacherChanges, TEACHER);
+    expect(teacher.status).toBe(200);
+    expect(teacher.body).toEqual({
+      changes: [
+        {
+          id: "00000000-0000-4000-8000-0000000000c1",
+          fromVersion: 1,
+          toVersion: 2,
+          changedAt: "2026-12-19T10:00:00.000Z",
+          added: ["c"],
+          removed: [],
+          reworded: ["a"],
+          carriedMarks: 4,
+          droppedMarks: 1,
+        },
+      ],
+    });
+    const student = await call("GET", studentChanges, STUDENT);
+    expect(student.status).toBe(200);
+    expect(JSON.stringify(student.body)).not.toMatch(/carried|dropped/u);
+  });
+
+  it("answers the same 404 to the wrong side, a stranger, an unknown and a malformed assignment, 401 without a session", async () => {
+    expect((await call("GET", stats, STUDENT)).status).toBe(404);
+    expect((await call("GET", stats, STRANGER)).status).toBe(404);
+    expect((await call("GET", studentChanges.replace(ASSIGNMENT, OTHER), STUDENT)).status).toBe(
+      404,
+    );
+    expect(
+      (await call("GET", teacherChanges.replace(ASSIGNMENT, "nije-uuid"), TEACHER)).status,
+    ).toBe(404);
+    expect((await call("GET", stats)).status).toBe(401);
+    expect((await call("GET", stats, BROKEN)).status).toBe(503);
+  });
+});
 
 describe("assignment rubric", () => {
   it("defaults to exactly the working criteria of the mentor, in their order", () => {
