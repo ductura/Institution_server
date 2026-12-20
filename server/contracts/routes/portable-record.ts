@@ -2,6 +2,8 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { MUTATION_GUARD } from "./shared.ts";
+
 // SRV-1312 (plan M7.10; D-49, A-07, D-173, D-263 Q24): the portable record
 // of one submission, for the student who submitted it. A deterministic ZIP
 // (stored entries, fixed time and order: the same submission gives the same
@@ -74,4 +76,58 @@ export const studentEvidenceExportGet = defineRoute({
   ],
 });
 
-export const portableRecordRoutes = [studentPortableRecordGet, studentEvidenceExportGet] as const;
+// NF-PORTFELJ (prenosivi-portfelj-procesa, Daniel 8. 12. 2026.): the student's
+// process portfolio across the whole study. The student alone names the works
+// that go in (assignments from student.archive.get) and alone decides whom the
+// file goes to: the server builds it in this answer and keeps nothing, so no
+// teacher or institution read of it exists. Each work is its portable record
+// exactly as student.portable-record.get gives it (the receipt signed with
+// the institution's key), so the package is checked without Ductura.
+/** At most this many works in one portfolio. */
+export const PROCESS_PORTFOLIO_MAX_WORKS = 30;
+const AssignmentId = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
+
+export const studentProcessPortfolioPost = defineRoute({
+  id: "student.process-portfolio.post",
+  method: "POST",
+  path: "/api/v1/student/process-portfolio",
+  inventory: "app/api/student/process-portfolio/route.ts",
+  access: "student_owner",
+  summary:
+    "Build the caller's process portfolio across the whole study from the works the caller names: exactly {assignmentIds}, 1 to 30 distinct lowercase assignment ids (as student.archive.get lists them), at most 2048 bytes, as application/json. The answer is application/zip (portfelj-procesa.zip): manifest.json (format ductura.process-portfolio.v1: per work its record path, submission id, course, academic year, assignment title, kind, submission and signing time, afterDeadline, evidenceRecord, artifactSha256 and receipt digest; and every other file with its size and SHA-256), radovi/NN/prenosivi-zapis.zip (the portable record of the caller's current confirmed submission of each work, byte for byte as student.portable-record.get gives it, in the archive's order), europass.json (format ductura.process-portfolio.europass.v1, one entry per work for the Projects section of a Europass profile), dodatak-diplomi.txt (the same works in lines for a diploma supplement) and procitaj-me.txt (what the package holds, what the signatures do and do not show, how to check it offline). Nothing of a teacher (grade, comment, criteria), no history of the work and no per-change time is included. Nothing is stored: the portfolio exists only in this answer, so no teacher or institution can read it. The same selection gives the same bytes; X-Content-SHA256 is the SHA-256 of the ZIP. A named work that is not the caller's, is unknown, has no confirmed submission or no portable record makes the whole request 404, never a shorter portfolio.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 2048,
+    body: closed({
+      assignmentIds: Type.Array(AssignmentId, {
+        minItems: 1,
+        maxItems: PROCESS_PORTFOLIO_MAX_WORKS,
+      }),
+      // A repeated id is the route's 422 invalid_input (uniqueItems is not in the generated validator).
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "ZIP bytes (application/zip); the contract format has no binary body",
+      headers: ["content-disposition", "cache-control", "x-content-sha256"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const portableRecordRoutes = [
+  studentPortableRecordGet,
+  studentEvidenceExportGet,
+  studentProcessPortfolioPost,
+] as const;
