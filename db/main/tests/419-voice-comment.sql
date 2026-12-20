@@ -181,18 +181,34 @@ SELECT collaboration.delete_voice_comments('doc-a', pg_temp.id('fak_a'));
 RESET ROLE;
 SELECT is((SELECT count(*) FROM collaboration.voice_comment WHERE document_id = 'doc-a'), 0::bigint, 'after the retention delete no recording of the document is left');
 
--- 9. The retention sweep finds recordings of a work that is gone.
-SET LOCAL ROLE ductus_identity;
-INSERT INTO collaboration.voice_comment (institution_id, document_id, assignment_id, owner_id, author_id, anchor, audio, media_type, duration_ms, sha256)
-VALUES (pg_temp.id('fak_a'), 'doc-gone', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('vesna'),
-        '{"nodeId":"0f0e0d0c-0b0a-4000-8000-000000000001","quote":"x","prefix":"","suffix":"","startHint":0,"endHint":1}',
-        decode('1a45dfa3' || repeat('ab', 16), 'hex'), 'audio/webm', 1000, sha256(decode('1a45dfa3' || repeat('ab', 16), 'hex')));
-RESET ROLE;
-SET LOCAL ROLE ductus_retention;
-SELECT collaboration.purge_orphan_work_data();
-RESET ROLE;
-SELECT is((SELECT count(*) FROM collaboration.voice_comment WHERE document_id = 'doc-gone'), 0::bigint,
-  'the retention sweep removes the recordings of a document that no longer exists');
+-- 9. The retention sweep: recordings of a work that is gone are found, counted and removed,
+-- unless a legal hold lies on the student or the assignment of the recording.
+CREATE FUNCTION pg_temp.put_gone(p_document text, p_assignment text, p_owner text) RETURNS void LANGUAGE plpgsql AS $f$
+BEGIN
+  SET LOCAL ROLE ductus_identity;
+  INSERT INTO collaboration.voice_comment (institution_id, document_id, assignment_id, owner_id, author_id, anchor, audio, media_type, duration_ms, sha256)
+  VALUES (pg_temp.id('fak_a'), p_document, pg_temp.id(p_assignment), pg_temp.id(p_owner), pg_temp.id('vesna'),
+          '{"nodeId":"0f0e0d0c-0b0a-4000-8000-000000000001","quote":"x","prefix":"","suffix":"","startHint":0,"endHint":1}',
+          decode('1a45dfa3' || repeat('ab', 16), 'hex'), 'audio/webm', 1000, sha256(decode('1a45dfa3' || repeat('ab', 16), 'hex')));
+  RESET ROLE;
+END
+$f$;
+SELECT pg_temp.put_gone('doc-gone', 'z1', 'ana');
+SELECT pg_temp.put_gone('doc-held-student', 'z1', 'dora');
+SELECT pg_temp.put_gone('doc-held-assignment', 'z2', 'nina');
+INSERT INTO evidence.legal_hold (institution_id, subject_type, subject_id, case_reference, placed_by)
+VALUES (pg_temp.id('fak_a'), 'student', pg_temp.id('dora')::text, 'Predmet 2/2026', pg_temp.id('iva')),
+       (pg_temp.id('fak_a'), 'assignment', pg_temp.id('z2')::text, 'Predmet 3/2026', pg_temp.id('iva'));
+SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$), '1',
+  'the sweep counts and removes the recording of the free gone work only');
+SELECT is((SELECT string_agg(document_id, ',' ORDER BY document_id) FROM collaboration.voice_comment),
+  'doc-held-assignment,doc-held-student',
+  'recordings under a hold on their student or their assignment stay');
+UPDATE evidence.legal_hold SET released_at = now(), release_request_ref = 'Zahtjev 9/2026', release_reason = 'Predmet zatvoren.'
+ WHERE released_at IS NULL;
+SELECT is(pg_temp.ask_as('ductus_retention', 'anon', $$ SELECT collaboration.purge_orphan_work_data()::text $$), '2',
+  'with the holds released the two recordings go and are counted');
+SELECT is((SELECT count(*) FROM collaboration.voice_comment), 0::bigint, 'and nothing of them is left');
 
 SELECT * FROM finish();
 ROLLBACK;

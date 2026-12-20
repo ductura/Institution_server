@@ -326,7 +326,9 @@ BEGIN
               UNION SELECT rn.owner_id FROM collaboration.reading_note rn
                WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id
               UNION SELECT wa.owner_id FROM collaboration.work_agreement wa
-               WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id) o (student_id)
+               WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id
+              UNION SELECT vc.owner_id FROM collaboration.voice_comment vc
+               WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
     ) OR EXISTS (
       SELECT 1
@@ -387,7 +389,9 @@ BEGIN
               UNION SELECT rn.assignment_id FROM collaboration.reading_note rn
                WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id
               UNION SELECT wa.assignment_id FROM collaboration.work_agreement wa
-               WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id) a (assignment_id)
+               WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id
+              UNION SELECT vc.assignment_id FROM collaboration.voice_comment vc
+               WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
     );
     v_rows := v_rows
@@ -466,7 +470,9 @@ BEGIN
       + (SELECT count(*) FROM collaboration.reading_note rn
           WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.work_agreement wa
-          WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id);
+          WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.voice_comment vc
+          WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id);
     -- NF-S-PRODULJ-OBAV: the deadline requests of the work go with it (app.delete_deadline_requests,
     -- D-12): those of each student and assignment its rows carry, in its institution, unless that
     -- student still has a work in that assignment (then the requests belong to the live work).
@@ -530,7 +536,9 @@ BEGIN
               UNION SELECT rn.assignment_id, rn.owner_id FROM collaboration.reading_note rn
                WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id
               UNION SELECT wa.assignment_id, wa.owner_id FROM collaboration.work_agreement wa
-               WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id) o (assignment_id, student_id)
+               WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id
+              UNION SELECT vc.assignment_id, vc.owner_id FROM collaboration.voice_comment vc
+               WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id) o (assignment_id, student_id)
         JOIN institution.assignment s ON s.id = o.assignment_id AND s.institution_id = w.institution_id
        WHERE NOT app.student_assignment_has_work(o.assignment_id, o.student_id)
     LOOP
