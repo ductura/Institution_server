@@ -56,9 +56,9 @@ $$;
 
 -- 0. Grants: the helper is the owner's alone; the web role starts and reads.
 SELECT ok(NOT has_function_privilege('ductus_app',
-            'institution.conversation_context_member(uuid,uuid,uuid,uuid,uuid)', 'EXECUTE')
+            'institution.conversation_context_member(uuid,uuid,uuid,uuid)', 'EXECUTE')
           AND NOT has_function_privilege('public',
-            'institution.conversation_context_member(uuid,uuid,uuid,uuid,uuid)', 'EXECUTE'),
+            'institution.conversation_context_member(uuid,uuid,uuid,uuid)', 'EXECUTE'),
   'the web role cannot ask the helper itself');
 SELECT ok(has_function_privilege('ductus_app', 'institution.start_conversation(uuid[],text,text,uuid,text)', 'EXECUTE')
           AND NOT has_function_privilege('public', 'institution.start_conversation(uuid[],text,text,uuid,text)', 'EXECUTE'),
@@ -66,7 +66,7 @@ SELECT ok(has_function_privilege('ductus_app', 'institution.start_conversation(u
 SELECT ok(has_function_privilege('ductus_app', 'institution.my_conversation_contexts(uuid[])', 'EXECUTE')
           AND NOT has_function_privilege('public', 'institution.my_conversation_contexts(uuid[])', 'EXECUTE'),
   'only the web role reads the contexts');
-SELECT is(pg_temp.code(pg_temp.ask('ana', $$ SELECT institution.conversation_context_member({ana}, {fak_a}, {k1}, NULL, NULL)::text $$)),
+SELECT is(pg_temp.code(pg_temp.ask('ana', $$ SELECT institution.conversation_context_member({ana}, {k1}, NULL, NULL)::text $$)),
   '42501', 'calling the helper as the web role is refused');
 SELECT is(pg_temp.counts(), '0/0/0', 'nothing yet');
 

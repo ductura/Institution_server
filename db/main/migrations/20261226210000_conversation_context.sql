@@ -74,32 +74,34 @@ CREATE UNIQUE INDEX conversation_direct_pair_idx ON institution.conversation
   (institution_id, direct_low, direct_high, context_course_id, context_work_id) NULLS NOT DISTINCT
   WHERE kind = 'direct';
 
--- Has p_user a relation to the context: p_course_id of p_institution, or the work of p_assignment_id
--- whose student is p_principal (from collaboration.document_scope). Both null is false. Not callable
--- by the application: the definer start_conversation passes the institution of the session.
-CREATE FUNCTION institution.conversation_context_member(p_user uuid, p_institution uuid,
-                                                        p_course_id uuid, p_assignment_id uuid,
-                                                        p_principal uuid)
+-- Has p_user a relation to the context: p_course_id, or the work of p_assignment_id whose student is
+-- p_principal (from collaboration.document_scope). The institution is p_user's own, read from the
+-- account, never a parameter (033, U1): a course or assignment of another institution is false.
+-- Both null is false. Not callable by the application.
+CREATE FUNCTION institution.conversation_context_member(p_user uuid, p_course_id uuid,
+                                                        p_assignment_id uuid, p_principal uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT CASE
     WHEN p_course_id IS NOT NULL THEN
-      EXISTS (SELECT 1 FROM institution.course c
-               WHERE c.id = p_course_id AND c.institution_id = p_institution)
+      EXISTS (SELECT 1 FROM institution.course c JOIN identity.user_account u
+                ON u.id = p_user AND u.institution_id = c.institution_id
+               WHERE c.id = p_course_id)
       AND (EXISTS (SELECT 1 FROM institution.course_member m
-                    WHERE m.course_id = p_course_id AND m.institution_id = p_institution
-                      AND m.user_id = p_user AND m.role = 'student' AND m.member_to IS NULL)
+                    WHERE m.course_id = p_course_id AND m.user_id = p_user
+                      AND m.role = 'student' AND m.member_to IS NULL)
            OR coalesce(institution.is_course_team_member(p_user, p_course_id), false))
     WHEN p_assignment_id IS NOT NULL AND p_principal IS NOT NULL THEN
-      EXISTS (SELECT 1 FROM institution.assignment a
-               WHERE a.id = p_assignment_id AND a.institution_id = p_institution)
+      EXISTS (SELECT 1 FROM institution.assignment a JOIN identity.user_account u
+                ON u.id = p_user AND u.institution_id = a.institution_id
+               WHERE a.id = p_assignment_id)
       AND (p_user = p_principal
            OR institution.work_relation(p_user, p_assignment_id) IS NOT DISTINCT FROM 'teacher')
     ELSE false
   END
 $$;
-REVOKE ALL ON FUNCTION institution.conversation_context_member(uuid, uuid, uuid, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.conversation_context_member(uuid, uuid, uuid, uuid) FROM PUBLIC;
 
 -- The body of 20261225310000 with the context (see the head).
 CREATE FUNCTION institution.start_conversation(p_participants uuid[], p_title text, p_body text,
@@ -156,8 +158,7 @@ BEGIN
   END IF;
   IF p_course_id IS NOT NULL OR p_work_id IS NOT NULL THEN
     SELECT count(*) INTO v_related FROM unnest(array_append(v_others, v_user)) o (id)
-     WHERE institution.conversation_context_member(o.id, v_institution, p_course_id, v_assignment,
-                                                   v_principal);
+     WHERE institution.conversation_context_member(o.id, p_course_id, v_assignment, v_principal);
   END IF;
   IF cardinality(v_others) = 1 AND p_title IS NULL THEN
     v_existing := EXISTS (SELECT 1 FROM institution.conversation c

@@ -1285,7 +1285,7 @@ SELECT bag_eq(
     -- POST-SRV-PORUKE-POSTAVKE: who may start a conversation, by messages.allow_from (405-conversation-allow-from.sql).
     'conversation_opening_allowed(p_sender uuid, p_recipient uuid)',
     -- PAR-POR-KONTEKST-SRV: the course or work a conversation is about (412-conversation-context.sql).
-    'conversation_context_member(p_user uuid, p_institution uuid, p_course_id uuid, p_assignment_id uuid, p_principal uuid)',
+    'conversation_context_member(p_user uuid, p_course_id uuid, p_assignment_id uuid, p_principal uuid)',
     'start_conversation(p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'my_conversation_contexts(p_conversation_ids uuid[]) definer app',
     -- NF-S-ROK-BRISANJA-SRV: the notifications of a work's coming deletion (354-retention-warning.sql).
