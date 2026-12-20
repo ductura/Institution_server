@@ -32,6 +32,15 @@ import { CODE_POINT, END } from "./teacher.ts";
 // other members while it holds (a state; the words belong to the front), and the first message of
 // a day to them shows their note after it, in awayNotices of the messages page: at most once a day
 // per away member and conversation, never to the away person themselves. Both are optional fields.
+//
+// PAR-POR-KONTEKST-SRV (proposal of Studentska 20 Dec 2026; migration 20261226210000): a
+// conversation may name what it is about when it starts, a course or a work, as the optional field
+// context. Every member, the caller included, must have a relation to it (C-23): a course through
+// an open student membership or its teaching team, a work as its own student or a teacher of it.
+// Otherwise, and for a course or work that is unknown or of another institution, the answer is the
+// same 404 as for an unknown account (as with messages.allow_from) and nothing is written. The
+// context never changes and carries no access of its own; a direct conversation is one per pair
+// and context.
 
 export const MESSAGE_BODY_MAX = 4000;
 export const CONVERSATION_TITLE_MAX = 120;
@@ -53,6 +62,12 @@ const nullable = <T extends Parameters<typeof Type.Union>[0][number]>(schema: T)
 // A text without NUL and without a lone surrogate (PostgreSQL refuses both); every other refused
 // character is the database's 422.
 const PLAIN_TEXT = `^(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF])+${END}`;
+
+/** What a conversation is about: a course, or a work (the id of its document, as the work routes). */
+export const ConversationContext = Type.Union([
+  closed({ kind: Type.Literal("course"), courseId: LowerUuid }),
+  closed({ kind: Type.Literal("work"), workId: Type.String({ minLength: 1, maxLength: 256 }) }),
+]);
 
 /** One message of a conversation. */
 export const ConversationMessage = closed({
@@ -88,6 +103,8 @@ export const Conversation = closed({
   archived: Type.Optional(Type.Boolean()),
   /** The other members whose away period holds now (profile.away.put); never the caller. */
   awayMemberIds: Type.Optional(Type.Array(LowerUuid, { maxItems: CONVERSATION_MEMBERS_MAX - 1 })),
+  /** What it is about, fixed when it started; null when it names nothing. */
+  context: Type.Optional(nullable(ConversationContext)),
 });
 
 /** The note of an away member, shown after the message that brought it (once a day). */
@@ -154,6 +171,11 @@ export const ConversationInput = closed({
   ),
   /** The first message. */
   body: MessageBody,
+  /**
+   * What it is about: a course or a work every member (the caller included) has a relation to;
+   * absent or null names nothing. A direct conversation is one per pair and context.
+   */
+  context: Type.Optional(nullable(ConversationContext)),
 });
 
 export const ConversationMessageInput = closed({ body: MessageBody });

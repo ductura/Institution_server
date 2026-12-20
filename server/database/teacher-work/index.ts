@@ -29,8 +29,27 @@ export type TeacherWork = {
   get(token: string, documentId: string): Promise<TeacherWorkOutcome>;
 };
 
-const SQL =
-  "SELECT document_id, student_id::text AS student_id, given_name, family_name, assignment_id::text AS assignment_id, state, prev_document_id, next_document_id FROM app.teacher_work_get($1)";
+// ANON-OCJENJIVANJE-SRV: while the work's assignment is graded anonymously
+// (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
+// account without a name pair, so studentName is null in the header of the work the teacher
+// opens. Only the assistant's masking of personal names keeps them (anonymousGrading
+// "keep"): it needs the name to hide it from the provider and never shows it.
+const COLUMNS = (given: string, family: string) =>
+  "SELECT w.document_id, w.student_id::text AS student_id, " +
+  `${given} AS given_name, ${family} AS family_name, ` +
+  "w.assignment_id::text AS assignment_id, w.state, w.prev_document_id, w.next_document_id " +
+  "FROM app.teacher_work_get($1) w";
+const HIDES = "collaboration.anonymous_grading_hides(w.assignment_id)";
+const SQL_HIDE = COLUMNS(
+  `CASE WHEN ${HIDES} THEN NULL ELSE w.given_name END`,
+  `CASE WHEN ${HIDES} THEN NULL ELSE w.family_name END`,
+);
+const SQL_KEEP = COLUMNS("w.given_name", "w.family_name");
+
+export type TeacherWorkOptions = {
+  /** "hide" (default): no name while graded anonymously; "keep": the name always. */
+  readonly anonymousGrading?: "hide" | "keep";
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Thrown inside the transaction for a row of an unexpected shape. */
@@ -82,12 +101,16 @@ function toWork(row: Record<string, unknown>): TeacherWorkRead {
   };
 }
 
-export function createTeacherWork(withActor: WithActor): TeacherWork {
+export function createTeacherWork(
+  withActor: WithActor,
+  options: TeacherWorkOptions = {},
+): TeacherWork {
+  const sql = options.anonymousGrading === "keep" ? SQL_KEEP : SQL_HIDE;
   return {
     async get(token, documentId) {
       try {
         return await withActor(token, async (tx): Promise<TeacherWorkOutcome> => {
-          const rows = (await tx.query<Record<string, unknown>>(SQL, [documentId])).rows;
+          const rows = (await tx.query<Record<string, unknown>>(sql, [documentId])).rows;
           if (rows.length === 0) return { status: "not_found" };
           if (rows.length !== 1) throw new Malformed();
           const work = toWork(rows[0]!);

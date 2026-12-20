@@ -63,6 +63,7 @@ import { PEER_REVIEW_HANDLERS } from "./peer-review-routes.ts";
 import { QUALITATIVE_CODES_HANDLERS } from "./qualitative-codes-routes.ts";
 import { AI_TRANSFER_HANDLERS } from "./ai-transfer-routes.ts";
 import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
+import { REPORT_EXCLUSION_HANDLERS } from "./report-exclusion-routes.ts";
 import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
@@ -80,6 +81,7 @@ import { MILESTONE_TEMPLATE_HANDLERS } from "./milestone-template-routes.ts";
 import { WORK_TEMPLATE_HANDLERS } from "./work-template-routes.ts";
 import { ASSIGNMENT_TEMPLATE_HANDLERS } from "./assignment-template-routes.ts";
 import { ASSIGNMENT_TITLE_PAGE_HANDLERS } from "./assignment-title-page-routes.ts";
+import { ANONYMOUS_GRADING_HANDLERS } from "./anonymous-grading-routes.ts";
 import { FORMAT_RULES_HANDLERS } from "./format-rules-routes.ts";
 import { RETURN_FOR_REVISION_HANDLERS } from "./return-for-revision-routes.ts";
 import { SUBMISSION_WITHDRAWAL_HANDLERS } from "./submission-withdrawal-routes.ts";
@@ -95,6 +97,7 @@ import { CONVERSATION_HANDLERS } from "./conversations-routes.ts";
 import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
 import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
+import { RUBRIC_CHANGE_NOTIFICATION_HANDLERS } from "./rubric-change-notification-routes.ts";
 import { INSTITUTION_ANNOUNCEMENT_HANDLERS } from "./institution-announcement-routes.ts";
 import { NOTIFICATION_DIGEST_HANDLERS } from "./notification-digest-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
@@ -136,6 +139,7 @@ import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
 import { MY_DATA_EXPORT_HANDLERS } from "./my-data-export-routes.ts";
+import { COURSE_ROLLOUT_HANDLERS } from "./course-rollout-routes.ts";
 import { FACULTY_EXAM_TERM_HANDLERS } from "./faculty-exam-term-routes.ts";
 import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposal-routes.ts";
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
@@ -283,6 +287,7 @@ export const DEV_HANDLERS: Handlers = {
   ...EVENT_EXPLANATION_HANDLERS,
   ...ORIGIN_HANDLERS,
   ...ASSISTANT_MATCH_HANDLERS,
+  ...REPORT_EXCLUSION_HANDLERS,
   ...AI_TRANSFER_HANDLERS,
   ...INPUT_RHYTHM_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
@@ -301,6 +306,7 @@ export const DEV_HANDLERS: Handlers = {
   ...WORK_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TEMPLATE_HANDLERS,
   ...ASSIGNMENT_TITLE_PAGE_HANDLERS,
+  ...ANONYMOUS_GRADING_HANDLERS,
   ...FORMAT_RULES_HANDLERS,
   ...RETURN_FOR_REVISION_HANDLERS,
   ...SUBMISSION_WITHDRAWAL_HANDLERS,
@@ -316,6 +322,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSESSMENT_OBJECTION_HANDLERS,
   ...RETENTION_WARNING_HANDLERS,
   ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
+  ...RUBRIC_CHANGE_NOTIFICATION_HANDLERS,
   ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
   ...NOTIFICATION_DIGEST_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,
@@ -362,6 +369,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,
   ...FACULTY_EXAM_TERM_HANDLERS,
+  ...COURSE_ROLLOUT_HANDLERS,
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
   ...TEACHER_SECOND_FACTOR_HANDLERS,

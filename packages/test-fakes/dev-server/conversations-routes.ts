@@ -6,9 +6,12 @@
 // The real rules and bounds are in migration 20261223330000. POST-SRV-PORUKE-UTISAJ: a member mutes
 // (eight hours, a week, always; null unmutes) and archives (false takes back) a conversation for
 // themselves; while the mute holds the member is not told of a new message (migration 20261225290000).
+// PAR-POR-KONTEKST-SRV: a conversation may name the course or work it is about; every member must
+// be a student or teacher of the course, or the work's student or a teacher of its course, else 404
+// as an unknown account. A direct conversation is one per pair and context (migration 20261226210000).
 import type { Handlers } from "./server.ts";
 import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
-import { IDS, type State } from "./state.ts";
+import { courseOfWork, courseTeachers, type Course, IDS, type State } from "./state.ts";
 
 const PAGE = 50;
 const MEMBERS_MAX = 100;
@@ -25,8 +28,10 @@ type Message = {
   body: string;
   createdAt: string;
 };
+type Context = { kind: "course"; courseId: string } | { kind: "work"; workId: string };
 type Conversation = {
   conversationId: string;
+  context: Context | null;
   kind: "direct" | "group";
   title: string | null;
   createdBy: string;
@@ -68,6 +73,7 @@ function storeOf(state: State): Store {
     const at = "2026-12-01T09:00:00.000Z";
     store.conversations.push({
       conversationId: DEMO_CONVERSATION_ID,
+      context: null,
       kind: "direct",
       title: null,
       createdBy: IDS.teacher,
@@ -100,6 +106,26 @@ function storeOf(state: State): Store {
 }
 
 const isMember = (c: Conversation, accountId: string) => c.memberIds.includes(accountId);
+
+const inCourse = (course: Course | undefined, id: string) =>
+  course !== undefined && (course.studentIds.includes(id) || courseTeachers(course).includes(id));
+
+/** Has the account a relation to the context: the course's student or teacher, the work's student or a teacher of it. */
+function relatedTo(state: State, context: Context, id: string): boolean {
+  if (context.kind === "course") {
+    return inCourse(
+      state.courses.find((c) => c.id === context.courseId),
+      id,
+    );
+  }
+  const work = state.works.find((w) => w.documentId === context.workId);
+  if (work === undefined) return false;
+  const course = courseOfWork(state, work);
+  return work.studentId === id || (course !== undefined && courseTeachers(course).includes(id));
+}
+
+const sameContext = (a: Context | null, b: Context | null) =>
+  JSON.stringify(a) === JSON.stringify(b);
 const ownConversation = (state: State, accountId: string, id: string) =>
   storeOf(state).conversations.find((c) => c.conversationId === id && isMember(c, accountId));
 
@@ -130,6 +156,7 @@ const view = (c: Conversation, accountId: string, now: Date) => ({
   createdBy: c.createdBy,
   createdAt: c.createdAt,
   memberIds: c.memberIds,
+  context: c.context,
   lastMessage: c.messages.at(-1) ?? null,
   unreadCount: unreadOf(c, accountId),
   ...settingOf(c, accountId, now),
@@ -241,11 +268,17 @@ export const CONVERSATION_HANDLERS: Handlers = {
     }
     const title = body.title ?? null;
     const memberIds = [account.id, ...others];
+    const context = body.context ?? null;
+    if (context !== null && !memberIds.every((id) => relatedTo(state, context, id)))
+      return { error: "not_found" };
     const existing =
       others.length === 1 && title === null
         ? store.conversations.find(
             (c) =>
-              c.kind === "direct" && isMember(c, account.id) && c.memberIds.includes(others[0]!),
+              c.kind === "direct" &&
+              isMember(c, account.id) &&
+              c.memberIds.includes(others[0]!) &&
+              sameContext(c.context, context),
           )
         : undefined;
     if (existing === undefined) {
@@ -258,6 +291,7 @@ export const CONVERSATION_HANDLERS: Handlers = {
     if (overMessageLimit(state, account.id, now)) return { error: "too_many_attempts" };
     const conversation: Conversation = existing ?? {
       conversationId: hex("c9000000", ++store.counter),
+      context,
       kind: others.length === 1 && title === null ? "direct" : "group",
       title,
       createdBy: account.id,

@@ -1,5 +1,5 @@
 // GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04; D-240): the database port of a
-// teacher's spoken comment on a paragraph (20261225560000). Each call is one
+// teacher's spoken comment on a paragraph (20261226250000). Each call is one
 // withActor transaction over one RPC of schema collaboration; the RPCs decide
 // who may (a teacher of the assignment records, the teachers and the student
 // who owns the work hear, only the author deletes) and nothing here reads or

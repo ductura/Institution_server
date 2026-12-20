@@ -203,7 +203,7 @@ GRANT EXECUTE ON FUNCTION
 TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.delete_voice_comments(text, uuid) TO ductus_retention;
 
--- The retention sweep of 20261225200000, unchanged but for the recordings of a
+-- The retention sweep of 20261226220000, unchanged but for the recordings of a
 -- work: found, held under a legal hold like every other kind, counted and
 -- removed when the work is gone.
 CREATE OR REPLACE FUNCTION collaboration.purge_orphan_work_data() RETURNS bigint
@@ -249,6 +249,7 @@ BEGIN
             UNION SELECT tm.document_id, tm.institution_id FROM collaboration.two_mentor_event tm
             UNION SELECT rn.document_id, rn.institution_id FROM collaboration.reading_note rn
             UNION SELECT wa.document_id, wa.institution_id FROM collaboration.work_agreement wa
+            UNION SELECT ss.document_id, ss.institution_id FROM collaboration.student_studio ss
             UNION SELECT vc.document_id, vc.institution_id FROM collaboration.voice_comment vc) k
       LEFT JOIN LATERAL collaboration.document_scope(k.document_id) d ON true
      WHERE d.institution_id IS DISTINCT FROM k.institution_id
@@ -327,6 +328,8 @@ BEGIN
                WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id
               UNION SELECT wa.owner_id FROM collaboration.work_agreement wa
                WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id
+              UNION SELECT ss.owner_id FROM collaboration.student_studio ss
+               WHERE ss.document_id = w.document_id AND ss.institution_id = w.institution_id
               UNION SELECT vc.owner_id FROM collaboration.voice_comment vc
                WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id) o (student_id)
        WHERE app.is_on_legal_hold('student', o.student_id::text)
@@ -390,6 +393,8 @@ BEGIN
                WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id
               UNION SELECT wa.assignment_id FROM collaboration.work_agreement wa
                WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id
+              UNION SELECT ss.assignment_id FROM collaboration.student_studio ss
+               WHERE ss.document_id = w.document_id AND ss.institution_id = w.institution_id
               UNION SELECT vc.assignment_id FROM collaboration.voice_comment vc
                WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id) a (assignment_id)
        WHERE app.is_on_legal_hold('assignment', a.assignment_id::text)
@@ -471,6 +476,8 @@ BEGIN
           WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.work_agreement wa
           WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id)
+      + (SELECT count(*) FROM collaboration.student_studio ss
+          WHERE ss.document_id = w.document_id AND ss.institution_id = w.institution_id)
       + (SELECT count(*) FROM collaboration.voice_comment vc
           WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id);
     -- NF-S-PRODULJ-OBAV: the deadline requests of the work go with it (app.delete_deadline_requests,
@@ -537,6 +544,8 @@ BEGIN
                WHERE rn.document_id = w.document_id AND rn.institution_id = w.institution_id
               UNION SELECT wa.assignment_id, wa.owner_id FROM collaboration.work_agreement wa
                WHERE wa.document_id = w.document_id AND wa.institution_id = w.institution_id
+              UNION SELECT ss.assignment_id, ss.owner_id FROM collaboration.student_studio ss
+               WHERE ss.document_id = w.document_id AND ss.institution_id = w.institution_id
               UNION SELECT vc.assignment_id, vc.owner_id FROM collaboration.voice_comment vc
                WHERE vc.document_id = w.document_id AND vc.institution_id = w.institution_id) o (assignment_id, student_id)
         JOIN institution.assignment s ON s.id = o.assignment_id AND s.institution_id = w.institution_id
@@ -552,7 +561,6 @@ BEGIN
     PERFORM collaboration.delete_work_self_notes(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_items_seen(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_messages(w.document_id, w.institution_id);
-    PERFORM collaboration.delete_voice_comments(w.document_id, w.institution_id);
     PERFORM collaboration.delete_teacher_notes(w.document_id, w.institution_id);
     PERFORM collaboration.delete_live_state(w.document_id, w.institution_id);
     PERFORM collaboration.delete_revision_requests(w.document_id, w.institution_id);
@@ -574,6 +582,8 @@ BEGIN
     PERFORM collaboration.delete_two_mentors(w.document_id, w.institution_id);
     PERFORM collaboration.delete_reading_notes(w.document_id, w.institution_id);
     PERFORM collaboration.delete_work_agreements(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_student_studio(w.document_id, w.institution_id);
+    PERFORM collaboration.delete_voice_comments(w.document_id, w.institution_id);
     PERFORM collaboration.delete_studio_assessments(w.document_id, w.institution_id);
     DELETE FROM collaboration.exercise_rubric_publication r
      WHERE r.document_id = w.document_id AND r.institution_id = w.institution_id;
@@ -602,10 +612,10 @@ SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 
 -- migrate:down
--- Forward only, as 20261225200000, whose retention sweep this one replaces: a
+-- Forward only, as 20261226220000, whose retention sweep this one replaces: a
 -- local database is made again with db:up instead.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'GLASOVNI-KOMENTAR-SRV (20261225560000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'GLASOVNI-KOMENTAR-SRV (20261226250000) does not go down; recreate the local database';
 END
 $$;

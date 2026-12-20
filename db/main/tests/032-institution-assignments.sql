@@ -306,6 +306,9 @@ ALTER TABLE evidence.origin_change DISABLE TRIGGER origin_change_no_truncate;
 ALTER TABLE evidence.assistant_match_finding DISABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment DISABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation DISABLE TRIGGER assistant_match_explanation_no_truncate;
+-- An exclusion from the report and its restoration (IZVJ-UKLONI-IZVOR-SRV) reference the assignment and are append-only.
+ALTER TABLE evidence.report_exclusion DISABLE TRIGGER report_exclusion_no_truncate;
+ALTER TABLE evidence.report_exclusion_restore DISABLE TRIGGER report_exclusion_restore_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
@@ -425,6 +428,9 @@ ALTER TABLE institution.peer_review_attempt DISABLE TRIGGER peer_review_attempt_
 ALTER TABLE institution.peer_review_decision DISABLE TRIGGER peer_review_decision_no_truncate;
 ALTER TABLE institution.peer_review_response DISABLE TRIGGER peer_review_response_no_truncate;
 ALTER TABLE institution.peer_review_withdrawal DISABLE TRIGGER peer_review_withdrawal_no_truncate;
+ALTER TABLE institution.peer_review_calibration_sample DISABLE TRIGGER peer_review_calibration_sample_no_truncate;
+ALTER TABLE institution.peer_review_calibration_rating DISABLE TRIGGER peer_review_calibration_rating_no_truncate;
+ALTER TABLE institution.peer_review_usefulness DISABLE TRIGGER peer_review_usefulness_no_truncate;
 -- The code tests of an assignment (SRV-V21-KOD-TESTOVI-DB) reference the assignment; they are append only.
 ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_tests_no_truncate;
 -- The add-in links of a work and what they received (PROC-DODATAK-SRV) reference the assignment.
@@ -448,6 +454,10 @@ ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_
 -- The marks and reviews of a plan (SRV-PLAN-DORADE) are reached by the same cascade; they are append only.
 ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_no_truncate;
 ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
+-- The trail of anonymous grading (ANON-OCJENJIVANJE-SRV) references the assignment; it is append only.
+ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
+-- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
+ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',
@@ -477,6 +487,8 @@ ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;
 ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
+ALTER TABLE evidence.report_exclusion ENABLE TRIGGER report_exclusion_no_truncate;
+ALTER TABLE evidence.report_exclusion_restore ENABLE TRIGGER report_exclusion_restore_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;

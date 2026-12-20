@@ -175,6 +175,7 @@ export {
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
+  RubricChangeNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
@@ -298,6 +299,13 @@ export {
   assignmentTitlePageRoutes,
   studentAssignmentTitlePageGet,
 } from "./assignment-title-page.ts";
+export {
+  AnonymousGradingView,
+  anonymousGradingRoutes,
+  teacherAnonymousGradingGet,
+  teacherAnonymousGradingPut,
+  teacherAnonymousGradingRevealPost,
+} from "./anonymous-grading.ts";
 export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
 export {
   LektaProfileId,
@@ -566,6 +574,7 @@ export {
   facultyExamTermsRoutes,
 } from "./faculty-exam-terms.ts";
 export { facultyExamTermProposalsRoutes } from "./faculty-exam-term-proposals.ts";
+export { courseRolloutsRoutes } from "./course-rollouts.ts";
 export {
   AssistantSetting,
   assistantSettingGet,
@@ -1200,3 +1209,15 @@ export {
   workDefenceGet,
   workDefenceRoutes,
 } from "./work-defence.ts";
+export {
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSION_REASONS,
+  REPORT_EXCLUSION_TEXT_MAX,
+  REPORT_EXCLUSIONS_MAX,
+  ReportExclusion,
+  type ReportExclusionReason,
+  reportExclusionRestorePost,
+  reportExclusionRoutes,
+  reportExclusionsGet,
+  reportExclusionsPost,
+} from "./report-exclusions.ts";

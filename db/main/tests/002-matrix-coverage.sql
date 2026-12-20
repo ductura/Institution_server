@@ -90,6 +90,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('assistant', 'tool_loop_reservation', '173-assistant-tools.sql'),
     ('assistant', 'tool_step', '173-assistant-tools.sql'),
     ('audit', 'access_log', '080-audit-access-log.sql'),
+    ('audit', 'ai_level_event', '421-faculty-ai-level.sql'),
     ('audit', 'assistant_cost_config_event', '171-assistant-rpcs.sql'),
     ('audit', 'assistant_course_switch_event', '255-assistant-course-switch.sql'),
     ('audit', 'assistant_practice_feedback_event', '303-assistant-practice-feedback.sql'),
@@ -127,6 +128,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'work_interview_event', '222-work-interview-access.sql'),
     ('collaboration', 'comment', '050-collaboration-comment.sql'),
     ('collaboration', 'comment_template', '158-teacher-notes-access.sql'),
+    ('collaboration', 'anonymous_grading_event', '420-anonymous-grading.sql'),
     ('collaboration', 'assessment_publication', '336-assessment-publication.sql'),
     ('collaboration', 'assessment_objection', '345-assessment-objection.sql'),
     ('collaboration', 'assessment_objection_answer', '345-assessment-objection.sql'),
@@ -169,6 +171,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_note', '158-teacher-notes-access.sql'),
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
     ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
+    ('collaboration', 'student_studio', '423-student-studio.sql'),
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
     ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
     ('collaboration', 'work_defence_event', '384-work-defence.sql'),
@@ -201,6 +204,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('declaration', 'statement', '030-institution-access-matrix.sql'),
     ('evidence', 'assistant_match_attachment', '225-assistant-match.sql'),
     ('evidence', 'assistant_match_explanation', '230-assistant-match-explanation.sql'),
+    ('evidence', 'report_exclusion', '420-report-exclusion.sql'),
+    ('evidence', 'report_exclusion_restore', '420-report-exclusion.sql'),
     ('evidence', 'assistant_match_finding', '225-assistant-match.sql'),
     ('evidence', 'assistant_match_setting', '225-assistant-match.sql'),
     ('evidence', 'docx_v4_import_revision_link', '310-docx-v4-import-revision-link.sql'),
@@ -287,6 +292,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'user_away', '410-user-away.sql'),
     ('identity', 'webauthn_credential', '136-webauthn-credential.sql'),
     ('institution', 'assignment', '030-institution-access-matrix.sql'),
+    ('institution', 'ai_level', '421-faculty-ai-level.sql'),
     ('institution', 'addin_link', '326-addin-link.sql'),
     ('institution', 'student_task_plan', '359-student-task-plan.sql'),
     ('institution', 'addin_record', '326-addin-link.sql'),
@@ -295,6 +301,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'branding', '313-institution-branding.sql'),
     ('institution', 'assignment_code_tests', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_rubric_version', '030-institution-access-matrix.sql'),
+    ('institution', 'assignment_rubric_change', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_team_setting', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_template_pin', '030-institution-access-matrix.sql'),
     ('institution', 'assignment_version', '030-institution-access-matrix.sql'),
@@ -334,6 +341,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'enrollment_attempt', '030-institution-access-matrix.sql'),
     ('institution', 'faculty_exam_term', '315-faculty-exam-term.sql'),
     ('institution', 'faculty_exam_term_proposal', '317-faculty-exam-term-proposal.sql'),
+    ('institution', 'course_ductura_rollout', '420-course-ductura-rollout.sql'),
     ('institution', 'faculty_rule_version', '030-institution-access-matrix.sql'),
     ('institution', 'faculty_work_rule', '030-institution-access-matrix.sql'),
     ('institution', 'institution_role', '030-institution-access-matrix.sql'),
@@ -363,6 +371,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'peer_review_decision', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_response', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_withdrawal', '030-institution-access-matrix.sql'),
+    ('institution', 'peer_review_calibration_sample', '030-institution-access-matrix.sql'),
+    ('institution', 'peer_review_calibration_rating', '030-institution-access-matrix.sql'),
+    ('institution', 'peer_review_usefulness', '030-institution-access-matrix.sql'),
     ('institution', 'isvu_grade_export', '345-isvu-grade-export.sql'),
     ('institution', 'practice_entry', '030-institution-access-matrix.sql'),
     ('institution', 'practice_placement', '030-institution-access-matrix.sql'),
@@ -464,7 +475,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 368, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 379, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

@@ -13,7 +13,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // (the EU storage of the product, no provider chosen), with no transcript, no
 // AI percentage and no detector. Ductus has no such route; the shapes are the
 // task's. Identity, role and institution are never in a body: the RPCs take
-// them from the session (migration 20261225560000). Hearing writes no row of
+// them from the session (migration 20261226250000). Hearing writes no row of
 // the access log: a recording is the teacher's own comment, not the student's text.
 
 /** The longest recording in milliseconds (two minutes); the table refuses more. */

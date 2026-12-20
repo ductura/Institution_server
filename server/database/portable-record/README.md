@@ -12,9 +12,21 @@ U jednoj transakciji pod `withActor` zove tri postojeća čitanja, pa o svakom o
 
 Ne piše ništa i ne uvodi novu funkciju baze. Svaki redak se provjerava prije izlaska iz mape; potvrdu (JCS, digest, potpis) i otisak teksta provjerava graditelj u `server/downloads/portable-record`.
 
+## Portfelj procesa (NF-PORTFELJ)
+
+`createPortfolioReader` (`portfolio.ts`) čita portfelj kroz cijeli studij: radove koje je student sam imenovao (`assignmentIds`, 1 do `MAX_PORTFOLIO_WORKS` = 30, bez ponavljanja; inače `invalid`). U jednoj transakciji pod `withActor`:
+
+- `institution.student_archive()`: pozivateljevi radovi s kolegijem, akademskom godinom i naslovom zadatka (NF-S-ARHIVA-SRV);
+- `app.my_submission_state(zadatak)`: trenutačna potvrđena predaja i njezina potvrda;
+- `readPortableRecordIn`: ista tri čitanja kao zapis jedne predaje.
+
+Rad koji nije u pozivateljevoj arhivi, nema potvrđenu predaju ili nema prenosivi zapis daje `not_found` za cijeli portfelj, nikad kraći portfelj; tuđi rad čita se isto kao nepoznat (C-23). Ne piše ništa i ništa ne sprema.
+
+Poznata granica: `app.my_submission_state` i `app.read_work_export` traže otvoreno članstvo u kolegiju, pa rad iz kolegija iz kojeg je student izašao zasad daje `not_found`. Proširenje traži novu funkciju baze (nova prava) i ide zasebno uz odluku.
+
 ## Tko ga zove
 
-`server/http/portable-record` s tokenom sesije iz kolačića.
+`server/http/portable-record` s tokenom sesije iz kolačića (`index.ts` i `process-portfolio.ts`).
 
 ## Koje podatke dira
 
@@ -22,7 +34,7 @@ Samo čita, kroz navedene funkcije. Nikad ne piše.
 
 ## Što izvozi
 
-`createPortableRecordReader` i tipove iz `index.ts`.
+`createPortableRecordReader`, `createPortfolioReader`, `MAX_PORTFOLIO_WORKS`, `portfolioSelectionOf` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

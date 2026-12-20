@@ -1,5 +1,5 @@
 -- GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04; D-240): a teacher's spoken comment
--- on a paragraph (20261225560000). The access matrix: a teacher of the
+-- on a paragraph (20261226250000). The access matrix: a teacher of the
 -- assignment records; the teachers of the assignment and the student who owns
 -- the work read; another student, a stranger, an administrator, a teacher of
 -- another course, a teacher no longer in the course and another institution

@@ -709,6 +709,26 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "server/contracts/routes/peer-review.ts",
   },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/calibration-samples/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/teacher/assignments/[assignmentId]/peer-review/calibration/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/calibration/route.ts": {
+    methods: ["GET"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/calibration/[sampleId]/rating/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
+  "app/api/student/assignments/[assignmentId]/peer-review/reviews/[reviewId]/usefulness/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/peer-review.ts",
+  },
   // SRV-V15-UGOVOR (Ductus#2055 c.7163756092, val 15): a small calculation in the request, no stored dataset; Ductus has no such route.
   "app/api/analysis/catalogue/route.ts": {
     methods: ["GET"],
@@ -1437,6 +1457,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // IZVJ-UKLONI-IZVOR-SRV: a teacher's exclusions of items of a work's report; Ductus has no such route.
+  "app/api/works/[documentId]/report-exclusions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/works/[documentId]/report-exclusions/[exclusionId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // LM-POPRAVI-SRV: Lekta's repair in the editor, per faculty; Ductus has no such route.
   "app/api/app-admin/lekta-editor-repair/route.ts": {
     methods: ["GET"],
@@ -1650,6 +1679,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/works/[documentId]/evidence-export/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7600737949",
+  },
+  // NF-PORTFELJ (Ductus#2074 c.7876560133): the student's process portfolio across the whole study; Ductus has no such route.
+  "app/api/student/process-portfolio/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876560133",
   },
   // SRV-1807 (plan M8.6, Ductus#2052 c.7069763588): the 24 hour link to the export package and the confirmation for the registrar; Ductus has no such route.
   "app/api/student/submissions/[submissionId]/package-link/route.ts": {
@@ -2095,6 +2129,23 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146991992",
   },
+  // RUBRIKA-STATISTIKA-SRV (Ductus#2074): counts per criterion and the record of rubric changes; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/rubric/stats/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/rubric/changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/student/assignments/[assignmentId]/rubric/changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
+  "app/api/notifications/rubric-changes/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
+  },
   // SRV-TEMPO-PISANJA-RUTA (Ductus#2071): the caller's writing pace on an assignment; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {
     methods: ["GET"],
@@ -2214,6 +2265,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // ANON-OCJENJIVANJE-SRV: anonymous grading of an assignment; Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading/reveal/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // SRV-V17-FORMAT-RULES (val 17): the format rules of an assignment for the check before submission; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/format-rules/route.ts": {
     methods: ["GET"],
@@ -2316,6 +2376,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/faculty-exam-terms/[termId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7393848661",
+  },
+  // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA (Ductus#2074 c.7826641994): the day from which a course's submission goes through Ductura, set per course by the administrator. Ductus has no such route.
+  "app/api/institution/course-rollouts/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7826641994",
+  },
+  "app/api/institution/course-rollouts/[courseId]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7826641994",
   },
   // SRV-ROK-V2 (Ductus#2063 c.7396688421): exam terms v2, periods with an end and written windows; the student's view. Ductus has no such route.
   "app/api/institution/faculty-exam-terms-v2/route.ts": {

@@ -34,7 +34,12 @@ import {
   fakeMilestoneVersionRead,
   registerFakeCloudMilestoneVersion,
 } from "./milestone-version-routes.ts";
-import { fakePeerReviewId, fakePeerTaskId, seedReceivedReview } from "./peer-review-routes.ts";
+import {
+  fakePeerReviewId,
+  fakePeerSampleId,
+  fakePeerTaskId,
+  seedReceivedReview,
+} from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
@@ -287,6 +292,22 @@ const ASSISTANT_MATCH_POST: Step = {
   body: {
     segmentRef: "blok-1",
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
+  },
+};
+const REPORT_EXCLUSION_POST: Step = {
+  path: `/api/v1/works/${IDS.document}/report-exclusions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    target: {
+      kind: "origin_segment",
+      revision: 3,
+      blockId: "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+      start: 0,
+      end: 30,
+    },
+    reason: "assignment_template",
+    text: "Ovaj odlomak je predložak zadatka.",
   },
 };
 const RHYTHM_POST: Step = {
@@ -985,6 +1006,18 @@ const PEER_REVIEW: Step = {
   headers: ORIGIN,
   body: { byRubric: [{ key: "argument", text: "Izmisljena recenzija." }] },
 };
+const PEER_SAMPLE: Step = {
+  path: `${PEER}/calibration-samples`,
+  as: "nastavnik",
+  method: "POST",
+  headers: ORIGIN,
+  body: {
+    title: "Probni primjer",
+    text: "Probni odlomak o jeseni.",
+    levels: [{ key: "argument", level: 4 }],
+  },
+};
+const PEER_SAMPLE_ID = fakePeerSampleId(IDS.assignment, 1);
 const MODERATED_ROUND: Step = {
   ...PEER_ROUND,
   body: { ...PEER_ROUND.body, moderated: true },
@@ -1205,6 +1238,40 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/received`,
       as: "student",
+    },
+  },
+  // SRV-V19-KALIBRACIJA-SRV: calibration samples and the usefulness of a review.
+  "peer-review.calibration-sample.post": { before: [PEER_ROUND], request: PEER_SAMPLE },
+  "peer-review.calibration-overview.get": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: { path: `${PEER}/calibration`, as: "nastavnik" },
+  },
+  "student.peer-review-calibration.get": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/calibration`,
+      as: "student",
+    },
+  },
+  "student.peer-review-calibration-rating.post": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/calibration/${PEER_SAMPLE_ID}/rating`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { levels: [{ key: "argument", level: 2 }] },
+    },
+  },
+  "student.peer-review-usefulness.post": {
+    before: [MODERATED_ROUND, PEER_ALLOCATE],
+    prepare: (state) => seedReceivedReview(state, IDS.assignment, IDS.student, RECEIVED_ID),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/reviews/${RECEIVED_ID}/usefulness`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { level: 4 },
     },
   },
   // SRV-V18-KODIRANJE-SIFRARNIK: the codebook of a student's own coding.
@@ -2741,6 +2808,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
+  "student.process-portfolio.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: "/api/v1/student/process-portfolio",
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { assignmentIds: [IDS.assignment] },
+    },
+  },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
     before: SUBMIT_STEPS,
@@ -3468,6 +3546,22 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
   },
+  // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
+  "teacher.assignment-rubric-stats.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/stats`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-rubric-changes.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/changes`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-changes.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/changes`, as: "student" },
+  },
   "student.assignment-writing-pace.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
   },
@@ -3648,6 +3742,38 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-title-page.get": {
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
   },
+  "teacher.anonymous-grading.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.anonymous-grading.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    before: [
+      {
+        path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { enabled: true },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading/reveal`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },
   },
@@ -3816,6 +3942,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         messageId: "000000a1-0000-4000-8000-000000000002",
         text: "Rečenicu sam napisala prema svojim bilješkama.",
       },
+    },
+  },
+  "work.report-exclusions.get": {
+    before: [REPORT_EXCLUSION_POST],
+    request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
+  },
+  "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  "work.report-exclusion-restore.post": {
+    before: [REPORT_EXCLUSION_POST],
+    request: {
+      path: `/api/v1/works/${IDS.document}/report-exclusions/000000e1-0000-4000-8000-000000000001/restore`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { text: "Citat nije označen, vraćam ga u izvještaj." },
     },
   },
   "work.input-rhythm.post": { request: RHYTHM_POST },
@@ -4430,6 +4570,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.deadline-requests.list.get": {
     request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
   },
+  // RUBRIKA-STATISTIKA-SRV: the fake derives no notice; the empty page is the whole answer.
+  "notifications.rubric-changes.list.get": {
+    request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
+  },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
     request: {
@@ -5015,6 +5159,35 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: {
       path: "/api/v1/institution/faculty-exam-terms/00000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "institution.course-rollouts.get": {
+    request: { path: "/api/v1/institution/course-rollouts", as: "administrator" },
+  },
+  "institution.course-rollout.put": {
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+    },
+  },
+  "institution.course-rollout.delete": {
+    before: [
+      {
+        path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+      },
+    ],
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
       as: "administrator",
       method: "DELETE",
       headers: ORIGIN,
