@@ -185,6 +185,7 @@ import {
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createCourseRolloutRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
@@ -1082,6 +1083,7 @@ async function main(): Promise<void> {
       ...createFacultyRuleRoutesFor(databases.main),
       // SRV-ED-ROK-FAKULTETA: the faculty's exam terms, entered and withdrawn by its administrator.
       ...createFacultyExamTermRoutesFor(databases.main),
+      ...createCourseRolloutRoutesFor(databases.main),
       // SRV-ROK-V2: exam terms v2 (periods with an end, written windows) and the student's view.
       ...createFacultyExamTermV2RoutesFor(databases.main),
       // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.

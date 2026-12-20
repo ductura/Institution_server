@@ -213,6 +213,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createCourseRolloutRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
@@ -5375,6 +5376,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the per-course Ductura rollout; not an administrator, so 403.
+  "institution.course-rollouts.get": {
+    method: "GET",
+    path: "/api/v1/institution/course-rollouts",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.course-rollout.put": {
+    method: "PUT",
+    path: "/api/v1/institution/course-rollouts/00000000-0000-4000-8000-0000000c0101",
+    body: () => ({ startsOn: "2027-02-01", endsOn: null, examTermId: null }),
+    live: 403,
+  },
+  "institution.course-rollout.delete": {
+    method: "DELETE",
+    path: "/api/v1/institution/course-rollouts/00000000-0000-4000-8000-0000000c0101",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-ROK-V2: exam terms v2; not an administrator (403) and no student of the institution (404).
   "institution.faculty-exam-terms.second.get": {
     method: "GET",
@@ -5860,6 +5880,7 @@ const FACTORIES = [
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
+  "createCourseRolloutRoutesFor",
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
@@ -6188,6 +6209,7 @@ const MOUNTED = [
   ...createFacultyExamTermRoutesFor(databases.main),
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
+  ...createCourseRolloutRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
