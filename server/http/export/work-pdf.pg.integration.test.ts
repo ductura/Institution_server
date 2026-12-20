@@ -27,12 +27,14 @@ it("binds export to the real document owner or current mentor through the databa
         "",
       ),
     );
+    const profileReads: string[] = [];
     const withActor: WithActor = async (token, run) => {
       await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
       await db.exec("SET LOCAL ROLE ductus_app");
       try {
         return await run({
           async query<Row>(sql: string, args?: readonly unknown[]) {
+            if (sql.includes("student_workspace()")) profileReads.push(token);
             const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
             return { rows, rowCount: rows.length };
           },
@@ -49,12 +51,14 @@ it("binds export to the real document owner or current mentor through the databa
       status: "found",
       kind: "saved",
       body: BODY,
+      faculty: null,
     });
     for (const token of [COURSE_TEACHER, MENTOR, "E".repeat(43), "I".repeat(43)]) {
       expect(await read(token, ASSIGNMENT, DOC)).toEqual({ status: "not_found" });
     }
     expect(await read(OWNER, WRONG_ASSIGNMENT, DOC)).toEqual({ status: "not_found" });
     expect(await read("Z".repeat(43), ASSIGNMENT, DOC)).toEqual({ status: "unauthorized" });
+    expect(profileReads).toEqual([OWNER]);
 
     await db.exec(`SET LOCAL ROLE ductus_identity;
       INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type)
@@ -62,13 +66,16 @@ it("binds export to the real document owner or current mentor through the databa
       UPDATE institution.assignment SET course_id = NULL, mentorship_id = '00000000-0000-4000-8000-0000000000aa'
       WHERE id = pg_temp.id('z1');
       RESET ROLE;`);
-    expect(await read(MENTOR, ASSIGNMENT, DOC)).toEqual(await read(OWNER, ASSIGNMENT, DOC));
-    expect(await read(MENTOR, ASSIGNMENT, DOC)).toMatchObject({ status: "found", body: BODY });
+    const mentorSource = await read(MENTOR, ASSIGNMENT, DOC);
+    expect(mentorSource).toMatchObject({ status: "found", body: BODY });
+    expect(mentorSource).not.toHaveProperty("faculty");
+    expect(await read(OWNER, ASSIGNMENT, DOC)).toEqual({ ...mentorSource, faculty: null });
     expect(await read(MENTOR, ASSIGNMENT, "doc-b")).toEqual({ status: "not_found" });
     await db.exec(
       "SET LOCAL ROLE ductus_identity; UPDATE institution.mentorship SET ended_at = now(); RESET ROLE;",
     );
     expect(await read(MENTOR, ASSIGNMENT, DOC)).toEqual({ status: "not_found" });
+    expect(profileReads).toEqual([OWNER, OWNER]);
   } finally {
     await db.close();
   }

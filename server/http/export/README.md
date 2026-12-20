@@ -12,7 +12,9 @@ Vlasnik rada ili aktivni mentor rada. U istoj naredbi postojeći RPC-i utvrđuju
 
 ## Koje podatke dira
 
-U memoriji drži reviziju dokumenta, podatke naslovnice i datoteke izvoza. Naslovnica koristi naziv ustanove, naziv zadatka, dostupno ime studenta i autorska polja dokumenta. Format je postojeći A4 profil DOCX pisca.
+U memoriji drži reviziju dokumenta, podatke naslovnice i datoteke izvoza. Naslovnica koristi naziv ustanove, naziv zadatka, dostupno ime studenta i autorska polja dokumenta.
+
+Kad vlasnik rada zatraži izvoz, poslužitelj nakon provjere pristupa čita pravila zadatka istim pozivom `readFacultyFormat` kao editor. PDF i pripadni DOCX koriste isti prijelom i numeriranje. U slobodnom načinu pisanja ili kad ustanova nema profil, `faculty: null` označava postavke editora s brojem 1 na prvoj stranici teksta. Mentorov izvoz zadržava dosadašnji A4 format. Za njega se ne čita studentov odabir i polje `faculty` se izostavlja.
 
 ## Što izvozi
 

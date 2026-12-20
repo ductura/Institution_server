@@ -3,6 +3,8 @@ import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { xmlEscape } from "./docx.ts";
+import { facultyPageSetup } from "./faculty-page.ts";
+import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
 import { orderedMarker } from "./model.ts";
 
@@ -256,5 +258,137 @@ describe("renderDocx", () => {
       marginTwips: 1134,
     });
     expect(entries(a5).get("word/document.xml")).toContain('w:w="8391"');
+  });
+});
+
+describe("student print layout", () => {
+  const rule = (name: string, value: FacultyRule["value"], label = name): FacultyRule => ({
+    ruleId: "demo--" + name,
+    label,
+    value,
+    category: "print",
+    status: "verified",
+  });
+  const profile = (...rules: FacultyRule[]): FacultyFormat => ({
+    profileId: "demo",
+    packageVersion: "1",
+    font: "Arial & Co, Serif",
+    size: 11,
+    spacing: 1.25,
+    citationStyle: null,
+    titlePageTemplateId: null,
+    declarationId: null,
+    rules,
+  });
+  const start = rule("page-number-start-at-intro", true);
+  const section = rule("section-surgery-rules", {
+    frontMatter: { numbering: "roman" },
+    mainMatter: { numbering: "decimal", startAt: 1 },
+  });
+  const heading = (n: number, text: string, level: 1 | 2 | 3 = 1) => ({
+    type: "heading" as const,
+    level,
+    id: id(n),
+    children: [t(text)],
+  });
+  const br = (n: number) => ({ type: "pageBreak", id: id(n) }) as const;
+  const print = (faculty: FacultyFormat | null, nodes: CanonicalDocumentV4["nodes"]) => {
+    const model = buildExportModel({ schemaVersion: 4, sources: [], nodes }, LABELS);
+    return entries(renderDocx(model, COVER, facultyPageSetup(faculty)));
+  };
+
+  it("uses only verified rules for this profile, with a conservative fallback", () => {
+    const page = facultyPageSetup(
+      profile(
+        { ...start, status: "unverified" },
+        { ...section, ruleId: "foreign--section-surgery-rules" },
+        rule("margins", { left: 3, top: 2, right: -1, bottom: 3 }),
+        rule("page-numbers", true),
+      ),
+    );
+    expect(page.layout).toMatchObject({
+      numberStart: "body",
+      romanFront: false,
+      numberPosition: "center",
+      margins: { top: 1418, right: 1418, bottom: 1418, left: 1418 },
+    });
+    expect(facultyPageSetup(null).layout).toMatchObject({
+      numberStart: "body",
+      size: 12,
+      spacing: 1.5,
+    });
+    expect(print(null, [heading(1, "Tekst")]).get("word/document.xml")).toContain(
+      'w:fmt="decimal" w:start="1"',
+    );
+    expect(
+      print(profile(rule("page-numbers", true, "Sve se stranice numeriraju")), [
+        heading(1, "Tekst"),
+      ]).get("word/document.xml"),
+    ).toContain('w:fmt="decimal" w:start="2"');
+  });
+
+  it("binds a PAGE field to the real section and applies typography and asymmetric margins", () => {
+    const doc = print(
+      profile(
+        rule("page-numbers", true, "Numeracija od Uvoda, dolje desno"),
+        rule("margins", { left: 3, top: 2, right: 2.5, bottom: 3.5 }),
+      ),
+      [heading(1, "Sažetak"), br(2), heading(3, "1. Uvod"), br(4), heading(5, "Zaključak")],
+    );
+    const xml = doc.get("word/document.xml")!;
+    expect(xml.match(/<w:sectPr>/gu)).toHaveLength(3);
+    expect(xml.match(/<w:footerReference/gu)).toHaveLength(1);
+    expect(xml).toContain('w:top="1134" w:right="1417" w:bottom="1984" w:left="1701"');
+    expect(xml.match(/<w:pageBreakBefore\/>/gu)).toHaveLength(1);
+    expect(xml).not.toContain('w:type="page"');
+    expect(xml).not.toContain(">2 </w:t>");
+    expect(doc.get("word/styles.xml")).toContain('w:ascii="Arial &amp; Co"');
+    expect(doc.get("word/styles.xml")).toContain('w:sz w:val="22"');
+    expect(doc.get("word/styles.xml")).toContain('w:line="300"');
+    expect(doc.get("word/footer1.xml")).toContain('w:instr="PAGE"');
+    expect(doc.get("word/footer1.xml")).toContain('w:jc w:val="right"');
+    expect(doc.get("[Content_Types].xml")).toContain("/word/footer1.xml");
+    expect(doc.get("word/_rels/document.xml.rels")).toContain('Id="rIdPage"');
+  });
+
+  it("waits for the first qualifying heading, even when Uvod occurs in prose", () => {
+    const nodes = [
+      heading(1, "Uvod u pravo"),
+      heading(2, "Uvod", 3),
+      { type: "paragraph" as const, id: id(3), children: [t("Uvod")] },
+    ];
+    expect(print(profile(start), nodes).has("word/footer1.xml")).toBe(false);
+    const xml = print(profile(section), [
+      ...nodes,
+      heading(4, "II. Introduction", 2),
+      heading(5, "Uvod"),
+    ]).get("word/document.xml")!;
+    expect(xml).toContain('w:fmt="upperRoman" w:start="1"');
+    expect(xml.match(/w:fmt="decimal" w:start="1"/gu)).toHaveLength(1);
+    expect(xml.indexOf("upperRoman")).toBeLessThan(xml.indexOf("II. Introduction"));
+    const first = print(profile(section), [heading(1, "Uvod")]).get("word/document.xml")!;
+    expect(first).not.toContain("upperRoman");
+    expect(first.match(/Uvod/gu)).toHaveLength(1);
+  });
+
+  it("continues after landscape content and does not add a page at the boundary", () => {
+    const wide = {
+      type: "table" as const,
+      id: id(5),
+      rows: [["A", "B"]],
+      header: true,
+      stripes: false,
+    };
+    const xml = print(profile(start), [
+      heading(1, "Uvod"),
+      br(2),
+      { ...wide, landscape: true },
+      br(3),
+      heading(4, "Rezultati"),
+    ]).get("word/document.xml")!;
+    expect(xml).toContain('w:orient="landscape"');
+    expect(xml.match(/<w:pgNumType/gu)).toHaveLength(3);
+    expect(xml.match(/w:start="1"/gu)).toHaveLength(1);
+    expect(xml).not.toContain("pageBreakBefore");
   });
 });

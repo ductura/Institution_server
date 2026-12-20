@@ -7,9 +7,16 @@ import {
   type CanonicalDocumentV4,
   type ExportCover,
   type ExportSnapshot,
+  type FacultyFormat,
 } from "../../../domain/index.ts";
 
-import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../index.ts";
+import {
+  A4_PAGE,
+  facultyPageSetup,
+  buildExportModel,
+  renderDocx,
+  type ExportLabels,
+} from "../index.ts";
 
 export type ConvertDocx = (docx: Buffer, mode: "plain" | "archive") => Promise<Buffer>;
 export type VerifyPdfA = (pdf: Buffer) => Promise<{ outputSha256: string; xml: string }>;
@@ -26,6 +33,7 @@ export async function freezePdfSource(source: {
   readonly hash?: string;
   readonly kind: "saved" | "submitted";
   readonly cover: ExportCover;
+  readonly faculty?: FacultyFormat | null;
   readonly expiresAt: string;
 }): Promise<ExportSnapshot | null> {
   let document: CanonicalDocumentV4;
@@ -56,7 +64,7 @@ export async function freezePdfSource(source: {
     versionId,
     kind: source.kind,
     cover: { ...source.cover, ...document.cover },
-    pageSetup: A4_PAGE,
+    pageSetup: source.faculty === undefined ? A4_PAGE : facultyPageSetup(source.faculty),
     expiresAt: source.expiresAt,
   });
 }

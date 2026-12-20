@@ -1,4 +1,4 @@
-import type { WithActor } from "../../database/index.ts";
+import { readFacultyFormat, type FacultyFormat, type WithActor } from "../../database/index.ts";
 
 // Materialize the authorization before calling the side-effecting live reader.
 // The owner predicate binds the requested document to this assignment. The
@@ -8,13 +8,13 @@ const READ_SQL = `WITH actor AS MATERIALIZED (
   SELECT coalesce(institution_display_name, institution_slug) AS institution, display_name AS name
   FROM app.my_account()
 ), allowed AS MATERIALIZED (
-  SELECT $2::text AS "documentId", v.title, actor.name AS student
+  SELECT $2::text AS "documentId", v.title, actor.name AS student, true AS owner
   FROM actor
   JOIN institution.assignment a ON a.id = $1::uuid
   JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
   WHERE app.work_document_in_assignment($2, a.id)
   UNION ALL
-  SELECT w.document_id, v.title, n.given_name || ' ' || n.family_name
+  SELECT w.document_id, v.title, n.given_name || ' ' || n.family_name, false AS owner
   FROM actor
   JOIN institution.assignment a ON a.id = $1::uuid
   JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
@@ -23,9 +23,9 @@ const READ_SQL = `WITH actor AS MATERIALIZED (
   WHERE a.mentorship_id IS NOT NULL AND institution.actor_mentorship_role(a.mentorship_id) = 'teacher'
     AND w.document_id = $2
 )
-SELECT actor.institution, source.title, source.student, source.outcome, source.hash, source.body
+SELECT actor.institution, source.title, source.student, source.owner, source.outcome, source.hash, source.body
 FROM actor LEFT JOIN LATERAL (
-  SELECT allowed.title, allowed.student, live.outcome, live.content_hash AS hash, live.body
+  SELECT allowed.title, allowed.student, allowed.owner, live.outcome, live.content_hash AS hash, live.body
   FROM allowed CROSS JOIN LATERAL collaboration.read_live_state(allowed."documentId", NULL) live
 ) source ON true`;
 
@@ -38,6 +38,8 @@ export type PdfSource =
       title: string;
       institution: string;
       student: string;
+      /** Null uses the editor defaults. A mentor's export omits the field. */
+      faculty?: FacultyFormat | null;
     }
   | { status: "unauthorized" | "not_found" | "unavailable" };
 
@@ -58,6 +60,7 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
       if (row.outcome === null || row.outcome === "empty") return { status: "not_found" };
       if (
         (row.outcome !== "state" && row.outcome !== "submitted") ||
+        typeof row.owner !== "boolean" ||
         typeof row.institution !== "string" ||
         typeof row.title !== "string" ||
         (typeof row.student !== "string" && row.student !== null) ||
@@ -65,6 +68,8 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
         typeof row.body !== "string"
       )
         return { status: "unavailable" };
+      // The assignment's rules choice belongs to the student in the current session.
+      // A mentor may read the work, but cannot resolve the author's choice.
       return {
         status: "found",
         kind: row.outcome === "submitted" ? "submitted" : "saved",
@@ -73,6 +78,7 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
         title: row.title,
         institution: row.institution,
         student: row.student ?? "",
+        ...(row.owner ? { faculty: await readFacultyFormat(withActor, token, assignment) } : {}),
       };
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;

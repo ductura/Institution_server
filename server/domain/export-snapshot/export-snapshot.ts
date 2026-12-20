@@ -8,6 +8,16 @@ export type PageSetup = {
   readonly widthTwips: number;
   readonly heightTwips: number;
   readonly marginTwips: number;
+  /** Present on the student's live export. Historical snapshots keep their exact shape. */
+  readonly layout?: {
+    readonly margins: Readonly<Record<"top" | "right" | "bottom" | "left", number>>;
+    readonly font: string;
+    readonly size: number;
+    readonly spacing: number;
+    readonly numberStart: "intro" | "all" | "body";
+    readonly numberPosition: "right" | "center";
+    readonly romanFront: boolean;
+  };
 };
 
 export type ExportCover = {

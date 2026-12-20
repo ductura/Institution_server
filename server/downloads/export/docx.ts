@@ -1,4 +1,6 @@
 // DOCX writer for an export model: cover page, then the blocks of the work.
+import type { PageSetup } from "../../domain/index.ts";
+import { defaults, footerXml, pagedBody } from "./docx-pages.ts";
 import type { ExportBlock, ExportModel, ExportRun } from "./model.ts";
 import { writeZip, type ZipEntry } from "./zip.ts";
 import { imageXml, tableXml, type ImagePart } from "./docx-table.ts";
@@ -21,11 +23,7 @@ export type ExportCover = {
 };
 
 /** From the faculty rules profile; the document never carries page shape (§7). */
-export type PageSetup = {
-  readonly widthTwips: number;
-  readonly heightTwips: number;
-  readonly marginTwips: number;
-};
+export type { PageSetup };
 export const A4_PAGE: PageSetup = { widthTwips: 11906, heightTwips: 16838, marginTwips: 1418 };
 
 const NS =
@@ -93,10 +91,25 @@ function noteReference(note: NonNullable<ExportRun["footnote"]>, notes: Notes): 
 const plain = (text: string, style?: string, jc?: string): string =>
   `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${run({ text, bold: false, italic: false, superscript: false, subscript: false })}</w:p>`;
 
-function block(b: ExportBlock, links: Links, notes: Notes, width: number): string {
+function block(
+  b: ExportBlock,
+  links: Links,
+  notes: Notes,
+  width: number,
+  formatted = false,
+): string {
   switch (b.kind) {
-    case "heading":
-      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
+    case "heading": {
+      const numbered =
+        formatted &&
+        /^(?:\d+(?:\.\d+)*|[ivxlcdm]+)[.)]?\s+/iu.test(
+          b.runs
+            .map((r) => r.text)
+            .join("")
+            .trim(),
+        );
+      return `<w:p><w:pPr><w:pStyle w:val="Heading${b.level}"/></w:pPr>${numbered ? "" : run({ text: `${b.number} `, bold: false, italic: false, superscript: false, subscript: false })}${runs(b.runs, links, notes)}</w:p>`;
+    }
     case "paragraph":
       return `<w:p>${runs(b.runs, links, notes)}</w:p>`;
     case "bullet":
@@ -181,29 +194,34 @@ export function renderDocx(
   const links: Links = [];
   const notes: Notes = { xml: [], links: [] };
   const parts: ImagePart[] = [];
-  // A landscape table or image stands in its own section: the properties of a section sit in
-  // the last paragraph of that section, so each change of orientation closes the section before.
-  let landscape = false;
-  const body: string[] = [];
-  for (const b of model.blocks) {
-    if (isLandscape(b) !== landscape) {
-      body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
-      landscape = !landscape;
+  const render = (b: ExportBlock, width: number) =>
+    b.kind === "table"
+      ? tableXml(b, width)
+      : b.kind === "image"
+        ? imageXml(b, images, width, parts)
+        : block(b, links, notes, width, !!page.layout);
+  let mainBody: string;
+  let hasFooter = false;
+  if (page.layout) {
+    const cover0 = coverXml({ ...cover, workType: "" }, cover.workType || model.title, true);
+    const result = pagedBody(page, page.layout, cover0, model.blocks, render);
+    mainBody = result.xml;
+    hasFooter = result.hasFooter;
+  } else {
+    // The historical version endpoint must reproduce its original bytes.
+    let landscape = false;
+    const body: string[] = [];
+    for (const b of model.blocks) {
+      if (isLandscape(b) !== landscape) {
+        body.push(`<w:p><w:pPr>${sectionOf(page, landscape)}</w:pPr></w:p>`);
+        landscape = !landscape;
+      }
+      body.push(render(b, (landscape ? page.heightTwips : page.widthTwips) - 2 * page.marginTwips));
     }
-    const width = (landscape ? page.heightTwips : page.widthTwips) - 2 * page.marginTwips;
-    body.push(
-      b.kind === "table"
-        ? tableXml(b, width)
-        : b.kind === "image"
-          ? imageXml(b, images, width, parts)
-          : block(b, links, notes, width),
-    );
+    const first = model.blocks[0];
+    const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
+    mainBody = cover0 + body.join("") + sectionOf(page, landscape);
   }
-  const first = model.blocks[0];
-  const cover0 = coverXml(cover, model.title, first !== undefined && isLandscape(first));
-  const sect = sectionOf(page, landscape);
-  const mainBody = cover0 + body.join("");
-  // The math namespace only when the work has an equation, so a work without stays byte-equal.
   const mathNs = mainBody.includes("<m:oMath") ? ` xmlns:m="${MATH_NS}"` : "";
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   // Parts for footnotes only when the work has one, so a work without stays byte-equal.
@@ -224,8 +242,8 @@ export function renderDocx(
     : [];
   const styles = (id: string, name: string, props: string) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${props}</w:style>`;
-  const stylesXml = `${head}<w:styles ${NS}>${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}</w:styles>`;
-  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
+  const stylesXml = `${head}<w:styles ${NS}>${page.layout ? defaults(page.layout) : ""}${styles("Title", "Title", '<w:rPr><w:b/><w:sz w:val="40"/></w:rPr>')}${[1, 2, 3].map((n) => styles(`Heading${n}`, `heading ${n}`, `<w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="${36 - n * 4}"/></w:rPr>`)).join("")}${styles("Caption", "caption", '<w:rPr><w:i/><w:sz w:val="20"/></w:rPr>')}${hasNotes ? styles("FootnoteText", "footnote text", '<w:rPr><w:sz w:val="20"/></w:rPr>') : ""}</w:styles>`;
+  const docRels = `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="${REL}/styles" Target="styles.xml"/>${hasFooter ? `<Relationship Id="rIdPage" Type="${REL}/footer" Target="footer1.xml"/>` : ""}${hasNotes ? `<Relationship Id="rIdN" Type="${REL}/footnotes" Target="footnotes.xml"/>` : ""}${links.map((href, i) => `<Relationship Id="rIdL${i + 1}" Type="${REL}/hyperlink" Target="${xmlEscape(href)}" TargetMode="External"/>`).join("")}${parts.map((p, i) => `<Relationship Id="rIdI${i + 1}" Type="${REL}/image" Target="media/${p.name}"/>`).join("")}</Relationships>`;
   const mediaTypes =
     (parts.some((p) => p.type === "png")
       ? '<Default Extension="png" ContentType="image/png"/>'
@@ -238,7 +256,7 @@ export function renderDocx(
     [
       [
         "[Content_Types].xml",
-        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}</Types>`,
+        `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${mediaTypes}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ""}${hasNotes ? '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' : ""}</Types>`,
       ],
       [
         "_rels/.rels",
@@ -248,8 +266,11 @@ export function renderDocx(
       ["word/styles.xml", stylesXml],
       [
         "word/document.xml",
-        `${head}<w:document ${NS}${mathNs}><w:body>${mainBody}${sect}</w:body></w:document>`,
+        `${head}<w:document ${NS}${mathNs}><w:body>${mainBody}</w:body></w:document>`,
       ],
+      ...(hasFooter && page.layout
+        ? [["word/footer1.xml", `${head}<w:ftr ${NS}>${footerXml(page.layout)}</w:ftr>`]]
+        : []),
       ...noteParts,
     ]
       .map(([name, xml]): ZipEntry => ({ name: name!, data: enc.encode(xml) }))
