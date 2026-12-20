@@ -17,6 +17,11 @@
 // who are away now (institution.my_conversation_away, one call per page), and beside a page of
 // messages the away notes shown after them (institution.conversation_away_notices, one call per
 // page; never a note about the caller). The caller's own period is ./away.ts.
+//
+// PAR-POR-KONTEKST-SRV: migration 20261226210000. A conversation may name the course or the work it
+// is about when it starts (institution.start_conversation with five arguments); every member must
+// have a relation to it, else ZD404 as for an unknown account. Beside every listed conversation its
+// context (institution.my_conversation_contexts, one call per page), null when it names none.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 export {
@@ -28,6 +33,11 @@ export {
 } from "./away.ts";
 
 export const MESSAGES_PAGE = 50;
+
+/** What a conversation is about: a course, or a work (the id of its document). */
+export type ConversationContext =
+  | { readonly kind: "course"; readonly courseId: string }
+  | { readonly kind: "work"; readonly workId: string };
 
 export type ConversationMessageRow = {
   readonly messageId: string;
@@ -54,6 +64,8 @@ export type ConversationRow = {
   readonly archived: boolean;
   /** The other members whose away period holds now; never the caller. */
   readonly awayMemberIds?: readonly string[];
+  /** What it is about, fixed when it started; null when it names nothing. */
+  readonly context?: ConversationContext | null;
 };
 
 /** The note of an away member, shown after a message of the page. */
@@ -92,6 +104,8 @@ export type ConversationDraft = {
   readonly participantIds: readonly string[];
   readonly title: string | null;
   readonly body: string;
+  /** What it is about; every member must have a relation to it. */
+  readonly context?: ConversationContext | null;
 };
 
 export type MessagesRefusal = {
@@ -151,7 +165,7 @@ const CONVERSATIONS_SQL = `SELECT id, kind, title, created_by AS "createdBy", cr
 const MESSAGES_SQL = `SELECT id, sender_id AS "senderId", body, created_at AS "createdAt"
   FROM institution.conversation_messages($1::uuid, $2::uuid)`;
 const START_SQL = `SELECT conversation_id AS "conversationId", message_id AS "messageId"
-  FROM institution.start_conversation($1::uuid[], $2::text, $3::text)`;
+  FROM institution.start_conversation($1::uuid[], $2::text, $3::text, $4::uuid, $5::text)`;
 const POST_SQL = "SELECT institution.post_conversation_message($1::uuid, $2::text) AS id";
 const READ_SQL = "SELECT institution.read_conversation($1::uuid)";
 const SETTINGS_SQL = `SELECT conversation_id AS "conversationId", muted, muted_until AS "mutedUntil",
@@ -160,6 +174,8 @@ const MUTE_SQL = `SELECT muted, muted_until AS "mutedUntil", archived
   FROM institution.mute_conversation($1::uuid, $2::text)`;
 const ARCHIVE_SQL = `SELECT muted, muted_until AS "mutedUntil", archived
   FROM institution.archive_conversation($1::uuid, $2::boolean)`;
+const CONTEXTS_SQL = `SELECT conversation_id AS "conversationId", course_id AS "courseId",
+  work_id AS "workId" FROM institution.my_conversation_contexts($1::uuid[])`;
 const AWAY_MEMBERS_SQL = `SELECT conversation_id AS "conversationId", user_id AS "userId"
   FROM institution.my_conversation_away($1::uuid[])`;
 const AWAY_NOTICES_SQL = `SELECT message_id AS "messageId", away_user_id AS "userId", note,
@@ -207,6 +223,17 @@ function messageOf(conversationId: string, row: Row): ConversationMessageRow {
     body: row.body,
     createdAt: instantOf(row.createdAt),
   };
+}
+
+/** Exactly one of a course id and a work id, as the database promises. */
+function contextOf(row: Row): ConversationContext {
+  if (row.courseId !== null && row.workId === null) {
+    return { kind: "course", courseId: idOf(row.courseId) };
+  }
+  if (row.courseId === null && typeof row.workId === "string" && row.workId.length > 0) {
+    return { kind: "work", workId: row.workId };
+  }
+  throw invalid();
 }
 
 /** The state of a conversation the caller has no row for. */
@@ -294,12 +321,23 @@ async function conversationsOf(tx: Tx, before: string | null): Promise<Conversat
       members.push(userId);
     }
   }
+  const contexts = new Map<string, ConversationContext>();
+  if (ids.length > 0) {
+    const read = await tx.query<Row>(CONTEXTS_SQL, [ids]);
+    for (const row of read.rows) {
+      const id = idOf(row.conversationId);
+      // Only the conversations asked for, each once.
+      if (!ids.includes(id) || contexts.has(id)) throw invalid();
+      contexts.set(id, contextOf(row));
+    }
+  }
   const conversations = page.map((c) => {
     const { muted, mutedUntil, archived } = settings.get(c.conversationId) ?? NO_SETTING;
     const awayMemberIds = away.get(c.conversationId) ?? [];
     // Another member of the conversation, never the caller (who is a member too).
     if (awayMemberIds.some((id) => !c.memberIds.includes(id))) throw invalid();
-    return { ...c, muted, mutedUntil, archived, awayMemberIds };
+    const context = contexts.get(c.conversationId) ?? null;
+    return { ...c, muted, mutedUntil, archived, awayMemberIds, context };
   });
   return { conversations, nextBefore };
 }
@@ -412,12 +450,19 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
     },
     async start(token, draft) {
       if (draft.participantIds.some((id) => !LOWER_UUID.test(id))) return { status: "not_found" };
+      const context = draft.context ?? null;
+      // A course id that cannot be one is the same as an unknown course.
+      if (context?.kind === "course" && !LOWER_UUID.test(context.courseId)) {
+        return { status: "not_found" };
+      }
       return guarded(true, () =>
         withActor(token, async (tx) => {
           const { rows } = await tx.query<Row>(START_SQL, [
             draft.participantIds,
             draft.title,
             draft.body,
+            context?.kind === "course" ? context.courseId : null,
+            context?.kind === "work" ? context.workId : null,
           ]);
           const row = rows.length === 1 ? rows[0] : undefined;
           if (row === undefined) throw invalid();

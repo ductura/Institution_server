@@ -42,11 +42,14 @@ type Answer = (sql: string, args: readonly unknown[]) => unknown[];
 const NO_SETTINGS: Answer = () => [];
 // POST-SRV-ODSUTNOST: nobody is away and no note was shown unless a test answers it.
 const NOBODY_AWAY: Answer = () => [];
+// PAR-POR-KONTEKST-SRV: no conversation names a context unless a test answers it.
+const NO_CONTEXTS: Answer = () => [];
 function fakeWithActor(
   answer: Answer,
   seen: { sql: string; args: readonly unknown[] }[] = [],
   settings: Answer = NO_SETTINGS,
   away: Answer = NOBODY_AWAY,
+  contexts: Answer = NO_CONTEXTS,
 ) {
   const withActor: WithActor = async (_token, run) =>
     run({
@@ -56,7 +59,9 @@ function fakeWithActor(
           ? settings
           : /my_conversation_away|conversation_away_notices/u.test(sql)
             ? away
-            : answer;
+            : sql.includes("my_conversation_contexts")
+              ? contexts
+              : answer;
         const rows = reply(sql, args ?? []) as R[];
         return { rows, rowCount: rows.length };
       },
@@ -95,11 +100,63 @@ describe("conversations", () => {
             mutedUntil: null,
             archived: false,
             awayMemberIds: [],
+            context: null,
           },
         ],
         nextBefore: null,
       },
     });
+  });
+
+  it("PAR-POR-KONTEKST-SRV: puts each conversation's context beside it, asked once", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const rows = [
+      conversationRow(),
+      conversationRow({ id: idOf(2) }),
+      conversationRow({ id: idOf(3) }),
+    ];
+    const port = createMessagesPort(
+      fakeWithActor(
+        () => rows,
+        seen,
+        NO_SETTINGS,
+        NOBODY_AWAY,
+        () => [
+          { conversationId: CONVERSATION, courseId: idOf(9), workId: null },
+          { conversationId: idOf(3), courseId: null, workId: "izmisljeni-rad" },
+        ],
+      ),
+    );
+    const result = await port.conversations("t", null);
+    expect(result.status === "read" && result.page.conversations.map((c) => c.context)).toEqual([
+      { kind: "course", courseId: idOf(9) },
+      null,
+      { kind: "work", workId: "izmisljeni-rad" },
+    ]);
+    const asked = seen.filter((q) => q.sql.includes("my_conversation_contexts"));
+    expect(asked.map((q) => q.args)).toEqual([[[CONVERSATION, idOf(2), idOf(3)]]]);
+  });
+
+  it("PAR-POR-KONTEKST-SRV: throws on a context not asked for, twice, or with both or neither", async () => {
+    const withContexts = (reply: Answer) =>
+      createMessagesPort(
+        fakeWithActor(() => [conversationRow()], [], NO_SETTINGS, NOBODY_AWAY, reply),
+      ).conversations("t", null);
+    const row = (over: Record<string, unknown>) => ({
+      conversationId: CONVERSATION,
+      courseId: null,
+      workId: null,
+      ...over,
+    });
+    await expect(
+      withContexts(() => [row({ conversationId: idOf(7), courseId: idOf(9) })]),
+    ).rejects.toThrow();
+    await expect(
+      withContexts(() => [row({ courseId: idOf(9) }), row({ courseId: idOf(9) })]),
+    ).rejects.toThrow();
+    await expect(withContexts(() => [row({ courseId: idOf(9), workId: "rad" })])).rejects.toThrow();
+    await expect(withContexts(() => [row({})])).rejects.toThrow();
+    await expect(withContexts(() => [row({ courseId: "K1" })])).rejects.toThrow();
   });
 
   it("puts the caller's own state beside each conversation of the page, asked once", async () => {
@@ -342,6 +399,48 @@ describe("writes", () => {
     const result = await port.start("t", { participantIds: [OTHER], title: null, body: "x" });
     expect(result.status === "created" && result.message.messageId).toBe(MESSAGE);
     expect(result.status === "created" && result.conversation.conversationId).toBe(CONVERSATION);
+  });
+
+  it("PAR-POR-KONTEKST-SRV: start passes the course or work, null for none", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(
+      fakeWithActor(
+        (sql) =>
+          sql.includes("start_conversation")
+            ? [{ conversationId: CONVERSATION, messageId: MESSAGE }]
+            : sql.includes("conversation_messages")
+              ? [messageRow(1, { id: MESSAGE })]
+              : [conversationRow()],
+        seen,
+      ),
+    );
+    const draft = { participantIds: [OTHER], title: null, body: "x" };
+    await port.start("t", draft);
+    await port.start("t", { ...draft, context: null });
+    await port.start("t", { ...draft, context: { kind: "course", courseId: idOf(9) } });
+    await port.start("t", { ...draft, context: { kind: "work", workId: "izmisljeni-rad" } });
+    expect(
+      seen.filter((q) => q.sql.includes("start_conversation")).map((q) => q.args.slice(3)),
+    ).toEqual([
+      [null, null],
+      [null, null],
+      [idOf(9), null],
+      [null, "izmisljeni-rad"],
+    ]);
+  });
+
+  it("PAR-POR-KONTEKST-SRV: start refuses a malformed course id before the database", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(() => [], seen));
+    expect(
+      await port.start("t", {
+        participantIds: [OTHER],
+        title: null,
+        body: "x",
+        context: { kind: "course", courseId: "K1" },
+      }),
+    ).toEqual({ status: "not_found" });
+    expect(seen).toEqual([]);
   });
 
   it("start finds its message by id when another member wrote a newer one meanwhile", async () => {

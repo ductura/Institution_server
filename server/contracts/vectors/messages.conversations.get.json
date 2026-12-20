@@ -143,6 +143,81 @@
       }
     },
     {
+      "name": "with-contexts",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "conversations": [
+            {
+              "conversationId": "00000000-0000-4000-8000-0000004120c1",
+              "kind": "direct",
+              "title": null,
+              "createdBy": "00000000-0000-4000-8000-0000003510a2",
+              "createdAt": "2026-12-20T09:00:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2"
+              ],
+              "lastMessage": null,
+              "unreadCount": 0,
+              "context": {
+                "kind": "course",
+                "courseId": "00000000-0000-4000-8000-0000004120d1"
+              }
+            },
+            {
+              "conversationId": "00000000-0000-4000-8000-0000004120c2",
+              "kind": "direct",
+              "title": null,
+              "createdBy": "00000000-0000-4000-8000-0000003510a2",
+              "createdAt": "2026-12-20T08:00:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2"
+              ],
+              "lastMessage": null,
+              "unreadCount": 0,
+              "context": {
+                "kind": "work",
+                "workId": "izmisljeni-rad-0412"
+              }
+            },
+            {
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "kind": "direct",
+              "title": null,
+              "createdBy": "00000000-0000-4000-8000-0000003510a2",
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "memberIds": [
+                "00000000-0000-4000-8000-0000003510a1",
+                "00000000-0000-4000-8000-0000003510a2"
+              ],
+              "lastMessage": {
+                "messageId": "00000000-0000-4000-8000-000000351032",
+                "conversationId": "00000000-0000-4000-8000-0000003510c1",
+                "senderId": "00000000-0000-4000-8000-0000003510a1",
+                "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+                "createdAt": "2026-12-14T09:05:00.000Z"
+              },
+              "unreadCount": 0,
+              "context": null
+            }
+          ],
+          "nextBefore": null
+        }
+      }
+    },
+    {
       "name": "more-than-a-page",
       "kind": "success",
       "request": {
