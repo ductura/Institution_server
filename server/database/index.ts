@@ -1394,6 +1394,11 @@ export {
   type TeacherStudio,
 } from "./teacher-studio/index.ts";
 export {
+  createStudentStudio,
+  isStudentStudioState,
+  type StudentStudio,
+} from "./student-studio/index.ts";
+export {
   createTeacherReadingProgress,
   type ReadChapter,
   type TeacherReadingProgress,
