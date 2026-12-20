@@ -2024,6 +2024,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.users.get:query": (() => {
+  const local0 = /^[1-9]\d{0,4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local0.test(value['page'])) : true) &&
+      (value['role'] !== undefined ? ((((value['role'] === 'admin')) || ((value['role'] === 'network_engineer')) || ((value['role'] === 'teacher')) || ((value['role'] === 'student')))) : true) &&
+      (value['state'] !== undefined ? ((((value['state'] === 'active')) || ((value['state'] === 'pending')) || ((value['state'] === 'left')))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['page', 'role', 'state'].includes(key))
+    )
+  }
+  })(),
   "institution.work-access.get:query": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
   const local1 = /^(?:(?!0000)\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|02-(?:0[1-9]|1\d|2[0-8]))|(?!0000)(?:\d\d(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}Z(?![\s\S])/;
