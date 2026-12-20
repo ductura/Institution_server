@@ -12,8 +12,14 @@
 import type { ServerResponse } from "node:http";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createWorkExportReader, type WorkExportReader } from "../../database/index.ts";
-import { renderWorkDocx } from "../../downloads/index.ts";
+import {
+  createWorkExportFormatReader,
+  createWorkExportReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
+  type WorkExportReader,
+} from "../../database/index.ts";
+import { pageSetupOf, renderWorkDocx } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -65,7 +71,10 @@ function askedOf(url: string | undefined): Asked {
     : "invalid";
 }
 
-export function createWorkExportRoute(read: WorkExportReader): Route {
+export function createWorkExportRoute(
+  read: WorkExportReader,
+  format: WorkExportFormatReader = NO_EXPORT_FORMAT,
+): Route {
   return {
     contract: CONTRACT,
     async handle(request, response, params) {
@@ -87,11 +96,14 @@ export function createWorkExportRoute(read: WorkExportReader): Route {
           unavailable(response, source.reason);
           return sendProblem(response, 503, "unavailable");
         }
+        // Read after the text: app.read_work_export has decided access and logged the read.
+        const pageSetup = pageSetupOf(await format(token, documentId));
         const docx = renderWorkDocx({
           body: source.body,
           revision: source.revision,
           savedAt: source.savedAt,
           labels: merlinHr.exportLabels,
+          pageSetup,
         });
         if (docx.status === "unreadable") {
           unavailable(response, docx.reason);
@@ -117,7 +129,10 @@ export function createWorkExportRoute(read: WorkExportReader): Route {
 
 /** The route over main's application withActor. */
 export function createWorkExportRouteFor(main: Pick<Databases["main"], "withActor">): Route {
-  return createWorkExportRoute(createWorkExportReader(main.withActor));
+  return createWorkExportRoute(
+    createWorkExportReader(main.withActor),
+    createWorkExportFormatReader(main.withActor),
+  );
 }
 
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
