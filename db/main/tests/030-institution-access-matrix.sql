@@ -227,7 +227,7 @@ SELECT bag_eq(
   ARRAY['institution_settings', 'institution_role', 'course', 'course_enrollment_code', 'course_member', 'enrollment_attempt',
         'assignment', 'assignment_version', 'notice_acknowledgment', 'faculty_work_rule', 'mentorship', 'notification',
         'course_holder', 'course_assistant', 'seminar_group', 'seminar_group_teacher', 'seminar_group_member',
-        'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal',
+        'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
         'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'work_template_version', 'assignment_template_pin', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
@@ -415,6 +415,7 @@ SELECT bag_eq(
     -- SRV-ED-ROK-FAKULTETA: no ductus_app policy; only definers read and write (314).
     'faculty_exam_term: faculty_exam_term_owner ALL to ductus_identity',
     'faculty_exam_term_proposal: faculty_exam_term_proposal_owner ALL to ductus_identity',
+    'course_ductura_rollout: course_ductura_rollout_owner ALL to ductus_identity',
     'origin_threshold: origin_threshold_owner ALL to ductus_identity',
     'work_language_override: work_language_override_owner ALL to ductus_identity',
     'work_language_override: work_language_override_read SELECT to ductus_app',
@@ -597,6 +598,7 @@ SELECT bag_eq(
         'faculty_rule_version: faculty_rule_version_has_event 5 O',
         'faculty_exam_term: faculty_exam_term_immutable 27 O', 'faculty_exam_term: faculty_exam_term_no_truncate 34 O',
         'faculty_exam_term: faculty_exam_term_parent 7 O',
+        'course_ductura_rollout: course_ductura_rollout_immutable 27 O', 'course_ductura_rollout: course_ductura_rollout_no_truncate 34 O',
         'faculty_exam_term_proposal: faculty_exam_term_proposal_immutable 27 O',
         'faculty_exam_term_proposal: faculty_exam_term_proposal_no_truncate 34 O',
         'institution_role: institution_role_admin_appointed 5 O', 'institution_role: institution_role_admin_reappointed 17 O',
@@ -874,6 +876,13 @@ SELECT bag_eq(
     'zagreb_day(p_at timestamp with time zone)',
     'exam_terms_on(p_day date)',
     'student_faculty_exam_terms_v2() definer app',
+    -- SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the day submission of a course goes through Ductura (420).
+    'guard_course_rollout_change()',
+    'course_rollout_state(p_starts_on date, p_ends_on date, p_today date)',
+    'course_rollouts() definer app',
+    'set_course_rollout(p_course_id uuid, p_starts_on date, p_ends_on date, p_exam_term_id uuid) definer app',
+    'clear_course_rollout(p_course_id uuid) definer app',
+    'member_course_rollout(p_course_id uuid) definer app',
     -- SRV-ROK-PRIJEDLOZI: proposals loaded from a calendar document and confirmed or rejected (317).
     'is_exam_term_tool(p_tool text)',
     'guard_exam_term_proposal_change()',
@@ -6070,6 +6079,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-ROK-PRIJEDLOZI: every role, relation and institution cell is in 317-faculty-exam-term-proposal.sql.
   ('institution.load_faculty_exam_term_proposals(text,jsonb)'), ('institution.faculty_exam_term_proposals()'),
   ('institution.confirm_faculty_exam_term_proposal(uuid)'), ('institution.reject_faculty_exam_term_proposal(uuid)'),
+  -- SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: every role, relation and institution cell is in 420-course-ductura-rollout.sql.
+  ('institution.course_rollouts()'), ('institution.set_course_rollout(uuid,date,date,uuid)'),
+  ('institution.clear_course_rollout(uuid)'), ('institution.member_course_rollout(uuid)'),
   ('institution.student_enrollments()'),
   ('institution.student_mentored_assignments()'), ('institution.teacher_roles()'),
   ('institution.teachers_without_affiliation()'), ('institution.upcoming_deadlines(integer)'),
