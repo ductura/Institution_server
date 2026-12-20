@@ -57,6 +57,16 @@ export function createAssignmentRubricRoutesFor(
             body = await store.forTeacher(token, assignmentId);
           } else if (contract.id === "student.assignment-rubric.get") {
             body = await store.forStudent(token, assignmentId);
+          } else if (contract.id === "teacher.assignment-rubric-stats.get") {
+            body = await store.stats(token, assignmentId);
+          } else if (contract.id === "teacher.assignment-rubric-changes.get") {
+            const rows = await store.changes(token, assignmentId, "teacher");
+            body = { changes: rows };
+          } else if (contract.id === "student.assignment-rubric-changes.get") {
+            const rows = await store.changes(token, assignmentId, "student");
+            body = {
+              changes: rows.map(({ carriedMarks: _c, droppedMarks: _d, ...row }) => row),
+            };
           } else {
             const json = await jsonBody(request, response, contract.request.maxBodyBytes!);
             if (json === undefined) return;

@@ -1,6 +1,6 @@
 # Izvor zalijepljenog teksta v1
 
-Zadatak: PASTE-IZVOR-SRV `paste-izvor-srv` (Ductus#2074, nalog c.7877834868; Daniel 18. 12. 2026. „Može da”, analiza `_raspored/analize/slicne-aplikacije-sto-dodati-1812.md`). Rizik: kritično (evidencija). Status: **aditivno, unatrag kompatibilno** (API 1.395.0, nova ruta `evidence.commit-paste.post`). Dopunjuje Ductus `docs/contracts/evidence-segment-v4.md` (format `ductus-evidence-segment-v4`); u svemu što ovdje nije rečeno vrijedi taj ugovor.
+Zadatak: PASTE-IZVOR-SRV `paste-izvor-srv` (Ductus#2074, nalog c.7877834868; Daniel 18. 12. 2026. „Može da”, analiza `_raspored/analize/slicne-aplikacije-sto-dodati-1812.md`). Rizik: kritično (evidencija). Status: **aditivno, unatrag kompatibilno** (API 1.397.0, nova ruta `evidence.commit-paste.post`). Dopunjuje Ductus `docs/contracts/evidence-segment-v4.md` (format `ductus-evidence-segment-v4`); u svemu što ovdje nije rečeno vrijedi taj ugovor.
 
 ## Zašto
 
@@ -83,6 +83,7 @@ Projekcija i sažetak procesa nose samo vrstu izvora (`same-work`, `own-document
 
 - `server/domain/forensics/evidence-segment-v4.test.ts`: prihvaća `ductura-document` i sve tri vrijednosti `pasteExternal`. Odbija: v2 i v3 s njima, nepoznatu vrijednost, veliko slovo, `null`, objekt, URL, `pasteExternal` uz `drop`, `editor` i `import`, oba polja na istom događaju, `refId` koji nije UUID v4 i dodatni ključ. Izbor sheme daje v4.
 - `server/evidence/service.test.ts`: `evidence.commit-four.post` i `evidence.commit.post` odbijaju svaki izvor lijepljenja bez pohrane i commita. `evidence.commit-paste.post` ga commita pod deskriptorom v4, a i dalje odbija `import`, `ai-response` i `source-notebook`.
+- `server/http/evidence-commit-paste.pg.integration.test.ts` (pravi PostgreSQL, rute kako ih montira `server.ts`): odsječak s `pasteExternal`, s `pasteOrigin` istog rada i s tuđim dokumentom na `/commit/paste` dobiva potpisanu potvrdu koja imenuje v4, a isti odsječci na `/commit` i `/commit/v4` daju 422 i ništa ne pohranjuju; `ai-response` je 422 i na `/commit/paste`.
 - Vektori `evidence.commit-paste.post` jednaki su vektorima `evidence.commit-four.post` i prolaze lažni poslužitelj.
 
 ## Otvoreno
