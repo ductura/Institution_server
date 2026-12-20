@@ -18,8 +18,16 @@ import { SHA256_HEX_PATTERN, UUID_V4_PATTERN } from "../import/index.ts";
 export const EVIDENCE_TRANSFER_SOURCES_V4 = Object.freeze(["import", "ai-transfer"] as const);
 export type EvidenceTransferSourceV4 = (typeof EVIDENCE_TRANSFER_SOURCES_V4)[number];
 
-/** What a `pasteOrigin` may name. Closed, like the sources. */
-export const PASTE_ORIGIN_KINDS_V4 = Object.freeze(["ai-response", "source-notebook"] as const);
+/**
+ * What a `pasteOrigin` may name. Closed, like the sources. `ductura-document`
+ * (PASTE-IZVOR-SRV, docs/contracts/paste-source-v1.md): a Ductura document of
+ * the same student, the same work when `refId` is the segment's document.
+ */
+export const PASTE_ORIGIN_KINDS_V4 = Object.freeze([
+  "ai-response",
+  "source-notebook",
+  "ductura-document",
+] as const);
 export type PasteOriginKindV4 = (typeof PASTE_ORIGIN_KINDS_V4)[number];
 
 const Uuid = Type.String({ pattern: UUID_V4_PATTERN });

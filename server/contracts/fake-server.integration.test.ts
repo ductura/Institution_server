@@ -339,7 +339,8 @@ describe("fake server over HTTP", () => {
     // LTI13-SRV: lti.resource-link.post, lti.deep-link.post and lti.scores.post five each,
     // lti.initiation.post and lti.launch.post one each.
     // The Studio POST adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1922);
+    // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
+    expect(VECTORS.length - overHttp.length).toBe(1925);
     expect(
       VECTORS.filter(
         (v) =>
