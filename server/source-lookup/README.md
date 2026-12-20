@@ -24,6 +24,28 @@ njezine metapodatke za bibliografiju (`GET /api/v1/citations/verify-existence`
 i `/enrich`, [ugovor](../../docs/contracts/citation-check-v1.md)); odgovori se
 pamte sat vremena, a ograničenje je isto zajedničko.
 
+### Drugi katalog i povlačenje (LIT-PROVJERA-POSTOJANJA-SRV)
+
+`verify` nakon Crossrefa pita OpenAlex (`openalex.ts`, javno, bez ključa, fiksna
+HTTPS adresa bez preusmjeravanja, jedan poziv u sekundi po procesu, `OPENALEX_GATE`).
+U adresu ide samo DOI, a bez DOI-ja samo naslov reference; nikad tekst rada,
+student ni ustanova. OpenAlex dodaje dvoje i nikad ne snizuje presudu:
+
+- `found` za izvor koji Crossref nema (DOI druge agencije, domaći naslov koji
+  Crossref ne indeksira): `not-found`, `not-indexed` i `weak` postaju `found`;
+- `retraction` (`kind: retracted`, `source: openalex`) kad OpenAlex označi rad
+  povučenim (Retraction Watch), a Crossref nema bilješku `updated-by`. Bilješku
+  Crossrefa (Retraction Watch preko `updated-by`) čita i pretraga po naslovu, ne
+  samo DOI. Kad Crossref već ima povlačenje, OpenAlex se ne pita.
+
+Rezultat po referenci za nastavnika i studenta je isti i bez postotka:
+pronađeno (`found`), nije pronađeno (`not-found`; `weak` i `not-indexed` ostaju
+iskreni međustupnjevi) i povučeno (`retraction.kind: retracted`). Ako OpenAlex ne
+odgovori, vrijedi odgovor Crossrefa i ne pamti se, pa sljedeći poziv pita ponovno.
+
+Hrčak (OAI-PMH) nije spojen: OAI-PMH nema pretragu po naslovu, a zapis izvora ne
+nosi Hrčak identifikator; članci Hrčka s DOI-jem su u Crossrefu. Vidi PR, „Otvoreno”.
+
 ## Koje podatke dira
 
 Šalje identifikator i kontakt operatera. Predmemorija u memoriji procesa čuva
