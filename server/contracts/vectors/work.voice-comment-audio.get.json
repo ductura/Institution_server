@@ -17,7 +17,7 @@
         "status": 200,
         "contentType": "audio/webm",
         "headers": {
-          "cache-control": "private, max-age=31536000, immutable",
+          "cache-control": "private, no-cache",
           "etag": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
           "x-content-type-options": "nosniff"
         },

@@ -131,7 +131,7 @@ export const VOICE_COMMENT_HANDLERS: Handlers = {
     return {
       status: 200,
       headers: {
-        "cache-control": "private, max-age=31536000, immutable",
+        "cache-control": "private, no-cache",
         etag: `"${found.sha256}"`,
         "x-content-type-options": "nosniff",
       },

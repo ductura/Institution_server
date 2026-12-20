@@ -9,8 +9,9 @@
 // 404 as another's work, C-23), for the POST the media type, the bounded body,
 // its shape and the audio read from its bytes, then server/database/voice-comments.
 // The database decides who may; a refusal of the relation is 404. The audio is
-// served only under its own type, nosniff and an immutable cache (a recording
-// never changes). A throw is 503 and reported.
+// served only under its own type, nosniff, its ETag and "private, no-cache": the
+// browser asks again each time, so a lost relation or a deleted recording or work
+// stops it at once (C-23). A throw is 503 and reported.
 import type { ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -39,7 +40,7 @@ import {
 } from "../index.ts";
 
 const BODY_TIMEOUT_MS = 20_000;
-const IMMUTABLE = "private, max-age=31536000, immutable";
+const REVALIDATE = "private, no-cache";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 const GET_BODY = workVoiceCommentsGet.responses[0].body;
@@ -187,7 +188,7 @@ export function createVoiceCommentAudioGetRoute({ voiceComments }: Edge): Route 
         response.writeHead(200, {
           "content-type": answer.mediaType,
           "content-length": String(answer.audio.length),
-          "cache-control": IMMUTABLE,
+          "cache-control": REVALIDATE,
           etag: `"${answer.sha256}"`,
           "x-content-type-options": "nosniff",
         });

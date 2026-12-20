@@ -138,7 +138,7 @@ it.each([
   expect((await post(JSON.stringify(BODY))).status).toBe(expected);
 });
 
-it("serves the audio under its own type, nosniff, an ETag and an immutable cache", async () => {
+it("serves the audio under its own type, nosniff, an ETag and a cache that asks again each time", async () => {
   query.mockResolvedValueOnce({
     rows: [{ mediaType: "audio/webm", audio: WEBM, sha256: "a".repeat(64) }],
     rowCount: 1,
@@ -148,7 +148,7 @@ it("serves the audio under its own type, nosniff, an ETag and an immutable cache
   expect(response.headers.get("content-type")).toBe("audio/webm");
   expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   expect(response.headers.get("etag")).toBe(`"${"a".repeat(64)}"`);
-  expect(response.headers.get("cache-control")).toBe("private, max-age=31536000, immutable");
+  expect(response.headers.get("cache-control")).toBe("private, no-cache");
   expect(Buffer.from(await response.arrayBuffer()).equals(WEBM)).toBe(true);
 });
 

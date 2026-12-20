@@ -111,7 +111,7 @@ export const workVoiceCommentAudioGet = defineRoute({
   path: "/api/v1/works/{documentId}/voice-comments/{voiceCommentId}/audio",
   inventory: "app/api/works/[documentId]/voice-comments/[voiceCommentId]/audio/route.ts",
   access: "owner_or_course_teacher",
-  summary: `The audio of one recording, audio/webm, audio/ogg or audio/mp4 as it was recorded, with X-Content-Type-Options: nosniff, an ETag of its SHA-256 and Cache-Control: private, max-age=31536000, immutable (a recording never changes). ${RELATION}`,
+  summary: `The audio of one recording, audio/webm, audio/ogg or audio/mp4 as it was recorded, with X-Content-Type-Options: nosniff, an ETag of its SHA-256 and Cache-Control: private, no-cache (the browser asks again each time, so access follows the relation and deletion at once). ${RELATION}`,
   request: { params: closed({ documentId: WorkId, voiceCommentId: Id }) },
   responses: [
     {

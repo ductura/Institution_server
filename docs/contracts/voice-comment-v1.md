@@ -24,7 +24,7 @@ Nastavnik snima do dvije minute govora uz odlomak studentova rada. Zamišljeno p
 | ------------------------------ | -------- | ------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------------------------- |
 | `work.voice-comments.get`      | `GET`    | `/api/v1/works/{documentId}/voice-comments`                        | `owner_or_course_teacher` | `{voiceComments}` bez zvuka, najstarija prva                               |
 | `work.voice-comments.post`     | `POST`   | `/api/v1/works/{documentId}/voice-comments`                        | `course_teacher`          | `{anchor, mediaType, durationMs, audioBase64}` → spremljena snimka (`201`) |
-| `work.voice-comment-audio.get` | `GET`    | `/api/v1/works/{documentId}/voice-comments/{voiceCommentId}/audio` | `owner_or_course_teacher` | zvuk kakav je snimljen, `nosniff`, `ETag`, `immutable`                     |
+| `work.voice-comment-audio.get` | `GET`    | `/api/v1/works/{documentId}/voice-comments/{voiceCommentId}/audio` | `owner_or_course_teacher` | zvuk kakav je snimljen, `nosniff`, `ETag`, `private, no-cache`             |
 | `work.voice-comment.delete`    | `DELETE` | `/api/v1/works/{documentId}/voice-comments/{voiceCommentId}`       | `course_teacher`          | briše snimku koju je nastavnik snimio; `204`                               |
 
 `voiceComment` = `{id, anchor, mediaType, durationMs, bytes, sha256, own, createdWindow}`. `anchor` je isto sidro odlomka kao u pisanom komentaru. `own` je istina samo za nastavnika koji je snimio.

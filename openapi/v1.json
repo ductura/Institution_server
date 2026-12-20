@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.402.0",
+    "version": "1.403.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -400281,7 +400281,7 @@
     "/api/v1/works/{documentId}/voice-comments/{voiceCommentId}/audio": {
       "get": {
         "operationId": "work.voice-comment-audio.get",
-        "summary": "The audio of one recording, audio/webm, audio/ogg or audio/mp4 as it was recorded, with X-Content-Type-Options: nosniff, an ETag of its SHA-256 and Cache-Control: private, max-age=31536000, immutable (a recording never changes). Only the student who owns the work and the teachers of its assignment, decided on every call; a work or a recording that is not there, is another person's or another institution's is the same 404.",
+        "summary": "The audio of one recording, audio/webm, audio/ogg or audio/mp4 as it was recorded, with X-Content-Type-Options: nosniff, an ETag of its SHA-256 and Cache-Control: private, no-cache (the browser asks again each time, so access follows the relation and deletion at once). Only the student who owns the work and the teachers of its assignment, decided on every call; a work or a recording that is not there, is another person's or another institution's is the same 404.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/voice-comments/[voiceCommentId]/audio/route.ts",
         "parameters": [
