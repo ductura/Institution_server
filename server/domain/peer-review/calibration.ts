@@ -20,18 +20,25 @@ function fieldsOf(value: unknown, what: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-function levelOf(fields: Record<string, unknown>, key: string, what: string): number {
+function integerIn(
+  fields: Record<string, unknown>,
+  key: string,
+  [low, high]: readonly [number, number],
+  what: string,
+): number {
   const value = fields[key];
-  if (
-    typeof value !== "number" ||
-    !Number.isInteger(value) ||
-    value < 0 ||
-    value > CALIBRATION_LEVEL_MAX
-  ) {
-    throw new Error(`calibration ${what} of ${key} is not a level`);
+  if (typeof value !== "number" || !Number.isInteger(value) || value < low || value > high) {
+    throw new Error(`calibration ${what} of ${key} is not between ${low} and ${high}`);
   }
   return value;
 }
+
+/** A level of a rubric: 1 to 5. */
+const levelOf = (fields: Record<string, unknown>, key: string, what: string): number =>
+  integerIn(fields, key, [CALIBRATION_LEVEL_MIN, CALIBRATION_LEVEL_MAX], what);
+/** The difference of two levels: 0 to 4. */
+const differenceOf = (fields: Record<string, unknown>, key: string): number =>
+  integerIn(fields, key, [0, CALIBRATION_LEVEL_MAX - CALIBRATION_LEVEL_MIN], "deviation");
 
 function keysOf(rubrics: readonly { key: string }[]): string[] {
   return rubrics.map((rubric) => rubric.key);
@@ -59,7 +66,7 @@ export function calibrationCompared(
   return keysOf(rubrics).map((key) => {
     const mine = levelOf(ownFields, key, "own level");
     const theirs = levelOf(teacherFields, key, "teacher level");
-    const difference = levelOf(differences, key, "deviation");
+    const difference = differenceOf(differences, key);
     if (difference !== Math.abs(mine - theirs)) throw new Error("calibration deviation differs");
     return { key, own: mine, teacher: theirs, difference };
   });

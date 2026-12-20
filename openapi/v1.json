@@ -127488,7 +127488,7 @@
                       }
                     },
                     "ratings": {
-                      "maxItems": 3000,
+                      "maxItems": 15000,
                       "type": "array",
                       "items": {
                         "additionalProperties": false,

@@ -586,7 +586,8 @@ export const peerReviewCalibrationOverviewGet = defineRoute({
             reviewer: Person,
             rated: Type.Union([closed({ levels: Compared }), Type.Null()]),
           }),
-          { maxItems: PEER_REVIEW_ALLOCATIONS_MAX },
+          // One line per sample and reviewer of the round: up to 5 samples times every allocation.
+          { maxItems: PEER_REVIEW_CALIBRATION_SAMPLES_MAX * PEER_REVIEW_ALLOCATIONS_MAX },
         ),
         usefulness: Type.Array(
           closed({

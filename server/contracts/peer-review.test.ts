@@ -319,3 +319,21 @@ describe("optional peer-review moderation", () => {
     expect(route(id).access).toBe("student_enrolled");
   });
 });
+
+describe("calibration overview bounds", () => {
+  it("accepts one rating line per sample and allocated reviewer up to the real maximum", () => {
+    const body = route("peer-review.calibration-overview.get").responses[0]!.body!;
+    const id = "00000000-0000-4000-8000-000000000001";
+    const reviewer = { id, givenName: "Ana", familyName: "Probna" };
+    const line = { sampleId: id, reviewer, rated: null };
+    const answer = (n: number) => ({
+      rubrics: [],
+      samples: [],
+      ratings: Array.from({ length: n }, () => line),
+      usefulness: [],
+    });
+    // 5 samples times 3000 allocations: the largest round of the contract.
+    expect(Value.Check(body, answer(5 * 3000))).toBe(true);
+    expect(Value.Check(body, answer(5 * 3000 + 1))).toBe(false);
+  });
+});

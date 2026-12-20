@@ -88,6 +88,19 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT deviation::text FROM app.peer_review_ca
 SELECT is(pg_temp.code(who, 'SELECT * FROM app.peer_review_calibration_overview({z1})'), 'ZD404', who || ' reads no overview')
   FROM unnest(ARRAY['ana','marko','iva','petra','tomo','dora','lena']) who;
 
+-- At most five samples a round: the fifth goes in, the sixth is a conflict.
+SELECT is(pg_temp.add_sample('vesna', 'Treći primjer', 'Probni odlomak 3.', pg_temp.lv(3, 3)), 'ok',
+  'the third sample is added');
+SELECT is(pg_temp.add_sample('vesna', 'Četvrti primjer', 'Probni odlomak 4.', pg_temp.lv(2, 4)), 'ok',
+  'the fourth sample is added');
+SELECT is(pg_temp.add_sample('vesna', 'Peti primjer', 'Probni odlomak 5.', pg_temp.lv(5, 5)), 'ok',
+  'the fifth sample is added');
+SELECT is(pg_temp.add_sample('vesna', 'Šesti primjer', 'Probni odlomak 6.', pg_temp.lv(1, 1)), 'ZD409: conflict',
+  'the sixth sample is a conflict');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.peer_review_calibration_overview({z1}) WHERE part = 'sample' $$), '5',
+  'five samples and no more');
+SELECT is(pg_temp.ask('dora', $$ SELECT count(*) FROM app.peer_review_calibration_samples({z1}) $$), '5', 'the reviewer reads five');
+
 -- Usefulness: reviews of the author's own work, once, 1 to 5.
 SELECT is(pg_temp.review('dora', pg_temp.task('dora'), pg_temp.good_review(), 'Prvi osvrt'), 'ok', 'a review is written');
 INSERT INTO ref VALUES ('rev', (SELECT id::text FROM institution.peer_review WHERE task_id = pg_temp.task('dora')));
