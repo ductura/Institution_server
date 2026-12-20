@@ -67,6 +67,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createCourseRolloutRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
@@ -726,6 +727,15 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "institution.faculty-exam-term-proposals.reject.post",
     ],
     routes: () => createFacultyExamTermProposalRoutesFor(NO_ACTOR).map((r) => r.contract.id),
+  },
+  {
+    call: "...createCourseRolloutRoutesFor(databases.main)",
+    ids: [
+      "institution.course-rollouts.get",
+      "institution.course-rollout.put",
+      "institution.course-rollout.delete",
+    ],
+    routes: () => createCourseRolloutRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
     // SRV-ME-PINS: the signed-in person's pinned places.
@@ -1910,6 +1920,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.faculty-exam-term-proposals.post",
       "institution.faculty-exam-term-proposals.confirm.post",
       "institution.faculty-exam-term-proposals.reject.post",
+      "institution.course-rollouts.get",
+      "institution.course-rollout.put",
+      "institution.course-rollout.delete",
       "me.pins.get",
       "me.pins.put",
       "me.profile-photo.get",

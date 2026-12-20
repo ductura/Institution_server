@@ -143,6 +143,11 @@ export function nearestFacultyExamTerm(
     : { name: next.name, startsOn: next.startsOn, sourceUrl: next.sourceUrl };
 }
 
+/** True when the id is a standing term of the fake state (course rollouts may point at it). */
+export function isStandingFacultyExamTerm(state: State, termId: string): boolean {
+  return (kept.get(state) ?? []).some((term) => term.termId === termId);
+}
+
 export const FACULTY_EXAM_TERM_HANDLERS: Handlers = {
   "institution.faculty-exam-terms.get": ({ state, account, query }) => {
     if (account === null) return { error: "unauthorized" };
