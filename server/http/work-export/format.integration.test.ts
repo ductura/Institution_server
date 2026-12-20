@@ -118,6 +118,7 @@ describe.each([
     expect(shaped.status).toBe(200);
     const bytes = Buffer.from(await shaped.arrayBuffer());
     expect(entry(bytes, styles)).toContain(defaults);
+    if (kind === "docx") expect(entry(bytes, "word/footer1.xml")).toContain('w:instr="PAGE"');
     expect(shaped.headers.get("x-export-snapshot-sha256")).not.toBe(
       plain.headers.get("x-export-snapshot-sha256"),
     );

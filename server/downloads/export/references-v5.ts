@@ -1,0 +1,75 @@
+import type {
+  CanonicalDocumentV5,
+  CitationNodeV3,
+  DocumentSource,
+  SourceAuthor,
+} from "../../domain/index.ts";
+import type { ExportLabels } from "./model.ts";
+
+function author(a: SourceAuthor): string {
+  return a.kind === "person"
+    ? `${a.family}, ${a.given}`
+    : a.name + (a.acronym ? ` (${a.acronym})` : "");
+}
+
+function details(s: DocumentSource): string {
+  switch (s.type) {
+    case "book":
+      return `${s.place}: ${s.publisher}`;
+    case "article":
+      return [s.journal, s.volume, s.issue && `(${s.issue})`, s.pages].filter(Boolean).join(", ");
+    case "chapter":
+      return [s.editors.map(author).join("; "), s.bookTitle, `${s.place}: ${s.publisher}`, s.pages]
+        .filter(Boolean)
+        .join(", ");
+    case "web":
+      return `${s.url} (${s.accessed})`;
+  }
+}
+
+export type References = ReturnType<typeof referencesOf>;
+
+// Static references, resolved before printing so that a target may follow its reference.
+// Cite a source by number to avoid repeating unbounded author lists for every occurrence.
+export function referencesOf(doc: CanonicalDocumentV5, labels: ExportLabels) {
+  const targets = new Map<string, string>();
+  const boxCounts = new Map<string, number>();
+  const counters = [0, 0, 0];
+  let tables = 0,
+    images = 0,
+    formulas = 0,
+    listings = 0;
+  for (const n of doc.nodes) {
+    if (n.type === "heading") {
+      counters[n.level - 1] = (counters[n.level - 1] ?? 0) + 1;
+      counters.fill(0, n.level);
+      targets.set(n.id, counters.slice(0, n.level).join("."));
+    } else if (n.type === "box" && n.kind !== "proof") {
+      const count = (boxCounts.get(n.kind) ?? 0) + 1;
+      boxCounts.set(n.kind, count);
+      targets.set(n.id, `${labels.boxes[n.kind]} ${count}`);
+    } else if (n.type === "table") targets.set(n.id, `${labels.table} ${++tables}`);
+    else if (n.type === "image") targets.set(n.id, `${labels.image} ${++images}`);
+    else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
+    else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
+  }
+  const sources = new Map(doc.sources.map((s) => [s.id, s]));
+  const cited = new Map<string, number>();
+  const entries: string[] = [];
+  return {
+    target: (id: string) => targets.get(id) ?? "[?]",
+    entries: () => entries,
+    citation(c: CitationNodeV3): string {
+      const s = sources.get(c.sourceId);
+      if (s && !cited.has(s.id)) {
+        const number = entries.length + 1;
+        cited.set(s.id, number);
+        entries.push(
+          `[${number}] ${s.authors.map(author).join("; ")} (${s.year}). ${s.title}. ${details(s)}`,
+        );
+      }
+      const number = cited.get(c.sourceId) ?? "?";
+      return `[${c.via ? c.via + " → " : ""}${number}${c.locator ? ", " + c.locator : ""}]`;
+    },
+  };
+}

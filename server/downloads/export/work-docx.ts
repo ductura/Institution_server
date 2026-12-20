@@ -6,8 +6,9 @@
 import {
   freezeExportSnapshot,
   validateVersionedDocument,
-  type CanonicalDocumentV4,
+  type RichDocument,
 } from "../../domain/index.ts";
+import type { ExportImages } from "./image.ts";
 import { A4_PAGE, renderDocx, type PageSetup } from "./docx.ts";
 import { buildExportModel, type ExportLabels } from "./model.ts";
 
@@ -43,13 +44,12 @@ export function freezeWorkSnapshot(
     return { status: "unreadable", reason: "body_not_json" };
   }
   const checked = validateVersionedDocument(stored);
-  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
-  if (!checked.ok || checked.doc.schemaVersion === 5) {
+  if (!checked.ok) {
     return { status: "unreadable", reason: "body_invalid" };
   }
   const snapshot = freezeExportSnapshot({
     // A v1 to v3 document has only the blocks of v4 that the export reads (as the Merlin files).
-    document: checked.doc as CanonicalDocumentV4,
+    document: checked.doc as RichDocument,
     versionId: String(input.revision),
     // Always "saved": the kind of a revision changes when it is submitted, and the
     // fingerprint of the same document and versionId must not change with it.
@@ -63,7 +63,7 @@ export function freezeWorkSnapshot(
       workType: "",
       student: "",
       mentor: "",
-      ...(checked.doc as CanonicalDocumentV4).cover,
+      ...(checked.doc as RichDocument).cover,
     },
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
   });
@@ -73,11 +73,46 @@ export function freezeWorkSnapshot(
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
-  const { snapshot } = frozen;
-  const model = buildExportModel(snapshot.document as CanonicalDocumentV4, input.labels);
+  return renderFrozen(frozen.snapshot, input.labels);
+}
+
+export type WorkImageLoader = (
+  bindings: readonly { id: string; sha256: string }[],
+) => Promise<ExportImages>;
+
+export async function renderWorkDocxWithImages(
+  input: WorkDocxInput,
+  load?: WorkImageLoader,
+): Promise<WorkDocx> {
+  const frozen = freezeWorkSnapshot(input);
+  if (frozen.status === "unreadable") return frozen;
+  return renderSnapshotDocx(frozen.snapshot, input.labels, load);
+}
+
+/** One validated snapshot and one set of verified bindings for DOCX and PDF. */
+export async function renderSnapshotDocx(
+  snapshot: ReturnType<typeof freezeExportSnapshot>,
+  labels: ExportLabels,
+  load?: WorkImageLoader,
+): Promise<Extract<WorkDocx, { status: "rendered" }>> {
+  const bindings = snapshot.document.nodes.flatMap((n) =>
+    n.type === "image" && n.attachmentId && n.attachmentSha256
+      ? [{ id: n.attachmentId, sha256: n.attachmentSha256 }]
+      : [],
+  );
+  const images = bindings.length ? await load?.(bindings) : undefined;
+  return renderFrozen(snapshot, labels, images);
+}
+
+function renderFrozen(
+  snapshot: ReturnType<typeof freezeExportSnapshot>,
+  labels: ExportLabels,
+  images?: ExportImages,
+): Extract<WorkDocx, { status: "rendered" }> {
+  const model = buildExportModel(snapshot.document as RichDocument, labels);
   return {
     status: "rendered",
-    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup),
+    bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
     snapshotSha256: snapshot.sha256,
   };
 }

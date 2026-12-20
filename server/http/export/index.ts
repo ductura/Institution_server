@@ -9,6 +9,7 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { sendJson, sendProblem, type Databases, type Route } from "../index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
+import { createWorkImageLoaderFor, type ScopedImageLoader } from "../work-export/index.ts";
 import { readPdfSource, type ReadPdfSource } from "./read-source.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -19,7 +20,11 @@ const PROBLEMS = new Map<string, number>([
   ["unavailable", 503],
 ]);
 
-export function createWorkPdfRoute(read: ReadPdfSource, convert: ConvertDocx | undefined): Route {
+export function createWorkPdfRoute(
+  read: ReadPdfSource,
+  convert: ConvertDocx | undefined,
+  images?: ScopedImageLoader,
+): Route {
   const contract = ROUTES.find((route) => route.id === "work.export-pdf.get");
   if (contract === undefined) throw new Error("Missing work.export-pdf.get contract");
   let rendering = false;
@@ -58,6 +63,8 @@ export function createWorkPdfRoute(read: ReadPdfSource, convert: ConvertDocx | u
           snapshot,
           MERLIN_LABELS.exportLabels,
           convert,
+          undefined,
+          images?.(token, document),
         );
         return sendJson(response, 200, {
           filename: "rad.pdf",
@@ -81,8 +88,13 @@ export function createWorkPdfRoute(read: ReadPdfSource, convert: ConvertDocx | u
 export function createWorkPdfRouteFor(
   main: Pick<Databases["main"], "withActor">,
   rendererOrigin: string | undefined,
+  storage?: { env: NodeJS.ProcessEnv; root: string },
 ): Route {
-  return createWorkPdfRoute(readPdfSource(main.withActor), localPdfConverter(rendererOrigin));
+  return createWorkPdfRoute(
+    readPdfSource(main.withActor),
+    localPdfConverter(rendererOrigin),
+    storage && createWorkImageLoaderFor(main, storage),
+  );
 }
 
 // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.

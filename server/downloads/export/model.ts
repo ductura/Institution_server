@@ -1,15 +1,18 @@
-// Pure projection of a document v4 into the blocks an export prints
+// Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import { referencesOf, type References } from "./references-v5.ts";
+import { LIST_LEVELS } from "../../domain/index.ts";
 import type {
   BoxKind,
-  CanonicalDocumentV4,
+  RichDocument,
   CodeLanguage,
+  ParagraphNodeV5,
   HeadingLevel,
   ImageCrop,
   FootnoteNodeV4,
-  InlineNodeV4,
-  ListLevel,
-  MarkV4,
+  InlineNodeV5,
+  ListLevelV5,
+  MarkV5,
   TableCellFill,
   TableMerge,
 } from "../../domain/index.ts";
@@ -31,6 +34,7 @@ export type ExportRun = {
   readonly bold: boolean;
   readonly italic: boolean;
   readonly underline?: boolean;
+  readonly strike?: boolean;
   readonly superscript: boolean;
   readonly subscript: boolean;
   readonly highlight?: string;
@@ -49,6 +53,8 @@ export type ExportRun = {
   readonly formula?: string;
 };
 
+export type Layout = Pick<ParagraphNodeV5, "align" | "indent">;
+
 export type ExportBlock =
   | {
       readonly kind: "heading";
@@ -56,18 +62,18 @@ export type ExportBlock =
       readonly number: string;
       readonly runs: readonly ExportRun[];
     }
-  | { readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] }
+  | ({ readonly kind: "paragraph" | "quote"; readonly runs: readonly ExportRun[] } & Layout)
   | {
       readonly kind: "bullet";
       /** Depth of the item (v4 §2.3), 0 when the document leaves it out. */
-      readonly level: ListLevel;
+      readonly level: ListLevelV5;
       /** "•", "◦" or "▪" by level, as Word's default bullet list. */
       readonly marker: string;
       readonly runs: readonly ExportRun[];
     }
   | {
       readonly kind: "ordered";
-      readonly level: ListLevel;
+      readonly level: ListLevelV5;
       /** Position among the items of its level since the last shallower item of the run (from 1). */
       readonly number: number;
       /** "1.", "a." or "i." by level, as Word's default multilevel list. */
@@ -84,6 +90,7 @@ export type ExportBlock =
       readonly kind: "box";
       readonly label: string;
       readonly paragraphs: readonly (readonly ExportRun[])[];
+      readonly layouts?: readonly Layout[];
     }
   | { readonly kind: "formula"; readonly tex: string; readonly number: number }
   | {
@@ -113,16 +120,17 @@ export type ExportBlock =
   | { readonly kind: "pageBreak" };
 
 export type ExportModel = {
+  readonly nativeLists?: boolean;
   /** Text of the first level 1 heading, or "". */
   readonly title: string;
   readonly blocks: readonly ExportBlock[];
 };
 
-function hasType(mark: MarkV4, type: string): boolean {
+function hasType(mark: MarkV5, type: string): boolean {
   return typeof mark === "string" ? mark === type : mark.type === type;
 }
 
-function runOf(text: string, marks: readonly MarkV4[]): ExportRun {
+function runOf(text: string, marks: readonly MarkV5[]): ExportRun {
   const highlight = marks.find((m) => typeof m !== "string" && m.type === "highlight");
   const lang = marks.find((m) => typeof m !== "string" && m.type === "lang");
   const link = marks.find((m) => typeof m !== "string" && m.type === "link");
@@ -131,6 +139,7 @@ function runOf(text: string, marks: readonly MarkV4[]): ExportRun {
     bold: marks.some((m) => hasType(m, "bold")),
     italic: marks.some((m) => hasType(m, "italic")),
     ...(marks.includes("underline") ? { underline: true } : {}),
+    ...(marks.includes("strike") ? { strike: true } : {}),
     superscript: marks.some((m) => hasType(m, "sup")),
     subscript: marks.some((m) => hasType(m, "sub")),
     ...(highlight && "color" in highlight ? { highlight: highlight.color } : {}),
@@ -140,10 +149,16 @@ function runOf(text: string, marks: readonly MarkV4[]): ExportRun {
 }
 
 /** Footnotes of the work so far, numbered from 1 in order of appearance (§8). */
-type Notes = { count: number };
+type Notes = { count: number; references: References | undefined };
 
 /** The note of a footnote: its formatted `content`, or its plain `text` without it. */
-function noteRuns(footnote: FootnoteNodeV4): ExportRun[] {
+function noteRuns(footnote: FootnoteNodeV4, references: References | undefined): ExportRun[] {
+  if (references && footnote.content)
+    return footnote.content.map((child) =>
+      child.type === "citation"
+        ? runOf(references.citation(child), [])
+        : runOf(child.text, child.marks),
+    );
   if (footnote.content === undefined) return [runOf(footnote.text, [])];
   // A citation is not printed yet (open item), so the note is the text runs of
   // `content`. Their join is `text` with white space at the ends (v4 §3.3); that
@@ -163,16 +178,23 @@ function noteRuns(footnote: FootnoteNodeV4): ExportRun[] {
   return runs;
 }
 
-/** Citations and cross references are resolved by later export steps (open item). */
-function runsOf(children: readonly InlineNodeV4[], notes: Notes): ExportRun[] {
+/** Only v5 resolves references. Older exports keep their original bytes. */
+function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
   const runs: ExportRun[] = [];
   for (const child of children) {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
+    else if (child.type === "citation" && notes.references)
+      runs.push(runOf(notes.references.citation(child), []));
+    else if (child.type === "crossReference" && notes.references)
+      runs.push(runOf(notes.references.target(child.targetId), []));
     else if (child.type === "inlineFormula")
       runs.push({ ...runOf(child.tex, []), formula: child.tex });
     else if (child.type === "footnote") {
       notes.count += 1;
-      runs.push({ ...runOf("", []), footnote: { number: notes.count, runs: noteRuns(child) } });
+      runs.push({
+        ...runOf("", []),
+        footnote: { number: notes.count, runs: noteRuns(child, notes.references) },
+      });
     }
   }
   return runs;
@@ -217,15 +239,23 @@ function roman(n: number): string {
 }
 
 /** "1.", "a." or "i.": the number of an item at its level (v4 §2.3). */
-export function orderedMarker(level: ListLevel, n: number): string {
-  return `${level === 0 ? String(n) : level === 1 ? letters(n) : roman(n)}.`;
+export function orderedMarker(level: ListLevelV5, n: number): string {
+  return `${level % 3 === 0 ? String(n) : level % 3 === 1 ? letters(n) : roman(n)}.`;
 }
 
 /** "Tablica 2. Naslov": the number is derived by order of appearance, per kind (§8). */
 const captionOf = (label: string, n: number, title: string | undefined): string =>
   `${label} ${n}.${title ? ` ${title}` : ""}`;
 
-export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels): ExportModel {
+function layoutOf(node: ParagraphNodeV5): Layout {
+  return {
+    ...(node.align !== undefined ? { align: node.align } : {}),
+    ...(node.indent !== undefined ? { indent: node.indent } : {}),
+  };
+}
+
+export function buildExportModel(doc: RichDocument, labels: ExportLabels): ExportModel {
+  const v5 = doc.schemaVersion === 5;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();
   let formulas = 0;
@@ -234,8 +264,8 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
   let images = 0;
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
-  const orderedRun = [0, 0, 0];
-  const notes: Notes = { count: 0 };
+  const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
+  const notes: Notes = { count: 0, references: v5 ? referencesOf(doc, labels) : undefined };
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
@@ -259,14 +289,14 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
         break;
       }
       case "paragraph":
-        blocks.push({ kind: "paragraph", runs: runsOf(node.children, notes) });
+        blocks.push({ kind: "paragraph", runs: runsOf(node.children, notes), ...layoutOf(node) });
         break;
       case "bulletItem": {
         const level = node.level ?? 0;
         blocks.push({
           kind: "bullet",
           level,
-          marker: BULLETS[level],
+          marker: BULLETS[level % 3]!,
           runs: runsOf(node.children, notes),
         });
         break;
@@ -312,6 +342,7 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
           kind: "box",
           label,
           paragraphs: node.children.map((p) => runsOf(p.children, notes)),
+          ...(v5 ? { layouts: node.children.map(layoutOf) } : {}),
         });
         break;
       }
@@ -356,5 +387,9 @@ export function buildExportModel(doc: CanonicalDocumentV4, labels: ExportLabels)
         break;
     }
   }
-  return { title, blocks };
+  if (notes.references) {
+    for (const entry of notes.references.entries())
+      blocks.push({ kind: "paragraph", runs: [runOf(entry, [])] });
+  }
+  return { title, blocks, ...(v5 ? { nativeLists: true } : {}) };
 }

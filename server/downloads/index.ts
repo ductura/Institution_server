@@ -19,6 +19,8 @@ export {
   renderSheetXlsx,
   XLSX_TYPE,
   renderWorkDocx,
+  renderWorkDocxWithImages,
+  type WorkImageLoader,
   renderWorkOdt,
   ODT_TYPE,
   pageSetupOf,
