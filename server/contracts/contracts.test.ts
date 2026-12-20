@@ -858,6 +858,15 @@ describe("route inventory", () => {
       "work.report-exclusions.get: app/api/works/[documentId]/report-exclusions/route.ts is not in the inventory",
       "work.report-exclusions.post: app/api/works/[documentId]/report-exclusions/route.ts is not in the inventory",
       "work.report-exclusion-restore.post: app/api/works/[documentId]/report-exclusions/[exclusionId]/restore/route.ts is not in the inventory",
+      "lti.initiation.get: app/api/lti/initiation/route.ts is not in the inventory",
+      "lti.initiation.post: app/api/lti/initiation/route.ts is not in the inventory",
+      "lti.launch.post: app/api/lti/launch/route.ts is not in the inventory",
+      "lti.jwks.get: app/api/lti/jwks/route.ts is not in the inventory",
+      "lti.launch-claim.post: app/api/lti/launch/claim/route.ts is not in the inventory",
+      "lti.resource-link.post: app/api/lti/launches/[launchId]/resource-link/route.ts is not in the inventory",
+      "lti.deep-link.post: app/api/lti/launches/[launchId]/deep-link/route.ts is not in the inventory",
+      "lti.scores.post: app/api/lti/assignments/[assignmentId]/scores/route.ts is not in the inventory",
+      "lti.members.get: app/api/lti/assignments/[assignmentId]/members/route.ts is not in the inventory",
     ]);
     const clash = { "app/api/health/route.ts": { methods: ["GET"] as const } };
     expect(

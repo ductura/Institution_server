@@ -74,6 +74,10 @@ const HTML = new Set([
   "auth.logout-all.post",
   // F4-PM2-R21-SRV: the return from a cloud provider's consent page is a browser navigation too.
   "cloud-imports.callback.get",
+  // LTI13-SRV: an LTI platform's initiation and launch are browser navigations too.
+  "lti.initiation.get",
+  "lti.initiation.post",
+  "lti.launch.post",
 ]);
 const NO_BODY = new Set([
   "auth.backchannel-logout.post 400",
