@@ -144,6 +144,13 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     ],
   },
   {
+    fn: "app.read_shown_versions",
+    returns: "content",
+    surfaces: ["replay"],
+    proof: "db/main/tests/426-shown-revision.sql",
+    callers: ["server/database/work-versions/work-versions.ts"],
+  },
+  {
     fn: "app.read_work_export",
     returns: "content",
     surfaces: ["replay"],

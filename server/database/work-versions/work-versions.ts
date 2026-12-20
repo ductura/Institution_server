@@ -48,6 +48,8 @@ export type WorkVersionsPage =
       readonly versions: readonly WorkVersionsItem[];
       /** The `beforeRevision` of the next page, or null when this is the last one. */
       readonly nextBeforeRevision: number | null;
+      /** Only the first visible row can match the current display. */
+      readonly shownRevision?: number;
     }
   | { readonly status: "not_found" | "unauthenticated" | "invalid_input" }
   /** The reason is a closed code for the server's own record, never for the answer. */
@@ -58,15 +60,19 @@ export type WorkVersionsReader = (
   token: string,
   documentId: string,
   beforeRevision: number | null,
+  snapshot?: { readonly submitted: boolean; readonly hash: string },
 ) => Promise<WorkVersionsPage>;
 
 type Row = Record<string, unknown>;
 
 // One statement: the versions read (access, cut, the teacher's access log row)
 // runs once, then the names of its checkpoints, joined in the page order.
-const SQL = `WITH v AS MATERIALIZED (
-    SELECT * FROM app.read_work_versions($1, $2::bigint) WITH ORDINALITY
-      AS r (outcome, kind, revision, saved_minute, after_deadline, restored_from_revision, n)
+const PLAIN = `SELECT r.*, false AS shown FROM app.read_work_versions($1, $2::bigint) WITH ORDINALITY
+      AS r (outcome, kind, revision, saved_minute, after_deadline, restored_from_revision, n)`;
+const SHOWN = `SELECT * FROM app.read_shown_versions($1, $2::boolean, $3::text) WITH ORDINALITY
+      AS r (outcome, kind, revision, saved_minute, after_deadline, restored_from_revision, shown, n)`;
+const statement = (shown: boolean) => `WITH v AS MATERIALIZED (
+    ${shown ? SHOWN : PLAIN}
   ), p AS MATERIALIZED (
     SELECT q.revision, q.name FROM app.read_work_version_points($1,
       (SELECT coalesce(array_agg(v.revision), '{}') FROM v WHERE v.outcome = 'found' AND v.kind = 'checkpoint')) q
@@ -74,7 +80,7 @@ const SQL = `WITH v AS MATERIALIZED (
   )
   SELECT v.outcome, v.kind, v.revision::text AS revision, v.saved_minute AS "savedMinute",
     v.after_deadline AS "afterDeadline", v.restored_from_revision::text AS "restoredFromRevision",
-    p.name AS "pointName"
+    p.name AS "pointName", v.shown
   FROM v LEFT JOIN p ON v.kind = 'checkpoint' AND p.revision = v.revision
   ORDER BY v.n`;
 // int8 travels as text; revision 0 is the empty document and never a version.
@@ -192,17 +198,22 @@ export function pageOf(rows: readonly Row[], beforeRevision: number | null): Wor
 
 /** The reader over main's application withActor; the token is only presented, never a parameter. */
 export function createWorkVersionsReader(withActor: WithActor): WorkVersionsReader {
-  return async (token, documentId, beforeRevision) => {
+  return async (token, documentId, beforeRevision, snapshot) => {
     if (!isBeforeRevision(beforeRevision)) return { status: "invalid_input" };
+    const probe = beforeRevision === null ? snapshot : undefined;
+    const values = probe ? [documentId, probe.submitted, probe.hash] : [documentId, beforeRevision];
     let rows: Row[];
     try {
-      rows = (await withActor(token, (tx) => tx.query<Row>(SQL, [documentId, beforeRevision])))
-        .rows;
+      rows = (await withActor(token, (tx) => tx.query<Row>(statement(!!probe), values))).rows;
     } catch (error) {
       // ZD401: no open session (DAN-85). Anything else is the route's 503.
       if (codeOf(error) === "ZD401") return { status: "unauthenticated" };
       throw error;
     }
-    return pageOf(rows, beforeRevision);
+    const page = pageOf(rows, beforeRevision);
+    if (!probe || page.status !== "found" || rows[0]?.shown !== true) return page;
+    const first = page.versions[0];
+    if (!first || first.kind !== (probe.submitted ? "submission" : "checkpoint")) return page;
+    return { ...page, shownRevision: first.revision };
   };
 }

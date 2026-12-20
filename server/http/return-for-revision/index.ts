@@ -28,7 +28,11 @@ import {
   type TeachingRecord,
 } from "../index.ts";
 
-import { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
+import {
+  createCommentsPublishRoute,
+  createReturnsForRevisionRoute,
+  createSubmissionIdsRoute,
+} from "./works.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 
@@ -126,9 +130,11 @@ export function createReturnForRevisionRoutesFor(
   main: { withActor: WithActor },
   recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
 ): Route[] {
+  const returns = createReturnsForRevision(main.withActor);
   return [
     ...createReturnForRevisionRoutes(createReturnForRevision(main.withActor), recordTeaching),
-    createReturnsForRevisionRoute(createReturnsForRevision(main.withActor), recordTeaching),
+    createSubmissionIdsRoute(returns),
+    createReturnsForRevisionRoute(returns, recordTeaching),
     createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor)),
   ];
 }
