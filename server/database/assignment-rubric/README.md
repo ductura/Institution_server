@@ -8,3 +8,5 @@
 - Odvojeno od privatnih radnih kriterija mentora (SRV-1107), koje student ne čita.
 
 PgTAP: `db/main/tests/250-assignment-rubric.sql` i redci u `030-institution-access-matrix.sql`.
+
+Statistika i izmjena nakon ocjenjivanja (RUBRIKA-STATISTIKA-SRV, migracija 20261226000000): `stats` čita `app.assignment_rubric_stats` (po kriteriju zadnje verzije koliko je radova pozivatelj označio na najnižoj, srednjoj i najvišoj razini; samo brojevi, samo vlastite oznake, bez prosjeka, zbroja, ranga, studenta i rada). `changes` čita `app.list_assignment_rubric_changes` (zapis izmjena: dodani, uklonjeni i preformulirani kriteriji po id-u; brojevi prenesenih i izostavljenih oznaka samo nastavniku). `app.publish_assignment_rubric` sada u istoj transakciji prenosi oznake kriterija koji ostaju na novu verziju, upisuje izmjenu (`institution.assignment_rubric_change`, samo dodavanje) i obavještava studente čiji rad ima objavljenu procjenu (vrsta `rubric_changed`, lista `notifications.rubric-changes.list.get`). Oznake uklonjenog kriterija ostaju na staroj verziji. Objavljene procjene se ne mijenjaju.

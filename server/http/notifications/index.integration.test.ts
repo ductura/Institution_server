@@ -931,3 +931,63 @@ it("never lets a row outside its contract out of the institution-announcements l
     expect((await get("/institution-announcements")).status).toBe(503);
   }
 });
+
+// RUBRIKA-STATISTIKA-SRV: a rubric changed after grading, told to the student of a graded work.
+const rubricRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: "rubric_changed",
+  targetId: ASSIGNMENT,
+  changeId: `00000000-0000-4000-8000-${String(2000 + i).padStart(12, "0")}`,
+  toVersion: 2,
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const rubricDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, createdAt, ...row } = rubricRow(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, createdAt: new Date(createdAt) };
+};
+
+it("lists the rubric-change notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => rubricDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/rubric-changes?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => rubricRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_rubric_change_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the rubric-changes list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/rubric-changes"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/rubric-changes${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/rubric-changes?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/rubric-changes")).status).toBe(503);
+  // A row outside the contract (a criterion leaking in) never goes out.
+  query.mockResolvedValueOnce({ rows: [{ ...rubricDbRow(0), criterionId: "a" }], rowCount: 1 });
+  expect((await get("/rubric-changes")).status).toBe(503);
+});
+
+it("leaves rubric_changed out of the inbox", async () => {
+  const row = {
+    id: "00000000-0000-4000-8000-000000000001",
+    targetId: ID,
+    kind: "rubric_changed",
+    createdAt: new Date(AT),
+    readAt: null,
+  };
+  query.mockResolvedValueOnce({ rows: [row], rowCount: 1 });
+  const body = (await (await get()).json()) as { notifications: unknown[] };
+  expect(body.notifications).toEqual([]);
+});

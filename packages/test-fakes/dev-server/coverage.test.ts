@@ -3483,6 +3483,22 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
   },
+  // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
+  "teacher.assignment-rubric-stats.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/stats`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-rubric-changes.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/changes`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-changes.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/changes`, as: "student" },
+  },
   "student.assignment-writing-pace.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
   },
@@ -4444,6 +4460,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   // NF-S-PRODULJ-OBAV: rows are covered by deadline-request-notification-routes.test.ts.
   "notifications.deadline-requests.list.get": {
     request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
+  },
+  // RUBRIKA-STATISTIKA-SRV: the fake derives no notice; the empty page is the whole answer.
+  "notifications.rubric-changes.list.get": {
+    request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
   },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {

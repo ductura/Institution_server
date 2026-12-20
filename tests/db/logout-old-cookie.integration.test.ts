@@ -2344,6 +2344,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // RUBRIKA-STATISTIKA-SRV: an unknown assignment is 404 for a live session.
+  "teacher.assignment-rubric-stats.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/stats`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-rubric-changes.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/changes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-rubric-changes.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/rubric/changes`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.assignment-milestones.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,
@@ -4797,6 +4816,12 @@ const SESSION_ROUTES = {
   "notifications.deadline-requests.list.get": {
     method: "GET",
     path: "/api/v1/notifications/deadline-requests",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.rubric-changes.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/rubric-changes",
     body: () => undefined,
     live: 200,
   },
