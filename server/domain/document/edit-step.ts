@@ -1369,10 +1369,25 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
   if (rule === undefined) {
     return reject("invalid_node", `${path}.type`);
   }
+  // The browser serializes image atoms with their attributes flat. Adapt
+  // that spelling only for parsing/replay. The original signed bytes stay
+  // untouched, and mixed flat/nested fields still fail the closed reader.
+  if (type === "image" && isPlainObject(value) && !Object.hasOwn(value, "attrs")) {
+    const { type: imageType, ...imageAttrs } = value;
+    value = { type: imageType, attrs: imageAttrs };
+  }
   const own = fields(value, path, ["type", "attrs"], rule.content === null ? [] : ["content"]);
   spend(budget, MIN_OBJECT_BYTES, path);
   const attrs = fields(own.attrs, `${path}.attrs`, ["nodeId", ...rule.required], rule.optional);
-  const nodeAttrs = { ...sortKeys(attrs), nodeId: nodeId(attrs.nodeId, `${path}.attrs.nodeId`) };
+  const nodeAttrs: BlockV4["attrs"] = {
+    ...sortKeys(attrs),
+    nodeId: nodeId(attrs.nodeId, `${path}.attrs.nodeId`),
+  };
+  // Browser defaults for an untitled code block or unspecified language.
+  if (type === "codeBlock") {
+    if (nodeAttrs.caption === null) delete nodeAttrs.caption;
+    if (nodeAttrs.language === null) delete nodeAttrs.language;
+  }
   // Field values are counted here and judged by the validator below.
   spend(budget, JSON.stringify(nodeAttrs)?.length ?? 0, `${path}.attrs`);
   const node: BlockV4 = { attrs: sortKeys(nodeAttrs), type: type as string };
