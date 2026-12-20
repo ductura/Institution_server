@@ -105,6 +105,8 @@ describe("verify", () => {
     const { check, fetcher, clock } = open([
       new Response("{}", { status: 404 }),
       new Response("{}", { status: 404 }),
+      new Response("{}", { status: 404 }),
+      new Response("{}", { status: 404 }),
     ]);
     const ref = { doi: "10.99999/nema" };
     expect(await check.verify(ref)).toEqual({
@@ -114,10 +116,10 @@ describe("verify", () => {
     });
     clock.t = 5000;
     await check.verify(ref);
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(2);
     clock.t = CITATION_CACHE_TTL_MS + 5000;
     await check.verify(ref);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(4);
   });
 
   it("searches by title and sends no more than the reference", async () => {
@@ -168,6 +170,102 @@ describe("verify", () => {
     expect(await check.verify({ title: "Izmišljeni rad" })).toEqual({ kind: "unavailable" });
     clock.t = 2000;
     expect(await check.verify({ title: "Izmišljeni rad dva" })).toEqual({ kind: "unavailable" });
+  });
+});
+
+const ALEX = { ["display_name"]: "Izmišljeni rad o izmišljenom", ["publication_year"]: 2025 };
+
+describe("verify with OpenAlex (LIT-PROVJERA-POSTOJANJA-SRV)", () => {
+  it("finds in OpenAlex a DOI Crossref does not hold, sending only the DOI", async () => {
+    const { check, fetcher } = open([
+      new Response("{}", { status: 404 }),
+      Response.json({ ...ALEX, ["is_retracted"]: false }),
+    ]);
+    const result = await check.verify({ doi: "10.99999/datacite", title: "Tajni naslov rada" });
+    expect(result).toEqual({
+      kind: "answer",
+      verdict: "found",
+      doiResolved: true,
+      matchedTitle: ALEX.display_name,
+    });
+    const url = String(fetcher.mock.calls[1]?.[0]);
+    expect(url.startsWith("https://api.openalex.org/works/doi:10.99999/datacite?")).toBe(true);
+    expect(url).not.toContain("Tajni");
+    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ redirect: "error" });
+  });
+
+  it("marks a work OpenAlex flags as retracted although Crossref has no notice", async () => {
+    const { check } = open([
+      Response.json({ message: WORK }),
+      Response.json({ ...ALEX, ["is_retracted"]: true }),
+    ]);
+    const result = await check.verify({ doi: "10.99999/izmisljeni" });
+    expect(result).toMatchObject({
+      verdict: "found",
+      retraction: { kind: "retracted", source: "openalex" },
+    });
+  });
+
+  it("does not ask OpenAlex again when Crossref already has the retraction notice", async () => {
+    const { check, fetcher } = open([
+      Response.json({
+        message: { ...WORK, "updated-by": [{ type: "retraction", source: "retraction-watch" }] },
+      }),
+    ]);
+    const result = await check.verify({ doi: "10.99999/izmisljeni" });
+    expect(result).toMatchObject({ verdict: "found", retraction: { source: "retraction-watch" } });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the retraction of the best Crossref candidate of a title search", async () => {
+    const { check } = open([
+      Response.json({
+        message: {
+          items: [{ ...WORK, "updated-by": [{ type: "withdrawal", source: "publisher" }] }],
+        },
+      }),
+      Response.json({ results: [{ ...ALEX, ["is_retracted"]: false }] }),
+    ]);
+    const result = await check.verify({ title: "Izmišljeni rad o izmišljenom", year: "2025" });
+    expect(result).toMatchObject({ verdict: "found", retraction: { kind: "retracted" } });
+  });
+
+  it("finds a title in OpenAlex when Crossref does not, and keeps not-found when neither does", async () => {
+    const found = open([
+      Response.json({ message: { items: [] } }),
+      Response.json({ results: [{ ...ALEX, ["is_retracted"]: false }] }),
+    ]);
+    expect(await found.check.verify({ title: "Izmišljeni rad o izmišljenom" })).toMatchObject({
+      verdict: "found",
+      matchedTitle: ALEX.display_name,
+    });
+    const url = new URL(String(found.fetcher.mock.calls[1]?.[0]));
+    expect(url.origin + url.pathname).toBe("https://api.openalex.org/works");
+    expect(url.searchParams.get("search")).toBe("Izmišljeni rad o izmišljenom");
+
+    const none = open([
+      Response.json({ message: { items: [] } }),
+      Response.json({
+        results: [{ ["display_name"]: "Potpuno drugi naslov", ["is_retracted"]: true }],
+      }),
+    ]);
+    expect(await none.check.verify({ title: "Izmišljeni rad o izmišljenom" })).toMatchObject({
+      verdict: "not-found",
+    });
+  });
+
+  it("keeps the Crossref answer, without caching it, when OpenAlex does not answer", async () => {
+    const { check, fetcher, clock } = open([
+      Response.json({ message: WORK }),
+      new Response("{}", { status: 500 }),
+      Response.json({ message: WORK }),
+      Response.json({ ...ALEX, ["is_retracted"]: true }),
+    ]);
+    const ref = { doi: "10.99999/izmisljeni" };
+    expect(await check.verify(ref)).toMatchObject({ verdict: "found" });
+    clock.t = 5000;
+    expect(await check.verify(ref)).toMatchObject({ retraction: { source: "openalex" } });
+    expect(fetcher).toHaveBeenCalledTimes(4);
   });
 });
 
