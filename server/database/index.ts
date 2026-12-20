@@ -1270,7 +1270,6 @@ export {
   type CourseRolloutResult,
   type CourseRolloutState,
   type CourseRollouts,
-  type MemberCourseRollout,
 } from "./course-rollouts/index.ts";
 export {
   createFacultyExamTerms,

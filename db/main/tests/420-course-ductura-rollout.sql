@@ -90,6 +90,26 @@ SELECT alike(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L
   (SELECT val FROM ref WHERE name = 'k1'), (SELECT val FROM ref WHERE name = 'in30'), (SELECT val FROM ref WHERE name = 'term_b'))),
   'ZD404%', 'the exam term of another institution is 404');
 
+-- 6b. A withdrawn exam term is not a standing one (404); no session is 401.
+SELECT is(pg_temp.ask('iva', format('SELECT institution.withdraw_faculty_exam_term(%L::uuid)::text', (SELECT val FROM ref WHERE name = 'term_a'))), '', 'Iva withdraws the term');
+SELECT alike(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, NULL, %L::uuid)::text',
+  (SELECT val FROM ref WHERE name = 'k1'), (SELECT val FROM ref WHERE name = 'in30'), (SELECT val FROM ref WHERE name = 'term_a'))),
+  'ZD404%', 'a withdrawn exam term is 404');
+SELECT is(pg_temp.listed('anon'), 'ZD401: not authenticated', 'no list without a session');
+SELECT is(pg_temp.ask('anon', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, NULL, NULL)::text',
+  (SELECT val FROM ref WHERE name = 'k1'), (SELECT val FROM ref WHERE name = 'in30'))), 'ZD401: not authenticated', 'no set without a session');
+SELECT is(pg_temp.ask('anon', format('SELECT institution.clear_course_rollout(%L::uuid)::text', (SELECT val FROM ref WHERE name = 'k1'))),
+  'ZD401: not authenticated', 'no clear without a session');
+
+-- 6c. The edges of the state: it starts today and is still active on its last day.
+INSERT INTO ref SELECT 'today', today::text FROM day_of;
+SELECT is(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, NULL, NULL)::text',
+  (SELECT val FROM ref WHERE name = 'k2'), (SELECT val FROM ref WHERE name = 'today'))), '', 'K2 starts today');
+SELECT is(pg_temp.listed('iva'), 'K1|finished,K2|active', 'a date that starts today is active');
+SELECT is(pg_temp.ask('iva', format('SELECT institution.set_course_rollout(%L::uuid, %L::date, %L::date, NULL)::text',
+  (SELECT val FROM ref WHERE name = 'k2'), (SELECT val FROM ref WHERE name = 'ago10'), (SELECT val FROM ref WHERE name = 'today'))), '', 'K2 ends today');
+SELECT is(pg_temp.listed('iva'), 'K1|finished,K2|active', 'a date whose last day is today is still active');
+
 -- 7. Clearing: back to none; a second clear, another institution's course and unknown are 404.
 SELECT is(pg_temp.ask('iva', format('SELECT institution.clear_course_rollout(%L::uuid)::text', (SELECT val FROM ref WHERE name = 'k2'))),
           '', 'Iva clears K2');
@@ -101,7 +121,7 @@ SELECT alike(pg_temp.ask('iva', format('SELECT institution.clear_course_rollout(
 SELECT alike(pg_temp.ask('vesna', format('SELECT institution.clear_course_rollout(%L::uuid)::text', (SELECT val FROM ref WHERE name = 'k1'))),
             'ZD403%', 'a teacher cannot clear');
 SELECT is((SELECT count(*) FROM institution.course_ductura_rollout WHERE withdrawn_by IS NOT NULL AND withdrawn_at IS NOT NULL
-            AND withdrawn_by = pg_temp.id('iva')), 3::bigint, 'withdrawn rows keep who withdrew them');
+            AND withdrawn_by = pg_temp.id('iva')), 5::bigint, 'withdrawn rows keep who withdrew them');
 
 -- 8. The trail is immutable.
 SELECT throws_ok($q$UPDATE institution.course_ductura_rollout SET starts_on = starts_on + 1$q$, 'ZD403', NULL, 'a row is not rewritten');

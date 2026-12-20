@@ -1,7 +1,7 @@
 // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the database port of the per-course move to
 // submission through Ductura (20261226100000_course_ductura_rollout.sql). A
 // confirmed administrator of the institution lists every course with its state,
-// sets or clears the date of one; a member of a course reads its state. The
+// sets or clears the date of one. The
 // institution, the author and the day (in Zagreb) come from the session and the
 // database clock. The checks here are the database's own, so an input they
 // refuse never reaches it. Nothing is forced: no date set is state "none".
@@ -33,12 +33,6 @@ export type CourseRollout = {
   readonly state: CourseRolloutState;
 };
 
-export type MemberCourseRollout = {
-  readonly startsOn: string;
-  readonly endsOn: string | null;
-  readonly state: Exclude<CourseRolloutState, "none">;
-};
-
 export type CourseRolloutRefusal =
   "unauthenticated" | "forbidden" | "not_found" | "invalid" | "unavailable";
 
@@ -54,9 +48,6 @@ const LIST_SQL = `SELECT course_id::text AS course_id, course_name, academic_yea
   FROM institution.course_rollouts()`;
 const SET_SQL = "SELECT institution.set_course_rollout($1::uuid, $2::date, $3::date, $4::uuid)";
 const CLEAR_SQL = "SELECT institution.clear_course_rollout($1::uuid)";
-const MEMBER_SQL = `SELECT to_char(starts_on, 'YYYY-MM-DD') AS starts_on, to_char(ends_on, 'YYYY-MM-DD') AS ends_on, state
-  FROM institution.member_course_rollout($1::uuid)`;
-
 const REFUSALS: ReadonlyMap<string, CourseRolloutRefusal> = new Map([
   ["ZD401", "unauthenticated"],
   ["ZD403", "forbidden"],
@@ -163,34 +154,6 @@ export function createCourseRollouts(withActor: WithActor) {
         withActor(token, async (tx) => {
           await tx.query(CLEAR_SQL, [courseId]);
           return null;
-        }),
-      );
-    },
-
-    /** A member's read of a course's state; null when there is no date or the caller is no member. */
-    memberState: async (
-      token: string,
-      courseId: string,
-    ): Promise<CourseRolloutResult<MemberCourseRollout | null>> => {
-      if (!UUID.test(courseId)) return { status: "ok", value: null };
-      return outcomeOf(() =>
-        withActor(token, async (tx) => {
-          const rows = (await tx.query<Record<string, unknown>>(MEMBER_SQL, [courseId])).rows;
-          if (rows.length === 0) return null;
-          const row = rows[0];
-          const startsOn = cell(row, "starts_on");
-          const endsOn = cell(row, "ends_on");
-          const state = cell(row, "state");
-          if (
-            rows.length !== 1 ||
-            !isExamTermDay(startsOn) ||
-            !(endsOn === null || isExamTermDay(endsOn)) ||
-            !isState(state) ||
-            state === "none"
-          ) {
-            throw new Error("course rollout state outside its shape");
-          }
-          return { startsOn, endsOn, state };
         }),
       );
     },
