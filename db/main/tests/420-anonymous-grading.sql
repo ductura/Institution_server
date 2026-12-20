@@ -140,6 +140,25 @@ SELECT is((SELECT string_agg(e.kind, ' ' ORDER BY e.id) FROM collaboration.anony
             WHERE e.assignment_id = pg_temp.id('z2')),
   'enabled disabled', 'the refused change left no row');
 
+-- 5c. Nor is an assignment with a round of peer review (its overview names every author): with
+-- teams off again, a round cannot be set on Z2 while hidden, and Z2 with a round cannot be hidden.
+CREATE FUNCTION pg_temp.round(p_actor text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT reviews_per_student::text FROM app.set_peer_review_round_v2(%s, now() + interval %L, now() + interval %L, 1, %L::jsonb, false)',
+    pg_temp.z('z2'), '1 day', '2 days', '[{"key":"jasnoca","label":"Jasnoća"}]'))
+$$;
+SELECT is(pg_temp.teams('marko', 'false'), 'false', 'Marko turns teams of Z2 off again');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'true', 'Z2 is graded anonymously');
+SELECT is(pg_temp.round('marko'), 'ZD409: anonymous grading', 'no round of peer review while hidden');
+SELECT is((SELECT count(*) FROM institution.peer_review_round WHERE assignment_id = pg_temp.id('z2')), 0::bigint,
+  'the refused round left no row');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'true', 'Marko turns anonymous grading of Z2 off');
+SELECT is(pg_temp.round('marko'), '1', 'then the round is set');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'true'), 'ZD409: peer review',
+  'and an assignment with a round is not graded anonymously');
+SELECT is(pg_temp.set('marko', pg_temp.z('z2'), 'false'), 'false', 'off stays a retry with a round');
+
 -- 6. Ana submits doc-a on Z1 (as 337-work-grade.sql).
 CREATE TEMP TABLE due AS
 SELECT due_at AS z1_due FROM institution.assignment_version

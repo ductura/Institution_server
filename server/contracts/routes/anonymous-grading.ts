@@ -36,7 +36,7 @@ export const teacherAnonymousGradingGet = defineRoute({
   path: PATH,
   inventory: INVENTORY,
   access: "course_teacher",
-  summary: `Anonymous grading of an assignment, for its course teacher or a teacher of one of its course's seminar groups: {state, changedAt, changedByName, ungradedCount}. state is off until the course teacher turns it on; while hidden the teachers' reads of the assignment leave the student's name out; revealed is final and names who revealed and when. ungradedCount counts the submitted works without a published grade; the reveal waits for zero. No query: any query parameter is 422. ${NOT_FOUND} Read-only.`,
+  summary: `Anonymous grading of an assignment, for its course teacher or a teacher of one of its course's seminar groups: {state, changedAt, changedByName, ungradedCount}. state is off until the course teacher turns it on; while hidden the teachers' reads of the assignment leave the student's name out; revealed is final and names who revealed and when. ungradedCount counts the submitted works without a published grade that the caller reads (a seminar group teacher: those of the group); the reveal, by the course teacher over the whole assignment, waits for zero. No query: any query parameter is 422. ${NOT_FOUND} Read-only.`,
   request: { params: Params, query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {
@@ -60,7 +60,7 @@ export const teacherAnonymousGradingPut = defineRoute({
   path: PATH,
   inventory: INVENTORY,
   access: "course_teacher",
-  summary: `The course teacher turns anonymous grading of the assignment on or off: exactly {enabled}, at most 1 KiB, sent as application/json. Only while no work of the assignment is submitted; afterwards, and after a reveal, a change is 409 conflict (turning it off would reveal the names, which only the reveal does). A team assignment is never graded anonymously: turning it on while teams are on is 409 conflict, and while it is on, turning teams on (institution.assignment-team-setting.put) is 409 conflict too. changed is false when it already held the value and nothing is recorded. Every change is recorded with the teacher and the time. A malformed body is 422. A seminar group teacher of the course reads but does not change it (404). ${NOT_FOUND} Success follows the database commit.`,
+  summary: `The course teacher turns anonymous grading of the assignment on or off: exactly {enabled}, at most 1 KiB, sent as application/json. Only while no work of the assignment is submitted; afterwards, and after a reveal, a change is 409 conflict (turning it off would reveal the names, which only the reveal does). A team assignment and an assignment with a round of peer review are never graded anonymously: turning it on while teams are on or a round is set is 409 conflict; while it is on, turning teams on (institution.assignment-team-setting.put) is 409 conflict and setting a round (peer-review.round.put, which declares no such conflict) is refused as 503 unavailable, recording nothing. changed is false when it already held the value and nothing is recorded. Every change is recorded with the teacher and the time. A malformed body is 422. A seminar group teacher of the course reads but does not change it (404). ${NOT_FOUND} Success follows the database commit.`,
   request: {
     params: Params,
     contentType: "application/json",

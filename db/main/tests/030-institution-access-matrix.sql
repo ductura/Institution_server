@@ -652,6 +652,8 @@ SELECT bag_eq(
         'work_team_document: work_team_document_append_only 27 O', 'work_team_document: work_team_document_no_truncate 34 O',
         'work_team_document_change: work_team_document_change_append_only 27 O', 'work_team_document_change: work_team_document_change_no_truncate 34 O',
         'peer_review_round: peer_review_round_append_only 27 O', 'peer_review_round: peer_review_round_no_truncate 34 O',
+        -- ANON-OCJENJIVANJE-SRV: no round of peer review on an assignment graded anonymously (420-anonymous-grading.sql).
+        'peer_review_round: peer_review_round_not_anonymous 7 O',
         'peer_review_allocation: peer_review_allocation_append_only 27 O', 'peer_review_allocation: peer_review_allocation_no_truncate 34 O',
         'peer_review: peer_review_append_only 27 O', 'peer_review: peer_review_no_truncate 34 O',
         'peer_review_attempt: peer_review_attempt_append_only 27 O', 'peer_review_attempt: peer_review_attempt_no_truncate 34 O',

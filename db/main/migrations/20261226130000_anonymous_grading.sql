@@ -30,6 +30,9 @@
 --                                           header of one work).
 --   collaboration.anonymous_grading_refuse_teams  trigger: no teams while graded anonymously;
 --                                           set_anonymous_grading refuses a team assignment.
+--   collaboration.anonymous_grading_refuse_peer_review  trigger: no round of peer review while
+--                                           graded anonymously; set_anonymous_grading refuses
+--                                           an assignment with a round.
 --
 -- Who may comes from relations only (C-23): the course teacher of a course assignment sets and
 -- reveals; a teacher of one of its seminar groups reads the state. A mentorship assignment, a
@@ -203,6 +206,13 @@ BEGIN
   IF p_enabled AND (institution.work_team_setting_of(p_assignment_id)).o_enabled THEN
     RAISE EXCEPTION 'teams' USING ERRCODE = 'ZD409';
   END IF;
+  -- Nor one with a round of peer review: the teacher's overview of the round
+  -- (peer-review.teacher-overview.get) names every author and the names may not be null there.
+  IF p_enabled AND EXISTS (SELECT 1 FROM institution.peer_review_round r
+                            WHERE r.assignment_id = p_assignment_id
+                              AND r.institution_id = v_rel.institution_id) THEN
+    RAISE EXCEPTION 'peer review' USING ERRCODE = 'ZD409';
+  END IF;
   INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
   VALUES (v_rel.institution_id, p_assignment_id,
           CASE WHEN p_enabled THEN 'enabled' ELSE 'disabled' END, v_rel.actor_id);
@@ -292,6 +302,28 @@ CREATE TRIGGER assignment_team_setting_not_anonymous
   BEFORE INSERT ON institution.assignment_team_setting
   FOR EACH ROW EXECUTE FUNCTION collaboration.anonymous_grading_refuse_teams();
 
+-- The same for a round of peer review: no round is set on an assignment while it is graded
+-- anonymously. peer-review.round.put declares no 409 for it and a new code there would break
+-- its contract, so the refusal reaches the client as 503 unavailable (nothing is recorded); the
+-- web reads the state from teacher.anonymous-grading.get and offers no round while hidden.
+CREATE FUNCTION collaboration.anonymous_grading_refuse_peer_review() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+    'anonymous_grading:' || NEW.assignment_id::text, 0));
+  IF coalesce((collaboration.anonymous_grading_latest(NEW.assignment_id, NEW.institution_id)).kind
+              = 'enabled', false) THEN
+    RAISE EXCEPTION 'anonymous grading' USING ERRCODE = 'ZD409';
+  END IF;
+  RETURN NEW;
+END
+$$;
+REVOKE ALL ON FUNCTION collaboration.anonymous_grading_refuse_peer_review() FROM PUBLIC;
+CREATE TRIGGER peer_review_round_not_anonymous
+  BEFORE INSERT ON institution.peer_review_round
+  FOR EACH ROW EXECUTE FUNCTION collaboration.anonymous_grading_refuse_peer_review();
+
 REVOKE ALL ON FUNCTION collaboration.anonymous_grading_state(uuid),
   collaboration.set_anonymous_grading(uuid, boolean), collaboration.reveal_anonymous_grading(uuid),
   collaboration.anonymous_grading_hides(uuid) FROM PUBLIC;
@@ -306,6 +338,8 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+DROP TRIGGER peer_review_round_not_anonymous ON institution.peer_review_round;
+DROP FUNCTION collaboration.anonymous_grading_refuse_peer_review();
 DROP TRIGGER assignment_team_setting_not_anonymous ON institution.assignment_team_setting;
 DROP FUNCTION collaboration.anonymous_grading_refuse_teams();
 DROP FUNCTION collaboration.anonymous_grading_hides(uuid);
