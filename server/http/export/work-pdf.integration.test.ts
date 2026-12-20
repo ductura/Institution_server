@@ -19,33 +19,35 @@ const ENDED = "D".repeat(43);
 
 // Exercise the same faculty reader and catalogue as the student's format-rules route.
 function sourceReader(choice: object, outcome = "state", profile: string | null = "efzg-zavrsni") {
-  const query = vi.fn((token: string, sql: string, args?: readonly unknown[]) => {
-    if (sql.includes("read_live_state")) {
-      expect(args).toEqual([ASSIGNMENT, "demo-work"]);
-      if (token === NO_ACCESS) return [{ outcome: null }];
-      return [
-        {
-          outcome,
-          owner: token === OWNER,
-          body: BODY,
-          hash: sha(BODY),
-          title: "Demo",
-          institution: "demo",
-          student: "Demo Student",
-        },
-      ];
-    }
-    expect(token).toBe(OWNER);
-    if (sql.includes("read_institution_values"))
-      return profile === null ? [] : [{ key: "lekta.profile", value: profile }];
-    expect(args).toEqual([ASSIGNMENT]);
-    if (sql.includes("student_workspace")) return [{}];
-    if (sql.includes("work_rules_choice_of")) {
-      if (choice instanceof Error) throw choice;
-      return [choice];
-    }
-    throw new Error("Unexpected query");
-  });
+  const query = vi.fn(
+    (token: string | null | undefined, sql: string, args?: readonly unknown[]) => {
+      if (sql.includes("read_live_state")) {
+        expect(args).toEqual([ASSIGNMENT, "demo-work"]);
+        if (token === NO_ACCESS) return [{ outcome: null }];
+        return [
+          {
+            outcome,
+            owner: token === OWNER,
+            body: BODY,
+            hash: sha(BODY),
+            title: "Demo",
+            institution: "demo",
+            student: "Demo Student",
+          },
+        ];
+      }
+      expect(token).toBe(OWNER);
+      if (sql.includes("read_institution_values"))
+        return profile === null ? [] : [{ key: "lekta.profile", value: profile }];
+      expect(args).toEqual([ASSIGNMENT]);
+      if (sql.includes("student_workspace")) return [{}];
+      if (sql.includes("work_rules_choice_of")) {
+        if (choice instanceof Error) throw choice;
+        return [choice];
+      }
+      throw new Error("Unexpected query");
+    },
+  );
   const withActor: WithActor = (token, run) =>
     run({
       async query<Row>(sql: string, args?: readonly unknown[]) {

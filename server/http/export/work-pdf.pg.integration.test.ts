@@ -27,7 +27,7 @@ it("binds export to the real document owner or current mentor through the databa
         "",
       ),
     );
-    const profileReads: string[] = [];
+    const profileReads: (string | null | undefined)[] = [];
     const withActor: WithActor = async (token, run) => {
       await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
       await db.exec("SET LOCAL ROLE ductus_app");
