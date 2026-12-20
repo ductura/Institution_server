@@ -133,7 +133,7 @@ const ROUTES: ReadonlyMap<Rpc, Case> = new Map<Rpc, Case>([
     {
       path: "/api/v1/institution/courses",
       body: '{"name":"Izmišljeni kolegij","academicYear":"2026/2027","aiPolicy":"encouraged"}',
-      values: ["Izmišljeni kolegij", "2026/2027", "encouraged"],
+      values: ["Izmišljeni kolegij", "2026/2027", "encouraged", null],
     },
   ],
   [

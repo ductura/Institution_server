@@ -48,6 +48,8 @@ export type Course = {
   readonly name: string;
   readonly academicYear: string;
   readonly aiPolicy: AiPolicy;
+  /** AI-RAZINE-KOLEGIJ-SRV: the level chosen at creation; absent reads as aiPolicy. */
+  readonly aiLevelKey?: string;
   readonly holderId: string;
   readonly createdBy: string;
   studentIds: string[];
@@ -627,6 +629,15 @@ export type State = {
  * A valid instant as ISO UTC with milliseconds, or null for an impossible
  * date (2027-02-30 passes the contract pattern and Date.parse rolls it over).
  */
+/**
+ * AI-RAZINE-KOLEGIJ-SRV: the level a new course reads as, or null when the key is not usable.
+ * The dev server stores no AI level of its own, so only the template applies: a template key
+ * is usable with the policy of the same name (docs/contracts/ai-levels-v1.md §7).
+ */
+export function courseLevelOf(aiPolicy: AiPolicy, aiLevelKey: string | undefined): string | null {
+  return aiLevelKey === undefined || aiLevelKey === aiPolicy ? aiPolicy : null;
+}
+
 export function parseInstant(text: string): string | null {
   const time = Date.parse(text);
   const date = /^(\d{4})-(\d{2})-(\d{2})T/u.exec(text);

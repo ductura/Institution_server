@@ -21,6 +21,7 @@ import {
 } from "../../contracts/index.ts";
 import {
   createCourseOpenings,
+  type CourseOpeningInput,
   type CourseOpeningResolution,
   type CourseOpenings,
   type WithActor,
@@ -111,7 +112,7 @@ export function createTeacherCourseOpeningRoute(port: CourseOpenings): Route {
     async handle(request, response) {
       const input = await readJsonBody(request, response, contract);
       if (input === undefined) return;
-      const sent = input.value as { name: string; academicYear: string; aiPolicy: string };
+      const sent = input.value as CourseOpeningInput;
       try {
         const result = await port.open(input.token, sent);
         if (result.status === "created") {
