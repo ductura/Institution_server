@@ -2,7 +2,7 @@
 
 Zadatak: EVID-LEKTA-IZVOR-SRV (`Risk: critical`). Nalog orkestratora na Ductus#2074 (c.7826348285). Podloga je Danielova odluka od 18. 12. 2026. („Može da”). Nakon spajanja slijedi EVID-LEKTA-IZVOR-WEB.
 
-**Status: PRIJEDLOG, ugovor bez koda.** Kao [odsječak v4](https://github.com/danielrisavi77-create/Ductus/blob/main/docs/contracts/evidence-segment-v4.md) (D-269 O8), ovaj dokument definira jednu novu verziju formata i popis testova koje implementacija mora imati prije prvog retka koda. Prijedlog vrijedi tek kad ga potvrdi nositelj M3 (vlasnik). Dok se to ne dogodi, nijedan implementacijski korak ne počinje (CLAUDE.md: „ništa se ne gradi na odluci sa statusom PRIJEDLOG ako bi promjena bila skupa”). Pitanja za vlasnika su na kraju (L-1 do L-6).
+**Status: POTVRĐENO 20. 12. 2026. (Daniel, nositelj M3: „Može” na preporuke L-1 do L-6 u sesiji Poslužitelja; zapis na SRV#1820).** Ugovor bez koda, kao [odsječak v4](https://github.com/danielrisavi77-create/Ductus/blob/main/docs/contracts/evidence-segment-v4.md) (D-269 O8): definira jednu novu verziju formata i popis testova koje implementacija mora imati prije prvog retka koda. Implementacija ide u dva PR-a: (1) odsječak v5 i prihvat, (2) podrijetlo v3. Odgovori na pitanja L-1 do L-6 su preporuke na kraju dokumenta.
 
 ## Problem
 
@@ -96,9 +96,9 @@ Zatvoreni popisi `work.origin-composition.get` (šest vrsta) i `work.origin-comp
 | T10    | Rezervacije `applied-suggestion` i `own-variant` i dalje se odbijaju u v5.                                                                                            |
 | T11    | Odbijen prijedlog: nijedan zapis, nijedan redak, nijedna promjena udjela (test na razini toka WEB-a, EVID-LEKTA-IZVOR-WEB).                                           |
 
-## Pitanja za vlasnika (nositelj M3) i preporuka
+## Pitanja za vlasnika (nositelj M3) i odluke
 
-Preporuka Poslužitelja je uz svako pitanje. Ako vlasnik potvrdi sve preporuke, ugovor vrijedi kako je napisan.
+Vlasnik je 20. 12. 2026. potvrdio svaku preporuku niže („Može”). Ugovor vrijedi kako je napisan.
 
 - **L-1. Tko daje `suggestionId`?** Preporuka: **klijent**, pri prikazu prijedloga. Lekta radi u pregledniku i mora raditi i bez mreže, a zapis prijedloga na poslužitelju prije prihvata (kao `ai-transfer`) zaustavio bi Lektu izvan mreže i tražio bi poslužiteljsko pokretanje Lekte. Tvrdnja ostaje klijentova; jamstvo daju granice (L-2), hash teksta iz koraka, profil rada i jedinstvenost.
 - **L-2. Granica.** Preporuka: **jedna neprekinuta zamjena u jednom bloku, najviše 2000 znakova.** Lektini prijedlozi su riječ, interpunkcija ili oblik jednog navoda. Pravilo „jedno mjesto” jače štiti od pranja teksta nego sama duljina. Broj 2000 provjerava Lab (LAB-EDITORA-PROTO, točka 5, „Lekta u zapisu”) i mijenja se samo izmjenom ovog ugovora.
