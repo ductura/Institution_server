@@ -21,6 +21,7 @@ export {
   renderWorkDocx,
   renderWorkOdt,
   ODT_TYPE,
+  pageSetupOf,
   texToOmml,
   type ExportLabels,
   type SheetCsv,
