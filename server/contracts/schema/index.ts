@@ -199,9 +199,10 @@ const TEACHER_ACCESS: ReadonlySet<Access> = new Set<Access>([
  * gates them as it gates the routes of a teacher's access; it asks for the
  * factor only of a confirmed teacher while the setting is ON, so a student is
  * answered as before. Every other signed_in route whose contract names a
- * teacher, a teaching team, a course, staff or a mentor, and every route of
- * SIGNED_IN_ADMIN_ROUTE_IDS, is in SIGNED_IN_TEACHER_EXEMPT with its reason
- * (second-factor-gate.test.ts; private findings 133 and 134).
+ * teacher, a teaching team, a course, staff, a mentor, a conversation or an
+ * inbox, and every route of SIGNED_IN_ADMIN_ROUTE_IDS, is in
+ * SIGNED_IN_TEACHER_EXEMPT with its reason (second-factor-gate.test.ts;
+ * private findings 133, 134 and 135).
  */
 export const SIGNED_IN_TEACHER_ROUTE_IDS: ReadonlySet<string> = new Set([
   "teacher.course-action-log.get",
@@ -282,6 +283,23 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
     "app-admin.lekta-editor-repair.put",
     "the application administrator's change; the administrator's gate covers it",
   ],
+  // Private finding 135: a member's own conversations and inbox, the same for
+  // every role; whether a teacher's conversations join the teacher setting is
+  // the owner's decision, and until then they stay open, named here.
+  ["messages.conversations.get", "the caller's own conversations, of any role"],
+  ["messages.conversations.post", "the caller's own new conversation, of any role"],
+  ["messages.conversation-messages.get", "a member's own conversation, of any role"],
+  ["messages.conversation-messages.post", "a member's own conversation, of any role"],
+  ["messages.read.post", "a member's own read state of their own conversation"],
+  ["messages.mute.post", "a member's own mute of their own conversation"],
+  ["messages.archive.post", "a member's own archive of their own conversation"],
+  [
+    "notifications.conversation-messages.list.get",
+    "the caller's own notifications of their own conversations; identifiers, no text",
+  ],
+  ["notifications.list.get", "the caller's own inbox, of any role"],
+  ["profile.away.put", "the caller's own away period"],
+  ["support.my-problem-reports.get", "the caller's own problem reports"],
   ["support.network-tools.get", "a network engineer or an administrator, not a teacher"],
   ["support.network-tool-runs.post", "a network engineer or an administrator, not a teacher"],
   ["infrastructure.metrics.get", "a network engineer or an administrator, not a teacher"],

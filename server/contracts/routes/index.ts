@@ -160,6 +160,7 @@ export {
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
+  RubricChangeNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
@@ -945,6 +946,14 @@ export {
 } from "./network-tools.ts";
 export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
+  INSTITUTION_USER_ROLES,
+  INSTITUTION_USER_STATES,
+  INSTITUTION_USERS_PAGE,
+  InstitutionUser,
+  institutionUsersGet,
+  institutionUsersRoutes,
+} from "./institution-users.ts";
+export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
   FEEDBACK_SNIPPET_MAX_COUNT,
   FeedbackSnippet,
@@ -1177,3 +1186,15 @@ export {
   workDefenceGet,
   workDefenceRoutes,
 } from "./work-defence.ts";
+export {
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSION_REASONS,
+  REPORT_EXCLUSION_TEXT_MAX,
+  REPORT_EXCLUSIONS_MAX,
+  ReportExclusion,
+  type ReportExclusionReason,
+  reportExclusionRestorePost,
+  reportExclusionRoutes,
+  reportExclusionsGet,
+  reportExclusionsPost,
+} from "./report-exclusions.ts";

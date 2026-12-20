@@ -107,6 +107,7 @@ import {
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
@@ -257,6 +258,7 @@ import {
   createTeacherSubmittedVersionRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
+  createReportExclusionRoutesFor,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createDeclarationRequiredRoutesFor,
@@ -1324,6 +1326,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // NF-PORTFELJ: a work that is not in the caller's archive makes the whole portfolio 404.
+  "student.process-portfolio.post": {
+    method: "POST",
+    path: "/api/v1/student/process-portfolio",
+    body: () => ({ assignmentIds: [randomUUID()] }),
+    live: 404,
+  },
   // SRV-1807: a link that is not this session's, or a submission that is not the caller's, is 404.
   "student.submission-package-link.post": {
     method: "POST",
@@ -2331,6 +2340,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // RUBRIKA-STATISTIKA-SRV: an unknown assignment is 404 for a live session.
+  "teacher.assignment-rubric-stats.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/stats`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-rubric-changes.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/changes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-rubric-changes.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/rubric/changes`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.assignment-milestones.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,
@@ -2748,6 +2776,33 @@ const SESSION_ROUTES = {
     method: "POST",
     path: "/api/v1/works/izmisljeni-rad-0001/assistant-match",
     body: () => ({ segmentRef: "blok-1", text: "izmišljeni tekst odlomka" }),
+    live: 404,
+  },
+  // IZVJ-UKLONI-IZVOR-SRV: the same on a teacher's exclusions of items of the report.
+  "work.report-exclusions.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.report-exclusions.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions",
+    body: () => ({
+      target: {
+        kind: "assistant_match",
+        segmentRef: "blok-1",
+        messageId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c41",
+      },
+      reason: "quotation",
+      text: "Citirani dio.",
+    }),
+    live: 404,
+  },
+  "work.report-exclusion-restore.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions/7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51/restore",
+    body: () => ({ text: "Vraćam u izvještaj." }),
     live: 404,
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: the same on the student's explanation of a finding.
@@ -4781,6 +4836,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.rubric-changes.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/rubric-changes",
+    body: () => undefined,
+    live: 200,
+  },
   // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
   // an announcement are an empty page.
   "notifications.institution-announcements.list.get": {
@@ -5560,6 +5621,7 @@ const FACTORIES = [
   "createTeacherSubmittedVersionRoutesFor",
   "createOriginCompositionRoutesFor",
   "createAssistantMatchRoutesFor",
+  "createReportExclusionRoutesFor",
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
   "createAutotyperFlagRouteFor",
@@ -5660,6 +5722,7 @@ const FACTORIES = [
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
+  "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
   "createRepositoryPackageRouteFor",
@@ -5845,6 +5908,7 @@ const MOUNTED = [
   ...createTeacherSubmittedVersionRoutesFor(databases.main),
   ...createOriginCompositionRoutesFor(databases.main),
   ...createAssistantMatchRoutesFor(databases.main),
+  ...createReportExclusionRoutesFor(databases.main),
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
   createAutotyperFlagRouteFor(databases.main),
@@ -5966,6 +6030,7 @@ const MOUNTED = [
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createEvidenceExportRouteFor(databases.main, evidenceDeps),
+  createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
   createRepositoryPackageRouteFor(databases.main, undefined),
