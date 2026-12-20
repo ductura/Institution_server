@@ -8,6 +8,10 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
+-- As in 038: mentorship.inc writes an assignment before its first version.
+SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
+\ir fixtures/mentorship.inc
+SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SELECT no_plan();
 
 CREATE TEMP TABLE log_before AS SELECT count(*) AS n FROM audit.access_log;
@@ -29,6 +33,44 @@ VALUES ('institution', pg_temp.id('fak_a'), 'lekta.profile', '"demo-profil-a"');
 SELECT is(pg_temp.ask(a.name, $$ SELECT outcome || ':' || mode || ':' || profile_id FROM app.work_export_format('doc-a') $$),
   'found:unit:demo-profil-a', a.name || ' reads the institution''s profile')
 FROM (VALUES ('ana'), ('vesna')) AS a (name);
+
+-- 2a. EXPORT-FORMAT-ISTI-SRV: every caller who may export the work gets the
+-- page of the same profile, whatever their way to the work. Marko teaches
+-- Ana's seminar group in K1. Without a teacher role he loses the work itself
+-- (institution.actor_group_student), so he never gets another page.
+INSERT INTO ref VALUES ('ga', '00000000-0000-4000-8000-0000000000e1');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('ga'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Grupa A', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by)
+VALUES (pg_temp.id('ga'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+VALUES (pg_temp.id('ga'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('vesna'));
+SELECT is(pg_temp.ask('marko', $$ SELECT outcome || ':' || mode || ':' || coalesce(profile_id, '-') FROM app.work_export_format('doc-a') $$),
+  'found:unit:demo-profil-a', 'the group teacher reads the institution''s profile');
+UPDATE institution.institution_role SET revoked_at = now()
+ WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
+SELECT is(pg_temp.ask('marko', $$ SELECT outcome || ':' || coalesce(mode, '-') || ':' || coalesce(profile_id, '-') FROM app.work_export_format('doc-a') $$),
+  'not_found:-:-', 'the group teacher without a teacher role gets not_found, never another page');
+UPDATE institution.institution_role SET revoked_at = NULL
+ WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
+
+-- 2b. The mentor of a mentorship's work and its student read the same page;
+-- the mentor without a teacher role loses the work (actor_mentorship_role).
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-m', pg_temp.id('fak_a'), pg_temp.id('zm1'), pg_temp.id('ana'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-m', pg_temp.id('fak_a'), 'project-m', pg_temp.id('ana'), pg_temp.h('m'));
+SELECT is(pg_temp.ask(a.name, $$ SELECT outcome || ':' || mode || ':' || coalesce(profile_id, '-') FROM app.work_export_format('doc-m') $$),
+  'found:unit:demo-profil-a', a.name || ' reads the institution''s profile for the mentored work')
+FROM (VALUES ('ana'), ('marko')) AS a (name);
+SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.work_export_format('doc-m') $$), 'not_found',
+  'a teacher of Ana''s course who is not her mentor gets not_found for the mentored work');
+UPDATE institution.institution_role SET revoked_at = now()
+ WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
+SELECT is(pg_temp.ask('marko', $$ SELECT outcome FROM app.work_export_format('doc-m') $$), 'not_found',
+  'the mentor without a teacher role gets not_found, never another page');
+UPDATE institution.institution_role SET revoked_at = NULL
+ WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
 
 -- 3. The student's choice decides: other, then free.
 SELECT is(pg_temp.ask('ana', $$ SELECT mode FROM institution.save_work_rules_choice({z1}, 'other', 'demo-profil-b') $$),
