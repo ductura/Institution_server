@@ -19,6 +19,8 @@ CREATE FUNCTION pg_temp.publish(p_body text) RETURNS text LANGUAGE sql AS $$
 $$;
 
 SELECT is(pg_temp.bound('ana', 'a'), 'empty', 'revision zero has no visible point');
+SELECT is((SELECT count(*) FROM audit.access_log WHERE document_id = 'doc-a'), 0::bigint,
+  'reading own versions writes no access row');
 SELECT is(pg_temp.publish('d'), 'accepted', 'A is live before it is saved');
 SELECT is(pg_temp.bound('vesna', 'd'), 'empty', 'a live-only draft has no saved revision');
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a',64), repeat('d',64),
@@ -29,6 +31,12 @@ SELECT is(pg_temp.bound('ana', 'd', true), '-', 'a live draft is no submission')
 SELECT is(pg_temp.bound(a.name, 'd'), 'not_found', a.name || ' cannot confirm a hash')
 FROM (VALUES ('dora'), ('marko'), ('tomo'), ('petra')) AS a(name);
 SELECT is(pg_temp.bound('anon', 'd'), 'ZD401: not authenticated', 'no anonymous read');
+SELECT is((SELECT array_agg(format('%s|%s|%s|%s', o.name, r.name, l.reader_role, l.surface))
+             FROM audit.access_log l
+             JOIN ref o ON o.val = l.owner_id::text
+             JOIN ref r ON r.val = l.reader_id::text
+            WHERE l.document_id = 'doc-a'), ARRAY['ana|vesna|teacher|replay'],
+  'only the teacher reads are logged, once per interval, as replay');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
   'request freezes revision 1 only when recorded');
 SELECT is(pg_temp.publish('e'), 'accepted', 'B published');

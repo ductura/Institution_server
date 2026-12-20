@@ -193,19 +193,40 @@ export function createReturnsForRevision(withActor: WithActor) {
       try {
         const items = await withActor(token, async (tx) => {
           const states = await requireWorksOf(tx, assignmentId, ordered);
-          // Validate the entire selection before taking the first write lock.
-          // Each submitted work is still checked by the RPC under its locks.
           if (expectedSubmissionIds !== undefined) {
+            // At READ COMMITTED, individual membership probes can see different
+            // snapshots. Check every skipped work together before the first write.
+            const skipped = documentIds.filter((_, i) => expectedSubmissionIds[i] === null);
+            if (skipped.length > 0) {
+              const { rows } = await tx.query<SubmissionRow>(SUBMISSIONS_SQL, [
+                assignmentId,
+                skipped,
+              ]);
+              const unseen = new Set(skipped);
+              for (const row of rows) {
+                if (
+                  !unseen.delete(row.documentId) ||
+                  row.submissionId !== null ||
+                  row.revision !== null
+                )
+                  throw new ChangedSelection();
+              }
+              if (unseen.size !== 0) throw new ChangedSelection();
+            }
+            // Submitted works must still match their expected ID under the RPC's locks.
             for (const [i, id] of documentIds.entries()) {
-              const empty = states.get(id) === "nije_predano";
-              if ((expectedSubmissionIds[i] === null) !== empty) throw new ChangedSelection();
+              if (expectedSubmissionIds[i] !== null && states.get(id) === "nije_predano")
+                throw new ChangedSelection();
             }
           }
           const out: WorkReturnItem[] = [];
           for (const documentId of ordered) {
             const i = positions.get(documentId)!;
             const expected = expectedSubmissionIds?.[i];
-            const empty = states.get(documentId) === "nije_predano";
+            const empty =
+              expectedSubmissionIds === undefined
+                ? states.get(documentId) === "nije_predano"
+                : expected === null;
             if (empty) {
               out[i] = { documentId, outcome: "skipped", reason: "not_submitted" };
               continue;
