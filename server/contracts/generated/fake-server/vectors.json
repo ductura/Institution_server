@@ -21821,6 +21821,34 @@
   },
   {
     "route": "institution.admin-courses.post",
+    "name": "created-with-level",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Seminar iz prometa grada",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "jezik-uz-izjavu",
+        "holderId": "8f2b3c4d-5e6f-4a71-9b82-c3d4e5f60702",
+        "groups": []
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "id": "7e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f602",
+        "groups": []
+      }
+    }
+  },
+  {
+    "route": "institution.admin-courses.post",
     "name": "origin-missing",
     "request": {
       "headers": {
@@ -22124,6 +22152,99 @@
   },
   {
     "route": "institution.admin-courses.post",
+    "name": "level-unknown",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Seminar iz prometa grada",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "nepoznata-razina",
+        "holderId": "8f2b3c4d-5e6f-4a71-9b82-c3d4e5f60702",
+        "groups": []
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00000000034f"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-courses.post",
+    "name": "level-retired",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Seminar iz prometa grada",
+        "academicYear": "2026/2027",
+        "aiPolicy": "encouraged",
+        "aiLevelKey": "povucena-razina",
+        "holderId": "8f2b3c4d-5e6f-4a71-9b82-c3d4e5f60702",
+        "groups": []
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000350"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-courses.post",
+    "name": "level-policy-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Seminar iz prometa grada",
+        "academicYear": "2026/2027",
+        "aiPolicy": "encouraged",
+        "aiLevelKey": "jezik-uz-izjavu",
+        "holderId": "8f2b3c4d-5e6f-4a71-9b82-c3d4e5f60702",
+        "groups": []
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000351"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-courses.post",
     "name": "unsupported-media-type",
     "request": {
       "headers": {
@@ -22266,6 +22387,37 @@
         "messageKey": "errors.conflict",
         "status": 409,
         "requestId": "00000000-0000-4000-8000-00000000034e"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-courses.post",
+    "name": "conflict-other-level",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Seminar iz prometa grada",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "partially_allowed",
+        "holderId": "8f2b3c4d-5e6f-4a71-9b82-c3d4e5f60702",
+        "groups": []
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000000352"
       }
     }
   },
@@ -32164,6 +32316,31 @@
   },
   {
     "route": "institution.courses.post",
+    "name": "created-with-level",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij B",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "jezik-uz-izjavu"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "id": "7b6a5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c02"
+      }
+    }
+  },
+  {
+    "route": "institution.courses.post",
     "name": "origin-missing",
     "request": {
       "headers": {
@@ -32483,6 +32660,122 @@
   },
   {
     "route": "institution.courses.post",
+    "name": "level-unknown",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij B",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "nepoznata-razina"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000034"
+      }
+    }
+  },
+  {
+    "route": "institution.courses.post",
+    "name": "level-retired",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij B",
+        "academicYear": "2026/2027",
+        "aiPolicy": "encouraged",
+        "aiLevelKey": "povucena-razina"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000035"
+      }
+    }
+  },
+  {
+    "route": "institution.courses.post",
+    "name": "level-policy-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij B",
+        "academicYear": "2026/2027",
+        "aiPolicy": "encouraged",
+        "aiLevelKey": "jezik-uz-izjavu"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000036"
+      }
+    }
+  },
+  {
+    "route": "institution.courses.post",
+    "name": "level-key-form",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij B",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "Jezik uz izjavu"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000037"
+      }
+    }
+  },
+  {
+    "route": "institution.courses.post",
     "name": "forbidden",
     "request": {
       "headers": {
@@ -32534,6 +32827,35 @@
         "messageKey": "errors.conflict",
         "status": 409,
         "requestId": "00000000-0000-4000-8000-000000000032"
+      }
+    }
+  },
+  {
+    "route": "institution.courses.post",
+    "name": "conflict-other-level",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-ustanove-00000000000000000",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij B",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "partially_allowed"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000000038"
       }
     }
   },
@@ -97075,7 +97397,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.400.0",
+        "apiVersion": "1.401.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -97091,7 +97413,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.400.0",
+        "apiVersion": "1.401.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -182170,6 +182492,39 @@
   },
   {
     "route": "teacher.course-openings.post",
+    "name": "created-with-level",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij s razinom",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "jezik-uz-izjavu"
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "outcome": "created",
+        "courseId": "00000000-0000-4000-8000-000000281002",
+        "name": "Kolegij s razinom",
+        "academicYear": "2026/2027",
+        "enrollmentCode": "A1B2-C3D4-E5F6-0719",
+        "enrollmentCodeValidUntil": "2026-12-30T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
     "name": "origin-missing",
     "request": {
       "headers": {
@@ -182680,6 +183035,93 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-000000281213"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "level-unknown",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij s razinom",
+        "academicYear": "2026/2027",
+        "aiPolicy": "partially_allowed",
+        "aiLevelKey": "nepoznata-razina"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281214"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "level-retired",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij s razinom",
+        "academicYear": "2026/2027",
+        "aiPolicy": "encouraged",
+        "aiLevelKey": "povucena-razina"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281215"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-openings.post",
+    "name": "level-policy-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "Kolegij s razinom",
+        "academicYear": "2026/2027",
+        "aiPolicy": "encouraged",
+        "aiLevelKey": "jezik-uz-izjavu"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000281216"
       }
     }
   },
@@ -186988,6 +187430,7 @@
             "name": "Kolegij nastavnika",
             "academicYear": "2026/2027",
             "aiPolicy": "partially_allowed",
+            "aiLevelKey": "jezik-uz-izjavu",
             "assignments": [
               {
                 "id": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
@@ -187006,6 +187449,7 @@
             "name": "Stari kolegij",
             "academicYear": "2025/2026",
             "aiPolicy": "prohibited",
+            "aiLevelKey": "prohibited",
             "assignments": []
           }
         ]

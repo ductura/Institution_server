@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.400.0",
+    "version": "1.401.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -33469,6 +33469,11 @@
                       }
                     ]
                   },
+                  "aiLevelKey": {
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+                    "description": "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+                    "type": "string"
+                  },
                   "holderId": {
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "type": "string"
@@ -46705,6 +46710,11 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "aiLevelKey": {
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+                    "description": "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+                    "type": "string"
                   }
                 }
               }
@@ -260039,6 +260049,11 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "aiLevelKey": {
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])",
+                    "description": "AI-RAZINE-KOLEGIJ-SRV (optional): one of the institution's AI levels usable now (an active level, or a template key while the institution has stored none), whose policy aiPolicy must be; otherwise 422 invalid_input. Absent, the course reads as the template level of its aiPolicy. Where the same course sent again answers its id, another level is 409 conflict, as another policy; teacher.course-openings.post offers an existing course whatever the level.",
+                    "type": "string"
                   }
                 }
               }
@@ -267563,6 +267578,11 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "aiLevelKey": {
+                            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+                            "description": "AI-RAZINE-KOLEGIJ-SRV: the course's AI level, the key it was created with, or aiPolicy (the template level) for a course created without one.",
+                            "type": "string"
                           },
                           "assignments": {
                             "type": "array",

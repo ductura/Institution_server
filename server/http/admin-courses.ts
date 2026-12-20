@@ -31,7 +31,7 @@ const REFUSALS: ReadonlyMap<string, readonly [number, string]> = new Map([
 const MAX_GROUPS = 20;
 
 /**
- * Exactly {name, academicYear, aiPolicy, holderId, groups}: the first three as
+ * Exactly {name, academicYear, aiPolicy, holderId, groups} and optional aiLevelKey: the first three and aiLevelKey as
  * the teacher's course body (parseCourseBody), holderId a UUID and groups at
  * most 20 distinct group names (isGroupName). Null is the route's 422.
  */
@@ -39,7 +39,9 @@ export function parseAdminCourseBody(value: unknown): AdminCourseInput | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const { holderId, groups, ...course } = value as Record<string, unknown>;
   const keys = Object.keys(value);
-  if (keys.length !== 5 || !keys.includes("holderId") || !keys.includes("groups")) return null;
+  // aiLevelKey (AI-RAZINE-KOLEGIJ-SRV) is optional and judged by parseCourseBody.
+  const size = keys.includes("aiLevelKey") ? 6 : 5;
+  if (keys.length !== size || !keys.includes("holderId") || !keys.includes("groups")) return null;
   const parsed = parseCourseBody(course);
   if (parsed === null || typeof holderId !== "string" || !UUID.test(holderId)) return null;
   if (!Array.isArray(groups) || groups.length > MAX_GROUPS || !groups.every(isGroupName)) {

@@ -14,6 +14,8 @@ export type CourseOpeningInput = {
   readonly name: string;
   readonly academicYear: string;
   readonly aiPolicy: string;
+  /** One of the institution's AI levels (AI-RAZINE-KOLEGIJ-SRV); absent is NULL. */
+  readonly aiLevelKey?: string;
 };
 
 export type CourseOpeningResult =
@@ -69,7 +71,7 @@ type Refusal = {
 const OPEN_SQL = `SELECT outcome, course_id AS "courseId", course_name AS "courseName",
        academic_year AS "academicYear", is_member AS "isMember", enrollment_code AS "enrollmentCode",
        code_valid_until AS "codeValidUntil"
-  FROM institution.teacher_open_course($1::text, $2::text, $3::text)`;
+  FROM institution.teacher_open_course($1::text, $2::text, $3::text, $4::text)`;
 // The function answers newest first; ORDINALITY keeps its order under the limit.
 const LIST_SQL = `SELECT t.course_id AS "courseId", t.course_name AS "courseName",
        t.academic_year AS "academicYear", t.ai_policy AS "aiPolicy", t.opened_by AS "openedBy",
@@ -171,6 +173,7 @@ export function createCourseOpenings(withActor: WithActor) {
             input.name,
             input.academicYear,
             input.aiPolicy,
+            input.aiLevelKey ?? null,
           ]);
           const row = rows.length === 1 ? rows[0]! : undefined;
           if (
