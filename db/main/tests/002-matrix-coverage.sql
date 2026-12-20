@@ -170,7 +170,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_note', '158-teacher-notes-access.sql'),
     ('collaboration', 'teacher_private_note', '357-teacher-private-note.sql'),
     ('collaboration', 'teacher_studio', '381-teacher-studio.sql'),
-    ('collaboration', 'student_studio', '422-student-studio.sql'),
+    ('collaboration', 'student_studio', '423-student-studio.sql'),
     ('collaboration', 'studio_exchange', '383-studio-exchange.sql'),
     ('collaboration', 'studio_assessment', '384-studio-assessment.sql'),
     ('collaboration', 'work_defence_event', '384-work-defence.sql'),
