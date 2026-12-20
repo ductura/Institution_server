@@ -5195,6 +5195,27 @@ export type Operations = {
     success: { status: 200; body: { "note": { "text": string; "place": { "nodeId": string; "offset": number } | null; "updatedAt": string } | null; "readingPlace": { "place": { "nodeId": string; "offset": number }; "updatedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "work.report-exclusion-restore.post": {
+    params: { "documentId": string; "exclusionId": string };
+    query: undefined;
+    body: { "text": string };
+    success: { status: 200; body: { "exclusionId": string; "target": { "kind": "origin_segment"; "revision": number; "blockId": string; "start": number; "end": number } | { "kind": "assistant_match"; "segmentRef": string; "messageId": string }; "reason": "assignment_template" | "own_earlier_work" | "quotation" | "other"; "text": string; "excludedBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "excludedAt": string; "restoration": { "text": string; "restoredBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "restoredAt": string } | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
+  "work.report-exclusions.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "exclusions": ({ "exclusionId": string; "target": { "kind": "origin_segment"; "revision": number; "blockId": string; "start": number; "end": number } | { "kind": "assistant_match"; "segmentRef": string; "messageId": string }; "reason": "assignment_template" | "own_earlier_work" | "quotation" | "other"; "text": string; "excludedBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "excludedAt": string; "restoration": { "text": string; "restoredBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "restoredAt": string } | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "work.report-exclusions.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "target": { "kind": "origin_segment"; "revision": number; "blockId": string; "start": number; "end": number } | { "kind": "assistant_match"; "segmentRef": string; "messageId": string }; "reason": "assignment_template" | "own_earlier_work" | "quotation" | "other"; "text": string };
+    success: { status: 201; body: { "exclusionId": string; "target": { "kind": "origin_segment"; "revision": number; "blockId": string; "start": number; "end": number } | { "kind": "assistant_match"; "segmentRef": string; "messageId": string }; "reason": "assignment_template" | "own_earlier_work" | "quotation" | "other"; "text": string; "excludedBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "excludedAt": string; "restoration": { "text": string; "restoredBy": { "name": string | null; "role": "teacher" | "mentor" | "seminar_teacher" }; "restoredAt": string } | null }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
   "work.repository-package.get": {
     params: { "documentId": string };
     query: undefined;

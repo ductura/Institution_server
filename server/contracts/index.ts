@@ -225,6 +225,7 @@ import {
   assistantSettingRoutes,
   webauthnRoutes,
   totpRoutes,
+  reportExclusionRoutes,
 } from "./routes/index.ts";
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
@@ -361,6 +362,18 @@ export {
   LektaFacultyRequestList,
   appAdminLektaFacultyRequestsGet,
   lektaFacultyRequestsPost,
+} from "./routes/index.ts";
+// IZVJ-UKLONI-IZVOR-SRV: exclusions of items of a work's report, for server/http/report-exclusions.
+export {
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSION_REASONS,
+  REPORT_EXCLUSION_TEXT_MAX,
+  REPORT_EXCLUSIONS_MAX,
+  ReportExclusion,
+  type ReportExclusionReason,
+  reportExclusionRestorePost,
+  reportExclusionsGet,
+  reportExclusionsPost,
 } from "./routes/index.ts";
 // LM-POPRAVI-SRV: Lekta's repair in the editor, for server/http/lekta-editor-repair.
 export {
@@ -1300,6 +1313,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherReadingProgressRoutes,
   ...teacherSubmissionVersionRoutes,
   ...teacherConsultationMinutesRoutes,
+  ...reportExclusionRoutes,
 ];
 
 /**
