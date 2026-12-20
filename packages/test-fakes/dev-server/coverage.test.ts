@@ -34,7 +34,12 @@ import {
   fakeMilestoneVersionRead,
   registerFakeCloudMilestoneVersion,
 } from "./milestone-version-routes.ts";
-import { fakePeerReviewId, fakePeerTaskId, seedReceivedReview } from "./peer-review-routes.ts";
+import {
+  fakePeerReviewId,
+  fakePeerSampleId,
+  fakePeerTaskId,
+  seedReceivedReview,
+} from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
@@ -999,6 +1004,18 @@ const PEER_REVIEW: Step = {
   headers: ORIGIN,
   body: { byRubric: [{ key: "argument", text: "Izmisljena recenzija." }] },
 };
+const PEER_SAMPLE: Step = {
+  path: `${PEER}/calibration-samples`,
+  as: "nastavnik",
+  method: "POST",
+  headers: ORIGIN,
+  body: {
+    title: "Probni primjer",
+    text: "Probni odlomak o jeseni.",
+    levels: [{ key: "argument", level: 4 }],
+  },
+};
+const PEER_SAMPLE_ID = fakePeerSampleId(IDS.assignment, 1);
 const MODERATED_ROUND: Step = {
   ...PEER_ROUND,
   body: { ...PEER_ROUND.body, moderated: true },
@@ -1219,6 +1236,40 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/received`,
       as: "student",
+    },
+  },
+  // SRV-V19-KALIBRACIJA-SRV: calibration samples and the usefulness of a review.
+  "peer-review.calibration-sample.post": { before: [PEER_ROUND], request: PEER_SAMPLE },
+  "peer-review.calibration-overview.get": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: { path: `${PEER}/calibration`, as: "nastavnik" },
+  },
+  "student.peer-review-calibration.get": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/calibration`,
+      as: "student",
+    },
+  },
+  "student.peer-review-calibration-rating.post": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/calibration/${PEER_SAMPLE_ID}/rating`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { levels: [{ key: "argument", level: 2 }] },
+    },
+  },
+  "student.peer-review-usefulness.post": {
+    before: [MODERATED_ROUND, PEER_ALLOCATE],
+    prepare: (state) => seedReceivedReview(state, IDS.assignment, IDS.student, RECEIVED_ID),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/reviews/${RECEIVED_ID}/usefulness`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { level: 4 },
     },
   },
   // SRV-V18-KODIRANJE-SIFRARNIK: the codebook of a student's own coding.
@@ -3688,6 +3739,38 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-title-page.get": {
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
+  },
+  "teacher.anonymous-grading.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.anonymous-grading.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    before: [
+      {
+        path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { enabled: true },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading/reveal`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
   },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },

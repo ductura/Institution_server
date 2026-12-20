@@ -116,5 +116,10 @@ export function workNamesOver(
 }
 
 export function workNamesFrom(withActor: WithActor): WorkNamesReader {
-  return workNamesOver(createMyAccountReader(withActor), createTeacherWork(withActor));
+  // The name is masked before the provider sees the text, so it is read even while the
+  // assignment is graded anonymously (ANON-OCJENJIVANJE-SRV); it is never shown from here.
+  return workNamesOver(
+    createMyAccountReader(withActor),
+    createTeacherWork(withActor, { anonymousGrading: "keep" }),
+  );
 }

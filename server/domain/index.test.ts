@@ -97,6 +97,7 @@ describe("server/domain imports nothing outside itself", () => {
       "retention",
       "settings",
       "sheet",
+      "similarity-categories",
       "slides",
       "source-annotations",
       "sources",

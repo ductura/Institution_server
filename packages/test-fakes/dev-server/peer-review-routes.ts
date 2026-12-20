@@ -40,7 +40,17 @@ type Allocation = {
   authorId: string;
   review: Review | null;
 };
-type Entry = { round: Round | null; allocations: Allocation[] };
+type Levels = { key: string; level: number }[];
+type Sample = { sampleId: string; title: string; text: string; levels: Levels };
+type Entry = {
+  round: Round | null;
+  allocations: Allocation[];
+  samples: Sample[];
+  /** The levels a reviewer gave a sample, by `${sampleId}:${reviewerId}`. */
+  rated: Map<string, Levels>;
+  /** The usefulness level an author gave a review, by review id. */
+  useful: Map<string, number>;
+};
 
 /** The invented id of the d-th task of a reviewer in an assignment, so a test can name it without the allocation. */
 export const fakePeerTaskId = (assignmentId: string, reviewerId: string, d: number): string =>
@@ -48,6 +58,10 @@ export const fakePeerTaskId = (assignmentId: string, reviewerId: string, d: numb
 /** The invented id of the review written for a task. */
 export const fakePeerReviewId = (taskId: string): string =>
   `7b000002-0000-4000-8000-${createHash("sha256").update(taskId).digest("hex").slice(0, 12)}`;
+
+/** The invented id of the n-th sample of an assignment, so a test can name it. */
+export const fakePeerSampleId = (assignmentId: string, n: number): string =>
+  `7b000003-0000-4000-8000-${createHash("sha256").update(`${assignmentId}:sample:${n}`).digest("hex").slice(0, 12)}`;
 
 const ENTRIES = new WeakMap<object, Map<string, Entry>>();
 
@@ -66,7 +80,7 @@ function entryOf(state: State, assignmentId: string): Entry {
   }
   let entry = map.get(assignmentId);
   if (entry === undefined) {
-    entry = { round: null, allocations: [] };
+    entry = { round: null, allocations: [], samples: [], rated: new Map(), useful: new Map() };
     map.set(assignmentId, entry);
   }
   return entry;
@@ -200,7 +214,163 @@ export function seedReceivedReview(
   };
 }
 
+const sameKeys = (levels: Levels, round: Round) => {
+  const sent = levels.map((c) => c.key).sort();
+  const wanted = round.rubrics.map((c) => c.key).sort();
+  return sent.length === wanted.length && sent.every((key, i) => key === wanted[i]);
+};
+/** The levels in the order of the rubrics of the round, beside the teacher's. */
+const comparedOf = (round: Round, own: Levels, teacher: Levels) =>
+  round.rubrics.map(({ key }) => {
+    const mine = own.find((c) => c.key === key)!.level;
+    const theirs = teacher.find((c) => c.key === key)!.level;
+    return { key, own: mine, teacher: theirs, difference: Math.abs(mine - theirs) };
+  });
+const inOrder = (round: Round, levels: Levels) =>
+  round.rubrics.map(({ key }) => ({ key, level: levels.find((c) => c.key === key)!.level }));
+const sampleOf = (entry: Entry, id: string) =>
+  entry.samples.find((x) => x.sampleId === id.toLowerCase());
+/** The round of an assignment for a student who has an allocation in it, once it has opened. */
+function reviewerRound(entry: Entry, accountId: string, now: Date): Round | null {
+  const { round } = entry;
+  if (round === null || round.allocatedAt === null || now.toISOString() < round.opensAt)
+    return null;
+  return entry.allocations.some((a) => a.reviewerId === accountId) ? round : null;
+}
+
 export const PEER_REVIEW_HANDLERS: Handlers = {
+  "peer-review.calibration-sample.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = taught(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    if (entry.round === null) return { error: "not_found" };
+    if (
+      !sameKeys(body.levels, entry.round) ||
+      new Set(body.levels.map((c) => c.key)).size !== body.levels.length
+    ) {
+      return { error: "invalid_input" };
+    }
+    if (now.toISOString() > entry.round.dueAt) return { error: "closed" };
+    if (entry.samples.length >= 5) return { error: "conflict" };
+    const sampleId = fakePeerSampleId(assignment.id, entry.samples.length + 1);
+    entry.samples.push({
+      sampleId,
+      title: body.title,
+      text: body.text,
+      levels: inOrder(entry.round, body.levels),
+    });
+    return { status: 201, body: { sampleId } };
+  },
+  "peer-review.calibration-overview.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = taught(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const { round } = entry;
+    if (round === null)
+      return { status: 200, body: { rubrics: [], samples: [], ratings: [], usefulness: [] } };
+    const reviewers = [...new Set(entry.allocations.map((a) => a.reviewerId))]
+      .map((id) => person(state, id))
+      .sort(byPerson);
+    return {
+      status: 200,
+      body: {
+        rubrics: round.rubrics,
+        samples: entry.samples.map((x) => ({ ...x })),
+        ratings: entry.samples.flatMap((sample) =>
+          reviewers.map((reviewer) => {
+            const own = entry.rated.get(`${sample.sampleId}:${reviewer.id}`);
+            return {
+              sampleId: sample.sampleId,
+              reviewer,
+              rated: own === undefined ? null : { levels: comparedOf(round, own, sample.levels) },
+            };
+          }),
+        ),
+        usefulness: entry.allocations
+          .filter((a) => a.review !== null && a.review.withdrawn === null)
+          .map((a) => ({
+            reviewId: a.review!.reviewId,
+            reviewer: person(state, a.reviewerId),
+            level: entry.useful.get(a.review!.reviewId) ?? null,
+          }))
+          .sort((x, y) => byPerson(x.reviewer, y.reviewer) || x.reviewId.localeCompare(y.reviewId)),
+      },
+    };
+  },
+  "student.peer-review-calibration.get": ({ state, account, params, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = enrolled(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const round = reviewerRound(entry, account.id, now);
+    if (round === null) return { error: "not_found" };
+    return {
+      status: 200,
+      body: {
+        samples: entry.samples.map((sample) => {
+          const own = entry.rated.get(`${sample.sampleId}:${account.id}`);
+          return {
+            sampleId: sample.sampleId,
+            title: sample.title,
+            text: sample.text,
+            rubrics: round.rubrics,
+            rated: own === undefined ? null : { levels: comparedOf(round, own, sample.levels) },
+          };
+        }),
+        usefulness: entry.allocations
+          .filter(
+            (a) => a.reviewerId === account.id && a.review !== null && a.review.withdrawn === null,
+          )
+          .flatMap((a) => {
+            const level = entry.useful.get(a.review!.reviewId);
+            return level === undefined ? [] : [{ taskId: a.taskId, level }];
+          }),
+      },
+    };
+  },
+  "student.peer-review-calibration-rating.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = enrolled(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const round = reviewerRound(entry, account.id, now);
+    const sample = sampleOf(entry, params.sampleId);
+    if (round === null || sample === undefined) return { error: "not_found" };
+    if (
+      !sameKeys(body.levels, round) ||
+      new Set(body.levels.map((c) => c.key)).size !== body.levels.length
+    ) {
+      return { error: "invalid_input" };
+    }
+    if (now.toISOString() > round.dueAt) return { error: "closed" };
+    const key = `${sample.sampleId}:${account.id}`;
+    if (entry.rated.has(key)) return { error: "conflict" };
+    const own = inOrder(round, body.levels);
+    entry.rated.set(key, own);
+    return {
+      status: 201,
+      body: { sampleId: sample.sampleId, levels: comparedOf(round, own, sample.levels) },
+    };
+  },
+  "student.peer-review-usefulness.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = enrolled(state, account, params.assignmentId);
+    if (assignment === null) return { error: "not_found" };
+    const entry = entryOf(state, assignment.id);
+    const review = entry.allocations.find(
+      (a) =>
+        a.authorId === account.id &&
+        a.review?.reviewId === params.reviewId.toLowerCase() &&
+        a.review.withdrawn === null &&
+        (!entry.round?.moderated || a.review.moderation === "approved"),
+    )?.review;
+    if (review === undefined || review === null) return { error: "not_found" };
+    if (entry.useful.has(review.reviewId)) return { error: "conflict" };
+    entry.useful.set(review.reviewId, body.level);
+    return { status: 201, body: { reviewId: review.reviewId } };
+  },
   "peer-review.round.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = taught(state, account, params.assignmentId);
