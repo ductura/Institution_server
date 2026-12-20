@@ -80,7 +80,7 @@ Za taj prolaz stog treba montirane studentske rute za upis, zadatke, obavijest i
 | `spikes/`, `fuzz/`  | Istraživački pokusi (`spikes/`) i fuzz ulazi za DOCX (`fuzz/`); nisu dio produkcijskog koda                                                                                                                             |
 | `tests/`            | Testovi alata repoa (lint, formatiranje), ugovora (`tests/contracts`) i sloja baze (`tests/db`)                                                                                                                         |
 
-Kanonski plan razvoja je u repozitoriju `ductura/.github` (`docs/plan/PLAN-MIGRACIJE.md`); ovdje je samo snimka [docs/plan/PLAN-MIGRACIJE.md](docs/plan/PLAN-MIGRACIJE.md) koja se ne uređuje. Pravila za agente su u [CLAUDE.md](CLAUDE.md) i [AGENTS.md](AGENTS.md).
+Kanonski [plan razvoja](https://github.com/ductura/.github/blob/main/docs/plan/PLAN.md) i njegov [detaljni katalog](https://github.com/ductura/.github/blob/main/docs/plan/PLAN-MIGRACIJE.md) nalaze se u repozitoriju `ductura/.github`; ovdje je samo snimka [docs/plan/PLAN-MIGRACIJE.md](docs/plan/PLAN-MIGRACIJE.md) koja se ne uređuje. Pravila za agente su u [CLAUDE.md](CLAUDE.md) i [AGENTS.md](AGENTS.md).
 
 ## Lint
 
@@ -143,7 +143,7 @@ Akcije su prikvačene na puni SHA. Uz `ci.yml` postoje `engineering-gate.yml`, `
 
 ## API
 
-Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Ugovor ima 442 operacije (`openapi/v1.json`). Nijedna nije ugovorena, a nemontirana: popis takvih ruta (`CONTRACT_ONLY` u `server/contracts/inventory.ts`) je prazan otkad je montirana zadnja, `ops.events.get` (DAN-843-2); `tests/contracts/contract-only.test.ts` čuva da popis odgovara montiranim rutama. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
+Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, student, nastavnik, ustanova, evidencija, predaje, zapisi i druge). Aktualni popis operacija nalazi se u generiranom [OpenAPI dokumentu](openapi/v1.json); broj se ovdje ne prepisuje. Nijedna nije ugovorena, a nemontirana: popis takvih ruta (`CONTRACT_ONLY` u `server/contracts/inventory.ts`) je prazan otkad je montirana zadnja, `ops.events.get` (DAN-843-2); `tests/contracts/contract-only.test.ts` čuva da popis odgovara montiranim rutama. Popis ruta s pojedinostima je u ugovoru (`server/contracts/routes/`) i u [server/http/README.md](server/http/README.md), a ranija zbirka u [docs/vs1-rute.md](docs/vs1-rute.md).
 
 Stare rute kostura `/api/documents` uklonjene su (DAN-1537) i odgovaraju 404.
 
@@ -161,4 +161,4 @@ Ugovor je izvor koda (DAN-736, Ductura U4). Svaka ruta ima shemu u `server/contr
 
 Promjena koja lomi postojeće klijente nije dopuštena unutar iste glavne verzije. CI na svakom PR-u pokreće `pnpm contracts:breaking` prema ciljnoj grani. Zaštita je zatvorena prema zadanome (Ductus#87, c.6880838648): sheme se normaliziraju (sortirani ključevi, bez `description`, `example`, `examples` i `title`), a svaka preostala razlika postojeće rute, parametra, polja, statusa (i statusa greške), zaglavlja ili `x-*` ključa ruši CI, bez zaključivanja o tome sužava li ili proširuje (`anyOf`, `format`, ograničenja). Sigurne su samo: nova ruta ili metoda; novo neobavezno polje u odgovoru; novo neobavezno polje u zahtjevu kad je objekt i prije i poslije zatvoren (`additionalProperties: false`), jer ga nijedan stari zahtjev nije mogao poslati; promjena `description`, `example`, `examples` ili `title`. Nalaz je oblika `GET /api/v1/x <JSON pointer>: field removed`. Lomljiva promjena je nova glavna verzija, novi dokument i nova putanja.
 
-Popis ruta je preslika inventara iz Ductusa (`server/contracts/inventory.ts`). Ruta izvan inventara ruši test. Svaka datoteka inventara ima shemu; popis `PENDING` je prazan i smije se samo smanjivati. Trenutačna verzija ugovora je 1.218.0 (`server/contracts/version.ts`).
+Popis ruta je preslika inventara iz Ductusa (`server/contracts/inventory.ts`). Ruta izvan inventara ruši test. Svaka datoteka inventara ima shemu; popis `PENDING` je prazan i smije se samo smanjivati. Trenutačnu verziju ugovora određuje [`API_VERSION` u `server/contracts/version.ts`](server/contracts/version.ts); ista vrijednost objavljuje se u `info.version` generiranog `openapi/v1.json`.
