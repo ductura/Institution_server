@@ -1193,6 +1193,8 @@ export {
   type AwayResult,
   type AwayState,
   createAwayPort,
+  // PAR-POR-KONTEKST-SRV: the course or work a conversation is about.
+  type ConversationContext,
 } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {

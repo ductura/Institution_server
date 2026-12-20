@@ -75776,6 +75776,81 @@
   },
   {
     "route": "messages.conversations.get",
+    "name": "with-contexts",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "conversations": [
+          {
+            "conversationId": "00000000-0000-4000-8000-0000004120c1",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a2",
+            "createdAt": "2026-12-20T09:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": null,
+            "unreadCount": 0,
+            "context": {
+              "kind": "course",
+              "courseId": "00000000-0000-4000-8000-0000004120d1"
+            }
+          },
+          {
+            "conversationId": "00000000-0000-4000-8000-0000004120c2",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a2",
+            "createdAt": "2026-12-20T08:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": null,
+            "unreadCount": 0,
+            "context": {
+              "kind": "work",
+              "workId": "izmisljeni-rad-0412"
+            }
+          },
+          {
+            "conversationId": "00000000-0000-4000-8000-0000003510c1",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a2",
+            "createdAt": "2026-12-14T09:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000351032",
+              "conversationId": "00000000-0000-4000-8000-0000003510c1",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Dobar dan, jesam. Konzultacije su u srijedu u 11:00.",
+              "createdAt": "2026-12-14T09:05:00.000Z"
+            },
+            "unreadCount": 0,
+            "context": null
+          }
+        ],
+        "nextBefore": null
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.get",
     "name": "more-than-a-page",
     "request": {
       "headers": {
@@ -76184,6 +76259,174 @@
           "senderId": "00000000-0000-4000-8000-0000003510a1",
           "body": "Dobar dan, jeste li pregledali raspored konzultacija?",
           "createdAt": "2026-12-14T09:10:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "start-direct-about-course",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Imam pitanje o rasporedu kolegija.",
+        "context": {
+          "kind": "course",
+          "courseId": "00000000-0000-4000-8000-0000004120d1"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000004120c1",
+          "kind": "direct",
+          "title": null,
+          "createdBy": "00000000-0000-4000-8000-0000003510a1",
+          "createdAt": "2026-12-20T09:00:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000412031",
+            "conversationId": "00000000-0000-4000-8000-0000004120c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Imam pitanje o rasporedu kolegija.",
+            "createdAt": "2026-12-20T09:00:00.000Z"
+          },
+          "unreadCount": 0,
+          "context": {
+            "kind": "course",
+            "courseId": "00000000-0000-4000-8000-0000004120d1"
+          }
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000412031",
+          "conversationId": "00000000-0000-4000-8000-0000004120c1",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "createdAt": "2026-12-20T09:00:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "start-direct-about-work",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Možete li pogledati uvod mojeg rada?",
+        "context": {
+          "kind": "work",
+          "workId": "izmisljeni-rad-0412"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000004120c2",
+          "kind": "direct",
+          "title": null,
+          "createdBy": "00000000-0000-4000-8000-0000003510a1",
+          "createdAt": "2026-12-20T09:05:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000412032",
+            "conversationId": "00000000-0000-4000-8000-0000004120c2",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Možete li pogledati uvod mojeg rada?",
+            "createdAt": "2026-12-20T09:05:00.000Z"
+          },
+          "unreadCount": 0,
+          "context": {
+            "kind": "work",
+            "workId": "izmisljeni-rad-0412"
+          }
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000412032",
+          "conversationId": "00000000-0000-4000-8000-0000004120c2",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Možete li pogledati uvod mojeg rada?",
+          "createdAt": "2026-12-20T09:05:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "start-with-null-context",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Pozdrav, javljam se bez posebne teme.",
+        "context": null
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json",
+      "body": {
+        "conversation": {
+          "conversationId": "00000000-0000-4000-8000-0000004120c3",
+          "kind": "direct",
+          "title": null,
+          "createdBy": "00000000-0000-4000-8000-0000003510a1",
+          "createdAt": "2026-12-20T09:10:00.000Z",
+          "memberIds": [
+            "00000000-0000-4000-8000-0000003510a1",
+            "00000000-0000-4000-8000-0000003510a2"
+          ],
+          "lastMessage": {
+            "messageId": "00000000-0000-4000-8000-000000412033",
+            "conversationId": "00000000-0000-4000-8000-0000004120c3",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Pozdrav, javljam se bez posebne teme.",
+            "createdAt": "2026-12-20T09:10:00.000Z"
+          },
+          "unreadCount": 0,
+          "context": null
+        },
+        "message": {
+          "messageId": "00000000-0000-4000-8000-000000412033",
+          "conversationId": "00000000-0000-4000-8000-0000004120c3",
+          "senderId": "00000000-0000-4000-8000-0000003510a1",
+          "body": "Pozdrav, javljam se bez posebne teme.",
+          "createdAt": "2026-12-20T09:10:00.000Z"
         }
       }
     }
@@ -76685,6 +76928,172 @@
         "messageKey": "errors.notFound",
         "status": 404,
         "requestId": "00000000-0000-4000-8000-00000035109f"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "context-without-relation",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Imam pitanje o rasporedu kolegija.",
+        "context": {
+          "kind": "course",
+          "courseId": "00000000-0000-4000-8000-0000004120d1"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000412091"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "context-work-id-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Imam pitanje o rasporedu kolegija.",
+        "context": {
+          "kind": "work",
+          "workId": " izmisljeni-rad-0412"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000412092"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "context-course-and-work",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Imam pitanje o rasporedu kolegija.",
+        "context": {
+          "kind": "course",
+          "courseId": "00000000-0000-4000-8000-0000004120d1",
+          "workId": "izmisljeni-rad-0412"
+        }
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000412093"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "context-unknown-kind",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Imam pitanje o rasporedu kolegija.",
+        "context": {
+          "kind": "group",
+          "courseId": "00000000-0000-4000-8000-0000004120d1"
+        }
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000412094"
+      }
+    }
+  },
+  {
+    "route": "messages.conversations.post",
+    "name": "context-malformed-course",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "participantIds": [
+          "00000000-0000-4000-8000-0000003510a2"
+        ],
+        "body": "Imam pitanje o rasporedu kolegija.",
+        "context": {
+          "kind": "course",
+          "courseId": "K1"
+        }
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000412095"
       }
     }
   },
@@ -96666,7 +97075,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.398.0",
+        "apiVersion": "1.399.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -96682,7 +97091,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.398.0",
+        "apiVersion": "1.399.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
