@@ -1,6 +1,6 @@
 # Izvor zalijepljenog teksta v1
 
-Zadatak: PASTE-IZVOR-SRV `paste-izvor-srv` (Ductus#2074, nalog c.7877834868; Daniel 18. 12. 2026. „Može da”, analiza `_raspored/analize/slicne-aplikacije-sto-dodati-1812.md`). Rizik: kritično (evidencija). Status: **aditivno, unatrag kompatibilno** (API 1.397.0, nova ruta `evidence.commit-paste.post`). Dopunjuje Ductus `docs/contracts/evidence-segment-v4.md` (format `ductus-evidence-segment-v4`); u svemu što ovdje nije rečeno vrijedi taj ugovor.
+Zadatak: PASTE-IZVOR-SRV `paste-izvor-srv` (Ductus#2074, nalog c.7877834868; Daniel 18. 12. 2026. „Može da”, analiza `_raspored/analize/slicne-aplikacije-sto-dodati-1812.md`). Rizik: kritično (evidencija). Status: **aditivno, unatrag kompatibilno** (API 1.398.0, nova ruta `evidence.commit-paste.post`). Dopunjuje Ductus `docs/contracts/evidence-segment-v4.md` (format `ductus-evidence-segment-v4`); u svemu što ovdje nije rečeno vrijedi taj ugovor.
 
 ## Zašto
 

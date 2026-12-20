@@ -5046,6 +5046,35 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "institution.course-rollouts.get": {
+    request: { path: "/api/v1/institution/course-rollouts", as: "administrator" },
+  },
+  "institution.course-rollout.put": {
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+    },
+  },
+  "institution.course-rollout.delete": {
+    before: [
+      {
+        path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+      },
+    ],
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
   "institution.faculty-exam-terms.second.get": {
     // routeOf would take the v1 DELETE ({termId} = v2) for this path, so name the method.
     request: {
