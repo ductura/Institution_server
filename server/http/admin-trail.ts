@@ -32,6 +32,8 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.faculty-rules.post", "change_institution_settings"],
   ["institution.faculty-exam-terms.post", "change_institution_settings"],
   ["institution.faculty-exam-terms.delete", "change_institution_settings"],
+  ["institution.course-rollout.put", "change_institution_settings"],
+  ["institution.course-rollout.delete", "change_institution_settings"],
   ["institution.faculty-exam-terms.second.post", "change_institution_settings"],
   ["institution.faculty-exam-term-proposals.post", "change_institution_settings"],
   ["institution.faculty-exam-term-proposals.confirm.post", "change_institution_settings"],

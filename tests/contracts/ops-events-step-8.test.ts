@@ -87,6 +87,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createCourseRolloutRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
@@ -1011,6 +1012,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createRetentionRouteFor", () => [createRetentionRouteFor(STAND_IN)]],
   ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],
   ["createFacultyExamTermRoutesFor", () => createFacultyExamTermRoutesFor(STAND_IN)],
+  ["createCourseRolloutRoutesFor", () => createCourseRolloutRoutesFor(STAND_IN)],
   ["createFacultyExamTermV2RoutesFor", () => createFacultyExamTermV2RoutesFor(STAND_IN)],
   [
     "createFacultyExamTermProposalRoutesFor",

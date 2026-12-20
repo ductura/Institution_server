@@ -204,6 +204,7 @@ export {
   createFacultyExamTermV2RoutesFor,
 } from "./faculty-exam-terms/index.ts";
 export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-proposals/index.ts";
+export { createCourseRolloutRoutesFor } from "./course-rollouts/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
 export { createProfilePhotoRoutesFor } from "./profile-photo/index.ts";
 export { createProfilePresenceRoutesFor } from "./profile-presence/index.ts";
