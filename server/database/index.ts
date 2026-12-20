@@ -1305,6 +1305,12 @@ export {
   type AssistantMatchListOutcome,
 } from "./assistant-match/index.ts";
 export {
+  createReportExclusions,
+  type ReportExclusionInput,
+  type ReportExclusionRecord,
+  type ReportExclusions,
+} from "./report-exclusions/index.ts";
+export {
   createAiTransfers,
   type AiTransferCreated,
   type AiTransferCreateOutcome,

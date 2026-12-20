@@ -1,7 +1,7 @@
 -- SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the day from which submission of a course goes
 -- through Ductura, set by a confirmed administrator of the institution, with
 -- the state none / planned / active / finished
--- (20261226100000_course_ductura_rollout.sql). Everything below is invented.
+-- (20261226120000_course_ductura_rollout.sql). Everything below is invented.
 -- Personas of institution.inc: Iva administrator of fak-a, Vesna teacher of K1,
 -- Ana and Dora students in K1, Boris in no course, Nina with an unconfirmed
 -- teacher role; Lea administrator and Tomo student in K3 of fak-b.

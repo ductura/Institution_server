@@ -1,5 +1,5 @@
 // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the database port of the per-course move to
-// submission through Ductura (20261226100000_course_ductura_rollout.sql). A
+// submission through Ductura (20261226120000_course_ductura_rollout.sql). A
 // confirmed administrator of the institution lists every course with its state,
 // sets or clears the date of one. The
 // institution, the author and the day (in Zagreb) come from the session and the
