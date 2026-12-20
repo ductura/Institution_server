@@ -648,12 +648,16 @@ SELECT bag_eq(
         'practice_entry: practice_entry_append_only 27 O', 'practice_entry: practice_entry_no_truncate 34 O',
         'practice_signoff: practice_signoff_append_only 27 O', 'practice_signoff: practice_signoff_no_truncate 34 O',
         'assignment_team_setting: assignment_team_setting_append_only 27 O', 'assignment_team_setting: assignment_team_setting_no_truncate 34 O',
+        -- ANON-OCJENJIVANJE-SRV: no teams on an assignment graded anonymously (420-anonymous-grading.sql).
+        'assignment_team_setting: assignment_team_setting_not_anonymous 7 O',
         'work_team: work_team_append_only 27 O', 'work_team: work_team_no_truncate 34 O',
         'work_team_member_event: work_team_member_event_append_only 27 O', 'work_team_member_event: work_team_member_event_no_truncate 34 O',
         'team_deadline_grant: team_deadline_grant_immutable 27 O', 'team_deadline_grant: team_deadline_grant_no_truncate 34 O',
         'work_team_document: work_team_document_append_only 27 O', 'work_team_document: work_team_document_no_truncate 34 O',
         'work_team_document_change: work_team_document_change_append_only 27 O', 'work_team_document_change: work_team_document_change_no_truncate 34 O',
         'peer_review_round: peer_review_round_append_only 27 O', 'peer_review_round: peer_review_round_no_truncate 34 O',
+        -- ANON-OCJENJIVANJE-SRV: no round of peer review on an assignment graded anonymously (420-anonymous-grading.sql).
+        'peer_review_round: peer_review_round_not_anonymous 7 O',
         'peer_review_allocation: peer_review_allocation_append_only 27 O', 'peer_review_allocation: peer_review_allocation_no_truncate 34 O',
         'peer_review: peer_review_append_only 27 O', 'peer_review: peer_review_no_truncate 34 O',
         'peer_review_attempt: peer_review_attempt_append_only 27 O', 'peer_review_attempt: peer_review_attempt_no_truncate 34 O',
@@ -6185,7 +6189,10 @@ INSERT INTO rpc_elsewhere VALUES
   -- ED-PAPIR-WORD-SRV: the student, the teacher, a classmate, another institution, bad ids and no session in 416-work-export-format.sql.
   ('app.work_export_format(text)'),
   -- ED-POCETNI-PAPIR-SRV: every role, relation, input and institution cell is in 417-assignment-title-page.sql.
-  ('app.read_assignment_title_page(uuid)');
+  ('app.read_assignment_title_page(uuid)'),
+  -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
+  ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
+  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

@@ -454,6 +454,8 @@ ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_
 -- The marks and reviews of a plan (SRV-PLAN-DORADE) are reached by the same cascade; they are append only.
 ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_no_truncate;
 ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
+-- The trail of anonymous grading (ANON-OCJENJIVANJE-SRV) references the assignment; it is append only.
+ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 SELECT is(
