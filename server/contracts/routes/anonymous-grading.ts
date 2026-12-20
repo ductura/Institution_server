@@ -9,7 +9,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // fast path, works for download, status export; the course roster leaves the assignment out);
 // the course teacher reveals the names once every submitted work has a published grade, and
 // the reveal is recorded with who and when. New routes; no existing route changes its schema.
-// Database: 20261226120000 (collaboration.anonymous_grading_event and its four functions).
+// Database: 20261226130000 (collaboration.anonymous_grading_event and its four functions).
 
 const PATH = "/api/v1/teacher/assignments/{assignmentId}/anonymous-grading";
 const INVENTORY = "app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts";

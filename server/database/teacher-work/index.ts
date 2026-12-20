@@ -30,7 +30,7 @@ export type TeacherWork = {
 };
 
 // ANON-OCJENJIVANJE-SRV: while the work's assignment is graded anonymously
-// (collaboration.anonymous_grading_hides, 20261226120000) the names are null, as for an
+// (collaboration.anonymous_grading_hides, 20261226130000) the names are null, as for an
 // account without a name pair, so studentName is null in the header of the work the teacher
 // opens. Only the assistant's masking of personal names keeps them (anonymousGrading
 // "keep"): it needs the name to hide it from the provider and never shows it.
