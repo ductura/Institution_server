@@ -1327,6 +1327,19 @@ export {
   type ReportExclusionRecord,
   type ReportExclusions,
 } from "./report-exclusions/index.ts";
+// LTI13-SRV: the LTI 1.3 tool: launches, account and resource links, scores, members.
+export {
+  createLti13Store,
+  type Lti13Attempt,
+  type Lti13Claim,
+  type Lti13DeepLinkTarget,
+  type Lti13LaunchClaims,
+  type Lti13Link,
+  type Lti13MembersTarget,
+  type Lti13ScoreOutcome,
+  type Lti13ScoreTarget,
+  type Lti13Store,
+} from "./lti13/index.ts";
 export {
   createAiTransfers,
   type AiTransferCreated,

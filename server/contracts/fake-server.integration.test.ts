@@ -336,9 +336,11 @@ describe("fake server over HTTP", () => {
     // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: institution.course-rollout.put and .delete five each.
     // ANON-OCJENJIVANJE-SRV: teacher.anonymous-grading.put five, .reveal.post five.
     // SRV-V19-KALIBRACIJA-SRV: peer-review.calibration-sample.post, student.peer-review-calibration-rating.post and student.peer-review-usefulness.post five each.
+    // LTI13-SRV: lti.resource-link.post, lti.deep-link.post and lti.scores.post five each,
+    // lti.initiation.post and lti.launch.post one each.
     // The Studio POST adds five framing vectors.
     // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
-    expect(VECTORS.length - overHttp.length).toBe(1908);
+    expect(VECTORS.length - overHttp.length).toBe(1925);
     expect(
       VECTORS.filter(
         (v) =>
