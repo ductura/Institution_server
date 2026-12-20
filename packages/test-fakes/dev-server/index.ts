@@ -63,6 +63,7 @@ import { PEER_REVIEW_HANDLERS } from "./peer-review-routes.ts";
 import { QUALITATIVE_CODES_HANDLERS } from "./qualitative-codes-routes.ts";
 import { AI_TRANSFER_HANDLERS } from "./ai-transfer-routes.ts";
 import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
+import { REPORT_EXCLUSION_HANDLERS } from "./report-exclusion-routes.ts";
 import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
@@ -137,6 +138,7 @@ import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
 import { MY_DATA_EXPORT_HANDLERS } from "./my-data-export-routes.ts";
+import { COURSE_ROLLOUT_HANDLERS } from "./course-rollout-routes.ts";
 import { FACULTY_EXAM_TERM_HANDLERS } from "./faculty-exam-term-routes.ts";
 import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposal-routes.ts";
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
@@ -282,6 +284,7 @@ export const DEV_HANDLERS: Handlers = {
   ...EVENT_EXPLANATION_HANDLERS,
   ...ORIGIN_HANDLERS,
   ...ASSISTANT_MATCH_HANDLERS,
+  ...REPORT_EXCLUSION_HANDLERS,
   ...AI_TRANSFER_HANDLERS,
   ...INPUT_RHYTHM_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
@@ -362,6 +365,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,
   ...FACULTY_EXAM_TERM_HANDLERS,
+  ...COURSE_ROLLOUT_HANDLERS,
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
   ...TEACHER_SECOND_FACTOR_HANDLERS,

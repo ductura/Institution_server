@@ -1261,6 +1261,17 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  COURSE_ROLLOUT_STATES,
+  COURSE_ROLLOUTS_MAX,
+  createCourseRollouts,
+  isCourseRolloutInput,
+  type CourseRollout,
+  type CourseRolloutInput,
+  type CourseRolloutResult,
+  type CourseRolloutState,
+  type CourseRollouts,
+} from "./course-rollouts/index.ts";
+export {
   createFacultyExamTerms,
   EXAM_TERM_GRANULARITIES,
   EXAM_TERM_KINDS,
@@ -1293,6 +1304,12 @@ export {
   type AssistantMatchFound,
   type AssistantMatchListOutcome,
 } from "./assistant-match/index.ts";
+export {
+  createReportExclusions,
+  type ReportExclusionInput,
+  type ReportExclusionRecord,
+  type ReportExclusions,
+} from "./report-exclusions/index.ts";
 export {
   createAiTransfers,
   type AiTransferCreated,

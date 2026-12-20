@@ -287,6 +287,22 @@ const ASSISTANT_MATCH_POST: Step = {
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
   },
 };
+const REPORT_EXCLUSION_POST: Step = {
+  path: `/api/v1/works/${IDS.document}/report-exclusions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    target: {
+      kind: "origin_segment",
+      revision: 3,
+      blockId: "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+      start: 0,
+      end: 30,
+    },
+    reason: "assignment_template",
+    text: "Ovaj odlomak je predložak zadatka.",
+  },
+};
 const RHYTHM_POST: Step = {
   path: `/api/v1/works/${IDS.document}/input-rhythm`,
   as: "student",
@@ -3849,6 +3865,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "work.report-exclusions.get": {
+    before: [REPORT_EXCLUSION_POST],
+    request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
+  },
+  "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  "work.report-exclusion-restore.post": {
+    before: [REPORT_EXCLUSION_POST],
+    request: {
+      path: `/api/v1/works/${IDS.document}/report-exclusions/000000e1-0000-4000-8000-000000000001/restore`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { text: "Citat nije označen, vraćam ga u izvještaj." },
+    },
+  },
   "work.input-rhythm.post": { request: RHYTHM_POST },
   "work.input-rhythm.get": {
     before: [RHYTHM_POST],
@@ -5021,6 +5051,35 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: {
       path: "/api/v1/institution/faculty-exam-terms/00000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "institution.course-rollouts.get": {
+    request: { path: "/api/v1/institution/course-rollouts", as: "administrator" },
+  },
+  "institution.course-rollout.put": {
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+    },
+  },
+  "institution.course-rollout.delete": {
+    before: [
+      {
+        path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+      },
+    ],
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
       as: "administrator",
       method: "DELETE",
       headers: ORIGIN,

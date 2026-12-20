@@ -1437,6 +1437,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // IZVJ-UKLONI-IZVOR-SRV: a teacher's exclusions of items of a work's report; Ductus has no such route.
+  "app/api/works/[documentId]/report-exclusions/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
+  "app/api/works/[documentId]/report-exclusions/[exclusionId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2074",
+  },
   // LM-POPRAVI-SRV: Lekta's repair in the editor, per faculty; Ductus has no such route.
   "app/api/app-admin/lekta-editor-repair/route.ts": {
     methods: ["GET"],
@@ -2333,6 +2342,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/faculty-exam-terms/[termId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7393848661",
+  },
+  // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA (Ductus#2074 c.7826641994): the day from which a course's submission goes through Ductura, set per course by the administrator. Ductus has no such route.
+  "app/api/institution/course-rollouts/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7826641994",
+  },
+  "app/api/institution/course-rollouts/[courseId]/route.ts": {
+    methods: ["PUT", "DELETE"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7826641994",
   },
   // SRV-ROK-V2 (Ductus#2063 c.7396688421): exam terms v2, periods with an end and written windows; the student's view. Ductus has no such route.
   "app/api/institution/faculty-exam-terms-v2/route.ts": {

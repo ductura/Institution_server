@@ -377,8 +377,13 @@ function contractRoutes(): RouteContract[] {
   return sorted();
 }
 
-/** openapi/v1.json as written to disk. */
-export const openapiJson = (): string => json(openapi(contractRoutes()));
+/** Keep longer required-field lists compact in the published document.
+ * Only fold whitespace between simple identifiers. Escaped names stay untouched. */
+export const openapiJson = (): string =>
+  json(openapi(contractRoutes())).replace(
+    /"required": \[\n(?: +"[A-Za-z0-9._-]+",?\n){4,} +\]/g,
+    (list) => list.replace(/\n +/g, "").replaceAll(",", ", "),
+  );
 export const openapiDocument = (): unknown => JSON.parse(openapiJson());
 
 export function generate(): Record<string, string> {

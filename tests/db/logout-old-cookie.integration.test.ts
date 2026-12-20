@@ -213,6 +213,7 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createCourseRolloutRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
@@ -258,6 +259,7 @@ import {
   createTeacherSubmittedVersionRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
+  createReportExclusionRoutesFor,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createDeclarationRequiredRoutesFor,
@@ -2780,6 +2782,33 @@ const SESSION_ROUTES = {
     method: "POST",
     path: "/api/v1/works/izmisljeni-rad-0001/assistant-match",
     body: () => ({ segmentRef: "blok-1", text: "izmišljeni tekst odlomka" }),
+    live: 404,
+  },
+  // IZVJ-UKLONI-IZVOR-SRV: the same on a teacher's exclusions of items of the report.
+  "work.report-exclusions.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.report-exclusions.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions",
+    body: () => ({
+      target: {
+        kind: "assistant_match",
+        segmentRef: "blok-1",
+        messageId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c41",
+      },
+      reason: "quotation",
+      text: "Citirani dio.",
+    }),
+    live: 404,
+  },
+  "work.report-exclusion-restore.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions/7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51/restore",
+    body: () => ({ text: "Vraćam u izvještaj." }),
     live: 404,
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: the same on the student's explanation of a finding.
@@ -5324,6 +5353,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the per-course Ductura rollout; not an administrator, so 403.
+  "institution.course-rollouts.get": {
+    method: "GET",
+    path: "/api/v1/institution/course-rollouts",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.course-rollout.put": {
+    method: "PUT",
+    path: "/api/v1/institution/course-rollouts/00000000-0000-4000-8000-0000000c0101",
+    body: () => ({ startsOn: "2027-02-01", endsOn: null, examTermId: null }),
+    live: 403,
+  },
+  "institution.course-rollout.delete": {
+    method: "DELETE",
+    path: "/api/v1/institution/course-rollouts/00000000-0000-4000-8000-0000000c0101",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-ROK-V2: exam terms v2; not an administrator (403) and no student of the institution (404).
   "institution.faculty-exam-terms.second.get": {
     method: "GET",
@@ -5604,6 +5652,7 @@ const FACTORIES = [
   "createTeacherSubmittedVersionRoutesFor",
   "createOriginCompositionRoutesFor",
   "createAssistantMatchRoutesFor",
+  "createReportExclusionRoutesFor",
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
   "createAutotyperFlagRouteFor",
@@ -5808,6 +5857,7 @@ const FACTORIES = [
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
+  "createCourseRolloutRoutesFor",
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
@@ -5890,6 +5940,7 @@ const MOUNTED = [
   ...createTeacherSubmittedVersionRoutesFor(databases.main),
   ...createOriginCompositionRoutesFor(databases.main),
   ...createAssistantMatchRoutesFor(databases.main),
+  ...createReportExclusionRoutesFor(databases.main),
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
   createAutotyperFlagRouteFor(databases.main),
@@ -6135,6 +6186,7 @@ const MOUNTED = [
   ...createFacultyExamTermRoutesFor(databases.main),
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
+  ...createCourseRolloutRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
