@@ -39,17 +39,17 @@ Ključevi događaja v2 (`sequence`, `source`, `steps`, `touchedNodeIds?`, `befor
 
 `lektaSuggestion` je objekt s točno pet ključeva:
 
-| Ključ            | Oblik                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `suggestionId`   | Kanonski UUID v4, mala slova; nil UUID se odbija. Stvara ga klijent pri prikazu prijedloga (L-1).                                     |
-| `profileId`      | Id Lekta profila fakulteta, isti oblik kao `lekta.profile` u postavkama (`^[a-z0-9][a-z0-9-]{0,63}$`).                                |
-| `profileVersion` | Verzija paketa pravila iz koje je prijedlog, cijeli broj od 1 do 2^31 − 1 (D-117: pravila se prikazuju s verzijom paketa).            |
-| `ruleId`         | Id pravila u paketu, `^[a-z0-9][a-z0-9._-]{0,127}$`. Ne nosi tekst pravila.                                                           |
-| `textSha256`     | `^[0-9a-f]{64}$`: SHA-256 teksta koji događaj umeće, po definiciji „tekst događaja” iz v4. Za čisto brisanje to je hash praznog niza. |
+| Ključ            | Oblik                                                                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `suggestionId`   | Kanonski UUID v4, mala slova; nil UUID se odbija. Stvara ga klijent pri prikazu prijedloga (L-1).                                               |
+| `profileId`      | Id Lekta profila fakulteta, isti oblik kao `lekta.profile` u postavkama (`^[a-z0-9][a-z0-9-]{0,63}$`).                                          |
+| `packageVersion` | Verzija paketa pravila iz koje je prijedlog, kao `packageVersion` u `format-rules` (semver `^\d{1,4}\.\d{1,4}\.\d{1,4}$`, npr. `1.2.0`; D-117). |
+| `ruleId`         | Id pravila u paketu, `^[a-z0-9][a-z0-9._-]{0,127}$`. Ne nosi tekst pravila.                                                                     |
+| `textSha256`     | `^[0-9a-f]{64}$`: SHA-256 teksta koji događaj umeće, po definiciji „tekst događaja” iz v4. Za čisto brisanje to je hash praznog niza.           |
 
 `suggestionSha256` = SHA-256(JCS(`lektaSuggestion`)) računa poslužitelj. Koristi se kao ključ jedinstvenosti, nikad kao polje događaja.
 
-**Granice događaja (protiv „pranja” teksta, L-2).** Lektin prijedlog je mala promjena. Događaj `lekta` umeće najviše `LEKTA_EVENT_TEXT_MAX` znakova (prijedlog: 2000 UTF-16 jedinica, isto kao `LEKTA_EDIT_BEFORE_MAX`) i dira najviše jedan blok. Veći ili višeblokovni događaj odbija se kao neispravan. Zato se zalijepljen ili napisan odlomak ne može prikazati kao Lektin.
+**Granice događaja (protiv „pranja” teksta, L-2).** Lektin prijedlog je mala zamjena na jednom mjestu. Događaj `lekta` je točno jedna neprekinuta zamjena u jednom bloku (jedan korak zamjene; brisanje i umetanje na istom mjestu) i umeće najviše `LEKTA_EVENT_TEXT_MAX` znakova (2000 UTF-16 jedinica, isto kao `LEKTA_EDIT_BEFORE_MAX`). Više koraka, dva mjesta ili dva bloka odbijaju se kao neispravan događaj. „Prihvati sve” daje onoliko događaja koliko je prijedloga. Zato se zalijepljen ili napisan odlomak ne može prikazati kao Lektin.
 
 ## Prihvat
 
@@ -82,25 +82,27 @@ Zatvoreni popisi `work.origin-composition.get` (šest vrsta) i `work.origin-comp
 
 ## Testovi koje implementacija mora imati (prije koda)
 
-| Oznaka | Test                                                                                                                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| T1     | Zlatni vektori v5: valjan odsječak s `lekta`, kanonski JCS i hash; v2 do v4 vektori nepromijenjeni bajt po bajt.                      |
-| T2     | `lekta` ili `lektaSuggestion` u v2, v3 ili v4 odbija se; `lektaSuggestion` uz drugi izvor odbija se; `lekta` bez njega odbija se.     |
-| T3     | Svaki ključ `lektaSuggestion`: nedostaje, višak, krivi oblik, nil UUID, velika slova, NFC i NFD tekst daju različit `textSha256`.     |
-| T4     | Granice: 2000 znakova prolazi, 2001 se odbija; događaj preko dva bloka odbija se.                                                     |
-| T5     | `textSha256` različit od teksta iz koraka odbija se pri prihvatu.                                                                     |
-| T6     | Isti `suggestionId` u drugom događaju istog dokumenta je `invalid`; isti odsječak poslan dvaput je idempotentan.                      |
-| T7     | Profil koji rad ne slijedi daje presudu `profile_mismatch`, a prihvat ne pada.                                                        |
-| T8     | Sastav v1 i v2: `lekta` se broji kao `typed`, oblik bajt-isti; v3 ima osam vrsta i isti odgovor za vlasnika i čitatelje; tuđe je 404. |
-| T9     | `origin-changes` s `lekta` bez prihvaćenog `suggestionId` je 422 i ništa se ne upisuje.                                               |
-| T10    | Rezervacije `applied-suggestion` i `own-variant` i dalje se odbijaju u v5.                                                            |
-| T11    | Odbijen prijedlog: nijedan zapis, nijedan redak, nijedna promjena udjela (test na razini toka WEB-a, EVID-LEKTA-IZVOR-WEB).           |
+| Oznaka | Test                                                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1     | Zlatni vektori v5: valjan odsječak s `lekta`, kanonski JCS i hash; v2 do v4 vektori nepromijenjeni bajt po bajt.                                                      |
+| T2     | `lekta` ili `lektaSuggestion` u v2, v3 ili v4 odbija se; `lektaSuggestion` uz drugi izvor odbija se; `lekta` bez njega odbija se.                                     |
+| T3     | Svaki ključ `lektaSuggestion`: nedostaje, višak, krivi oblik, nil UUID, velika slova, NFC i NFD tekst daju različit `textSha256`.                                     |
+| T4     | Granice: 2000 znakova prolazi, 2001 se odbija; dva koraka, dva mjesta ili dva bloka u jednom događaju odbijaju se; „prihvati sve” s tri prijedloga daje tri događaja. |
+| T5     | `textSha256` različit od teksta iz koraka odbija se pri prihvatu.                                                                                                     |
+| T6     | Isti `suggestionId` u drugom događaju istog dokumenta je `invalid`; isti odsječak poslan dvaput je idempotentan.                                                      |
+| T7     | Profil koji rad ne slijedi daje presudu `profile_mismatch`, a prihvat ne pada.                                                                                        |
+| T8     | Sastav v1 i v2: `lekta` se broji kao `typed`, oblik bajt-isti; v3 ima osam vrsta i isti odgovor za vlasnika i čitatelje; tuđe je 404.                                 |
+| T9     | `origin-changes` s `lekta` bez prihvaćenog `suggestionId` je 422 i ništa se ne upisuje.                                                                               |
+| T10    | Rezervacije `applied-suggestion` i `own-variant` i dalje se odbijaju u v5.                                                                                            |
+| T11    | Odbijen prijedlog: nijedan zapis, nijedan redak, nijedna promjena udjela (test na razini toka WEB-a, EVID-LEKTA-IZVOR-WEB).                                           |
 
-## Pitanja za vlasnika (nositelj M3)
+## Pitanja za vlasnika (nositelj M3) i preporuka
 
-- **L-1. Tko daje `suggestionId`?** Prijedlog: klijent, pri prikazu prijedloga, jer Lekta radi u pregledniku. Alternativa je zapis prijedloga na poslužitelju prije prihvata, kao `ai-transfer`. To bi tražilo poslužiteljsko pokretanje Lekte i jaču tvrdnju, ali je mnogo veći posao.
-- **L-2. Granica od 2000 znakova i jednog bloka.** Je li to dovoljno za sve Lektine prijedloge (npr. preoblikovanje navoda u bibliografiji)? Broj mjeri Lab (LAB-EDITORA-PROTO, točka 5, „Lekta u zapisu”) i ne izmišlja se. Do mjerenja vrijedi 2000.
-- **L-3. Krivi profil.** Prijedlog je presuda bez odbijanja, jer promjena profila fakulteta tijekom pisanja ne smije zaustaviti sinkronizaciju. Alternativa je `invalid`.
-- **L-4. Tekst prikaza.** Prijedlog: „alat: Lekta”, uz napomenu da je to zapis o načinu unosa, ne ocjena i ne presuda (analiza Undertexta §3.3).
-- **L-5. Stare rute sastava.** Prijedlog: `lekta` se u v1 i v2 broji kao `typed`, jer je i danas tako. Alternativa je `unknown_input` u v2, ali to bi starim klijentima povećalo „neobjašnjeni unos”.
-- **L-6. Veza s `lektaEdits`.** Prijedlog: raspon `lekta` traži odgovarajući `lektaEdit` iste revizije. Tako dva zapisa o istoj promjeni ne mogu reći različito.
+Preporuka Poslužitelja je uz svako pitanje. Ako vlasnik potvrdi sve preporuke, ugovor vrijedi kako je napisan.
+
+- **L-1. Tko daje `suggestionId`?** Preporuka: **klijent**, pri prikazu prijedloga. Lekta radi u pregledniku i mora raditi i bez mreže, a zapis prijedloga na poslužitelju prije prihvata (kao `ai-transfer`) zaustavio bi Lektu izvan mreže i tražio bi poslužiteljsko pokretanje Lekte. Tvrdnja ostaje klijentova; jamstvo daju granice (L-2), hash teksta iz koraka, profil rada i jedinstvenost.
+- **L-2. Granica.** Preporuka: **jedna neprekinuta zamjena u jednom bloku, najviše 2000 znakova.** Lektini prijedlozi su riječ, interpunkcija ili oblik jednog navoda. Pravilo „jedno mjesto” jače štiti od pranja teksta nego sama duljina. Broj 2000 provjerava Lab (LAB-EDITORA-PROTO, točka 5, „Lekta u zapisu”) i mijenja se samo izmjenom ovog ugovora.
+- **L-3. Krivi profil.** Preporuka: **presuda, ne odbijanje.** Fakultet može promijeniti profil dok student piše bez mreže; odbijanje bi zaustavilo sinkronizaciju i izgubilo zapis. Prikaz kaže „Lekta (drugi profil)”.
+- **L-4. Tekst prikaza.** Preporuka: **„Lekta (pravila fakulteta)”**, uz rečenicu „Zapis o načinu unosa, ne ocjena i ne dokaz autorstva.” Riječ „alat” sama ne kaže studentu ni nastavniku ništa.
+- **L-5. Stare rute sastava.** Preporuka: **`typed`**, jer je tako i danas i ništa se staromu klijentu ne mijenja. `unknown_input` bi starom klijentu povećao „neobjašnjeni unos” zbog ispravka pravopisa, što je netočno i nepravedno prema studentu.
+- **L-6. Veza s `lektaEdits`.** Preporuka: **raspon `lekta` samo uz `lektaEdit` iste revizije.** Poslužitelj već provjerava `lektaEdit` prema spremljenom tekstu (PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV); tako raspon dobiva istu provjeru, a dva zapisa o istoj promjeni ne mogu reći različito.
